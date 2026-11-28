@@ -1,7 +1,7 @@
 ---
 slug: cordova-launch-review-alternative
 title: "cordova-launch-review Alternative for Capacitor"
-description: "cordova-launch-review alternative for Capacitor: in-app store rating prompts and review pages with @capgo/capacitor-in-app-review."
+description: "cordova-launch-review alternative for Capacitor: native in-app review prompts with @capgo/capacitor-in-app-review."
 author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
@@ -40,7 +40,7 @@ The published `www/LaunchReview.js` module exposes:
 
 `rating` uses `cordova.exec` and returns status strings such as `requested`. The README warns that `shown` and `dismissed` callbacks are unreliable. `launch` supports the legacy signature without `appId`.
 
-[`@capgo/capacitor-in-app-review`](https://www.npmjs.com/package/@capgo/capacitor-in-app-review) latest on npm is **8.2.11** with a `modified` date of **12 November 2026**. `src/definitions.ts` documents `requestReview()` and notes that the dialog may not appear every call under Apple and Google quotas. The promise still resolves when the flow finishes. Capgo ships fixes on an open source cadence where a human still reviews, tests and merges 50+ pull requests daily.
+[`@capgo/capacitor-in-app-review`](https://www.npmjs.com/package/@capgo/capacitor-in-app-review) latest on npm is **8.2.11** with a `modified` date of **12 November 2026**. `src/definitions.ts` documents `requestReview()` and notes that the dialog may not appear every call under Apple and Google quotas. On Android the promise resolves when the review flow completes; on iOS it resolves right after the request, and Apple gives no signal on whether the dialog showed. On web the call warns and resolves. Capgo ships fixes on an open source cadence where a human still reviews, tests and merges 50+ pull requests daily.
 
 ## Install
 
@@ -100,7 +100,7 @@ await CapgoInAppReview.requestReview();
 | --- | --- |
 | `isRatingSupported()` | Platform handles minimum OS; call `requestReview()` when timing is right |
 | `rating(success, error)` | `requestReview()` |
-| Status string `requested` / `shown` / `dismissed` | Promise resolves when flow ends; no status payload |
+| Status string `requested` / `shown` / `dismissed` | On Android the promise resolves when the review flow completes; on iOS it resolves right after the request (Apple gives no signal on whether the dialog showed); on web it warns and resolves; no status payload |
 | `launch(appId?, success, error)` | Not exposed; use store URLs or `@capgo/capacitor-native-market` |
 | `errorCallback` | Promise rejection on start failure (Android only; iOS and web always resolve) |
 | Not in Cordova | `getPluginVersion()` |
