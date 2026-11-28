@@ -65,11 +65,7 @@ type SimPermissionStatus = Awaited<ReturnType<typeof Sim.checkPermissions>> & {
 
 function hasSimReadAccess(status: SimPermissionStatus): boolean {
   if (Capacitor.getPlatform() === 'android') {
-    if (status.readPhoneState !== 'granted') return false;
-    if (status.readPhoneNumbers !== undefined && status.readPhoneNumbers !== 'granted') {
-      return false;
-    }
-    return true;
+    return status.readPhoneState === 'granted';
   }
   return status.readSimCard === 'granted';
 }
@@ -92,7 +88,7 @@ export async function logCarrierInfo() {
 }
 ```
 
-On Android, `@capgo/capacitor-sim` 8.0.55 maps manifest aliases to `readPhoneState` and `readPhoneNumbers` in the permission result. iOS returns `readSimCard: 'granted'` without a prompt. TypeScript still types `PermissionStatus` as `{ readSimCard }`, so the helper above matches runtime on both platforms.
+On Android, `@capgo/capacitor-sim` 8.0.55 maps manifest aliases to `readPhoneState` and `readPhoneNumbers` in the permission result. Below Android 11 only `readPhoneState` is required; on API 30+ `readPhoneNumbers` can stay `prompt` until you call `getSimCards()`, which requests it. iOS returns `readSimCard: 'granted'` without a prompt. TypeScript still types `PermissionStatus` as `{ readSimCard }`, so the helper above gates on `readPhoneState` on Android.
 
 ## Migrating from Cordova to Capacitor
 
@@ -108,13 +104,15 @@ window.plugins.sim.getSimInfo(
 // After (Capacitor)
 import { Sim } from '@capgo/capacitor-sim';
 
-export async function logPrimarySim() {
+export async function logFirstSim() {
   const { simCards } = await Sim.getSimCards();
   if (simCards.length === 0) return;
-  const primary = simCards[0];
-  console.log(primary.carrierName, primary.mobileCountryCode, primary.mobileNetworkCode);
+  const first = simCards[0];
+  console.log(first.carrierName, first.mobileCountryCode, first.mobileNetworkCode);
 }
 ```
+
+`simCards[0]` is the first entry in the array, not necessarily the default or primary SIM. Dual-SIM order is platform defined and the API exposes no primary flag.
 
 ```js
 // Before (Cordova Android permissions)
@@ -138,7 +136,7 @@ await Sim.requestPermissions();
 | `info.allowsVOIP` (iOS, Cordova README) | `sim.allowsVOIP` |
 | Android `hasReadPermission` | `checkPermissions()` returns `{ readPhoneState, readPhoneNumbers? }` on Android; `{ readSimCard }` on iOS |
 | Android `requestReadPermission` | `requestPermissions()` (same shape) or implicit prompt inside `getSimCards()` |
-| Single SIM object | `simCards[0]` or iterate all slots |
+| Single SIM object | `simCards[0]` (first returned, not labeled primary) or iterate all slots |
 | `info.cards[]` (Android, `READ_PHONE_STATE`) | `{ simCards }` array |
 | `info.phoneNumber` or `cards[].phoneNumber` (Android, README) | `sim.number` |
 | `cards[].subscriptionId` (Android, README) | `sim.subscriptionId` |
