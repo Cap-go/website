@@ -19,7 +19,7 @@ faq:
   - question: "What is the best cordova-plugin-tracking-transparency alternative in Capacitor?"
     answer: "@capgo/capacitor-app-tracking-transparency maps ImpacTracking requestTracking to requestPermission and adds getStatus with authorized, denied, restricted, and notDetermined values."
   - question: "Does this work on Android?"
-    answer: "Yes. The tracking prompt only exists on iOS (the Cordova plugin ships iOS only). In the Capgo plugin the same getStatus() and requestPermission() calls are safe on Android and web and resolve authorized right away with no prompt, so no platform guard is needed."
+    answer: "The ATT system prompt is iOS only. On Android and web, getStatus() and requestPermission() still resolve to authorized with no dialog. That value is not user consent; use a separate consent flow before enabling trackers on those platforms."
   - question: "Is cordova-plugin-tracking-transparency still maintained?"
     answer: "npm lists cordova-plugin-tracking-transparency at version 1.0.4. The last version publish on the registry timeline is 11 June 2021. Source: ImpacGroup/Cordova-Plugin-Tracking-Transparency on GitHub."
   - question: "Where are the docs?"
@@ -58,6 +58,8 @@ Add `NSUserTrackingUsageDescription` to `Info.plist` before calling `requestPerm
 ```ts
 import { AppTrackingTransparency } from '@capgo/capacitor-app-tracking-transparency';
 
+// iOS ATT status only. Android and web return 'authorized' without a prompt.
+// This is not user consent. Gate non-iOS trackers on a separate consent flow.
 export async function ensureTrackingConsent() {
   const { status: current } = await AppTrackingTransparency.getStatus();
   if (current === 'authorized') return current;
@@ -67,6 +69,8 @@ export async function ensureTrackingConsent() {
   return status;
 }
 ```
+
+`ensureTrackingConsent()` reflects Apple's ATT choice on iOS only. On Android and web the same calls report `authorized` without asking the user.
 
 ## Migrating from Cordova to Capacitor
 
@@ -93,13 +97,15 @@ if (status === 'notDetermined') {
 }
 ```
 
+Cordova `requestTracking` accepts an `info` object for a pre-prompt screen. Capgo has no equivalent argument: show your explainer in app UI, then call `requestPermission()`.
+
 ### API mapping table
 
 | cordova-plugin-tracking-transparency (`window.plugins.impacTracking`) | @capgo/capacitor-app-tracking-transparency |
 | --- | --- |
 | `canRequestTracking(success)` | `getStatus()` then check `status === 'notDetermined'` |
 | `trackingAvailable(success)` | `getStatus()`; compare to `authorized` before enabling trackers |
-| `requestTracking(info, success, error)` | `requestPermission()` returns `{ status }` |
+| `requestTracking(info, success, error)` | `requestPermission()` returns `{ status }`; build the pre-prompt screen yourself (no `info` payload) |
 | Callback result payloads | `authorized`, `denied`, `restricted`, `notDetermined` |
 | `cordova.addConstructor` install | Standard Capacitor import |
 | Not in Cordova | `getPluginVersion()` |
