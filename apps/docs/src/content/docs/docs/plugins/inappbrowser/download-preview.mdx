@@ -11,15 +11,19 @@ Requires the `@capgo/capacitor-inappbrowser` release that includes [capacitor-in
 
 Set `downloadPreview: 'none'` on `openWebView()` when your app wants to save a file and handle it itself, for example to import it, upload it, or parse it. The plugin saves the file, emits `downloadCompleted`, and stays on the current page. It does not open the in-app preview, the Quick Look sheet, or the Android open with sheet.
 
-It works on Android and iOS and needs `handleDownloads: true`. The web implementation does not manage downloads.
+It works on Android and iOS and needs `handleDownloads: true`. The web implementation does not manage downloads. It ignores `downloadPreview` and does not reject any value for it.
 
 ## Preview modes
 
-| `downloadPreview` | What happens after the file is saved | `handledBy` in `downloadCompleted` |
-| --- | --- | --- |
-| `'inAppBrowser'` (default) | Previewable files (PDF, images, text, JSON) reopen inside the same WebView. | `'inAppBrowser'` |
-| `'systemPreview'` | The system Quick Look preview opens. iOS only, ignored on Android. | `'systemPreview'` |
-| `'none'` | Nothing opens. Your app owns the file. | `'none'` |
+What happens after the file is saved, per platform:
+
+| `downloadPreview` | Android | iOS | `handledBy` in `downloadCompleted` |
+| --- | --- | --- | --- |
+| `'inAppBrowser'` (default) | Only `text/*`, `application/json`, `application/javascript`, `application/xhtml+xml` and `image/svg+xml` reopen inside the same WebView. Everything else, including PDFs and raster images, is handed to another app with `ACTION_VIEW`. If no app can open the file, `downloadFailed` is emitted. | PDF, JSON, `text/*` and `image/*` reopen inside the same WebView. HTML, XHTML and SVG, and any other type, open in the system Quick Look preview. | `'inAppBrowser'` for files that reopen in the WebView, `'external'` for Android hand-offs, `'systemPreview'` for iOS Quick Look |
+| `'systemPreview'` | Behaves like the default `'inAppBrowser'`. | Always opens the system Quick Look preview with share and Save to Files actions. | Android: same as the default. iOS: `'systemPreview'` |
+| `'none'` | Nothing opens. Your app owns the file. | Nothing opens. Your app owns the file. | `'none'` |
+
+`openWalletPasses` on iOS can also present the Wallet sheet for `.pkpass` files (`handledBy: 'wallet'`), but not when `downloadPreview` is `'none'`.
 
 ## Example
 
@@ -41,21 +45,37 @@ const failed = await InAppBrowser.addListener('downloadFailed', (event) => {
   console.warn('Download failed', event.sourceUrl, event.error);
 });
 
-await InAppBrowser.openWebView({
-  url: 'https://example.com/reports',
-  handleDownloads: true,
-  downloadPreview: 'none',
+// openWebView() resolves when the WebView is ready, not when it closes.
+// Keep the listeners until the user closes it, then remove them.
+let sessionId: string | undefined;
+const closed = await InAppBrowser.addListener('closeEvent', async ({ id }) => {
+  if (id !== sessionId) {
+    return;
+  }
+  await completed.remove();
+  await failed.remove();
+  await closed.remove();
 });
 
-// When the session ends or your component tears down:
-await completed.remove();
-await failed.remove();
+try {
+  const { id } = await InAppBrowser.openWebView({
+    url: 'https://example.com/reports',
+    handleDownloads: true,
+    downloadPreview: 'none',
+  });
+  sessionId = id;
+} catch (error) {
+  await completed.remove();
+  await failed.remove();
+  await closed.remove();
+  throw error;
+}
 ```
 
 ## Notes
 
-- Without `handleDownloads: true`, `downloadPreview` has no effect.
-- Any other value than `'inAppBrowser'`, `'systemPreview'`, or `'none'` rejects the `openWebView()` call.
-- The saved file lives in the plugin's temporary storage. Copy it somewhere permanent if you need to keep it.
+- Without `handleDownloads: true`, `downloadPreview` has no effect on downloads.
+- Any other value than `'inAppBrowser'`, `'systemPreview'`, or `'none'` rejects the `openWebView()` call on Android and iOS with `downloadPreview must be 'inAppBrowser', 'systemPreview', or 'none'`. This check runs even when `handleDownloads` is not set.
+- The saved file lives in the plugin's temporary storage (the app cache on Android, the temporary directory on iOS). Copy it somewhere permanent if you need to keep it.
 
 See the [Getting Started](/docs/plugins/inappbrowser/getting-started/) page for the other managed WebView options, and the [plugin README](https://github.com/Cap-go/capacitor-inappbrowser#readme) for the full API reference.
