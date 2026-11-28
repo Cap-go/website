@@ -431,7 +431,7 @@ await BluetoothLowEnergy.stopForegroundService();
 
 ### `addListener('adapterStateChanged')`
 
-Listen for Bluetooth adapter power changes. This event is emitted on iOS and Android. It is not emitted on web. Available since 8.3.0.
+Listen for Bluetooth adapter power changes. This event is emitted on iOS and Android. It is not emitted on web. Available since 8.2.11.
 
 ```typescript
 import { BluetoothLowEnergy, AdapterStateChangedEvent } from '@capgo/capacitor-bluetooth-low-energy';
@@ -654,14 +654,14 @@ export interface DiscoverServicesOptions {
 
 ### `AdapterStateChangedEvent`
 
-Event emitted when the Bluetooth adapter is turned on or off. Since 8.3.0.
+Event emitted when the Bluetooth adapter is turned on or off. Since 8.2.11.
 
 ```typescript
 export interface AdapterStateChangedEvent {
   /**
    * Whether Bluetooth is enabled (adapter powered on).
    *
-   * @since 8.3.0
+   * @since 8.2.11
    */
   enabled: boolean;
 }
