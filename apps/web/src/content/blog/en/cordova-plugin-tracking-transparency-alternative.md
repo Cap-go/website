@@ -78,8 +78,19 @@ export async function ensureTrackingConsent() {
 // Before (Cordova)
 window.plugins.impacTracking.canRequestTracking((can) => {
   if (can) {
+    const info = JSON.stringify({
+      title: 'Allow tracking?',
+      text: 'Used for relevant ads.',
+      subText: 'You can change this later in Settings.',
+      buttonTitle: 'Continue',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#007AFF',
+      onPrimaryColor: '#000000',
+      onSecondaryColor: '#FFFFFF',
+      reasons: [{ text: 'Fewer irrelevant ads', image: 'star.fill', tintImage: true }],
+    });
     window.plugins.impacTracking.requestTracking(
-      JSON.stringify({ title: 'Allow tracking?', text: 'Used for relevant ads.' }),
+      info,
       (result) => console.log(result),
       (err) => console.error(err),
     );
