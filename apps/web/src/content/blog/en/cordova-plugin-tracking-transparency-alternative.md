@@ -19,14 +19,14 @@ faq:
   - question: "What is the best cordova-plugin-tracking-transparency alternative in Capacitor?"
     answer: "@capgo/capacitor-app-tracking-transparency maps ImpacTracking requestTracking to requestPermission and adds getStatus with authorized, denied, restricted, and notDetermined values."
   - question: "Does this work on Android?"
-    answer: "No. App Tracking Transparency is iOS only in both the Cordova plugin and the Capgo Capacitor port."
+    answer: "Yes. The tracking prompt only exists on iOS (the Cordova plugin ships iOS only). In the Capgo plugin the same getStatus() and requestPermission() calls are safe on Android and web and resolve authorized right away with no prompt, so no platform guard is needed."
   - question: "Is cordova-plugin-tracking-transparency still maintained?"
     answer: "npm lists cordova-plugin-tracking-transparency at version 1.0.4. The last version publish on the registry timeline is 11 June 2021. Source: ImpacGroup/Cordova-Plugin-Tracking-Transparency on GitHub."
   - question: "Where are the docs?"
     answer: "https://capgo.app/docs/plugins/app-tracking-transparency/, npm @capgo/capacitor-app-tracking-transparency, and GitHub Cap-go/capacitor-app-tracking-transparency."
 ---
 
-The practical **cordova-plugin-tracking-transparency alternative** for a Capacitor app is [`@capgo/capacitor-app-tracking-transparency`](/plugins/capacitor-app-tracking-transparency/). It replaces `window.plugins.impacTracking` callbacks with `AppTrackingTransparency.getStatus()` and `requestPermission()` on iOS, returns typed status strings, and fits Capacitor permission flows before you enable ad or attribution SDKs. This guide lists npm facts, install steps, usage, and a Cordova to Capacitor API map.
+The practical **cordova-plugin-tracking-transparency alternative** for a Capacitor app is [`@capgo/capacitor-app-tracking-transparency`](/plugins/capacitor-app-tracking-transparency/). It replaces `window.plugins.impacTracking` callbacks with `AppTrackingTransparency.getStatus()` and `requestPermission()`, returns typed status strings, and fits Capacitor permission flows before you enable ad or attribution SDKs. This guide lists npm facts, install steps, usage, and a Cordova to Capacitor API map.
 
 ## Why leave cordova-plugin-tracking-transparency in Capacitor
 
@@ -56,12 +56,9 @@ Add `NSUserTrackingUsageDescription` to `Info.plist` before calling `requestPerm
 ## Usage example
 
 ```ts
-import { Capacitor } from '@capacitor/core';
 import { AppTrackingTransparency } from '@capgo/capacitor-app-tracking-transparency';
 
 export async function ensureTrackingConsent() {
-  if (Capacitor.getPlatform() !== 'ios') return 'unavailable';
-
   const { status: current } = await AppTrackingTransparency.getStatus();
   if (current === 'authorized') return current;
   if (current !== 'notDetermined') return current;
