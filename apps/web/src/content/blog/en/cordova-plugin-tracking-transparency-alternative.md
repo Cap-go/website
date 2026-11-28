@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-11-28T09:00:00.000Z
-updated_at: 2026-11-28T09:00:00.000Z
+updated_at: 2026-11-28T19:06:23.000Z
 head_image: /blog-images/migrating-cordova-to-capacitor.png
 head_image_alt: "Illustration of migrating a Cordova app to Capacitor, used for an App Tracking Transparency plugin guide"
 keywords: cordova-plugin-tracking-transparency alternative, capacitor ATT, @capgo/capacitor-app-tracking-transparency, IDFA iOS
