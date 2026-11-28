@@ -429,6 +429,35 @@ import { BluetoothLowEnergy } from '@capgo/capacitor-bluetooth-low-energy';
 await BluetoothLowEnergy.stopForegroundService();
 ```
 
+### `addListener('adapterStateChanged')`
+
+Listen for Bluetooth adapter power changes. This event is emitted on iOS and Android. It is not emitted on web. Available since 8.3.0.
+
+```typescript
+import { BluetoothLowEnergy, AdapterStateChangedEvent } from '@capgo/capacitor-bluetooth-low-energy';
+
+const handle = await BluetoothLowEnergy.addListener(
+  'adapterStateChanged',
+  (event: AdapterStateChangedEvent) => {
+    console.log('Bluetooth enabled:', event.enabled);
+  },
+);
+
+// later:
+await handle.remove();
+```
+
+The payload is `{ enabled: boolean }` only. `enabled` is `true` when the adapter is powered on, and `false` when it is not. The plugin does not add other fields.
+
+When it fires:
+
+- **Android:** when the system reports `BluetoothAdapter.STATE_OFF` (`enabled: false`) or `STATE_ON` (`enabled: true`). Intermediate turning-on and turning-off states do not emit this event. The current state is not sent at `initialize()` time, only when the adapter later reaches off or on.
+- **iOS:** when the Core Bluetooth manager for the current mode reports a new state, and only if `enabled` changed since the last emit. `enabled` is `true` only when that manager's state is `.poweredOn`. Other states (powered off, resetting, unauthorized, and similar) are reported as `enabled: false`. In `central` mode the source is the central manager. In `peripheral` mode the source is the peripheral manager (the central manager callback does not emit). Creating the manager during `initialize()` also reports the current state, so you typically get one event around initialize.
+
+When Bluetooth turns off, the plugin also drops the local GATT service and characteristic records it was holding, and emits `centralDisconnected` for each tracked central, before `adapterStateChanged` with `enabled: false`. On Android it also closes the GATT server and clears the advertise callback. The plugin does not restore services or advertising by itself.
+
+If your app is a peripheral, wait for `adapterStateChanged` with `enabled: true`, then call `addGattService` again for each service and `startAdvertising` again. Because the plugin cleared its local records, adding the same service UUID is accepted instead of rejected with "Service already exists". On Android, a missing scanner (central mode) or advertiser (peripheral mode) is re-acquired when the adapter comes back. You still need to add services and start advertising yourself.
+
 ## Type Reference
 
 ### `InitializeOptions`
@@ -620,6 +649,21 @@ export interface DiscoverServicesOptions {
    * @since 1.0.0
    */
   deviceId: string;
+}
+```
+
+### `AdapterStateChangedEvent`
+
+Event emitted when the Bluetooth adapter is turned on or off. Since 8.3.0.
+
+```typescript
+export interface AdapterStateChangedEvent {
+  /**
+   * Whether Bluetooth is enabled (adapter powered on).
+   *
+   * @since 8.3.0
+   */
+  enabled: boolean;
 }
 ```
 
