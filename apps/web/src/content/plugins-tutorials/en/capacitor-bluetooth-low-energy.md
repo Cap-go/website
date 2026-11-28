@@ -129,6 +129,21 @@ The table above lists the 36 core methods. Listener and version helpers, and the
 
 `addListener` returns a handle. Call `handle.remove()` when the screen unmounts, or `BluetoothLowEnergy.removeAllListeners()` to clear every listener.
 
+`adapterStateChanged` reports Bluetooth power changes on iOS and Android (not web). The payload is `{ enabled: boolean }` only. After `enabled` becomes `true`, a peripheral app should call `addGattService` again and `startAdvertising` again. The plugin clears its local GATT records when Bluetooth turns off, so the same service UUID can be added again. See the [Getting Started](/docs/plugins/bluetooth-low-energy/getting-started/#addlisteneradapterstatechanged) page for when the event fires on each platform.
+
+```typescript
+import { BluetoothLowEnergy, AdapterStateChangedEvent } from '@capgo/capacitor-bluetooth-low-energy';
+
+const handle = await BluetoothLowEnergy.addListener(
+  'adapterStateChanged',
+  async (event: AdapterStateChangedEvent) => {
+    if (event.enabled) {
+      // Re-add services and start advertising again in peripheral mode.
+    }
+  },
+);
+```
+
 ## Full reference
 
 - [GitHub repository](https://github.com/Cap-go/capacitor-bluetooth-low-energy/)
