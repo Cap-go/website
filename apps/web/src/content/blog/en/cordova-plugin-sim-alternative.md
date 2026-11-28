@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-11-27T09:00:00.000Z
-updated_at: 2026-11-27T09:00:00.000Z
+updated_at: 2026-11-28T21:40:36.000Z
 head_image: /blog-images/migrating-cordova-to-capacitor.png
 head_image_alt: "Illustration of migrating a Cordova app to Capacitor, used for a SIM card information plugin guide"
 keywords: cordova-plugin-sim alternative, capacitor sim card, @capgo/capacitor-sim, READ_PHONE_STATE
