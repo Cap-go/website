@@ -102,7 +102,7 @@ await CapgoInAppReview.requestReview();
 | `rating(success, error)` | `requestReview()` |
 | Status string `requested` / `shown` / `dismissed` | Promise resolves when flow ends; no status payload |
 | `launch(appId?, success, error)` | Not exposed; use store URLs or `@capgo/capacitor-native-market` |
-| `errorCallback` | Promise rejection on start failure |
+| `errorCallback` | Promise rejection on start failure (Android only; iOS and web always resolve) |
 | Not in Cordova | `getPluginVersion()` |
 | Cordova plugin install | `bun add @capgo/capacitor-in-app-review` plus `bunx cap sync` |
 
