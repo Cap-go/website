@@ -79,7 +79,7 @@ export async function ensureTrackingConsent() {
 window.plugins.impacTracking.canRequestTracking((can) => {
   if (can) {
     window.plugins.impacTracking.requestTracking(
-      {},
+      JSON.stringify({ title: 'Allow tracking?', text: 'Used for relevant ads.' }),
       (result) => console.log(result),
       (err) => console.error(err),
     );
@@ -97,14 +97,14 @@ if (status === 'notDetermined') {
 }
 ```
 
-Cordova `requestTracking` accepts an `info` object for a pre-prompt screen. Capgo has no equivalent argument: show your explainer in app UI, then call `requestPermission()`.
+Cordova `requestTracking` accepts an `info` argument for a pre-prompt screen. Pass a JSON string of a `TrackingRequestInfo` object, for example `JSON.stringify(info)`. Passing a plain object skips the pre-prompt and requests ATT directly. Capgo has no equivalent argument: show your explainer in app UI, then call `requestPermission()`.
 
 ### API mapping table
 
 | cordova-plugin-tracking-transparency (`window.plugins.impacTracking`) | @capgo/capacitor-app-tracking-transparency |
 | --- | --- |
 | `canRequestTracking(success)` | `getStatus()` then check `status === 'notDetermined'` |
-| `trackingAvailable(success)` | `getStatus()`; compare to `authorized` before enabling trackers |
+| `trackingAvailable(success)` | On iOS, `getStatus()` then `status === 'authorized'` before enabling trackers; on Android and web use a separate consent flow (status is always `authorized`) |
 | `requestTracking(info, success, error)` | `requestPermission()` returns `{ status }`; build the pre-prompt screen yourself (no `info` payload) |
 | Callback result payloads | `authorized`, `denied`, `restricted`, `notDetermined` |
 | `cordova.addConstructor` install | Standard Capacitor import |
