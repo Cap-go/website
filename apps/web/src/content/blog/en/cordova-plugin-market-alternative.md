@@ -19,14 +19,14 @@ faq:
   - question: "What is the best cordova-plugin-market alternative in Capacitor?"
     answer: "@capgo/capacitor-native-market maps market.open to openStoreListing, adds openDevPage, openCollection, openEditorChoicePage, and search with promises instead of cordova.exec callbacks."
   - question: "Does cordova-plugin-market support Play Store search?"
-    answer: "On Android, yes. The Cordova module exposes cordova.plugins.market.search(key). Capgo maps that to NativeMarket.search on Android only; calling search on iOS throws."
+    answer: "Yes. The Cordova module exposes cordova.plugins.market.search(key). Capgo maps that to NativeMarket.search({ terms }), which opens Play Store search on Android and App Store search on iOS."
   - question: "Is cordova-plugin-market still maintained?"
     answer: "npm lists cordova-plugin-market at version 1.2.0. The last version publish on the registry timeline is 31 August 2017. Source: xmartlabs/cordova-plugin-market on GitHub."
   - question: "Where are the docs?"
     answer: "https://capgo.app/docs/plugins/native-market/, npm @capgo/capacitor-native-market, and GitHub Cap-go/capacitor-native-market."
 ---
 
-The practical **cordova-plugin-market alternative** for a Capacitor app is [`@capgo/capacitor-native-market`](/plugins/capacitor-native-market/). It replaces `cordova.plugins.market` and `cordova.exec` callbacks with `NativeMarket` promises, keeps store listing and Android Play Store search behavior, and adds developer pages, collections, and editor choice deep links on Android. This guide lists npm facts, install steps, usage, and a Cordova to Capacitor API map.
+The practical **cordova-plugin-market alternative** for a Capacitor app is [`@capgo/capacitor-native-market`](/plugins/capacitor-native-market/). It replaces `cordova.plugins.market` and `cordova.exec` callbacks with `NativeMarket` promises, keeps store listing and store search behavior on Android and iOS, and adds developer pages, collections, and editor choice deep links on Android. This guide lists npm facts, install steps, usage, and a Cordova to Capacitor API map.
 
 ## Why leave cordova-plugin-market in Capacitor
 
@@ -55,7 +55,6 @@ Use the bundle identifier on iOS and the application id on Android when opening 
 ## Usage example
 
 ```ts
-import { Capacitor } from '@capacitor/core';
 import { NativeMarket } from '@capgo/capacitor-native-market';
 
 export async function openOurStorePage() {
@@ -65,10 +64,12 @@ export async function openOurStorePage() {
 }
 
 export async function findSimilarApps() {
-  if (Capacitor.getPlatform() !== 'android') return;
+  // Opens Play Store search on Android and App Store search on iOS.
   await NativeMarket.search({ terms: 'capacitor plugins' });
 }
 ```
+
+On iOS, `search` opens an `itms-apps://` App Store search URL. If iOS cannot open that URL, the promise may never settle, so do not block your UI waiting on it.
 
 ## Migrating from Cordova to Capacitor
 
@@ -83,13 +84,10 @@ cordova.plugins.market.search('photo editor', { success: () => {} });
 
 ```ts
 // After (Capacitor)
-import { Capacitor } from '@capacitor/core';
 import { NativeMarket } from '@capgo/capacitor-native-market';
 
 await NativeMarket.openStoreListing({ appId: 'com.example.app' });
-if (Capacitor.getPlatform() === 'android') {
-  await NativeMarket.search({ terms: 'photo editor' });
-}
+await NativeMarket.search({ terms: 'photo editor' });
 ```
 
 ### API mapping table
@@ -97,7 +95,7 @@ if (Capacitor.getPlatform() === 'android') {
 | cordova-plugin-market (`cordova.plugins.market`) | @capgo/capacitor-native-market |
 | --- | --- |
 | `open(appId, callbackContext)` | `openStoreListing({ appId, country? })` (on iOS use bundle ID, not App Store id or short name) |
-| `search(key, callbackContext)` (Android) | `search({ terms })` (Android only) |
+| `search(key, callbackContext)` | `search({ terms })` (Play Store search on Android, App Store search on iOS) |
 | `callbackContext.success` / `error` | Promise resolve / reject |
 | Not in Cordova | `openDevPage({ devId })` (Android only) |
 | Not in Cordova | `openCollection({ name })` (Android only) |
