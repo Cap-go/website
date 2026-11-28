@@ -50,7 +50,7 @@ bun add @capgo/capacitor-sim
 bunx cap sync
 ```
 
-On Android 6+, declare `READ_PHONE_STATE` in the manifest and call `requestPermissions()` before reading SIM data. iOS does not prompt; carrier fields can be placeholders on iOS 16.4+ (see Capgo `definitions.ts` and upstream iOS discussion).
+On Android 6+, declare `READ_PHONE_STATE` in the manifest. The native bridge reports `readPhoneState` and `readPhoneNumbers` from `checkPermissions()` / `requestPermissions()`; iOS returns `readSimCard`. `getSimCards()` also requests missing Android permissions when you call it directly. Carrier fields can be placeholders on iOS 16.4+ (see Capgo `definitions.ts` and upstream iOS discussion).
 
 ## Usage example
 
@@ -58,15 +58,13 @@ On Android 6+, declare `READ_PHONE_STATE` in the manifest and call `requestPermi
 import { Sim } from '@capgo/capacitor-sim';
 
 export async function logCarrierInfo() {
-  const status = await Sim.checkPermissions();
-  if (status.readSimCard !== 'granted') {
-    const requested = await Sim.requestPermissions();
-    if (requested.readSimCard !== 'granted') return;
-  }
-
-  const { simCards } = await Sim.getSimCards();
-  for (const sim of simCards) {
-    console.log(sim.carrierName, sim.isoCountryCode, sim.mobileCountryCode, sim.mobileNetworkCode);
+  try {
+    const { simCards } = await Sim.getSimCards();
+    for (const sim of simCards) {
+      console.log(sim.carrierName, sim.isoCountryCode, sim.mobileCountryCode, sim.mobileNetworkCode);
+    }
+  } catch (err) {
+    console.error(err);
   }
 }
 ```
@@ -85,10 +83,12 @@ window.plugins.sim.getSimInfo(
 // After (Capacitor)
 import { Sim } from '@capgo/capacitor-sim';
 
-const { simCards } = await Sim.getSimCards();
-if (simCards.length === 0) return;
-const primary = simCards[0];
-console.log(primary.carrierName, primary.mobileCountryCode, primary.mobileNetworkCode);
+export async function logPrimarySim() {
+  const { simCards } = await Sim.getSimCards();
+  if (simCards.length === 0) return;
+  const primary = simCards[0];
+  console.log(primary.carrierName, primary.mobileCountryCode, primary.mobileNetworkCode);
+}
 ```
 
 ```js
@@ -111,8 +111,8 @@ await Sim.requestPermissions();
 | `info.mcc` | `sim.mobileCountryCode` |
 | `info.mnc` | `sim.mobileNetworkCode` |
 | `info.allowsVOIP` (iOS, Cordova README) | `sim.allowsVOIP` |
-| Android `hasReadPermission` | `checkPermissions()` returns `{ readSimCard }` |
-| Android `requestReadPermission` | `requestPermissions()` |
+| Android `hasReadPermission` | `checkPermissions()` returns `{ readPhoneState, readPhoneNumbers? }` on Android; `{ readSimCard }` on iOS |
+| Android `requestReadPermission` | `requestPermissions()` (same shape) or implicit prompt inside `getSimCards()` |
 | Single SIM object | `simCards[0]` or iterate all slots |
 | `info.cards[]` (Android, `READ_PHONE_STATE`) | `{ simCards }` array |
 | `info.phoneNumber` or `cards[].phoneNumber` (Android, README) | `sim.number` |
