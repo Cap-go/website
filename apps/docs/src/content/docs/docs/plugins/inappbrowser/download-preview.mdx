@@ -1,0 +1,61 @@
+---
+title: Download preview none
+description: "Save managed downloads without any preview by setting downloadPreview to none, then handle the file in your own app."
+sidebar:
+  order: 5
+---
+
+## When to use it
+
+Requires the `@capgo/capacitor-inappbrowser` release that includes [capacitor-inappbrowser #796](https://github.com/Cap-go/capacitor-inappbrowser/pull/796/).
+
+Set `downloadPreview: 'none'` on `openWebView()` when your app wants to save a file and handle it itself, for example to import it, upload it, or parse it. The plugin saves the file, emits `downloadCompleted`, and stays on the current page. It does not open the in-app preview, the Quick Look sheet, or the Android open with sheet.
+
+It works on Android and iOS and needs `handleDownloads: true`. The web implementation does not manage downloads.
+
+## Preview modes
+
+| `downloadPreview` | What happens after the file is saved | `handledBy` in `downloadCompleted` |
+| --- | --- | --- |
+| `'inAppBrowser'` (default) | Previewable files (PDF, images, text, JSON) reopen inside the same WebView. | `'inAppBrowser'` |
+| `'systemPreview'` | The system Quick Look preview opens. iOS only, ignored on Android. | `'systemPreview'` |
+| `'none'` | Nothing opens. Your app owns the file. | `'none'` |
+
+## Example
+
+Register `downloadCompleted` before opening the WebView, read `path` from the event, and move or process the file in your own code.
+
+```typescript
+import { InAppBrowser } from '@capgo/capacitor-inappbrowser';
+
+const completed = await InAppBrowser.addListener('downloadCompleted', (event) => {
+  if (event.handledBy !== 'none') {
+    return;
+  }
+
+  // The file is saved. Import, upload, or parse it here.
+  console.log('Saved download', event.path, event.mimeType);
+});
+
+const failed = await InAppBrowser.addListener('downloadFailed', (event) => {
+  console.warn('Download failed', event.sourceUrl, event.error);
+});
+
+await InAppBrowser.openWebView({
+  url: 'https://example.com/reports',
+  handleDownloads: true,
+  downloadPreview: 'none',
+});
+
+// When the session ends or your component tears down:
+await completed.remove();
+await failed.remove();
+```
+
+## Notes
+
+- Without `handleDownloads: true`, `downloadPreview` has no effect.
+- Any other value than `'inAppBrowser'`, `'systemPreview'`, or `'none'` rejects the `openWebView()` call.
+- The saved file lives in the plugin's temporary storage. Copy it somewhere permanent if you need to keep it.
+
+See the [Getting Started](/docs/plugins/inappbrowser/getting-started/) page for the other managed WebView options, and the [plugin README](https://github.com/Cap-go/capacitor-inappbrowser#readme) for the full API reference.
