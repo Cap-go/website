@@ -55,9 +55,32 @@ On Android 6+, declare `READ_PHONE_STATE` in the manifest. The native bridge rep
 ## Usage example
 
 ```ts
+import { Capacitor } from '@capacitor/core';
 import { Sim } from '@capgo/capacitor-sim';
 
+type SimPermissionStatus = Awaited<ReturnType<typeof Sim.checkPermissions>> & {
+  readPhoneState?: 'granted' | 'denied' | 'prompt';
+  readPhoneNumbers?: 'granted' | 'denied' | 'prompt';
+};
+
+function hasSimReadAccess(status: SimPermissionStatus): boolean {
+  if (Capacitor.getPlatform() === 'android') {
+    if (status.readPhoneState !== 'granted') return false;
+    if (status.readPhoneNumbers !== undefined && status.readPhoneNumbers !== 'granted') {
+      return false;
+    }
+    return true;
+  }
+  return status.readSimCard === 'granted';
+}
+
 export async function logCarrierInfo() {
+  let status = await Sim.checkPermissions();
+  if (!hasSimReadAccess(status)) {
+    status = await Sim.requestPermissions();
+    if (!hasSimReadAccess(status)) return;
+  }
+
   try {
     const { simCards } = await Sim.getSimCards();
     for (const sim of simCards) {
@@ -68,6 +91,8 @@ export async function logCarrierInfo() {
   }
 }
 ```
+
+On Android, `@capgo/capacitor-sim` 8.0.55 maps manifest aliases to `readPhoneState` and `readPhoneNumbers` in the permission result. iOS returns `readSimCard: 'granted'` without a prompt. TypeScript still types `PermissionStatus` as `{ readSimCard }`, so the helper above matches runtime on both platforms.
 
 ## Migrating from Cordova to Capacitor
 
