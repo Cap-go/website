@@ -67,7 +67,7 @@ const { available } = await BluetoothLowEnergy.isAvailable();
 ### `initialize`
 
 Initialize the BLE plugin.
-Must be called before any other method.
+Must be called before any other method, except `addListener()`. Register `adapterStateChanged` before calling `initialize()` so the initial iOS state event is not missed.
 
 ```typescript
 import { BluetoothLowEnergy } from '@capgo/capacitor-bluetooth-low-energy';
