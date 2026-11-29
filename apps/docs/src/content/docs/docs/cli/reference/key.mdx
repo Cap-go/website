@@ -78,13 +78,13 @@ Keep the vault secret in a password manager: Capgo cannot recover it.
 #### <a id="key-vault-push"></a> 🔹 **Push**
 
 ```bash
-npx @capgo/cli@latest key vault push
+bunx @capgo/cli@latest key vault push
 ```
 
 Encrypt .capgo_key_v2 (or --key) locally and store the ciphertext in the Capgo key vault. Needs app settings permission (app.update_settings).
 Examples:
-  npx @capgo/cli@latest key vault push --generate-secret
-  npx @capgo/cli@latest key vault push com.example.app --replace --vault-secret-file ./vault-secret.txt
+  bunx @capgo/cli@latest key vault push --generate-secret
+  bunx @capgo/cli@latest key vault push com.example.app --replace --vault-secret-file ./vault-secret.txt
 Without --vault-secret-file or CAPGO_KEY_VAULT_SECRET set by your secret store or CI, the secret is asked in a hidden prompt. Never type it inline on the command line: shells save it in their history.
 
 **Options:**
@@ -103,7 +103,7 @@ Without --vault-secret-file or CAPGO_KEY_VAULT_SECRET set by your secret store o
 #### <a id="key-vault-pull"></a> 🔹 **Pull**
 
 ```bash
-npx @capgo/cli@latest key vault pull
+bunx @capgo/cli@latest key vault pull
 ```
 
 Decrypt the key stored in the Capgo key vault on this machine and write it (mode 600). Needs app.upload_bundle. Prefer bundle upload --key-vault, which never writes the key to disk.
@@ -111,7 +111,7 @@ Decrypt the key stored in the Capgo key vault on this machine and write it (mode
 **Example:**
 
 ```bash
-npx @capgo/cli@latest key vault pull com.example.app --out .capgo_key_v2
+bunx @capgo/cli@latest key vault pull com.example.app --out .capgo_key_v2
 ```
 
 **Options:**
@@ -128,7 +128,7 @@ npx @capgo/cli@latest key vault pull com.example.app --out .capgo_key_v2
 #### <a id="key-vault-status"></a> 🔹 **Status**
 
 ```bash
-npx @capgo/cli@latest key vault status
+bunx @capgo/cli@latest key vault status
 ```
 
 Show the stored key's revision and public key fingerprint, and whether it matches this project.
@@ -136,7 +136,7 @@ Show the stored key's revision and public key fingerprint, and whether it matche
 **Example:**
 
 ```bash
-npx @capgo/cli@latest key vault status com.example.app
+bunx @capgo/cli@latest key vault status com.example.app
 ```
 
 **Options:**
@@ -150,7 +150,7 @@ npx @capgo/cli@latest key vault status com.example.app
 #### <a id="key-vault-delete"></a> 🗑️ **Delete**
 
 ```bash
-npx @capgo/cli@latest key vault delete
+bunx @capgo/cli@latest key vault delete
 ```
 
 Delete the encrypted key from the Capgo key vault. Keep your own backup first.
@@ -158,7 +158,7 @@ Delete the encrypted key from the Capgo key vault. Keep your own backup first.
 **Example:**
 
 ```bash
-npx @capgo/cli@latest key vault delete com.example.app --yes
+bunx @capgo/cli@latest key vault delete com.example.app --yes
 ```
 
 **Options:**

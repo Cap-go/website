@@ -295,19 +295,19 @@ The key vault is optional. It lets you keep one end-to-end encrypted copy of you
 - Reading the encrypted key requires `app.upload_bundle`. Storing, replacing or deleting it requires `app.update_settings`, plus MFA for console sessions when MFA is enabled. Audit logs record the fingerprint and revision, never the key.
 
 <Aside type="caution" title="Keep the vault secret safe">
-Capgo cannot recover a lost vault secret. Store it in your password manager and CI secret store. Never type it inline on a command line (`CAPGO_KEY_VAULT_SECRET=value npx ...`): shells keep it in their history. Your own key backup keeps working either way.
+Capgo cannot recover a lost vault secret. Store it in your password manager and CI secret store. Never type it inline on a command line (`CAPGO_KEY_VAULT_SECRET=value bunx ...`): shells keep it in their history. Your own key backup keeps working either way.
 </Aside>
 
 **Store the key** (generates a 256-bit vault secret and prints it once):
 
 ```shell
-npx @capgo/cli@latest key vault push --generate-secret
+bunx @capgo/cli@latest key vault push --generate-secret
 ```
 
 **Sign an upload with it** (in CI, inject `CAPGO_KEY_VAULT_SECRET` from your secret store; locally you are prompted for it):
 
 ```shell
-npx @capgo/cli@latest bundle upload --key-vault --channel production
+bunx @capgo/cli@latest bundle upload --key-vault --channel production
 ```
 
 The same option works with `bundle zip --for-upload --key-vault --json` for the hosted MCP flow, the local MCP `capgo_upload_bundle` tool (`useKeyVault`), and the SDK (`uploadBundle({ useKeyVault: true })`). Use `key vault status`, `key vault pull` and `key vault delete` to inspect, restore or remove it.
