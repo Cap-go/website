@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Audio Unit host app, 2.1 Information Needed, ten day wait then expedite">
+  <title>Audio Unit host app, 2.1 Information Needed, ten day wait then expedite</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="32" y="52" width="112" height="96" rx="12" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="44" y="64" width="88" height="20" rx="6" fill="#374151"/>
+  <rect x="44" y="92" width="56" height="40" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="52" y="118" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">AU</text>
+  <path d="M148 100 H168" stroke="#44BCFF" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="176" y="56" width="112" height="88" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="188" y="78" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="600">2.1</text>
+  <rect x="188" y="88" width="80" height="8" rx="4" fill="#9CA3AF" opacity="0.5"/>
+  <rect x="188" y="104" width="64" height="8" rx="4" fill="#9CA3AF" opacity="0.35"/>
+  <text x="188" y="128" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">info needed</text>
+  <circle cx="72" cy="168" r="22" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <path d="M72 156 V168 L80 174" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <text x="48" y="192" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7">10 days</text>
+  <rect x="200" y="152" width="96" height="36" rx="10" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <path d="M212 170 L228 178 L252 162" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+  <text x="208" y="182" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">expedite 5m</text>
+  <rect x="248" y="28" width="52" height="18" rx="9" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="256" y="40" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">30 min</text>
+</svg>
