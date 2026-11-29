@@ -402,5 +402,12 @@
   "missing-terms-of-use-link-in-description-and-weekly-price-confirmation-fixed-in-four-minutes": null,
   "random-anonymous-chat-rejected-1-2-identify-other-user-and-accept-first": null,
   "fourteen-days-in-review-then-4-3-spam-overturned-on-a-call-with-app-review": null,
-  "app-shown-as-cfbundlename-on-english-devices-for-nine-days-2-3-8": null
+  "app-shown-as-cfbundlename-on-english-devices-for-nine-days-2-3-8": null,
+  "audio-unit-host-app-2-1-information-needed-then-ten-days-until-expedite-approved-in-five-minutes": null,
+  "focus-app-stopped-by-automated-checks-missing-eula-link-and-family-controls-entitlement": {
+    "src": "/app-store-refusal-horror-story/screenshots/focus-app-stopped-by-automated-checks-missing-eula-link-and-family-controls-entitlement.webp",
+    "alt": "Two automated App Review messages, one about a missing Terms of Use link and one about the missing Family Controls entitlement, with product names hidden",
+    "width": 1008,
+    "height": 1340
+  }
 }
