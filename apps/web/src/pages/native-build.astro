@@ -576,8 +576,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             </h3>
             <p class="sub">{copy('native_build_v2_tile_sec_sub')}</p>
             <div class="more">
-              Credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>, are sent only to ephemeral build envs over HTTPS, and are wiped the
-              instant the build ends. Logs stream to your terminal and are never written to Capgo disk.
+              By default, credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>. Build copies are sent only to ephemeral build envs over
+              HTTPS and wiped when the build ends. You can opt in to storing them on Capgo, encrypted at rest and removable at any time. Logs stream to your terminal and are
+              never written to Capgo disk.
             </div>
           </div>
 
