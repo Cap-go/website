@@ -114,7 +114,10 @@ const listeners = await Promise.all([
     }
   }),
   InAppBrowser.addListener('downloadCompleted', finish),
-  InAppBrowser.addListener('downloadFailed', finish),
+  InAppBrowser.addListener('downloadFailed', ({ downloadId, error }) => {
+    console.warn('Download failed, file not saved:', error);
+    finish({ downloadId });
+  }),
   InAppBrowser.addListener('downloadCancelled', finish),
 ]);
 
