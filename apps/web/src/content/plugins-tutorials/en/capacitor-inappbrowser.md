@@ -22,7 +22,7 @@ npx cap sync
 - App-to-page communication with `postMessage()`, page-to-app communication with `window.mobileApp.postMessage(...)`, and script injection with `executeScript()`.
 - Download handling, native-first proxy rules, popup control, Google Pay support, `_blank` link handling, and hidden preloadable browser instances.
 - `deepLinkPrevented` when `preventDeeplink: true` blocks a link that would leave the managed WebView (Android and iOS only; requires `@capgo/capacitor-inappbrowser` 8.28.0+; [deep link prevented guide](/docs/plugins/inappbrowser/deep-link-prevented/)).
-- Download lifecycle events (`downloadStarted`, `downloadProgress`, `downloadCompleted`, `downloadFailed`, `downloadCancelled`) and `cancelDownload()` for files saved with `handleDownloads: true` (Android and iOS only; requires `@capgo/capacitor-inappbrowser` 8.28.0+; [download progress guide](/docs/plugins/inappbrowser/download-events/)).
+- Download lifecycle events (`downloadStarted`, `downloadProgress`, `downloadCompleted`, `downloadFailed`, `downloadCancelled`) and `cancelDownload()` for files saved with `handleDownloads: true` (Android and iOS only; requires `@capgo/capacitor-inappbrowser` 8.29.0+; [download progress guide](/docs/plugins/inappbrowser/download-events/)).
 
 ## Common Use Cases
 
