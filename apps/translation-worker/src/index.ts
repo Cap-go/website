@@ -4058,9 +4058,19 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
         checked = toCachedResponse(checked, knownSourceHash ?? undefined)
         // The page may have come from the edge cache, so read its page memory back from R2
         // instead of overwriting the stored record without it.
-        const storedPage = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
-        const keptMemory = storedPage && readTranslationSourceHash(storedPage) === knownSourceHash ? storedPageMemoryOf(storedPage) : undefined
-        await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory)
+        let storedPage: Response | null | undefined
+        try {
+          storedPage = await readStoredTranslatedResponse(env, requestUrl, locale)
+        } catch (error) {
+          console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+        }
+        if (storedPage === undefined) {
+          // R2 read failed: refill the edge cache only, and leave the stored record intact.
+          await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
+        } else {
+          const keptMemory = storedPage && readTranslationSourceHash(storedPage) === knownSourceHash ? storedPageMemoryOf(storedPage) : undefined
+          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory)
+        }
         cacheState = 'HIT'
       } else {
         await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
