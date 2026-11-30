@@ -136,6 +136,8 @@ type PartialTranslationState = {
   batchCount: number
   translatedBatches: string[][]
   updatedAt: number
+  // Page memory collected by earlier jobs, so the final stored page keeps all of it.
+  memory?: Record<string, string>
 }
 type StoredTranslatedResponse = {
   cacheVersion: string
@@ -2826,6 +2828,7 @@ function partialTranslationStateFrom(value: unknown, locale: Locale, sourceHash:
     batchCount,
     translatedBatches: record.translatedBatches,
     updatedAt: record.updatedAt,
+    memory: isStringRecord(record.memory) ? record.memory : undefined,
   }
 }
 
@@ -2855,10 +2858,10 @@ function isStringRecord(value: unknown): value is Record<string, string> {
   return !!record && Object.values(record).every((item) => typeof item === 'string')
 }
 
-// Page memory is keyed by the memory entry's file name: it already encodes the memory
-// version, locale and source text, so a version bump or edited text never matches.
+// Page memory is keyed by the memory entry name without its store prefix. It keeps the
+// memory version, locale and source text hash, so a version bump or edited text never matches.
 function pageMemoryName(memoryKey: string): string {
-  return memoryKey.slice(memoryKey.lastIndexOf('/', memoryKey.lastIndexOf('/') - 1) + 1)
+  return memoryKey.replace(/^memory\//, '')
 }
 
 type PageMemory = { get(name: string): string | undefined; set(name: string, value: string): unknown }
@@ -3773,6 +3776,7 @@ async function refreshCacheIncrementally(
     console.log('Translation source changed during continuation', { pathname: requestUrl.pathname, locale })
   }
   const translatedBatches = state?.translatedBatches ?? []
+  for (const [name, value] of Object.entries(state?.memory ?? {})) pageMemory.set(name, value)
 
   const jobDeadline = Date.now() + 8 * 60 * 1000
   let translatedInThisJob = 0
@@ -3792,6 +3796,7 @@ async function refreshCacheIncrementally(
         batchCount: batches.length,
         translatedBatches,
         updatedAt: Date.now(),
+        memory: Object.fromEntries(pageMemory),
       })
     }
   }
@@ -3804,6 +3809,7 @@ async function refreshCacheIncrementally(
       batchCount: batches.length,
       translatedBatches,
       updatedAt: Date.now(),
+      memory: Object.fromEntries(pageMemory),
     })
     await putTranslationPendingMarkerSafely(requestUrl, locale, 'continue', priority, sourceHash)
     await coordinatorAction(
@@ -4050,7 +4056,11 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
         // The source still matches exactly. Renew the stored page without rebuilding
         // batches, reading segment memory or calling AI.
         checked = toCachedResponse(checked, knownSourceHash ?? undefined)
-        await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone())
+        // The page may have come from the edge cache, so read its page memory back from R2
+        // instead of overwriting the stored record without it.
+        const storedPage = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
+        const keptMemory = storedPage && readTranslationSourceHash(storedPage) === knownSourceHash ? storedPageMemoryOf(storedPage) : undefined
+        await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory)
         cacheState = 'HIT'
       } else {
         await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)

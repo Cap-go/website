@@ -1107,6 +1107,25 @@ try {
       },
     }),
   )
+  // The stored record's page memory must survive the renewal, even though the page is
+  // served from the edge cache.
+  const unchangedStoreKey = await __translationWorkerTest.translationStoreKey('pages', unchangedUrl, 'de')
+  const unchangedHash = await __translationWorkerTest.translationSourceHash('de', currentBlogHtml)
+  storedTranslations.set(
+    unchangedStoreKey,
+    JSON.stringify({
+      cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+      locale: 'de',
+      sourceHash: unchangedHash,
+      translatedAt: Date.now() - 48 * 60 * 60 * 1000,
+      status: 200,
+      statusText: 'OK',
+      headers: [['content-type', 'text/html; charset=utf-8']],
+      bodyEncoding: 'text',
+      body: staleBlogHtml,
+      memory: { 'v/de/kept.txt': 'Behalten' },
+    }),
+  )
   const unchangedJobs = translationJobs.length
   const backgroundTasks: Promise<unknown>[] = []
   const unchangedResponse = await worker.fetch(new Request(unchangedUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => backgroundTasks.push(task) })
@@ -1114,6 +1133,8 @@ try {
   assert(unchangedResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'Unchanged stale source was not renewed')
   assert((await unchangedResponse.text()).includes('Übersetzter Anleitungstext'), 'Renewal discarded translated copy')
   assert(translationJobs.length === unchangedJobs, 'Unchanged source queued an unnecessary translation')
+  const renewedRecord = JSON.parse(storedTranslations.get(unchangedStoreKey) ?? '{}') as { memory?: Record<string, string>; translatedAt?: number }
+  assert(renewedRecord.memory?.['v/de/kept.txt'] === 'Behalten' && (renewedRecord.translatedAt ?? 0) > Date.now() - 60_000, 'Renewing a stale page dropped its page memory')
   assert(blogAiCalls === 0, 'Renewal called AI')
   const fetchesAfterRenewal = blogOriginFetches
   await worker.fetch(new Request(unchangedUrl), blogEnv as any)
@@ -1569,7 +1590,7 @@ try {
   const previousPage = new Map([[pageMemoryName, 'Annulez une version défectueuse en un clic']])
   const rebuiltResult = await __translationWorkerTest.translateBatchWithMemory(rebuilt.env, 'fr', [pageText], '', previousPage)
   assert(rebuiltResult[0] === 'Annulez une version défectueuse en un clic' && r2Reads === 0 && rebuilt.aiCalls() === 0, 'A page memory hit still read R2 or called Workers AI')
-  assert(pageMemoryName.startsWith('fr/') && !pageMemoryName.includes('memory/'), 'Page memory names should keep the locale and drop the store prefix')
+  assert(pageMemoryName.startsWith(`${__translationWorkerTest.TRANSLATION_MEMORY_VERSION}/fr/`), 'Page memory names must keep the memory version and locale')
 
   // New translations are collected for the next stored page; fallbacks are not.
   const collecting = createMemoryEnv((text) => (text === 'Overview' ? text : `Fr ${text}`))
