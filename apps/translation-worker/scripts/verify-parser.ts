@@ -801,7 +801,7 @@ Object.defineProperty(globalThis, 'caches', {
 try {
   const storedTranslations = new Map<string, string>()
   const translationJobs: Array<Record<string, unknown>> = []
-  const sourceHtml = '<!doctype html><html lang="en"><head><title>Docs title</title></head><body><main><h1>Read our guides</h1><p>About</p></main></body></html>'
+  let sourceHtml = '<!doctype html><html lang="en"><head><title>Docs title</title></head><body><main><h1>Read our guides</h1><p>About</p></main></body></html>'
   let capturedAiPayload: {
     pagePath?: string
     texts?: string[]
@@ -938,6 +938,21 @@ try {
   assert(translatedResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A completed cache-miss translation was not cached')
   assert(translatedHtml.includes('Leggi le guide'), 'A completed cache-miss translation did not contain the translated document')
   assert(translatedHtml.includes('Chi siamo'), 'A completed cache-miss translation did not keep context-backed About copy')
+
+  // A deploy that only changes markup rebuilds the page from its own stored translations:
+  // no Workers AI call and no per-segment memory read.
+  const storedItPage = [...storedTranslations].find(([key, value]) => key.startsWith('pages/') && value.includes('"locale":"it"'))
+  const storedItMemory = storedItPage ? (JSON.parse(storedItPage[1]) as { memory?: Record<string, string> }).memory : undefined
+  assert(storedItMemory && Object.values(storedItMemory).includes('Leggi le guide'), 'The stored page did not keep its translations')
+  for (const key of [...storedTranslations.keys()]) if (key.startsWith('memory/')) storedTranslations.delete(key)
+  __translationWorkerTest.clearIsolateTranslationMemory()
+  sourceHtml = sourceHtml.replace('<title>', '<link rel="stylesheet" href="/_astro/new-build.css"><title>')
+  capturedAiPayload = null
+  cacheEntries.clear()
+  await worker.queue({ messages: [{ body: { ...translationJobs[1], reason: 'stale', sourceHash: 'markup-changed' } as any }] }, env as any)
+  const rebuiltHtml = await (await worker.fetch(request, env as any)).text()
+  assert(capturedAiPayload === null, 'A markup-only rebuild called Workers AI')
+  assert(rebuiltHtml.includes('new-build.css') && rebuiltHtml.includes('Leggi le guide') && rebuiltHtml.includes('Chi siamo'), 'A markup-only rebuild lost its translations or the new markup')
 
   const staleBlogUrl = new URL('https://capgo.app/de/blog/capacitor-app-initialization-step-by-step-guide/')
   const staleBlogCacheKey = __translationWorkerTest.cacheKeyFor(staleBlogUrl, 'de')
@@ -1538,6 +1553,29 @@ try {
   const throwResult = await __translationWorkerTest.translateBatchWithMemory(throwing.env, 'fr', [throwText]).catch(() => null)
   assert(throwResult === null && throwing.store.get(throwMissKey) === dueMiss, 'A thrown AI retry was miscounted')
   assert(recovered[0] === 'Tarifs' && recovering.memory().length === 1 && recovering.misses().length === 0, 'A recovered segment kept its miss record')
+
+  // A rebuild reads the stored page's own translations instead of one R2 object per segment.
+  const pageText = 'Roll back a broken release in one click'
+  const pageMemoryName = __translationWorkerTest.pageMemoryName(await __translationWorkerTest.translationMemoryKey('fr', pageText, ''))
+  const rebuilt = createMemoryEnv(() => {
+    throw new Error('Workers AI must not be called for a page memory hit')
+  })
+  let r2Reads = 0
+  const countedGet = rebuilt.env.TRANSLATION_STORE.get.bind(rebuilt.env.TRANSLATION_STORE)
+  rebuilt.env.TRANSLATION_STORE.get = (async (...args: Parameters<typeof countedGet>) => {
+    r2Reads += 1
+    return await countedGet(...args)
+  }) as typeof countedGet
+  const previousPage = new Map([[pageMemoryName, 'Annulez une version défectueuse en un clic']])
+  const rebuiltResult = await __translationWorkerTest.translateBatchWithMemory(rebuilt.env, 'fr', [pageText], '', previousPage)
+  assert(rebuiltResult[0] === 'Annulez une version défectueuse en un clic' && r2Reads === 0 && rebuilt.aiCalls() === 0, 'A page memory hit still read R2 or called Workers AI')
+  assert(pageMemoryName.startsWith('fr/') && !pageMemoryName.includes('memory/'), 'Page memory names should keep the locale and drop the store prefix')
+
+  // New translations are collected for the next stored page; fallbacks are not.
+  const collecting = createMemoryEnv((text) => (text === 'Overview' ? text : `Fr ${text}`))
+  const collected = new Map<string, string>()
+  await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Channels route devices to bundles', 'Overview'], '', collected)
+  assert([...collected.values()].join() === 'Fr Channels route devices to bundles', 'Page memory kept a fallback or missed a new translation')
 
   const nativeBuild = __translationWorkerTest.protectTranslationTokens('Ship with Native Build, then a native build')
   assert(nativeBuild.text === 'Ship with __CAPGO_KEEP_0__, then a native build', 'Native Build was not protected with exact case, or generic native build was')
