@@ -4064,11 +4064,12 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
         } catch (error) {
           console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
         }
-        if (storedPage === undefined) {
-          // R2 read failed: refill the edge cache only, and leave the stored record intact.
+        if (storedPage === undefined || (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash)) {
+          // R2 read failed, or a newer page was stored meanwhile: refill the edge cache only,
+          // and leave the stored record intact.
           await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
         } else {
-          const keptMemory = storedPage && readTranslationSourceHash(storedPage) === knownSourceHash ? storedPageMemoryOf(storedPage) : undefined
+          const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
           await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory)
         }
         cacheState = 'HIT'
