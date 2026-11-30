@@ -124,8 +124,11 @@ export const PAY_AS_YOU_GO_MAU_THRESHOLD = 500
 
 // Best fit for the calculator: null means pay as you go (credits, no plan).
 export function recommendOption(plans: PricingPlan[], steps: CreditStep[], usage: PricingUsage, yearly: boolean): PricingPlan | null {
-  if (usage.mau < PAY_AS_YOU_GO_MAU_THRESHOLD) return null
-  return plans.length ? recommendPlan(plans, steps, usage, yearly) : null
+  if (!plans.length) return null
+  const plan = recommendPlan(plans, steps, usage, yearly)
+  if (usage.mau >= PAY_AS_YOU_GO_MAU_THRESHOLD) return plan
+  // Few MAU but heavy builds: a plan can still be cheaper than credits alone.
+  return estimateCost(steps, usage, plan, yearly).totalMonthly < estimateCost(steps, usage, null, yearly).totalMonthly ? plan : null
 }
 
 // Usage bar state: without a plan (pay as you go) nothing is over a quota,
