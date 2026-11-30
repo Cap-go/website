@@ -1,6 +1,22 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.116.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.116.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.116.0",
+    "pubDate": "2026-11-29T04:40:06.000Z",
+    "description": "🆕 Changelog Changed Updated the fast builder label to display as \"Fast builder\" in build variants. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.115.0...cli 8.116.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.115.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.115.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.115.0",
+    "pubDate": "2026-11-29T03:35:16.000Z",
+    "description": "🆕 Changelog Changed Optimized analytics data processing to stop forwarding redundant CLI events to PostHog, improving data quality and reducing unnecessary network overhead. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.114.6...cli 8.115.0"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app cli-8.114.6",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.114.6",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.114.6",
@@ -14,6 +30,30 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.114.5",
     "pubDate": "2026-11-29T01:56:19.000Z",
     "description": "🆕 Changelog Fixed CLI : Corrected the source from which MCP tools read configuration, ensuring they now read from the project directory rather than the spawn directory. Plugin : Stabilized plugin state caching to prevent unnecessary refreshes; state is now retained until a new publication explicitly replaces it. Changed Database : Refactored the implementation to use plain SQL instead of relying on a database extension, improving portability and reducing dependency complexity. 🔗 Full Change..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-22.80.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.80.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.80.1",
+    "pubDate": "2026-11-29T19:10:51.000Z",
+    "description": "🆕 Changelog Fixed Refreshed plan status for build only applications to ensure accurate billing and status representation. Resolved plan status updates following cycle rollover, ensuring that subscription states reflect the correct billing period immediately after the new cycle begins. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.116.0...capgo 22.80.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-22.80.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.80.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.80.0",
+    "pubDate": "2026-11-29T04:41:22.000Z",
+    "description": "🆕 Changelog Added Support for \"Fast builder\" as a build variant name, improving clarity and consistency in build configuration displays. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.115.0...capgo 22.80.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-22.79.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.79.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.79.0",
+    "pubDate": "2026-11-29T03:36:58.000Z",
+    "description": "🆕 Changelog Changed Stop forwarding redundant CLI events to PostHog to streamline analytics data and reduce noise in reporting. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.114.6...capgo 22.79.0"
   },
   {
     "category": "changelog",
@@ -278,46 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.68.0",
     "pubDate": "2026-11-24T15:42:40.000Z",
     "description": "🆕 Changelog Added Onboarding : Added a new setup flow that allows you to select the Builder setup method directly, rather than selecting a specific platform first. This streamlines the initial configuration process for users targeting the Builder environment. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.67.2...capgo 22.68.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.67.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.2",
-    "pubDate": "2026-11-24T11:32:00.000Z",
-    "description": "🆕 Changelog Fixed Corrected the label on the dashboard's bundle share card to accurately display \"Update Offers\" instead of \"Running Devices\" 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.67.1...capgo 22.67.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.67.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.1",
-    "pubDate": "2026-11-23T19:28:08.000Z",
-    "description": "🆕 Changelog Fixed Corrected the display of local currency credit prices to ensure they are rounded to whole cents, resolving potential display inaccuracies in user facing credit information. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.110.0...capgo 22.67.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.110.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.110.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.110.0",
-    "pubDate": "2026-11-22T20:46:15.000Z",
-    "description": "🆕 Changelog Added Enabled preservation of iOS simulator build artifacts for pull requests, allowing developers to access and download these builds after the CI/CD pipeline completes. Implemented sampling for download progress by attempt in the statistics module to provide more granular performance insights. Fixed Resolved an issue where saved simulator IPAs could not be opened from the build history, ensuring reliable access to previously generated build artifacts. Fixed the billing payment ..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.109.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.109.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.109.1",
-    "pubDate": "2026-11-22T11:47:16.000Z",
-    "description": "🆕 Changelog Fixed Clarified error messaging when registering an app ID that is already in use. The message now explicitly states that only the Capgo setting is modified, rather than implying a general conflict. Decoupled CI worker deployments from the read replica subscription refresh process to improve deployment reliability and prevent unintended side effects during the refresh cycle. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.109.0...cli 8.109.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.67.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.67.0",
-    "pubDate": "2026-11-22T20:49:48.000Z",
-    "description": "🆕 Changelog Added iOS Pull Request Builds : Retain build artifacts for iOS simulator environments during pull request verification to streamline testing workflows. Plugin State Cache Prewarming : Automatically prewarm the plugin state cache for each region immediately after a publication event to reduce initial access latency. Fixed Plugin State Cache Refill : Corrected an issue where the plugin state cache was not properly refilled following late provider reads, ensuring data consistency an..."
   },
   {
     "category": "release",

@@ -1,11 +1,11 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17027,
+  "versionCount": 17032,
   "releaseCount": 7610,
-  "closedIssueCount": 1834,
-  "mergedPullRequestCount": 10569,
-  "resolvedItemCount": 12403,
+  "closedIssueCount": 1838,
+  "mergedPullRequestCount": 10573,
+  "resolvedItemCount": 12411,
   "totalStars": 3250,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -140,17 +140,17 @@
       "contributors": 55,
       "versionTags": 796,
       "releases": 240,
-      "closedIssues": 275,
-      "mergedPullRequests": 561
+      "closedIssues": 276,
+      "mergedPullRequests": 562
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6043,
+      "versionTags": 6048,
       "releases": 1000,
       "closedIssues": 423,
-      "mergedPullRequests": 2969
+      "mergedPullRequests": 2972
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -266,7 +266,7 @@
       "contributors": 43,
       "versionTags": 561,
       "releases": 210,
-      "closedIssues": 228,
+      "closedIssues": 229,
       "mergedPullRequests": 465
     },
     "Cap-go/capacitor-mqtt": {
@@ -1211,7 +1211,7 @@
       "contributors": 3,
       "versionTags": 40,
       "releases": 36,
-      "closedIssues": 4,
+      "closedIssues": 6,
       "mergedPullRequests": 21
     },
     "Cap-go/capacitor-keep-awake": {
