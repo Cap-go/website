@@ -944,7 +944,7 @@ try {
   const storedItPage = [...storedTranslations].find(([key, value]) => key.startsWith('pages/') && value.includes('"locale":"it"'))
   const storedItMemory = storedItPage ? (JSON.parse(storedItPage[1]) as { memory?: Record<string, string> }).memory : undefined
   assert(storedItMemory && Object.values(storedItMemory).includes('Leggi le guide'), 'The stored page did not keep its translations')
-  for (const key of [...storedTranslations.keys()]) if (key.startsWith('memory/')) storedTranslations.delete(key)
+  for (const key of storedTranslations.keys()) if (key.startsWith('memory/')) storedTranslations.delete(key)
   __translationWorkerTest.clearIsolateTranslationMemory()
   sourceHtml = sourceHtml.replace('<title>', '<link rel="stylesheet" href="/_astro/new-build.css"><title>')
   capturedAiPayload = null
