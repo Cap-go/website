@@ -627,10 +627,9 @@ const messages = {
   avoiding_system_restrictions: 'Avoiding System Restrictions.',
   avoiding_system_restrictions_desc: 'Using manual or electronic means to avoid any use limitations placed on a System, such as access and storage restrictions.',
   awesome_capacitor: 'Awesome Capacitor',
-  bandwidth: 'Bandwidth',
   bandwidth_explanation:
-    'Bandwidth only counts the bytes a device actually downloads from Capgo. With Delta updates (upload with --delta), a device downloads only the files that changed since the version it already has, so unchanged files cost nothing. Any file or full zip already cached at the edge does not count. If a download is interrupted, it resumes where it stopped, so the part already downloaded is not counted again.',
-  bandwidth_gb: 'Bandwidth (GiB)',
+    'No. Bandwidth is unlimited on every plan, including pay as you go. Capgo still measures it and shows it in your console, but never limits it, bills it, or charges it as overage or credits. Delta updates (upload with --delta) still make updates faster for your users, because a device downloads only the files that changed since the version it already has.',
+  is_bandwidth_limited: 'Is bandwidth limited or billed?',
   beautiful_native_experience: 'Beautiful native experience',
   become_a_sponsor: 'Become a sponsor',
   before_submitting_a_pr: 'Before submitting a PR to any of the repos, please make sure the following is done:',
@@ -1441,6 +1440,7 @@ const messages = {
   credit_requests_payment_title: '3. Credit Requests and Payment',
   credits_cost: 'Credits Cost',
   credits_usage_info: 'Credits are prepaid, valid for 1 year, and can be used with or without an active subscription. Plans can also use credits for usage beyond included limits.',
+  credits_bandwidth_unlimited_info: 'Bandwidth is unlimited on every plan and never uses credits.',
   menu_app_tagline: 'Test any bundle on a real phone',
   menu_cli_tagline: 'Ship updates and native builds from the terminal',
   menu_mcp_tagline: 'Agents that run Capgo from chat',
@@ -1475,7 +1475,7 @@ const messages = {
   pricing_compare_col_mau: 'Monthly active users',
   pricing_compare_lead: 'Monthly list prices for over-the-air updates, compared with EAS Update from Expo.',
   pricing_compare_note:
-    'EAS prices from expo.dev/pricing, checked September 2026: cheapest plan plus $0.005 per extra MAU. Compares MAU cost only; bandwidth, storage, and native builds are not included. Capgo prices are per month, billed yearly.',
+    'EAS prices from expo.dev/pricing, checked September 2026: cheapest plan plus $0.005 per extra MAU. Compares MAU cost only; EAS bandwidth charges, storage, and native builds are not included. Capgo bandwidth is unlimited on every plan. Capgo prices are per month, billed yearly.',
   pricing_compare_plan_suffix: 'plan',
   pricing_compare_title: 'What live updates cost at your scale',
   pricing_currency_auto: 'Based on your location',
@@ -1489,8 +1489,8 @@ const messages = {
   pricing_credits_cta_mobile: 'Buy credits instead.',
   pricing_calculator_cta: 'Calculate your price',
   pricing_explainer_bandwidth_body:
-    'Only bytes a device actually downloads count. With Delta updates, that means only the changed files. Files or zips already cached at the edge do not count, and interrupted downloads resume without counting twice.',
-  pricing_explainer_bandwidth_title: 'How is bandwidth counted?',
+    'No. Bandwidth is unlimited on every plan and with pay-as-you-go credits. We measure it and show it in your console, but never limit it or bill it.',
+  pricing_explainer_bandwidth_title: 'Is bandwidth limited?',
   pricing_explainer_build_body: "Time spent compiling your iOS and Android binaries on Capgo's macOS M4 machines. Extra build minutes use credits.",
   pricing_explainer_build_title: 'What are build hours?',
   pricing_native_build_queue_priority_label: 'Native build queue priority',
@@ -1962,7 +1962,7 @@ const messages = {
   enterprise_hero_stability_value: '99.9%',
   enterprise_hero_stability_detail: 'Uptime SLA, instant rollback, and global delivery for urgent fixes.',
   enterprise_hero_scale_label: 'Scale',
-  enterprise_hero_scale_detail: 'Large MAU, bandwidth, storage, teams, and multi-app portfolio limits.',
+  enterprise_hero_scale_detail: 'Large MAU, storage, teams, and multi-app portfolio limits, with unlimited bandwidth.',
   enterprise_hero_personalized_label: 'Personalized rollout',
   enterprise_hero_personalized_value: 'Dedicated team',
   enterprise_hero_personalized_detail: 'Private Slack or Teams channel, account manager, onboarding, and custom procurement.',
@@ -2016,7 +2016,7 @@ const messages = {
   enterprise_faq_sla_link: 'Read the Enterprise SLA',
   enterprise_faq_replication_q: 'Does regional replication multiply storage or bandwidth?',
   enterprise_faq_replication_a:
-    'No. Each bundle is counted once for storage, regardless of the delivery regions it serves. Bandwidth only counts the bytes devices download from Capgo: with Delta updates that is only the changed files, files or zips already cached at the edge do not count, and interrupted downloads resume without counting twice.',
+    'No. Each bundle is counted once for storage, regardless of the delivery regions it serves. Bandwidth is unlimited on every plan, so replication never adds a bandwidth cost.',
   enterprise_faq_replication_link: 'Read the pricing and usage FAQ',
   enterprise_faq_flavors_q: 'Should we use channels or separate app IDs for flavors?',
   enterprise_faq_flavors_a:
@@ -2124,7 +2124,7 @@ const messages = {
   enterprise_audience_label: 'Audience',
   enterprise_audit_signed_e2e: 'Audit logs, signed updates, and E2E encrypted updates',
   enterprise_audit_trail_label: 'Audit trail',
-  enterprise_capacity_desc: 'Higher MAU, bandwidth, and storage limits for large apps and multi-app portfolios.',
+  enterprise_capacity_desc: 'Higher MAU and storage limits for large apps and multi-app portfolios, with unlimited bandwidth.',
   enterprise_capacity_title: 'Capacity that keeps launches moving',
   enterprise_compliance_procurement_desc:
     'Second-year SOC 2 Type II (2026) and ISO 27001 (2026) controls, signed non-disclosure agreements, DPAs, and custom payment workflows are ready for enterprise review.',
@@ -2137,7 +2137,7 @@ const messages = {
   enterprise_custom_payment_process: 'Custom payment process',
   enterprise_dedicated_account_manager: 'Dedicated account manager',
   enterprise_dedicated_slack_teams: 'Dedicated Slack/Teams channel',
-  enterprise_delivery_detail: 'bandwidth for update rollouts',
+  enterprise_delivery_detail: 'unlimited bandwidth for update rollouts',
   enterprise_delivery_label: 'Delivery',
   enterprise_delta_updates: 'Delta updates',
   enterprise_device_logs_90_days: '90-day device logs',
@@ -2584,7 +2584,6 @@ const messages = {
   home_users_get_update_desc: 'The app checks Capgo in the background, downloads the bundle, and applies it on next launch with rollback protection.',
   hosting: 'Hosting',
   how_are_mau_counted: 'How are Monthly Active Users (MAU) counted?',
-  how_is_bandwidth_counted: 'How is Bandwidth Counted?',
   how_it_works_badge: 'HOW IT WORKS',
   how_it_works_card1_desc_part1: 'Install the open-source updater once and keep your normal native release flow.',
   how_it_works_card1_desc_part2: 'Future web fixes can move through Capgo.',
@@ -3148,7 +3147,6 @@ const messages = {
     'Build logs stream directly to your terminal via Server-Sent Events. See every step of your build in real-time - no waiting, no refreshing. Debug issues instantly as they happen.',
   native_build_view_docs: 'View Documentation',
   native_build_builder_badge: 'Native iOS and Android builds from any machine',
-  native_build_builder_bandwidth_month: 'GiB bandwidth/month',
   native_build_builder_build_hour: '{count} build hour{suffix}',
   native_build_builder_build_hours: '{count} build hours{suffix}',
   native_build_builder_build_minutes: '{count} build minutes{suffix}',
@@ -3337,7 +3335,6 @@ const messages = {
   now_available_on_mobile: 'Now available on mobile',
   npm_run_lint_passes:
     '<code>bun run lint</code> passes - this will check Rust and JavaScript code for common mistakes and errors using <code>Swiftlint</code> (for Swift) and <code>eslint</code> (for JavaScript and Java)',
-  of_bandwidth: 'of Bandwidth',
   of_storage: 'of Storage',
   offensive_content: 'Offensive Content.',
   offensive_content_desc:
@@ -3470,7 +3467,8 @@ const messages = {
   practicing_what_we_preach: 'Practicing What We Preach',
   premium_plugin_suite: 'Premium Plugin Suite',
   pricing: 'Pricing',
-  pricing_description: 'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees—scale by MAU, bandwidth, and storage.',
+  pricing_description:
+    'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees and unlimited bandwidth: scale by MAU and storage.',
   pricing_seo_tagline: 'Capacitor live update plans',
   pricing_teaser_link: 'Compare all plans and usage pricing',
   pricing_teaser_per_month: '/mo, billed yearly',
@@ -3479,7 +3477,8 @@ const messages = {
   pricing_proof_risk_title: 'Start by release risk',
   pricing_proof_upgrade_text: 'Move up when you need higher limits, more native build time, enterprise support, or a stronger compliance path.',
   pricing_proof_upgrade_title: 'Upgrade when process requires it',
-  pricing_proof_usage_text: 'Usage-based bandwidth, storage, MAU, and build credits make the buying conversation concrete for finance and engineering.',
+  pricing_proof_usage_text:
+    'Usage-based MAU, storage, and build credits with unlimited bandwidth make the buying conversation concrete for finance and engineering.',
   pricing_proof_usage_title: 'Scale by real usage',
   priority_bug_fixes_on_our_plugins: 'Priority bug fixes on our plugins',
   priority_plus_plan: 'Priority Plus',
@@ -6541,6 +6540,7 @@ const messages = {
   unauthorized_access_desc:
     'Accessing or using any System without permission, including attempting to probe, scan, or test the vulnerability of a System or to breach any security or authentication measures used by a System.',
   unlimited_live_updates: 'Unlimited Live Updates',
+  unlimited_bandwidth: 'Unlimited bandwidth',
   unscheduled_downtime_desc:
     "\"Unscheduled Downtime\" means the time, in minutes, that the applicable Services are not generally accessible and available to Customer's Permitted Users, excluding inaccessibility or unavailability due to Customer's or Permitted Users' acts or omissions, force majeure events, scheduled maintenance disclosed with at least 24 hours' notice by email, hacking or virus attacks, reasonable emergency maintenance or other product specific exclusions listed under SLA Exclusions.",
   unscheduled_downtime_title: '4.2 Unscheduled Downtime',
@@ -6552,7 +6552,6 @@ const messages = {
   updates_at_scale: 'updates at scale?',
   updates_by_month: 'Updates<br />by month',
   updates_delivered_per_month: 'Updates delivered per month',
-  updates_explanation: 'Part of the Bandwidth price calculation',
   updates_per_month: 'Updates per Month',
   updates_size: 'Updates Size<br />(MB)',
   uptime_commitment_desc:
@@ -6599,9 +6598,6 @@ const messages = {
   welcome_to_capgo: 'Welcome to Capgo',
   what_does_build_time_refer_to: 'What does "build time" refer to in the plans?',
   what_does_native_build_queue_priority_mean: 'What does native build queue priority mean?',
-  what_happens_if_i_reach_the_bandwidth_limit: 'What happens if I reach the Bandwidth limit?',
-  what_happens_if_i_reach_the_bandwidth_limit_answer:
-    "We'll notify you by email when you reach 50%, 70%, 90%, and 100% of your bandwidth limit. Once the limit is reached, update downloads will be blocked until your billing cycle resets, you upgrade to a plan with more bandwidth, or you purchase credits to cover the additional usage. Your app will continue to function with its current version.",
   what_happens_if_i_reach_the_mau_limit: 'What happens if I reach the Monthly Active Users (MAU) limit?',
   what_happens_if_i_reach_the_mau_limit_answer:
     "We'll send you email notifications when you reach 50%, 70%, 90%, and 100% of your MAU limit. Once you hit the limit, your updates will be blocked until the end of your billing cycle. To continue serving updates, you can upgrade to a higher plan or purchase credits to cover the additional usage.",

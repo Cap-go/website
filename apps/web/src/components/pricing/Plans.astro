@@ -248,6 +248,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                         {plan.name === 'Enterprise' && !enterpriseScale ? '+' : ''} {m.monthly_active_users({}, { locale })}
                       </span>
                       <span class="block text-gray-600">{m.unlimited_live_updates({}, { locale })}</span>
+                      <span class="block text-gray-600">{m.unlimited_bandwidth({}, { locale })}</span>
                     </span>
                   </li>
                   {features.buildTime && (

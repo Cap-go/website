@@ -26,3 +26,11 @@ test('pricing FAQ plan change and refund answers match localized copy', () => {
   expect(planChange?.answer).toContain('downgrades are applied at the end of your current billing cycle')
   expect(refunds?.answer).toContain('paid subscription fees are non-refundable')
 })
+
+test('pricing FAQ says bandwidth is unlimited and never billed', () => {
+  const questions = buildPricingFaqLdJsonQuestions('en', testUrls)
+  const bandwidth = questions.find((entry) => entry.question === 'Is bandwidth limited or billed?')
+
+  expect(bandwidth?.answer).toContain('Bandwidth is unlimited on every plan')
+  expect(questions.some((entry) => /bandwidth limit\b/i.test(entry.question))).toBe(false)
+})

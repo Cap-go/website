@@ -191,7 +191,6 @@ const content = {
 }
 
 const enterpriseMau = `${numberWithSpaces(payg?.mau ?? 1000000)}+`
-const enterpriseBandwidth = `${numberWithSpaces(payg?.bandwidth ?? 5000)}+ GiB/month`
 const enterpriseStorage = `${numberWithSpaces(payg?.storage ?? 100)}+ GiB`
 
 const heroProofPoints = [
@@ -361,7 +360,7 @@ const includedGroups = [
     title: m.enterprise_live_updates_at_scale({}, { locale }),
     items: [
       m.enterprise_feature_maus({ mau: enterpriseMau }, { locale }),
-      enterpriseBandwidth,
+      m.unlimited_bandwidth({}, { locale }),
       enterpriseStorage,
       m.enterprise_delta_updates({}, { locale }),
       m.enterprise_updates_under_100ms({}, { locale }),
