@@ -7087,7 +7087,7 @@ const messages = {
     'Yes. Pass --no-playstore-upload --output-upload. Capgo hosts the signed APK/AAB behind a download URL and QR. Read them back in CI with --output-record and build last-output.',
   native_build_v2_faq_q6: "What's your retention policy on logs and artifacts?",
   native_build_v2_faq_a6:
-    'Logs never stay on Capgo servers. They stream to your terminal, then disappear. Artifacts default to 1-hour TTL (up to 7 days). Credentials wiped when the build ends.',
+    'Logs never stay on Capgo servers. They stream to your terminal, then disappear. Artifacts default to 1-hour TTL (up to 7 days). Build copies of credentials are wiped when the build ends; credentials you choose to store on Capgo stay encrypted until you delete them.',
   native_build_v2_faq_q7: 'Is Capgo Builder a replacement for live updates?',
   native_build_v2_faq_a7:
     'No. They complement each other. Live Updates for JS, CSS, and assets. Builder when native code, plugins, permissions, icons, or SDKs need a new signed binary.',

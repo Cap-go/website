@@ -5679,7 +5679,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       const STATIC_IOS = `
 <span class="dim">$ </span><span class="cmd">capgo build request</span> <span class="flag">--platform</span> <span class="val">ios</span>
 <span class="ok">✔</span> Platform: <span class="val">iOS</span>  ·  App: <span class="val">com.acme.app</span>
-<span class="lock">🔒</span> <span class="ghost">Credentials never stored on Capgo servers. Used only during build, then deleted.</span>
+<span class="lock">🔒</span> <span class="ghost">Local credentials are never stored on Capgo servers. Used only during build, then deleted.</span>
 
 <span class="ok">✔</span> Build job created  ·  job_id <span class="kw">9c4f7a</span>
 <span class="ok">✔</span> Project zipped  ·  <span class="kw">12.4 MB</span>
@@ -5699,7 +5699,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       const STATIC_ANDROID = `
 <span class="dim">$ </span><span class="cmd">capgo build request</span> <span class="flag">--platform</span> <span class="val">android</span>
 <span class="ok">✔</span> Platform: <span class="val">Android</span>  ·  App: <span class="val">com.acme.app</span>
-<span class="lock">🔒</span> <span class="ghost">Keystore and service account never stored on Capgo servers. Used only during build, then deleted.</span>
+<span class="lock">🔒</span> <span class="ghost">Local keystore and service account are never stored on Capgo servers. Used only during build, then deleted.</span>
 
 <span class="ok">✔</span> Build job created  ·  job_id <span class="kw">b8e2d1</span>
 <span class="ok">✔</span> Project zipped  ·  <span class="kw">9.7 MB</span>
@@ -5738,7 +5738,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             replaceAll: true,
           },
           { t: 250, html: `\n<span class="ok">✔</span> App: <span class="val">com.acme.app</span>` },
-          { t: 250, html: `\n<span class="lock">🔒</span> <span class="ghost">Credentials never stored on Capgo servers. Used only during build, then deleted.</span>` },
+          { t: 250, html: `\n<span class="lock">🔒</span> <span class="ghost">Local credentials are never stored on Capgo servers. Used only during build, then deleted.</span>` },
           { t: 400, html: `\n` },
           { t: 200, html: `\n<span class="ok">✔</span> Build job created  ·  job_id <span class="kw">9c4f7a</span>` },
           { t: 250, html: `\n` },
@@ -5773,7 +5773,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
           { t: 250, html: `\n<span class="ok">✔</span> App: <span class="val">com.acme.app</span>` },
           {
             t: 250,
-            html: `\n<span class="lock">🔒</span> <span class="ghost">Keystore and service account never stored on Capgo servers. Used only during build, then deleted.</span>`,
+            html: `\n<span class="lock">🔒</span> <span class="ghost">Local keystore and service account are never stored on Capgo servers. Used only during build, then deleted.</span>`,
           },
           { t: 400, html: `\n` },
           { t: 200, html: `\n<span class="ok">✔</span> Build job created  ·  job_id <span class="kw">b8e2d1</span>` },
