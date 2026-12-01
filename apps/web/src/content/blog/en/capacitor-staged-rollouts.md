@@ -57,7 +57,7 @@ Capgo's [progressive rollouts](/docs/live-updates/progressive-rollouts/) keep tw
 - **Stable fallback**: the bundle every device on the channel receives by default.
 - **Rollout target**: the candidate bundle, delivered only to a random share of devices you choose.
 
-Selection is **sticky**. Capgo decides once per device, using a hash of the device ID and the rollout ID, so a device does not flip between versions on every update check. When you raise the percentage, devices already selected stay selected and new ones are added. That gives you a clean cohort to compare against stable.
+Selection is **sticky**. Capgo caches each device's decision, keyed by a hash of the device ID and the rollout ID, for the configured cache duration (30 days by default, adjustable from 60 seconds to 365 days), so a device does not flip between versions on every update check. Changing the rollout target starts a new rollout ID and a new cohort. When you raise the percentage, devices already selected stay selected and new ones are added. That gives you a clean cohort to compare against stable.
 
 ### Step 1: Install the updater and set up a production channel
 
@@ -95,11 +95,11 @@ bunx @capgo/cli@latest channel set production com.example.app \
   --auto-pause-action pause
 ```
 
-Here the rollout pauses if the failure rate is confidently above 5% over the last hour, once at least 100 devices have tried the update. The action can also be `rollback` or `notify`.
+Here the rollout pauses if the failure rate is confidently above 5% over the last hour, once at least 100 install or failure attempts have been recorded. Repeated attempts from one device count toward that threshold. The action can also be `rollback` or `notify`.
 
 ### Step 4: Watch the cohort, then increase
 
-Compare the rollout target to stable in [Observe](/docs/webapp/observe/): installs, failed attempts, automatic rollbacks, and crashes by version. When the numbers match stable, raise the percentage:
+Compare the rollout target with stable in [Observe](/docs/webapp/observe/) **Version health**: issue-free rate, launch P90, and WebView P90 by bundle version. Observe does not change the rollout on its own, which is why auto-pause enforces the failure threshold. When the candidate matches stable, raise the percentage:
 
 ```bash
 bunx @capgo/cli@latest channel set production com.example.app --rollout-percentage 25
@@ -158,7 +158,7 @@ See the [best Capacitor cloud build services](/best/capacitor-cloud-build/) for 
 
 The two layers interact. A live update built for the new native version must not reach devices still on the old binary, or it can call a plugin that is not there.
 
-- **Let Capgo check compatibility.** Before upload, the CLI compares the bundle's native dependencies with what is already on devices and warns about mismatches.
+- **Let Capgo check compatibility.** On upload, the CLI compares the native packages in your project with those recorded for the bundle currently live on the channel, and warns about mismatches. Add `--fail-on-incompatible` to make it a hard gate in CI. This check compares against the channel's live bundle, not each device, so pair it with version targeting.
 - **Target by native version.** Capgo matches bundles to the native app version installed on each device, using channels, semver rules, or native constraints, so a store staged rollout and a live update rollout can run side by side safely. See [version targeting](/docs/live-updates/version-targeting/).
 - **Fix forward with live updates.** If a store rollout reveals a web bug, you do not need to halt it and wait for review: ship the fix as a live update to the new binary's users.
 

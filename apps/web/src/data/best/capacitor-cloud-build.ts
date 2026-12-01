@@ -43,7 +43,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       'Two families exist. General mobile CI/CD platforms, such as Codemagic and Bitrise, run any pipeline you describe in YAML or a workflow editor. Capacitor-focused services, such as Capgo Builder, already know how a Capacitor app builds, so there is little or nothing to configure.',
     ],
     isNot: [
-      'It is not a live update service. A cloud build produces a store binary that still goes through App Store and Google Play review. Web-only fixes can skip that review with live updates, which some vendors bundle in the same plan. It is not a store listing tool either: screenshots, descriptions, and review answers stay in App Store Connect and Play Console. And Expo EAS Build is not a Capacitor option: it is designed for Expo and React Native projects.',
+      'It is not a live update service. A cloud build produces a store binary that still goes through App Store and Google Play review. Web-only fixes can skip that review with live updates, which some vendors bundle in the same plan. It is not a store listing tool either: screenshots, descriptions, and review answers stay in App Store Connect and Play Console. And Expo EAS Build is not a dedicated Capacitor option: it is designed around Expo and React Native, and other native projects need custom build configuration.',
     ],
   },
   methodology: [
@@ -69,14 +69,14 @@ export const capacitorCloudBuild: BestShortlistPage = {
     },
   ],
   listIntro:
-    'Six services are worth considering to build Capacitor apps in the cloud in 2026. We ranked them on the five criteria above, using public pricing and documentation checked in December 2026. Capgo ranks first because it needs the least setup for a Capacitor app and is the only one that pairs cloud builds with hosted live updates. Each entry ends with the type of team it fits best.',
+    'Six services are worth considering to build Capacitor apps in the cloud in 2026. We ranked them on the five criteria above, using public pricing and documentation checked in December 2026. Capgo ranks first because it needs the least setup for a Capacitor app and pairs cloud builds with hosted live updates that include progressive rollouts, auto-pause, and device-level release health. Each entry ends with the type of team it fits best.',
   products: [
     {
       name: 'Capgo Builder',
       bestFor: 'Capacitor teams that want builds without a pipeline',
       href: 'native-build',
       paragraphs: [
-        'Capgo Builder is the native build service from Capgo, the most widely used Capacitor live update platform. It is made only for Capacitor apps, so it already knows how to sync, build, sign, and upload them. You run one command, for example bunx @capgo/cli@latest build request --platform ios, and the build runs on M4 Mac runners with Xcode, Gradle, and Fastlane.',
+        'Capgo Builder is the native build service from Capgo, the most widely used Capacitor live update platform. It is made only for Capacitor apps, so it already knows how to build, sign, and upload them: you build your web app and run npx cap sync as usual, then run one command, for example bunx @capgo/cli@latest build request --platform ios, and the build runs on M4 Mac runners with Xcode, Gradle, and Fastlane.',
         'Signing is handled for you. The build init command walks you through App Store Connect API keys, certificates, provisioning profiles, and Android keystores, and stores them encrypted. iOS builds upload to App Store Connect and TestFlight by default, Android builds go to Google Play, and a QR install option skips both stores for internal testing. No local Mac is required, so Windows and Linux developers can ship iOS apps.',
         'Builds can start from your laptop, any CI (GitHub Actions, GitLab, Bitbucket), or an AI agent through the Capgo MCP server. The console shows every build with its status, duration, failure reason, and minutes used. Typical Capacitor builds finish in a few minutes.',
         'Build time is included in every plan: 60 minutes on Solo ($12 per month billed yearly, $14 monthly), 120 on Maker ($39), 600 on Team ($99), and 20,000 on Enterprise. Extra minutes cost $0.08 each, falling to $0.04 at volume. The same plan includes live updates with channels, progressive rollouts, and automatic rollback, so most fixes never need a new build. The trial lasts 14 days with no credit card.',
@@ -275,7 +275,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
     {
       question: 'How do I build a Capacitor iOS app without a Mac?',
       answer:
-        'Use a cloud build service that runs Xcode on remote Mac machines. With Capgo, run bunx @capgo/cli@latest build init once to store your signing credentials, then bunx @capgo/cli@latest build request --platform ios to build, sign, and upload to TestFlight from Windows or Linux.',
+        'Use a cloud build service that runs Xcode on remote Mac machines. With Capgo, run bunx @capgo/cli@latest build init once to store your signing credentials. Before each build, run your web build and npx cap sync so the native project holds the current web assets, then run bunx @capgo/cli@latest build request --platform ios to build, sign, and upload to TestFlight from Windows or Linux.',
     },
     {
       question: 'How much does a Capacitor cloud build cost?',
@@ -295,7 +295,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
     {
       question: 'Can Expo EAS Build build Capacitor apps?',
       answer:
-        'No. EAS Build is designed for Expo and React Native projects. Capacitor apps need a service that understands Capacitor, such as Capgo Builder, or a general mobile CI such as Codemagic or Bitrise.',
+        'Not as a dedicated option. EAS Build is designed around Expo and React Native; it can build other native projects, but a Capacitor app needs custom configuration and gets no Capacitor-specific setup. Capgo Builder is made for Capacitor, and general mobile CIs such as Codemagic or Bitrise also document Capacitor or Ionic builds.',
     },
     {
       question: 'Can I keep my CI and use a Capacitor cloud build service?',
