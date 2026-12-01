@@ -251,6 +251,7 @@ const comparisonRows = [
 ]
 
 const docsShareUrl = getRelativeLocaleUrl(locale, 'docs/builder/github-actions/')
+const docsKeyCustodyUrl = getRelativeLocaleUrl(locale, 'docs/live-updates/encryption/#capgo-key-vault-beta')
 
 function annualMonthlyPrice(plan: Plan) {
   const price = Math.round(plan.price_y / 12)
@@ -575,8 +576,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             </h3>
             <p class="sub">{copy('native_build_v2_tile_sec_sub')}</p>
             <div class="more">
-              Credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>, are sent only to ephemeral build envs over HTTPS, and are wiped the
-              instant the build ends. Logs stream to your terminal and are never written to Capgo disk.
+              By default, credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>. Build copies are sent only to ephemeral build envs over
+              HTTPS and wiped when the build ends. You can opt in to storing them on Capgo, encrypted at rest and removable at any time. Logs stream to your terminal and are
+              never written to Capgo disk.
             </div>
           </div>
 
@@ -1118,6 +1120,90 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
               <span>{copy('native_build_v2_trust_iso_s')}</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ KEY CUSTODY ============================================ -->
+    <section class="section" id="key-custody">
+      <div class="shell">
+        <div class="section-head">
+          <div class="eyebrow">{copy('native_build_v2_custody_eyebrow')}</div>
+          <h2 class="h2-section">{copy('native_build_v2_custody_title')}</h2>
+          <p class="lead">{copy('native_build_v2_custody_lead')}</p>
+        </div>
+
+        <div class="trust-grid" data-test="key-custody-grid">
+          <div class="trust-cell" data-custody="native">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="7" width="22" height="16" rx="2"></rect>
+                <path d="M11 27h10M16 23v4"></path>
+                <path d="M16 11v7M13 15l3 3 3-3"></path>
+              </svg>
+            </div>
+            <div class="lbl">{copy('native_build_v2_custody_native_lbl')}</div>
+            <h3>{copy('native_build_v2_custody_native_h')}</h3>
+            <p>{copy('native_build_v2_custody_native_p')}</p>
+            <div class="trust-status" aria-hidden="true">
+              <span class="trust-dot trust-dot--ok"></span>
+              <span>{copy('native_build_v2_custody_native_s')}</span>
+            </div>
+          </div>
+          <div class="trust-cell" data-custody="vault">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="13" width="20" height="14" rx="2"></rect>
+                <path d="M10 13V9a6 6 0 0 1 12 0v4"></path>
+                <circle cx="16" cy="20" r="1.5" fill="currentColor"></circle>
+                <path d="M16 21.5v2.5"></path>
+              </svg>
+            </div>
+            <div class="lbl">{copy('native_build_v2_custody_vault_lbl')}</div>
+            <h3>{copy('native_build_v2_custody_vault_h')}</h3>
+            <p>{copy('native_build_v2_custody_vault_p')}</p>
+            <div class="trust-status" aria-hidden="true">
+              <span class="trust-dot trust-dot--ok"></span>
+              <span>{copy('native_build_v2_custody_vault_s')}</span>
+            </div>
+          </div>
+          <div class="trust-cell" data-custody="reuse">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 10h20M6 16h20M6 22h12"></path>
+                <path d="M22 20l4 2-4 2"></path>
+              </svg>
+            </div>
+            <div class="lbl">{copy('native_build_v2_custody_reuse_lbl')}</div>
+            <h3>{copy('native_build_v2_custody_reuse_h')}</h3>
+            <p>{copy('native_build_v2_custody_reuse_p')}</p>
+            <div class="trust-status" aria-hidden="true">
+              <span class="trust-dot trust-dot--ok"></span>
+              <span>{copy('native_build_v2_custody_reuse_s')}</span>
+            </div>
+          </div>
+          <div class="trust-cell" data-custody="audit">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4h11l5 5v19H9z"></path>
+                <path d="M20 4v5h5"></path>
+                <path d="M13 16h8M13 21h6"></path>
+              </svg>
+            </div>
+            <div class="lbl">{copy('native_build_v2_custody_audit_lbl')}</div>
+            <h3>{copy('native_build_v2_custody_audit_h')}</h3>
+            <p>{copy('native_build_v2_custody_audit_p')}</p>
+            <div class="trust-status" aria-hidden="true">
+              <span class="trust-dot trust-dot--ok"></span>
+              <span>{copy('native_build_v2_custody_audit_s')}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="share-foot">
+          <a class="share-docs" href={docsKeyCustodyUrl}>
+            {copy('native_build_v2_custody_docs')} →
+          </a>
         </div>
       </div>
     </section>
@@ -5593,7 +5679,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       const STATIC_IOS = `
 <span class="dim">$ </span><span class="cmd">capgo build request</span> <span class="flag">--platform</span> <span class="val">ios</span>
 <span class="ok">✔</span> Platform: <span class="val">iOS</span>  ·  App: <span class="val">com.acme.app</span>
-<span class="lock">🔒</span> <span class="ghost">Credentials never stored on Capgo servers. Used only during build, then deleted.</span>
+<span class="lock">🔒</span> <span class="ghost">Local credentials are never stored on Capgo servers. Used only during build, then deleted.</span>
 
 <span class="ok">✔</span> Build job created  ·  job_id <span class="kw">9c4f7a</span>
 <span class="ok">✔</span> Project zipped  ·  <span class="kw">12.4 MB</span>
@@ -5613,7 +5699,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       const STATIC_ANDROID = `
 <span class="dim">$ </span><span class="cmd">capgo build request</span> <span class="flag">--platform</span> <span class="val">android</span>
 <span class="ok">✔</span> Platform: <span class="val">Android</span>  ·  App: <span class="val">com.acme.app</span>
-<span class="lock">🔒</span> <span class="ghost">Keystore and service account never stored on Capgo servers. Used only during build, then deleted.</span>
+<span class="lock">🔒</span> <span class="ghost">Local keystore and service account are never stored on Capgo servers. Used only during build, then deleted.</span>
 
 <span class="ok">✔</span> Build job created  ·  job_id <span class="kw">b8e2d1</span>
 <span class="ok">✔</span> Project zipped  ·  <span class="kw">9.7 MB</span>
@@ -5652,7 +5738,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             replaceAll: true,
           },
           { t: 250, html: `\n<span class="ok">✔</span> App: <span class="val">com.acme.app</span>` },
-          { t: 250, html: `\n<span class="lock">🔒</span> <span class="ghost">Credentials never stored on Capgo servers. Used only during build, then deleted.</span>` },
+          { t: 250, html: `\n<span class="lock">🔒</span> <span class="ghost">Local credentials are never stored on Capgo servers. Used only during build, then deleted.</span>` },
           { t: 400, html: `\n` },
           { t: 200, html: `\n<span class="ok">✔</span> Build job created  ·  job_id <span class="kw">9c4f7a</span>` },
           { t: 250, html: `\n` },
@@ -5687,7 +5773,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
           { t: 250, html: `\n<span class="ok">✔</span> App: <span class="val">com.acme.app</span>` },
           {
             t: 250,
-            html: `\n<span class="lock">🔒</span> <span class="ghost">Keystore and service account never stored on Capgo servers. Used only during build, then deleted.</span>`,
+            html: `\n<span class="lock">🔒</span> <span class="ghost">Local keystore and service account are never stored on Capgo servers. Used only during build, then deleted.</span>`,
           },
           { t: 400, html: `\n` },
           { t: 200, html: `\n<span class="ok">✔</span> Build job created  ·  job_id <span class="kw">b8e2d1</span>` },
