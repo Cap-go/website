@@ -1,4 +1,5 @@
 import { MARTIN_PROFILE_URL } from '@/config/blogEditorialTeam'
+import { productVideos } from '@/config/productVideos'
 import type { BestShortlistPage } from './types'
 
 // Facts checked on 2026-12-01 against the vendors' public pricing pages and docs:
@@ -345,7 +346,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
     },
   },
   video: {
-    youtubeId: 'M_gXaLB-Muc',
+    youtubeId: productVideos.nativeBuild.youtubeId,
     title: 'Why we built Capgo native builds',
     caption: 'Capgo founder Martin on turning Capacitor projects into signed iOS and Android releases in the cloud.',
   },
