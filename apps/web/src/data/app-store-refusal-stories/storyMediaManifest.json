@@ -409,5 +409,13 @@
     "alt": "Two automated App Review messages, one about a missing Terms of Use link and one about the missing Family Controls entitlement, with product names hidden",
     "width": 1008,
     "height": 1340
+  },
+  "nutrition-finder-app-rejected-twice-under-4-3-after-a-one-minute-launch-in-review": null,
+  "mac-app-update-rejected-under-2-1-asking-for-a-new-full-walkthrough-video-for-bug-fixes": null,
+  "developer-account-terminated-under-3-2-f-appeal-denied-still-no-reason-nine-months-later": {
+    "src": "/app-store-refusal-horror-story/screenshots/developer-account-terminated-under-3-2-f-appeal-denied-still-no-reason-nine-months-later.webp",
+    "alt": "App Review Board letter declining a request to reinstate an Apple Developer Program membership, with the termination date hidden",
+    "width": 1068,
+    "height": 1016
   }
 }
