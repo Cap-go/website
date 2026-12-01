@@ -4,8 +4,7 @@ export const story: AppleRejectionStory = {
   id: 'mac-app-update-rejected-under-2-1-asking-for-a-new-full-walkthrough-video-for-bug-fixes',
   batchId: 'batch-37',
   sortOrder: 161,
-  title:
-    'A Mac app had to record a new full walkthrough video for a bug fix update, after it was already approved',
+  title: 'A Mac app had to record a new full walkthrough video for a bug fix update, after it was already approved',
   guidelineLabel: 'Guideline 2.1',
   tags: ['2-1'],
   platform: 'macOS',
