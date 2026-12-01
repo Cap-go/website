@@ -325,6 +325,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
     label: 'Build an iOS app from Windows with Capacitor',
     href: 'blog/build-ios-app-from-windows-capacitor-capgo-build',
   },
+  socialImage: '/social/capgo-native-build.png',
   imageCtas: {
     early: {
       image: '/landing-demos/console/builds.webp',

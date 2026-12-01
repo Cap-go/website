@@ -302,6 +302,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     label: 'Do Apple and Google allow live updates?',
     href: 'blog/do-apple-allow-live-updates',
   },
+  socialImage: '/social/capgo-live-update.png',
   imageCtas: {
     early: {
       image: '/landing-demos/console/rollout.webp',
