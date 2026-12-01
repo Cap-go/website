@@ -32,7 +32,7 @@ Object.keys(creditsByType).forEach((type) => {
   creditsByType[type].sort((a, b) => a.step_min - b.step_min)
 })
 
-const typeOrder = ['mau', 'bandwidth', 'storage', 'build_time']
+const typeOrder = ['mau', 'storage', 'build_time']
 const sortedCreditTypes = Object.entries(creditsByType).sort(([typeA], [typeB]) => {
   const orderA = typeOrder.indexOf(typeA)
   const orderB = typeOrder.indexOf(typeB)
@@ -48,7 +48,7 @@ function formatNumber(num: number, type?: string, unitFactor = 1): string {
   const normalizedValue = type === 'mau' ? num : num / unitFactor
 
   // Convert GiB values to TB when large enough
-  if (type === 'bandwidth' || type === 'storage') {
+  if (type === 'storage') {
     if (normalizedValue >= 1000) {
       return `${(normalizedValue / 1000).toFixed(0)} TB`
     }
@@ -69,8 +69,6 @@ function getTypeLabel(type: string): string {
   switch (type) {
     case 'mau':
       return m.monthly_active_users_mau({}, { locale: Astro.locals.locale })
-    case 'bandwidth':
-      return m.bandwidth_gb({}, { locale: Astro.locals.locale })
     case 'storage':
       return m.storage_gb({}, { locale: Astro.locals.locale })
     case 'build_time':
@@ -85,8 +83,6 @@ function getUnitLabel(type: string): string {
   switch (type) {
     case 'mau':
       return m.per_1k_users({}, { locale: Astro.locals.locale })
-    case 'bandwidth':
-      return m.per_gb({}, { locale: Astro.locals.locale })
     case 'storage':
       return m.per_gib_month({}, { locale: Astro.locals.locale })
     case 'build_time':
@@ -110,9 +106,9 @@ function formatPrice(price: number): string {
       <p class="mt-4 max-w-2xl text-base leading-7 text-gray-600">{m.pricing_credits_cover_usage({}, { locale: Astro.locals.locale })}</p>
     </div>
 
-    <div class="grid md:grid-cols-2 xl:grid-cols-4">
+    <div class="grid lg:grid-cols-3">
       {sortedCreditTypes.map(([type, typeCredits], typeIndex) => (
-        <div class:list={['border-b border-gray-200 p-6 sm:p-7 xl:border-b-0', typeIndex < sortedCreditTypes.length - 1 && 'xl:border-r']}>
+        <div class:list={['border-b border-gray-200 p-6 sm:p-7 lg:border-b-0', typeIndex < sortedCreditTypes.length - 1 && 'lg:border-r']}>
           <h3 class="text-sm leading-6 font-semibold tracking-wide text-gray-950 uppercase">{getTypeLabel(type)}</h3>
 
           <div class="mt-5 divide-y divide-gray-100">
@@ -142,6 +138,7 @@ function formatPrice(price: number): string {
       <p>{m.credits_mau_pricing_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.storage_calculated_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.credits_usage_info({}, { locale: Astro.locals.locale })}</p>
+      <p>{m.credits_bandwidth_unlimited_info({}, { locale: Astro.locals.locale })}</p>
     </div>
   </div>
 </section>

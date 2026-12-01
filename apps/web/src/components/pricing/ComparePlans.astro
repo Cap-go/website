@@ -191,8 +191,7 @@ const rows: CompareSection[] = [
         label: 'Bandwidth',
         emphasis: true,
         faqHref: '#faq-bandwidth',
-        value: (plan: Database['public']['Tables']['plans']['Row']) =>
-          `${numberWithSpaces(plan.bandwidth)}${plan.name === 'Enterprise' ? '+' : ''} GiB/${m.month({}, { locale: Astro.locals.locale })}`,
+        value: () => 'Unlimited',
       },
       {
         label: 'Storage',

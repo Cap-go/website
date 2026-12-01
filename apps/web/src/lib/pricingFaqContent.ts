@@ -46,7 +46,7 @@ export type PricingFaqSection = {
 }
 
 const ALL_PLANS_FEATURES_ANSWER =
-  'Yes for core products. Every plan includes Live Updates, Native Builds, Notifications, Observe, Capgo plugins, and Automations. We do not charge per seat or lock those products behind higher tiers. Plans differ by usage limits (MAU, bandwidth, storage, build time, observe events) and support level. Enterprise adds extras that take more of our time, such as SSO, custom domains, compliance paperwork, and a dedicated channel.'
+  'Yes for core products. Every plan includes Live Updates, Native Builds, Notifications, Observe, Capgo plugins, and Automations. We do not charge per seat or lock those products behind higher tiers. Plans differ by usage limits (MAU, storage, build time, observe events) and support level. Bandwidth is unlimited on every plan. Enterprise adds extras that take more of our time, such as SSO, custom domains, compliance paperwork, and a dedicated channel.'
 
 export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
   const parts: string[] = []
@@ -124,7 +124,7 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
         },
         {
           id: 'faq-bandwidth',
-          question: m.how_is_bandwidth_counted({}, { locale }),
+          question: m.is_bandwidth_limited({}, { locale }),
           answer: m.bandwidth_explanation({}, { locale }),
         },
         {
@@ -146,11 +146,6 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           id: 'faq-storage-limit',
           question: m.what_happens_if_i_reach_the_storage_limit({}, { locale }),
           answer: m.what_happens_if_i_reach_the_storage_limit_answer({}, { locale }),
-        },
-        {
-          id: 'faq-bandwidth-limit',
-          question: m.what_happens_if_i_reach_the_bandwidth_limit({}, { locale }),
-          answer: m.what_happens_if_i_reach_the_bandwidth_limit_answer({}, { locale }),
         },
         {
           id: 'faq-capacitor-config',
