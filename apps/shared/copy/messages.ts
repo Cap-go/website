@@ -7382,6 +7382,7 @@ const messages = {
     'Your app is <a class="text-emerald-400 underline" href="https://github.com/microsoft/code-push-server" rel="noopener noreferrer" target="_blank">React Native</a> and you self-host the archived standalone server with promote and rollback flows you already run.',
   review_codepush_stay_html_2: 'You are sunsetting the app and only need legacy App Center exports captured before the March 31, 2025 shutdown.',
   best_capacitor_live_updates_title: 'Best Capacitor live update platform',
+  best_capacitor_cloud_build_title: 'Best Capacitor cloud build services',
   best_ai_tools_capacitor_title: 'Best AI tools to build Capacitor apps',
   best_ai_tools_capacitor_meta_description:
     'The AI tool stack for Capacitor apps: a coding agent plus Capgo skills, MCP, plugins, native builds, store publishing, and live updates for iOS and Android.',
