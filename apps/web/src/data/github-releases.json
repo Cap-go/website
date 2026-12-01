@@ -1,6 +1,70 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.118.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.118.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.118.0",
+    "pubDate": "2026-12-01T06:09:56.000Z",
+    "description": "🆕 Changelog Added App Store & Google Play Integration : Automatically detect and link App Store and Google Play URLs based on application ID. Yearly Bank Transfer Payments : Support for paying for yearly subscription plans via bank transfer. Affonso Affiliate Tracking : Record affiliate signups from Affonso directly through the API. MCP Model Reporting : Updated server instructions to prompt agents to report their specific model information. Changed Snippet Answer Performance : Optimized sni..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.117.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.117.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.117.0",
+    "pubDate": "2026-12-01T03:16:55.000Z",
+    "description": "🆕 Changelog Added Warn iOS projects still using CocoaPods to notify users that CocoaPods trunk is now read only. Serve legacy CLI function calls from the Cloudflare backend to support older snippet integrations. Changed Restrict build variant display to Xcode projects only, removing macOS builds from the list to prevent confusion. Stop broadcasting CLI events to Supabase Realtime to improve performance and reduce unnecessary data traffic. Fixed Restore functionality for self hosted installs ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-23.1.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.2",
+    "pubDate": "2026-12-01T06:56:15.000Z",
+    "description": "🆕 Changelog Fixed Corrected Solo yearly plan pricing to ensure exactly two months are free in all regions, resolving previous discrepancies in discount calculations. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.1.1...capgo 23.1.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-23.1.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.1",
+    "pubDate": "2026-12-01T06:18:46.000Z",
+    "description": "🆕 Changelog Changed Improved plugin response performance for applications that have only a few device specific overrides. These apps can now resolve configuration directly from the snippet, reducing latency and improving startup speed. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.118.0...capgo 23.1.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-23.1.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.0",
+    "pubDate": "2026-12-01T06:11:06.000Z",
+    "description": "🆕 Changelog Added Added automatic detection of App Store and Google Play links by application ID, simplifying the setup process for app store integration. Fixed Resolved an issue in the backend where the method incorrectly supported the Edge runtime, ensuring consistent behavior across supported environments. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.0.0...capgo 23.1.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-23.0.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.0.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.0.0",
+    "pubDate": "2026-12-01T05:31:48.000Z",
+    "description": "🆕 Changelog Removed Dropped support for Supabase Edge Functions : The backend is no longer compatible with Supabase Edge Functions. If you were deploying to Supabase, you must migrate your infrastructure to Cloudflare Workers. Changed Migrated backend execution to Cloudflare Workers : The backend now runs exclusively on the Cloudflare Workers platform. This change removes the dependency on Supabase for serverless execution and requires updating deployment configurations to point to Cloudflar..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-22.84.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.84.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.84.0",
+    "pubDate": "2026-12-01T05:09:46.000Z",
+    "description": "🆕 Changelog Added MCP : Agents now report their model name in server instructions to improve context awareness. Billing : Annual plans now support payment via bank transfer. Billing : Affonso affiliate signups initiated via the API are now correctly recorded for tracking and attribution. Plugin : Snippets can now respond to requests for built in plugins directly, reducing latency. Fixed Plugin : Collection opt outs are now correctly applied to snippet answer replays, preventing unintended da..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-22.83.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.83.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.83.0",
+    "pubDate": "2026-12-01T03:18:35.000Z",
+    "description": "🆕 Changelog Added Added a warning to the CLI for iOS projects still utilizing CocoaPods, noting that the CocoaPods trunk repository is now read only. Fixed Restricted the display of build variants to Xcode projects only, preventing them from appearing for macOS builds. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.7...capgo 22.83.0"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-22.82.7",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.7",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.7",
@@ -254,70 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.114.0",
     "pubDate": "2026-11-26T17:34:51.000Z",
     "description": "🆕 Changelog Added Builds : List and select specific macOS and Xcode variants for builders directly within the CLI and console. Snippets : Configure snippet rules directly from the catalog. Builds : Display clear \"next steps\" guidance immediately after a successful build completes. Plugins : Enable the KV canary to respond based on specific snippet cohorts. Database : Route all queue wakeups exclusively through the . Changed Deployment : Cease publishing the channel Supabase function on Capgo..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.113.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.113.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.113.0",
-    "pubDate": "2026-11-26T11:12:34.000Z",
-    "description": "🆕 Changelog Added China Console Support : Enabled dedicated console and API hostnames for mainland China logins to improve accessibility and compliance. Muse Connector : Introduced support for the Muse connector domain challenge. Local Queue Processing : Local environments now process the task queue through the , mirroring production behavior for more accurate local testing. SSO Admin Integration : Admin calls for bound SSO providers are now routed directly to GoTrue. Billing Cancel Offers :..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.77.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.77.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.77.1",
-    "pubDate": "2026-11-26T20:17:27.000Z",
-    "description": "🆕 Changelog Fixed Completed encrypted TUS uploads via the endpoint, resolving a 400 error that previously prevented successful uploads of encrypted bundles. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.114.0...capgo 22.77.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.77.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.77.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.77.0",
-    "pubDate": "2026-11-26T17:38:55.000Z",
-    "description": "🆕 Changelog Added List and select macOS/Xcode builder variants : You can now view and choose specific macOS and Xcode builder versions directly from the CLI and the web console. This allows for more precise control over the build environment, ensuring compatibility with specific project requirements or debugging needs. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.76.0...capgo 22.77.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.76.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.76.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.76.0",
-    "pubDate": "2026-11-26T16:37:54.000Z",
-    "description": "🆕 Changelog Added Snippet Catalog Rules : Support setting snippet rules directly from the catalog, allowing for more consistent and managed code snippet configurations. Post Build Guidance : Introduced clear \"next steps\" instructions displayed immediately after a successful build to guide users on the subsequent deployment or testing actions. Removed Supabase Integration : Removed the dependency and stopped publishing the channel Supabase function on Capgo Cloud. Channel Functionality : Elim..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.75.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.75.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.75.1",
-    "pubDate": "2026-11-26T15:15:32.000Z",
-    "description": "🆕 Changelog Fixed Allow the migration to apply out of order, resolving potential deployment issues when migrations are executed in a non sequential manner. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.75.0...capgo 22.75.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.74.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.74.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.74.0",
-    "pubDate": "2026-11-26T14:16:02.000Z",
-    "description": "🆕 Changelog Added Introduced cohort based response logic for KV canaries, allowing snippets to serve specific answers based on user cohorts. Changed Refined internal test suites to eliminate direct dependencies on . Standardized the storage location for Pull Request screenshots, restricting them to the directory. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.73.1...capgo 22.74.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.73.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.73.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.73.1",
-    "pubDate": "2026-11-26T13:07:55.000Z",
-    "description": "🆕 Changelog Fixed Restored database migration state : Resolved a deployment blocking issue by restoring the production applied status for the migration. This ensures database deployments proceed successfully without manual intervention or errors. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.113.0...capgo 22.73.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.72.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.72.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.72.1",
-    "pubDate": "2026-11-25T15:36:42.000Z",
-    "description": "🆕 Changelog Fixed Prevented the saved build simulator from opening a blank tab upon startup Removed \"preference language\" from plugin recommendations in the MCP integration to improve relevance Stopped the test from importing , resolving unnecessary dependency loads Changed Updated PR review workflow to only mark a turn as finished when the review status is explicitly clear 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.72.0...capgo 22.72.1"
   },
   {
     "category": "release",
@@ -1153,11 +1153,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-screen-recorder 8.4.11",
-    "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/8.4.11",
-    "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/8.4.11",
-    "pubDate": "2026-11-30T08:45:35.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor screen recorder/compare/8.4.11...8.4.11"
+    "title": "capacitor-screen-recorder 8.4.12",
+    "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/8.4.12",
+    "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/8.4.12",
+    "pubDate": "2026-12-01T04:48:59.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor screen recorder/compare/8.4.12...8.4.12"
   },
   {
     "category": "release",
