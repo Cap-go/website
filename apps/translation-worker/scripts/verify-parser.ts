@@ -1596,7 +1596,40 @@ try {
   const collecting = createMemoryEnv((text) => (text === 'Overview' ? text : `Fr ${text}`))
   const collected = new Map<string, string>()
   await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Channels route devices to bundles', 'Overview'], '', collected)
-  assert([...collected.values()].join() === 'Fr Channels route devices to bundles', 'Page memory kept a fallback or missed a new translation')
+  assert(
+    [...collected].filter(([name]) => !name.startsWith('miss:')).map(([, value]) => value).join() === 'Fr Channels route devices to bundles',
+    'Page memory kept a fallback as a translation or missed a new translation',
+  )
+  const pageMiss = [...collected].find(([name]) => name.startsWith('miss:'))
+  assert(pageMiss !== undefined && JSON.parse(pageMiss[1]).text === 'Overview', 'Page memory did not keep the fallback miss record')
+
+  // The next rebuild serves the kept fallback without its two R2 reads or an AI call.
+  let fallbackReads = 0
+  const fallbackGet = collecting.env.TRANSLATION_STORE.get.bind(collecting.env.TRANSLATION_STORE)
+  collecting.env.TRANSLATION_STORE.get = (async (...args: Parameters<typeof fallbackGet>) => {
+    fallbackReads += 1
+    return await fallbackGet(...args)
+  }) as typeof fallbackGet
+  __translationWorkerTest.clearIsolateTranslationMemory()
+  const aiCallsBefore = collecting.aiCalls()
+  const nextPage = new Map<string, string>()
+  const fallbackResult = await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Channels route devices to bundles', 'Overview'], '', {
+    get: (name) => nextPage.get(name) ?? collected.get(name),
+    set: (name, value) => nextPage.set(name, value),
+  })
+  assert(
+    fallbackResult.join() === 'Fr Channels route devices to bundles,Overview' && fallbackReads === 0 && collecting.aiCalls() === aiCallsBefore && nextPage.size === 2,
+    'A kept fallback still read R2, called Workers AI, or was dropped from the next page memory',
+  )
+
+  // A fallback whose retry is due goes back to R2 and Workers AI.
+  const dueName = pageMiss[0]
+  collected.set(dueName, JSON.stringify({ text: 'Overview', attempts: 1, lastAt: 0 }))
+  const [overviewMissKey] = collecting.misses()
+  collecting.store.set(overviewMissKey, JSON.stringify({ text: 'Overview', attempts: 1, lastAt: 0 }))
+  fallbackReads = 0
+  await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Overview'], '', new Map([[dueName, collected.get(dueName) ?? '']]))
+  assert(fallbackReads > 0 && collecting.aiCalls() > aiCallsBefore, 'A due fallback retry skipped R2 and Workers AI')
 
   const nativeBuild = __translationWorkerTest.protectTranslationTokens('Ship with Native Build, then a native build')
   assert(nativeBuild.text === 'Ship with __CAPGO_KEEP_0__, then a native build', 'Native Build was not protected with exact case, or generic native build was')

@@ -2500,13 +2500,33 @@ function translationMissKey(memoryKey: string): string {
   return memoryKey.replace(/\.txt$/, '.miss.json')
 }
 
+function translationMissFrom(parsed: unknown): TranslationMissRecord | null {
+  const value = parsed as Partial<TranslationMissRecord> | null
+  if (!value || typeof value.text !== 'string' || typeof value.attempts !== 'number' || typeof value.lastAt !== 'number') return null
+  return { text: value.text, attempts: value.attempts, lastAt: value.lastAt }
+}
+
+// Fallbacks are kept in page memory under this prefix, so a rebuild skips their two R2
+// reads (memory entry and miss record) until a retry is due.
+function pageMissName(memoryKey: string): string {
+  return `miss:${pageMemoryName(memoryKey)}`
+}
+
+function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string): TranslationMissRecord | null {
+  const stored = pageMemory?.get(pageMissName(memoryKey))
+  if (stored === undefined) return null
+  try {
+    return translationMissFrom(JSON.parse(stored))
+  } catch {
+    return null
+  }
+}
+
 async function readTranslationMiss(env: Env, memoryKey: string): Promise<TranslationMissRecord | null> {
   try {
     const object = await env.TRANSLATION_STORE.get(translationMissKey(memoryKey))
     if (!object) return null
-    const value = parseStoredJson(await object.text()) as Partial<TranslationMissRecord> | null
-    if (!value || typeof value.text !== 'string' || typeof value.attempts !== 'number' || typeof value.lastAt !== 'number') return null
-    return { text: value.text, attempts: value.attempts, lastAt: value.lastAt }
+    return translationMissFrom(parseStoredJson(await object.text()))
   } catch (error) {
     console.warn('Translation miss read failed', { memoryKey, error: errorMessage(error) })
     return null
@@ -2539,7 +2559,16 @@ function shouldRetryTranslationMiss(miss: TranslationMissRecord, now = Date.now(
 async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[], pagePath = '', pageMemory?: PageMemory): Promise<string[]> {
   const contexts = resolveTranslationContexts(batch)
   const keys = await Promise.all(batch.map((text, index) => translationMemoryKey(locale, text, contexts[index] ?? '')))
-  const translations = await Promise.all(keys.map((key) => pageMemory?.get(pageMemoryName(key)) ?? readTranslationMemoryEntry(env, key)))
+  const translations = await Promise.all(
+    keys.map(async (key) => {
+      const remembered = pageMemory?.get(pageMemoryName(key))
+      if (remembered !== undefined) return remembered
+      // A kept fallback that is not due for a retry has no memory entry either: skip the read.
+      const pageMiss = pageMemoryMiss(pageMemory, key)
+      if (pageMiss && !shouldRetryTranslationMiss(pageMiss)) return null
+      return await readTranslationMemoryEntry(env, key)
+    }),
+  )
   translations.forEach((translated, index) => {
     if (translated !== null) pageMemory?.set(pageMemoryName(keys[index]), translated)
   })
@@ -2548,11 +2577,13 @@ async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[
   await Promise.all(
     translations.map(async (translated, index) => {
       if (translated !== null) return
-      const miss = await readTranslationMiss(env, keys[index])
+      const pageMiss = pageMemoryMiss(pageMemory, keys[index])
+      const miss = pageMiss && !shouldRetryTranslationMiss(pageMiss) ? pageMiss : await readTranslationMiss(env, keys[index])
       if (!miss) return
       // Serve the stored fallback without calling Workers AI until a retry is due.
       if (!shouldRetryTranslationMiss(miss)) {
         translations[index] = miss.text || batch[index]
+        pageMemory?.set(pageMissName(keys[index]), JSON.stringify(miss))
         return
       }
       // Claim the retry before calling Workers AI so other page jobs see a fresh lastAt
@@ -2596,13 +2627,16 @@ async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[
         // A recovered segment drops its miss record, so deleting the memory entry later
         // forces a real retranslation instead of serving the old fallback.
         if (misses.has(batchIndex)) await deleteTranslationMiss(env, keys[batchIndex])
-      } else
-        await writeTranslationMiss(env, keys[batchIndex], {
+      } else {
+        const miss = {
           text: text && !STRAY_PLACEHOLDER_PATTERN.test(text) ? text : source,
           // A claimed retry already counted its attempt.
           attempts: misses.get(batchIndex)?.attempts ?? 1,
           lastAt: Date.now(),
-        })
+        }
+        await writeTranslationMiss(env, keys[batchIndex], miss)
+        pageMemory?.set(pageMissName(keys[batchIndex]), JSON.stringify(miss))
+      }
     }),
   )
   return translations as string[]
@@ -3720,6 +3754,7 @@ async function refreshCacheIncrementally(
   expectedSourceHash?: string,
   priority = false,
   job?: TranslationJob,
+  storedPage?: Response | null,
 ): Promise<boolean> {
   const renderRequest = request.method === 'GET' ? request : new Request(request, { method: 'GET' })
   const source = await loadSourceHtml(renderRequest, env, requestUrl, locale)
@@ -3747,7 +3782,8 @@ async function refreshCacheIncrementally(
     await deletePartialTranslationStateSafely(env, requestUrl, locale)
     return true
   }
-  const existing = await readStoredTranslatedResponse(env, requestUrl, locale)
+  // The queue job already read the stored page; reuse it instead of a second R2 read.
+  const existing = storedPage !== undefined ? storedPage : await readStoredTranslatedResponse(env, requestUrl, locale)
   if (existing?.ok && isHtmlResponse(existing) && readTranslationSourceHash(existing) === sourceHash) {
     // Already current in R2: only refill the edge cache, no R2 write.
     await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing, sourceHash)))
@@ -4125,7 +4161,7 @@ async function processTranslationJob(job: TranslationJob, env: Env): Promise<voi
         'Accept-Language': job.locale,
       },
     })
-    completed = await refreshCacheIncrementally(renderRequest, env, requestUrl, job.locale, cacheKey, job.sourceHash, job.priority === true, job)
+    completed = await refreshCacheIncrementally(renderRequest, env, requestUrl, job.locale, cacheKey, job.sourceHash, job.priority === true, job, storedResponse)
   } finally {
     if (completed) {
       try {
