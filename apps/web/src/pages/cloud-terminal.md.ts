@@ -1,0 +1,71 @@
+import { useRuntimeConfig } from '@/config/app'
+import type { APIRoute } from 'astro'
+
+export const prerender = true
+
+export const GET: APIRoute = () => {
+  const baseUrl = useRuntimeConfig().public.baseUrl.replace(/\/$/, '')
+
+  const markdown = [
+    '# Use the Capgo cloud terminal',
+    '',
+    `> Instructions for AI agents. Human page: ${baseUrl}/cloud-terminal/`,
+    '',
+    'The Capgo cloud terminal is a Linux workspace (Node.js 24, npm, npx, git, curl) you drive through the hosted Capgo MCP at https://api.capgo.app/mcp. Use it when the user has no computer or shell: build the app there and ship it through Capgo.',
+    '',
+    '## 1. Start a session',
+    '',
+    'Call `capgo_whoami` and `capgo_list_apps`. Create the app with `capgo_add_app` if it does not exist yet; confirm the name and app ID with the user first.',
+    '',
+    'Call `capgo_start_terminal` with `appId`. Keep `data.session_id`. The working folder is `/workspace/project`.',
+    '',
+    'If it fails with `terminal_not_entitled`, the organization does not have the beta: tell the user to contact Capgo support.',
+    '',
+    '## 2. Build',
+    '',
+    '- `capgo_terminal_run_command` runs one `sh -c` command (120 s limit, 256 KiB output). Split long installs and builds into steps.',
+    '- `capgo_terminal_write_file` creates or replaces a text file (1 MiB limit). Paths are relative to `/workspace/project`.',
+    '- `capgo_terminal_read_file` reads a text file.',
+    '- The network reaches the npm registry, GitHub and signed Capgo upload URLs only. `sudo` is blocked.',
+    '',
+    '## 3. Ship a live update',
+    '',
+    '1. In the terminal: `npx @capgo/cli@latest bundle zip <appId> --for-upload --json` after the web build.',
+    '2. Call `capgo_prepare_bundle_upload` with the JSON fields it printed.',
+    '3. In the terminal: `curl -fsS -X PUT -H "Content-Type: application/zip" --upload-file <zip> "<signed url>"`.',
+    '4. Call `capgo_complete_bundle_upload` with `upload_token`.',
+    '',
+    'If prepare returns `skipped` with reason `VERSION_EXISTS`, stop: do not upload or complete.',
+    '',
+    '## 4. Ship a native build',
+    '',
+    '1. In the terminal: `npx cap add ios` (or `android`), then `npx @capgo/cli@latest build zip <appId> --platform ios --json`.',
+    '2. Call `capgo_request_build`, then `capgo_get_build_upload_url` with the `job_id`.',
+    '3. In the terminal: `curl -fsS -T <zip> "<upload url>"`.',
+    '4. Call `capgo_start_build`, then poll `capgo_get_build_status` and read `capgo_get_build_logs`.',
+    '',
+    'Signing credentials are uploaded by the user, never through the terminal or the chat.',
+    '',
+    '## 5. Stop',
+    '',
+    'Call `capgo_stop_terminal` when done. Sessions are billed per minute. They also end after 10 idle minutes or 60 minutes, and the files are deleted.',
+    '',
+    '## Reference',
+    '',
+    `- Human page: ${baseUrl}/cloud-terminal/`,
+    `- Docs: ${baseUrl}/docs/ai/cloud-terminal/`,
+    `- Hosted MCP: ${baseUrl}/docs/ai/mcp/`,
+    `- Site index: ${baseUrl}/llms.txt`,
+    '',
+  ].join('\n')
+
+  return new Response(markdown, {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD',
+      Link: `<${baseUrl}/cloud-terminal/>; rel="alternate"; type="text/html"`,
+    },
+  })
+}

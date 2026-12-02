@@ -25,6 +25,11 @@ const faqs = [
       'When the agent must read the project folder: upload a bundle, run doctor or probe, check compatibility against local native packages, or request a native build from that checkout. Start it with npx @capgo/cli@latest mcp after npx @capgo/cli@latest login. You can connect the hosted server and the local server at the same time.',
   },
   {
+    question: 'Can the agent build an app if I have no computer?',
+    answer:
+      'Yes, with the cloud terminal (beta). capgo_start_terminal gives the agent a Linux workspace with Node.js, npm, git and curl. It builds the app there and uploads the bundle or native build input through the signed URLs the hosted server returns. Sessions end after 10 idle minutes or 60 minutes, and the cloud terminal is enabled per organization on paid plans.',
+  },
+  {
     question: 'How do I disconnect an agent?',
     answer:
       'OAuth creates a Capgo API key named MCP · <client name> for that client. Delete the key on the API keys page. The client loses access and has to sign in again. The key lasts at most 90 days, and a shorter organization policy wins.',
@@ -61,6 +66,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
     'Public docs MCP with no account access',
     'Observe, rollout, webhook, and MCP event tools',
     'Read-only web-app-to-mobile planning tools',
+    'Cloud terminal: a Linux workspace agents drive from chat to build and ship apps',
   ],
 })
 

@@ -28,7 +28,7 @@ export const mcpFeatures: McpFeature[] = [
     id: 'releases',
     eyebrow: 'Apps, bundles, channels',
     title: 'List apps, prepare an upload, move a channel',
-    body: 'Everyday release work stays in chat: create an app, see which bundle a channel serves, pause a rollout, promote it, or roll it back. Uploading bytes from a folder still needs the local server.',
+    body: 'Everyday release work stays in chat: create an app, see which bundle a channel serves, pause a rollout, promote it, or roll it back. Uploading bytes from a folder still needs the local server or the cloud terminal.',
     points: [
       'App tools list, create, update, and delete apps, including store metadata.',
       'capgo_prepare_bundle_upload can create a version and signed upload URLs. If version_exists_ok is set and the version exists, the tool returns skipped and no URLs. Stop there. Do not upload, and do not call the complete step.',
@@ -108,6 +108,21 @@ export const mcpFeatures: McpFeature[] = [
     prompt: 'Turn this web app into an iOS and Android app. Show the plan and the app id first.',
     docsPath: 'docs/ai/webapp-to-mobile',
     docsLabel: 'Web app to mobile guide',
+  },
+  {
+    id: 'terminal',
+    eyebrow: 'Cloud terminal (beta)',
+    title: 'Build the app when there is no computer',
+    body: 'capgo_start_terminal gives the agent a Linux workspace with Node.js, npm, git and curl. It writes the code, installs packages, builds, and ships the result through the signed upload URLs the hosted server returns. Nothing runs on your machine.',
+    points: [
+      'capgo_terminal_run_command runs one shell command, up to 120 seconds, and returns the exit code and output. capgo_terminal_write_file and capgo_terminal_read_file edit text files.',
+      'The network only reaches npm, GitHub, and the signed Capgo upload URLs. The sandbox never holds your API key.',
+      'A session ends after 10 idle minutes or 60 minutes in total, and its files are deleted. capgo_stop_terminal ends it early and stops the meter.',
+      'It needs build access on the app and an organization with the cloud terminal enabled.',
+    ],
+    prompt: 'I have no laptop. Build a tip calculator in the Capgo cloud terminal and upload it to production.',
+    docsPath: 'docs/ai/cloud-terminal',
+    docsLabel: 'Cloud terminal guide',
   },
   {
     id: 'local',

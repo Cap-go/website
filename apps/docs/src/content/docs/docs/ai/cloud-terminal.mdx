@@ -1,0 +1,158 @@
+---
+title: Cloud terminal
+description: 'A sandboxed Linux workspace that AI agents drive from the hosted Capgo MCP: create, build and ship a Capacitor app from a chat, with no computer of your own.'
+sidebar:
+  label: Cloud terminal
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components'
+
+The Capgo cloud terminal is a short-lived Linux workspace that runs next to your Capgo account. An AI assistant connected to the [hosted MCP server](/docs/ai/mcp/) can start one, run shell commands in it, read and write files, and ship the result as a live update or a native build.
+
+You do not need a computer, a terminal, Node.js or Xcode. A chat app such as Claude, ChatGPT or Cursor is enough.
+
+<Aside type="caution" title="Beta">
+  The cloud terminal is in beta. It is enabled per organization on paid plans: ask [Capgo support](/docs/getting-help/) to turn it on. Until then, `capgo_start_terminal` answers
+  `terminal_not_entitled`.
+</Aside>
+
+## What you get
+
+|                | Cloud terminal                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| System         | Debian Linux container with Node.js 24, npm, npx, git and curl                                                       |
+| Working folder | `/workspace/project`. Paths in tool calls are relative to it.                                                        |
+| Network        | npm registry, GitHub, and the signed Capgo upload URLs only. Everything else is blocked.                             |
+| Session length | Ends after 10 minutes without a call, or 60 minutes in total.                                                        |
+| Files          | Deleted when the session ends. Push to GitHub or upload a bundle to keep the work.                                   |
+| Commands       | `sh -c` as an unprivileged user, 120 seconds each, 256 KiB of output each. `sudo`, `su`, `mount` and similar are blocked. |
+| Concurrency    | 2 running sessions per organization.                                                                                 |
+| Billing        | Metered per started session in whole minutes (minimum 1 minute), from start until it ends.                           |
+| Access         | `app.build_native` on the app, the same permission as native builds and the cloud simulator.                         |
+
+Each session belongs to one app. Anyone in the organization with build access to that app can use it.
+
+## Use it from a chat
+
+<Steps>
+
+1. Connect the hosted MCP server at `https://api.capgo.app/mcp` in your chat app. See [Connect your client](/docs/ai/mcp/#connect-your-client).
+
+2. Ask for what you want, for example:
+
+   > Create a Capgo app called Tip Calculator with app ID `com.example.tips`, build it as a Vite web app in the Capgo cloud terminal, add Capacitor and the Capgo updater, then upload it to the production channel.
+
+3. The assistant calls these tools:
+
+   | Tool                          | What it does                                                                     |
+   | ----------------------------- | -------------------------------------------------------------------------------- |
+   | `capgo_start_terminal`        | Starts a session for an app and returns `session_id`.                            |
+   | `capgo_terminal_run_command`  | Runs one shell command and returns `exitCode`, `stdout` and `truncated`.         |
+   | `capgo_terminal_write_file`   | Creates or replaces a text file (up to 1 MiB).                                   |
+   | `capgo_terminal_read_file`    | Reads a text file.                                                               |
+   | `capgo_stop_terminal`         | Ends the session, stops billing and deletes its files.                           |
+
+4. The assistant stops the session when it is done. If it forgets, the session ends by itself after 10 idle minutes.
+
+</Steps>
+
+<Aside type="tip">
+  Long installs and builds can pass the 120 second limit for one command. Split them into steps, for example `npm install` first and `npm run build` in a second call.
+</Aside>
+
+## Ship from the terminal
+
+The sandbox holds no Capgo API key. The assistant uses the hosted MCP to get a signed upload URL, then sends the file from the terminal with `curl`. The URL works once, for that one upload.
+
+<Tabs>
+<TabItem label="Live update">
+
+1. In the terminal, build the web app and package it:
+
+   ```bash
+   npm run build
+   npx @capgo/cli@latest bundle zip com.example.tips --for-upload --json
+   ```
+
+2. Pass the JSON it prints to `capgo_prepare_bundle_upload`. It returns a signed `PUT` URL and an `upload_token`.
+
+3. In the terminal, upload the zip:
+
+   ```bash
+   curl -fsS -X PUT -H "Content-Type: application/zip" --upload-file <zip> "<signed url>"
+   ```
+
+4. Call `capgo_complete_bundle_upload` with the `upload_token`. The bundle goes to the channel.
+
+</TabItem>
+<TabItem label="Native build">
+
+1. In the terminal, add the native platform and package the project:
+
+   ```bash
+   npx cap add ios
+   npx @capgo/cli@latest build zip com.example.tips --platform ios --json
+   ```
+
+2. Call `capgo_request_build`, then `capgo_get_build_upload_url` for the returned `job_id`.
+
+3. In the terminal, upload the archive to that URL with `curl -T`.
+
+4. Call `capgo_start_build`, then follow it with `capgo_get_build_status` and `capgo_get_build_logs`.
+
+Signing credentials are not uploaded from the terminal. Add them once in the console or with `capgo_prepare_build_credentials_upload`. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/).
+
+</TabItem>
+</Tabs>
+
+To try the app on a device without installing anything, start a [cloud simulator](/simulator/) on the finished native build.
+
+## Public API
+
+The same actions are REST endpoints on `https://api.capgo.app`. Send a Capgo API key in the `capgkey` header (or `Authorization: Bearer`). Every body takes `app_id`.
+
+| Method and path                      | Body                         | Returns                                                                                       |
+| ------------------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `POST /build/terminal`               | `app_id`                     | `data.session_id`, `status`, `workspace`, `started_at`, `expires_at`, `idle_timeout_minutes` |
+| `POST /build/terminal/:id/command`   | `app_id`, `command`          | `data.exitCode`, `data.stdout`, `data.truncated`                                               |
+| `POST /build/terminal/:id/read`      | `app_id`, `path`             | `data.content`, `data.truncated`                                                               |
+| `POST /build/terminal/:id/write`     | `app_id`, `path`, `content`  | `data.ok`, `data.path`                                                                         |
+| `POST /build/terminal/:id/stop`      | `app_id`                     | `data.status: "ended"`                                                                         |
+
+```bash
+curl -s https://api.capgo.app/build/terminal \
+  -H "capgkey: $CAPGO_API_KEY" -H "Content-Type: application/json" \
+  -d '{"app_id":"com.example.tips"}'
+
+curl -s https://api.capgo.app/build/terminal/<session_id>/command \
+  -H "capgkey: $CAPGO_API_KEY" -H "Content-Type: application/json" \
+  -d '{"app_id":"com.example.tips","command":"node -v && npm -v"}'
+```
+
+### Errors
+
+| Error                    | Status | Meaning                                                                                       |
+| ------------------------ | ------ | --------------------------------------------------------------------------------------------- |
+| `terminal_not_entitled`  | 403    | The organization does not have the cloud terminal enabled, or is not on a paid plan.          |
+| `concurrency_limit`      | 429    | 2 sessions are already running in the organization. Stop one.                                 |
+| `session_ended`          | 410    | The session was stopped, idled out or reached 60 minutes. Start a new one.                     |
+| `command_denied`         | 400    | The command uses `sudo`, `su`, `mount`, `chroot` or another blocked privilege change.          |
+| `command_too_long`       | 400    | The command is over 8 KiB. Write a script with the write tool and run it.                      |
+| `path_outside_workspace` | 400    | The path is absolute outside the workspace or contains `..`.                                   |
+| `file_error`             | 400    | The file does not exist, is a folder, or cannot be read.                                       |
+
+## Security
+
+- Each session runs in its own container. Nothing is shared between sessions or organizations.
+- Outbound traffic goes through an allowlist: `registry.npmjs.org`, `github.com`, `codeload.github.com`, `objects.githubusercontent.com`, and the Capgo storage and builder hosts that serve signed upload URLs.
+- The sandbox never receives your Capgo API key or OAuth token. Upload URLs are signed for one file and expire.
+- Permission checks, rate limits and audit logs are the same as for the public API with your key.
+- The container is destroyed when the session ends. If the destroy fails, Capgo retries until it succeeds.
+
+## Related
+
+- [Hosted MCP server](/docs/ai/mcp/)
+- [Web app to mobile app with AI](/docs/ai/webapp-to-mobile/)
+- [Native builds](/docs/builder/)
+- [Cloud terminal for AI agents](/cloud-terminal/)
