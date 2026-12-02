@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-12-01T09:00:00.000Z
-updated_at: 2026-12-01T09:00:00.000Z
+updated_at: 2026-12-02T00:51:46.000Z
 head_image: /blog-images/capacitor-staged-rollouts.png
 head_image_alt: Capgo blog illustration for staged rollouts of Capacitor apps with production channel, staged rollout, crash guard, and rollback
 keywords: Capacitor staged rollout, staged rollouts, Capacitor progressive rollout, percentage rollout, Ionic staged rollout, live update rollout, App Store phased release, Google Play staged rollout, Capgo rollout, canary release mobile
