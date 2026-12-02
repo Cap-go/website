@@ -2507,16 +2507,28 @@ function translationMissFrom(parsed: unknown): TranslationMissRecord | null {
 }
 
 // Fallbacks are kept in page memory under this prefix, so a rebuild skips their two R2
-// reads (memory entry and miss record) until a retry is due.
+// reads (memory entry and miss record). A kept fallback is trusted only for one retry
+// interval after it was last checked against R2, so a translation recovered by another
+// page, even after the last retry, still reaches this page.
 function pageMissName(memoryKey: string): string {
   return `miss:${pageMemoryName(memoryKey)}`
 }
 
-function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string): TranslationMissRecord | null {
+type PageMissRecord = TranslationMissRecord & { checkedAt: number }
+
+function keepPageMiss(pageMemory: PageMemory | undefined, memoryKey: string, miss: TranslationMissRecord, checkedAt = Date.now()): void {
+  pageMemory?.set(pageMissName(memoryKey), JSON.stringify({ ...miss, checkedAt }))
+}
+
+function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string, now = Date.now()): PageMissRecord | null {
   const stored = pageMemory?.get(pageMissName(memoryKey))
   if (stored === undefined) return null
   try {
-    return translationMissFrom(JSON.parse(stored))
+    const parsed = JSON.parse(stored) as { checkedAt?: unknown }
+    const miss = translationMissFrom(parsed)
+    const checkedAt = typeof parsed.checkedAt === 'number' ? parsed.checkedAt : 0
+    if (!miss || shouldRetryTranslationMiss(miss, now) || now - checkedAt >= TRANSLATION_MISS_RETRY_MS) return null
+    return { ...miss, checkedAt }
   } catch {
     return null
   }
@@ -2563,9 +2575,8 @@ async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[
     keys.map(async (key) => {
       const remembered = pageMemory?.get(pageMemoryName(key))
       if (remembered !== undefined) return remembered
-      // A kept fallback that is not due for a retry has no memory entry either: skip the read.
-      const pageMiss = pageMemoryMiss(pageMemory, key)
-      if (pageMiss && !shouldRetryTranslationMiss(pageMiss)) return null
+      // A trusted kept fallback has no memory entry either: skip the read.
+      if (pageMemoryMiss(pageMemory, key)) return null
       return await readTranslationMemoryEntry(env, key)
     }),
   )
@@ -2578,12 +2589,12 @@ async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[
     translations.map(async (translated, index) => {
       if (translated !== null) return
       const pageMiss = pageMemoryMiss(pageMemory, keys[index])
-      const miss = pageMiss && !shouldRetryTranslationMiss(pageMiss) ? pageMiss : await readTranslationMiss(env, keys[index])
+      const miss = pageMiss ?? (await readTranslationMiss(env, keys[index]))
       if (!miss) return
       // Serve the stored fallback without calling Workers AI until a retry is due.
       if (!shouldRetryTranslationMiss(miss)) {
         translations[index] = miss.text || batch[index]
-        pageMemory?.set(pageMissName(keys[index]), JSON.stringify(miss))
+        keepPageMiss(pageMemory, keys[index], miss, pageMiss?.checkedAt)
         return
       }
       // Claim the retry before calling Workers AI so other page jobs see a fresh lastAt
@@ -2635,7 +2646,7 @@ async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[
           lastAt: Date.now(),
         }
         await writeTranslationMiss(env, keys[batchIndex], miss)
-        pageMemory?.set(pageMissName(keys[batchIndex]), JSON.stringify(miss))
+        keepPageMiss(pageMemory, keys[batchIndex], miss)
       }
     }),
   )

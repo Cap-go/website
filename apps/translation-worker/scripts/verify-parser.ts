@@ -1622,6 +1622,18 @@ try {
     'A kept fallback still read R2, called Workers AI, or was dropped from the next page memory',
   )
 
+  // An exhausted kept fallback is checked against R2 again after one retry interval, so a
+  // translation another page recovered still reaches this page.
+  const exhaustedName = pageMiss[0]
+  const exhaustedKey = `memory/${exhaustedName.replace(/^miss:/, '')}`
+  collecting.store.set(exhaustedKey, 'Vue d’ensemble')
+  const exhausted = JSON.stringify({ text: 'Overview', attempts: 3, lastAt: Date.now(), checkedAt: 0 })
+  __translationWorkerTest.clearIsolateTranslationMemory()
+  const revalidated = await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Overview'], '', new Map([[exhaustedName, exhausted]]))
+  assert(revalidated[0] === 'Vue d’ensemble', 'An exhausted kept fallback never picked up a recovered translation')
+  collecting.store.delete(exhaustedKey)
+  __translationWorkerTest.clearIsolateTranslationMemory()
+
   // A fallback whose retry is due goes back to R2 and Workers AI.
   const dueName = pageMiss[0]
   collected.set(dueName, JSON.stringify({ text: 'Overview', attempts: 1, lastAt: 0 }))
