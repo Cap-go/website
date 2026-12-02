@@ -88,6 +88,8 @@ export interface BestShortlistPage {
   }
   /** Linked about 10% down the page. */
   leadMagnet: BestShortlistLink & { text: string }
+  /** PNG or JPEG for og:image and twitter:image (never WebP, see AGENTS.md). */
+  socialImage: string
   /** Image CTAs with a button: `early` about 15% down the page, `final` as the very last block. */
   imageCtas: Record<'early' | 'final', { image: string; width: number; height: number; alt: string; title: string; text: string; button: BestShortlistLink }>
   /** Embedded about 30% down the page. */

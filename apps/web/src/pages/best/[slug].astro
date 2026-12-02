@@ -21,7 +21,7 @@ const absolute = (href: string) => (/^https?:\/\//.test(href) ? href : new URL(h
 // Same text in <title> and <h1>; the brand suffix is only in <title>.
 const heading = `Best ${page.category} in ${page.year}: the buyer's shortlist`
 const title = `${heading} | ${config.brand}`
-const image = absolute(page.imageCtas.final.image)
+const image = absolute(page.socialImage)
 const publishedTime = new Date(page.publishedAt).toISOString()
 const modifiedTime = new Date(page.updatedAt).toISOString()
 
