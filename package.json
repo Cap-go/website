@@ -87,7 +87,7 @@
     "@astrojs/vue": "7.1.6",
     "@astrojs/sitemap": "3.7.6",
     "@astrojs/starlight": "0.42.11",
-    "@astrojs/starlight-docsearch": "0.8.0",
+    "@astrojs/starlight-docsearch": "0.8.2",
     "@astrojs/starlight-tailwind": "5.0.0",
     "@datafast/ai-crawl": "^1.0.9",
     "@std/semver": "npm:@jsr/std__semver@1.0.8",
