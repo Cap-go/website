@@ -1500,7 +1500,7 @@ const messages = {
   pricing_native_build_queue_priority_enterprise: 'Highest priority',
   pricing_plan_native_build_hours: 'for native iOS & Android',
   pricing_plan_observe_events: '{count} events/month',
-  pricing_plan_cloud_terminal_minutes: '{count} cloud terminal minutes',
+  pricing_plan_cloud_terminal_minutes: '{count} cloud terminal minutes/month',
   pricing_plan_cloud_terminal_detail: 'for AI agents, {sessions} at once',
   pricing_plan_native_notifications: 'Native notifications',
   native_build_queue_priority_explanation:

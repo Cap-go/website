@@ -102,10 +102,12 @@ The sandbox holds no Capgo API key. The assistant uses the hosted MCP to get a s
 </TabItem>
 <TabItem label="Native build">
 
-1. In the terminal, add the native platform and package the project:
+1. In the terminal, build the web app, add the native platform, sync it and package the project:
 
    ```bash
+   npm run build
    npx cap add ios
+   npx cap sync ios
    npx @capgo/cli@latest build zip com.example.tips --platform ios --json
    ```
 

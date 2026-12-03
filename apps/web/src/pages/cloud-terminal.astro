@@ -2,7 +2,8 @@
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
-import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_PLAN_ORDER, CLOUD_TERMINAL_PLANS, CLOUD_TERMINAL_TRIAL } from '@/data/cloudTerminalPlans'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalPlanRows } from '@/data/cloudTerminalPlans'
+import { getPlans } from '@/lib/siteData'
 import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { HOSTED_MCP_URL } from '../../../shared/agentDiscovery'
@@ -17,7 +18,11 @@ const docsUrl = getRelativeLocaleUrl(locale, 'docs/ai/cloud-terminal')
 const mcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
 const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
 const overagePrice = `$${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)}`
-const terminalPlanRows = [{ name: 'Free trial', ...CLOUD_TERMINAL_TRIAL }, ...CLOUD_TERMINAL_PLAN_ORDER.map((name) => ({ name, ...CLOUD_TERMINAL_PLANS[name] }))]
+// Paid rows come from the same plan rows as /pricing; the trial cap is fixed in terminal_org_limits.
+const paidTerminalPlans = cloudTerminalPlanRows(getPlans())
+const terminalPlanRows = [{ name: 'Free trial', ...CLOUD_TERMINAL_TRIAL }, ...paidTerminalPlans]
+const smallestPlan = paidTerminalPlans[0]
+const largestPlan = paidTerminalPlans[paidTerminalPlans.length - 1]
 
 const steps = [
   {
@@ -68,7 +73,7 @@ const features = [
   },
   {
     title: 'Minutes included in every plan',
-    body: `From 300 minutes a month on Solo to 20,000 on Enterprise. Past that, $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} a minute from credits. Stopping the terminal stops the meter.`,
+    body: `From ${smallestPlan.minutes.toLocaleString('en-US')} minutes a month on ${smallestPlan.name} to ${largestPlan.minutes.toLocaleString('en-US')} on ${largestPlan.name}. Past that, $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} a minute from credits. Stopping the terminal stops the meter.`,
   },
   {
     title: 'Same permissions as the API',
@@ -107,7 +112,7 @@ const faqs = [
   },
   {
     question: 'How much does it cost?',
-    answer: `Every plan includes terminal minutes each month: ${CLOUD_TERMINAL_PLAN_ORDER.map(name => `${CLOUD_TERMINAL_PLANS[name].minutes.toLocaleString('en-US')} on ${name}`).join(', ')}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
+    answer: `Every plan includes terminal minutes each month: ${paidTerminalPlans.map(plan => `${plan.minutes.toLocaleString('en-US')} on ${plan.name}`).join(', ')}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
   },
   {
     question: 'What happens when the included minutes run out?',

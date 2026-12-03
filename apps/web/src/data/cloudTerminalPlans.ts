@@ -42,3 +42,18 @@ export function cloudTerminalAllowance(plan: PlanTerminalColumns): CloudTerminal
   }
   return fallback ?? null
 }
+
+export interface CloudTerminalPlanRow extends CloudTerminalAllowance {
+  name: string
+}
+
+/**
+ * Paid plan rows in display order, resolved through cloudTerminalAllowance from the fetched
+ * plan rows, so /cloud-terminal/ shows the same values as /pricing.
+ */
+export function cloudTerminalPlanRows(plans: PlanTerminalColumns[]): CloudTerminalPlanRow[] {
+  return CLOUD_TERMINAL_PLAN_ORDER.flatMap((name) => {
+    const allowance = cloudTerminalAllowance(plans.find((plan) => plan.name === name) ?? { name })
+    return allowance ? [{ name, ...allowance }] : []
+  })
+}

@@ -39,7 +39,7 @@ export const GET: APIRoute = () => {
     '',
     '## 4. Ship a native build',
     '',
-    '1. In the terminal: `npx cap add ios` (or `android`), then `npx @capgo/cli@latest build zip <appId> --platform ios --json`.',
+    '1. In the terminal: `npm run build`, `npx cap add ios` (or `android`), `npx cap sync ios`, then `npx @capgo/cli@latest build zip <appId> --platform ios --json`.',
     '2. Call `capgo_request_build`, then `capgo_get_build_upload_url` with the `job_id`.',
     '3. In the terminal: `curl -fsS -T <zip> "<upload url>"`.',
     '4. Call `capgo_start_build`, then poll `capgo_get_build_status` and read `capgo_get_build_logs`.',
