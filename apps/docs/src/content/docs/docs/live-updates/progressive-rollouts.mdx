@@ -1,13 +1,13 @@
 ---
 title: Progressive rollouts
-description: "Release a bundle to a random, sticky subset of a channel before promoting it to every device."
+description: "Run a staged rollout of a Capacitor live update: release a bundle to a random, sticky percentage of a channel, auto-pause on failures, then promote or roll back."
 sidebar:
   order: 4
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-A progressive rollout keeps a channel's **stable fallback** in place while delivering a separate **rollout target** to a controlled subset of devices. Most production users stay on stable. Only the rollout cohort receives the candidate until you **Complete rollout** or **Rollback rollout**.
+A progressive rollout, also called a staged rollout, percentage rollout, or canary release, keeps a channel's **stable fallback** in place while delivering a separate **rollout target** to a controlled subset of devices. Most production users stay on stable. Only the rollout cohort receives the candidate until you **Complete rollout** or **Rollback rollout**.
 
 <figure><img src="/progressive-rollout.webp" alt="Progressive rollout controls in a Capgo channel" /><figcaption>The **Progressive rollout** section on a channel's Information tab shows **Rollout target** and **Stable fallback**, percentage controls, and rollout actions.</figcaption></figure>
 

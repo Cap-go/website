@@ -36,6 +36,8 @@ next_blog: ''
 
 **Why it matters:** 85% of users prefer apps with frequent updates, and 80% may leave after one bad experience. Start with these methods to streamline updates, improve user retention, and safeguard your app’s reputation.
 
+For the exact commands to run a percentage rollout, turn on auto-pause, and promote or roll back, see [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
+
 ## Understanding Capacitor Update Mechanisms
 
 To make the most of your [Capacitor update rollouts](https://capgo.app/plugins/capacitor-updater/), it’s important to grasp how these updates differ from traditional native app updates. While native apps require full binary updates, [Capacitor apps](https://capgo.app/blog/capacitor-comprehensive-guide/) use a hybrid setup that allows web assets to be updated independently of the native code. Let’s break down the key components that make these flexible updates possible.

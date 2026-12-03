@@ -19,6 +19,8 @@ next_blog: ''
 
 Phased rollouts let you update apps gradually, starting with a small group of users and expanding as stability is confirmed. This approach reduces risks, ensures app quality, and improves user experience. Tools like [Capgo](https://capgo.app/) make it easy to manage these updates while complying with app store rules.
 
+For current commands, rollout percentages, and auto-pause settings, follow our complete guide: [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
+
 ### Key Benefits:
 
 -   **Risk Reduction**: Limits issues to a small user group.

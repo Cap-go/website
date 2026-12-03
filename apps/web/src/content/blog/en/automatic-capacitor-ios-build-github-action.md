@@ -21,6 +21,8 @@ next_blog: automatic-capacitor-android-build-github-action
 
 Setting up CI/CD for Capacitor apps can be complex and time-consuming. Here's what you need to know:
 
+To compare a GitHub Actions and Fastlane pipeline with hosted options such as Capgo Build, Codemagic, and Bitrise, see the [best Capacitor cloud build services](/best/capacitor-cloud-build/).
+
 ## Recommended for New Builds: Use Capgo Build
 
 > **We now recommend using [Capgo Build with the Capgo CLI](/docs/builder/) for native Capacitor builds.**

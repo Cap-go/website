@@ -125,6 +125,7 @@ None of these are weekly events for a typical Capacitor team. An hour of rented 
 - [Capacitor with WSL2 on Windows](/blog/capacitor-wsl2-windows-setup/)
 - [Live reload on Android from Windows and Linux](/blog/capacitor-live-reload-android-windows-linux/)
 - [Android release builds without Android Studio](/blog/android-release-build-without-android-studio/)
+- [Best Capacitor cloud build services compared](/best/capacitor-cloud-build/)
 
 ## Summary
 
