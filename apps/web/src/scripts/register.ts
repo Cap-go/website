@@ -23,15 +23,19 @@ function pageText(id: string): string | undefined {
 // The button label says what is happening during the captcha wait, the request and the redirect,
 // so a slow signup never looks frozen.
 const submitLabel = submitButton?.textContent ?? ''
+// The disabled button is not announced, so the same text also goes to a polite live region.
+const submitStatus = document.getElementById('registerStatus')
 function setSubmitLabel(text: string | undefined) {
   if (!submitButton || !text) return
   submitButton.textContent = text
   submitButton.setAttribute?.('aria-busy', 'true')
+  if (submitStatus) submitStatus.textContent = text
 }
 function restoreSubmitLabel() {
   if (!submitButton) return
   if (submitLabel) submitButton.textContent = submitLabel
   submitButton.removeAttribute?.('aria-busy')
+  if (submitStatus) submitStatus.textContent = ''
 }
 
 // The rule checklist stays out of the way until a password is wrong: leaving the field with missing rules,

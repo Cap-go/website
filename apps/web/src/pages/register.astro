@@ -116,6 +116,7 @@ const content = {
             <span id="registerInvalidEmail" hidden>{m.register_invalid_email({}, { locale: Astro.locals.locale })}</span>
             <span id="registerSubmitting" hidden>{m.register_submitting({}, { locale: Astro.locals.locale })}</span>
             <span id="registerRedirecting" hidden>{m.register_redirecting({}, { locale: Astro.locals.locale })}</span>
+            <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
                 {m.email_label({}, { locale: Astro.locals.locale })}

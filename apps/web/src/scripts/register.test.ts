@@ -369,6 +369,7 @@ test('a tracker that throws after signup still sends the new account to the cons
     },
     registerSubmitting: { textContent: 'Creating your account…' },
     registerRedirecting: { textContent: 'Account created. Opening Capgo…' },
+    registerStatus: { textContent: '' },
     email: { value: '  pasted@example.com ', setAttribute() {}, removeAttribute() {}, focus() {} },
     password: { value: 'test-password', setAttribute() {}, removeAttribute() {}, focus() {} },
   }
@@ -411,5 +412,7 @@ test('a tracker that throws after signup still sends the new account to the cons
   expect(signupRequests[0].email).toBe('pasted@example.com')
   // The label shows progress during the request and confirms the account before the redirect.
   expect(labels).toEqual(['Creating your account…', 'Account created. Opening Capgo…'])
+  // Screen readers hear the same progress through the live region.
+  expect((values.registerStatus as { textContent: string }).textContent).toBe('Account created. Opening Capgo…')
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })
