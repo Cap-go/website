@@ -364,10 +364,11 @@ test('a tracker that throws after signup still sends the new account to the cons
   const labels: string[] = []
   const values: Record<string, unknown> = {
     registerForm: {
-      dataset: { submitting: 'Creating your account…', redirecting: 'Account created. Opening Capgo…' },
       querySelector: () => button,
       addEventListener: (_name: string, callback: typeof handler) => (handler = callback),
     },
+    registerSubmitting: { textContent: 'Creating your account…' },
+    registerRedirecting: { textContent: 'Account created. Opening Capgo…' },
     email: { value: '  pasted@example.com ', setAttribute() {}, removeAttribute() {}, focus() {} },
     password: { value: 'test-password', setAttribute() {}, removeAttribute() {}, focus() {} },
   }

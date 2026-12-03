@@ -111,10 +111,11 @@ const content = {
             class="mt-7 space-y-4"
             data-captcha-required={m.register_captcha_required({}, { locale: Astro.locals.locale })}
             data-network-error={m.register_network_error({}, { locale: Astro.locals.locale })}
-            data-invalid-email={m.register_invalid_email({}, { locale: Astro.locals.locale })}
-            data-submitting={m.register_submitting({}, { locale: Astro.locals.locale })}
-            data-redirecting={m.register_redirecting({}, { locale: Astro.locals.locale })}
           >
+            <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
+            <span id="registerInvalidEmail" hidden>{m.register_invalid_email({}, { locale: Astro.locals.locale })}</span>
+            <span id="registerSubmitting" hidden>{m.register_submitting({}, { locale: Astro.locals.locale })}</span>
+            <span id="registerRedirecting" hidden>{m.register_redirecting({}, { locale: Astro.locals.locale })}</span>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
                 {m.email_label({}, { locale: Astro.locals.locale })}

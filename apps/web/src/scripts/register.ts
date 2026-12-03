@@ -15,6 +15,11 @@ const PASSWORD_REVEAL_LENGTH = 6
 const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then try again.'
 const INVALID_EMAIL_FALLBACK = 'Enter a valid email address, for example name@company.com.'
 
+// Localized copy rendered as hidden text nodes in register.astro.
+function pageText(id: string): string | undefined {
+  return document.getElementById(id)?.textContent?.trim() || undefined
+}
+
 // The button label says what is happening during the captcha wait, the request and the redirect,
 // so a slow signup never looks frozen.
 const submitLabel = submitButton?.textContent ?? ''
@@ -174,7 +179,7 @@ form?.addEventListener('submit', async (e) => {
     email.setAttribute?.('aria-invalid', 'true')
     email.focus?.()
     return Toastify({
-      text: (form as HTMLElement | null)?.dataset?.invalidEmail || INVALID_EMAIL_FALLBACK,
+      text: pageText('registerInvalidEmail') || INVALID_EMAIL_FALLBACK,
       style: {
         background: '#e7000b',
       },
@@ -199,7 +204,7 @@ form?.addEventListener('submit', async (e) => {
 
   isSubmitting = true
   submitButton.disabled = true
-  setSubmitLabel((form as HTMLElement | null)?.dataset?.submitting)
+  setSubmitLabel(pageText('registerSubmitting'))
   const captchaWidget = document.querySelector('.cf-turnstile')
   if (captchaWidget && !(await waitForCaptchaId())) {
     isSubmitting = false
@@ -250,7 +255,7 @@ form?.addEventListener('submit', async (e) => {
     }).showToast()
   }
   // The account exists from here on: confirm it, and never let a tracker error keep the visitor on this page.
-  setSubmitLabel((form as HTMLElement | null)?.dataset?.redirecting)
+  setSubmitLabel(pageText('registerRedirecting'))
   try {
     // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
     await (window as any).capgoThirdParty?.ready(1500)
