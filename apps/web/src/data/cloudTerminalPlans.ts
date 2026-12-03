@@ -57,3 +57,32 @@ export function cloudTerminalPlanRows(plans: PlanTerminalColumns[]): CloudTermin
     return allowance ? [{ name, ...allowance }] : []
   })
 }
+
+export interface CloudTerminalSummary {
+  /** Paid plans in display order. */
+  paid: CloudTerminalPlanRow[]
+  /** "300 on Solo, 1,000 on Maker, …" */
+  minutesByPlan: string
+  /** "30 to 120 minutes", across the trial and every paid plan. */
+  sessionLengthRange: string
+  /** "1 to 10", across the trial and every paid plan. */
+  sessionCountRange: string
+}
+
+function range(values: number[]): string {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  return min === max ? `${min}` : `${min} to ${max}`
+}
+
+/** Text shared by every page that describes the plan allowances, from the same rows as /pricing. */
+export function cloudTerminalSummary(plans: PlanTerminalColumns[]): CloudTerminalSummary {
+  const paid = cloudTerminalPlanRows(plans)
+  const all = [CLOUD_TERMINAL_TRIAL, ...paid]
+  return {
+    paid,
+    minutesByPlan: paid.map((plan) => `${plan.minutes.toLocaleString('en-US')} on ${plan.name}`).join(', '),
+    sessionLengthRange: `${range(all.map((plan) => plan.maxSessionMinutes))} minutes`,
+    sessionCountRange: range(all.map((plan) => plan.sessions)),
+  }
+}

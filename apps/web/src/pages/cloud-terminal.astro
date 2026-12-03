@@ -2,7 +2,7 @@
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
-import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalPlanRows } from '@/data/cloudTerminalPlans'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalSummary } from '@/data/cloudTerminalPlans'
 import { getPlans } from '@/lib/siteData'
 import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -19,7 +19,8 @@ const mcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
 const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
 const overagePrice = `$${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)}`
 // Paid rows come from the same plan rows as /pricing; the trial cap is fixed in terminal_org_limits.
-const paidTerminalPlans = cloudTerminalPlanRows(getPlans())
+const terminalSummary = cloudTerminalSummary(getPlans())
+const paidTerminalPlans = terminalSummary.paid
 const terminalPlanRows = [{ name: 'Free trial', ...CLOUD_TERMINAL_TRIAL }, ...paidTerminalPlans]
 const smallestPlan = paidTerminalPlans[0]
 const largestPlan = paidTerminalPlans[paidTerminalPlans.length - 1]
@@ -69,7 +70,7 @@ const features = [
   },
   {
     title: 'Ends on its own',
-    body: 'After 10 idle minutes or at the longest session of your plan (30 to 120 minutes). Then the container and its files are destroyed.',
+    body: `After 10 idle minutes or at the longest session of your plan (${terminalSummary.sessionLengthRange}). Then the container and its files are destroyed.`,
   },
   {
     title: 'Minutes included in every plan',
@@ -83,11 +84,11 @@ const features = [
 
 const limits = [
   ['System', 'Debian Linux, Node.js 24, npm, git, curl. 1/4 vCPU, 1 GiB memory'],
-  ['Session', '10 minutes idle, 30 to 120 minutes at most depending on the plan'],
+  ['Session', `10 minutes idle, ${terminalSummary.sessionLengthRange} at most depending on the plan`],
   ['One command', '120 seconds, 256 KiB of output'],
   ['One file write', '1 MiB of text'],
   ['Network', 'npm registry, GitHub, signed Capgo upload URLs'],
-  ['Running sessions', '1 to 10 per organization depending on the plan'],
+  ['Running sessions', `${terminalSummary.sessionCountRange} per organization depending on the plan`],
   ['Access', 'Build permission on the app, and a plan, a trial or credits on the organization'],
 ]
 
@@ -112,7 +113,7 @@ const faqs = [
   },
   {
     question: 'How much does it cost?',
-    answer: `Every plan includes terminal minutes each month: ${paidTerminalPlans.map(plan => `${plan.minutes.toLocaleString('en-US')} on ${plan.name}`).join(', ')}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
+    answer: `Every plan includes terminal minutes each month: ${terminalSummary.minutesByPlan}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
   },
   {
     question: 'What happens when the included minutes run out?',

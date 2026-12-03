@@ -1,10 +1,13 @@
 import { useRuntimeConfig } from '@/config/app'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalSummary } from '@/data/cloudTerminalPlans'
+import { getPlans } from '@/lib/siteData'
 import type { APIRoute } from 'astro'
 
 export const prerender = true
 
 export const GET: APIRoute = () => {
   const baseUrl = useRuntimeConfig().public.baseUrl.replace(/\/$/, '')
+  const terminal = cloudTerminalSummary(getPlans())
 
   const markdown = [
     '# Use the Capgo cloud terminal',
@@ -48,7 +51,7 @@ export const GET: APIRoute = () => {
     '',
     '## 5. Stop',
     '',
-    'Call `capgo_stop_terminal` when done. Each plan includes terminal minutes (Solo 300, Maker 1,000, Team 5,000, Enterprise 20,000 a month; 60 in the trial), then $0.01 per minute from usage credits. Sessions also end after 10 idle minutes or at the plan session limit (`expires_at`), and the files are deleted.',
+    `Call \`capgo_stop_terminal\` when done. Each plan includes terminal minutes each month (${terminal.minutesByPlan}; ${CLOUD_TERMINAL_TRIAL.minutes} in the trial), then $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} per minute from usage credits. Sessions also end after 10 idle minutes or at the plan session limit (${terminal.sessionLengthRange}, \`expires_at\`), and the files are deleted.`,
     '',
     '## Reference',
     '',

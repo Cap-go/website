@@ -1,3 +1,10 @@
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, cloudTerminalSummary } from '@/data/cloudTerminalPlans'
+import { getPlans } from '@/lib/siteData'
+
+const terminal = cloudTerminalSummary(getPlans())
+const terminalSmallest = terminal.paid[0]
+const terminalLargest = terminal.paid[terminal.paid.length - 1]
+
 export interface McpFeature {
   id: string
   eyebrow: string
@@ -117,8 +124,8 @@ export const mcpFeatures: McpFeature[] = [
     points: [
       'capgo_terminal_run_command runs one shell command, up to 120 seconds, and returns the exit code and output. capgo_terminal_write_file and capgo_terminal_read_file edit text files.',
       'The network only reaches npm, GitHub, and the signed Capgo upload URLs. The sandbox never holds your API key.',
-      'A session ends after 10 idle minutes or at the plan session limit (30 to 120 minutes), and its files are deleted. capgo_stop_terminal ends it early and stops the meter.',
-      'Every plan includes terminal minutes, from 300 a month on Solo to 20,000 on Enterprise. Extra minutes cost $0.01 each from usage credits. It needs build access on the app.',
+      `A session ends after 10 idle minutes or at the plan session limit (${terminal.sessionLengthRange}), and its files are deleted. capgo_stop_terminal ends it early and stops the meter.`,
+      `Every plan includes terminal minutes, from ${terminalSmallest.minutes.toLocaleString('en-US')} a month on ${terminalSmallest.name} to ${terminalLargest.minutes.toLocaleString('en-US')} on ${terminalLargest.name}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each from usage credits. It needs build access on the app.`,
     ],
     prompt: 'I have no laptop. Build a tip calculator in the Capgo cloud terminal and upload it to production.',
     docsPath: 'docs/ai/cloud-terminal',
