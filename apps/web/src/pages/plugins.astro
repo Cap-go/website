@@ -355,8 +355,9 @@ const content = {
                 aria-live="polite"
                 aria-atomic="true"
                 class="min-h-5 text-sm text-gray-400"
-                data-empty={m.plugins_search_no_results({}, { locale: Astro.locals.locale })}
               ></div>
+              <!-- A text node, not a data attribute, so the translation worker localizes it. -->
+              <span id="search-no-results" hidden>{m.plugins_search_no_results({}, { locale: Astro.locals.locale })}</span>
 
               <div id="plugin-sort-dropdown" class="relative w-full sm:ml-auto sm:w-60">
                 <button
@@ -694,6 +695,7 @@ bunx cap sync</code></pre>
       const pluginsGrid = document.getElementById('plugins-grid') as HTMLElement | null
       const pluginCards = document.querySelectorAll('.plugin-card') as NodeListOf<HTMLElement>
       const resultsCount = document.getElementById('search-results-count')
+      const noResultsText = document.getElementById('search-no-results')?.textContent?.trim()
       const totalPlugins = pluginCards.length
       let currentSort = sortButton?.dataset.sortValue || 'downloads'
       let currentCategory = 'all'
@@ -761,7 +763,7 @@ bunx cap sync</code></pre>
 
         // Zero results needs a next step, not just "Showing 0 of N".
         resultsCount.textContent =
-          visibleCount === 0 && resultsCount.dataset.empty ? resultsCount.dataset.empty : `Showing ${visibleCount} of ${totalPlugins} plugins`
+          visibleCount === 0 && noResultsText ? noResultsText : `Showing ${visibleCount} of ${totalPlugins} plugins`
       }
 
       function filterPlugins() {
