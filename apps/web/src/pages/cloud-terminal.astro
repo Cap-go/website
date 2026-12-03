@@ -50,7 +50,7 @@ const transcript = [
   { who: 'tool', text: 'capgo_terminal_run_command → npm create vite@latest web -- --template vanilla-ts' },
   { who: 'tool', text: 'capgo_terminal_write_file → web/src/main.ts (tip, split and total)' },
   { who: 'tool', text: 'capgo_terminal_run_command → cd web && npm install @capacitor/core @capgo/capacitor-updater && npm run build' },
-  { who: 'tool', text: 'capgo_terminal_run_command → cd web && npx @capgo/cli@latest bundle zip com.example.tips --for-upload --json' },
+  { who: 'tool', text: 'capgo_terminal_run_command → cd web && npx @capgo/cli@latest bundle zip com.example.tips --path dist --for-upload --json' },
   { who: 'tool', text: 'capgo_prepare_bundle_upload → signed URL · curl PUT from the terminal · capgo_complete_bundle_upload' },
   { who: 'agent', text: 'Version 1.0.0 is live on production. I stopped the terminal, so billing ended after 6 minutes.' },
 ]

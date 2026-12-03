@@ -86,7 +86,7 @@ The sandbox holds no Capgo API key. The assistant uses the hosted MCP to get a s
 
    ```bash
    npm run build
-   npx @capgo/cli@latest bundle zip com.example.tips --for-upload --json
+   npx @capgo/cli@latest bundle zip com.example.tips --path dist --for-upload --json
    ```
 
 2. Pass the JSON it prints to `capgo_prepare_bundle_upload`. It returns a signed `PUT` URL and an `upload_token`. If it returns `skipped: true` instead (for example `VERSION_EXISTS`), stop here: nothing is uploaded or completed.
@@ -106,7 +106,7 @@ The sandbox holds no Capgo API key. The assistant uses the hosted MCP to get a s
 
    ```bash
    npm run build
-   npx cap add ios
+   [ -d ios ] || npx cap add ios
    npx cap sync ios
    npx @capgo/cli@latest build zip com.example.tips --platform ios --json
    ```
