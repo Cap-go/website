@@ -1,12 +1,12 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17266,
-  "releaseCount": 7794,
+  "versionCount": 17279,
+  "releaseCount": 7796,
   "closedIssueCount": 1839,
-  "mergedPullRequestCount": 10820,
-  "resolvedItemCount": 12659,
-  "totalStars": 3251,
+  "mergedPullRequestCount": 10848,
+  "resolvedItemCount": 12687,
+  "totalStars": 3252,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -141,16 +141,16 @@
       "versionTags": 796,
       "releases": 240,
       "closedIssues": 276,
-      "mergedPullRequests": 562
+      "mergedPullRequests": 568
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6089,
+      "versionTags": 6100,
       "releases": 1000,
       "closedIssues": 424,
-      "mergedPullRequests": 3026
+      "mergedPullRequests": 3045
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -534,10 +534,10 @@
       "url": "https://github.com/Cap-go/capacitor-background-geolocation",
       "stars": 31,
       "contributors": 13,
-      "versionTags": 106,
-      "releases": 88,
+      "versionTags": 107,
+      "releases": 89,
       "closedIssues": 14,
-      "mergedPullRequests": 78
+      "mergedPullRequests": 79
     },
     "Cap-go/capacitor-background-task": {
       "url": "https://github.com/Cap-go/capacitor-background-task",
@@ -561,10 +561,10 @@
       "url": "https://github.com/Cap-go/capacitor-downloader",
       "stars": 16,
       "contributors": 3,
-      "versionTags": 126,
-      "releases": 106,
+      "versionTags": 127,
+      "releases": 107,
       "closedIssues": 19,
-      "mergedPullRequests": 83
+      "mergedPullRequests": 84
     },
     "Cap-go/capacitor-env": {
       "url": "https://github.com/Cap-go/capacitor-env",
@@ -744,7 +744,7 @@
       "versionTags": 87,
       "releases": 82,
       "closedIssues": 0,
-      "mergedPullRequests": 52
+      "mergedPullRequests": 53
     },
     "Cap-go/capacitor-persistent-uuid": {
       "url": "https://github.com/Cap-go/capacitor-persistent-uuid",
@@ -982,7 +982,7 @@
     },
     "Cap-go/capacitor-audio-recorder": {
       "url": "https://github.com/Cap-go/capacitor-audio-recorder",
-      "stars": 17,
+      "stars": 18,
       "contributors": 6,
       "versionTags": 47,
       "releases": 45,
