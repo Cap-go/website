@@ -20,6 +20,8 @@ next_blog: automatic-capacitor-ios-build-github-action
 ---
 This tutorial focuses on the GitHub hosting, but you can adapt it with little tweak to any other CI/CD platform.
 
+This guide uploads web bundles. To build signed iOS and Android binaries in the cloud, see [Capgo Build](/native-build/) and how it compares in the [best Capacitor cloud build services](/best/capacitor-cloud-build/).
+
 ## Preface 
 
 Be sure you have added your Capacitor app first to Capgo, this tutorial just focuses on the upload phase.

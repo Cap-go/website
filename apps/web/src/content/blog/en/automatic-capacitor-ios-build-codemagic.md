@@ -20,6 +20,8 @@ next_blog: automatic-capacitor-android-build-codemagic
 ---
 
 
+Comparing hosted build services for a Capacitor app? See the [best Capacitor cloud build services](/best/capacitor-cloud-build/), where Codemagic is ranked against Capgo Builder, Bitrise, and others, or the [Codemagic vs Capgo comparison](/alternatives/codemagic/).
+
 ## Continuous Delivery for iOS using Codemagic
 
 

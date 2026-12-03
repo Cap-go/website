@@ -1117,7 +1117,7 @@ const messages = {
   compare_expo_map_workflows_title: 'CI/CD with Capgo Build',
   compare_expo_meta_description:
     'Compare Expo Application Services (EAS Build, Submit, Workflows, Update) with Capgo for Capacitor. An Expo alternative if you already have a web app.',
-  compare_expo_meta_title: 'Expo Alternative for Capacitor | EAS vs Capgo',
+  compare_expo_meta_title: 'Expo EAS vs Capgo for Capacitor | Expo Alternative',
   compare_expo_migration_lead: 'There is no code migration from React Native to Capacitor. The path is to keep your web app and wrap it, then ship it with Capgo.',
   compare_expo_migration_title: 'From web app to iOS and Android with Capgo',
   compare_expo_native_builds: 'EAS Build compiles and signs iOS and Android apps, EAS Submit uploads them to the stores, and EAS Workflows runs CI/CD designed for React Native.',

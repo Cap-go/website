@@ -22,6 +22,8 @@ Choosing between **staged rollouts** and **full releases** depends on your appâ€
 -   **Staged Rollouts**: Updates are released gradually to smaller user groups, allowing for controlled testing, risk management, and feedback collection.
 -   **Full Releases**: Updates are deployed to all users at once, ideal for critical fixes or time-sensitive updates.
 
+For step-by-step commands to run a staged rollout on a Capacitor app, for live updates and store releases, see [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
+
 ### Quick Comparison
 
 | Aspect | Staged Rollouts | Full Releases |
