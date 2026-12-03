@@ -39,7 +39,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
     expect(button.disabled).toBe(false)
     await handler({ preventDefault() {} })
     expect(authCalls).toBe(captchaEnabled ? 0 : 1)
-    if (captchaEnabled) expect(toasts).toEqual(['Check “Verify you are human” above, then tap Sign up again.'])
+    if (captchaEnabled) expect(toasts).toEqual(['Check “Verify you are human” above, then try again.'])
     else expect(toasts.some((text) => text.includes('Verify you are human'))).toBe(false)
     if (captchaEnabled) {
       expect(button.disabled).toBe(false)
@@ -355,4 +355,60 @@ test('a full-length password that misses a rule shows the rules while typing', a
   password.value = 'abcdef'
   listeners.input()
   expect(list.hidden).toBe(false)
+})
+
+test('a tracker that throws after signup still sends the new account to the console', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const button: Record<string, unknown> = { disabled: false, textContent: 'Create free account', setAttribute() {}, removeAttribute() {} }
+  const labels: string[] = []
+  const values: Record<string, unknown> = {
+    registerForm: {
+      dataset: { submitting: 'Creating your account…', redirecting: 'Account created. Opening Capgo…' },
+      querySelector: () => button,
+      addEventListener: (_name: string, callback: typeof handler) => (handler = callback),
+    },
+    email: { value: '  pasted@example.com ', setAttribute() {}, removeAttribute() {}, focus() {} },
+    password: { value: 'test-password', setAttribute() {}, removeAttribute() {}, focus() {} },
+  }
+  const signupRequests: any[] = []
+  const windowStub = {
+    location: { href: '', search: '' },
+    posthog: {
+      capture: (event: string) => {
+        if (event !== 'user_signed_up') return
+        labels.push(String(button.textContent))
+        throw new Error('tracker failed')
+      },
+    },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelector: () => null },
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async (request: unknown) => {
+      signupRequests.push(request)
+      labels.push(String(button.textContent))
+      return { user: { id: 'fake-user-id' }, session: { access_token: 'fake-access', refresh_token: 'fake-refresh' } }
+    },
+    RegisterApiError: Error,
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({}),
+    formatPasswordRequirementErrors: () => '',
+    window: windowStub,
+    navigator: { userAgent: 'test', maxTouchPoints: 0 },
+    console: { error() {} },
+    URLSearchParams,
+    URL,
+    crypto,
+    TextEncoder,
+    setTimeout: (callback: () => void) => callback(),
+  })
+  await Promise.resolve()
+  await handler({ preventDefault() {} })
+  expect(signupRequests[0].email).toBe('pasted@example.com')
+  // The label shows progress during the request and confirms the account before the redirect.
+  expect(labels).toEqual(['Creating your account…', 'Account created. Opening Capgo…'])
+  expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })

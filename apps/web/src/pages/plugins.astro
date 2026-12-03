@@ -350,7 +350,13 @@ const content = {
 
           <div class="min-w-0">
             <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div id="search-results-count" aria-live="polite" aria-atomic="true" class="min-h-5 text-sm text-gray-400"></div>
+              <div
+                id="search-results-count"
+                aria-live="polite"
+                aria-atomic="true"
+                class="min-h-5 text-sm text-gray-400"
+                data-empty={m.plugins_search_no_results({}, { locale: Astro.locals.locale })}
+              ></div>
 
               <div id="plugin-sort-dropdown" class="relative w-full sm:ml-auto sm:w-60">
                 <button
@@ -753,11 +759,15 @@ bunx cap sync</code></pre>
           return
         }
 
-        resultsCount.textContent = `Showing ${visibleCount} of ${totalPlugins} plugins`
+        // Zero results needs a next step, not just "Showing 0 of N".
+        resultsCount.textContent =
+          visibleCount === 0 && resultsCount.dataset.empty ? resultsCount.dataset.empty : `Showing ${visibleCount} of ${totalPlugins} plugins`
       }
 
       function filterPlugins() {
         const searchTerm = searchInput?.value.toLowerCase().trim() ?? ''
+        // Match every word anywhere in the card, so "camera ios" or "update live" still find plugins.
+        const searchWords = searchTerm.split(/\s+/).filter(Boolean)
         let visibleCount = 0
 
         pluginCards.forEach((card) => {
@@ -768,13 +778,8 @@ bunx cap sync</code></pre>
           const category = card.getAttribute('data-category') || ''
           const categoryLabel = card.getAttribute('data-category-label') || ''
           const matchesCategory = currentCategory === 'all' || category === currentCategory
-          const matchesSearch =
-            searchTerm === '' ||
-            title.includes(searchTerm) ||
-            description.includes(searchTerm) ||
-            author.includes(searchTerm) ||
-            packageName.includes(searchTerm) ||
-            categoryLabel.includes(searchTerm)
+          const haystack = [title, description, author, packageName, categoryLabel].join(' ')
+          const matchesSearch = searchWords.every((word) => haystack.includes(word))
 
           if (matchesCategory && matchesSearch) {
             card.style.display = ''

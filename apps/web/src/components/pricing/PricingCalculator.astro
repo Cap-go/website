@@ -296,7 +296,7 @@ const choiceClass =
               href={getRelativeLocaleUrl(locale, 'register')}
               class="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition-colors hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#111214] focus:outline-none"
             >
-              <span data-pricing-calculator-cta-plan><OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.days_free_trial({}, { locale })}</OfferText></span>
+              <span data-pricing-calculator-cta-plan><OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.pricing_start_trial_cta({}, { locale })}</OfferText></span>
               <span data-pricing-calculator-cta-payg hidden>{m.pricing_prepaid_cta({}, { locale })}</span>
             </a>
           </aside>
@@ -320,7 +320,7 @@ const choiceClass =
           tabindex="-1"
           class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-gray-950"
         >
-          <span data-pricing-calculator-cta-plan><OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.days_free_trial({}, { locale })}</OfferText></span>
+          <span data-pricing-calculator-cta-plan><OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.pricing_start_trial_cta({}, { locale })}</OfferText></span>
               <span data-pricing-calculator-cta-payg hidden>{m.pricing_prepaid_cta({}, { locale })}</span>
         </a>
       </div>
