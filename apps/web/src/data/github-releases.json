@@ -1,11 +1,99 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-24.5.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.1",
+    "pubDate": "2026-12-03T02:50:11.000Z",
+    "description": "🆕 Changelog Added Billing : Implement limits for trial organizations based on their current plan and display warnings when approaching resource limits. Snippets : Enable setting the entire plugin rule directly from the repository. Changed Snippets : Restrict customer domain configuration to the console interface; domains can no longer be managed via repository configuration. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.120.0...capgo 24.5.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.120.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.120.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.120.0",
+    "pubDate": "2026-12-02T23:27:03.000Z",
+    "description": "🆕 Changelog Added CLI : Sign encrypted bundle bytes for v9 using the V4 checksum algorithm. Self Host : Introduced an S3 backed R2 BLOBS shim to support self hosted workerd environments. Self Host : Added the image to automatically apply database migrations during deployment. Auth : Enabled GoTrue passkeys and relayed passkey endpoints for enhanced authentication capabilities. API : Implemented Queue and Message Durable Objects for queues to improve message handling infrastructure. Email : A..."
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app cli-8.119.1",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.119.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.119.1",
     "pubDate": "2026-12-02T00:49:29.000Z",
     "description": "🆕 Changelog Added Unlimited Bandwidth : Implemented unlimited bandwidth support, now measured directly from zone analytics. Request Resource Cleanup : Added to Durable Objects to ensure proper closing of request resources, preventing resource leaks. Session Refresh : Added functionality to automatically refresh console sessions that were signed by a different cryptographic key upon loading. Changed CLI Documentation : Updated CLI documentation rendering to display all command Example blocks ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.5.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.0",
+    "pubDate": "2026-12-02T23:34:03.000Z",
+    "description": "🆕 Changelog Added CLI : Support signing encrypted bundle bytes for Capacitor Updater v9 using the V4 checksum algorithm. This enables secure verification of encrypted update packages. Changed Documentation : Updated CLI generated documentation to reflect the latest command options and signing capabilities. Fixed Testing : Improved the reliability and speed of the published CLI contract hook by making it deterministic. This ensures faster and more consistent verification of CLI behavior durin..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.4.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.4.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.4.0",
+    "pubDate": "2026-12-02T16:39:25.000Z",
+    "description": "🆕 Changelog Added Self hosted S3 Support : Implemented an S3 backed R2 BLOBS shim for self hosted workerd environments, enabling seamless storage integration for self hosted deployments. Fixed Authentication Passkey Configuration : Resolved an issue where GoTrue would not recognize updated passkey environment variables until a full restart. The authentication service now correctly restarts to pick up these changes, ensuring passkey features work immediately after configuration updates. 🔗 Fu..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.3.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.3.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.3.0",
+    "pubDate": "2026-12-02T15:25:10.000Z",
+    "description": "🆕 Changelog Added Route Queue Wakeups to Queue DO : Added support for routing queue wakeups directly to the Queue Distributed Object (DO). This feature is currently disabled by default for all queues. GoTrue Passkeys Support : Enabled passkey authentication for GoTrue and relayed the necessary passkey endpoints to enhance secure, passwordless login options. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.2.1...capgo 24.3.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.2.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.1",
+    "pubDate": "2026-12-02T14:57:40.000Z",
+    "description": "🆕 Changelog Changed Extended the legacy CLI deprecation timeline to January 10, 2027, providing additional time for users to migrate to the modern CLI interface. Updated internal database schema and generated type definitions to maintain consistency with the latest Supabase backend configuration. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.2.0...capgo 24.2.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.2.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.0",
+    "pubDate": "2026-12-02T14:33:04.000Z",
+    "description": "🆕 Changelog Changed Migrated authentication infrastructure : Auth functionality has been migrated to the new GoTrue service on . This update ensures a more robust and scalable authentication backend. No immediate code changes are required from users, but this change impacts the underlying service used for handling login sessions and user credentials. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.2...capgo 24.2.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.1.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.2",
+    "pubDate": "2026-12-02T13:52:52.000Z",
+    "description": "🆕 Changelog Changed Improved performance for plugin edge statistics : Optimized the collection and transmission of edge stats by packing data into fewer queue messages and storage writes. This reduces overhead and improves efficiency for high volume scenarios. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.1...capgo 24.1.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.1.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.1",
+    "pubDate": "2026-12-02T13:30:23.000Z",
+    "description": "🆕 Changelog Changed Improved performance of console event handling : Optimized the synchronization of console logs via WebSockets, resulting in lower overhead and faster event propagation. Enhanced plugin notification efficiency : Reduced redundant operations by skipping unnecessary key value lock deletions after notifications have been successfully delivered, improving overall plugin execution speed. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.0...capgo 24.1.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.1.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.0",
+    "pubDate": "2026-12-02T12:45:02.000Z",
+    "description": "🆕 Changelog Added Self hosting : Introduced the Docker image, which automatically applies database migrations to streamline initial setup and version upgrades. API : Integrated and Durable Objects to support Postgres Message Queue (pgmq) functionality, enabling more robust message handling capabilities. Email : Implemented an SMTP fallback mechanism that activates automatically when the environment variable is not configured, ensuring email delivery continuity in minimal configurations. Cons..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.0.5",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.5",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.5",
+    "pubDate": "2026-12-02T11:08:57.000Z",
+    "description": "🆕 Changelog Removed Retired read replicas for North America, South America, Oceania, and Hong Kong regions to streamline database infrastructure and improve operational efficiency. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.0.4...capgo 24.0.5"
   },
   {
     "category": "changelog",
@@ -232,94 +320,6 @@
     "description": "🆕 Changelog Added Added a warning to the CLI for iOS projects still utilizing CocoaPods, noting that the CocoaPods trunk repository is now read only. Fixed Restricted the display of build variants to Xcode projects only, preventing them from appearing for macOS builds. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.7...capgo 22.83.0"
   },
   {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.7",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.7",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.7",
-    "pubDate": "2026-12-01T02:14:10.000Z",
-    "description": "🆕 Changelog Fixed KV Plugin State Availability : Resolved an issue where requests for Key Value (KV) plugin state were not correctly reading from the European Union (EU) replica. This fix ensures improved data locality and reliability for users in the EU region. Changed Repository Size Optimization : Reduced the overall size of the code repository by moving Pull Request and store screenshots out of the main repository. This makes cloning the project faster and lighter for all contributors an..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.6",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.6",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.6",
-    "pubDate": "2026-12-01T00:22:54.000Z",
-    "description": "🆕 Changelog Fixed Resolved an issue where the login process would hang if a pending invitation was received while resuming onboarding. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.5...capgo 22.82.6"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.116.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.116.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.116.1",
-    "pubDate": "2026-11-30T03:26:32.000Z",
-    "description": "🆕 Changelog Added Implemented bandwidth tracking for file downloads by aggregating data from zone Logpush Fixed Updated command to flag only dependencies that are behind the latest npm stable version Resolved issues where plan status failed to refresh for build only applications or after billing cycle rollovers Changed Optimized plugin serving performance by enforcing region selection from purge invalidated cached policies 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.5",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.5",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.5",
-    "pubDate": "2026-11-30T23:07:56.000Z",
-    "description": "🆕 Changelog Fixed Return an uncached 404 response for missing files in the console to prevent browsers from incorrectly caching the SPA shell as the content for non existent static assets 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.4...capgo 22.82.5"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.4",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.4",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.4",
-    "pubDate": "2026-11-30T17:23:13.000Z",
-    "description": "🆕 Changelog Fixed Applied purchased credits to the user's plan status immediately upon transaction completion, resolving delays in entitlement activation. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.3...capgo 22.82.4"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.3",
-    "pubDate": "2026-11-30T16:36:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.3...capgo 22.82.3"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.2",
-    "pubDate": "2026-11-30T16:06:41.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.2...capgo 22.82.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.1",
-    "pubDate": "2026-11-30T13:56:07.000Z",
-    "description": "🆕 Changelog Changed Sync hosted Supabase Auth sign ups : Implemented automatic synchronization of user sign ups from for hosted Supabase environments, ensuring that new user registrations are correctly propagated to the backend authentication system. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.0...capgo 22.82.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.82.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.82.0",
-    "pubDate": "2026-11-30T08:31:22.000Z",
-    "description": "🆕 Changelog Added Snippets : Enable serving of legacy CLI function calls via the Cloudflare backend. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.81.2...capgo 22.82.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.81.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.81.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.81.2",
-    "pubDate": "2026-11-30T04:40:50.000Z",
-    "description": "🆕 Changelog Fixed Corrected database migration order : Resolved an issue where the serving policy migration was not properly restamped after the bandwidth migration, ensuring database consistency and preventing potential deployment failures. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.116.1...capgo 22.81.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.81.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.81.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.81.0",
-    "pubDate": "2026-11-30T03:20:59.000Z",
-    "description": "🆕 Changelog Added Files : Enable bandwidth usage tracking for download traffic originating from Cloudflare Logpush. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.80.1...capgo 22.81.0"
-  },
-  {
     "category": "release",
     "title": "capacitor-accelerometer 9.0.0",
     "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
@@ -473,11 +473,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-background-geolocation 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:18:23.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor background geolocation/compare/9.0.0...9.0.0"
+    "title": "capacitor-background-geolocation 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
+    "pubDate": "2026-12-02T04:18:33.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor background geolocation/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",
@@ -601,11 +601,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-downloader 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:09:21.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor downloader/compare/9.0.0...9.0.0"
+    "title": "capacitor-downloader 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
+    "pubDate": "2026-12-02T17:04:43.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor downloader/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",

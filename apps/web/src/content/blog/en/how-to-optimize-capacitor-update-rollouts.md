@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-27T10:45:18.129Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /blog-images/how-to-optimize-capacitor-update-rollouts.webp
 head_image_alt: "How to Optimize Capacitor Update Rollouts Capgo blog illustration"
 keywords: Capacitor, app updates, staged rollouts, delta updates, network performance, real-time updates, user retention, mobile apps
@@ -35,6 +35,8 @@ next_blog: ''
 | Real-Time Updates (Capgo) | Immediate fixes, no delays | Capgo SDK, CI/CD integration |
 
 **Why it matters:** 85% of users prefer apps with frequent updates, and 80% may leave after one bad experience. Start with these methods to streamline updates, improve user retention, and safeguard your app’s reputation.
+
+For the exact commands to run a percentage rollout, turn on auto-pause, and promote or roll back, see [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
 
 ## Understanding Capacitor Update Mechanisms
 

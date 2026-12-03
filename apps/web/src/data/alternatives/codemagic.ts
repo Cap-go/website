@@ -5,13 +5,13 @@ export const codemagic: AlternativeCompetitor = {
   name: 'Codemagic',
   category: 'ci-cd',
   publishedAt: '2026-10-12',
-  updatedAt: '2026-11-03',
-  metaTitle: 'Best Codemagic Alternative in 2026 | Capgo',
+  updatedAt: '2026-12-02',
+  metaTitle: 'Codemagic vs Capgo for Capacitor | Codemagic Alternative',
   metaDescription:
     'Codemagic vs Capgo for Capacitor: compare Codemagic CI/CD and Codemagic Patch with Capgo hosted live updates, channels, rollback, and cloud native builds.',
   keywords: 'Codemagic alternative, Codemagic vs Capgo, Codemagic Patch alternative, Codemagic Patch Capacitor, Capacitor CI/CD, Capacitor live updates, Ionic Capacitor cloud build, Capgo Builder',
   eyebrow: 'Codemagic vs Capgo',
-  heading: 'Codemagic alternative for Capacitor apps: Capgo',
+  heading: 'Codemagic vs Capgo: the Codemagic alternative for Capacitor apps',
   lead: 'Codemagic is a general mobile CI/CD service for Flutter, React Native, native, Ionic, and Unity projects. In October 2026 it added Codemagic Patch for Capacitor, a self-hosted live update server with an Apache 2.0 SDK and CLI. Capgo is built for Capacitor: hosted live updates with channels and rollback, plus Capgo Builder for signed iOS and Android binaries in the cloud.',
   verdict:
     'Choose Codemagic if you run several mobile stacks, need custom YAML pipelines with tests and many steps, or want to run your own live update server. Choose Capgo if your app is Capacitor and you want hosted live updates, runtime channels, rollback, and native builds from one tool, without operating a server or maintaining a CI pipeline.',

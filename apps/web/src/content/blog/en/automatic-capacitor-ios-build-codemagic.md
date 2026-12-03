@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2024-07-24T00:00:00.000Z
-updated_at: 2026-08-27T16:41:24.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /Codemagic_ios.webp
 head_image_alt: "Automatic Capacitor IOS build with Codemagic Capgo blog illustration"
 keywords: Codemagic, CI/CD, iOS, automatic build, automatic release, mobile app updates
@@ -19,6 +19,8 @@ origin: human
 next_blog: automatic-capacitor-android-build-codemagic
 ---
 
+
+Comparing hosted build services for a Capacitor app? See the [best Capacitor cloud build services](/best/capacitor-cloud-build/), where Codemagic is ranked against Capgo Builder, Bitrise, and others, or the [Codemagic vs Capgo comparison](/alternatives/codemagic/).
 
 ## Continuous Delivery for iOS using Codemagic
 

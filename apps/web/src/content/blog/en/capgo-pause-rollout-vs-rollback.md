@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-09-06T09:18:06.000Z
-updated_at: 2026-09-28T21:47:45.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /capgo_banner.png
 head_image_alt: Developer deciding whether to pause a Capgo rollout or roll back an app update.
 keywords: ''
@@ -18,6 +18,8 @@ next_blog: ''
 A pause stops a rollout from reaching more devices. A rollback moves affected devices toward a known-good version. [Capgo](<https://capgo.app>) supports both, so you can contain a problem first and decide what to do next.
 
 Use these steps to choose the right action, check its effect, and reduce the chance of repeating the incident.
+
+New to rollouts? Start with [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/), which covers percentages, auto-pause, and promotion.
 
 We read 6 public guides on staged rollouts and rollback published by Google Play, Amazon Appstore, Microsoft's CodePush, Bitrise, Nearform, and Digia. Four of the 6 separate pausing from rolling back as distinct actions, while 2 skip rollback or treat pause as the only lever. None of the 6 explain how to verify recovery with analytics or device checks, and none describe a workflow for preventing repeat incidents. Getting the pause-versus-rollback choice right, then confirming it worked, closes a gap left open across public release guidance.
 
