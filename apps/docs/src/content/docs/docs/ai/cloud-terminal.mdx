@@ -137,7 +137,7 @@ curl -s https://api.capgo.app/build/terminal/<session_id>/command \
 | `terminal_not_entitled`  | 403    | The organization does not have the cloud terminal enabled, or is not on a paid plan.          |
 | `concurrency_limit`      | 429    | 2 sessions are already running in the organization. Stop one.                                 |
 | `session_ended`          | 410    | The session was stopped, idled out or reached 60 minutes. Start a new one.                     |
-| `terminal_unavailable`   | 503    | The terminal could not start the session or did not answer. A failed start is not billed. A command or write may already have run: check its result (for example `ls` or `git status`) before you repeat it. |
+| `terminal_unavailable`   | 503    | The terminal could not start the session or did not answer. Try again in a moment. A command or write may already have run: check its result (for example `ls` or `git status`) before you repeat it. |
 | `command_denied`         | 400    | The command uses `sudo`, `su`, `mount`, `chroot` or another blocked privilege change.          |
 | `command_too_long`       | 400    | The command is over 8 KiB. Write a script with the write tool and run it.                      |
 | `path_outside_workspace` | 400    | The path is absolute outside the workspace or contains `..`.                                   |
