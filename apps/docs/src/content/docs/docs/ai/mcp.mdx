@@ -155,7 +155,7 @@ The hosted server exposes account tools in these areas:
 | MCP Events                | Subscribe to build, bundle, and updater failure spike events via signed HTTPS webhooks ([MCP Events](/docs/ai/mcp-events/)) |
 | Push notifications        | Notification settings, providers, campaigns, sending notifications, stats                                             |
 | Web app to mobile app     | Capacitor plan, plugin picks, design and store-review checklist, readiness check ([guide](/docs/ai/webapp-to-mobile/)) |
-| Cloud terminal (beta)     | Start a Linux workspace, run commands, read and write files, stop it ([guide](/docs/ai/cloud-terminal/))               |
+| Cloud terminal            | Start a Linux workspace, run commands, read and write files, stop it ([guide](/docs/ai/cloud-terminal/))               |
 
 Each tool calls the [Capgo public API](/docs/public-api/) with the key from your session. Permissions (RBAC), rate limits, and audit logs behave exactly as they do for REST API calls with that key.
 
@@ -235,7 +235,7 @@ Capgo has two MCP servers. You can use both at the same time.
 | Account management                                           | Apps, bundles, channels, rollouts, devices, stats, Observe, builds, webhooks, notifications | Apps, bundles, channels, organizations, stats, Observe, cloud build status and logs |
 | Upload a bundle from your build folder                       | Prepare upload and signed URLs after a local agent or the [cloud terminal](/docs/ai/cloud-terminal/) packages files | Yes                                                                                 |
 | Request a native build                                       | Request/upload/start after a local agent or the cloud terminal packages the project         | Yes                                                                                 |
-| Build without a computer                                     | Yes, in the [cloud terminal](/docs/ai/cloud-terminal/) (beta)                               | No, it runs on your machine                                                         |
+| Build without a computer                                     | Yes, in the [cloud terminal](/docs/ai/cloud-terminal/)                                      | No, it runs on your machine                                                         |
 | `doctor`, `probe`, compatibility checks against your project | No                                                                                          | Yes                                                                                 |
 
 Use the hosted server for everyday account work from any chat app. Add the [local CLI MCP server](/docs/cli/reference/mcp/) when the assistant needs your project files.

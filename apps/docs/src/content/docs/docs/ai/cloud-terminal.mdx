@@ -12,26 +12,40 @@ The Capgo cloud terminal is a short-lived Linux workspace that runs next to your
 
 You do not need a computer, a terminal, Node.js or Xcode. A chat app such as Claude, ChatGPT or Cursor is enough.
 
-<Aside type="caution" title="Beta">
-  The cloud terminal is in beta. It is enabled per organization on paid plans: ask [Capgo support](/docs/getting-help/) to turn it on. Until then, `capgo_start_terminal` answers
-  `terminal_not_entitled`.
+<Aside type="tip" title="Included in every plan">
+  Every plan includes cloud terminal minutes, and the free trial includes 60. Minutes past your plan are paid from [usage credits](/docs/webapp/payment/#credits) at $0.01 per minute. See [Plans and pricing](#plans-and-pricing).
 </Aside>
 
 ## What you get
 
 |                | Cloud terminal                                                                                                       |
 | -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| System         | Debian Linux container with Node.js 24, npm, npx, git and curl                                                       |
+| System         | Debian Linux container with Node.js 24, npm, npx, git and curl. 1/4 vCPU, 1 GiB memory, 4 GB disk.                 |
 | Working folder | `/workspace/project`. Paths in tool calls are relative to it.                                                        |
 | Network        | npm registry, GitHub, and the signed Capgo upload URLs only. Everything else is blocked.                             |
-| Session length | Ends after 10 minutes without a call, or 60 minutes in total.                                                        |
+| Session length | Ends after 10 minutes without a call, or at your plan's longest session (30 to 120 minutes).                         |
 | Files          | Deleted when the session ends. Push to GitHub or upload a bundle to keep the work.                                   |
 | Commands       | `sh -c` as an unprivileged user, 120 seconds each, 256 KiB of output each. `sudo`, `su`, `mount` and similar are blocked. |
-| Concurrency    | 2 running sessions per organization.                                                                                 |
-| Billing        | Metered per started session in whole minutes (minimum 1 minute), from start until it ends.                           |
+| Concurrency    | 1 to 10 running sessions per organization, depending on the plan.                                                    |
+| Billing        | Whole minutes per session (rounded down, at least 1), from start until it ends. Counted against the plan, then credits. |
 | Access         | `app.build_native` on the app, the same permission as native builds and the cloud simulator.                         |
 
 Each session belongs to one app. Anyone in the organization with build access to that app can use it.
+
+## Plans and pricing
+
+| Plan       | Minutes included each month | Sessions at once | Longest session |
+| ---------- | --------------------------- | ---------------- | --------------- |
+| Free trial | 60                          | 1                | 30 minutes      |
+| Solo       | 300                         | 1                | 60 minutes      |
+| Maker      | 1,000                       | 2                | 60 minutes      |
+| Team       | 5,000                       | 5                | 120 minutes     |
+| Enterprise | 20,000                      | 10               | 120 minutes     |
+
+- Minutes past the included amount cost **$0.01 per minute**, paid from [usage credits](/docs/webapp/payment/#credits). Buy credits in the console under **Settings > Organization > Credits**.
+- With no credits left, running sessions finish, but new ones are refused (`terminal_time_exceeded`) until the next billing cycle, a plan upgrade or a credit purchase.
+- An organization with credits and no plan can use 1 session of up to 30 minutes, and every minute is paid from credits.
+- Terminal minutes are separate from native build minutes. Your usage is on the console **Usage** page.
 
 ## Use it from a chat
 
@@ -134,9 +148,10 @@ curl -s https://api.capgo.app/build/terminal/<session_id>/command \
 
 | Error                    | Status | Meaning                                                                                       |
 | ------------------------ | ------ | --------------------------------------------------------------------------------------------- |
-| `terminal_not_entitled`  | 403    | The organization does not have the cloud terminal enabled, or is not on a paid plan.          |
-| `concurrency_limit`      | 429    | 2 sessions are already running in the organization. Stop one.                                 |
-| `session_ended`          | 410    | The session was stopped, idled out or reached 60 minutes. Start a new one.                     |
+| `terminal_not_entitled`  | 403    | The organization has no plan, no running trial and no usage credits.                           |
+| `terminal_time_exceeded` | 402    | The plan's terminal minutes for this cycle are used and there are no usage credits. Buy credits or upgrade. |
+| `concurrency_limit`      | 429    | The plan's maximum number of sessions is already running. Stop one.                            |
+| `session_ended`          | 410    | The session was stopped, idled out or reached the plan's longest session. Start a new one.     |
 | `terminal_unavailable`   | 503    | The terminal could not start the session or did not answer. Try again in a moment. A command or write may already have run: check its result (for example `ls` or `git status`) before you repeat it. |
 | `command_denied`         | 400    | The command uses `sudo`, `su`, `mount`, `chroot` or another blocked privilege change.          |
 | `command_too_long`       | 400    | The command is over 8 KiB. Write a script with the write tool and run it.                      |

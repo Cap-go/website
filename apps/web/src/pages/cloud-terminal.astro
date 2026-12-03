@@ -2,6 +2,7 @@
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_PLAN_ORDER, CLOUD_TERMINAL_PLANS, CLOUD_TERMINAL_TRIAL } from '@/data/cloudTerminalPlans'
 import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { HOSTED_MCP_URL } from '../../../shared/agentDiscovery'
@@ -14,6 +15,9 @@ const description =
 
 const docsUrl = getRelativeLocaleUrl(locale, 'docs/ai/cloud-terminal')
 const mcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
+const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
+const overagePrice = `$${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)}`
+const terminalPlanRows = [{ name: 'Free trial', ...CLOUD_TERMINAL_TRIAL }, ...CLOUD_TERMINAL_PLAN_ORDER.map((name) => ({ name, ...CLOUD_TERMINAL_PLANS[name] }))]
 
 const steps = [
   {
@@ -60,11 +64,11 @@ const features = [
   },
   {
     title: 'Ends on its own',
-    body: '10 idle minutes or 60 minutes in total, whichever comes first. Then the container and its files are destroyed.',
+    body: 'After 10 idle minutes or at the longest session of your plan (30 to 120 minutes). Then the container and its files are destroyed.',
   },
   {
-    title: 'Pay for the minutes you use',
-    body: 'Sessions are metered in whole minutes. Stopping the terminal stops the meter.',
+    title: 'Minutes included in every plan',
+    body: `From 300 minutes a month on Solo to 20,000 on Enterprise. Past that, $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} a minute from credits. Stopping the terminal stops the meter.`,
   },
   {
     title: 'Same permissions as the API',
@@ -73,13 +77,13 @@ const features = [
 ]
 
 const limits = [
-  ['System', 'Debian Linux, Node.js 24, npm, git, curl'],
-  ['Session', '10 minutes idle, 60 minutes at most'],
+  ['System', 'Debian Linux, Node.js 24, npm, git, curl. 1/4 vCPU, 1 GiB memory'],
+  ['Session', '10 minutes idle, 30 to 120 minutes at most depending on the plan'],
   ['One command', '120 seconds, 256 KiB of output'],
   ['One file write', '1 MiB of text'],
   ['Network', 'npm registry, GitHub, signed Capgo upload URLs'],
-  ['Running sessions', '2 per organization'],
-  ['Access', 'Build permission on the app, beta enabled on the organization'],
+  ['Running sessions', '1 to 10 per organization depending on the plan'],
+  ['Access', 'Build permission on the app, and a plan, a trial or credits on the organization'],
 ]
 
 const faqs = [
@@ -102,8 +106,12 @@ const faqs = [
       'capgo_start_terminal, capgo_terminal_run_command, capgo_terminal_write_file, capgo_terminal_read_file and capgo_stop_terminal on the hosted Capgo MCP. The same actions are REST endpoints under /build/terminal on the Capgo API.',
   },
   {
-    question: 'How do I get access?',
-    answer: 'The cloud terminal is in beta on paid plans. Contact Capgo support and we enable it for your organization.',
+    question: 'How much does it cost?',
+    answer: `Every plan includes terminal minutes each month: ${CLOUD_TERMINAL_PLAN_ORDER.map(name => `${CLOUD_TERMINAL_PLANS[name].minutes.toLocaleString('en-US')} on ${name}`).join(', ')}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
+  },
+  {
+    question: 'What happens when the included minutes run out?',
+    answer: 'With usage credits, the terminal keeps working and each extra minute is taken from the credits. Without credits, running sessions finish but no new session starts until the next billing cycle, an upgrade or a credit purchase.',
   },
 ]
 
@@ -118,7 +126,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
     'Driven from chat through the hosted Capgo MCP',
     'Ships live updates and native builds through signed upload URLs',
     'Network allowlist and no API keys in the sandbox',
-    'Billed per minute, ends after 10 idle minutes',
+    'Minutes included in every plan, then $0.01 per minute from credits',
   ],
 })
 
@@ -155,7 +163,7 @@ const relatedLinks = [
       <div class="shell">
         <div class="beta-badge">
           <span class="dot"></span>
-          Cloud terminal · Beta
+          Cloud terminal · New
         </div>
         <h1 class="hero-banner" aria-label="Build mobile apps from a chat">
           <span class="hbv-underlined">
@@ -179,7 +187,7 @@ const relatedLinks = [
           <p class="hero-cta-note">Works in Claude, ChatGPT, Cursor, VS Code and any client with remote MCP.</p>
         </div>
         <div class="hero-meta">
-          {['Nothing to install', 'No API key in the sandbox', 'Billed by the minute'].map((item) => (
+          {['Nothing to install', 'No API key in the sandbox', 'Minutes included in every plan'].map((item) => (
             <span>
               <span class="check">✓</span>
               {item}
@@ -270,6 +278,43 @@ const relatedLinks = [
     </div>
   </section>
 
+  <section class="py-16 sm:py-20" aria-labelledby="ct-pricing-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Pricing</p>
+      <h2 id="ct-pricing-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+        Minutes come with your plan
+      </h2>
+      <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+        Each plan includes terminal minutes every month. Past them, each minute costs {overagePrice} from usage credits, so a long build day never stops the assistant.
+      </p>
+      <div class="mt-8 overflow-x-auto rounded-lg border border-white/10">
+        <table class="w-full min-w-[32rem] text-left text-sm">
+          <thead class="bg-white/[0.04] text-slate-300">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">Plan</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Minutes each month</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Sessions at once</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Longest session</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10 text-slate-200">
+            {terminalPlanRows.map((row) => (
+              <tr>
+                <th scope="row" class="px-4 py-3 font-semibold text-white">{row.name}</th>
+                <td class="px-4 py-3">{row.minutes.toLocaleString('en-US')}</td>
+                <td class="px-4 py-3">{row.sessions}</td>
+                <td class="px-4 py-3">{row.maxSessionMinutes} minutes</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-slate-400">
+        Extra minutes: {overagePrice} each from <a class="text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href={pricingUrl}>usage credits</a>. Terminal minutes are separate from native build minutes.
+      </p>
+    </div>
+  </section>
+
   <section class="py-16 sm:py-20" aria-labelledby="ct-faq-title">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
       <h2 id="ct-faq-title" class="text-3xl font-semibold tracking-tight text-white">
@@ -299,7 +344,7 @@ const relatedLinks = [
         <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Start</p>
         <h2 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">Connect the Capgo MCP, then ask for the app.</h2>
         <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
-          The cloud terminal is in beta on paid plans. Create an account, then ask support to enable it for your organization.
+          The free trial includes {CLOUD_TERMINAL_TRIAL.minutes} terminal minutes. Create an account, connect the MCP, and ask your assistant to build.
         </p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
@@ -307,13 +352,13 @@ const relatedLinks = [
           href={getRelativeLocaleUrl(locale, 'register')}
           class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
         >
-          Create an account
+          Start a free trial
         </a>
         <a
-          href={getRelativeLocaleUrl(locale, 'contact')}
+          href={pricingUrl}
           class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          Ask for beta access
+          See plans
         </a>
       </div>
     </div>

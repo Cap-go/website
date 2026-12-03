@@ -8,6 +8,7 @@ import { planDescriptionToText } from '@/lib/planCopy'
 import { ENTERPRISE_MAU_STOPS, formatMau, type CreditStep } from '@/lib/enterpriseScale'
 import { DISCOUNT_TIERS, tierDiscountPercent } from '@/lib/currency'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
+import { cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import PayAsYouGoPlan from './PayAsYouGoPlan.astro'
 
 interface Props {
@@ -52,6 +53,7 @@ function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
   return {
     buildTime: plan.build_time_unit && plan.build_time_unit > 0 ? `${buildTimeDisplay(plan.build_time_unit)}${plus}` : null,
     queue: queueTier ? `${m.pricing_native_build_queue_priority_label({}, { locale })}: ${queueTier}` : null,
+    terminal: cloudTerminalAllowance(plan),
     observeEvents: m.pricing_plan_observe_events({ count: numberWithSpaces(observeEventsForPlan(plan)) }, { locale }),
     extras: [
       m.pricing_plan_native_notifications({}, { locale }),
@@ -261,6 +263,19 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                           {features.buildTime} <span class="font-normal text-gray-700">{m.pricing_plan_native_build_hours({}, { locale })}</span>
                         </span>
                         {features.queue && <span class="block text-gray-600">{features.queue}</span>}
+                      </span>
+                    </li>
+                  )}
+                  {features.terminal && (
+                    <li class="flex items-start gap-3">
+                      <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                      </svg>
+                      <span>
+                        <a href={getRelativeLocaleUrl(locale, 'cloud-terminal')} class="block text-base font-semibold text-gray-950 hover:underline">
+                          {m.pricing_plan_cloud_terminal_minutes({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                        </a>
+                        <span class="block text-gray-600">{m.pricing_plan_cloud_terminal_detail({ sessions: features.terminal.sessions }, { locale })}</span>
                       </span>
                     </li>
                   )}

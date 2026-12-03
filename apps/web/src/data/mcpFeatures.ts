@@ -111,14 +111,14 @@ export const mcpFeatures: McpFeature[] = [
   },
   {
     id: 'terminal',
-    eyebrow: 'Cloud terminal (beta)',
+    eyebrow: 'Cloud terminal',
     title: 'Build the app when there is no computer',
     body: 'capgo_start_terminal gives the agent a Linux workspace with Node.js, npm, git and curl. It writes the code, installs packages, builds, and ships the result through the signed upload URLs the hosted server returns. Nothing runs on your machine.',
     points: [
       'capgo_terminal_run_command runs one shell command, up to 120 seconds, and returns the exit code and output. capgo_terminal_write_file and capgo_terminal_read_file edit text files.',
       'The network only reaches npm, GitHub, and the signed Capgo upload URLs. The sandbox never holds your API key.',
-      'A session ends after 10 idle minutes or 60 minutes in total, and its files are deleted. capgo_stop_terminal ends it early and stops the meter.',
-      'It needs build access on the app and an organization with the cloud terminal enabled.',
+      'A session ends after 10 idle minutes or at the plan session limit (30 to 120 minutes), and its files are deleted. capgo_stop_terminal ends it early and stops the meter.',
+      'Every plan includes terminal minutes, from 300 a month on Solo to 20,000 on Enterprise. Extra minutes cost $0.01 each from usage credits. It needs build access on the app.',
     ],
     prompt: 'I have no laptop. Build a tip calculator in the Capgo cloud terminal and upload it to production.',
     docsPath: 'docs/ai/cloud-terminal',

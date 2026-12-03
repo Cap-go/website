@@ -1,4 +1,5 @@
 import { creditDisplayPrice } from '@/lib/creditDisplayPrice'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
 import { storageGbHoursPerMonth } from '@/lib/storageGbHours'
 import { getCredits, getPlans } from '@/lib/siteData'
@@ -54,7 +55,9 @@ export const GET: APIRoute = async () => {
     const buildMinutes = plan.build_time_unit ? Math.round(plan.build_time_unit / 60).toLocaleString('en-US') : '—'
     const yearlyMonthly = plan.price_y ? `$${Math.round(plan.price_y / 12)}/month ($${plan.price_y.toLocaleString('en-US')}/year)` : '—'
     const observeEvents = observeEventsForPlan(plan).toLocaleString('en-US')
-    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${observeEvents} |`
+    const terminal = cloudTerminalAllowance(plan)
+    const terminalMinutes = terminal ? `${terminal.minutes.toLocaleString('en-US')} min (${terminal.sessions} at once, ${terminal.maxSessionMinutes} min max)` : '—'
+    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${terminalMinutes} | ${observeEvents} |`
   })
 
   const markdown = [
@@ -76,8 +79,8 @@ export const GET: APIRoute = async () => {
     '',
     '## Plans',
     '',
-    '| Plan | Monthly billing | Yearly billing | Monthly active users | Bandwidth | Storage | Native build time | Observe events / month |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Plan | Monthly billing | Yearly billing | Monthly active users | Bandwidth | Storage | Native build time | Cloud terminal / month | Observe events / month |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...planRows,
     '',
     '## Pay-as-you-go usage tiers',
@@ -85,6 +88,10 @@ export const GET: APIRoute = async () => {
     'User rates are shown per 1,000 monthly active users. Charges are rounded up to the billing unit, which may be one user or a group of users.',
     '',
     ...['mau', 'storage', 'build_time'].map((type) => renderTiers(credits, type)).filter(Boolean).flatMap((block) => [block, '']),
+    '### Cloud terminal',
+    '',
+    `Minutes above the plan allowance cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} per minute from usage credits. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes} minutes (${CLOUD_TERMINAL_TRIAL.sessions} session at once, ${CLOUD_TERMINAL_TRIAL.maxSessionMinutes} min max). Pay-as-you-go organizations without a plan get 1 session of up to 30 minutes, every minute paid from credits. Details: ${baseUrl}/cloud-terminal/`,
+    '',
     PRICING_AGENT_POLICY_MARKDOWN.trim(),
     '',
     '## Start',

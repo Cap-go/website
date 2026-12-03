@@ -1,0 +1,44 @@
+// Cloud terminal allowance per plan. Mirrors public.plans.terminal_time_unit,
+// terminal_concurrency and terminal_max_session_minutes in the Capgo database
+// (capgo.app migration 20261202233600_terminal_sessions.sql), and the
+// terminal_time credit step. Plan rows fetched into capgo-plans.json win when
+// they carry the columns.
+
+export interface CloudTerminalAllowance {
+  minutes: number
+  sessions: number
+  maxSessionMinutes: number
+}
+
+export const CLOUD_TERMINAL_OVERAGE_PER_MINUTE = 0.01
+
+export const CLOUD_TERMINAL_TRIAL: CloudTerminalAllowance = { minutes: 60, sessions: 1, maxSessionMinutes: 30 }
+
+export const CLOUD_TERMINAL_PLANS: Record<string, CloudTerminalAllowance> = {
+  Solo: { minutes: 300, sessions: 1, maxSessionMinutes: 60 },
+  Maker: { minutes: 1000, sessions: 2, maxSessionMinutes: 60 },
+  Team: { minutes: 5000, sessions: 5, maxSessionMinutes: 120 },
+  Enterprise: { minutes: 20000, sessions: 10, maxSessionMinutes: 120 },
+}
+
+export const CLOUD_TERMINAL_PLAN_ORDER = ['Solo', 'Maker', 'Team', 'Enterprise'] as const
+
+interface PlanTerminalColumns {
+  name?: string | null
+  terminal_time_unit?: number | null
+  terminal_concurrency?: number | null
+  terminal_max_session_minutes?: number | null
+}
+
+/** Allowance of a plan row, from its terminal columns when present, else the table above. */
+export function cloudTerminalAllowance(plan: PlanTerminalColumns): CloudTerminalAllowance | null {
+  const fallback = plan.name ? CLOUD_TERMINAL_PLANS[plan.name] : undefined
+  if (typeof plan.terminal_time_unit === 'number' && plan.terminal_time_unit > 0) {
+    return {
+      minutes: Math.round(plan.terminal_time_unit / 60),
+      sessions: plan.terminal_concurrency ?? fallback?.sessions ?? 1,
+      maxSessionMinutes: plan.terminal_max_session_minutes ?? fallback?.maxSessionMinutes ?? 60,
+    }
+  }
+  return fallback ?? null
+}
