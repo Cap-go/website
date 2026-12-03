@@ -3,7 +3,7 @@ import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPassw
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
 
-const form = document.getElementById('registerForm')
+const form = document.getElementById('registerForm') as HTMLFormElement | null
 const email = document.getElementById('email') as HTMLInputElement
 const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
@@ -284,3 +284,5 @@ form?.addEventListener('submit', async (e) => {
   await new Promise((resolve) => setTimeout(resolve, 400))
   window.location.href = consoleUrl.toString()
 })
+
+if (form) form.noValidate = true
