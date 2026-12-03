@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Mac bug fix update asked for full walkthrough video under 2.1">
+  <title>Mac bug fix update asked for full walkthrough video under 2.1</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="40" y="40" width="180" height="120" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <circle cx="52" cy="52" r="5" fill="#EF4444"/>
+  <circle cx="66" cy="52" r="5" fill="#FBBF24"/>
+  <circle cx="80" cy="52" r="5" fill="#A3E635"/>
+  <rect x="56" y="72" width="148" height="72" rx="8" fill="#374151" opacity="0.5"/>
+  <path d="M96 108 L120 92 L144 116 L168 88" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
+  <rect x="232" y="48" width="56" height="40" rx="8" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <path d="M244 58 H276 M244 68 H268 M244 78 H272" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+  <text x="238" y="100" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="600">2.1</text>
+  <rect x="232" y="108" width="56" height="52" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <polygon points="248,128 248,148 268,138" fill="#44BCFF" opacity="0.85"/>
+  <text x="234" y="172" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">full video</text>
+  <rect x="48" y="168" width="88" height="22" rx="11" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="62" y="183" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">bug fix only</text>
+  <path d="M200 168 L208 176 L220 164" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+</svg>

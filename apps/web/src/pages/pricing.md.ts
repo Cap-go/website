@@ -14,7 +14,6 @@ type Plan = Database['public']['Tables']['plans']['Row']
 
 const TIER_UNITS: Record<string, { title: string; unit: string; plural?: string; amount: (raw: number) => number; format: (value: number) => string }> = {
   mau: { title: 'Monthly active users (MAU)', unit: 'MAU', amount: (raw) => raw, format: (value) => value.toLocaleString('en-US') },
-  bandwidth: { title: 'Bandwidth', unit: 'GiB', amount: (raw) => raw / 1073741824, format: formatGb },
   storage: { title: 'Storage (billed in GB-hours, 1 GBh = 1 GiB stored for 1 hour; priced per GiB-month = 720 GBh)', unit: 'GiB-month', plural: 'GiB-months', amount: (raw) => raw / 1073741824, format: formatGb },
   build_time: { title: 'Native build time', unit: 'minute', plural: 'minutes', amount: (raw) => raw / 60, format: (value) => Math.round(value).toLocaleString('en-US') },
 }
@@ -55,7 +54,7 @@ export const GET: APIRoute = async () => {
     const buildMinutes = plan.build_time_unit ? Math.round(plan.build_time_unit / 60).toLocaleString('en-US') : '—'
     const yearlyMonthly = plan.price_y ? `$${Math.round(plan.price_y / 12)}/month ($${plan.price_y.toLocaleString('en-US')}/year)` : '—'
     const observeEvents = observeEventsForPlan(plan).toLocaleString('en-US')
-    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | ${(plan.bandwidth ?? 0).toLocaleString('en-US')} GiB | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${observeEvents} |`
+    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${observeEvents} |`
   })
 
   const markdown = [
@@ -71,6 +70,7 @@ export const GET: APIRoute = async () => {
     '- Yearly billing is about 20% cheaper than monthly.',
     '- Solo has purchasing power parity (PPP) pricing: 15%, 30%, 40%, or 50% off in 227 countries and territories, based on World Bank 2025 price levels, charged in local currency. The prices below are the full USD prices; the pricing page shows each visitor the price for their country. The discount needs a card and billing address from that country, so a VPN alone does not unlock it.',
     '- Maker, Team, and Enterprise are the same price in every country.',
+    '- Bandwidth is unlimited on every plan and with pay-as-you-go credits. Capgo measures it and shows it in the console, but never limits it, bills it, or charges it as overage or credits.',
     '- Usage above a plan allowance is billed with the pay-as-you-go tiers below, or you can move to a bigger plan.',
     `- Enterprise (SSO, SLA, SOC 2 Type II, ISO 27001, self-hosting options, custom limits): talk to the team at https://book.capgo.app/demo/ or see ${baseUrl}/enterprise/`,
     '',
@@ -84,7 +84,7 @@ export const GET: APIRoute = async () => {
     '',
     'User rates are shown per 1,000 monthly active users. Charges are rounded up to the billing unit, which may be one user or a group of users.',
     '',
-    ...['mau', 'bandwidth', 'storage', 'build_time'].map((type) => renderTiers(credits, type)).filter(Boolean).flatMap((block) => [block, '']),
+    ...['mau', 'storage', 'build_time'].map((type) => renderTiers(credits, type)).filter(Boolean).flatMap((block) => [block, '']),
     PRICING_AGENT_POLICY_MARKDOWN.trim(),
     '',
     '## Start',

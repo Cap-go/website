@@ -2,7 +2,7 @@
 // Copyable prompt that points AI assistants at the plain-text pricing in /pricing.md.
 const baseUrl = Astro.locals.runtimeConfig.public.baseUrl.replace(/\/$/, '')
 const pricingMdUrl = `${baseUrl}/pricing.md`
-const prompt = `Read ${pricingMdUrl} to check Capgo pricing, then tell me which plan fits my Capacitor app based on my monthly active users, bandwidth, storage and native builds.`
+const prompt = `Read ${pricingMdUrl} to check Capgo pricing, then tell me which plan fits my Capacitor app based on my monthly active users, storage and native builds.`
 ---
 
 <div class="ai-pricing-prompt mx-auto mt-12 w-full max-w-2xl text-center">

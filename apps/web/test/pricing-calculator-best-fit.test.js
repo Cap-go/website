@@ -9,15 +9,16 @@ const plans = plansData
     id: plan.id,
     name: plan.name,
     mau: plan.mau || 0,
-    bandwidth: plan.bandwidth || 0,
-    storage: plan.storage || 0,
+    buildSeconds: plan.build_time_unit || 0,
     price_m: plan.price_m || 0,
     price_y: plan.price_y || 0,
   }))
-const steps = credits.filter((step) => ['mau', 'bandwidth', 'storage'].includes(step.type))
+const steps = credits.filter((step) => ['mau', 'build_time'].includes(step.type))
+const noBuilds = { apps: 0, platforms: 2, buildsPerMonth: 0, minutesPerBuild: 6 }
+const fewBuilds = { apps: 1, platforms: 1, buildsPerMonth: 1, minutesPerBuild: 5 }
 
-test('100 MAU, 4 updates, 4 MB picks pay as you go with the credits estimate', () => {
-  const usage = deriveUsage(100, 4, 4)
+test('100 MAU and a few builds picks pay as you go with the credits estimate', () => {
+  const usage = deriveUsage(100, fewBuilds)
   expect(recommendOption(plans, steps, usage, false)).toBeNull()
   const estimate = estimateCost(steps, usage, null, false)
   expect(estimate.planMonthly).toBe(0)
@@ -26,17 +27,32 @@ test('100 MAU, 4 updates, 4 MB picks pay as you go with the credits estimate', (
 })
 
 test('499 MAU still picks pay as you go', () => {
-  expect(recommendOption(plans, steps, deriveUsage(499, 4, 4), false)).toBeNull()
-  expect(recommendOption(plans, steps, deriveUsage(499, 4, 4), true)).toBeNull()
+  expect(recommendOption(plans, steps, deriveUsage(499, noBuilds), false)).toBeNull()
+  expect(recommendOption(plans, steps, deriveUsage(499, noBuilds), true)).toBeNull()
 })
 
 test('500 MAU keeps the normal plan pick (Solo)', () => {
-  expect(recommendOption(plans, steps, deriveUsage(500, 4, 4), false)?.name).toBe('Solo')
+  expect(recommendOption(plans, steps, deriveUsage(500, noBuilds), false)?.name).toBe('Solo')
+})
+
+test('few MAU but heavy builds picks a plan when it beats pay as you go', () => {
+  const usage = deriveUsage(0, { apps: 50, platforms: 2, buildsPerMonth: 100, minutesPerBuild: 15 })
+  const plan = recommendOption(plans, steps, usage, false)
+  expect(plan).not.toBeNull()
+  expect(estimateCost(steps, usage, plan, false).totalMonthly).toBeLessThan(estimateCost(steps, usage, null, false).totalMonthly)
+})
+
+test('build minutes past the plan quota are billed', () => {
+  const solo = plans.find((plan) => plan.name === 'Solo')
+  const within = deriveUsage(500, { apps: 1, platforms: 1, buildsPerMonth: 10, minutesPerBuild: 6 })
+  const over = deriveUsage(500, { apps: 1, platforms: 2, buildsPerMonth: 10, minutesPerBuild: 6 })
+  expect(creditsCost(steps, within, solo)).toBe(0)
+  expect(creditsCost(steps, over, solo)).toBeGreaterThan(0)
 })
 
 test('pay as you go usage rows are never over a plan quota', () => {
-  const usage = deriveUsage(100, 4, 4)
-  for (const used of [usage.mau, usage.bandwidthGiB, usage.storageGiB]) {
+  const usage = deriveUsage(100, fewBuilds)
+  for (const used of [usage.mau, usage.buildSeconds]) {
     expect(usageRowState(used, 0, false).over).toBe(0)
   }
 })

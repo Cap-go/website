@@ -5,9 +5,13 @@ export const PRICING_AGENT_POLICY_MARKDOWN = `## Billing and limits
 
 We'll send you email notifications when you reach 50%, 70%, 90%, and 100% of your MAU limit. Once you hit the limit, your updates will be blocked until the end of your billing cycle. To continue serving updates, you can upgrade to a higher plan or purchase credits to cover the additional usage.
 
-### Bandwidth and storage
+### Bandwidth
 
-At bandwidth or storage limits, Capgo emails you at 50%, 70%, 90%, and 100%. Update downloads or new bundle uploads pause until the billing cycle resets, you upgrade, or you purchase credits. Apps keep running their current version.
+Bandwidth is unlimited on every plan (Solo, Maker, Team, Enterprise) and with pay-as-you-go credits. Capgo measures it and shows it in the console, but never limits it, bills it, or charges it as overage or credits. Update downloads never pause because of bandwidth.
+
+### Storage
+
+At the storage limit, Capgo emails you at 50%, 70%, 90%, and 100%. New bundle uploads pause until the billing cycle resets, you upgrade, or you purchase credits. Apps keep running their current version.
 
 ### Storage billing
 

@@ -52,7 +52,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - run: bun install --frozen-lockfile --ignore-scripts
 
@@ -187,7 +187,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - run: bun install --frozen-lockfile --ignore-scripts
 

@@ -33,17 +33,16 @@ The update mechanism gracefully degrades — your app becomes "static" but fully
 
 ## When You Exceed Your Plan Limits
 
-If you exceed your plan's MAU (Monthly Active Users), bandwidth, or storage limits:
+If you exceed your plan's MAU (Monthly Active Users) or storage limits:
 
 ### MAU Limits
 - **New users may not receive updates** — The update check continues but may be throttled
 - **Existing users are unaffected** — Users who already have updates continue using them
 - **Analytics may be incomplete** — New user tracking might be paused
 
-### Bandwidth Limits
-- **Update downloads stop** — Users won't receive new updates until you add credits or upgrade
-- **App remains functional** — Existing app version continues to work
-- **No error to users** — Update failures are silent and non-blocking
+### Bandwidth
+- **Bandwidth is unlimited on every plan** — Capgo measures it and shows it in your console, but never limits it, bills it, or charges it as overage or credits
+- **Update downloads never stop because of bandwidth**
 
 ### Storage Limits
 - **New uploads may fail** — You won't be able to upload new app versions
@@ -57,7 +56,6 @@ If you exceed your plan's MAU (Monthly Active Users), bandwidth, or storage limi
 | Capgo Down | ✅ Yes | ❌ No | ✅ Yes |
 | Subscription Canceled | ✅ Yes | ❌ No | ✅ Yes |
 | MAU Limit Exceeded | ✅ Yes | ⚠️ May stop | ✅ Yes |
-| Bandwidth Limit | ✅ Yes | ❌ No | ✅ Yes |
 | Storage Limit | ✅ Yes | ⚠️ Downloads may be unavailable | ✅ Yes |
 
 ## Best Practices
