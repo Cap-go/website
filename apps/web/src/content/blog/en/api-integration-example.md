@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-12-03T10:14:33.222Z
-updated_at: 2026-12-03T10:14:35.373Z
+updated_at: 2026-12-03T10:18:02.000Z
 head_image: 'https://cdnimg.co/c504846a-b33a-4018-bc93-5bfa9be0f3af/edac4348-c72d-46f6-b979-18f57b2959e0/api-integration-example-server-connection.jpg'
 head_image_alt: 'API Integration Example: A Step-by-Step Guide'
 keywords: 'API integration, API integration example, Capacitor API, REST API authentication, mobile API errors'
