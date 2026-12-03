@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-22T00:36:08.727Z
-updated_at: 2026-11-01T10:00:00.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /blog-images/google-play-staged-rollouts-how-it-works.webp
 head_image_alt: Google Play staged rollout Play Console steps Capgo blog illustration
 keywords: google play staged rollout, staged rollouts, Play Console, increase rollout percentage, halt rollout, full rollout, android staged rollout, gradual rollout
