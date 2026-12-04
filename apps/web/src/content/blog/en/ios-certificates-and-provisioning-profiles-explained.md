@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-11-20T10:30:00.000Z
+updated_at: 2026-12-04T01:01:56.000Z
 head_image: /certificates.webp
 head_image_alt: "Apple signing certificates and provisioning profiles in the Apple Developer portal"
 keywords: p12 certificate download, mobileprovision file download, ios certificates, provisioning profiles, ios code signing, enterprise certificate ios, apple provisioning profile, app store connect provisioning profile, create ios certificate without mac, udid
