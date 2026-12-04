@@ -100,16 +100,17 @@ const faqs = [
   {
     question: 'Can it build iOS apps without a Mac?',
     answer:
-      'Yes. The terminal packages the project and Capgo Cloud Build compiles it on Capgo Macs. You add your signing certificates once in the console. Then you can open the build on a Capgo cloud simulator.',
+      'Yes. The terminal packages the project and Capgo Cloud Build compiles it on Capgo Macs. You add your signing certificates once in the console. Then you can open the build on a Capgo cloud simulator, or install it on your iPhone from a link.',
   },
   {
     question: 'What happens to my files when the session ends?',
-    answer: 'They are deleted with the container. Ship the result as a bundle or a native build before the session ends, or push the code to a GitHub repository you own.',
+    answer:
+      'They are deleted with the container. Save a GitHub repository and token once in the console: capgo_terminal_git_push pushes the code there, and capgo_terminal_git_pull restores it in a new session. You can also ship the result as a bundle or a native build before the session ends.',
   },
   {
     question: 'Which tools does the assistant use?',
     answer:
-      'capgo_start_terminal, capgo_terminal_run_command, capgo_terminal_write_file, capgo_terminal_read_file and capgo_stop_terminal on the hosted Capgo MCP. The same actions are REST endpoints under /build/terminal on the Capgo API.',
+      'capgo_start_terminal, capgo_terminal_run_command, capgo_terminal_write_file, capgo_terminal_read_file and capgo_stop_terminal on the hosted Capgo MCP. The same actions are REST endpoints under /build/terminal on the Capgo API. capgo_terminal_git_push and capgo_terminal_git_pull sync the code with your GitHub repository.',
   },
   {
     question: 'How much does it cost?',
@@ -157,6 +158,7 @@ const relatedLinks = [
   { label: 'Hosted MCP server', href: mcpDocsUrl },
   { label: 'Capgo MCP', href: getRelativeLocaleUrl(locale, 'mcp') },
   { label: 'Web app to mobile app with AI', href: getRelativeLocaleUrl(locale, 'docs/ai/webapp-to-mobile') },
+  { label: 'Install the app on your phone', href: getRelativeLocaleUrl(locale, 'phone-install') },
   { label: 'Cloud simulator', href: getRelativeLocaleUrl(locale, 'simulator') },
   { label: 'Native builds', href: getRelativeLocaleUrl(locale, 'native-build') },
   { label: 'Instructions for agents', href: '/cloud-terminal.md' },

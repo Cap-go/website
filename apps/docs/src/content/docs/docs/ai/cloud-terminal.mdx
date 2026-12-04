@@ -24,7 +24,7 @@ You do not need a computer, a terminal, Node.js or Xcode. A chat app such as Cla
 | Working folder | `/workspace/project`. Paths in tool calls are relative to it.                                                        |
 | Network        | npm registry, GitHub, and the signed Capgo upload URLs only. Everything else is blocked.                             |
 | Session length | Ends after 10 minutes without a call, or at your plan's longest session (30 to 120 minutes).                         |
-| Files          | Deleted when the session ends. Push to GitHub or upload a bundle to keep the work.                                   |
+| Files          | Deleted when the session ends. Push to GitHub (`capgo_terminal_git_push`) or upload a bundle to keep the work.       |
 | Commands       | `sh -c` as an unprivileged user, 120 seconds each, 256 KiB of output each. `sudo`, `su`, `mount` and similar are blocked. |
 | Concurrency    | 1 to 10 running sessions per organization, depending on the plan.                                                    |
 | Billing        | Whole minutes per session (rounded down, at least 1), from start until it ends. Counted against the plan, then credits. |
@@ -65,6 +65,8 @@ Each session belongs to one app. Anyone in the organization with build access to
    | `capgo_terminal_run_command`  | Runs one shell command and returns `exitCode`, `stdout` and `truncated`.         |
    | `capgo_terminal_write_file`   | Creates or replaces a text file (up to 1 MiB).                                   |
    | `capgo_terminal_read_file`    | Reads a text file.                                                               |
+   | `capgo_terminal_git_push`     | Pushes the code to the GitHub repository saved in the console.                   |
+   | `capgo_terminal_git_pull`     | Restores the code from that repository in a new session.                         |
    | `capgo_stop_terminal`         | Ends the session, stops billing and deletes its files.                           |
 
 4. The assistant stops the session when it is done. If it forgets, the session ends by itself after 10 idle minutes.
@@ -122,7 +124,13 @@ Signing credentials are not uploaded from the terminal. Add them once in the con
 </TabItem>
 </Tabs>
 
-To try the app on a device without installing anything, start a [cloud simulator](/simulator/) on the finished native build.
+To try the app on a device without installing anything, start a [cloud simulator](/simulator/) on the finished native build. To install it on your own iPhone or Android phone from a link, see [Install your app on your phone from chat](/docs/ai/phone-install/).
+
+## Keep the code in GitHub
+
+Save a GitHub repository and a fine-grained personal access token once in the Capgo console. A phone browser is enough; never paste the token into the chat. Capgo stores the token encrypted, and it never enters the sandbox user environment.
+
+The assistant then calls `capgo_terminal_git_push` after each change to push the code to that repository. In a new session it calls `capgo_terminal_git_pull` to restore the code, so nothing is lost when a session ends.
 
 ## Public API
 
@@ -171,6 +179,7 @@ curl -s https://api.capgo.app/build/terminal/<session_id>/command \
 ## Related
 
 - [Hosted MCP server](/docs/ai/mcp/)
+- [Install your app on your phone from chat](/docs/ai/phone-install/)
 - [Web app to mobile app with AI](/docs/ai/webapp-to-mobile/)
 - [Native builds](/docs/builder/)
 - [Cloud terminal for AI agents](/cloud-terminal/)

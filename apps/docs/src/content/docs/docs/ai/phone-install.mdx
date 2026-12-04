@@ -1,0 +1,108 @@
+---
+title: Install your app on your phone from chat
+description: 'Build a native Capacitor app from Claude, ChatGPT or any MCP client and install it on your iPhone or Android phone, with no computer, no TestFlight and no Expo Go.'
+sidebar:
+  label: Install on your phone
+  order: 3
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components'
+
+You can go from an idea in a chat to a native app on your phone without a computer. The assistant writes the app in the Capgo [cloud terminal](/docs/ai/cloud-terminal/), Capgo Cloud Build compiles and signs it, and you install it from a link on your iPhone or Android phone.
+
+You do not need a laptop, a Mac, a cable, TestFlight or Expo Go. You install your real native app, with its own name, icon and plugins.
+
+<Aside type="note" title="Coming from Expo?">
+  This is the same idea as Expo's internal distribution: Ad Hoc builds for registered iPhones and APKs for Android, installed from a link. Here the app is Capacitor, and the assistant drives every step from the chat.
+</Aside>
+
+## What you need
+
+| Item | What you need |
+| --- | --- |
+| Chat app | Claude, ChatGPT or any client with remote MCP, connected to the [hosted Capgo MCP](/docs/ai/mcp/) at `https://api.capgo.app/mcp` |
+| Capgo account | It uses the build minutes and the [cloud terminal](/docs/ai/cloud-terminal/#plans-and-pricing) minutes of your plan |
+| GitHub | A repository for the code, and a fine-grained personal access token with write access to it |
+| iOS only | An Apple Developer account and an App Store Connect API key: the `.p8` file, the key ID and the issuer ID |
+
+## One-time setup
+
+You do this once, in the Capgo console. A phone browser is enough. Never paste a token or a key into the chat.
+
+<Steps>
+
+1. **Save your GitHub repository and token.** In the Capgo console, enter the repository and a fine-grained personal access token that can write to it. Capgo stores the token encrypted. It never enters the sandbox user environment or the chat.
+
+2. **iOS: upload your App Store Connect API key.** Create the key in App Store Connect (it works in a phone browser), download the `.p8` file, and note the key ID and the issuer ID. See [Apple key, Apple key ID and Apple issuer ID](/docs/builder/ios/#apple-key-apple-key-id-and-apple-issuer-id) for the steps. Upload the three values in the Capgo console.
+
+3. **Android: nothing to do.** A debug APK needs no signing key.
+
+</Steps>
+
+## The chat flow
+
+Ask for the app in plain words, for example:
+
+> I only have my iPhone. Build me a habit tracker app with Capacitor and install it on my phone.
+
+<Steps>
+
+1. **Build in the cloud terminal.** The assistant starts a session with `capgo_start_terminal`, creates the Capacitor app and edits it with `capgo_terminal_run_command`, `capgo_terminal_write_file` and `capgo_terminal_read_file`.
+
+2. **Save the code to GitHub.** After each change, the assistant calls `capgo_terminal_git_push` to push the code to your repository. In a new session it calls `capgo_terminal_git_pull` to restore the code, so your work is never lost when a sandbox ends.
+
+3. **iOS: create the signing files.** The assistant calls `capgo_setup_ios_signing`. Capgo creates the distribution certificate and the provisioning profiles on the server, from your App Store Connect API key. You need no Mac and no Keychain.
+
+4. **iOS: register your iPhone.** The assistant calls `capgo_get_ios_device_registration_link` and sends you a link. Open it on the iPhone and install the small registration profile in Settings. Capgo registers the device UDID with Apple and refreshes the Ad Hoc profile.
+
+5. **Build.** The assistant packages the project in the terminal and starts a Capgo Cloud Build with `capgo_request_build` and `capgo_start_build`. It follows the build with `capgo_get_build_status` and `capgo_get_build_logs`.
+
+6. **Install.** The assistant calls `capgo_get_build_install_link` and sends you an install link and a QR code. Open it on the phone:
+   - **iPhone:** the page has an **Install** button. It installs the Ad Hoc build over the air.
+   - **Android:** the link downloads the APK. Allow your browser to install unknown apps once, then open the file.
+
+7. **Keep changing it.** Ask for changes in the chat. For web code changes, the assistant ships a Capgo [live update](/docs/live-updates/) to the installed app, with no rebuild and no reinstall. A new native build is needed only when the native side changes, for example a new plugin.
+
+</Steps>
+
+## MCP tools
+
+| Tool | What it does |
+| --- | --- |
+| `capgo_start_terminal` | Starts a cloud terminal session for the app. |
+| `capgo_terminal_run_command`, `capgo_terminal_write_file`, `capgo_terminal_read_file` | Create and edit the app in the sandbox. |
+| `capgo_terminal_git_push` | Pushes the sandbox code to your saved GitHub repository. |
+| `capgo_terminal_git_pull` | Restores the code from your repository in a new sandbox. |
+| `capgo_setup_ios_signing` | Creates the iOS distribution certificate and provisioning profiles from your App Store Connect API key. |
+| `capgo_get_ios_device_registration_link` | Returns a link that registers an iPhone with your Apple developer account. |
+| `capgo_request_build`, `capgo_start_build`, `capgo_get_build_status`, `capgo_get_build_logs` | Run and follow the native build. |
+| `capgo_get_build_install_link` | Returns the install link and QR code for a finished build. |
+| `capgo_stop_terminal` | Ends the terminal session. |
+
+## iPhone notes
+
+- Apple allows **100 iPhones per developer account per year**. Each iPhone registers once, from the link the assistant sends.
+- On iOS 16 and later, the phone asks once to turn on **Developer Mode** in **Settings > Privacy & Security**. You do it on the phone. See [how to enable Developer Mode](/blog/enable-ios-developer-mode-ios16/).
+- An iPhone registered after a build is not in that build's profile. Ask the assistant for a new build after you register a new device.
+- The Ad Hoc build is for testing on your registered devices. To ship to TestFlight and the App Store, see [iOS builds](/docs/builder/ios/).
+
+## Android notes
+
+- Debug builds need no signing key. For a release build, add a keystore as described in [Android builds](/docs/builder/android/).
+- The phone asks once to allow your browser to install unknown apps.
+- There is no device registration and no device limit.
+
+## Security
+
+- Secrets are entered in the Capgo console, never in the chat.
+- The GitHub token is stored encrypted and never enters the sandbox user environment.
+- You upload the App Store Connect API key in the console, and Capgo creates the certificate and profiles on the server. You never handle them on a computer.
+- Permission checks, rate limits and audit logs are the same as for the [public API](/docs/public-api/).
+
+## Related
+
+- [Cloud terminal](/docs/ai/cloud-terminal/)
+- [Hosted MCP server](/docs/ai/mcp/)
+- [iOS builds](/docs/builder/ios/)
+- [Live updates](/docs/live-updates/)
+- [Install your app on your phone from chat](/phone-install/)

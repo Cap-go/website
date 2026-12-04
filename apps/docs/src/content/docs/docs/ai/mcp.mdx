@@ -156,6 +156,7 @@ The hosted server exposes account tools in these areas:
 | Push notifications        | Notification settings, providers, campaigns, sending notifications, stats                                             |
 | Web app to mobile app     | Capacitor plan, plugin picks, design and store-review checklist, readiness check ([guide](/docs/ai/webapp-to-mobile/)) |
 | Cloud terminal            | Start a Linux workspace, run commands, read and write files, stop it ([guide](/docs/ai/cloud-terminal/))               |
+| Install on your phone     | GitHub sync, iOS signing, iPhone registration, install links for builds ([guide](/docs/ai/phone-install/))             |
 
 Each tool calls the [Capgo public API](/docs/public-api/) with the key from your session. Permissions (RBAC), rate limits, and audit logs behave exactly as they do for REST API calls with that key.
 
@@ -206,6 +207,7 @@ After a build succeeds, use the CLI or console if you need billing and history s
 - "Which devices are still on bundle 1.4.2?"
 - "Turn this web app into an iOS and Android app with Capacitor. Show me the plan and the app ID first."
 - "I don't have a computer. Build me a tip calculator app in the Capgo cloud terminal and upload it to production."
+- "I only have my iPhone. Build me a habit tracker app and install it on my phone."
 - "Subscribe to `update.failure_spike` on production with thresholds that fit our fleet size, and page me only when the rate spike is real."
 
 ## Monitor releases and explain errors
@@ -269,6 +271,7 @@ See [MCP Events](/docs/ai/mcp-events/) for the catalog, spike tuning examples, p
 ## Related
 
 - [Cloud terminal](/docs/ai/cloud-terminal/)
+- [Install your app on your phone from chat](/docs/ai/phone-install/)
 - [Web app to mobile app with AI](/docs/ai/webapp-to-mobile/)
 - [MCP Events](/docs/ai/mcp-events/)
 - [CLI MCP server (local)](/docs/cli/reference/mcp/)
