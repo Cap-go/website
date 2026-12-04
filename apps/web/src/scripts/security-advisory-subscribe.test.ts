@@ -73,7 +73,7 @@ afterEach(() => {
 async function setupForm(
   options: {
     turnstileToken?: string
-    fetchImpl?: typeof fetch
+    fetchImpl?: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
     posthogCapture?: (event: string, props: Record<string, unknown>) => void
     messages?: Partial<Record<string, string>>
   } = {},
@@ -151,7 +151,9 @@ async function setupForm(
     clearTimeout: globalThis.clearTimeout.bind(globalThis),
   } as unknown as Window & typeof globalThis
 
-  globalThis.fetch = options.fetchImpl ?? (async () => new Response(JSON.stringify({ ok: true }), { status: 200 }))
+  globalThis.fetch = (
+    options.fetchImpl ?? (async () => new Response(JSON.stringify({ ok: true }), { status: 200 }))
+  ) as unknown as typeof fetch
 
   importCounter += 1
   await import(`./security-advisory-subscribe.ts?test=${importCounter}`)
