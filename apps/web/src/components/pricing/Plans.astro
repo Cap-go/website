@@ -173,7 +173,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   <span
                     id={`regional-note-${plan.stripe_id}`}
                     role="tooltip"
-                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg group-focus-within/tip:block group-hover/tip:block"
+                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg after:absolute after:inset-x-0 after:top-full after:h-2 after:content-[''] group-focus-within/tip:block group-hover/tip:block"
                   >
                     {m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
                   </span>
