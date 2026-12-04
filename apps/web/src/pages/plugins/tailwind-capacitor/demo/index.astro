@@ -26,12 +26,12 @@ const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
   url: Astro.url.href,
 })
 
-const ldJson = createLdJsonGraph(Astro.locals.runtimeConfig.public, webPage, { includeOrganization: true })
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, webPage, { includeOrganization: true })
 const catalogSectionCount = tailwindCapacitorDemoPreviewPageCount
 const metaLine = `Registry pin: <code class="text-gray-400">${TAILWIND_CAPACITOR_REGISTRY_COMMIT}</code>. ${tailwindCapacitorRegistryPackageCount} registry JSON packages, ${catalogSectionCount} interactive preview pages.`
 ---
 
-<Layout content={{ title, description, ldJson, canonical: Astro.url.pathname }}>
+<Layout content={{ title, description, ldJSON, canonical: Astro.url.href }}>
   <link rel="stylesheet" href={tailwindCapacitorDemoPagesCss} slot="head" />
   <TailwindCapacitorDemoIntro
     locale={locale}

@@ -1,11 +1,13 @@
 import { expect, test } from 'bun:test'
 import { __translationWorkerTest } from '../translation-worker/src/index'
 import {
+  invalidateIsolateTranslationReadiness,
   isReadyTranslation,
   readyTranslationLocales,
   rewriteReadyAlternates,
   storedTranslationPageKey,
   TRANSLATION_CACHE_VERSION,
+  translationReadinessCacheKey,
   withTranslationReadiness,
 } from './translationReadiness'
 
@@ -136,4 +138,71 @@ test('canonical aliases use the canonical path and preserve private caching', as
   expect(html).not.toContain('hreflang="en" href="https://capgo.app/index.html/')
   expect(response.headers.get('Cache-Control')).toBe('private, no-store')
   expect(response.headers.get('Content-Encoding')).toBeNull()
+})
+
+test('noindex pages and preview hosts skip R2 reads and hreflang injection', async () => {
+  const failStore = {
+    get: async () => {
+      throw new Error('Must not read R2 for noindex or preview host')
+    },
+  }
+  const noindexHtml = '<html><head><meta name="robots" content="noindex, follow"></head><body>Noindex</body></html>'
+  const noindexMetaRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response(noindexHtml, { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await noindexMetaRes.text()).not.toContain('hreflang=')
+
+  const noindexHeaderRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response('<html><head></head><body>Noindex</body></html>', { headers: { 'Content-Type': 'text/html', 'X-Robots-Tag': 'noindex' } }),
+    failStore,
+  )
+  expect(await noindexHeaderRes.text()).not.toContain('hreflang=')
+
+  const previewRes = await withTranslationReadiness(
+    new Request('https://pr-123-capgo-website.digitalshift-ee.workers.dev/pricing/'),
+    new Response('<html><head></head><body>Preview</body></html>', { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await previewRes.text()).not.toContain('hreflang=')
+})
+
+test('readiness caches R2 probes for 1 hour at the edge and in isolate memory until invalidated', async () => {
+  const key = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
+  let reads = 0
+  let cacheMatches = 0
+  const store = {
+    get: async (candidate: string) => {
+      reads++
+      return candidate === key ? { text: async () => JSON.stringify(french) } : null
+    },
+  }
+  const cached = new Map<string, Response>()
+  const cache = {
+    match: async (request: Request) => {
+      cacheMatches++
+      return cached.get(request.url)?.clone()
+    },
+    put: async (request: Request, response: Response) => {
+      cached.set(request.url, response)
+    },
+  } as Cache
+
+  expect(await readyTranslationLocales(store, url, cache)).toEqual(['en', 'fr'])
+  expect(reads).toBe(8)
+  expect(cacheMatches).toBe(1)
+  expect(cached.get(translationReadinessCacheKey(url).url)?.headers.get('Cache-Control')).toBe('public, max-age=3600')
+
+  // Subsequent lookups within the isolate TTL skip both Cache API and R2.
+  expect(await readyTranslationLocales(store, frenchUrl, cache)).toEqual(['en', 'fr'])
+  expect(reads).toBe(8)
+  expect(cacheMatches).toBe(1)
+
+  // Invalidating isolate readiness falls back to the 1-hour edge cache before R2.
+  invalidateIsolateTranslationReadiness(store, url)
+  expect(await readyTranslationLocales(store, url, cache)).toEqual(['en', 'fr'])
+  expect(reads).toBe(8)
+  expect(cacheMatches).toBe(2)
 })

@@ -66,6 +66,10 @@ const enhancedEnterpriseProduct = {
     audienceType: 'Enterprise Teams',
     geographicArea: 'Global',
   },
+}
+
+const enhancedEnterpriseService = {
+  ...enterpriseService,
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Enterprise Features',
@@ -186,7 +190,7 @@ const content = {
         url: enterpriseUrl,
       },
     ],
-    additionalEntities: [enterpriseService, enterpriseFaqLdJson],
+    additionalEntities: [enhancedEnterpriseService as import('schema-dts').Thing, enterpriseFaqLdJson],
   }),
 }
 

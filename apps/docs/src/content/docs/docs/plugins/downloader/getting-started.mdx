@@ -127,6 +127,87 @@ See also the [plugin repository README](https://github.com/Cap-go/capacitor-down
 
 For multi-file packs, the same background options apply to a batch `id` since **8.12.0**. See [Android OkHttp batches](#android-okhttp-batches) and [iOS batch continued processing](#ios-batch-continued-processing).
 
+## lengthHeader for gzip downloads
+
+Available since **8.9.0**. Related plugin change: [capacitor-downloader#144](https://github.com/Cap-go/capacitor-downloader/pull/144).
+
+Use `lengthHeader` when your CDN compresses the response body (`Content-Encoding: gzip` or similar) and either omits `Content-Length` or sends a value for **compressed** bytes. Many CDNs still send the uncompressed size in a custom header such as `X-Uncompressed-Length`. Pass that header **name** (not the numeric value) on `download()`.
+
+| Scope | `lengthHeader` |
+| --- | --- |
+| Single download, iOS | Supported |
+| Single download, Android OkHttp | Set `androidHttpEngine` to `'okhttp'` or `'auto'` on app-private destinations |
+| Batch download, iOS | Supported (one header name for every file in `files`) |
+| Batch download, Android OkHttp | Supported since **8.12.0** (one header name for every file in `files`) |
+| Batch download, Android DownloadManager | Ignored |
+| Android DownloadManager (single) | Ignored |
+| Web | Ignored |
+
+Without `lengthHeader`, progress can stay at `0`, complete too early, or report the wrong `bytesTotal`. The plugin reads the named header from the HTTP response, prefers it over misleading native totals, and clamps `progress` at `1`.
+
+Do not add `Accept-Encoding: gzip` (or similar) to `headers`. That disables OkHttp transparent decompression on Android and leaves `Content-Encoding` on the response, so Android OkHttp ignores `lengthHeader` and progress can stall.
+
+```typescript
+import { CapacitorDownloader } from '@capgo/capacitor-downloader';
+
+const progressListener = await CapacitorDownloader.addListener('downloadProgress', (event) => {
+  if (event.id === 'gzip-pack') {
+    console.log(event.progress, event.bytesTotal, event.bytesWritten);
+  }
+});
+
+await CapacitorDownloader.download({
+  id: 'gzip-pack',
+  url: 'https://cdn.example.com/bundle.tar.gz',
+  destination: 'files/updates/bundle.tar.gz',
+  androidHttpEngine: 'okhttp',
+  lengthHeader: 'X-Uncompressed-Length',
+});
+```
+
+On iOS and Android OkHttp batches, one `lengthHeader` applies to every file in `files`. Android DownloadManager batches ignore `lengthHeader`.
+
+See also the [plugin README section](https://github.com/Cap-go/capacitor-downloader/#lengthheader-for-gzip-and-compressed-responses).
+
+## Connection failure retries
+
+Available since **8.9.0**. Related plugin change: [capacitor-downloader#153](https://github.com/Cap-go/capacitor-downloader/pull/153).
+
+Set `retries` on `download()` when mobile networks drop mid-transfer and you want the plugin to restart the file after a transport error without building your own backoff loop. Defaults to `0` (no retries). Values below `0` are rejected.
+
+Each retry downloads the file again from the start after a delay of 5 seconds times the attempt number (5 s, then 10 s, then 15 s, and so on, capped at 10 minutes). Progress for that file resets to `0` when a retry starts. HTTP errors, cancellation, and file-system errors are not retried.
+
+| Scope | `retries` |
+| --- | --- |
+| Single download, Android OkHttp | `androidHttpEngine: 'auto'` or `'okhttp'` on app-private paths |
+| Single download, iOS | URLSession (foreground and background) |
+| Batch download, iOS | Applied per file; other files keep running |
+| Batch download, Android OkHttp | Applied per file since **8.12.0**; same delay and error rules as a single OkHttp download |
+| Android DownloadManager (single or batch) | Ignored |
+| Web | Ignored |
+
+Optional `downloadFailedNotificationText` shows a localized system notification when a download or batch ends in failure after retries are exhausted. Uses the same notification slot as `downloadCompletedNotificationText`, so a failure alert replaces a prior completion alert for the same id instead of stacking. Requires notification permission on iOS and Android; the plugin manifest already merges `POST_NOTIFICATIONS` on Android. Not shown when the download is stopped by the app (`stop()`). Omitted or empty means no failure notification from the plugin (use `downloadFailed` events while the app is open).
+
+**Android OkHttp:** each retry re-resolves Wi-Fi when `network` is `'wifi-only'`. Retries run inside the OkHttp transfer loop in the app process.
+
+**iOS URLSession:** retry budgets persist in `DownloadRetryBudgetStore` so a relaunch can still honor remaining retries for in-flight work. Background sessions schedule the next attempt with `earliestBeginDate` on the replacement download task. Foreground sessions wait on a delayed work item before resuming the retry task. If the user called `pause()` (or paused a batch child) before the retry fires, the retry task stays paused until `resume()`.
+
+```typescript
+import { CapacitorDownloader } from '@capgo/capacitor-downloader';
+
+await CapacitorDownloader.download({
+  id: 'episode',
+  url: 'https://cdn.example.com/episode.mp4',
+  destination: 'files/episodes/episode.mp4',
+  androidHttpEngine: 'auto',
+  retries: 3,
+  downloadFailedNotificationText: 'Download failed',
+  downloadCompletedNotificationText: 'Episode is ready',
+});
+```
+
+See also the [plugin README section](https://github.com/Cap-go/capacitor-downloader/#retry-after-connection-failures).
+
 ## Multi-file batch downloads
 
 Available since **8.7.0** on **iOS and Android** (not on Web; `download()` is not implemented there). Install `@capgo/capacitor-downloader` at **8.7.0** or newer (see [Install](#install)), then pass `DownloadBatchOptions` (`files`, no top-level `url`/`destination`) to `download()`. Do not mix single-file fields with `files`; the plugin rejects `url` and `files` together at runtime. Files in a batch share one batch `id`. Through **8.10.x**, native batches enforced at most **32** files. Since **8.11.0**, there is no fixed maximum; the exported `DOWNLOAD_BATCH_MAX_FILES` constant is deprecated, not enforced, and kept for compatibility within the Capacitor 8 line. Shared options such as `headers`, `network`, `priority`, and `notification` apply to every entry.
@@ -549,6 +630,22 @@ export interface DownloadOptions {
    * Requires notification permission on iOS and Android.
    */
   downloadCompletedNotificationText?: string;
+  /**
+   * Response header name that carries uncompressed byte count for progress (since 8.9.0).
+   * iOS and Android OkHttp single downloads. Ignored on Web and Android DownloadManager.
+   * On Android OkHttp, ignored when the response still includes Content-Encoding.
+   */
+  lengthHeader?: string;
+  /**
+   * Optional localized text for a system notification after a failed download (since 8.9.0).
+   * Same notification slot as downloadCompletedNotificationText. Not shown after stop().
+   */
+  downloadFailedNotificationText?: string;
+  /**
+   * Retries after connection failures on Android OkHttp and iOS URLSession (since 8.9.0).
+   * Defaults to 0. DownloadManager and Web ignore this option.
+   */
+  retries?: number;
   /**
    * iOS 26 and later: run the download in a BGContinuedProcessingTask that shows
    * `title` and `description` (since 8.9.0).

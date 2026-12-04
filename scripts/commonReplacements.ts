@@ -1,10 +1,6 @@
 export const commonReplacements = (text: string) => {
   return text
     .replace(/capgoapp/g, 'capgo.app')
-    .replace(/([^.\s])png/g, '$1.png')
-    .replace(/([^.\s])jpg/g, '$1.jpg')
-    .replace(/([^.\s])webp/g, '$1.webp')
-    .replace(/([^.\s])gif(?!y)/g, '$1.gif')
     .replace(/update\/\)を/g, 'update/) を')
     .replace(/osxdailycom/g, 'osxdaily.com')
     .replace(/webcapgo.app/g, 'console.capgo.app')

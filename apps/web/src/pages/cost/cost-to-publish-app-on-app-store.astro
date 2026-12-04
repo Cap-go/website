@@ -55,13 +55,15 @@ const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
   questions: faqItems,
 })
 
+const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
   includeOrganization: true,
   includeBreadcrumbs: true,
   breadcrumbs: [
-    { name: 'Home', url: getRelativeLocaleUrl(locale, '/') },
-    { name: 'App publishing costs', url: getRelativeLocaleUrl(locale, '/cost/cost-to-publish-app-on-app-store/') },
+    { name: 'Home', url: new URL(getRelativeLocaleUrl(locale, '/'), baseUrl).href },
+    { name: 'App publishing costs', url: new URL(getRelativeLocaleUrl(locale, '/cost/cost-to-publish-app-on-app-store/'), baseUrl).href },
   ],
+  breadcrumbId: new URL(getRelativeLocaleUrl(locale, '/cost/cost-to-publish-app-on-app-store/'), baseUrl).href,
   additionalEntities: [faqLdJson],
 })
 

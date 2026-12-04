@@ -111,7 +111,7 @@ function normalizePayload(payload: DistribPayload): DistribPayload {
         id: article.id,
         title: article.title,
         slug: article.slug,
-        content_html: article.content_html,
+        // Omit unused content_html to stay under GitHub's 65 KB repository_dispatch payload limit.
         content_markdown: article.content_markdown,
         meta_description: article.meta_description,
         created_at: article.created_at,

@@ -1,7 +1,7 @@
 import matter from 'gray-matter'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
-import { commonReplacements } from '../commonReplacements'
+import { checkRetiredBlogSlug, normalizeImportedMarkdown } from './import-helpers'
 import { normalizeBlogTags } from '../../apps/web/src/constants/blogTags'
 
 const DEFAULT_BLOG_DIR = 'apps/web/src/content/blog/en'
@@ -109,21 +109,8 @@ function firstText(content: string, maxLength = 155): string {
   return `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}...`
 }
 
-function removeLeadingFrontmatter(content: string): string {
-  return content.replace(/^\s*---\n[\s\S]*?\n---\n+/, '')
-}
-
-function removeDuplicateTitle(content: string, title: string): string {
-  const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return content.replace(new RegExp(`^\\s*#\\s+${escapedTitle}\\s*\\n+`, 'i'), '')
-}
-
 function normalizeMarkdown(content: string, title: string): string {
-  const normalized = removeDuplicateTitle(removeLeadingFrontmatter(content.replace(/\r\n?/g, '\n')), title)
-    .replace(/https:\/\/capgo\.app\/(de|en|es|fr|id|it|ja|ko)\/(.*?)\//g, 'https://capgo.app/$2/')
-    .trim()
-
-  return `${commonReplacements(normalized)}\n`
+  return normalizeImportedMarkdown(content, title)
 }
 
 function normalizeHeadImage(imageUrl: string | undefined): string {
@@ -156,6 +143,7 @@ function writeArticle(article: DistribArticle, payloadTimestamp: Date, blogDirec
 
   const slug = toSlug(article.slug || title || article.id || '')
   if (!slug) throw new Error(`Distrib article "${title}" does not have a usable slug.`)
+  if (checkRetiredBlogSlug(slug, 'Distrib')) return ''
 
   const filePath = join(blogDirectory, `${slug}.md`)
   assertInsideDirectory(blogDirectory, filePath)
@@ -182,10 +170,12 @@ function writeArticle(article: DistribArticle, payloadTimestamp: Date, blogDirec
   const headImageAlt = article.alt_text?.trim() || frontmatterString(existingFrontmatter, 'head_image_alt') || title
   const authorName = article.author?.trim() || process.env.DISTRIB_BLOG_AUTHOR || frontmatterString(existingFrontmatter, 'author') || DEFAULT_AUTHOR
 
+  // Preserve curated SEO frontmatter fields (faq, takeaways, cta, origin, next_blog) on updates.
   const frontmatter = {
+    ...existingFrontmatter,
     slug,
     title,
-    description: article.meta_description?.trim() || firstText(markdown),
+    description: article.meta_description?.trim() || frontmatterString(existingFrontmatter, 'description') || firstText(markdown),
     author: authorName,
     author_image_url: process.env.DISTRIB_BLOG_AUTHOR_IMAGE_URL || frontmatterString(existingFrontmatter, 'author_image_url') || DEFAULT_AUTHOR_IMAGE_URL,
     author_url: process.env.DISTRIB_BLOG_AUTHOR_URL || frontmatterString(existingFrontmatter, 'author_url') || DEFAULT_AUTHOR_URL,
@@ -197,7 +187,7 @@ function writeArticle(article: DistribArticle, payloadTimestamp: Date, blogDirec
     tag,
     published: isPublished(article.status),
     locale: 'en',
-    next_blog: '',
+    next_blog: frontmatterString(existingFrontmatter, 'next_blog'),
   }
 
   const content = matter.stringify(markdown, frontmatter, { lineWidth: -1 })

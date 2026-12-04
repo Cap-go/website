@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SitemapStream, streamToPromise } from 'sitemap'
 import { isGonePath } from '../apps/shared/gonePaths.ts'
+import { resolveLegacyPathRedirect } from '../apps/shared/legacyPathRedirects.ts'
+import { pluginMarketingRedirectsToDocs } from '../apps/shared/pluginMarketingRedirects.ts'
 import { defaultLocale, locales } from '../apps/web/src/services/locale'
 
 interface SitemapUrl {
@@ -15,7 +17,7 @@ interface SitemapUrl {
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const HOSTNAME = 'https://capgo.app'
-const EXCLUDED_SITEMAP_PATHS = new Set(['/tools/ios-udid-finder/result/', '/featured/', '/410/'])
+const EXCLUDED_SITEMAP_PATHS = new Set(['/tools/ios-udid-finder/result/', '/featured/', '/404/', '/410/'])
 
 // Paths that public/_redirects sends elsewhere must not be listed: a sitemap should only contain final 200 URLs.
 function loadRedirectedPaths(): Set<string> {
@@ -54,6 +56,10 @@ function isAllowedSitemapUrl(item: SitemapUrl): boolean {
   const url = new URL(item.loc)
   const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
   const basePath = stripLocalePath(pathname)
+  const pluginMatch = /^\/plugins\/([^/]+)\/$/.exec(basePath)
+  if (pluginMatch && pluginMarketingRedirectsToDocs(pluginMatch[1])) return false
+  if (basePath.startsWith('/why/') || basePath.includes('/plugins/tailwind-capacitor/demo/shell/')) return false
+  if (resolveLegacyPathRedirect(basePath)) return false
   return !EXCLUDED_SITEMAP_PATHS.has(basePath) && !REDIRECTED_SITEMAP_PATHS.has(basePath) && !isGonePath(pathname) && !isGonePath(basePath)
 }
 

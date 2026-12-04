@@ -3,7 +3,6 @@
   Link: </openapi.json>; rel="service-desc"; type="application/openapi+json"
   Link: </.well-known/capgo-public-api-openapi.json>; rel="service-desc"; type="application/openapi+json"
   Link: </.well-known/capgo-tools-openapi.json>; rel="service-desc"; type="application/openapi+json"
-  Link: </docs/public-api/>; rel="service-doc"; type="text/html"
   Link: </tools/>; rel="service-doc"; type="text/html"
   Link: </.well-known/mcp.json>; rel="describedby"; type="application/json"
   Link: </llms.txt>; rel="describedby"; type="text/plain"
@@ -112,6 +111,42 @@
   Access-Control-Allow-Methods: GET, HEAD
   Cache-Control: public, max-age=3600
   Link: </pricing/>; rel="alternate"; type="text/html"
+
+/install.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD
+  Cache-Control: public, max-age=3600
+  Link: </for-agents/>; rel="alternate"; type="text/html"
+
+/simulator.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD
+  Cache-Control: public, max-age=3600
+  Link: </simulator/>; rel="alternate"; type="text/html"
+
+/auth.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD
+  Cache-Control: public, max-age=3600
+  Link: </docs/public-api/>; rel="alternate"; type="text/html"
+
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/openai-product-feed.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
 
 /pricing/
   Link: </pricing.md>; rel="alternate"; type="text/markdown"

@@ -1,3 +1,5 @@
+import { isGonePath } from './gonePaths'
+import { resolveLegacyPathRedirect } from './legacyPathRedirects'
 import { splitLocalePath } from './localizedLegacyPathRedirect'
 
 const FIREBASE_PLUGIN_DOC_SLUG: Record<string, string> = {
@@ -18,7 +20,7 @@ const BLOG_NESTED_SEGMENT_PATTERN = /^\/blog\/([^/]+)\/([^/]+)\/?$/
 const FIREBASE_PLUGIN_PATH_PATTERN = /^\/plugins\/(capacitor-firebase-[^/]+)\/?$/
 
 const STATIC_NOT_FOUND_REDIRECTS: Record<string, string> = {
-  '/live-updates': '/docs/live-updates/',
+  '/live-updates': '/live-update/',
   '/cli': '/docs/cli/',
 }
 
@@ -35,7 +37,11 @@ export function resolveBlogNestedSegmentRedirect(pathname: string): string | nul
   const { localePrefix, path } = splitLocalePath(pathname)
   const match = BLOG_NESTED_SEGMENT_PATTERN.exec(path)
   if (!match || match[1] === 'category') return null
-  return `${localePrefix}/blog/${match[1]}/`
+  const parentBlogPath = `/blog/${match[1]}/`
+  if (isGonePath(parentBlogPath)) return null
+  const legacyTarget = resolveLegacyPathRedirect(parentBlogPath)
+  if (legacyTarget) return `${localePrefix}${legacyTarget}`
+  return `${localePrefix}${parentBlogPath}`
 }
 
 export function resolveFirebasePluginDocsRedirect(pathname: string): string | null {
@@ -55,12 +61,15 @@ export function resolveStaticNotFoundRedirect(pathname: string): string | null {
   return `${localePrefix}${target}`
 }
 
-const LEGACY_CLI_DOCS_PREFIX = '/cli/reference/'
+const LEGACY_CLI_DOCS_PREFIX = '/cli/reference'
 
 /** Legacy CLI reference paths without the /docs prefix. */
 export function resolveCliDocsRedirect(pathname: string): string | null {
   const { localePrefix, path } = splitLocalePath(pathname)
-  if (!path.startsWith(LEGACY_CLI_DOCS_PREFIX)) return null
+  if (path === LEGACY_CLI_DOCS_PREFIX || path === `${LEGACY_CLI_DOCS_PREFIX}/`) {
+    return `${localePrefix}/docs/cli/commands/`
+  }
+  if (!path.startsWith(`${LEGACY_CLI_DOCS_PREFIX}/`)) return null
   const docsPath = path.endsWith('/') ? path : `${path}/`
   return `${localePrefix}/docs${docsPath}`
 }
