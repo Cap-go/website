@@ -84,6 +84,7 @@ passwordToggle?.addEventListener('click', () => {
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
+let captchaTimeoutReported = false
 
 function setCaptchaStatus(text: string | undefined) {
   if (!captchaStatus) return
@@ -95,6 +96,7 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
+    captchaTimeoutReported = false
     setCaptchaStatus(undefined)
     return
   }
@@ -102,8 +104,20 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     turnstile?.reset?.()
     return
   }
+  // A timeout means the interactive "Verify you are human" box was shown but not ticked in time. Turnstile
+  // (refresh-timeout=auto) already swaps in a fresh box and fires this again on every refresh while the tab stays
+  // open: report it once, point at the box, and do not reset (that only restarts the countdown).
+  if (kind === 'timeout') {
+    if (!captchaTimeoutReported) (window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: 'turnstile_timeout' })
+    captchaTimeoutReported = true
+    setCaptchaStatus((form as HTMLElement | null)?.dataset?.captchaRequired || CAPTCHA_REQUIRED_FALLBACK)
+    return
+  }
   captchaFailures++
-  ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  // Turnstile also retries errors on its own: stop reporting once the visitor is told what to change.
+  if (captchaFailures <= CAPTCHA_AUTO_RETRIES + 1) {
+    ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  }
   if (captchaFailures <= CAPTCHA_AUTO_RETRIES) {
     setCaptchaStatus(captchaStatus?.dataset.retrying)
     window.setTimeout(() => turnstile?.reset?.(), 1500)
