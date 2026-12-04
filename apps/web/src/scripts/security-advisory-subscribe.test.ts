@@ -172,7 +172,7 @@ describe('security-advisory-subscribe', () => {
   it('invalid email focuses input, marks aria-invalid, and does not reset Turnstile', async () => {
     const { form, emailInput, status, getResetCalls } = await setupForm({
       turnstileToken: 'solved-token',
-      messages: { 'security-advisory-msg-invalid-email': 'Entrez un email valide.' },
+      messages: { 'security-advisory-msg-invalid-email': 'Localized invalid email error.' },
     })
     expect(form.noValidate).toBe(true)
 
@@ -181,7 +181,7 @@ describe('security-advisory-subscribe', () => {
 
     expect(emailInput.focused).toBe(true)
     expect(emailInput.attributes.get('aria-invalid')).toBe('true')
-    expect(status.textContent).toBe('Entrez un email valide.')
+    expect(status.textContent).toBe('Localized invalid email error.')
     expect(status.dataset.tone).toBe('error')
     expect(getResetCalls()).toBe(0)
   })
