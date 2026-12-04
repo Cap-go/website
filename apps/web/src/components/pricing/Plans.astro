@@ -113,6 +113,21 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
         <div class="mt-6 lg:mt-8">
           <div class="flex items-end gap-1">
+            {plan.name !== 'Enterprise' && (
+              <span class="regional-strike pb-1 text-sm font-medium text-gray-500">
+                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
+                <s
+                  class="tabular-nums"
+                  data-price-toggle
+                  data-price-full
+                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
+                  data-price-plan={plan.stripe_id}
+                  data-price-interval={yearly ? 'year-monthly' : 'month'}
+                >
+                  ${priceAmount(plan.price_m, plan.price_y)}
+                </s>
+              </span>
+            )}
             <p
               class="text-4xl font-semibold tracking-tight text-gray-950 tabular-nums"
               data-price
@@ -130,21 +145,11 @@ function buildTimeDisplay(buildTimeSeconds: number) {
           </div>
           {/* Two reserved lines under the price: the regional (PPP) discount and the billing note. The backend
               answers after first paint and says which plans and tier get a discount (Solo); it fills the first
-              line in place, so the CTAs below never move. The longer note sits in a tooltip. */}
+              line in place, so the CTAs below never move. The regular price shows struck through next to the price
+              and the longer note sits in a tooltip, so the line fits the narrowest (1024px, four-column) card. */}
           <div class="mt-2 min-h-10 text-xs leading-5 font-medium text-gray-500">
             {plan.name !== 'Enterprise' && (
-              <p class="flex flex-wrap items-center gap-x-2" data-regional-discount={plan.stripe_id} hidden>
-                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
-                <s
-                  class="tabular-nums"
-                  data-price-toggle
-                  data-price-full
-                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
-                  data-price-plan={plan.stripe_id}
-                  data-price-interval={yearly ? 'year-monthly' : 'month'}
-                >
-                  ${priceAmount(plan.price_m, plan.price_y)}
-                </s>
+              <p class="flex flex-wrap items-center gap-x-1.5" data-regional-discount={plan.stripe_id} hidden>
                 {DISCOUNT_TIERS.map((tier) => (
                   <span class="rounded-full bg-blue-100 px-2 text-xs leading-5 font-semibold whitespace-nowrap text-blue-700" data-regional-discount-tier={tier} hidden>
                     {m.pricing_regional_discount({ percent: String(tierDiscountPercent(tier)) }, { locale: Astro.locals.locale })}
@@ -569,3 +574,14 @@ function buildTimeDisplay(buildTimeSeconds: number) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEnterpriseScale)
   else initEnterpriseScale()
 </script>
+
+<style>
+  /* The struck-through regular price only shows while the card's regional discount does. */
+  .regional-strike {
+    display: none;
+  }
+
+  [data-plan]:has([data-regional-discount]:not([hidden])) .regional-strike {
+    display: inline;
+  }
+</style>
