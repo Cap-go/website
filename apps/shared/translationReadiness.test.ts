@@ -140,6 +140,35 @@ test('canonical aliases use the canonical path and preserve private caching', as
   expect(response.headers.get('Content-Encoding')).toBeNull()
 })
 
+test('noindex pages and preview hosts skip R2 reads and hreflang injection', async () => {
+  const failStore = {
+    get: async () => {
+      throw new Error('Must not read R2 for noindex or preview host')
+    },
+  }
+  const noindexHtml = '<html><head><meta name="robots" content="noindex, follow"></head><body>Noindex</body></html>'
+  const noindexMetaRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response(noindexHtml, { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await noindexMetaRes.text()).not.toContain('hreflang=')
+
+  const noindexHeaderRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response('<html><head></head><body>Noindex</body></html>', { headers: { 'Content-Type': 'text/html', 'X-Robots-Tag': 'noindex' } }),
+    failStore,
+  )
+  expect(await noindexHeaderRes.text()).not.toContain('hreflang=')
+
+  const previewRes = await withTranslationReadiness(
+    new Request('https://pr-123-capgo-website.digitalshift-ee.workers.dev/pricing/'),
+    new Response('<html><head></head><body>Preview</body></html>', { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await previewRes.text()).not.toContain('hreflang=')
+})
+
 test('readiness caches R2 probes for 1 hour at the edge and in isolate memory until invalidated', async () => {
   const key = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
   let reads = 0

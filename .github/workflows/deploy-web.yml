@@ -17,7 +17,6 @@ on:
       - 'scripts/**'
       - 'configs.json'
       - 'seo-checker.config.json'
-      - 'seo-checker.exclusions.json'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/deploy-web.yml'
@@ -124,9 +123,11 @@ jobs:
       UV_THREADPOOL_SIZE: '32'
     steps:
       # actions/checkout v5
+      # Full history so getPageCommitDates() emits accurate <lastmod> in sitemap-0.xml.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           ref: ${{ matrix.target.ref }}
+          fetch-depth: 0
       # Typos run inside the build job: a separate job only added runner queue time before the build.
       # v1.44.0
       - uses: crate-ci/typos@631208b7aac2daa8b707f55e7331f9112b0e062d

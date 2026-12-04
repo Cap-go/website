@@ -3,6 +3,9 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import icon from 'astro-icon'
 import { sessionDrivers } from 'astro/config'
+import { isGonePath } from './gonePaths.ts'
+import { resolveLegacyPathRedirect } from './legacyPathRedirects.ts'
+import { pluginMarketingRedirectsToDocs } from './pluginMarketingRedirects.ts'
 
 const sharedServerOptions = {
   port: 3000,
@@ -68,13 +71,20 @@ export function buildSharedIntegrations({ pluginIcons, pageLastModDates, sitemap
       filter: (page) => {
         const pathname = new URL(page).pathname
         const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`
-        return (
-          !normalized.endsWith('/410/') &&
-          normalized !== '/410/' &&
-          normalized !== '/featured/' &&
-          !normalized.startsWith('/why/') &&
-          !normalized.includes('/plugins/tailwind-capacitor/demo/shell/')
-        )
+        if (
+          normalized.endsWith('/404/') ||
+          normalized.endsWith('/410/') ||
+          normalized === '/featured/' ||
+          normalized === '/tools/ios-udid-finder/result/' ||
+          normalized.startsWith('/why/') ||
+          normalized.includes('/plugins/tailwind-capacitor/demo/shell/')
+        ) {
+          return false
+        }
+        const pluginMatch = /^\/plugins\/([^/]+)\/$/.exec(normalized)
+        if (pluginMatch && pluginMarketingRedirectsToDocs(pluginMatch[1])) return false
+        if (isGonePath(normalized) || resolveLegacyPathRedirect(normalized)) return false
+        return true
       },
       serialize(item) {
         return withSitemapLastMod(item, pageLastModDates)

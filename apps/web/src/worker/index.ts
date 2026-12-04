@@ -411,15 +411,20 @@ async function brandedErrorPageResponse(
 
   const isHead = request.method === 'HEAD'
   let body = isHead ? null : await asset.text()
-  if (!isHead && localePrefix && typeof body === 'string') {
-    body = body
-      .replaceAll('href="/"', `href="${localePrefix}/"`)
-      .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
-      .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+  if (!isHead && typeof body === 'string') {
+    // Error pages served for arbitrary URLs must not advertise /404/ or /410/ as canonical or hreflang targets.
+    body = body.replace(/<link\b[^>]*>/gi, (tag) => (/\brel\s*=\s*["']canonical["']/i.test(tag) || /\bhreflang\s*=/i.test(tag) ? '' : tag))
+    if (localePrefix) {
+      body = body
+        .replaceAll('href="/"', `href="${localePrefix}/"`)
+        .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
+        .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+    }
   }
 
   const headers = new Headers(asset.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.set('X-Robots-Tag', 'noindex, follow')
   headers.append('Vary', 'Accept')
   headers.delete('Content-Length')
   return new Response(body, {
@@ -448,18 +453,18 @@ async function notFoundLegacyRedirect(request: Request, env: Env, pathname: stri
   const pluginMatch = path.match(/^\/plugins\/([^/]+)\/?$/)
   if (pluginMatch) {
     const slug = pluginMatch[1]
-    const pluginTargets: string[] = []
+    const englishPluginTargets: string[] = []
     if (!slug.startsWith('capacitor-')) {
-      pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}/`)
+      englishPluginTargets.push(`/plugins/capacitor-${slug}/`)
       if (!slug.endsWith('-plugin')) {
-        pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}-plugin/`)
+        englishPluginTargets.push(`/plugins/capacitor-${slug}-plugin/`)
       }
     } else if (!slug.endsWith('-plugin')) {
-      pluginTargets.push(`${localePrefix}/plugins/${slug}-plugin/`)
+      englishPluginTargets.push(`/plugins/${slug}-plugin/`)
     }
-    for (const target of pluginTargets) {
-      if (await assetExists(env, request, target)) {
-        return redirectToPath(request, target)
+    for (const englishTarget of englishPluginTargets) {
+      if (await assetExists(env, request, englishTarget)) {
+        return redirectToPath(request, `${localePrefix}${englishTarget}`)
       }
     }
   }
@@ -499,12 +504,12 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   const pathname = new URL(request.url).pathname
   const agentSurface = await agentSurfaceResponse(request, env, pathname, ctx)
   if (agentSurface) return trackAICrawler(request, agentSurface, ctx)
-  const staticRedirect = staticLegacyRedirect(request, pathname)
-  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
   if (isGonePath(pathname)) {
     const goneResponse = await brandedGoneResponse(request, env, pathname)
     if (goneResponse) return trackAICrawler(request, goneResponse, ctx)
   }
+  const staticRedirect = staticLegacyRedirect(request, pathname)
+  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
   const toolRouteResponse = await handleToolApiRequest(
     request,
     {

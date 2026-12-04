@@ -14,5 +14,6 @@ export const PLUGIN_MARKETING_REDIRECTS_TO_DOCS: Record<string, string> = Object
 )
 
 export function pluginMarketingRedirectsToDocs(slug: string): string | null {
-  return Object.hasOwn(PLUGIN_MARKETING_REDIRECTS_TO_DOCS, slug) ? PLUGIN_MARKETING_REDIRECTS_TO_DOCS[slug] : null
+  const normalized = slug.toLowerCase()
+  return Object.hasOwn(PLUGIN_MARKETING_REDIRECTS_TO_DOCS, normalized) ? PLUGIN_MARKETING_REDIRECTS_TO_DOCS[normalized] : null
 }

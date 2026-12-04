@@ -1,7 +1,7 @@
 import matter from 'gray-matter'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
-import { commonReplacements } from '../commonReplacements'
+import { checkRetiredBlogSlug, normalizeImportedMarkdown } from './import-helpers'
 import { normalizeBlogTags } from '../../apps/web/src/constants/blogTags'
 
 const DEFAULT_BLOG_DIR = 'apps/web/src/content/blog/en'
@@ -107,21 +107,8 @@ function firstText(content: string, maxLength = 155): string {
   return `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}...`
 }
 
-function removeLeadingFrontmatter(content: string): string {
-  return content.replace(/^\s*---\n[\s\S]*?\n---\n+/, '')
-}
-
-function removeDuplicateTitle(content: string, title: string): string {
-  const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return content.replace(new RegExp(`^\\s*#\\s+${escapedTitle}\\s*\\n+`, 'i'), '')
-}
-
 function normalizeMarkdown(content: string, title: string): string {
-  const normalized = removeDuplicateTitle(removeLeadingFrontmatter(content.replace(/\r\n?/g, '\n')), title)
-    .replace(/https:\/\/capgo\.app\/(de|en|es|fr|id|it|ja|ko)\/(.*?)\//g, 'https://capgo.app/$2/')
-    .trim()
-
-  return `${commonReplacements(normalized)}\n`
+  return normalizeImportedMarkdown(content, title)
 }
 
 function normalizeHeadImage(imageUrl: string | undefined): string {
@@ -149,6 +136,7 @@ function writeArticle(article: OutrankArticle, payloadTimestamp: Date, blogDirec
 
   const slug = toSlug(article.slug || title || article.id || '')
   if (!slug) throw new Error(`Outrank article "${title}" does not have a usable slug.`)
+  if (checkRetiredBlogSlug(slug, 'Outrank')) return ''
 
   const filePath = join(blogDirectory, `${slug}.md`)
   assertInsideDirectory(blogDirectory, filePath)
@@ -172,23 +160,25 @@ function writeArticle(article: OutrankArticle, payloadTimestamp: Date, blogDirec
   const keywords = Array.isArray(article.tags) ? tags.join(', ') : existingKeywords || tags.join(', ')
   const tag = normalizeBlogTags(tags, title, keywords || article.meta_description?.trim() || '')
   const headImage = article.image_url ? normalizeHeadImage(article.image_url) : frontmatterString(existingFrontmatter, 'head_image') || DEFAULT_HEAD_IMAGE
-  
+
+  // Preserve curated SEO frontmatter fields (faq, takeaways, cta, origin, next_blog, author overrides) on updates.
   const frontmatter = {
+    ...existingFrontmatter,
     slug,
     title,
-    description: article.meta_description?.trim() || firstText(markdown),
-    author: process.env.OUTRANK_BLOG_AUTHOR || DEFAULT_AUTHOR,
-    author_image_url: process.env.OUTRANK_BLOG_AUTHOR_IMAGE_URL || DEFAULT_AUTHOR_IMAGE_URL,
-    author_url: process.env.OUTRANK_BLOG_AUTHOR_URL || DEFAULT_AUTHOR_URL,
+    description: article.meta_description?.trim() || frontmatterString(existingFrontmatter, 'description') || firstText(markdown),
+    author: frontmatterString(existingFrontmatter, 'author') || process.env.OUTRANK_BLOG_AUTHOR || DEFAULT_AUTHOR,
+    author_image_url: frontmatterString(existingFrontmatter, 'author_image_url') || process.env.OUTRANK_BLOG_AUTHOR_IMAGE_URL || DEFAULT_AUTHOR_IMAGE_URL,
+    author_url: frontmatterString(existingFrontmatter, 'author_url') || process.env.OUTRANK_BLOG_AUTHOR_URL || DEFAULT_AUTHOR_URL,
     created_at: createdAt,
     updated_at: updatedAt,
     head_image: headImage,
-    head_image_alt: title,
+    head_image_alt: frontmatterString(existingFrontmatter, 'head_image_alt') || title,
     keywords,
     tag,
     published: true,
     locale: 'en',
-    next_blog: '',
+    next_blog: frontmatterString(existingFrontmatter, 'next_blog'),
   }
 
   const content = matter.stringify(markdown, frontmatter, { lineWidth: -1 })

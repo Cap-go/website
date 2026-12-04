@@ -1,9 +1,9 @@
 const llmsCustomSetRows =
   `Capgo Builder|generally available production iOS and Android builds for Capacitor, CLI and MCP AI workflows, signing, pricing, measured performance, CI triggers, and webhooks|docs/builder/**
-Capgo CLI|full reference documentation for capgo CLI to upload and manage your live updates|docs/cli/**|docs/versioning.mdx
-Capgo MCP|hosted and local MCP servers that connect AI assistants like Claude, ChatGPT, and Cursor to a Capgo account|docs/ai/**|docs/cli/reference/mcp.mdx
-Capgo Versioning|how Capgo versions plugins, CLI, console, and LTS backports across Capacitor majors|docs/versioning.mdx
-Plugin Live updates|full reference documentation for plugin live updates for Capacitor, Cordova, and Electron|docs/live-updates/**|docs/plugins/updater/**|docs/plugins/cordova-updater/**|docs/plugins/electron-updater/**|docs/versioning.mdx
+Capgo CLI|full reference documentation for capgo CLI to upload and manage your live updates|docs/cli/**|docs/versioning
+Capgo MCP|hosted and local MCP servers that connect AI assistants like Claude, ChatGPT, and Cursor to a Capgo account|docs/ai/**|docs/cli/reference/mcp
+Capgo Versioning|how Capgo versions plugins, CLI, console, and LTS backports across Capacitor majors|docs/versioning
+Plugin Live updates|full reference documentation for plugin live updates for Capacitor, Cordova, and Electron|docs/live-updates/**|docs/plugins/updater/**|docs/plugins/cordova-updater/**|docs/plugins/electron-updater/**|docs/versioning
 Console Tutorial|step-by-step tutorial to get started with Capgo Console and live updates|docs/webapp/**
 Public API|full reference documentation for public API|docs/public-api/**
 Plugin Accelerometer|accelerometer sensor plugin for detecting device motion and orientation|docs/plugins/accelerometer/**
@@ -20,6 +20,7 @@ Plugin AppsFlyer|AppsFlyer mobile attribution, analytics, and deep linking plugi
 Plugin App Attest|cross-platform app attestation plugin using Apple App Attest and Google Play Integrity Standard|docs/plugins/app-attest/**
 Plugin App Intents|Siri, Shortcuts, Spotlight, quick actions, and App Intents entity catalogs for Capacitor on iOS|docs/plugins/app-intents/**
 Plugin App Tracking Transparency|iOS app tracking transparency permission plugin|docs/plugins/app-tracking-transparency/**
+Plugin Asset Cache|persistent native cache for CDN images and videos with local-only media sources|docs/plugins/asset-cache/**
 Plugin Audio Recorder|audio recording plugin for capturing microphone input|docs/plugins/audio-recorder/**
 Plugin Audio Session|iOS audio session configuration plugin|docs/plugins/audiosession/**
 Plugin Auto|CarPlay and Android Auto template bridge for two-way communication with Capacitor apps|docs/plugins/auto/**
@@ -62,7 +63,7 @@ Plugin In App Review|in-app review prompt plugin for app store ratings|docs/plug
 Plugin Incoming Call Kit|native incoming call presentation with iOS CallKit and Android full-screen notifications|docs/plugins/incoming-call-kit/**
 Plugin Install Referrer|install attribution plugin for Google Play Install Referrer and Apple AdServices|docs/plugins/install-referrer/**
 Plugin Intent Launcher|Android intent launcher plugin|docs/plugins/intent-launcher/**
-Plugin system surfaces|Siri, Shortcuts, WidgetKit, Live Activities, and Android intents versus expo-app-intents|docs/plugins/siri-shortcuts-widgets-and-intents.mdx
+Plugin system surfaces|Siri, Shortcuts, WidgetKit, Live Activities, and Android intents versus expo-app-intents|docs/plugins/siri-shortcuts-widgets-and-intents
 Plugin AI engineering|How Capgo uses AI in its internal workflow to build, improve, and fix Capacitor plugins|docs/plugins/ai-engineering/**
 Plugin Intercom|Intercom customer messaging and support plugin for native in-app chat|docs/plugins/intercom/**
 Plugin Is Root|root/jailbreak detection plugin|docs/plugins/is-root/**
@@ -75,6 +76,7 @@ Plugin Live Activities|iOS Live Activities and Dynamic Island plugin|docs/plugin
 Plugin Live Reload|development live reload plugin|docs/plugins/live-reload/**
 Plugin LLM|on-device large language model plugin|docs/plugins/llm/**
 Plugin Media Session|media session and playback controls plugin|docs/plugins/media-session/**
+Plugin Mock Location Detector|detect simulated GPS locations and developer tooling that enables spoofing apps|docs/plugins/mock-location-detector/**
 Plugin MQTT|MQTT publish/subscribe plugin for real-time communication|docs/plugins/mqtt/**
 Plugin Mute|device mute state detection plugin|docs/plugins/mute/**
 Plugin Mux Player|Mux video player integration plugin|docs/plugins/mux-player/**
@@ -94,6 +96,7 @@ Plugin NFC|NFC reading and writing plugin|docs/plugins/nfc/**
 Plugin Pay|Apple Pay and Google Pay integration plugin|docs/plugins/pay/**
 Plugin Passkey|browser-style WebAuthn passkey plugin that handles native calls and host patching|docs/plugins/passkey/**
 Plugin Privacy Screen|privacy screen plugin for hiding app content in system previews and screenshots|docs/plugins/privacy-screen/**
+Plugin Pretty Toast|native-first pretty toast notifications for Capacitor and the web|docs/plugins/pretty-toast/**
 Plugin Proximity|native proximity sensor plugin for face, hand, and surface detection|docs/plugins/proximity/**
 Plugin PDF Generator|PDF generation plugin|docs/plugins/pdf-generator/**
 Plugin PDF Viewer|native PDF viewer for iOS, Android, and web|docs/plugins/pdf-viewer/**
@@ -114,6 +117,7 @@ Plugin Screen Orientation|screen orientation control plugin|docs/plugins/screen-
 Plugin Screen Recorder|screen recording plugin|docs/plugins/screen-recorder/**
 Plugin Shake|shake gesture detection plugin|docs/plugins/shake/**
 Plugin Share Target|share target plugin for receiving shared content|docs/plugins/share-target/**
+Plugin Sheets|framework-agnostic sheets, drawers, dialogs, scroll helpers, and overlay primitives for Capacitor apps|docs/plugins/sheets/**
 Plugin SIM|SIM card information plugin|docs/plugins/sim/**
 Plugin Social Login|social authentication plugin for Google, Apple, Facebook login|docs/plugins/social-login/**
 Plugin Speech Recognition|speech-to-text recognition plugin|docs/plugins/speech-recognition/**
@@ -123,12 +127,14 @@ Plugin Stripe Terminal|Stripe Terminal in-person payments plugin|docs/plugins/st
 Plugin Speech Synthesis|text-to-speech synthesis plugin|docs/plugins/speech-synthesis/**
 Plugin SSL Pinning|certificate pinning plugin for CapacitorHttp requests|docs/plugins/ssl-pinning/**
 Plugin StreamCall|Stream video calling plugin|docs/plugins/streamcall/**
+Plugin Supabase|native Supabase SDK integration for Capacitor with JWT access and basic database operations|docs/plugins/supabase/**
 Plugin Text Interaction|text selection and interaction plugin|docs/plugins/textinteraction/**
 Plugin Transitions|framework-agnostic Ionic-style page transitions and iOS edge swipe-back gesture for Capacitor apps|docs/plugins/transitions/**
 Plugin Tailwind Capacitor|Tailwind v4 Capacitor UI shadcn registry with safe areas and live component demo|docs/plugins/tailwind-capacitor/**
 Plugin Twilio Video|Twilio Video room integration plugin|docs/plugins/twilio-video/**
 Plugin Twilio Voice|Twilio voice calling plugin|docs/plugins/twilio-voice/**
 Plugin Uploader|file upload plugin with background support|docs/plugins/uploader/**
+Plugin UWB|Ultra-Wideband ranging for peer distance and direction on iOS Nearby Interaction and Android Jetpack UWB|docs/plugins/uwb/**
 Plugin Video Player|native video player plugin|docs/plugins/video-player/**
 Plugin Video Thumbnails|video thumbnail generation plugin|docs/plugins/video-thumbnails/**
 Plugin Volume Buttons|volume button event detection plugin|docs/plugins/volume-buttons/**
