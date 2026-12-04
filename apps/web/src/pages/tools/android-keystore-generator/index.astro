@@ -348,7 +348,7 @@ const content = {
           <h2 class="mt-3 text-3xl font-bold text-white">Keystore details</h2>
           <p class="mt-4 text-sm leading-7 text-slate-300">Fill in the subject information that should be embedded in the signing certificate and pick a stable alias.</p>
 
-          <form id="android-keystore-form" class="mt-8 space-y-5">
+          <form id="android-keystore-form" method="post" class="mt-8 space-y-5">
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label class="mb-2 block text-sm font-medium text-slate-200" for="android-common-name">Full name</label>
@@ -465,7 +465,7 @@ const content = {
 
             <button
               type="submit"
-              class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-70"
             >
               Generate keystore
             </button>
@@ -479,7 +479,7 @@ const content = {
             After generation you will get a downloadable keystore plus the certificate export and fingerprints needed for store setup or OAuth integrations.
           </p>
 
-          <div id="android-keystore-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"></div>
+          <div id="android-keystore-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
           <div id="android-keystore-empty" class="mt-8 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center text-sm text-slate-400">
             Generate the signing bundle to display the alias, fingerprints, and file downloads here.
           </div>
@@ -697,22 +697,41 @@ const content = {
     downloads?.replaceChildren(...buttons)
   }
 
+  const downloadTimers = new WeakMap<HTMLElement, number>()
+
   downloads?.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-file-index]')
     if (!target) return
     const file = generatedFiles[Number.parseInt(target.dataset.fileIndex || '-1', 10)]
-    if (file) downloadFile(file)
+    if (!file) return
+    downloadFile(file)
+    const hint = target.querySelector<HTMLElement>('span:last-child')
+    if (hint) {
+      const originalHint = hint.dataset.originalLabel ?? hint.textContent ?? 'Download file'
+      hint.dataset.originalLabel = originalHint
+      hint.textContent = 'Downloaded'
+      const previous = downloadTimers.get(hint)
+      if (previous) window.clearTimeout(previous)
+      downloadTimers.set(
+        hint,
+        window.setTimeout(() => {
+          hint.textContent = originalHint
+        }, 1800),
+      )
+    }
   })
+
+  const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null
+  const originalSubmitLabel = submitButton?.textContent?.trim() || 'Generate keystore'
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault()
 
-    if (!form || !errorBox || !emptyState || !result || !summary || !downloads) return
+    if (!form || !errorBox || !emptyState || !result || !summary || !downloads || submitButton?.disabled) return
 
-    const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement | null
-    const originalLabel = submitButton?.textContent || ''
     if (submitButton) {
       submitButton.disabled = true
+      submitButton.setAttribute('aria-busy', 'true')
       submitButton.textContent = 'Generating...'
     }
 
@@ -720,7 +739,15 @@ const content = {
 
     try {
       const formData = new FormData(form)
-      const payload = Object.fromEntries(formData.entries())
+      const payload: Record<string, FormDataEntryValue> = {}
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === 'string' && key !== 'password') {
+          const trimmed = value.trim()
+          payload[key] = key === 'countryName' ? trimmed.toUpperCase() : trimmed
+        } else {
+          payload[key] = value
+        }
+      }
       const response = await postJson<AndroidKeystoreResponse>('/api/tools/android-keystore-generator', payload)
 
       generatedFiles = response.files
@@ -735,7 +762,8 @@ const content = {
     } finally {
       if (submitButton) {
         submitButton.disabled = false
-        submitButton.textContent = originalLabel
+        submitButton.removeAttribute('aria-busy')
+        submitButton.textContent = originalSubmitLabel
       }
     }
   })

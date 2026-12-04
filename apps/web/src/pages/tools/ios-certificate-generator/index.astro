@@ -323,7 +323,7 @@ const benefits = [
           <h2 class="mt-3 text-3xl font-bold text-white">Generate the CSR and private key</h2>
           <p class="mt-4 text-sm leading-7 text-slate-300">Use the same person or organization identity you want represented in the Apple certificate request.</p>
 
-          <form id="ios-certificate-form" class="mt-8 space-y-5">
+          <form id="ios-certificate-form" method="post" class="mt-8 space-y-5">
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-200" for="ios-common-name">Full name</label>
               <input
@@ -404,7 +404,7 @@ const benefits = [
 
             <button
               type="submit"
-              class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-wait disabled:opacity-70"
             >
               Generate CSR and private key
             </button>
@@ -416,7 +416,7 @@ const benefits = [
           <h2 class="mt-3 text-3xl font-bold text-white">Your generated signing request</h2>
           <p class="mt-4 text-sm leading-7 text-slate-300">Nothing is shown until the CSR is generated. Once ready, download both files and store the private key securely.</p>
 
-          <div id="ios-certificate-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"></div>
+          <div id="ios-certificate-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
           <div id="ios-certificate-empty" class="mt-8 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center text-sm text-slate-400">
             Generate a certificate request to see the subject summary and download buttons here.
           </div>
@@ -751,22 +751,41 @@ const benefits = [
     downloads?.replaceChildren(...buttons)
   }
 
+  const downloadTimers = new WeakMap<HTMLElement, number>()
+
   downloads?.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-file-index]')
     if (!target) return
     const file = generatedFiles[Number.parseInt(target.dataset.fileIndex || '-1', 10)]
-    if (file) downloadFile(file)
+    if (!file) return
+    downloadFile(file)
+    const hint = target.querySelector<HTMLElement>('span:last-child')
+    if (hint) {
+      const originalHint = hint.dataset.originalLabel ?? hint.textContent ?? 'Download file'
+      hint.dataset.originalLabel = originalHint
+      hint.textContent = 'Downloaded'
+      const previous = downloadTimers.get(hint)
+      if (previous) window.clearTimeout(previous)
+      downloadTimers.set(
+        hint,
+        window.setTimeout(() => {
+          hint.textContent = originalHint
+        }, 1800),
+      )
+    }
   })
+
+  const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null
+  const originalSubmitLabel = submitButton?.textContent?.trim() || 'Generate CSR and private key'
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault()
 
-    if (!form || !errorBox || !emptyState || !result || !summary || !downloads) return
+    if (!form || !errorBox || !emptyState || !result || !summary || !downloads || submitButton?.disabled) return
 
-    const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement | null
-    const originalLabel = submitButton?.textContent || ''
     if (submitButton) {
       submitButton.disabled = true
+      submitButton.setAttribute('aria-busy', 'true')
       submitButton.textContent = 'Generating...'
     }
 
@@ -774,7 +793,15 @@ const benefits = [
 
     try {
       const formData = new FormData(form)
-      const payload = Object.fromEntries(formData.entries())
+      const payload: Record<string, FormDataEntryValue> = {}
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === 'string') {
+          const trimmed = value.trim()
+          payload[key] = key === 'countryName' ? trimmed.toUpperCase() : trimmed
+        } else {
+          payload[key] = value
+        }
+      }
       const response = await postJson<IosCertificateResponse>('/api/tools/ios-certificate-generator', payload)
 
       generatedFiles = response.files
@@ -789,7 +816,8 @@ const benefits = [
     } finally {
       if (submitButton) {
         submitButton.disabled = false
-        submitButton.textContent = originalLabel
+        submitButton.removeAttribute('aria-busy')
+        submitButton.textContent = originalSubmitLabel
       }
     }
   })
@@ -827,9 +855,12 @@ const benefits = [
     p12Summary?.append(wrapper)
   }
 
+  const p12SubmitButton = p12Form?.querySelector('button[type="submit"]') as HTMLButtonElement | null
+  const p12OriginalLabel = p12SubmitButton?.textContent?.trim() || 'Build .p12 file'
+
   p12Form?.addEventListener('submit', async (event) => {
     event.preventDefault()
-    if (!p12Form || !p12Status || !p12Error || !p12Result || !p12Summary || !p12Base64) return
+    if (!p12Form || !p12Status || !p12Error || !p12Result || !p12Summary || !p12Base64 || p12SubmitButton?.disabled) return
 
     const formData = new FormData(p12Form)
     const certificate = formData.get('certificate')
@@ -857,11 +888,10 @@ const benefits = [
       return
     }
 
-    const submitButton = p12Form.querySelector('button[type="submit"]') as HTMLButtonElement | null
-    const originalLabel = submitButton?.textContent || ''
-    if (submitButton) {
-      submitButton.disabled = true
-      submitButton.textContent = 'Building .p12...'
+    if (p12SubmitButton) {
+      p12SubmitButton.disabled = true
+      p12SubmitButton.setAttribute('aria-busy', 'true')
+      p12SubmitButton.textContent = 'Building .p12...'
     }
     p12Status.textContent = 'Building your .p12 locally in this browser...'
 
@@ -891,9 +921,10 @@ const benefits = [
       p12Status.textContent = 'The .p12 could not be built.'
       showP12Error(error instanceof Error ? error.message : 'The .p12 conversion failed.')
     } finally {
-      if (submitButton) {
-        submitButton.disabled = false
-        submitButton.textContent = originalLabel
+      if (p12SubmitButton) {
+        p12SubmitButton.disabled = false
+        p12SubmitButton.removeAttribute('aria-busy')
+        p12SubmitButton.textContent = p12OriginalLabel
       }
     }
   })
@@ -903,14 +934,23 @@ const benefits = [
     downloadFile({ fileName: p12File.fileName, mimeType: 'application/x-pkcs12', encoding: 'base64', content: p12File.base64 })
   })
 
+  const p12CopyOriginalLabel = p12Copy?.textContent?.trim() || 'Copy base64'
+  let p12CopyTimer: number | undefined
+
   p12Copy?.addEventListener('click', async () => {
-    if (!p12Base64 || !p12Status) return
+    if (!p12Base64 || !p12Status || !p12Copy) return
     try {
       await navigator.clipboard.writeText(p12Base64.value)
+      p12Copy.textContent = 'Copied'
       p12Status.textContent = 'Base64 copied to the clipboard.'
     } catch {
       p12Base64.select()
+      p12Copy.textContent = 'Copy failed'
       p12Status.textContent = 'Copy failed. The base64 value is selected so you can copy it manually.'
     }
+    if (p12CopyTimer) window.clearTimeout(p12CopyTimer)
+    p12CopyTimer = window.setTimeout(() => {
+      p12Copy.textContent = p12CopyOriginalLabel
+    }, 1800)
   })
 </script>

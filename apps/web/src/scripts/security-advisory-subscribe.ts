@@ -1,21 +1,31 @@
 import { SECURITY_ADVISORY_SUBSCRIBE_URL, isSecurityAdvisorySubscribeFormReady } from '@/config/securityAdvisorySubscribe'
 
-const form = document.getElementById('security-advisory-subscribe-form')
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const TURNSTILE_WAIT_MS = 5000
+const TURNSTILE_POLL_MS = 100
+
+const form = document.getElementById('security-advisory-subscribe-form') as HTMLFormElement | null
 const emailInput = document.getElementById('security-advisory-email') as HTMLInputElement | null
 const status = document.getElementById('security-advisory-subscribe-status') as HTMLElement | null
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null
 
+function pageMessage(id: string, fallback: string): string {
+  const text = document.getElementById(id)?.textContent?.trim()
+  return text || fallback
+}
+
 const messages = {
-  success: form?.dataset.successMessage ?? 'Check your inbox to confirm your subscription.',
-  invalidEmail: form?.dataset.invalidEmailMessage ?? 'Enter a valid email address.',
-  unavailable: form?.dataset.unavailableMessage ?? 'Sign-up is temporarily unavailable. Try again later.',
-  network: form?.dataset.networkMessage ?? 'We could not reach the server. Check your connection and try again.',
-  loading: form?.dataset.loadingMessage ?? 'Submitting...',
-  captchaRequired: form?.dataset.captchaRequiredMessage ?? 'Complete the verification check, then try again.',
+  success: pageMessage('security-advisory-msg-success', form?.dataset.successMessage ?? 'Check your inbox to confirm your subscription.'),
+  invalidEmail: pageMessage('security-advisory-msg-invalid-email', form?.dataset.invalidEmailMessage ?? 'Enter a valid email address.'),
+  unavailable: pageMessage('security-advisory-msg-unavailable', form?.dataset.unavailableMessage ?? 'Sign-up is temporarily unavailable. Try again later.'),
+  network: pageMessage('security-advisory-msg-network', form?.dataset.networkMessage ?? 'We could not reach the server. Check your connection and try again.'),
+  loading: pageMessage('security-advisory-msg-loading', form?.dataset.loadingMessage ?? 'Submitting...'),
+  captchaRequired: pageMessage('security-advisory-msg-captcha-required', form?.dataset.captchaRequiredMessage ?? 'Complete the verification check, then try again.'),
 }
 
 const subscribeUrl = SECURITY_ADVISORY_SUBSCRIBE_URL.trim()
 const defaultSubmitLabel = submitButton?.textContent?.trim() ?? 'Subscribe'
+let isSubmitting = false
 
 function turnstileApi(): { getResponse: () => string; reset: () => void } | undefined {
   return (window as { turnstile?: { getResponse: () => string; reset: () => void } }).turnstile
@@ -30,42 +40,90 @@ function getTurnstileToken(): string {
   return typeof token === 'string' ? token.trim() : ''
 }
 
+async function waitForTurnstileToken(): Promise<string> {
+  const immediate = getTurnstileToken()
+  if (immediate) return immediate
+
+  return new Promise((resolve) => {
+    let settled = false
+    const finish = (token: string) => {
+      if (settled) return
+      settled = true
+      document.removeEventListener('capgo-security-advisory-turnstile', onEvent)
+      window.clearInterval(pollTimer)
+      window.clearTimeout(timeoutTimer)
+      resolve(token)
+    }
+
+    const onEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: string; code?: string }>).detail
+      if (detail?.kind === 'success') {
+        const token = typeof detail.code === 'string' && detail.code.trim() ? detail.code.trim() : getTurnstileToken()
+        if (token) finish(token)
+      } else if (detail?.kind === 'error' || detail?.kind === 'timeout') {
+        finish('')
+      }
+    }
+
+    document.addEventListener('capgo-security-advisory-turnstile', onEvent)
+    const pollTimer = window.setInterval(() => {
+      const token = getTurnstileToken()
+      if (token) finish(token)
+    }, TURNSTILE_POLL_MS)
+    const timeoutTimer = window.setTimeout(() => finish(getTurnstileToken()), TURNSTILE_WAIT_MS)
+  })
+}
+
 function setStatus(text: string, tone: 'neutral' | 'success' | 'error' | 'loading') {
   if (!status) return
   status.textContent = text
   status.dataset.tone = tone === 'loading' ? 'neutral' : tone
 }
 
+function trackSubscribe(props: Record<string, unknown>) {
+  try {
+    ;(window as { posthog?: { capture: (event: string, properties: Record<string, unknown>) => void } }).posthog?.capture('capacitor_security_advisory_subscribe', props)
+  } catch (error) {
+    console.error('Security advisory tracking failed', error)
+  }
+}
+
 async function handleSubmit(event: Event) {
   event.preventDefault()
-  if (!emailInput || !submitButton) return
+  if (!emailInput || !submitButton || isSubmitting || submitButton.disabled) return
 
   const email = emailInput.value.trim().toLowerCase()
-  if (!email || !email.includes('@')) {
+  if (!EMAIL_PATTERN.test(email)) {
+    emailInput.setAttribute?.('aria-invalid', 'true')
+    emailInput.focus?.()
     setStatus(messages.invalidEmail, 'error')
-    resetTurnstile()
     return
   }
+  emailInput.removeAttribute?.('aria-invalid')
 
   if (!isSecurityAdvisorySubscribeFormReady()) {
     setStatus(messages.unavailable, 'error')
-    resetTurnstile()
     return
   }
 
-  const turnstileToken = getTurnstileToken()
-  if (!turnstileToken) {
-    setStatus(messages.captchaRequired, 'error')
-    resetTurnstile()
-    return
-  }
-
+  isSubmitting = true
   submitButton.disabled = true
+  submitButton.setAttribute?.('aria-busy', 'true')
   emailInput.readOnly = true
   submitButton.textContent = messages.loading
   setStatus(messages.loading, 'loading')
 
+  let shouldResetTurnstile = false
   try {
+    const turnstileToken = await waitForTurnstileToken()
+    if (!turnstileToken) {
+      setStatus(messages.captchaRequired, 'error')
+      const captchaWidget = document.getElementById('security-advisory-turnstile')
+      captchaWidget?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+      return
+    }
+
+    shouldResetTurnstile = true
     const response = await fetch(subscribeUrl, {
       method: 'POST',
       headers: {
@@ -79,34 +137,36 @@ async function handleSubmit(event: Event) {
     if (response.status >= 200 && response.status < 300) {
       emailInput.value = ''
       setStatus(messages.success, 'success')
-      ;(window as { posthog?: { capture: (event: string, props: Record<string, unknown>) => void } }).posthog?.capture('capacitor_security_advisory_subscribe', {
-        ok: true,
-        status: response.status,
-      })
+      trackSubscribe({ ok: true, status: response.status })
       return
     }
 
     if (response.status === 400) {
+      emailInput.setAttribute?.('aria-invalid', 'true')
+      emailInput.focus?.()
       setStatus(messages.invalidEmail, 'error')
     } else {
       setStatus(messages.unavailable, 'error')
     }
-    ;(window as { posthog?: { capture: (event: string, props: Record<string, unknown>) => void } }).posthog?.capture('capacitor_security_advisory_subscribe', {
-      ok: false,
-      status: response.status,
-    })
+    trackSubscribe({ ok: false, status: response.status })
   } catch {
     setStatus(messages.network, 'error')
-    ;(window as { posthog?: { capture: (event: string, props: Record<string, unknown>) => void } }).posthog?.capture('capacitor_security_advisory_subscribe', {
-      ok: false,
-      network: true,
-    })
+    trackSubscribe({ ok: false, network: true })
   } finally {
+    isSubmitting = false
     submitButton.disabled = false
+    submitButton.removeAttribute?.('aria-busy')
     emailInput.readOnly = false
     submitButton.textContent = defaultSubmitLabel
-    resetTurnstile()
+    if (shouldResetTurnstile) resetTurnstile()
   }
 }
 
-form?.addEventListener('submit', handleSubmit)
+emailInput?.addEventListener('input', () => {
+  emailInput.removeAttribute?.('aria-invalid')
+})
+
+if (form) {
+  form.noValidate = true
+  form.addEventListener('submit', handleSubmit)
+}
