@@ -58,6 +58,18 @@ Available since **8.12.0**. Android OkHttp batches run several `files/` and `cac
 
 </Aside>
 
+<Aside type="tip" title="lengthHeader for gzip downloads (8.9.0)">
+
+Available since **8.9.0**. When responses use `Content-Encoding: gzip` and `Content-Length` is missing or wrong, set `lengthHeader` to the response header that carries the **uncompressed** byte count (for example `X-Uncompressed-Length`). Single downloads: iOS and Android OkHttp. Batch downloads: iOS always; Android OkHttp batches since **8.12.0**. Android DownloadManager batches ignore `lengthHeader`. On Android OkHttp, `lengthHeader` is ignored when the response still includes `Content-Encoding`; do not set request `Accept-Encoding`. Progress is clamped at `1`. See [lengthHeader for gzip downloads](/docs/plugins/downloader/getting-started/#lengthheader-for-gzip-downloads) and the [plugin README](https://github.com/Cap-go/capacitor-downloader/#lengthheader-for-gzip-and-compressed-responses) ([capacitor-downloader#144](https://github.com/Cap-go/capacitor-downloader/pull/144)).
+
+</Aside>
+
+<Aside type="tip" title="Connection failure retries (8.9.0)">
+
+Available since **8.9.0**. Set optional `retries` (default `0`) on `download()` so iOS URLSession and Android OkHttp restart a file after transport errors, with backoff between attempts. Android OkHttp batches honor `retries` since **8.12.0**. Optional `downloadFailedNotificationText` can alert when retries are exhausted. Android DownloadManager and Web ignore `retries`. Related change: [capacitor-downloader#153](https://github.com/Cap-go/capacitor-downloader/pull/153). See [Connection failure retries](/docs/plugins/downloader/getting-started/#connection-failure-retries).
+
+</Aside>
+
 ## Completion notifications
 
 Set `downloadCompletedNotificationText` on `download()` to show a localized system notification when a file finishes and the user granted notification permission. See [Getting Started](/docs/plugins/downloader/getting-started/#example-completion-notification) for a full example.
@@ -69,6 +81,9 @@ Set `downloadCompletedNotificationText` on `download()` to show a localized syst
 - `resume` - Resume a paused download. Continues from where it was paused.
 - `stop` - Stop and cancel a download permanently. Downloaded data will be deleted.
 - `downloadCompletedNotificationText` (optional on `download`) - Show a localized system notification when a download succeeds and notification permission is granted.
+- `lengthHeader` (optional on `download`, since 8.9.0) - Name of a response header with the uncompressed byte count for accurate progress on iOS and Android OkHttp (Android OkHttp batches since 8.12.0). Ignored on Web and Android DownloadManager.
+- `downloadFailedNotificationText` (optional on `download`, since 8.9.0) - Show a localized system notification when a download or batch fails after retries. Not shown after `stop()`.
+- `retries` (optional on `download`, since 8.9.0) - Retry after connection failures on iOS URLSession and Android OkHttp (default `0`; Android OkHttp batches since 8.12.0).
 - `title` and `description` (optional on `download`, Android DownloadManager since 8.6.0) - Customize progress notification title and description. Also used for iOS continued processing (`iosContinuedProcessing`, since 8.9.0) and Android OkHttp when `notification` is `'progress'` (including batches since 8.12.0). Ignored on Web.
 - `iosContinuedProcessing` (optional on `download`, since 8.9.0; batches since 8.12.0) - On iOS 26 and later, run the download or whole batch in one `BGContinuedProcessingTask`. Requires a non-empty `title`.
 
