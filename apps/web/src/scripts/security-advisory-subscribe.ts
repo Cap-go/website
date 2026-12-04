@@ -94,18 +94,30 @@ function trackSubscribe(props: Record<string, unknown>) {
   }
 }
 
+function markEmailInvalid() {
+  if (!emailInput) return
+  emailInput.setAttribute?.('aria-invalid', 'true')
+  if (status) emailInput.setAttribute?.('aria-describedby', 'security-advisory-subscribe-status')
+  emailInput.focus?.()
+}
+
+function clearEmailInvalid() {
+  if (!emailInput) return
+  emailInput.removeAttribute?.('aria-invalid')
+  emailInput.removeAttribute?.('aria-describedby')
+}
+
 async function handleSubmit(event: Event) {
   event.preventDefault()
   if (!emailInput || !submitButton || isSubmitting || submitButton.disabled) return
 
   const email = emailInput.value.trim().toLowerCase()
-  if (!isValidEmail(email)) {
-    emailInput.setAttribute?.('aria-invalid', 'true')
-    emailInput.focus?.()
+  if (emailInput.validity?.typeMismatch || !isValidEmail(email)) {
+    markEmailInvalid()
     setStatus(messages.invalidEmail, 'error')
     return
   }
-  emailInput.removeAttribute?.('aria-invalid')
+  clearEmailInvalid()
 
   if (!isSecurityAdvisorySubscribeFormReady()) {
     setStatus(messages.unavailable, 'error')
@@ -148,8 +160,7 @@ async function handleSubmit(event: Event) {
     }
 
     if (response.status === 400) {
-      emailInput.setAttribute?.('aria-invalid', 'true')
-      emailInput.focus?.()
+      markEmailInvalid()
       setStatus(messages.invalidEmail, 'error')
     } else {
       setStatus(messages.unavailable, 'error')
@@ -169,7 +180,7 @@ async function handleSubmit(event: Event) {
 }
 
 emailInput?.addEventListener('input', () => {
-  emailInput.removeAttribute?.('aria-invalid')
+  clearEmailInvalid()
 })
 
 if (form) {

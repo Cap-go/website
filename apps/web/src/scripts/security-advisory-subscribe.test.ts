@@ -9,6 +9,7 @@ class FakeElement {
   disabled = false
   readOnly = false
   noValidate = false
+  validity = { typeMismatch: false }
   dataset: Record<string, string> = {}
   attributes = new Map<string, string>()
   focused = false
@@ -183,7 +184,33 @@ describe('security-advisory-subscribe', () => {
 
     expect(emailInput.focused).toBe(true)
     expect(emailInput.attributes.get('aria-invalid')).toBe('true')
+    expect(emailInput.attributes.get('aria-describedby')).toBe('security-advisory-subscribe-status')
     expect(status.textContent).toBe('Localized invalid email error.')
+    expect(status.dataset.tone).toBe('error')
+    expect(getResetCalls()).toBe(0)
+
+    await emailInput.dispatch('input')
+    expect(emailInput.attributes.has('aria-invalid')).toBe(false)
+    expect(emailInput.attributes.has('aria-describedby')).toBe(false)
+  })
+
+  it('rejects addresses flagged by native email validity.typeMismatch before submitting', async () => {
+    let called = false
+    const { form, emailInput, status, getResetCalls } = await setupForm({
+      turnstileToken: 'solved-token',
+      fetchImpl: async () => {
+        called = true
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      },
+    })
+
+    emailInput.value = 'person@example!.com'
+    emailInput.validity = { typeMismatch: true }
+    await form.dispatch('submit')
+
+    expect(called).toBe(false)
+    expect(emailInput.attributes.get('aria-invalid')).toBe('true')
+    expect(emailInput.attributes.get('aria-describedby')).toBe('security-advisory-subscribe-status')
     expect(status.dataset.tone).toBe('error')
     expect(getResetCalls()).toBe(0)
   })

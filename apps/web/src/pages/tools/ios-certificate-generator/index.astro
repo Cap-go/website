@@ -429,6 +429,7 @@ const benefits = [
               <a class="text-cyan-200 underline decoration-cyan-300/40 underline-offset-4" href="#cer-to-p12">convert it to a .p12</a> in step 2.
             </div>
           </div>
+          <p id="ios-certificate-download-status" class="sr-only" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -699,6 +700,7 @@ const benefits = [
   const result = document.getElementById('ios-certificate-result') as HTMLDivElement | null
   const summary = document.getElementById('ios-certificate-summary') as HTMLDivElement | null
   const downloads = document.getElementById('ios-certificate-downloads') as HTMLDivElement | null
+  const downloadStatus = document.getElementById('ios-certificate-download-status') as HTMLParagraphElement | null
 
   let generatedFiles: DownloadableFile[] = []
 
@@ -752,6 +754,7 @@ const benefits = [
   }
 
   const downloadTimers = new WeakMap<HTMLElement, number>()
+  let downloadStatusTimer: number | undefined
 
   downloads?.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-file-index]')
@@ -759,6 +762,13 @@ const benefits = [
     const file = generatedFiles[Number.parseInt(target.dataset.fileIndex || '-1', 10)]
     if (!file) return
     downloadFile(file)
+    if (downloadStatus) {
+      downloadStatus.textContent = `Downloaded ${file.fileName}.`
+      if (downloadStatusTimer) window.clearTimeout(downloadStatusTimer)
+      downloadStatusTimer = window.setTimeout(() => {
+        downloadStatus.textContent = ''
+      }, 1800)
+    }
     const hint = target.querySelector<HTMLElement>('span:last-child')
     if (hint) {
       const originalHint = hint.dataset.originalLabel ?? hint.textContent ?? 'Download file'

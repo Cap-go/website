@@ -491,6 +491,7 @@ const content = {
               Save the keystore file, alias, and password together. If your Gradle configuration asks for a separate key password, reuse the same password value you entered here.
             </div>
           </div>
+          <p id="android-keystore-download-status" class="sr-only" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -635,6 +636,7 @@ const content = {
   const result = document.getElementById('android-keystore-result') as HTMLDivElement | null
   const summary = document.getElementById('android-keystore-summary') as HTMLDivElement | null
   const downloads = document.getElementById('android-keystore-downloads') as HTMLDivElement | null
+  const downloadStatus = document.getElementById('android-keystore-download-status') as HTMLParagraphElement | null
 
   let generatedFiles: DownloadableFile[] = []
 
@@ -698,6 +700,7 @@ const content = {
   }
 
   const downloadTimers = new WeakMap<HTMLElement, number>()
+  let downloadStatusTimer: number | undefined
 
   downloads?.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-file-index]')
@@ -705,6 +708,13 @@ const content = {
     const file = generatedFiles[Number.parseInt(target.dataset.fileIndex || '-1', 10)]
     if (!file) return
     downloadFile(file)
+    if (downloadStatus) {
+      downloadStatus.textContent = `Downloaded ${file.fileName}.`
+      if (downloadStatusTimer) window.clearTimeout(downloadStatusTimer)
+      downloadStatusTimer = window.setTimeout(() => {
+        downloadStatus.textContent = ''
+      }, 1800)
+    }
     const hint = target.querySelector<HTMLElement>('span:last-child')
     if (hint) {
       const originalHint = hint.dataset.originalLabel ?? hint.textContent ?? 'Download file'

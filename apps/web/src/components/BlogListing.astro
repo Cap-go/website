@@ -216,7 +216,8 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
         })
 
         if (resultsCount) {
-          resultsCount.textContent = searchWords.length > 0 && visibleCount > 0 ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.textContent = searchWords.length > 0 ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.classList.toggle('sr-only', searchWords.length > 0 && visibleCount === 0)
         }
         emptyState?.classList.toggle('hidden', visibleCount > 0 || totalPosts === 0)
       }

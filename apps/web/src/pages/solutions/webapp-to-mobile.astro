@@ -383,6 +383,7 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
               </button>
             </div>
             <pre class="max-h-[32rem] overflow-auto p-5 text-sm leading-7 whitespace-pre-wrap text-slate-200"><code>{aiInstructions}</code></pre>
+            <p class="sr-only" aria-live="polite" data-copy-prompt-status></p>
           </div>
         </div>
       </div>
@@ -408,6 +409,18 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
 </Layout>
 
 <script>
+  const statusRegion = document.querySelector<HTMLElement>('[data-copy-prompt-status]')
+  let statusTimer: number | undefined
+
+  function announceCopyPromptStatus(message: string) {
+    if (!statusRegion) return
+    statusRegion.textContent = message
+    if (statusTimer) window.clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => {
+      statusRegion.textContent = ''
+    }, 1800)
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((button) => {
     const original = button.textContent?.trim() || 'Copy prompt'
     let resetTimer: number | undefined
@@ -420,8 +433,10 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
         await navigator.clipboard.writeText(value)
         button.textContent = 'Copied'
+        announceCopyPromptStatus('Copied to clipboard.')
       } catch {
         button.textContent = 'Copy failed'
+        announceCopyPromptStatus('Copy to clipboard failed.')
       }
 
       if (resetTimer) window.clearTimeout(resetTimer)

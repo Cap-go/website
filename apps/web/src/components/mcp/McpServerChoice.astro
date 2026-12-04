@@ -62,6 +62,17 @@ const servers = [
 
 <script>
   const statusRegion = document.querySelector<HTMLElement>('[data-mcp-copy-status]')
+  let statusTimer: number | undefined
+
+  function announceCopyStatus(message: string) {
+    if (!statusRegion) return
+    statusRegion.textContent = message
+    if (statusTimer) window.clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => {
+      statusRegion.textContent = ''
+    }, 1800)
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-mcp-copy]').forEach((button) => {
     const original = button.textContent?.trim() || 'Copy'
     let resetTimer: number | undefined
@@ -71,15 +82,14 @@ const servers = [
       try {
         await navigator.clipboard.writeText(value)
         button.textContent = 'Copied'
-        if (statusRegion) statusRegion.textContent = 'Copied to clipboard.'
+        announceCopyStatus('Copied to clipboard.')
       } catch {
         button.textContent = 'Copy failed'
-        if (statusRegion) statusRegion.textContent = 'Copy to clipboard failed.'
+        announceCopyStatus('Copy to clipboard failed.')
       }
       if (resetTimer) window.clearTimeout(resetTimer)
       resetTimer = window.setTimeout(() => {
         button.textContent = original
-        if (statusRegion) statusRegion.textContent = ''
       }, 1800)
     })
   })
