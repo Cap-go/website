@@ -3804,6 +3804,11 @@ async function refreshCacheIncrementally(
   const renderRequest = request.method === 'GET' ? request : new Request(request, { method: 'GET' })
   const source = await loadSourceHtml(renderRequest, env, requestUrl, locale)
   if (source.type === 'response') {
+    if (source.response.status === 404 || source.response.status === 410) {
+      // Complete terminal error jobs without persisting 404/410 responses into R2 or edge cache.
+      await deletePartialTranslationStateSafely(env, requestUrl, locale)
+      return true
+    }
     if (isStableTerminalResponse(source.response)) {
       const cachedResponse = toCachedResponse(source.response.clone())
       await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse)
