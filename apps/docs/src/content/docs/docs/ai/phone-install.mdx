@@ -23,7 +23,7 @@ You do not need a laptop, a Mac, a cable, TestFlight or Expo Go. You install you
 | Chat app | Claude, ChatGPT or any client with remote MCP, connected to the [hosted Capgo MCP](/docs/ai/mcp/) at `https://api.capgo.app/mcp` |
 | Capgo account | It uses the build minutes and the [cloud terminal](/docs/ai/cloud-terminal/#plans-and-pricing) minutes of your plan |
 | GitHub | A repository for the code, and a fine-grained personal access token with write access to it |
-| iOS only | An Apple Developer account and an App Store Connect API key: the `.p8` file, the key ID and the issuer ID |
+| iOS only | An Apple Developer account and an App Store Connect API key with the Admin role: the `.p8` file, the key ID and the issuer ID |
 
 ## One-time setup
 
@@ -31,9 +31,9 @@ You do this once, in the Capgo console. A phone browser is enough. Never paste a
 
 <Steps>
 
-1. **Save your GitHub repository and token.** In the Capgo console, enter the repository and a fine-grained personal access token that can write to it. Capgo stores the token encrypted. It never enters the sandbox user environment or the chat.
+1. **Save your GitHub repository and token.** In the Capgo console, enter the repository and a fine-grained personal access token with **Contents: Read and write** on it (add **Administration** if you want Capgo to create the repository). Capgo stores the token encrypted. It never enters the sandbox user environment or the chat.
 
-2. **iOS: upload your App Store Connect API key.** Create the key in App Store Connect (it works in a phone browser), download the `.p8` file, and note the key ID and the issuer ID. See [Apple key, Apple key ID and Apple issuer ID](/docs/builder/ios/#apple-key-apple-key-id-and-apple-issuer-id) for the steps. Upload the three values in the Capgo console.
+2. **iOS: upload your App Store Connect API key.** Create the key in App Store Connect under **Users and Access > Integrations > App Store Connect API** (it works in a phone browser), download the `.p8` file, and note the key ID and the issuer ID. Give the key the **Admin** role: `capgo_setup_ios_signing` creates a distribution certificate, and Apple can refuse that to a key with a narrower role. The [iOS builds guide](/docs/builder/ios/#apple-key-apple-key-id-and-apple-issuer-id) shows the same screens, but its **App Manager** role is for uploading builds with certificates you already have. Save the three values in the Capgo console under your app's **Builds > Signing credentials**.
 
 3. **Android: nothing to upload.** Every Android build needs a keystore, debug builds included. The assistant creates it on the server in the chat flow.
 
@@ -49,7 +49,7 @@ Ask for the app in plain words, for example:
 
 1. **Build in the cloud terminal.** The assistant starts a session with `capgo_start_terminal`, creates the Capacitor app and edits it with `capgo_terminal_run_command`, `capgo_terminal_write_file` and `capgo_terminal_read_file`.
 
-2. **Save the code to GitHub.** After each change, the assistant calls `capgo_terminal_git_push` to push the code to your repository. In a new session it calls `capgo_terminal_git_pull` to restore the code, so your work is never lost when a sandbox ends.
+2. **Save the code to GitHub.** After each change, the assistant calls `capgo_terminal_git_push` to push the code to your repository. In a new session it calls `capgo_terminal_git_pull` to restore it. Only pushed work can be restored: files changed after the last push are deleted with the sandbox, so the assistant pushes before it stops or the session limit is reached.
 
 3. **Create the signing files.** For iOS, the assistant calls `capgo_setup_ios_signing`. Capgo creates the distribution certificate and the provisioning profiles on the server, from your App Store Connect API key. For Android, it calls `capgo_setup_android_signing`, and Capgo creates the keystore on the server. You need no computer, no Mac and no Keychain.
 

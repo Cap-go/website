@@ -130,7 +130,7 @@ To try the app on a device without installing anything, start a [cloud simulator
 
 Save a GitHub repository and a fine-grained personal access token once in the Capgo console. A phone browser is enough; never paste the token into the chat. Capgo stores the token encrypted, and it never enters the sandbox user environment.
 
-The assistant then calls `capgo_terminal_git_push` after each change to push the code to that repository. In a new session it calls `capgo_terminal_git_pull` to restore the code, so nothing is lost when a session ends.
+The assistant then calls `capgo_terminal_git_push` after each change to push the code to that repository. In a new session it calls `capgo_terminal_git_pull` to restore the code. Only pushed work can be restored: changes made after the last push are deleted with the session, so push before you stop the session or it reaches its time limit.
 
 ## Public API
 

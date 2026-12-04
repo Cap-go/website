@@ -66,7 +66,7 @@ const setup = [
   },
   {
     title: 'App Store Connect API key (iOS)',
-    body: 'Download the .p8 key, then note the key ID and issuer ID. App Store Connect works in a phone browser. Upload the key in the console, and Capgo creates the distribution certificate and provisioning profiles.',
+    body: 'Create a key with the Admin role, download the .p8 file, then note the key ID and issuer ID. App Store Connect works in a phone browser. Save the key in the console, and Capgo creates the distribution certificate and provisioning profiles.',
   },
   {
     title: 'Nothing to upload for Android',
@@ -105,8 +105,8 @@ const safety = [
     body: 'The GitHub token is stored encrypted. The sandbox user environment never sees it.',
   },
   {
-    title: 'Work is never lost',
-    body: 'capgo_terminal_git_push saves each change to your repository. capgo_terminal_git_pull restores it in a new sandbox when the old one has ended.',
+    title: 'Pushed work is kept',
+    body: 'capgo_terminal_git_push saves each change to your repository before the sandbox ends. capgo_terminal_git_pull restores the pushed code in a new sandbox.',
   },
   {
     title: 'Signing on the server',
@@ -133,7 +133,7 @@ const faqs = [
   {
     question: 'What do I need for iOS?',
     answer:
-      'An Apple Developer account and an App Store Connect API key: the .p8 file, the key ID and the issuer ID. You can download them from App Store Connect in a phone browser and upload them in the Capgo console. Capgo then creates the certificate and profiles.',
+      'An Apple Developer account and an App Store Connect API key with the Admin role: the .p8 file, the key ID and the issuer ID. You can download them from App Store Connect in a phone browser and upload them in the Capgo console. Capgo then creates the certificate and profiles.',
   },
   {
     question: 'How many iPhones can I add?',
@@ -142,7 +142,7 @@ const faqs = [
   {
     question: 'What happens to my code when the sandbox ends?',
     answer:
-      'It is already in your GitHub repository. The assistant pushes every change with capgo_terminal_git_push and restores the code in a new sandbox with capgo_terminal_git_pull.',
+      'Everything pushed is in your GitHub repository. The assistant pushes each change with capgo_terminal_git_push, before the session ends, and restores the code in a new sandbox with capgo_terminal_git_pull. Changes made after the last push are deleted with the sandbox.',
   },
   {
     question: 'How do I update the app after I install it?',
