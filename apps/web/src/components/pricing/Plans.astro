@@ -59,12 +59,7 @@ function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
       m.pricing_plan_native_notifications({}, { locale }),
       m.mcp_server({}, { locale }),
       ...(plan.name === 'Enterprise'
-        ? [
-            m.soc2_compliance_short({}, { locale }),
-            m.compliance_iso27001({}, { locale }),
-            m.enterprise_uptime_sla({}, { locale }),
-            m.security_questionnaires({}, { locale }),
-          ]
+        ? [m.soc2_compliance_short({}, { locale }), m.compliance_iso27001({}, { locale }), m.enterprise_uptime_sla({}, { locale }), m.security_questionnaires({}, { locale })]
         : []),
     ],
   }
@@ -119,7 +114,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
         <div class="mt-6 lg:mt-8">
           <div class="flex items-end gap-1">
             <p
-              class="text-4xl font-semibold tracking-tight text-gray-950"
+              class="text-4xl font-semibold tracking-tight text-gray-950 tabular-nums"
               data-price
               data-price-toggle
               data-price-amount={priceAmount(plan.price_m, plan.price_y)}
@@ -133,13 +128,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             </p>
             <p class="pb-1 text-xs font-semibold tracking-wide text-gray-500 uppercase">/{m.month({}, { locale: Astro.locals.locale })}</p>
           </div>
-          {/* Regional (PPP) discount: the backend says which plans and tier apply to the visitor (Solo). */}
-          {plan.name !== 'Enterprise' && (
-            <div class="mt-2 space-y-1" data-regional-discount={plan.stripe_id} hidden>
-              <p class="flex flex-wrap items-center gap-2 text-sm">
+          {/* Two reserved lines under the price: the regional (PPP) discount and the billing note. The backend
+              answers after first paint and says which plans and tier get a discount (Solo); it fills the first
+              line in place, so the CTAs below never move. The longer note sits in a tooltip. */}
+          <div class="mt-2 min-h-10 text-xs leading-5 font-medium text-gray-500">
+            {plan.name !== 'Enterprise' && (
+              <p class="flex flex-wrap items-center gap-x-2" data-regional-discount={plan.stripe_id} hidden>
                 <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
                 <s
-                  class="text-gray-500"
+                  class="tabular-nums"
                   data-price-toggle
                   data-price-full
                   data-price-amount={priceAmount(plan.price_m, plan.price_y)}
@@ -149,23 +146,45 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   ${priceAmount(plan.price_m, plan.price_y)}
                 </s>
                 {DISCOUNT_TIERS.map((tier) => (
-                  <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700" data-regional-discount-tier={tier} hidden>
+                  <span class="rounded-full bg-blue-100 px-2 text-xs leading-5 font-semibold whitespace-nowrap text-blue-700" data-regional-discount-tier={tier} hidden>
                     {m.pricing_regional_discount({ percent: String(tierDiscountPercent(tier)) }, { locale: Astro.locals.locale })}
                   </span>
                 ))}
+                <span class="group/tip relative inline-flex">
+                  <button
+                    type="button"
+                    class="inline-flex size-5 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 focus-visible:text-gray-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                    aria-describedby={`regional-note-${plan.stripe_id}`}
+                    aria-label={m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  >
+                    <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path
+                        fill-rule="evenodd"
+                        d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                  <span
+                    id={`regional-note-${plan.stripe_id}`}
+                    role="tooltip"
+                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg group-focus-within/tip:block group-hover/tip:block"
+                  >
+                    {m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  </span>
+                </span>
               </p>
-              <p class="text-xs leading-5 text-gray-600">{m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}</p>
-            </div>
-          )}
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-yearly-price style={yearly ? '' : 'display: none'}>
-            {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
-            <span data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
-              ${numberWithSpaces(plan.price_y)}
-            </span>
-          </p>
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-monthly-price style={yearly ? 'display: none' : ''}>
-            {m.billed_monthly({}, { locale: Astro.locals.locale })}
-          </p>
+            )}
+            <p data-yearly-price style={yearly ? '' : 'display: none'}>
+              {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
+              <span class="tabular-nums" data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
+                ${numberWithSpaces(plan.price_y)}
+              </span>
+            </p>
+            <p data-monthly-price style={yearly ? 'display: none' : ''}>
+              {m.billed_monthly({}, { locale: Astro.locals.locale })}
+            </p>
+          </div>
         </div>
 
         <div class="flex min-w-0 flex-col">
@@ -239,7 +258,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Includes:</p>
                 <ul class="mt-5 space-y-4 text-sm leading-6 text-gray-700">
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span>
@@ -255,7 +282,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   </li>
                   {features.buildTime && (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
                       <span>
@@ -268,7 +303,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   )}
                   {features.terminal && (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
                       <span>
@@ -280,7 +323,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                     </li>
                   )}
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span>
@@ -290,14 +341,30 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   </li>
                   {features.extras.map((extra) => (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
                       <span>{extra}</span>
                     </li>
                   ))}
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span class="inline-flex items-center gap-1.5">

@@ -112,9 +112,15 @@ const content = {
             data-network-error={m.register_network_error({}, { locale: Astro.locals.locale })}
           >
             <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
-            <span id="registerInvalidEmail" hidden>{m.register_invalid_email({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerSubmitting" hidden>{m.register_submitting({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerRedirecting" hidden>{m.register_redirecting({}, { locale: Astro.locals.locale })}</span>
+            <span id="registerInvalidEmail" hidden>
+              {m.register_invalid_email({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerSubmitting" hidden>
+              {m.register_submitting({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerRedirecting" hidden>
+              {m.register_redirecting({}, { locale: Astro.locals.locale })}
+            </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
@@ -125,7 +131,7 @@ const content = {
                 type="email"
                 autocomplete="email"
                 required
-                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                 placeholder={m.email_placeholder({}, { locale: Astro.locals.locale })}
               />
             </div>
@@ -141,7 +147,7 @@ const content = {
                   passwordrules="minlength: 6; required: lower; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
                   aria-describedby="password-requirements"
                   required
-                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                   placeholder={m.password_placeholder({}, { locale: Astro.locals.locale })}
                 />
                 <button
