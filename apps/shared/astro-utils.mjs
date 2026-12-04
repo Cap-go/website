@@ -65,49 +65,64 @@ export function buildPluginIcons(configPath) {
   }
 }
 
-export function getPageLastModDates() {
-  const lastModMap = new Map()
+function readFrontmatterBlock(content) {
+  const normalized = content.replaceAll('\r\n', '\n')
+  if (!normalized.startsWith('---\n')) return null
+  const endIndex = normalized.indexOf('\n---', 4)
+  return endIndex === -1 ? null : normalized.slice(4, endIndex)
+}
 
-  const blogFiles = glob.sync('src/content/blog/**/*.{md,mdx}')
-  for (const file of blogFiles) {
-    const content = readFileSync(file, 'utf-8')
-    const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-    if (!frontmatterMatch) continue
+function readFrontmatterField(frontmatter, key) {
+  const prefix = `${key}:`
+  for (const line of frontmatter.split('\n')) {
+    if (!line.startsWith(prefix)) continue
+    return line
+      .slice(prefix.length)
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+  }
+  return null
+}
 
-    const frontmatter = frontmatterMatch[1]
-    const updatedAtMatch = frontmatter.match(/^updated_at:\s*['"]?([^'"\r\n]+)['"]?\s*$/m)
-    const slugMatch = frontmatter.match(/^slug:\s*['"]?([^'"\r\n]+)['"]?\s*$/m)
-    if (!updatedAtMatch || !slugMatch) continue
-
-    const slug = slugMatch[1].trim()
-    const updatedAt = new Date(updatedAtMatch[1].trim())
+function collectBlogLastModDates(lastModMap) {
+  for (const file of glob.sync('src/content/blog/**/*.{md,mdx}')) {
+    const frontmatter = readFrontmatterBlock(readFileSync(file, 'utf-8'))
+    if (!frontmatter) continue
+    const updatedAtRaw = readFrontmatterField(frontmatter, 'updated_at')
+    const slug = readFrontmatterField(frontmatter, 'slug')
+    if (!updatedAtRaw || !slug) continue
+    const updatedAt = new Date(updatedAtRaw)
     if (Number.isNaN(updatedAt.getTime())) continue
     lastModMap.set(`/blog/${slug}`, updatedAt)
     lastModMap.set(`/blog/${slug}/`, updatedAt)
   }
+}
 
+function collectStaticPageLastModDates(lastModMap) {
   // File mtimes are the checkout time in CI, which stamped every page as modified on every deploy.
   // Search engines stop trusting lastmod once it is wrong, so pages only get one from their last commit.
-  const commitDates = getPageCommitDates('src/pages')
-  for (const [file, committedAt] of commitDates) {
+  for (const [file, committedAt] of getPageCommitDates('src/pages')) {
     if (!file.endsWith('.astro')) continue
     let urlPath = file.replace('src/pages', '').replace('/index.astro', '/').replace('.astro', '/')
     if (!urlPath.endsWith('/')) urlPath += '/'
     if (!lastModMap.has(urlPath)) lastModMap.set(urlPath, committedAt)
   }
+}
 
+function collectPluginTutorialLastModDates(lastModMap) {
   for (const [file, committedAt] of getPageCommitDates('src/content/plugins-tutorials/en')) {
     if (!/\.mdx?$/.test(file)) continue
     const slug = file.replace(/^src\/content\/plugins-tutorials\/en\//, '').replace(/\.mdx?$/, '')
     const urlPath = `/plugins/${slug}/`
     if (slug && !lastModMap.has(urlPath)) lastModMap.set(urlPath, committedAt)
   }
+}
 
+function collectDocsLastModDates(lastModMap) {
   for (const [file, committedAt] of getPageCommitDates('src/content/docs')) {
     if (!/\.mdx?$/.test(file) || !existsSync(file)) continue
-    const content = readFileSync(file, 'utf8')
-    const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ''
-    const slug = frontmatter.match(/^slug:\s*['"]?([^'"\r\n]+)['"]?\s*$/m)?.[1]?.trim()
+    const frontmatter = readFrontmatterBlock(readFileSync(file, 'utf8')) ?? ''
+    const slug = readFrontmatterField(frontmatter, 'slug')
     const route =
       slug ??
       file
@@ -117,7 +132,14 @@ export function getPageLastModDates() {
     const trimmedRoute = route.replace(/^\/+|\/+$/g, '').toLowerCase()
     lastModMap.set(trimmedRoute ? `/${trimmedRoute}/` : '/', committedAt)
   }
+}
 
+export function getPageLastModDates() {
+  const lastModMap = new Map()
+  collectBlogLastModDates(lastModMap)
+  collectStaticPageLastModDates(lastModMap)
+  collectPluginTutorialLastModDates(lastModMap)
+  collectDocsLastModDates(lastModMap)
   return lastModMap
 }
 

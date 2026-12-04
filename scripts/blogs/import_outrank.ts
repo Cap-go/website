@@ -1,9 +1,7 @@
 import matter from 'gray-matter'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
-import { isGonePath } from '../../apps/shared/gonePaths'
-import { resolveLegacyPathRedirect } from '../../apps/shared/legacyPathRedirects'
-import { commonReplacements } from '../commonReplacements'
+import { checkRetiredBlogSlug, normalizeImportedMarkdown } from './import-helpers'
 import { normalizeBlogTags } from '../../apps/web/src/constants/blogTags'
 
 const DEFAULT_BLOG_DIR = 'apps/web/src/content/blog/en'
@@ -109,31 +107,8 @@ function firstText(content: string, maxLength = 155): string {
   return `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}...`
 }
 
-function removeLeadingFrontmatter(content: string): string {
-  return content.replace(/^\s*---\n[\s\S]*?\n---\n+/, '')
-}
-
-function removeDuplicateTitle(content: string, title: string): string {
-  const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const exactRemoved = content.replace(new RegExp(`^\\s*#\\s+${escapedTitle}\\s*\\n+`, 'i'), '')
-  if (exactRemoved !== content) return exactRemoved
-  // Also strip a leading H1 if its normalized text matches the article title (differing only in punctuation/whitespace).
-  const leadingH1 = /^\s*#\s+(.+?)\s*\n+/.exec(content)
-  if (leadingH1) {
-    const normalizeHeading = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-    if (normalizeHeading(leadingH1[1]) === normalizeHeading(title)) {
-      return content.slice(leadingH1[0].length)
-    }
-  }
-  return content
-}
-
 function normalizeMarkdown(content: string, title: string): string {
-  const normalized = removeDuplicateTitle(removeLeadingFrontmatter(content.replace(/\r\n?/g, '\n')), title)
-    .replace(/https:\/\/capgo\.app\/(de|en|es|fr|id|it|ja|ko|zh)\/(.*?)\//g, 'https://capgo.app/$2/')
-    .trim()
-
-  return `${commonReplacements(normalized)}\n`
+  return normalizeImportedMarkdown(content, title)
 }
 
 function normalizeHeadImage(imageUrl: string | undefined): string {
@@ -161,16 +136,7 @@ function writeArticle(article: OutrankArticle, payloadTimestamp: Date, blogDirec
 
   const slug = toSlug(article.slug || title || article.id || '')
   if (!slug) throw new Error(`Outrank article "${title}" does not have a usable slug.`)
-  const blogPath = `/blog/${slug}/`
-  if (isGonePath(blogPath)) {
-    console.warn(`Skipping Outrank article "${slug}": path is permanently retired (410 Gone).`)
-    return ''
-  }
-  const legacyRedirect = resolveLegacyPathRedirect(blogPath)
-  if (legacyRedirect) {
-    console.warn(`Skipping Outrank article "${slug}": path redirects to ${legacyRedirect}.`)
-    return ''
-  }
+  if (checkRetiredBlogSlug(slug, 'Outrank')) return ''
 
   const filePath = join(blogDirectory, `${slug}.md`)
   assertInsideDirectory(blogDirectory, filePath)

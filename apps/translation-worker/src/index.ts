@@ -3422,49 +3422,63 @@ function collectStructuredDataTexts(html: string): string[] {
 // trail at the localized paths so structured data agrees with the canonical URL of the translated page.
 // Site-wide identities (organization, website) keep their English URL on purpose.
 // Text fields reuse the same translations as visible text and metadata.
-function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
-  const pagePath = basePath.endsWith('/') ? basePath : `${basePath}/`
-  const isPageUrl = (value: string): boolean => {
-    try {
-      const url = new URL(value)
-      const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
-      return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
-    } catch {
-      return false
-    }
-  }
-  const isSiteEntity = (type: unknown): boolean => (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
-  const walk = (node: unknown, inBreadcrumb: boolean, inItemList: boolean): unknown => {
-    if (Array.isArray(node)) return node.map((entry) => walk(entry, inBreadcrumb, inItemList))
-    if (!node || typeof node !== 'object') return node
-    const record = node as Record<string, unknown>
-    // On the homepage the site entities share the page URL, so they are matched by type and left alone.
-    if (!inBreadcrumb && isSiteEntity(record['@type'])) return node
-    const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
-    const itemList = inItemList || record['@type'] === 'ItemList' || record['@type'] === 'ListItem'
-    const result: Record<string, unknown> = {}
-    let describesPage = false
-    for (const [key, value] of Object.entries(record)) {
-      if (key === 'articleBody') {
-        // Avoid shipping untranslated English articleBody inside a localized NewsArticle claiming inLanguage: locale.
-        continue
-      }
-      if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || itemList || isPageUrl(value))) {
-        result[key] = localizeHref(value, locale, requestUrl)
-        if (key === 'url' && !breadcrumb && !itemList) describesPage = true
-      } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
-        result[key] = labels?.get(normalizeStructuredDataLabel(value)) ?? value
-      } else {
-        result[key] = walk(value, breadcrumb, itemList)
-      }
-    }
-    if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = locale
-    return result
-  }
+function isStructuredDataSiteEntity(type: unknown): boolean {
+  return (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
+}
 
+function isStructuredDataPageUrl(value: string, requestUrl: URL, pagePath: string): boolean {
+  try {
+    const url = new URL(value)
+    const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
+    return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
+  } catch {
+    return false
+  }
+}
+
+type StructuredDataWalkContext = {
+  requestUrl: URL
+  locale: Locale
+  pagePath: string
+  labels?: ReadonlyMap<string, string>
+}
+
+function localizeStructuredDataNode(node: unknown, ctx: StructuredDataWalkContext, inBreadcrumb: boolean, inItemList: boolean): unknown {
+  if (Array.isArray(node)) return node.map((entry) => localizeStructuredDataNode(entry, ctx, inBreadcrumb, inItemList))
+  if (!node || typeof node !== 'object') return node
+  const record = node as Record<string, unknown>
+  // On the homepage the site entities share the page URL, so they are matched by type and left alone.
+  if (!inBreadcrumb && isStructuredDataSiteEntity(record['@type'])) return node
+  const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
+  const itemList = inItemList || record['@type'] === 'ItemList' || record['@type'] === 'ListItem'
+  const result: Record<string, unknown> = {}
+  let describesPage = false
+  for (const [key, value] of Object.entries(record)) {
+    // Avoid shipping untranslated English articleBody inside a localized NewsArticle claiming inLanguage: locale.
+    if (key === 'articleBody') continue
+    if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || itemList || isStructuredDataPageUrl(value, ctx.requestUrl, ctx.pagePath))) {
+      result[key] = localizeHref(value, ctx.locale, ctx.requestUrl)
+      if (key === 'url' && !breadcrumb && !itemList) describesPage = true
+    } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
+      result[key] = ctx.labels?.get(normalizeStructuredDataLabel(value)) ?? value
+    } else {
+      result[key] = localizeStructuredDataNode(value, ctx, breadcrumb, itemList)
+    }
+  }
+  if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = ctx.locale
+  return result
+}
+
+function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
+  const ctx: StructuredDataWalkContext = {
+    requestUrl,
+    locale,
+    pagePath: basePath.endsWith('/') ? basePath : `${basePath}/`,
+    labels,
+  }
   return html.replace(/(<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open: string, body: string, close: string) => {
     try {
-      return `${open}${JSON.stringify(walk(JSON.parse(body), false, false)).replace(/</g, '\\u003c')}${close}`
+      return `${open}${JSON.stringify(localizeStructuredDataNode(JSON.parse(body), ctx, false, false)).replaceAll('<', String.raw`\u003c`)}${close}`
     } catch {
       return match
     }

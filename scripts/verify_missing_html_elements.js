@@ -1,28 +1,5 @@
 import { load } from 'cheerio'
-import { XMLParser } from 'fast-xml-parser'
-
-const parser = new XMLParser()
-
-async function collectSitemapUrls(sitemapUrl, seen = new Set()) {
-  if (seen.has(sitemapUrl)) return []
-  seen.add(sitemapUrl)
-  const response = await fetch(sitemapUrl)
-  if (!response.ok) throw new Error(`Failed to fetch sitemap ${sitemapUrl}: ${response.status} ${response.statusText}`)
-  const xmlData = await response.text()
-  const jsonObj = parser.parse(xmlData)
-
-  const childSitemaps = jsonObj?.sitemapindex?.sitemap
-  if (childSitemaps) {
-    const list = Array.isArray(childSitemaps) ? childSitemaps : [childSitemaps]
-    const nested = await Promise.all(list.map((entry) => collectSitemapUrls(entry.loc, seen)))
-    return nested.flat()
-  }
-
-  const rawUrls = jsonObj?.urlset?.url
-  if (!rawUrls) return []
-  const list = Array.isArray(rawUrls) ? rawUrls : [rawUrls]
-  return list.map((u) => u.loc).filter(Boolean)
-}
+import { collectSitemapUrls, resolveAllowedSitemapUrl, resolveCliSitemapTarget } from './lib/sitemapUrls.js'
 
 async function verifyHtmlElements(sitemapUrl) {
   try {
@@ -35,10 +12,11 @@ async function verifyHtmlElements(sitemapUrl) {
       const batch = urls.slice(i, i + batchSize)
       const batchPromises = batch.map(async (url) => {
         try {
-          const res = await fetch(url)
+          const safeUrl = resolveAllowedSitemapUrl(url)
+          const res = await fetch(safeUrl)
           if (!res.ok) {
-            console.log(`Error found: ${url} with status ${res.status}`)
-            canonicalIssues.push({ url, reason: `HTTP ${res.status}` })
+            console.log(`Error found: ${safeUrl} with status ${res.status}`)
+            canonicalIssues.push({ url: safeUrl, reason: `HTTP ${res.status}` })
             return
           }
           const html = await res.text()
@@ -47,9 +25,9 @@ async function verifyHtmlElements(sitemapUrl) {
           const hreflangs = $('link[rel="alternate"][hreflang]')
             .map((_, el) => $(el).attr('hreflang'))
             .get()
-          if (!canonical) canonicalIssues.push({ url, reason: 'missing canonical' })
-          else if (canonical !== url) canonicalIssues.push({ url, reason: `canonical mismatch: ${canonical}` })
-          if (!hreflangs.includes('en') || !hreflangs.includes('x-default')) missingHreflangs.push(url)
+          if (!canonical) canonicalIssues.push({ url: safeUrl, reason: 'missing canonical' })
+          else if (canonical !== safeUrl) canonicalIssues.push({ url: safeUrl, reason: `canonical mismatch: ${canonical}` })
+          if (!hreflangs.includes('en') || !hreflangs.includes('x-default')) missingHreflangs.push(safeUrl)
         } catch (err) {
           console.error(`Error checking ${url}: ${err.message}`)
           canonicalIssues.push({ url, reason: err.message })
@@ -72,4 +50,4 @@ async function verifyHtmlElements(sitemapUrl) {
   }
 }
 
-verifyHtmlElements(process.argv[2] || 'https://capgo.app/sitemap-index.xml')
+await verifyHtmlElements(resolveCliSitemapTarget(process.argv[2]))

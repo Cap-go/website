@@ -54,38 +54,35 @@ function resolveRepoRoot(): string {
 
 let docsGitLastModifiedCache: Map<string, string> | null = null
 
+function isFullGitRepository(gitBinary: string, cwd: string): boolean {
+  const shallow = spawnSync(gitBinary, ['rev-parse', '--is-shallow-repository'], { cwd, encoding: 'utf8' })
+  return shallow.status === 0 && shallow.stdout.trim() === 'false'
+}
+
+function parseGitLastModifiedOutput(stdout: string, map: Map<string, string>): void {
+  let currentDate: string | null = null
+  for (const line of stdout.split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed) continue
+    if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+      currentDate = trimmed
+      continue
+    }
+    if (currentDate && !map.has(trimmed)) map.set(trimmed, currentDate)
+  }
+}
+
 function loadDocsGitLastModifiedMap(): Map<string, string> {
   if (docsGitLastModifiedCache) return docsGitLastModifiedCache
   const map = new Map<string, string>()
-  if (!GIT_BINARY) {
-    docsGitLastModifiedCache = map
-    return map
-  }
-  const shallow = spawnSync(GIT_BINARY, ['rev-parse', '--is-shallow-repository'], {
-    cwd: resolveRepoRoot(),
-    encoding: 'utf8',
-  })
-  if (shallow.status !== 0 || shallow.stdout.trim() !== 'false') {
-    docsGitLastModifiedCache = map
-    return map
-  }
-  const result = spawnSync(GIT_BINARY, ['log', '--format=%cI', '--name-only', '--', 'apps/docs/src/content/docs/docs'], {
-    cwd: resolveRepoRoot(),
-    encoding: 'utf8',
-    env: { LANG: 'C.UTF-8' },
-  })
-  if (result.status === 0 && result.stdout) {
-    let currentDate: string | null = null
-    for (const line of result.stdout.split('\n')) {
-      const trimmed = line.trim()
-      if (!trimmed) continue
-      if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
-        currentDate = trimmed
-        continue
-      }
-      if (!currentDate || map.has(trimmed)) continue
-      map.set(trimmed, currentDate)
-    }
+  const cwd = resolveRepoRoot()
+  if (GIT_BINARY && isFullGitRepository(GIT_BINARY, cwd)) {
+    const result = spawnSync(GIT_BINARY, ['log', '--format=%cI', '--name-only', '--', 'apps/docs/src/content/docs/docs'], {
+      cwd,
+      encoding: 'utf8',
+      env: { LANG: 'C.UTF-8' },
+    })
+    if (result.status === 0 && result.stdout) parseGitLastModifiedOutput(result.stdout, map)
   }
   docsGitLastModifiedCache = map
   return map
