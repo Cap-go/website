@@ -45,7 +45,9 @@ describe('unifiedRss', () => {
 
     const xml = buildRssXml(mergeUnifiedRssItems(items))
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
-    expect(xml).toContain('<rss version="2.0">')
+    expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">')
+    expect(xml).toContain('<link>https://capgo.app/</link>')
+    expect(xml).toContain('<atom:link href="https://capgo.app/feed.xml" rel="self" type="application/rss+xml" />')
     expect(xml).toContain('<title>Blog post</title>')
     expect(xml).toContain('<category>blog</category>')
     expect(xml).toContain('<category>docs</category>')

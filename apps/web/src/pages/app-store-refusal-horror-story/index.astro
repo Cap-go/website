@@ -43,9 +43,11 @@ const content = {
     includeOrganization: true,
     includeBreadcrumbs: true,
     breadcrumbs: [
-      { name: 'Home', url: getRelativeLocaleUrl(locale, '/') },
-      { name: 'App store refusal stories', url: getRelativeLocaleUrl(locale, '/app-store-refusal-horror-story/') },
+      { name: 'Home', url: new URL(getRelativeLocaleUrl(locale, '/'), config.baseUrl).href },
+      { name: 'App store refusal stories', url: pageUrl },
     ],
+    breadcrumbId: pageUrl,
+    additionalEntities: [itemList],
   }),
 }
 
@@ -53,7 +55,7 @@ const batchOne = appleRejectionStoryBatches.find((batch) => batch.id === 'batch-
 ---
 
 <Layout content={content}>
-  <main id="main-content" class="bg-gray-900 text-white">
+  <div class="bg-gray-900 text-white">
     <div class="product-hero border-b border-white/10">
       <section class="relative overflow-hidden py-16 sm:py-24">
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -97,5 +99,5 @@ const batchOne = appleRejectionStoryBatches.find((batch) => batch.id === 'batch-
     </div>
 
     <AppleRejectionStoriesListing />
-  </main>
+  </div>
 </Layout>

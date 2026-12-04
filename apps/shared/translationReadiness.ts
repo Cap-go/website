@@ -1,3 +1,5 @@
+import { isNoindexHost } from './devHostNoindex'
+
 // Shared with the translation writer: keep the existing R2 namespace so ready
 // pages are discovered immediately, without backfilling an availability index.
 export const TRANSLATION_CACHE_VERSION = '2026-10-22-deepseek-style-guides-v1'
@@ -28,6 +30,11 @@ function attribute(tag: string, name: string): string | undefined {
   return new RegExp(`\\b${name}\\s*=\\s*(["'])(.*?)\\1`, 'i').exec(tag)?.[2]
 }
 
+function hasNoindexMeta(html: string): boolean {
+  const tags = html.match(/<meta\b[^>]*>/gi) || []
+  return tags.some((tag) => /^(?:robots|googlebot)$/i.test(attribute(tag, 'name') || '') && /noindex|none/i.test(attribute(tag, 'content') || ''))
+}
+
 export function isReadyTranslation(value: unknown, url: URL, locale: string): boolean {
   if (!value || typeof value !== 'object') return false
   const page = value as Record<string, unknown>
@@ -40,7 +47,7 @@ export function isReadyTranslation(value: unknown, url: URL, locale: string): bo
   if (attribute(html.match(/<html\b[^>]*>/i)?.[0] || '', 'lang') !== locale) return false
   const tags = html.match(/<(?:link|meta)\b[^>]*>/gi) || []
   if (tags.some((tag) => /^(?:robots|googlebot)$/i.test(attribute(tag, 'name') || '') && /noindex|none/i.test(attribute(tag, 'content') || ''))) return false
-  return tags.some((tag) => attribute(tag, 'rel') === 'canonical' && attribute(tag, 'href') === url.toString())
+  return tags.some((tag) => attribute(tag, 'rel')?.toLowerCase() === 'canonical' && attribute(tag, 'href') === url.toString())
 }
 
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {
@@ -92,12 +99,17 @@ export async function withTranslationReadiness(request: Request, response: Respo
     request.headers.get(TRANSLATION_SOURCE_REQUEST_HEADER) === '1' ||
     request.method !== 'GET' ||
     response.status !== 200 ||
-    !response.headers.get('Content-Type')?.includes('text/html')
+    !response.headers.get('Content-Type')?.includes('text/html') ||
+    /noindex|none/i.test(response.headers.get('X-Robots-Tag') || '')
   )
     return response
-  const html = await response.text()
   let url = new URL(request.url)
-  const canonicalTag = (html.match(/<link\b[^>]*>/gi) || []).find((tag) => attribute(tag, 'rel') === 'canonical')
+  if (isNoindexHost(url.hostname)) return response
+  const html = await response.text()
+  if (hasNoindexMeta(html)) {
+    return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers })
+  }
+  const canonicalTag = (html.match(/<link\b[^>]*>/gi) || []).find((tag) => attribute(tag, 'rel')?.toLowerCase() === 'canonical')
   const canonical = canonicalTag && attribute(canonicalTag, 'href')
   if (canonical) {
     try {

@@ -460,11 +460,6 @@ function canonicalInternalPathParts(pathname: string): { path: string; hash: str
   return { path: withTrailingSlash(path), hash }
 }
 
-function canonicalInternalPathname(pathname: string): string {
-  const { path, hash } = canonicalInternalPathParts(pathname)
-  return `${path}${hash}`
-}
-
 function shouldBypassTranslation(pathname: string): boolean {
   const originPath = stripLocalePrefix(pathname)
   if (STATIC_PREFIXES.some((prefix) => originPath === prefix || originPath.startsWith(prefix))) return true
@@ -532,11 +527,24 @@ function createOriginRequest(request: Request, originUrl: URL): Request {
   })
 }
 
+function isDocsOriginPath(pathname: string): boolean {
+  return (
+    pathname === '/docs' ||
+    pathname.startsWith('/docs/') ||
+    pathname.startsWith('/_docs/') ||
+    pathname === '/llms.txt' ||
+    pathname === '/llms-full.txt' ||
+    pathname === '/llms-small.txt' ||
+    pathname.startsWith('/_llms-txt/') ||
+    pathname.startsWith('/sitemap-docs')
+  )
+}
+
 async function fetchEnglishOrigin(request: Request, env: Env, requestUrl: URL): Promise<Response> {
   const originUrl = new URL(requestUrl)
   originUrl.pathname = stripLocalePrefix(originUrl.pathname)
 
-  const service = originUrl.pathname === '/docs' || originUrl.pathname.startsWith('/docs/') || originUrl.pathname.startsWith('/_docs/') ? env.DOCS : env.WEB
+  const service = isDocsOriginPath(originUrl.pathname) ? env.DOCS : env.WEB
   return await service.fetch(createOriginRequest(request, originUrl))
 }
 
@@ -549,7 +557,7 @@ function isRedirect(response: Response): boolean {
 }
 
 function isStableTerminalResponse(response: Response): boolean {
-  return isRedirect(response) || response.ok || response.status === 404 || response.status === 410
+  return isRedirect(response) || response.ok
 }
 
 function localizeRedirect(response: Response, requestUrl: URL, locale: Locale): Response {
@@ -779,45 +787,6 @@ async function temporaryEnglishCrawlerResponse(request: Request, env: Env, reque
     new Response(isHead ? null : localizedHtml, {
       status: 200,
       statusText: 'OK',
-      headers,
-    }),
-    'MISS',
-    locale,
-    isHead,
-  )
-}
-
-async function temporaryEnglishRetryResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, isHead = false): Promise<Response> {
-  const originResponse = await fetchEnglishOrigin(request, env, requestUrl)
-  if (isRedirect(originResponse)) return withResponseHeaders(localizeRedirect(originResponse, requestUrl, locale), 'BYPASS', locale, isHead)
-  if (isHtmlResponse(originResponse) && (originResponse.status === 404 || originResponse.status === 410)) {
-    const sourceHtml = await originResponse.text()
-    return withResponseHeaders(
-      createTranslatedHtmlResponse(
-        new Response(isHead ? null : sourceHtml, {
-          status: originResponse.status,
-          statusText: originResponse.statusText,
-          headers: originResponse.headers,
-        }),
-        sourceHtml,
-        requestUrl,
-        locale,
-      ),
-      'BYPASS',
-      locale,
-      isHead,
-    )
-  }
-  if (!originResponse.ok || !isHtmlResponse(originResponse)) return withResponseHeaders(originResponse, 'BYPASS', locale, isHead)
-
-  const headers = new Headers(originResponse.headers)
-  headers.set('Refresh', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('Retry-After', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('X-Capgo-Translation-Fallback', 'temporary-english-retry')
-  return withResponseHeaders(
-    new Response(isHead ? null : originResponse.body, {
-      status: 503,
-      statusText: 'Translation pending',
       headers,
     }),
     'MISS',
@@ -3277,6 +3246,28 @@ function removeTagsByAttribute(html: string, tagName: string, attrName: string, 
   return `${rewritten}${html.slice(cursor)}`
 }
 
+function removeHreflangAlternateLinks(html: string): string {
+  let rewritten = ''
+  let cursor = 0
+
+  while (cursor < html.length) {
+    const nextTag = findNextHtmlTag(html, cursor)
+    if (!nextTag) break
+
+    rewritten += html.slice(cursor, nextTag.index)
+    if (tagNameOf(nextTag.tag) === 'link' && readAttributeValue(nextTag.tag, 'rel')?.toLowerCase() === 'alternate' && readAttributeValue(nextTag.tag, 'hreflang') !== null) {
+      cursor = nextTag.end
+      while (cursor < html.length && isWhitespace(html[cursor])) cursor += 1
+      continue
+    }
+
+    rewritten += nextTag.tag
+    cursor = nextTag.end
+  }
+
+  return `${rewritten}${html.slice(cursor)}`
+}
+
 function insertAfterFirstTagByAttribute(html: string, tagName: string, attrName: string, attrValue: string, insertion: string): string {
   let cursor = 0
   const normalizedValue = attrValue.toLowerCase()
@@ -3359,7 +3350,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   const englishUrl = localizedAbsoluteUrl(requestUrl, DEFAULT_LOCALE, basePath)
   let rewritten = updateHtmlLangAttribute(html, DEFAULT_LOCALE)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
+  rewritten = removeHreflangAlternateLinks(rewritten)
   rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(englishUrl)}" />`)
   rewritten = setMetaContent(rewritten, 'property', 'og:url', englishUrl)
   rewritten = setMetaContent(rewritten, 'property', 'twitter:url', englishUrl)
@@ -3368,7 +3359,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   return rewritten
 }
 
-type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
+type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; isErrorPage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
 
 function normalizeStructuredDataLabel(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
@@ -3443,23 +3434,28 @@ function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, b
     }
   }
   const isSiteEntity = (type: unknown): boolean => (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
-  const walk = (node: unknown, inBreadcrumb: boolean): unknown => {
-    if (Array.isArray(node)) return node.map((entry) => walk(entry, inBreadcrumb))
+  const walk = (node: unknown, inBreadcrumb: boolean, inItemList: boolean): unknown => {
+    if (Array.isArray(node)) return node.map((entry) => walk(entry, inBreadcrumb, inItemList))
     if (!node || typeof node !== 'object') return node
     const record = node as Record<string, unknown>
     // On the homepage the site entities share the page URL, so they are matched by type and left alone.
     if (!inBreadcrumb && isSiteEntity(record['@type'])) return node
     const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
+    const itemList = inItemList || record['@type'] === 'ItemList' || record['@type'] === 'ListItem'
     const result: Record<string, unknown> = {}
     let describesPage = false
     for (const [key, value] of Object.entries(record)) {
-      if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || isPageUrl(value))) {
+      if (key === 'articleBody') {
+        // Avoid shipping untranslated English articleBody inside a localized NewsArticle claiming inLanguage: locale.
+        continue
+      }
+      if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || itemList || isPageUrl(value))) {
         result[key] = localizeHref(value, locale, requestUrl)
-        if (key === 'url' && !breadcrumb) describesPage = true
+        if (key === 'url' && !breadcrumb && !itemList) describesPage = true
       } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
         result[key] = labels?.get(normalizeStructuredDataLabel(value)) ?? value
       } else {
-        result[key] = walk(value, breadcrumb)
+        result[key] = walk(value, breadcrumb, itemList)
       }
     }
     if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = locale
@@ -3468,7 +3464,7 @@ function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, b
 
   return html.replace(/(<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open: string, body: string, close: string) => {
     try {
-      return `${open}${JSON.stringify(walk(JSON.parse(body), false)).replace(/</g, '\\u003c')}${close}`
+      return `${open}${JSON.stringify(walk(JSON.parse(body), false, false)).replace(/</g, '\\u003c')}${close}`
     } catch {
       return match
     }
@@ -3478,27 +3474,34 @@ function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, b
 function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): string {
   const basePath = stripLocalePrefix(requestUrl.pathname)
   const localizedUrl = localizedAbsoluteUrl(requestUrl, locale, basePath)
-  let rewritten = options?.preserveDocumentLanguage ? html : updateHtmlLang(html, locale)
+  const preserveLanguage = options?.preserveDocumentLanguage || options?.isErrorPage
+  let rewritten = preserveLanguage ? html : updateHtmlLang(html, locale)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
-  rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
-  rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
-  rewritten = insertBeforeClosingTag(
-    rewritten,
-    'head',
-    [
-      `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
-      ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
-    ].join('\n'),
-  )
-  rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  rewritten = removeHreflangAlternateLinks(rewritten)
+  if (options?.isErrorPage) {
+    rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'canonical')
+  } else {
+    rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
+    rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
+    rewritten = insertBeforeClosingTag(
+      rewritten,
+      'head',
+      [
+        `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
+        ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
+      ].join('\n'),
+    )
+    rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  }
   rewritten = localizeUrlAttributes(rewritten, locale, basePath, requestUrl)
-  rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
-  rewritten = expandShortMetaDescriptions(rewritten, locale)
+  if (!options?.isErrorPage) {
+    rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
+    rewritten = expandShortMetaDescriptions(rewritten, locale)
+  }
   rewritten = updateFooterLanguageButton(rewritten, locale)
   if (!rewritten.includes('capgo-edge-language-selector-hash')) {
     rewritten = insertBeforeClosingTag(rewritten, 'body', languageSelectorHashScript())
@@ -3611,9 +3614,11 @@ async function loadSourceHtml(request: Request, env: Env, requestUrl: URL, local
 }
 
 function createTranslatedHtmlResponse(originResponse: Response, translatedHtml: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): Response {
-  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, options)
+  const isErrorPage = options?.isErrorPage || originResponse.status === 404 || originResponse.status === 410
+  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, isErrorPage ? { ...options, isErrorPage: true, preserveDocumentLanguage: true } : options)
   const headers = new Headers(originResponse.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  if (isErrorPage) headers.set('X-Robots-Tag', 'noindex, follow')
   headers.delete('Content-Length')
   return new Response(localizedHtml, {
     status: originResponse.status,
@@ -4070,10 +4075,17 @@ function scheduleTranslatedSourceCheck(ctx: WorkerExecutionContext | undefined, 
   scheduleTranslationBackgroundTask(ctx, checkTranslatedSourceFreshnessSafely(env, new URL(requestUrl), locale, translatedResponse, priority))
 }
 
-function repairCachedSeoMetadata(html: string, locale: Locale): string {
+function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: readonly string[] = []): string {
   let repaired = removeTagsByAttribute(html, 'meta', 'property', 'og:locale')
   repaired = removeTagsByAttribute(repaired, 'meta', 'property', 'og:locale:alternate')
-  repaired = insertBeforeClosingTag(repaired, 'head', `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`)
+  const ogAlternates = readyLocales
+    .filter((other): other is Locale => other !== locale && other in localeNames)
+    .map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`)
+  repaired = insertBeforeClosingTag(
+    repaired,
+    'head',
+    [`<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`, ...ogAlternates].join('\n'),
+  )
   return repaired.replace(/<meta\b[^>]*>/gi, (tag) => {
     const name = readAttributeValue(tag, 'name') || readAttributeValue(tag, 'property')
     if (!name || !['description', 'og:description', 'twitter:description'].includes(name)) return tag
@@ -4095,8 +4107,10 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   const translatedAt = readTranslatedAt(translatedResponse)
   const knownSourceHash = readTranslationSourceHash(translatedResponse)
   const originalHtml = await translatedResponse.text()
-  const readyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
-  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale), requestUrl, readyLocales)
+  const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
+  // Always include the active served locale so the page never loses its self-referencing hreflang.
+  const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
+  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
 
   if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
     return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)

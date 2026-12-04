@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import type { BlogOrigin } from '@/lib/blog'
 import { getBlogListingBasePath } from '@/lib/blog'
+import { createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
 import type { CollectionEntry } from 'astro:content'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { slug as slugify } from 'github-slugger'
@@ -56,8 +57,37 @@ if (currentCategory) {
   content.description = m.blog_category_seo_description({ category: currentCategory, listing: listingName.toLowerCase() }, { locale: Astro.locals.locale })
 }
 
-const pageHeading = isArticlesListing ? m.latest_from_articles({}, { locale: Astro.locals.locale }) : m.latest_from_the_blog({}, { locale: Astro.locals.locale })
-const pageDescription = isArticlesListing ? m.articles_description({}, { locale: Astro.locals.locale }) : config.public.blog_description
+const listingLabel = isArticlesListing ? 'Articles' : 'Blog'
+const baseUrl = config.public.baseUrl
+const pageUrl = new URL(Astro.url.pathname, baseUrl).href
+const listingUrl = new URL(getRelativeLocaleUrl(Astro.locals.locale, `/${listingBasePath}/`), baseUrl).href
+const breadcrumbs = [
+  { name: 'Home', url: new URL(getRelativeLocaleUrl(Astro.locals.locale, '/'), baseUrl).href },
+  { name: listingLabel, url: listingUrl },
+  ...(currentCategory ? [{ name: currentCategory, url: pageUrl }] : []),
+]
+const listingWebPage = createWebPageLdJson(config.public, {
+  name: content.title || listingLabel,
+  description: content.description || config.public.blog_description,
+  url: pageUrl,
+})
+content.ldJSON = createLdJsonGraph(config.public, listingWebPage, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs,
+  breadcrumbId: pageUrl,
+})
+
+const pageHeading = currentCategory
+  ? `${currentCategory} ${listingLabel}`
+  : isArticlesListing
+    ? m.latest_from_articles({}, { locale: Astro.locals.locale })
+    : m.latest_from_the_blog({}, { locale: Astro.locals.locale })
+const pageDescription = currentCategory
+  ? content.description
+  : isArticlesListing
+    ? m.articles_description({}, { locale: Astro.locals.locale })
+    : config.public.blog_description
 ---
 
 <Layout {content}>
@@ -161,7 +191,7 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
           </nav>
         </aside>
 
-        <main class="min-w-0">
+        <div class="min-w-0">
           <div id="blog-search-results-count" aria-live="polite" aria-atomic="true" class="mb-4 min-h-5 text-sm text-gray-400"></div>
           <div id="blog-grid" class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
             {
@@ -173,7 +203,7 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
             }
           </div>
           <p id="blog-empty-state" class="hidden rounded-lg border border-gray-800 bg-gray-950/40 px-5 py-6 text-gray-300">No articles match your search.</p>
-        </main>
+        </div>
       </div>
       <section aria-labelledby="blog-listing-cta-heading" class="mt-16 rounded-3xl border border-gray-800 px-6 py-12 text-center sm:px-12">
         <h2 id="blog-listing-cta-heading" class="text-2xl font-semibold text-white sm:text-3xl">

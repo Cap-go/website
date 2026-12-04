@@ -1,42 +1,60 @@
 import { XMLParser } from 'fast-xml-parser'
 
-async function checkSitemapFor404s(sitemapUrl) {
+const parser = new XMLParser()
+
+async function collectSitemapUrls(sitemapUrl, seen = new Set()) {
+  if (seen.has(sitemapUrl)) return []
+  seen.add(sitemapUrl)
+  const response = await fetch(sitemapUrl)
+  if (!response.ok) throw new Error(`Failed to fetch sitemap ${sitemapUrl}: ${response.status} ${response.statusText}`)
+  const xmlData = await response.text()
+  const jsonObj = parser.parse(xmlData)
+
+  const childSitemaps = jsonObj?.sitemapindex?.sitemap
+  if (childSitemaps) {
+    const list = Array.isArray(childSitemaps) ? childSitemaps : [childSitemaps]
+    const nested = await Promise.all(list.map((entry) => collectSitemapUrls(entry.loc, seen)))
+    return nested.flat()
+  }
+
+  const rawUrls = jsonObj?.urlset?.url
+  if (!rawUrls) return []
+  const list = Array.isArray(rawUrls) ? rawUrls : [rawUrls]
+  return list.map((u) => u.loc).filter(Boolean)
+}
+
+async function checkSitemapUrls(sitemapUrl) {
   try {
-    const response = await fetch(sitemapUrl)
-    if (!response.ok) throw new Error(`Failed to fetch sitemap: ${response.statusText}`)
-    const xmlData = await response.text()
-    const jsonObj = new XMLParser().parse(xmlData)
-    const urls = jsonObj.urlset.url.map((u) => u.loc)
+    const urls = [...new Set(await collectSitemapUrls(sitemapUrl))]
     console.log(`Total URLs found: ${urls.length}`)
-    const results = []
-    const batchSize = 200
+    const failures = []
+    const batchSize = 100
     for (let i = 0; i < urls.length; i += batchSize) {
       const batch = urls.slice(i, i + batchSize)
       const batchPromises = batch.map(async (url) => {
         try {
-          const res = await fetch(url, { method: 'HEAD' })
-          if (res.status === 404) {
-            results.push({ url, status: 404 })
-            console.log(`404 found: ${url}`)
+          const res = await fetch(url, { method: 'HEAD', redirect: 'manual' })
+          if (res.status !== 200) {
+            failures.push({ url, status: res.status, location: res.headers.get('location') ?? undefined })
+            console.log(`Non-200 (${res.status}) found: ${url}`)
           }
         } catch (err) {
-          results.push({ url, status: 'Error', error: err.message })
+          failures.push({ url, status: 'Error', error: err.message })
           console.error(`Error checking ${url}: ${err.message}`)
         }
       })
       await Promise.all(batchPromises)
       console.log(`Processed ${Math.min(i + batchSize, urls.length)}/${urls.length} URLs`)
     }
-    const notFoundUrls = results.filter((r) => r.status === 404)
-    console.log(`404 URLs:`)
-    notFoundUrls.forEach((r) => console.log(r.url))
-    console.log(`\nSummary:`)
-    console.log(`Total 404s: ${notFoundUrls.length}`)
-    return results
+    console.log(`\nSummary: ${failures.length} non-200 URL(s)`)
+    failures.forEach((r) => console.log(`${r.status} ${r.url}${r.location ? ` -> ${r.location}` : ''}`))
+    if (failures.length > 0) process.exitCode = 1
+    return failures
   } catch (error) {
     console.error('Error processing sitemap:', error)
+    process.exitCode = 1
     return []
   }
 }
 
-checkSitemapFor404s('https://capgo.app/sitemap-0.xml')
+checkSitemapUrls(process.argv[2] || 'https://capgo.app/sitemap-index.xml')

@@ -68,21 +68,22 @@ export function buildPluginIcons(configPath) {
 export function getPageLastModDates() {
   const lastModMap = new Map()
 
-  const blogFiles = glob.sync('src/content/blog/**/*.md')
+  const blogFiles = glob.sync('src/content/blog/**/*.{md,mdx}')
   for (const file of blogFiles) {
     const content = readFileSync(file, 'utf-8')
-    const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/)
+    const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
     if (!frontmatterMatch) continue
 
     const frontmatter = frontmatterMatch[1]
-    const updatedAtMatch = frontmatter.match(/updated_at:\s*(.+)/)
-    const slugMatch = frontmatter.match(/slug:\s*(.+)/)
+    const updatedAtMatch = frontmatter.match(/^updated_at:\s*['"]?([^'"\r\n]+)['"]?\s*$/m)
+    const slugMatch = frontmatter.match(/^slug:\s*['"]?([^'"\r\n]+)['"]?\s*$/m)
     if (!updatedAtMatch || !slugMatch) continue
 
     const slug = slugMatch[1].trim()
-    const updatedAt = updatedAtMatch[1].trim()
-    lastModMap.set(`/blog/${slug}`, new Date(updatedAt))
-    lastModMap.set(`/blog/${slug}/`, new Date(updatedAt))
+    const updatedAt = new Date(updatedAtMatch[1].trim())
+    if (Number.isNaN(updatedAt.getTime())) continue
+    lastModMap.set(`/blog/${slug}`, updatedAt)
+    lastModMap.set(`/blog/${slug}/`, updatedAt)
   }
 
   // File mtimes are the checkout time in CI, which stamped every page as modified on every deploy.
@@ -93,6 +94,13 @@ export function getPageLastModDates() {
     let urlPath = file.replace('src/pages', '').replace('/index.astro', '/').replace('.astro', '/')
     if (!urlPath.endsWith('/')) urlPath += '/'
     if (!lastModMap.has(urlPath)) lastModMap.set(urlPath, committedAt)
+  }
+
+  for (const [file, committedAt] of getPageCommitDates('src/content/plugins-tutorials/en')) {
+    if (!/\.mdx?$/.test(file)) continue
+    const slug = file.replace(/^src\/content\/plugins-tutorials\/en\//, '').replace(/\.mdx?$/, '')
+    const urlPath = `/plugins/${slug}/`
+    if (slug && !lastModMap.has(urlPath)) lastModMap.set(urlPath, committedAt)
   }
 
   for (const [file, committedAt] of getPageCommitDates('src/content/docs')) {
@@ -106,7 +114,8 @@ export function getPageLastModDates() {
         .replace('src/content/docs/', '')
         .replace(/\.mdx?$/, '')
         .replace(/(?:^|\/)index$/, '')
-    lastModMap.set(`/${route.replace(/^\/+|\/+$/g, '')}/`, committedAt)
+    const trimmedRoute = route.replace(/^\/+|\/+$/g, '').toLowerCase()
+    lastModMap.set(trimmedRoute ? `/${trimmedRoute}/` : '/', committedAt)
   }
 
   return lastModMap

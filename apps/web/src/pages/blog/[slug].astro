@@ -121,7 +121,7 @@ if (entry.data.title) content['title'] = entry.data.title
 if (entry.data.description) content['description'] = entry.data.description
 if (entry.data.head_image) {
   if (entry.data.head_image.startsWith('http')) content['image'] = entry.data.head_image
-  else content['image'] = `${Astro.locals.runtimeConfig.public.baseUrl}${entry.data.head_image || '/capgo_banner.webp'}`
+  else content['image'] = `${Astro.locals.runtimeConfig.public.baseUrl}${entry.data.head_image || '/capgo_banner.png'}`
 }
 if (entry.data.author) content['author'] = entry.data.author || 'Capgo'
 if (entry.data.keywords) content['keywords'] = entry.data.keywords.split(',') || []
@@ -140,6 +140,12 @@ if (entry.data.tag) {
 // Create improved ldJSON using helper function
 const articleUrl = new URL(getRelativeLocaleUrl(Astro.locals.locale, `/blog/${entry.data.slug}/`), Astro.locals.runtimeConfig.public.baseUrl).href
 
+const rawArticleBody =
+  striptags(entry.rendered?.html || '').trim() ||
+  striptags((entry.body || '').replace(/^import\s.+$/gm, '').replace(/```[\s\S]*?```/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim()
+
 const articleLdJson = createNewsArticleLdJson(Astro.locals.runtimeConfig.public, {
   title: entry.data.title,
   description: entry.data.description || '',
@@ -152,7 +158,7 @@ const articleLdJson = createNewsArticleLdJson(Astro.locals.runtimeConfig.public,
   authorImage: entry.data.author_image_url,
   keywords: entry.data.keywords ? entry.data.keywords.split(',').map((k) => k.trim()) : undefined,
   articleSection: entry.data.tag ? entry.data.tag.split(',')[0]?.trim() : undefined,
-  articleBody: striptags(entry.rendered?.html || ''),
+  articleBody: rawArticleBody,
   locale: Astro.locals.locale,
 })
 const faqItems = entry.data.faq

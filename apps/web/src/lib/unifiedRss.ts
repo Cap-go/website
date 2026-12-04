@@ -61,6 +61,14 @@ function loadDocsGitLastModifiedMap(): Map<string, string> {
     docsGitLastModifiedCache = map
     return map
   }
+  const shallow = spawnSync(GIT_BINARY, ['rev-parse', '--is-shallow-repository'], {
+    cwd: resolveRepoRoot(),
+    encoding: 'utf8',
+  })
+  if (shallow.status !== 0 || shallow.stdout.trim() !== 'false') {
+    docsGitLastModifiedCache = map
+    return map
+  }
   const result = spawnSync(GIT_BINARY, ['log', '--format=%cI', '--name-only', '--', 'apps/docs/src/content/docs/docs'], {
     cwd: resolveRepoRoot(),
     encoding: 'utf8',
@@ -100,8 +108,9 @@ function stripMarkdown(value: string): string {
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
     .replace(/!\[[^[\]]*]\([^()]*\)/g, ' ')
-    .replace(/\[[^[\]]*]\([^()]*\)/g, ' ')
-    .replace(/[#>*_~|-]/g, ' ')
+    .replace(/\[([^[\]]*)]\([^()]*\)/g, '$1')
+    .replace(/^[ \t]*[-*+]\s+/gm, ' ')
+    .replace(/[#>*_~|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -303,8 +312,9 @@ export function mergeUnifiedRssItems(sources: UnifiedRssItem[], cap = UNIFIED_RS
     .slice(0, cap)
 }
 
-export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN): string {
-  const channelLink = `${siteOrigin}${UNIFIED_RSS_FEED_PATH}`
+export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN, feedPath = UNIFIED_RSS_FEED_PATH): string {
+  const siteLink = `${siteOrigin}/`
+  const selfLink = `${siteOrigin}${feedPath}`
   const itemXml = items
     .map((item) => {
       return `    <item>
@@ -319,10 +329,11 @@ export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN): 
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Capgo</title>
-    <link>${escapeXml(channelLink)}</link>
+    <link>${escapeXml(siteLink)}</link>
+    <atom:link href="${escapeXml(selfLink)}" rel="self" type="application/rss+xml" />
     <description>Capgo blog posts, documentation updates, product changelog, and Cap-go plugin releases.</description>
     <language>en</language>
     <lastBuildDate>${escapeXml(formatRssPubDate(new Date()))}</lastBuildDate>
