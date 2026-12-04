@@ -69,8 +69,8 @@ const setup = [
     body: 'Download the .p8 key, then note the key ID and issuer ID. App Store Connect works in a phone browser. Upload the key in the console, and Capgo creates the distribution certificate and provisioning profiles.',
   },
   {
-    title: 'Nothing for Android debug builds',
-    body: 'A debug APK needs no signing key. Allow your browser to install unknown apps once, then open the downloaded APK.',
+    title: 'Nothing to upload for Android',
+    body: 'Every Android build needs a keystore. The assistant calls capgo_setup_android_signing and Capgo creates it on the server, so you need no computer.',
   },
 ]
 
@@ -88,7 +88,7 @@ const platforms = [
     name: 'Android',
     points: [
       'The install link downloads the APK.',
-      'Debug builds need no signing key.',
+      'capgo_setup_android_signing creates the keystore on the server.',
       'Allow your browser to install unknown apps once.',
       'No device registration and no device limit.',
     ],
@@ -110,7 +110,7 @@ const safety = [
   },
   {
     title: 'Signing on the server',
-    body: 'Capgo creates the iOS distribution certificate and provisioning profiles from your API key. No Mac and no Keychain.',
+    body: 'Capgo creates the iOS certificate and profiles from your API key, and the Android keystore with capgo_setup_android_signing. No Mac, no Keychain, no keytool.',
   },
 ]
 
@@ -165,6 +165,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
     'Build a Capacitor app from Claude, ChatGPT or any MCP client',
     'Code pushed to your GitHub repository from the Capgo cloud terminal',
     'iOS signing created from an App Store Connect API key, no Mac',
+    'Android keystore created on the server',
     'iPhone registration from a link opened on the phone',
     'Install page with an Install button on iPhone and an APK download on Android',
     'Live updates to the installed app without a rebuild',
@@ -363,8 +364,8 @@ const relatedLinks = [
         {[
           ['What you install', 'Your own native app, with its name, icon and plugins'],
           ['iPhone', 'Ad Hoc build for devices registered from a link on the phone'],
-          ['Android', 'APK download, no signing key for debug builds'],
-          ['iOS signing', 'Created by Capgo from an App Store Connect API key'],
+          ['Android', 'APK download, keystore created by Capgo on the server'],
+          ['Signing', 'iOS: created from an App Store Connect API key. Android: keystore created on the server'],
           ['Code', 'In your GitHub repository, pushed from the cloud terminal'],
           ['Updates', 'Capgo live updates, no rebuild for web code changes'],
         ].map(([label, value]) => (
