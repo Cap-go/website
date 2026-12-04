@@ -1,6 +1,12 @@
 import { SECURITY_ADVISORY_SUBSCRIBE_URL, isSecurityAdvisorySubscribeFormReady } from '@/config/securityAdvisorySubscribe'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+function isValidEmail(email: string): boolean {
+  if (!email || /\s/.test(email)) return false
+  const atIndex = email.indexOf('@')
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf('@')) return false
+  const domain = email.slice(atIndex + 1)
+  return domain.includes('.') && !domain.startsWith('.') && !domain.endsWith('.') && !domain.includes('..')
+}
 const TURNSTILE_WAIT_MS = 5000
 const TURNSTILE_POLL_MS = 100
 
@@ -93,7 +99,7 @@ async function handleSubmit(event: Event) {
   if (!emailInput || !submitButton || isSubmitting || submitButton.disabled) return
 
   const email = emailInput.value.trim().toLowerCase()
-  if (!EMAIL_PATTERN.test(email)) {
+  if (!isValidEmail(email)) {
     emailInput.setAttribute?.('aria-invalid', 'true')
     emailInput.focus?.()
     setStatus(messages.invalidEmail, 'error')
