@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Google only sign in with three 4.8 privacy requirements">
+  <title>Google only sign in with three 4.8 privacy requirements</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="32" y="48" width="128" height="104" rx="12" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="48" y="72" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">Sign in</text>
+  <rect x="44" y="84" width="104" height="28" rx="8" fill="#1F2937" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="72" y="102" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="8">Google</text>
+  <rect x="44" y="120" width="104" height="20" rx="6" fill="#111827" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="54" y="134" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">Apple missing</text>
+  <rect x="176" y="40" width="116" height="120" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="188" y="58" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7" font-weight="600">4.8</text>
+  <circle cx="194" cy="78" r="4" fill="none" stroke="#A3E635" stroke-width="1.5"/>
+  <path d="M192 78 L194 80 L198 76" stroke="#A3E635" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="206" y="81" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">name + email</text>
+  <circle cx="194" cy="96" r="4" fill="none" stroke="#A3E635" stroke-width="1.5"/>
+  <path d="M192 96 L194 98 L198 94" stroke="#A3E635" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="206" y="99" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">hide email</text>
+  <circle cx="194" cy="114" r="4" fill="none" stroke="#A3E635" stroke-width="1.5"/>
+  <path d="M192 114 L194 116 L198 112" stroke="#A3E635" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="206" y="117" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">no ads tracking</text>
+  <rect x="188" y="130" width="92" height="18" rx="9" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="198" y="142" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">+ Apple</text>
+  <rect x="88" y="168" width="144" height="22" rx="11" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="100" y="183" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7" font-weight="600">three requirements</text>
+</svg>
