@@ -1,7 +1,7 @@
 [
   {
     "created_at": "2022-05-31T10:58:34+00:00",
-    "updated_at": "2026-12-01T06:54:51.92821+00:00",
+    "updated_at": "2026-12-04T02:46:29.22171+00:00",
     "name": "Solo",
     "description": "plan.solo.desc",
     "price_m": 14,
@@ -112,11 +112,14 @@
       "price_1UhhnkLr632EP5z4xmGlgi3n": 10000,
       "price_1UhhnlLr632EP5z4zIAjTclT": 8000,
       "price_1UhhnmLr632EP5z4RmBpxoP6": 7000
-    }
+    },
+    "terminal_time_unit": 18000,
+    "terminal_concurrency": 1,
+    "terminal_max_session_minutes": 60
   },
   {
     "created_at": "2022-05-31T10:59:55+00:00",
-    "updated_at": "2026-11-16T19:19:43.620817+00:00",
+    "updated_at": "2026-12-04T02:46:29.22171+00:00",
     "name": "Maker",
     "description": "plan.maker.desc",
     "price_m": 39,
@@ -147,11 +150,14 @@
     "regional_price_ids": {},
     "native_build_queue_priority": 20,
     "observe_events": 3000000,
-    "price_amounts": {}
+    "price_amounts": {},
+    "terminal_time_unit": 60000,
+    "terminal_concurrency": 2,
+    "terminal_max_session_minutes": 60
   },
   {
     "created_at": "2022-05-31T11:01:56+00:00",
-    "updated_at": "2026-11-16T19:19:43.620817+00:00",
+    "updated_at": "2026-12-04T02:46:29.22171+00:00",
     "name": "Team",
     "description": "plan.team.desc",
     "price_m": 99,
@@ -182,11 +188,14 @@
     "regional_price_ids": {},
     "native_build_queue_priority": 40,
     "observe_events": 20000000,
-    "price_amounts": {}
+    "price_amounts": {},
+    "terminal_time_unit": 300000,
+    "terminal_concurrency": 5,
+    "terminal_max_session_minutes": 120
   },
   {
     "created_at": "2022-08-24T16:07:00+00:00",
-    "updated_at": "2026-11-16T19:19:43.620817+00:00",
+    "updated_at": "2026-12-04T02:46:29.22171+00:00",
     "name": "Enterprise",
     "description": "plan.payasyougo.desc",
     "price_m": 249,
@@ -217,6 +226,9 @@
     "regional_price_ids": {},
     "native_build_queue_priority": 100,
     "observe_events": 600000000,
-    "price_amounts": {}
+    "price_amounts": {},
+    "terminal_time_unit": 1200000,
+    "terminal_concurrency": 10,
+    "terminal_max_session_minutes": 120
   }
 ]
