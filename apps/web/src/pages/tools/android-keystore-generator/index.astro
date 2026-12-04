@@ -709,7 +709,7 @@ const content = {
     if (!file) return
     downloadFile(file)
     if (downloadStatus) {
-      downloadStatus.textContent = `Downloaded ${file.fileName}.`
+      downloadStatus.textContent = `Download requested for ${file.fileName}.`
       if (downloadStatusTimer) window.clearTimeout(downloadStatusTimer)
       downloadStatusTimer = window.setTimeout(() => {
         downloadStatus.textContent = ''
@@ -719,7 +719,7 @@ const content = {
     if (hint) {
       const originalHint = hint.dataset.originalLabel ?? hint.textContent ?? 'Download file'
       hint.dataset.originalLabel = originalHint
-      hint.textContent = 'Downloaded'
+      hint.textContent = 'Download requested'
       const previous = downloadTimers.get(hint)
       if (previous) window.clearTimeout(previous)
       downloadTimers.set(
