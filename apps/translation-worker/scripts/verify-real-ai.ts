@@ -26,7 +26,7 @@ type ProbePayload = {
 }
 
 const WORKER_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const MODEL = process.env.TRANSLATION_REAL_TEST_MODEL || '@cf/qwen/qwen3.8-27b'
+const MODEL = process.env.TRANSLATION_REAL_TEST_MODEL || '@cf/deepseek-ai/deepseek-v4.1-flash-1017'
 const TIMEOUT_MS = Number.parseInt(process.env.TRANSLATION_REAL_TEST_TIMEOUT_MS || '600000', 10)
 const REQUEST_TIMEOUT_MS = Math.min(60_000, TIMEOUT_MS)
 // A page probe translates whole AI batches (up to 40 strings each) plus per-string retries
