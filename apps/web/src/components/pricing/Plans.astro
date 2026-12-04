@@ -176,7 +176,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             >
               <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
               <span data-trial-copy>
-                <span aria-hidden="true">{m.days_free_trial({}, { locale: Astro.locals.locale })}</span>
+                <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
                 <span class="sr-only">{`Start ${plan.name} free trial`}</span>
               </span>
               <span data-direct-copy>

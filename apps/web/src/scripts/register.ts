@@ -3,16 +3,40 @@ import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPassw
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
 
-const form = document.getElementById('registerForm')
+const form = document.getElementById('registerForm') as HTMLFormElement | null
 const email = document.getElementById('email') as HTMLInputElement
 const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
 
 let isSubmitting = false
 
-const NETWORK_ERROR_FALLBACK = 'We could not reach Capgo. Check your connection or VPN and tap Sign up again. If it keeps failing, email support@capgo.app.'
+const NETWORK_ERROR_FALLBACK = 'We could not reach Capgo. Check your connection or VPN and try again. If it keeps failing, email support@capgo.app.'
 const PASSWORD_REVEAL_LENGTH = 6
-const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then tap Sign up again.'
+const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then try again.'
+const INVALID_EMAIL_FALLBACK = 'Enter a valid email address, for example name@company.com.'
+
+// Localized copy rendered as hidden text nodes in register.astro.
+function pageText(id: string): string | undefined {
+  return document.getElementById(id)?.textContent?.trim() || undefined
+}
+
+// The button label says what is happening during the captcha wait, the request and the redirect,
+// so a slow signup never looks frozen.
+const submitLabel = submitButton?.textContent ?? ''
+// The disabled button is not announced, so the same text also goes to a polite live region.
+const submitStatus = document.getElementById('registerStatus')
+function setSubmitLabel(text: string | undefined) {
+  if (!submitButton || !text) return
+  submitButton.textContent = text
+  submitButton.setAttribute?.('aria-busy', 'true')
+  if (submitStatus) submitStatus.textContent = text
+}
+function restoreSubmitLabel() {
+  if (!submitButton) return
+  if (submitLabel) submitButton.textContent = submitLabel
+  submitButton.removeAttribute?.('aria-busy')
+  if (submitStatus) submitStatus.textContent = ''
+}
 
 // The rule checklist stays out of the way until a password is wrong: leaving the field with missing rules,
 // typing a full-length password that still misses one, or submitting. Once shown it ticks rules live and
@@ -153,15 +177,19 @@ form?.addEventListener('submit', async (e) => {
   ;(window as any).posthog?.capture('website_signup_submit')
   if (emailExistsAlert) emailExistsAlert.hidden = true
 
-  // Validate email format
-  if (!isValidEmail(email.value.trim())) {
+  // Pasted addresses often carry spaces: use the trimmed value everywhere.
+  const trimmedEmail = email.value.trim()
+  if (!isValidEmail(trimmedEmail)) {
+    email.setAttribute?.('aria-invalid', 'true')
+    email.focus?.()
     return Toastify({
-      text: 'Please enter a valid email address',
+      text: pageText('registerInvalidEmail') || INVALID_EMAIL_FALLBACK,
       style: {
         background: '#e7000b',
       },
     }).showToast()
   }
+  email.removeAttribute?.('aria-invalid')
 
   const passwordErrors = getPasswordRequirementErrors(password.value)
   if (passwordErrors.length > 0) {
@@ -180,10 +208,12 @@ form?.addEventListener('submit', async (e) => {
 
   isSubmitting = true
   submitButton.disabled = true
+  setSubmitLabel(pageText('registerSubmitting'))
   const captchaWidget = document.querySelector('.cf-turnstile')
   if (captchaWidget && !(await waitForCaptchaId())) {
     isSubmitting = false
     submitButton.disabled = false
+    restoreSubmitLabel()
     // The usual cause is an unticked "Verify you are human" box: point at it instead of suggesting a refresh that wipes the form.
     ;(window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'captcha_missing' })
     ;(captchaWidget as HTMLElement).scrollIntoView?.({ block: 'center', behavior: 'smooth' })
@@ -198,7 +228,7 @@ form?.addEventListener('submit', async (e) => {
     // Bounded inside getRegistrationDevice: a slow or failed parser download never blocks the signup.
     const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
     user = await registerUser({
-      email: email.value,
+      email: trimmedEmail,
       password: password.value,
       captcha_token: getCaptchaId() || undefined,
       ...device,
@@ -207,6 +237,7 @@ form?.addEventListener('submit', async (e) => {
   } catch (error) {
     isSubmitting = false
     submitButton.disabled = false
+    restoreSubmitLabel()
     ;(window as any).turnstile?.reset?.()
     const code = error instanceof RegisterApiError ? error.code : 'transport'
     ;(window as any).posthog?.capture('website_signup_error', { stage: 'auth', code })
@@ -227,18 +258,24 @@ form?.addEventListener('submit', async (e) => {
       },
     }).showToast()
   }
-  // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
-  await (window as any).capgoThirdParty?.ready(1500)
-  await trackOpenAIRegistration((user as any)?.user?.id)
-  if ((window as any).datafast) {
-    ;(window as any).datafast('signup', { email: email.value })
-  }
-  if ((window as any).posthog) {
-    ;(window as any).posthog.capture('user_signed_up', {
-      signup_confirmation: 'client',
-      email: email.value,
-      ...getSignupAttributionForEvents(),
-    })
+  // The account exists from here on: confirm it, and never let a tracker error keep the visitor on this page.
+  setSubmitLabel(pageText('registerRedirecting'))
+  try {
+    // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
+    await (window as any).capgoThirdParty?.ready(1500)
+    await trackOpenAIRegistration((user as any)?.user?.id)
+    if ((window as any).datafast) {
+      ;(window as any).datafast('signup', { email: trimmedEmail })
+    }
+    if ((window as any).posthog) {
+      ;(window as any).posthog.capture('user_signed_up', {
+        signup_confirmation: 'client',
+        email: trimmedEmail,
+        ...getSignupAttributionForEvents(),
+      })
+    }
+  } catch (error) {
+    console.error('Signup tracking failed', error)
   }
   const consoleUrl = new URL('https://console.capgo.app/login/')
   consoleUrl.searchParams.set('access_token', user.session.access_token)
@@ -247,3 +284,5 @@ form?.addEventListener('submit', async (e) => {
   await new Promise((resolve) => setTimeout(resolve, 400))
   window.location.href = consoleUrl.toString()
 })
+
+if (form) form.noValidate = true

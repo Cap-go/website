@@ -145,7 +145,7 @@ async function assertProductHeroCtaCanary(page) {
   await page.setContent(`<!doctype html>
     <div class="product-hero">
       <div style="background:#fff;padding:24px">
-        <a class="bg-gray-950" href="#" role="button" id="pricing-cta-canary">14-day unlimited free trial</a>
+        <a class="bg-gray-950" href="#" role="button" id="pricing-cta-canary">Start 14-day free trial</a>
       </div>
     </div>`)
   await page.addStyleTag({ path: path.join(ROOT, 'apps/web/src/styles/product-surface.css') })
@@ -298,6 +298,8 @@ async function main() {
   const config = JSON.parse(await Bun.file(CONFIG_PATH).text())
   const suite = config.suites.find((item) => item.name === 'web')
   if (!suite) throw new Error('visual-diff.config.json is missing the web suite')
+  // Checking zero routes would print "passed" without looking at any page.
+  if (!Array.isArray(suite.routes) || suite.routes.length === 0) throw new Error('visual-diff.config.json web suite has no routes to check')
 
   const distDir = path.join(ROOT, suite.distDir)
   if (!(await pathExists(path.join(distDir, 'index.html')))) {
