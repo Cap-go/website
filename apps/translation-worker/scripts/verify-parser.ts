@@ -952,7 +952,10 @@ try {
   await worker.queue({ messages: [{ body: { ...translationJobs[1], reason: 'stale', sourceHash: 'markup-changed' } as any }] }, env as any)
   const rebuiltHtml = await (await worker.fetch(request, env as any)).text()
   assert(capturedAiPayload === null, 'A markup-only rebuild called Workers AI')
-  assert(rebuiltHtml.includes('new-build.css') && rebuiltHtml.includes('Leggi le guide') && rebuiltHtml.includes('Chi siamo'), 'A markup-only rebuild lost its translations or the new markup')
+  assert(
+    rebuiltHtml.includes('new-build.css') && rebuiltHtml.includes('Leggi le guide') && rebuiltHtml.includes('Chi siamo'),
+    'A markup-only rebuild lost its translations or the new markup',
+  )
 
   const staleBlogUrl = new URL('https://capgo.app/de/blog/capacitor-app-initialization-step-by-step-guide/')
   const staleBlogCacheKey = __translationWorkerTest.cacheKeyFor(staleBlogUrl, 'de')
@@ -1546,7 +1549,13 @@ try {
 
   const kept = createMemoryEnv((text) => text)
   await __translationWorkerTest.translateBatchWithMemory(kept.env, 'fr', ['Capgo CLI'])
-  assert(kept.memory().map((key) => kept.store.get(key)).join() === 'Capgo CLI', 'A name the model kept in English was not remembered')
+  assert(
+    kept
+      .memory()
+      .map((key) => kept.store.get(key))
+      .join() === 'Capgo CLI',
+    'A name the model kept in English was not remembered',
+  )
 
   const unchangedLabel = createMemoryEnv((text) => text)
   await __translationWorkerTest.translateBatchWithMemory(unchangedLabel.env, 'fr', ['Pricing'])
@@ -1597,7 +1606,10 @@ try {
   const collected = new Map<string, string>()
   await __translationWorkerTest.translateBatchWithMemory(collecting.env, 'fr', ['Channels route devices to bundles', 'Overview'], '', collected)
   assert(
-    [...collected].filter(([name]) => !name.startsWith('miss:')).map(([, value]) => value).join() === 'Fr Channels route devices to bundles',
+    [...collected]
+      .filter(([name]) => !name.startsWith('miss:'))
+      .map(([, value]) => value)
+      .join() === 'Fr Channels route devices to bundles',
     'Page memory kept a fallback as a translation or missed a new translation',
   )
   const pageMiss = [...collected].find(([name]) => name.startsWith('miss:'))
@@ -1842,25 +1854,46 @@ try {
       DOCS: { fetch: async (request: Request) => (pages[new URL(request.url).pathname] ? new Response(pages[new URL(request.url).pathname]) : new Response('', { status: 404 })) },
     }) as unknown as Parameters<typeof __translationWorkerTest.untranslatablePageReason>[0]
   const gateEnv = sitemapEnv({
-    '/sitemap-index.xml': '<sitemapindex><sitemap><loc>https://capgo.app/sitemap-0.xml</loc></sitemap><sitemap><loc>https://capgo.app/sitemap-docs-0.xml</loc></sitemap></sitemapindex>',
+    '/sitemap-index.xml':
+      '<sitemapindex><sitemap><loc>https://capgo.app/sitemap-0.xml</loc></sitemap><sitemap><loc>https://capgo.app/sitemap-docs-0.xml</loc></sitemap></sitemapindex>',
     '/sitemap-0.xml': '<urlset><url><loc>https://capgo.app/pricing/</loc></url><url><loc>https://capgo.app/fr/pricing/</loc></url></urlset>',
     '/sitemap-docs-0.xml': '<urlset><url><loc>https://capgo.app/docs/cli/</loc></url></urlset>',
   })
   const gateRequest = new Request('https://capgo.app/fr/pricing/')
   __translationWorkerTest.seedSitemapPathsForTest(null)
-  assert((await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml())) === null, 'A sitemap page was skipped')
-  assert((await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/ja/docs/cli'), gateHtml())) === null, 'A docs sitemap page without a trailing slash was skipped')
-  assert((await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/redirtest.acx/ai/'), gateHtml())) === 'not-in-sitemap', 'A bot probe path was translated')
   assert(
-    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml('<meta name="robots" content="noindex, follow">'))) === 'noindex',
+    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml())) === null,
+    'A sitemap page was skipped',
+  )
+  assert(
+    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/ja/docs/cli'), gateHtml())) === null,
+    'A docs sitemap page without a trailing slash was skipped',
+  )
+  assert(
+    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/redirtest.acx/ai/'), gateHtml())) === 'not-in-sitemap',
+    'A bot probe path was translated',
+  )
+  assert(
+    (await __translationWorkerTest.untranslatablePageReason(
+      gateEnv,
+      gateRequest,
+      new URL('https://capgo.app/fr/pricing/'),
+      gateHtml('<meta name="robots" content="noindex, follow">'),
+    )) === 'noindex',
     'A noindex page was translated',
   )
   assert(
-    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml('<meta name=robots content=noindex>'))) === 'noindex',
+    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml('<meta name=robots content=noindex>'))) ===
+      'noindex',
     'A noindex page with unquoted attributes was translated',
   )
   assert(
-    (await __translationWorkerTest.untranslatablePageReason(gateEnv, gateRequest, new URL('https://capgo.app/fr/pricing/'), gateHtml('<meta name="robots" content="index, follow, max-image-preview:none">'))) === null,
+    (await __translationWorkerTest.untranslatablePageReason(
+      gateEnv,
+      gateRequest,
+      new URL('https://capgo.app/fr/pricing/'),
+      gateHtml('<meta name="robots" content="index, follow, max-image-preview:none">'),
+    )) === null,
     'A max-image-preview:none directive was read as noindex',
   )
   __translationWorkerTest.seedSitemapPathsForTest(null)
@@ -1871,7 +1904,13 @@ try {
   assert(sitemapFailed, 'A missing sitemap did not fail so the queue retries later')
   for (const [label, pages] of [
     ['empty', { '/sitemap-index.xml': '<sitemapindex><sitemap><loc>https://capgo.app/sitemap-0.xml</loc></sitemap></sitemapindex>', '/sitemap-0.xml': '<urlset></urlset>' }],
-    ['soft-404', { '/sitemap-index.xml': '<sitemapindex><sitemap><loc>https://capgo.app/sitemap-0.xml</loc></sitemap></sitemapindex>', '/sitemap-0.xml': '<!doctype html><html><body>Not found</body></html>' }],
+    [
+      'soft-404',
+      {
+        '/sitemap-index.xml': '<sitemapindex><sitemap><loc>https://capgo.app/sitemap-0.xml</loc></sitemap></sitemapindex>',
+        '/sitemap-0.xml': '<!doctype html><html><body>Not found</body></html>',
+      },
+    ],
   ] as const) {
     __translationWorkerTest.seedSitemapPathsForTest(null)
     let failed = false
@@ -1897,3 +1936,311 @@ try {
 }
 console.log('Sitemap gate checks passed')
 
+// Model freshness + cost optimization tests.
+{
+  assert(
+    __translationWorkerTest.DEFAULT_MODEL === '@cf/deepseek-ai/deepseek-v4.1-flash-1017',
+    'Default translation model should use fresh DeepSeek V4.1 Flash (created 2026-10-17)',
+  )
+  assert(__translationWorkerTest.aiRequestOptions(__translationWorkerTest.DEFAULT_MODEL).reasoning_effort === 'none', 'Default translation model must disable reasoning')
+
+  // Unchanged proper nouns (2-24 words) must NOT trigger wasted single-text AI retries.
+  let properNounAiCalls = 0
+  const properNounStore = new Map<string, string>()
+  const properNounEnv = {
+    AI: {
+      run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+        properNounAiCalls += 1
+        const payload = JSON.parse(input.messages[1].content) as { items?: Array<{ id: string; text: string }>; text?: string }
+        if (payload.text !== undefined) {
+          throw new Error('Unchanged proper noun triggered a redundant single-text AI call')
+        }
+        return {
+          response: JSON.stringify({
+            translations: Object.fromEntries((payload.items ?? []).map((item) => [item.id, item.text])),
+          }),
+        }
+      },
+    },
+    TRANSLATION_STORE: {
+      get: async (key: string) => (properNounStore.has(key) ? { text: async () => properNounStore.get(key) as string } : null),
+      put: async (key: string, value: string) => {
+        properNounStore.set(key, value)
+      },
+      delete: async (key: string) => {
+        properNounStore.delete(key)
+      },
+    },
+  } as unknown as Parameters<typeof __translationWorkerTest.translateBatchWithMemory>[0]
+  __translationWorkerTest.clearIsolateTranslationMemory()
+  const properNounResult = await __translationWorkerTest.translateBatchWithMemory(properNounEnv, 'fr', ['Apple App Store', 'Google Play Store', 'Apple App Store'])
+  assert(properNounResult.join('|') === 'Apple App Store|Google Play Store|Apple App Store', 'Proper noun batch did not preserve output order')
+  assert(properNounAiCalls === 1, `Expected 1 batch AI call for unchanged proper nouns, got ${properNounAiCalls}`)
+}
+
+// Durable Object daily AI budget circuit breaker + UTC day reset + coordinator /defer.
+{
+  const budgetStorage = new Map<string, unknown>()
+  const deferredQueues: unknown[] = []
+  const budgetCoordinator = new TranslationCoordinator(
+    {
+      storage: {
+        get: async (key: string) => budgetStorage.get(key),
+        put: async (key: string, value: unknown) => {
+          budgetStorage.set(key, value)
+        },
+        delete: async (key: string) => budgetStorage.delete(key),
+      },
+    },
+    {
+      TRANSLATION_QUEUE: {
+        send: async (message: unknown) => {
+          deferredQueues.push(message)
+        },
+      },
+    } as any,
+  )
+
+  const consume = async (tokens: number, callLimit: number, tokenLimit: number) =>
+    (await (
+      await budgetCoordinator.fetch(
+        new Request('https://translation-coordinator/budget/consume', {
+          method: 'POST',
+          body: JSON.stringify({ tokens, callLimit, tokenLimit }),
+        }),
+      )
+    ).json()) as { allowed: boolean; calls: number; tokens: number; resetAt: number }
+
+  const first = await consume(1000, 2, 2500)
+  assert(first.allowed && first.calls === 1 && first.tokens === 1000, 'First budget consume should succeed')
+  const second = await consume(1000, 2, 2500)
+  assert(second.allowed && second.calls === 2 && second.tokens === 2000, 'Second budget consume should succeed')
+  const thirdCallBlocked = await consume(100, 2, 2500)
+  assert(!thirdCallBlocked.allowed && thirdCallBlocked.calls === 2, 'Call limit did not trip circuit breaker')
+  const tokenBlocked = await consume(600, 10, 2500)
+  assert(!tokenBlocked.allowed && tokenBlocked.tokens === 2000, 'Token limit did not trip circuit breaker')
+
+  // Advancing past UTC midnight resets the daily counter automatically.
+  const realNow = Date.now
+  try {
+    Date.now = () => first.resetAt + 1000
+    const nextDay = await consume(1000, 2, 2500)
+    assert(nextDay.allowed && nextDay.calls === 1 && nextDay.tokens === 1000, 'Daily AI budget did not reset on the next UTC day')
+  } finally {
+    Date.now = realNow
+  }
+
+  // Coordinator /defer blocks re-enqueueing until deferUntil, then allows re-enqueueing after UTC reset.
+  const deferJob = {
+    url: 'https://capgo.app/fr/budget-test/',
+    locale: 'fr',
+    cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+    reason: 'stale',
+    sourceHash: '1'.repeat(64),
+  }
+  const enqRes = await budgetCoordinator.fetch(new Request('https://translation-coordinator/enqueue', { method: 'POST', body: JSON.stringify(deferJob) }))
+  assert((await enqRes.json()).queued === true, 'Initial enqueue before defer failed')
+  const queuedJob = deferredQueues[0] as Record<string, unknown>
+  const claimedJob = { ...queuedJob, attemptId: 'budget-attempt' }
+  const claimRes = await budgetCoordinator.fetch(new Request('https://translation-coordinator/claim', { method: 'POST', body: JSON.stringify(claimedJob) }))
+  assert((await claimRes.json()).claimed === true, 'Could not claim job before defer')
+  const deferUntil = Date.now() + 6 * 60 * 60 * 1000
+  const deferRes = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/defer', {
+      method: 'POST',
+      body: JSON.stringify({ ...claimedJob, deferUntil }),
+    }),
+  )
+  assert((await deferRes.json()).cleared === true, 'Coordinator /defer did not clear active lease')
+  const blockedPriority = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/enqueue', {
+      method: 'POST',
+      body: JSON.stringify({ ...deferJob, priority: true, sourceHash: '2'.repeat(64) }),
+    }),
+  )
+  assert((await blockedPriority.json()).queued === false, 'Deferred job was re-enqueued before deferUntil')
+  try {
+    Date.now = () => deferUntil + 1000
+    const afterReset = await budgetCoordinator.fetch(new Request('https://translation-coordinator/enqueue', { method: 'POST', body: JSON.stringify(deferJob) }))
+    assert((await afterReset.json()).queued === true, 'Deferred job could not re-enqueue after deferUntil passed')
+  } finally {
+    Date.now = realNow
+  }
+}
+
+// End-to-end R2 op reduction, page-wide missing-segment batching, Cache API fronting, and budget fail-open.
+{
+  const savedCaches = Object.getOwnPropertyDescriptor(globalThis, 'caches')
+  const edgeStore = new Map<string, Response>()
+  const edgeKeyOf = (key: RequestInfo | URL): string => (typeof key === 'string' ? key : key instanceof URL ? key.toString() : key.url)
+  Object.defineProperty(globalThis, 'caches', {
+    configurable: true,
+    value: {
+      default: {
+        match: async (key: RequestInfo | URL) => edgeStore.get(edgeKeyOf(key))?.clone(),
+        put: async (key: RequestInfo | URL, response: Response) => {
+          edgeStore.set(edgeKeyOf(key), response.clone())
+        },
+        delete: async (key: RequestInfo | URL) => edgeStore.delete(edgeKeyOf(key)),
+      },
+    },
+  })
+  try {
+    const r2 = new Map<string, string>()
+    const r2Stats = { gets: 0, puts: 0, deletes: 0, stateGets: 0, statePuts: 0, stateDeletes: 0, memoryGets: 0 }
+    let aiCallCount = 0
+    const aiBatchSizes: number[] = []
+    const makeHtml = (topText: string, bottomText: string, assetHash: string) =>
+      `<!doctype html><html lang="en"><head><title>Capgo Cost Test</title><link rel="stylesheet" href="/_astro/app.${assetHash}.css"></head><body><nav><a href="/pricing/">Pricing</a><a href="/blog/">Blog</a><a href="/enterprise/">Enterprise</a></nav><main><h1>${topText}</h1>${Array.from({ length: 45 }, (_, i) => `<p>Shared paragraph number ${i} explains reliable mobile live updates for teams.</p>`).join('')}<p>${bottomText}</p></main></body></html>`
+
+    let currentHtml = makeHtml('Top heading original', 'Bottom copy original', 'aaa111')
+    const testEnv = {
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+          aiCallCount += 1
+          const payload = JSON.parse(input.messages[1].content) as { items?: Array<{ id: string; text: string }>; text?: string }
+          if (payload.text !== undefined) return { response: `FR ${payload.text}` }
+          const items = payload.items ?? []
+          aiBatchSizes.push(items.length)
+          return {
+            response: JSON.stringify({
+              translations: Object.fromEntries(items.map((item) => [item.id, `FR ${item.text}`])),
+            }),
+          }
+        },
+      },
+      WEB: {
+        fetch: async () => new Response(currentHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+      },
+      DOCS: {
+        fetch: async () => new Response('', { status: 404 }),
+      },
+      TRANSLATION_QUEUE: {
+        send: async () => {},
+      },
+      TRANSLATION_STORE: {
+        get: async (key: string) => {
+          r2Stats.gets += 1
+          if (key.startsWith('state/')) r2Stats.stateGets += 1
+          if (key.startsWith('memory/')) r2Stats.memoryGets += 1
+          const val = r2.get(key)
+          return val === undefined ? null : { text: async () => val }
+        },
+        put: async (key: string, value: string) => {
+          r2Stats.puts += 1
+          if (key.startsWith('state/')) r2Stats.statePuts += 1
+          r2.set(key, value)
+        },
+        delete: async (key: string) => {
+          r2Stats.deletes += 1
+          if (key.startsWith('state/')) r2Stats.stateDeletes += 1
+          r2.delete(key)
+        },
+      },
+    }
+
+    const job = {
+      url: 'https://capgo.app/fr/cost-opt/',
+      locale: 'fr',
+      cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+      reason: 'miss',
+    }
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    await worker.queue({ messages: [{ body: job as any }] }, testEnv as any)
+    assert(r2Stats.stateGets === 0 && r2Stats.statePuts === 0 && r2Stats.stateDeletes === 0, 'Initial single-job page translation performed unnecessary state/ R2 operations')
+
+    // Deploy changes asset hash AND edits 2 strings at opposite ends of a 50-segment page:
+    // page-wide missing-segment batching must translate BOTH in ONE single Workers AI call,
+    // with ZERO state/ R2 ops and ZERO memory/ R2 GETs (all unchanged segments come from pageMemory).
+    currentHtml = makeHtml('Top heading edited today', 'Bottom copy edited today', 'bbb222')
+    r2Stats.gets = r2Stats.puts = r2Stats.deletes = r2Stats.stateGets = r2Stats.statePuts = r2Stats.stateDeletes = r2Stats.memoryGets = 0
+    aiCallCount = 0
+    aiBatchSizes.length = 0
+    edgeStore.clear()
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    await worker.queue({ messages: [{ body: { ...job, reason: 'stale', sourceHash: 'deploy-2' } as any }] }, testEnv as any)
+    assert(aiCallCount === 1, `Expected 1 combined AI call for 2 scattered edited segments, got ${aiCallCount}`)
+    assert(aiBatchSizes[0] === 2, `Expected the single AI call to contain only the 2 edited segments, got ${aiBatchSizes[0]}`)
+    assert(r2Stats.stateGets === 0 && r2Stats.statePuts === 0 && r2Stats.stateDeletes === 0, 'Deploy rebuild performed unnecessary state/ R2 operations')
+    // 2 memory GETs + 2 miss GETs for the 2 brand-new segments; 0 memory GETs for the 48 unchanged segments.
+    assert(r2Stats.memoryGets <= 4, `Expected <=4 memory R2 GETs for 2 new segments, got ${r2Stats.memoryGets}`)
+
+    // Cache API fronts R2 memory reads across cold isolates: a brand-new URL reusing those segments
+    // hits caches.default instead of R2.
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    const footerText = 'Shared paragraph number 0 explains reliable mobile live updates for teams.'
+    const footerKey = await __translationWorkerTest.translationMemoryKey('fr', footerText, '')
+    // Seed edge cache via one read, then clear isolate memory and verify 0 R2 reads on the next call.
+    await __translationWorkerTest.translateBatchWithMemory(testEnv as any, 'fr', [footerText])
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    const memoryGetsBeforeEdgeHit = r2Stats.memoryGets
+    const edgeReused = await __translationWorkerTest.translateBatchWithMemory(testEnv as any, 'fr', [footerText])
+    assert(edgeReused[0] === `FR ${footerText}`, 'Edge-cached memory entry returned wrong translation')
+    assert(r2Stats.memoryGets === memoryGetsBeforeEdgeHit, 'Memory entry cached in caches.default still hit R2')
+    assert(edgeStore.has(__translationWorkerTest.memoryCacheKey(footerKey).url), 'Memory entry was not stored in caches.default')
+
+    // Negative R2 miss cache: repeated hits to an untranslated URL only check R2 once within 30s.
+    const missingUrl = 'https://capgo.app/fr/bot-hammer-missing/'
+    const getsBeforeMissBurst = r2Stats.gets
+    await worker.fetch(new Request(missingUrl), testEnv as any)
+    await worker.fetch(new Request(missingUrl), testEnv as any)
+    await worker.fetch(new Request(missingUrl), testEnv as any)
+    assert(r2Stats.gets - getsBeforeMissBurst === 1, `Expected 1 R2 GET for repeated missing-page burst, got ${r2Stats.gets - getsBeforeMissBurst}`)
+
+    // Daily AI budget circuit breaker in queue: when tripped, ACK without retrying and keep serving existing page!
+    let retriedOnBudget = false
+    const budgetEnv = {
+      ...testEnv,
+      TRANSLATION_DAILY_AI_CALL_LIMIT: '1',
+      AI: {
+        run: async () => {
+          throw new Error('AI should not run once daily budget is exhausted')
+        },
+      },
+    }
+    // Exhaust the 1-call isolate budget for budgetEnv using a single dummy call first.
+    let exhaustedCalls = 0
+    const limitedEnv = {
+      ...testEnv,
+      TRANSLATION_DAILY_AI_CALL_LIMIT: '1',
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+          exhaustedCalls += 1
+          const payload = JSON.parse(input.messages[1].content) as { items: Array<{ id: string; text: string }> }
+          return { response: JSON.stringify({ translations: Object.fromEntries(payload.items.map((i) => [i.id, `FR ${i.text}`])) }) }
+        },
+      },
+    }
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    await __translationWorkerTest.translateBatchWithMemory(limitedEnv as any, 'fr', ['Unique budget seed one'])
+    assert(exhaustedCalls === 1, 'First call within budget did not execute')
+    currentHtml = makeHtml('Brand new budget blocked heading', 'Brand new budget blocked footer', 'ccc333')
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: { ...job, reason: 'stale', sourceHash: 'deploy-3' } as any,
+            retry: () => {
+              retriedOnBudget = true
+            },
+          },
+        ],
+      },
+      limitedEnv as any,
+    )
+    assert(exhaustedCalls === 1, 'Queue job called Workers AI after daily budget was exhausted')
+    assert(!retriedOnBudget, 'Budget-exceeded queue job retried in a loop instead of deferring')
+    // Existing translated page from deploy-2 is still served cleanly (fail open).
+    const failOpenTasks: Promise<unknown>[] = []
+    const failOpenResponse = await worker.fetch(new Request('https://capgo.app/fr/cost-opt/'), budgetEnv as any, {
+      waitUntil: (task: Promise<unknown>) => failOpenTasks.push(task),
+    })
+    await Promise.all(failOpenTasks)
+    const failOpenBody = await failOpenResponse.text()
+    assert(failOpenResponse.status === 200 && failOpenBody.includes('FR Top heading edited today'), 'Existing translated page was not preserved when budget tripped')
+  } finally {
+    if (savedCaches) Object.defineProperty(globalThis, 'caches', savedCaches)
+    else delete (globalThis as { caches?: unknown }).caches
+  }
+}
+console.log('Cost optimization and circuit breaker checks passed')
