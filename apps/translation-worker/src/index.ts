@@ -3861,6 +3861,8 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     await caches.default.delete(pageR2MissKeyFor(requestUrl, locale))
     await caches.default.delete(sourceCheckKeyFor(requestUrl, locale))
     await caches.default.delete(englishSourceHtmlKeyFor(requestUrl))
+    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+    await caches.default.delete(translationReadinessCacheKey(requestUrl))
   } catch (error) {
     console.error('Failed to purge translated page edge cache', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
   }
@@ -4176,8 +4178,13 @@ async function refreshCacheIncrementally(
   const source = await loadSourceHtml(renderRequest, env, requestUrl, locale)
   if (source.type === 'response') {
     if (source.response.status === 404 || source.response.status === 410) {
-      // Complete terminal error jobs without persisting 404/410 responses into R2 or edge cache.
-      await deletePartialTranslationStateSafely(env, requestUrl, locale)
+      // Purge any previously stored translation so removed pages stop serving stale 200s,
+      // while still avoiding caching 404/410 error responses in R2 or edge cache.
+      if (storedPage !== null) {
+        await purgeTranslatedPageCache(env, requestUrl, locale)
+      } else {
+        await cleanupPartialStateIfNeeded()
+      }
       return true
     }
     if (isStableTerminalResponse(source.response)) {
