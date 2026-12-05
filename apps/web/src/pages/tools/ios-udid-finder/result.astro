@@ -115,6 +115,9 @@ const secondaryButtonClass =
   type LoadResult = { payload: Payload | null; freshAttemptFailed: boolean }
 
   let current: Payload | null = null
+  // False when storage refused a write, so the saved entry may belong to an older device. Memory survives a back-forward
+  // cache restore, so pageshow can refuse to trust storage even if it becomes readable again.
+  let sessionTrusted = true
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
@@ -341,7 +344,7 @@ const secondaryButtonClass =
   }
 
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', async () => {
-    writeSession(null)
+    if (!writeSession(null)) sessionTrusted = false
     render(null)
     await clearBackupCookie()
   })
@@ -362,13 +365,17 @@ const secondaryButtonClass =
 
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) render(readSession())
+    if (event.persisted) render(sessionTrusted ? readSession() : null)
   })
 
   void loadPayload().then(({ payload, freshAttemptFailed }) => {
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
-    if (payload && !writeSession(payload)) writeSession(null)
-    else if (!payload && freshAttemptFailed) writeSession(null)
+    if (payload && !writeSession(payload)) {
+      writeSession(null)
+      sessionTrusted = false
+    } else if (!payload && freshAttemptFailed && !writeSession(null)) {
+      sessionTrusted = false
+    }
     render(payload)
     announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
   })
