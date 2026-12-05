@@ -19,14 +19,16 @@ const privacyHref = getRelativeLocaleUrl(locale, 'privacy/')
 
 <form
   id="security-advisory-subscribe-form"
+  method="post"
   class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start"
-  data-success-message={m.cplus_sec_subscribe_success({}, { locale })}
-  data-invalid-email-message={m.cplus_sec_subscribe_invalid_email({}, { locale })}
-  data-unavailable-message={m.cplus_sec_subscribe_unavailable({}, { locale })}
-  data-network-message={m.cplus_sec_subscribe_network({}, { locale })}
-  data-loading-message={m.cplus_sec_subscribe_loading({}, { locale })}
-  data-captcha-required-message={m.cplus_sec_subscribe_captcha_required({}, { locale })}
 >
+  <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
+  <span id="security-advisory-msg-success" hidden>{m.cplus_sec_subscribe_success({}, { locale })}</span>
+  <span id="security-advisory-msg-invalid-email" hidden>{m.cplus_sec_subscribe_invalid_email({}, { locale })}</span>
+  <span id="security-advisory-msg-unavailable" hidden>{m.cplus_sec_subscribe_unavailable({}, { locale })}</span>
+  <span id="security-advisory-msg-network" hidden>{m.cplus_sec_subscribe_network({}, { locale })}</span>
+  <span id="security-advisory-msg-loading" hidden>{m.cplus_sec_subscribe_loading({}, { locale })}</span>
+  <span id="security-advisory-msg-captcha-required" hidden>{m.cplus_sec_subscribe_captcha_required({}, { locale })}</span>
   <div class="min-w-0 flex-1 space-y-3">
     <div>
       <label for="security-advisory-email" class="sr-only">
@@ -34,7 +36,6 @@ const privacyHref = getRelativeLocaleUrl(locale, 'privacy/')
       </label>
       <input
         id="security-advisory-email"
-        name="email"
         type="email"
         autocomplete="email"
         required
@@ -57,7 +58,7 @@ const privacyHref = getRelativeLocaleUrl(locale, 'privacy/')
   </div>
   <button
     type="submit"
-    class="inline-flex shrink-0 items-center justify-center rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none sm:self-start"
+    class="inline-flex shrink-0 items-center justify-center rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none disabled:cursor-wait disabled:opacity-70 sm:self-start"
   >
     {m.cplus_sec_subscribe_cta({}, { locale })}
   </button>

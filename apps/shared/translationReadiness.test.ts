@@ -284,13 +284,18 @@ test('manifest updates preserve legacy locales, skip redundant PUTs, and handle 
     [germanKey]: JSON.stringify(german),
   })
 
-  // Removing a non-ready locale when no manifest exists does zero probes and zero PUTs.
-  expect(await updateTranslationReadinessManifest(store, url, 'fr', false)).toBe(false)
-  expect(stats.gets).toBe(1)
-  expect(stats.puts).toBe(0)
-  expect(objects.has(manifestKey)).toBe(false)
+  // Removing a locale when no manifest exists still creates an authoritative manifest
+  // (excluding that locale while preserving legacy ready locales) so an overlapping cold
+  // reader backfill cannot resurrect the purged locale.
+  expect(await updateTranslationReadinessManifest(store, url, 'fr', false)).toBe(true)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de'])
+  const putsAfterRemoveInit = stats.puts
 
-  // Marking French ready on a legacy page initializes the manifest while keeping existing German.
+  // Repeated non-ready update on an existing manifest skips writing (0 R2 PUTs).
+  expect(await updateTranslationReadinessManifest(store, url, 'fr', false)).toBe(false)
+  expect(stats.puts).toBe(putsAfterRemoveInit)
+
+  // Marking French ready updates the manifest while keeping existing German.
   expect(await updateTranslationReadinessManifest(store, frenchUrl, 'fr', true)).toBe(true)
   expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de', 'fr'])
   const putsAfterInit = stats.puts
@@ -302,6 +307,43 @@ test('manifest updates preserve legacy locales, skip redundant PUTs, and handle 
   // Purging French removes it from the manifest while keeping German.
   expect(await updateTranslationReadinessManifest(store, frenchUrl, 'fr', false)).toBe(true)
   expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de'])
+})
+
+test('cold readiness probe overlapping a purge cannot resurrect a purged locale', async () => {
+  const frenchKey = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
+  const manifestKey = await translationReadinessManifestKey(url)
+  const {
+    store: baseStore,
+    objects,
+    stats,
+  } = createConditionalR2Store({
+    [frenchKey]: JSON.stringify(french),
+  })
+
+  // Reader starts cold before any manifest exists, reads French before deletion,
+  // then the purge deletes French and updates the manifest before the reader backfills.
+  let purgedDuringProbe = false
+  const racingStore: TranslationStoreReader = {
+    get: async (key: string) => {
+      const result = await baseStore.get(key)
+      if (!purgedDuringProbe && key === frenchKey) {
+        purgedDuringProbe = true
+        await baseStore.delete?.(frenchKey)
+        await updateTranslationReadinessManifest(baseStore, frenchUrl, 'fr', false)
+      }
+      return result
+    },
+    put: baseStore.put,
+    delete: baseStore.delete,
+  }
+
+  await readyTranslationLocales(racingStore, url)
+  expect(stats.rejectedPuts).toBeGreaterThanOrEqual(1)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en'])
+
+  // Subsequent cold readers must not see the purged French locale.
+  invalidateIsolateTranslationReadiness(baseStore, url)
+  expect(await readyTranslationLocales(baseStore, url)).toEqual(['en'])
 })
 
 test('concurrent manifest updates retry on ETag conflict without losing locales', async () => {

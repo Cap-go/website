@@ -47,7 +47,8 @@ const readCachedDownloads = async (): Promise<Record<string, number>> => {
   }
 }
 
-const hasCompleteCache = (cache: Record<string, number>, packageNames: string[]) => packageNames.every((name) => typeof cache[name] === 'number')
+const hasCompleteCache = (cache: Record<string, number>, packageNames: string[]) =>
+  packageNames.length > 0 && packageNames.every((name) => typeof cache[name] === 'number')
 
 const getRetryDelayMs = (response: Response, attempt: number) => {
   const retryAfter = response.headers.get('retry-after')
