@@ -9,7 +9,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 profile_path="${TMP_DIR}/profile.mobileconfig"
 curl -fsSL "$PROFILE_URL" -o "$profile_path"
 
-challenge="$(grep -oE 'callback\?challenge=[0-9a-f-]{36}' "$profile_path" | head -n1 | cut -d= -f2)"
+challenge="$(grep -aEo 'callback\?challenge=[0-9a-f-]{36}' "$profile_path" | head -n1 | cut -d= -f2)"
 if [[ -z "$challenge" ]]; then
   echo "Could not read challenge from profile at $PROFILE_URL" >&2
   exit 1
