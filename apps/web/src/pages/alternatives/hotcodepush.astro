@@ -1,0 +1,99 @@
+---
+import ComparisonPage from '@/components/comparison/ComparisonPage.astro'
+import Layout from '@/layouts/Layout.astro'
+import { productTestimonials } from '@/config/productTestimonials'
+import m from '@/copy/messages'
+import { hotcodepush } from '@/data/alternatives/hotcodepush'
+import { toIsoDate } from '@/data/pageDates'
+import { breadcrumbGraphOptions, buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
+import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const config = Astro.locals.runtimeConfig.public
+const competitor = hotcodepush
+const pageUrl = new URL(Astro.url.pathname, config.baseUrl).href
+const breadcrumbCrumbs = buildAlternativesPageBreadcrumbs(locale, config.baseUrl, competitor.name, 'alternatives/hotcodepush/')
+
+const isExternal = (href: string) => /^https?:\/\//.test(href)
+const resolveHref = (href: string) => (isExternal(href) ? href : getRelativeLocaleUrl(locale, href))
+
+const ranking = competitor.alternatives.map((item) => ({
+  name: item.name,
+  text: item.text,
+  href: resolveHref(item.href),
+  external: isExternal(item.href),
+}))
+
+const migration = {
+  ...competitor.migration,
+  links: [
+    { label: m.compare_quickstart_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/') },
+    { label: m.compare_plugins_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'plugins') },
+  ],
+}
+
+const related = [
+  { label: m.alternatives_index_card_title({ competitor: 'Capawesome Cloud' }, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives/capawesome') },
+  { label: 'Capacitor live update pricing compared', href: getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates') },
+  { label: m.alternatives({}, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives') },
+]
+
+const content = {
+  title: competitor.metaTitle,
+  description: competitor.metaDescription,
+  canonical: pageUrl,
+  url: pageUrl,
+  image: `${config.baseUrl}/capgo_social.png`,
+  keywords: competitor.keywords,
+  ldJSON: createLdJsonGraph(
+    config,
+    createWebPageLdJson(config, {
+      name: competitor.metaTitle,
+      description: competitor.metaDescription,
+      url: pageUrl,
+      datePublished: toIsoDate(competitor.publishedAt),
+      dateModified: toIsoDate(competitor.updatedAt),
+      inLanguage: locale,
+    }),
+    {
+      includeOrganization: true,
+      ...breadcrumbGraphOptions(breadcrumbCrumbs),
+      additionalEntities: [
+        createItemListLdJson(config, {
+          url: pageUrl,
+          name: m.compare_rank_title({ count: ranking.length + 1, competitor: competitor.name }, { locale }),
+          items: [
+            { name: 'Capgo', url: config.baseUrl, description: m.compare_rank_capgo_text({}, { locale }) },
+            ...ranking.map((item) => ({ name: item.name, url: new URL(item.href, config.baseUrl).href, description: item.text })),
+          ],
+        }),
+        createFAQPageLdJson(config, { url: pageUrl, questions: competitor.faq }),
+      ],
+    },
+  ),
+}
+---
+
+<Layout content={content}>
+  <ComparisonPage
+    competitor={competitor.name}
+    eyebrow={competitor.eyebrow}
+    heading={competitor.heading}
+    lead={competitor.lead}
+    verdict={competitor.verdict}
+    rows={competitor.rows}
+    sources={competitor.sources}
+    better={competitor.better}
+    ranking={ranking}
+    migration={migration}
+    faq={competitor.faq}
+    updatedAt={competitor.updatedAt}
+    notFor={competitor.notFor}
+    sourceFile="apps/web/src/data/alternatives/hotcodepush.ts"
+    testimonials={productTestimonials.liveUpdate}
+    related={related}
+    capgoIntro={m.capgo_product_one_liner({}, { locale })}
+    secondaryCta={{ label: m.compare_quickstart_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/') }}
+  />
+</Layout>

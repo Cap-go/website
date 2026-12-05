@@ -173,7 +173,13 @@ const related = [
     secondaryCta={{ label: m.compare_expo_secondary_cta({}, { locale }), href: liveUpdateUrl }}
   >
     <div slot="after-table" class="cmp-subsection">
-      <div class="section-head section-head--wide cmp-subhead">
+      <div class="section-head section-head--wide cmp-subhead" id="expo-or-capacitor-web-app">
+        <h3 class="cmp-h3">{m.compare_expo_webapp_title({}, { locale })}</h3>
+        <p class="lead">{m.compare_expo_webapp_lead({}, { locale })}</p>
+        <p>{m.compare_expo_webapp_p1({}, { locale })}</p>
+        <p>{m.compare_expo_webapp_p2({}, { locale })}</p>
+      </div>
+      <div class="section-head section-head--wide cmp-subhead mt-12">
         <div class="eyebrow eyebrow--blue">{m.compare_expo_map_eyebrow({}, { locale })}</div>
         <h3 class="cmp-h3">{m.compare_expo_map_title({}, { locale })}</h3>
         <p class="lead">{m.compare_expo_map_lead({}, { locale })}</p>

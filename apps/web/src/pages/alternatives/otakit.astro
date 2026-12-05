@@ -1,0 +1,210 @@
+---
+import ComparisonPage from '@/components/comparison/ComparisonPage.astro'
+import Layout from '@/layouts/Layout.astro'
+import { productTestimonials } from '@/config/productTestimonials'
+import m from '@/copy/messages'
+import { otakit } from '@/data/alternatives/otakit'
+import { toIsoDate } from '@/data/pageDates'
+import { breadcrumbGraphOptions, buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
+import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const config = Astro.locals.runtimeConfig.public
+const competitor = otakit
+const pageUrl = new URL(Astro.url.pathname, config.baseUrl).href
+const cheapestUrl = getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates')
+const breadcrumbCrumbs = buildAlternativesPageBreadcrumbs(locale, config.baseUrl, competitor.name, 'alternatives/otakit/')
+
+const isExternal = (href: string) => /^https?:\/\//.test(href)
+const resolveHref = (href: string) => (isExternal(href) ? href : getRelativeLocaleUrl(locale, href))
+
+const ranking = competitor.alternatives.map((item) => ({
+  name: item.name,
+  text: item.text,
+  href: resolveHref(item.href),
+  external: isExternal(item.href),
+}))
+
+const migration = {
+  ...competitor.migration,
+  links: [
+    { label: m.compare_quickstart_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/') },
+    { label: m.compare_plugins_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'plugins') },
+  ],
+}
+
+const related = [
+  { label: 'Capacitor live update pricing compared', href: cheapestUrl },
+  { label: m.live_update({}, { locale }), href: getRelativeLocaleUrl(locale, 'live-update') },
+  { label: m.alternatives({}, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives') },
+]
+
+const extraFaq = [
+  {
+    question: 'Does Capgo bill for bandwidth?',
+    answer:
+      'No. Capgo bandwidth is unlimited on every plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it, bills it, or charges overage. See https://capgo.app/pricing.md',
+  },
+]
+
+const content = {
+  title: competitor.metaTitle,
+  description: competitor.metaDescription,
+  canonical: pageUrl,
+  url: pageUrl,
+  image: `${config.baseUrl}/capgo_social.png`,
+  keywords: competitor.keywords,
+  ldJSON: createLdJsonGraph(
+    config,
+    createWebPageLdJson(config, {
+      name: competitor.metaTitle,
+      description: competitor.metaDescription,
+      url: pageUrl,
+      datePublished: toIsoDate(competitor.publishedAt),
+      dateModified: toIsoDate(competitor.updatedAt),
+      inLanguage: locale,
+    }),
+    {
+      includeOrganization: true,
+      ...breadcrumbGraphOptions(breadcrumbCrumbs),
+      additionalEntities: [
+        createItemListLdJson(config, {
+          url: pageUrl,
+          name: m.compare_rank_title({ count: ranking.length + 1, competitor: competitor.name }, { locale }),
+          items: [
+            { name: 'Capgo', url: config.baseUrl, description: m.compare_rank_capgo_text({}, { locale }) },
+            ...ranking.map((item) => ({ name: item.name, url: new URL(item.href, config.baseUrl).href, description: item.text })),
+          ],
+        }),
+        createFAQPageLdJson(config, { url: pageUrl, questions: [...competitor.faq, ...extraFaq] }),
+      ],
+    },
+  ),
+}
+---
+
+<Layout content={content}>
+  <ComparisonPage
+    competitor={competitor.name}
+    eyebrow={competitor.eyebrow}
+    heading={competitor.heading}
+    lead={competitor.lead}
+    verdict={competitor.verdict}
+    rows={competitor.rows}
+    sources={competitor.sources}
+    better={competitor.better}
+    ranking={ranking}
+    migration={migration}
+    faq={[...competitor.faq, ...extraFaq]}
+    updatedAt={competitor.updatedAt}
+    notFor={competitor.notFor}
+    sourceFile="apps/web/src/data/alternatives/otakit.ts"
+    testimonials={productTestimonials.liveUpdate}
+    related={related}
+    capgoIntro={m.capgo_product_one_liner({}, { locale })}
+    secondaryCta={{ label: m.compare_quickstart_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/') }}
+  >
+    <div slot="after-table" class="cmp-subsection">
+      <div class="section-head section-head--wide cmp-subhead">
+        <h3 class="cmp-h3">Capacitor live update price at four sizes</h3>
+        <p class="lead">
+          Subset of the full comparison (assumes four releases per month for OtaKit). Prices checked on December 5, 2026. Full table:
+          <a href={cheapestUrl}>Capacitor live update pricing compared</a>.
+        </p>
+      </div>
+      <div class="comp-wrap">
+        <table class="comp comp-prose cmp-table">
+          <caption class="cmp-caption">Monthly cost snapshot</caption>
+          <thead>
+            <tr>
+              <th scope="col">Monthly users</th>
+              <th scope="col">Capgo</th>
+              <th scope="col">OtaKit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1,000</th>
+              <td class="us">
+                <span class="cmp-cell-label">Capgo</span>
+                about $3 pay as you go or Solo $12/mo billed yearly ($14/mo monthly)
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">OtaKit</span>
+                $0 (within 5K updates/mo free tier)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">10,000</th>
+              <td class="us">
+                <span class="cmp-cell-label">Capgo</span>
+                Maker $33/mo billed yearly or about $30 pay as you go
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">OtaKit</span>
+                $10 Starter (40,000 updates)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">100,000</th>
+              <td class="us">
+                <span class="cmp-cell-label">Capgo</span>
+                Team $83/mo billed yearly
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">OtaKit</span>
+                $25/mo Pro billed yearly (400K within 1M included)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1,000,000</th>
+              <td class="us">
+                <span class="cmp-cell-label">Capgo</span>
+                Enterprise $208/mo billed yearly
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">OtaKit</span>
+                ~$175/mo est. ($25/mo Pro billed yearly + 3 × $50 one-time packs)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note text-sm">
+        Capgo sources: <a href="https://capgo.app/pricing.md">capgo.app/pricing.md</a> (checked 2026-12-05). OtaKit pricing: no
+        <a href="https://www.otakit.app/pricing">otakit.app/pricing</a> page (404 on 2026-12-05). Tiers from
+        <a href="https://www.otakit.app/blog/best-live-update-frameworks-for-capacitor-apps">OtaKit's Capacitor comparison post</a> (checked 2026-12-05).
+      </p>
+
+      <div class="section-head section-head--wide cmp-subhead mt-12">
+        <h3 class="cmp-h3">What OtaKit's comparison gets right and wrong about Capgo</h3>
+        <p class="lead">
+          Facts checked on December 5, 2026 against capgo.app/pricing.md and OtaKit's public comparison content (for example
+          <a href="https://www.otakit.app/blog/best-live-update-frameworks-for-capacitor-apps">best-live-update-frameworks-for-capacitor-apps</a>).
+        </p>
+      </div>
+      <ul class="cmp-list">
+        <li>
+          <strong>Bandwidth caps and overage:</strong> Wrong today. Capgo bandwidth is unlimited and never billed on plans or pay-as-you-go credits
+          (<a href="https://capgo.app/pricing.md">capgo.app/pricing.md</a>, checked 2026-12-05).
+        </li>
+        <li>
+          <strong>Three billing meters (MAU, bandwidth, storage):</strong> Partially wrong. Capgo meters MAU and storage above allowances; bandwidth is not billed.
+        </li>
+        <li>
+          <strong>Listed Capgo plan prices ($12 / $33 / $83 / $208 yearly):</strong> Correct for Solo, Maker, Team, and Enterprise yearly equivalents in OtaKit's post.
+        </li>
+        <li>
+          <strong>Pay as you go from $5:</strong> Correct ($3 per 1,000 MAU on credits).
+        </li>
+        <li>
+          <strong>Update checks call Capgo's API and MAU counts devices:</strong> Correct in substance. Devices contact Capgo's update endpoint; MAU counts unique devices per billing cycle. Device IDs are used for rollouts and support, not for advertising.
+        </li>
+        <li>
+          <strong>Native builds and store publishing:</strong> Correct. Capgo includes cloud native builds and store submission; OtaKit is OTA only.
+        </li>
+      </ul>
+    </div>
+  </ComparisonPage>
+</Layout>

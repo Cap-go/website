@@ -43,6 +43,61 @@ function renderTiers(credits: CreditStep[], type: string): string {
   return [`### ${config.title}`, '', `| Usage above plan allowance | Price |`, '| --- | --- |', ...rows].join('\n')
 }
 
+function planByName(plans: Plan[], name: string): Plan | undefined {
+  return plans.find((plan) => plan.name === name)
+}
+
+function yearlyBilledMonthly(plan: Plan | undefined): string {
+  if (!plan?.price_y) return '—'
+  return `$${Math.round(plan.price_y / 12)}/month billed yearly`
+}
+
+function paygMauEstimate(credits: CreditStep[], users: number): string {
+  const step = credits
+    .filter((credit) => credit.type === 'mau')
+    .sort((a, b) => a.step_min - b.step_min)[0]
+  if (!step) return '—'
+  const cost = (creditDisplayPrice(step) * users) / 1000
+  const rounded = Number(cost.toFixed(cost < 10 ? 2 : 0))
+  return `about $${rounded.toLocaleString('en-US')}`
+}
+
+function renderCapgoCostScaleRows(plans: Plan[], credits: CreditStep[]): string[] {
+  const solo = planByName(plans, 'Solo')
+  const maker = planByName(plans, 'Maker')
+  const team = planByName(plans, 'Team')
+  const enterprise = planByName(plans, 'Enterprise')
+  const tiers = [
+    {
+      usersLabel: '1,000',
+      planLabel: `Solo (${(solo?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 1000)})`,
+      plan: solo,
+      builds: 'Yes on Solo; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '10,000',
+      planLabel: `Maker (${(maker?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 10000)})`,
+      plan: maker,
+      builds: 'Yes on Maker; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '100,000',
+      planLabel: `Team (${(team?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: team,
+      builds: 'Yes',
+    },
+    {
+      usersLabel: '1,000,000',
+      planLabel: `Enterprise (${(enterprise?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: enterprise,
+      builds: 'Yes',
+    },
+  ]
+  return tiers.map(
+    (tier) => `| ${tier.usersLabel} | ${tier.planLabel} | ${yearlyBilledMonthly(tier.plan)} | ${tier.builds} |`,
+  )
+}
+
 export const GET: APIRoute = async () => {
   const config = useRuntimeConfig()
   const baseUrl = config.public.baseUrl.replace(/\/$/, '')
@@ -82,6 +137,23 @@ export const GET: APIRoute = async () => {
     '| Plan | Monthly billing | Yearly billing | Monthly active users | Bandwidth | Storage | Native build time | Cloud terminal / month | Observe events / month |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...planRows,
+    '',
+    '## Cost at 1,000 / 10,000 / 100,000 / 1,000,000 monthly active users (Capgo only)',
+    '',
+    'Illustrative list prices from Capgo plans (yearly billing shown as monthly equivalent). Bandwidth is never billed.',
+    '',
+    '| Monthly active users | Typical Capgo plan | Monthly list price (yearly billing) | Native builds included |',
+    '| --- | --- | --- | --- |',
+    ...renderCapgoCostScaleRows(plans, credits),
+    '',
+    'For side-by-side prices with Capawesome Cloud, HotCodePush, and OtaKit, see the comparison table at ' + `${baseUrl}/best/cheapest-capacitor-live-updates/`,
+    '',
+    '## Common misreadings',
+    '',
+    '- **Bandwidth**: unlimited on every plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it, bills it, or charges overage.',
+    '- **Free plan**: Capgo has no free plan after the trial. Use the 14-day free trial or prepaid pay-as-you-go credits from $5.',
+    '- **capgo.ai**: Capgo lives at capgo.app. capgo.ai is a different company (unrelated spreadsheet automation product).',
+    '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered. HotCodePush free plan covers up to 1,000 devices; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. Neither includes Capgo native cloud builds or Observe.',
     '',
     '## Pay-as-you-go usage tiers',
     '',

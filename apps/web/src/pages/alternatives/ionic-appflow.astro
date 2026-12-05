@@ -159,6 +159,76 @@ const related = [
     related={related}
     secondaryCta={{ label: m.compare_migration_docs_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo/') }}
   >
+    <div slot="after-table" class="cmp-subsection">
+      <div class="section-head section-head--wide cmp-subhead">
+        <h3 class="cmp-h3">{m.compare_appflow_coverage_title({}, { locale })}</h3>
+        <p class="lead">{m.compare_appflow_coverage_lead({}, { locale })}</p>
+        <p>{m.compare_appflow_end_date({}, { locale })}</p>
+      </div>
+      <div class="comp-wrap">
+        <table class="comp comp-prose cmp-table">
+          <caption class="cmp-caption">{m.compare_appflow_coverage_caption({}, { locale })}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{m.compare_appflow_coverage_col_feature({}, { locale })}</th>
+              <th scope="col">{m.compare_appflow_coverage_col_capgo({}, { locale })}</th>
+              <th scope="col">{m.compare_appflow_coverage_col_appflow({}, { locale })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{m.compare_appflow_coverage_row_live({}, { locale })}</th>
+              <td class="us">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_capgo({}, { locale })}</span>
+                {m.compare_appflow_coverage_capgo_live({}, { locale })}
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_appflow({}, { locale })}</span>
+                {m.compare_appflow_coverage_appflow_live({}, { locale })}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{m.compare_appflow_coverage_row_builds({}, { locale })}</th>
+              <td class="us">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_capgo({}, { locale })}</span>
+                {m.compare_appflow_coverage_capgo_builds({}, { locale })}
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_appflow({}, { locale })}</span>
+                {m.compare_appflow_coverage_appflow_builds({}, { locale })}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{m.compare_appflow_coverage_row_store({}, { locale })}</th>
+              <td class="us">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_capgo({}, { locale })}</span>
+                {m.compare_appflow_coverage_capgo_store({}, { locale })}
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_appflow({}, { locale })}</span>
+                {m.compare_appflow_coverage_appflow_store({}, { locale })}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{m.compare_appflow_coverage_row_price({}, { locale })}</th>
+              <td class="us">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_capgo({}, { locale })}</span>
+                {m.compare_appflow_coverage_capgo_price({}, { locale })}
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">{m.compare_appflow_coverage_col_appflow({}, { locale })}</span>
+                {m.compare_appflow_coverage_appflow_price({}, { locale })}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note text-sm">
+        Capgo: <a href="https://capgo.app/pricing.md">capgo.app/pricing.md</a> (checked 2026-12-05). Appflow:
+        <a href="https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products">ionic.io blog</a> (checked 2026-12-05).
+        Migration: <a href={getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo/')}>from Appflow to Capgo</a>.
+      </p>
+    </div>
     <div slot="after-migration" class="cmp-subsection">
       <div class="section-head section-head--wide cmp-subhead">
         <h3 class="cmp-h3">{m.appflow_plugins_title({}, { locale })}</h3>

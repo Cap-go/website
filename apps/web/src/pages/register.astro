@@ -92,7 +92,7 @@ const content = {
               </span>
               <span class="whitespace-nowrap">{m.no_credit_card_required({}, { locale: Astro.locals.locale })}</span>
             </span>
-            <span data-direct-copy>
+            <span data-direct-copy data-nosnippet>
               <span class="whitespace-nowrap">{m.direct_offer_guarantee({}, { locale: Astro.locals.locale })}</span>
               <span class="text-slate-500" aria-hidden="true">
                 {' · '}
@@ -101,7 +101,7 @@ const content = {
             </span>
           </p>
 
-          <div data-direct-copy class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
+          <div data-direct-copy data-nosnippet class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
             <DirectOfferDetails />
           </div>
 
@@ -227,7 +227,7 @@ const content = {
               {m.sign_up_button({}, { locale: Astro.locals.locale })}
             </button>
             <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
-              {m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}
+              <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
             </p>
             <div class="space-y-1 text-center text-xs leading-5 text-slate-500">
               <p class="text-sm leading-6 text-slate-400">

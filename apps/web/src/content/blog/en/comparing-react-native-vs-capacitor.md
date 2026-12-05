@@ -136,7 +136,7 @@ The fork is **where UI lives**: web technology inside a shell (Capacitor) versus
 
 Use this checklist:
 
-- **Existing React web app or strong web team?** Capacitor.
+- **Existing React web app or strong web team?** Capacitor. See [Expo or Capacitor to turn a web app into a mobile app](/alternatives/expo/#expo-or-capacitor-web-app).
 - **Mobile-only product with no web parity goal?** React Native, often with Expo.
 - **Must share one UI with the public website?** Capacitor.
 - **Need Expo Updates and EAS for RN delivery?** React Native.

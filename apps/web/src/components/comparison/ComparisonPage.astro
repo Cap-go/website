@@ -55,6 +55,8 @@ interface Props {
   capgoRows?: Partial<Record<ComparisonRowId, string>>
   /** Ranked list of alternatives shown after the hero. Capgo is always listed first. */
   ranking?: Array<{ name: string; text: string; href: string; external?: boolean }>
+  /** One plain sentence about Capgo, shown directly above the hero register CTA on selected pages. */
+  capgoIntro?: string
   /** Honest ICP: when Capgo is not the right pick (shown under competitor "better" cards). */
   notFor?: string[]
   /** Repo path for corrections link, e.g. apps/web/src/data/alternatives/shorebird.ts */
@@ -81,6 +83,7 @@ const {
   ranking = [],
   notFor = [],
   sourceFile,
+  capgoIntro,
 } = Astro.props
 
 const websiteRepoUrl = 'https://github.com/Cap-go/website'
@@ -122,6 +125,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
           {verdict}
         </p>
       </div>
+      {capgoIntro && <p class="lead m-0 max-w-3xl">{capgoIntro}</p>}
       <div class="hero-ctas">
         <SignupCta id="compare-hero-signup-cta" />
         <HeroProof logos={false} class="mt-6" />
