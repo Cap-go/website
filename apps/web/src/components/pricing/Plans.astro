@@ -155,10 +155,11 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                     {m.pricing_regional_discount({ percent: String(tierDiscountPercent(tier)) }, { locale: Astro.locals.locale })}
                   </span>
                 ))}
-                <span class="group/tip relative inline-flex">
+                <span class="relative inline-flex" data-regional-tip>
                   <button
                     type="button"
                     class="relative inline-flex size-5 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 focus-visible:text-gray-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none before:absolute before:-inset-3 before:content-['']"
+                    aria-expanded="false"
                     aria-describedby={`regional-note-${plan.stripe_id}`}
                     aria-label={m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
                   >
@@ -173,7 +174,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   <span
                     id={`regional-note-${plan.stripe_id}`}
                     role="tooltip"
-                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg after:absolute after:inset-x-0 after:top-full after:h-2 after:content-[''] group-focus-within/tip:block group-hover/tip:block"
+                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg after:absolute after:inset-x-0 after:top-full after:h-2 after:content-['']"
                   >
                     {m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
                   </span>
@@ -573,6 +574,37 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEnterpriseScale)
   else initEnterpriseScale()
+
+  // The regional note opens on hover and focus (CSS), on tap via data-open, and closes on Escape.
+  function initRegionalTips() {
+    const tips = [...document.querySelectorAll<HTMLElement>('[data-regional-tip]')]
+    const setOpen = (tip: HTMLElement, open: boolean) => {
+      tip.toggleAttribute('data-open', open)
+      tip.querySelector('button')?.setAttribute('aria-expanded', String(open))
+    }
+    for (const tip of tips) {
+      const reopen = () => tip.removeAttribute('data-dismissed')
+      tip.addEventListener('pointerenter', reopen)
+      tip.addEventListener('focusin', reopen)
+      tip.querySelector('button')?.addEventListener('click', () => {
+        reopen()
+        setOpen(tip, !tip.hasAttribute('data-open'))
+      })
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return
+      for (const tip of tips) {
+        setOpen(tip, false)
+        tip.setAttribute('data-dismissed', '')
+      }
+    })
+    document.addEventListener('click', (event) => {
+      for (const tip of tips) if (!tip.contains(event.target as Node)) setOpen(tip, false)
+    })
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initRegionalTips)
+  else initRegionalTips()
 </script>
 
 <style>
@@ -583,5 +615,16 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
   [data-plan]:has([data-regional-discount]:not([hidden])) .regional-strike {
     display: inline;
+  }
+
+  /* Touch screens keep :hover after a tap, so there the note follows data-open only. */
+  [data-regional-tip]:is(:has(:focus-visible), [data-open]):not([data-dismissed]) [role='tooltip'] {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    [data-regional-tip]:hover:not([data-dismissed]) [role='tooltip'] {
+      display: block;
+    }
   }
 </style>
