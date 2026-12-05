@@ -436,5 +436,18 @@
     "height": 136
   },
   "google-sign-in-only-rejected-4-8-login-services-three-requirements": null,
-  "two-new-games-2-1-recording-and-how-to-play-notes-then-four-approvals-in-one-day": null
+  "two-new-games-2-1-recording-and-how-to-play-notes-then-four-approvals-in-one-day": null,
+  "screen-time-pre-prompt-connect-and-turn-on-buttons-rejected-asked-for-continue": {
+    "src": "/app-store-refusal-horror-story/screenshots/screen-time-pre-prompt-connect-and-turn-on-buttons-rejected-asked-for-continue.webp",
+    "alt": "App Store Connect history for version 1.0 showing two Rejected entries, on Nov 25 and Dec 2, and the build back in Waiting for Review on Dec 2",
+    "width": 1659,
+    "height": 1077
+  },
+  "sports-recap-app-two-weeks-in-review-then-4-2-minimum-functionality-appeal": null,
+  "game-update-with-only-translations-and-screenshots-rejected-5-6-hidden-features-same-build-approved": {
+    "src": "/app-store-refusal-horror-story/screenshots/game-update-with-only-translations-and-screenshots-rejected-5-6-hidden-features-same-build-approved.webp",
+    "alt": "App Review message citing Guideline 5.6 Developer Code of Conduct, saying the app contains features that appear to have been intentionally hidden during the review process",
+    "width": 2048,
+    "height": 604
+  }
 }
