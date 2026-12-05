@@ -18,12 +18,16 @@ export const otakit: AlternativeCompetitor = {
     'Choose OtaKit for a small, low-cost Capacitor app where a free tier matters most. Choose Capgo when live updates are part of a production release process that also needs native builds, progressive rollouts, and proven scale.',
   status: 'Capacitor live updates',
   sources: [
-    { label: 'OtaKit website and pricing', href: 'https://otakit.app' },
+    {
+      label: 'OtaKit Capacitor live-update comparison (pricing table)',
+      href: 'https://www.otakit.app/blog/best-live-update-frameworks-for-capacitor-apps',
+    },
+    { label: 'OtaKit website', href: 'https://www.otakit.app' },
     { label: 'OtaKit on GitHub', href: 'https://github.com/OtaKit/otakit' },
   ],
   rows: {
     pricing: {
-      text: 'Free up to 5,000 updates/month. Starter $10/month for 100,000 updates. Pro $25/month billed yearly ($50 monthly) for 1,000,000 updates. Enterprise on request.',
+      text: 'Free up to 5,000 updates/month. $10/month Starter for up to 100,000 updates. OtaKit publishes $25/month at 250,000 weekly users (about 1,000,000 updates/month). Dedicated otakit.app/pricing returned 404 on 2026-12-05. Enterprise on request.',
       sources: [1],
     },
     ota: {
@@ -36,23 +40,23 @@ export const otakit: AlternativeCompetitor = {
     },
     frameworks: {
       text: 'Capacitor apps only, through the @otakit/capacitor-updater plugin.',
-      sources: [1, 2],
+      sources: [1, 3],
     },
     open_source: {
       text: 'MIT-licensed. Self-hostable with a Next.js console, Postgres, and S3-compatible storage behind a CDN.',
-      sources: [1, 2],
+      sources: [1, 3],
     },
     rollback: {
       text: 'Automatic rollback when notifyAppReady() is not called in time, release channels switchable at runtime, and instant rollback per channel.',
-      sources: [1, 2],
+      sources: [1, 3],
     },
     support: {
       text: 'GitHub issues and contact form. Priority support on Pro, dedicated support and SLAs on Enterprise.',
-      sources: [1, 2],
+      sources: [1, 3],
     },
     company: {
       text: 'Young project from the OtaKit GitHub organization. The site reports 1,000+ apps registered and 20M+ updates delivered.',
-      sources: [1, 2],
+      sources: [1, 3],
     },
   },
   better: [
@@ -64,7 +68,7 @@ export const otakit: AlternativeCompetitor = {
     {
       title: 'You want an MIT-licensed backend',
       text: 'The whole OtaKit stack is under MIT. Capgo\'s backend is AGPL-3.0, which matters to some teams that modify and host it.',
-      sources: [2],
+      sources: [3],
     },
     {
       title: 'Your app is small and budget is tight',
