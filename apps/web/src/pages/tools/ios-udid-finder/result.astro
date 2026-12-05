@@ -44,6 +44,10 @@ const secondaryButtonClass =
             <button type="button" id="share-details" class={secondaryButtonClass}>Send to developer</button>
             <button type="button" id="copy-all" class={secondaryButtonClass}>Copy all details</button>
           </div>
+          <p class="mt-4 text-sm text-slate-400">
+            No share option on this device?
+            <a id="email-details" href="mailto:" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">Email the details instead</a>.
+          </p>
         </div>
 
         <h2 class="mt-12 text-xl font-semibold text-white">Other device details</h2>
@@ -69,6 +73,18 @@ const secondaryButtonClass =
         >
           Start again in Safari
         </a>
+        <div id="clear-warning" hidden class="mt-8 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-5" role="alert">
+          <p class="text-base leading-7 text-amber-50">
+            Removed from this tab, but the server could not be reached to delete the short backup copy. It expires on its own within five minutes of the profile install.
+          </p>
+          <button
+            type="button"
+            id="retry-clear"
+            class="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200/40 px-4 text-sm font-semibold text-amber-50 transition hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+          >
+            Try again
+          </button>
+        </div>
       </div>
 
       <nav class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm" aria-label="Next steps">
@@ -271,14 +287,21 @@ const secondaryButtonClass =
     }
 
     document.title = 'Your UDID is ready | iOS UDID Finder'
+    document.querySelector<HTMLElement>('#clear-warning')?.setAttribute('hidden', '')
     if (empty) empty.hidden = true
     if (ready) ready.hidden = false
     if (udidValue) udidValue.textContent = payload.udid
     rowsRoot?.replaceChildren(...fields.filter(([, key]) => key !== 'udid' && payload[key]).map(([label, key]) => buildRow(label, payload[key])))
+    const emailLink = document.querySelector<HTMLAnchorElement>('#email-details')
+    if (emailLink) emailLink.href = mailtoHref(detailsText(payload))
+  }
+
+  function mailtoHref(text: string): string {
+    return `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
   }
 
   function openEmail(text: string): void {
-    window.location.href = `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
+    window.location.href = mailtoHref(text)
     announce('Opening your email app.')
   }
 
@@ -291,7 +314,8 @@ const secondaryButtonClass =
   document.querySelector<HTMLButtonElement>('#share-details')?.addEventListener('click', async () => {
     if (!current) return
     const shareData = { title: 'My iOS device UDID', text: detailsText(current) }
-    // canShare tells us up front whether the share sheet can start. After it starts, an AbortError means the user cancelled.
+    // canShare only validates the data. The Web Share API cannot tell a cancel from a missing share target (both are AbortError),
+    // so an AbortError does nothing here and the visible "Email the details instead" link covers the no-target case.
     const canShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
     if (!canShare) {
       openEmail(shareData.text)
@@ -305,13 +329,22 @@ const secondaryButtonClass =
     }
   })
 
+  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
+
+  /** Reaches the result endpoint, which expires the five-minute backup cookie, and only confirms once it answered. */
+  async function clearBackupCookie(): Promise<void> {
+    const cleared = await fetchResultEndpoint()
+    if (clearWarning) clearWarning.hidden = cleared.ok
+    announce(cleared.ok ? 'Device details cleared.' : 'Removed from this tab. The server backup could not be deleted yet. It expires within five minutes.')
+  }
+
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', async () => {
     writeSession(null)
     render(null)
-    // Reach the result endpoint so the five-minute backup cookie is gone too, then confirm.
-    const cleared = await fetchResultEndpoint()
-    announce(cleared.ok ? 'Device details cleared.' : 'Cleared from this tab. Close the tab to make sure the details are gone.')
+    await clearBackupCookie()
   })
+
+  document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearBackupCookie())
 
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
