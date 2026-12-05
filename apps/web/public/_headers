@@ -118,6 +118,20 @@ https://development.capgo.app/*
   Cache-Control: public, max-age=3600
   Link: </pricing/>; rel="alternate"; type="text/html"
 
+/cloud-terminal.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD
+  Cache-Control: public, max-age=3600
+  Link: </cloud-terminal/>; rel="alternate"; type="text/html"
+
+/phone-install.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD
+  Cache-Control: public, max-age=3600
+  Link: </phone-install/>; rel="alternate"; type="text/html"
+
 /install.md
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
@@ -156,6 +170,12 @@ https://development.capgo.app/*
 
 /pricing/
   Link: </pricing.md>; rel="alternate"; type="text/markdown"
+
+/cloud-terminal/
+  Link: </cloud-terminal.md>; rel="alternate"; type="text/markdown"
+
+/phone-install/
+  Link: </phone-install.md>; rel="alternate"; type="text/markdown"
 
 /featured/
   X-Robots-Tag: noindex, follow

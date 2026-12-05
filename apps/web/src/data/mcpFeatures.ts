@@ -132,6 +132,21 @@ export const mcpFeatures: McpFeature[] = [
     docsLabel: 'Cloud terminal guide',
   },
   {
+    id: 'phone-install',
+    eyebrow: 'Install on your phone',
+    title: 'From a chat to an app on the phone',
+    body: 'The agent builds the app in the cloud terminal and Capgo Cloud Build compiles it. You install it from a link on your iPhone or Android phone. No computer, no TestFlight, no Expo Go.',
+    points: [
+      'capgo_terminal_git_push explicitly pushes code to the GitHub repo saved in Builds > Credentials (#code-sync), and capgo_terminal_git_pull restores it in a new session. The token is AES-256-GCM encrypted and passed only to root git in the sandbox.',
+      'capgo_get_ios_device_registration_link issues a 7-day Safari link (up to 100 iPhones per app). Then capgo_setup_ios_signing (ad_hoc or app_store) creates the certificate and profiles from the Admin App Store Connect key in Builds > Credentials.',
+      'capgo_setup_android_signing generates an RSA 2048 PKCS#12 keystore server-side (kept untouched on re-run) and returns its SHA-256 fingerprint.',
+      'capgo_get_build_install_link returns a signed install link: an over-the-air itms-services Install button on iPhone, or a direct APK download on Android.',
+    ],
+    prompt: 'I only have my iPhone. Build me a habit tracker app and install it on my phone.',
+    docsPath: 'docs/ai/phone-install',
+    docsLabel: 'Install on your phone guide',
+  },
+  {
     id: 'local',
     eyebrow: 'Local CLI MCP',
     title: 'When the agent needs files on the machine',
