@@ -136,7 +136,7 @@ Builds that fail can be diagnosed automatically by adding `--ai-analytics`; the 
 
 ## 6) Ad hoc builds for testers without TestFlight
 
-For a QA device that is registered by UDID, use an Ad Hoc profile and keep the IPA as an artifact:
+For a QA device that is registered by UDID, collect the identifier with the [iOS UDID finder](/tools/ios-udid-finder/), then use an Ad Hoc profile and keep the IPA as an artifact:
 
 ```bash
 bunx @capgo/cli@latest build request com.example.app \

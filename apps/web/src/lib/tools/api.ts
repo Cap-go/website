@@ -302,7 +302,7 @@ async function handleUdidCallback(request: Request): Promise<Response> {
   appendCookie(headers, UDID_RESULT_COOKIE, encodedPayload, UDID_RESULT_API_PATH, 300, secure, true)
 
   return new Response(null, {
-    status: 302,
+    status: 301,
     headers,
   })
 }
