@@ -191,6 +191,7 @@ async function computeNextManifestLocales(
   existingLocales: string[] | null,
   locale: TranslatedLocale,
   ready: boolean,
+  createIfMissing: boolean,
 ): Promise<string[] | null> {
   if (existingLocales) {
     if (existingLocales.includes(locale) === ready) return null
@@ -199,6 +200,7 @@ async function computeNextManifestLocales(
     else updated.delete(locale)
     return normalizeReadyLocales(updated)
   }
+  if (!createIfMissing) return null
   const probed = await probeReadyTranslationLocales(store, url, { locale, ready })
   if (probed.failed) {
     throw new Error(`Translation readiness probe failed while updating manifest for ${url.pathname}`)
@@ -272,14 +274,21 @@ async function backfillReadinessManifest(
  * locale. When a locale is already reflected in an existing manifest, zero R2 PUTs are
  * issued.
  */
-export async function updateTranslationReadinessManifest(store: TranslationStoreReader | undefined, url: URL, locale: TranslatedLocale, ready: boolean): Promise<boolean> {
+export async function updateTranslationReadinessManifest(
+  store: TranslationStoreReader | undefined,
+  url: URL,
+  locale: TranslatedLocale,
+  ready: boolean,
+  options?: { createIfMissing?: boolean },
+): Promise<boolean> {
   if (!store?.put) return false
+  const createIfMissing = options?.createIfMissing ?? true
   const manifestKey = await translationReadinessManifestKey(url)
 
   for (let attempt = 0; attempt < READINESS_MANIFEST_UPDATE_ATTEMPTS; attempt += 1) {
     const existingObject = await store.get(manifestKey)
     const existingLocales = await parseStoredReadinessManifest(existingObject)
-    const nextLocales = await computeNextManifestLocales(store, url, existingLocales, locale, ready)
+    const nextLocales = await computeNextManifestLocales(store, url, existingLocales, locale, ready, createIfMissing)
     if (!nextLocales) return false
 
     const wrote = await putReadinessManifestConditional(store, manifestKey, nextLocales, manifestWriteOptions(existingObject))

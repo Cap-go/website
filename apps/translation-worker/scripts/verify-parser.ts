@@ -2277,24 +2277,25 @@ console.log('Sitemap gate checks passed')
     const reconcileEnv = {
       ...testEnv,
       WEB: {
-        fetch: async () => new Response(reconcileHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+        fetch: () => Promise.resolve(new Response(reconcileHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })),
       },
       TRANSLATION_STORE: {
         ...testEnv.TRANSLATION_STORE,
-        put: async (key: string, value: string) => {
+        put: (key: string, value: string) => {
           if (key.startsWith('pages/')) reconcilePagePuts += 1
           if (key === reconcileManifestKey && failNextManifestPut) {
             failNextManifestPut = false
-            throw new Error('Transient R2 manifest write failure')
+            return Promise.reject(new Error('Transient R2 manifest write failure'))
           }
           r2.set(key, value)
+          return Promise.resolve()
         },
       },
       AI: {
-        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+        run: (_model: string, input: { messages: Array<{ content: string }> }) => {
           reconcileAiCalls += 1
           const payload = JSON.parse(input.messages[1].content) as { items: Array<{ id: string; text: string }> }
-          return { response: JSON.stringify({ translations: Object.fromEntries(payload.items.map((i) => [i.id, `FR ${i.text}`])) }) }
+          return Promise.resolve({ response: JSON.stringify({ translations: Object.fromEntries(payload.items.map((i) => [i.id, `FR ${i.text}`])) }) })
         },
       },
     }
@@ -2343,6 +2344,74 @@ console.log('Sitemap gate checks passed')
     assert(!attempt2Retried, 'Manifest reconciliation retry unexpectedly failed')
     assert(reconcilePagePuts === 1 && reconcileAiCalls === 1, 'Retry should reuse fresh page without re-translating or rewriting the page')
     assert(JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('fr'), 'Fresh-page retry did not reconcile missing fr locale into manifest')
+
+    // Failed readiness manifest update after a 404 purge deletes the stored page must also retry
+    // and remove the deleted locale from the manifest even though storedPage is now null.
+    let failNextPurgeManifestPut = true
+    const purgeReconcileEnv = {
+      ...testEnv,
+      WEB: {
+        fetch: () => Promise.resolve(new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } })),
+      },
+      TRANSLATION_STORE: {
+        ...testEnv.TRANSLATION_STORE,
+        put: (key: string, value: string) => {
+          if (key === reconcileManifestKey && failNextPurgeManifestPut) {
+            failNextPurgeManifestPut = false
+            return Promise.reject(new Error('Transient R2 manifest write failure on purge'))
+          }
+          r2.set(key, value)
+          return Promise.resolve()
+        },
+      },
+    }
+    const purgeReconcileJob = {
+      url: reconcileUrl,
+      locale: 'fr' as const,
+      cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+      reason: 'stale' as const,
+      sourceHash: 'removed-404',
+      jobId: 'reconcile-purge-job-1',
+    }
+    const reconcilePageKey = await __translationWorkerTest.translationStoreKey('pages', new URL('https://capgo.app/fr/reconcile-manifest/'), 'fr')
+    assert(r2.has(reconcilePageKey), 'Expected stored translated page before purge retry test')
+    let purgeAttempt1Retried = false
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: purgeReconcileJob as any,
+            attempts: 1,
+            retry: () => {
+              purgeAttempt1Retried = true
+            },
+          },
+        ],
+      },
+      purgeReconcileEnv as any,
+    )
+    assert(purgeAttempt1Retried, 'Purge job did not retry when manifest sync failed after page deletion')
+    assert(!r2.has(reconcilePageKey), 'Page should already be deleted after purge attempt 1')
+    assert(JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('fr'), 'Manifest should still have stale fr before purge retry')
+
+    let purgeAttempt2Retried = false
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: purgeReconcileJob as any,
+            attempts: 2,
+            retry: () => {
+              purgeAttempt2Retried = true
+            },
+          },
+        ],
+      },
+      purgeReconcileEnv as any,
+    )
+    assert(!purgeAttempt2Retried, 'Purge retry failed to reconcile manifest when page was already absent')
+    assert(!JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('fr'), 'Purge retry left deleted fr locale in readiness manifest')
+    assert(JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('de'), 'Purge retry should preserve unrelated de locale in readiness manifest')
   } finally {
     if (savedCaches) Object.defineProperty(globalThis, 'caches', savedCaches)
     else delete (globalThis as { caches?: unknown }).caches
