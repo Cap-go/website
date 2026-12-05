@@ -1130,7 +1130,7 @@ const messages = {
   compare_expo_webapp_lead:
     'This is the question teams ask when they already ship a web product and want App Store and Google Play builds without rewriting the UI in React Native.',
   compare_expo_webapp_p1:
-    'Capacitor wraps your existing web app in a native shell, reuses your React, Vue, Angular, or Svelte codebase, and reaches iOS and Android plugins through Capacitor. Expo targets React Native for native-rendered UI, though Expo also documents React DOM reuse through `use dom` components in native apps. Vue, Angular, and Svelte still need Capacitor or a WebView route.',
+    'Capacitor wraps your existing web app in a native shell, reuses your React, Vue, Angular, or Svelte codebase, and reaches iOS and Android plugins through Capacitor. Expo targets React Native for native-rendered UI, though Expo also documents React DOM reuse through use dom components in native apps. Vue, Angular, and Svelte still need Capacitor or a WebView route.',
   compare_expo_webapp_p2:
     'If the goal is maximum code sharing with the browser, pick Capacitor. Capgo then adds live updates, signed native iOS and Android builds in the cloud, and store publishing on top of that Capacitor route.',
   compare_appflow_coverage_title: 'Live updates, builds, store publishing, and price',

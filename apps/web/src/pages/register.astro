@@ -226,8 +226,8 @@ const content = {
             >
               {m.sign_up_button({}, { locale: Astro.locals.locale })}
             </button>
-            <p data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-slate-400">
-              {m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}
+            <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
+              <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
             </p>
             <div class="space-y-1 text-center text-xs leading-5 text-slate-500">
               <p class="text-sm leading-6 text-slate-400">
