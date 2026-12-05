@@ -572,16 +572,36 @@ const mobileLinks = [
     }
   }
 
+  function isMobileMenuOpen() {
+    return Boolean(mobileMenu && !mobileMenu.classList.contains('hidden'))
+  }
+
+  function closeMobileMenu({ restoreFocus = false } = {}) {
+    if (!isMobileMenuOpen()) return
+    mobileMenu?.classList.add('hidden')
+    menuToggle?.setAttribute('aria-expanded', 'false')
+    if (restoreFocus) menuToggle?.focus()
+  }
+
   menuToggle?.addEventListener('click', () => {
     const isOpen = !mobileMenu?.classList.toggle('hidden')
     menuToggle.setAttribute('aria-expanded', String(isOpen))
   })
 
+  // Escape closes the menu and returns focus to the toggle; a tap outside the header closes it too.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isMobileMenuOpen()) closeMobileMenu({ restoreFocus: true })
+  })
+  document.addEventListener('pointerdown', (event) => {
+    if (!isMobileMenuOpen()) return
+    const target = event.target
+    if (target instanceof Node && (mobileMenu?.contains(target) || menuToggle?.contains(target))) return
+    closeMobileMenu()
+  })
+
   const desktopNavQuery = window.matchMedia('(min-width: 768px)')
   function closeMobileMenuOnDesktop() {
-    if (!desktopNavQuery.matches) return
-    mobileMenu?.classList.add('hidden')
-    menuToggle?.setAttribute('aria-expanded', 'false')
+    if (desktopNavQuery.matches) closeMobileMenu()
   }
   desktopNavQuery.addEventListener('change', closeMobileMenuOnDesktop)
 
