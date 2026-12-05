@@ -1316,13 +1316,10 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     right: 0;
     transform: none;
   }
+  /* Tooltips carry data (date, success rate), so :hover stays ungated: a tap on touch devices must reveal them too. */
+  .data-spark i[data-tip]:hover::after,
   .data-spark i[data-tip]:focus-visible::after {
     opacity: 1;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-spark i[data-tip]:hover::after {
-      opacity: 1;
-    }
   }
   .data-trend {
     padding: 20px 20px 12px;
@@ -1498,13 +1495,9 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  .data-inline-link:hover,
   .data-inline-link:focus-visible {
     color: #bfdbfe;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-inline-link:hover {
-      color: #bfdbfe;
-    }
   }
   .data-kpis {
     display: grid;
@@ -1589,32 +1582,24 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       opacity 120ms ease,
       transform 120ms ease;
   }
+  /* Data tooltips: :hover stays ungated so a tap reveals the value on touch devices. */
+  .data-bar:hover::after,
   .data-bar:focus-visible::after,
+  .data-version-chart > div:hover::after,
   .data-version-chart > div:focus-visible::after {
     opacity: 1;
     transform: translate(-50%, 0);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-bar:hover::after,
-    .data-version-chart > div:hover::after {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
   }
   .data-bar:first-child::after,
   .data-version-chart > div:first-child::after {
     left: 0;
     transform: translate(0, 4px);
   }
+  .data-bar:first-child:hover::after,
   .data-bar:first-child:focus-visible::after,
+  .data-version-chart > div:first-child:hover::after,
   .data-version-chart > div:first-child:focus-visible::after {
     transform: translate(0, 0);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-bar:first-child:hover::after,
-    .data-version-chart > div:first-child:hover::after {
-      transform: translate(0, 0);
-    }
   }
   .data-bar:last-child::after,
   .data-version-chart > div:last-child::after {
@@ -1622,15 +1607,11 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     left: auto;
     transform: translate(0, 4px);
   }
+  .data-bar:last-child:hover::after,
   .data-bar:last-child:focus-visible::after,
+  .data-version-chart > div:last-child:hover::after,
   .data-version-chart > div:last-child:focus-visible::after {
     transform: translate(0, 0);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-bar:last-child:hover::after,
-    .data-version-chart > div:last-child:hover::after {
-      transform: translate(0, 0);
-    }
   }
   .data-bar:focus-visible,
   .data-version-chart > div:focus-visible {
@@ -1646,13 +1627,9 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     background: linear-gradient(to top, #2563eb, #60a5fa);
     transition: filter 120ms ease;
   }
+  .data-bar:hover span,
   .data-bar:focus-visible span {
     filter: brightness(1.22);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-bar:hover span {
-      filter: brightness(1.22);
-    }
   }
   .data-axis {
     display: flex;
@@ -1808,13 +1785,9 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     background: #a78bfa;
     transition: filter 120ms ease;
   }
+  .data-version-chart > div:hover span,
   .data-version-chart > div:focus-visible span {
     filter: brightness(1.2);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .data-version-chart > div:hover span {
-      filter: brightness(1.2);
-    }
   }
   .data-version-chart small {
     position: absolute;
