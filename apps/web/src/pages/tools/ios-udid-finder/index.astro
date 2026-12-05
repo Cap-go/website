@@ -1,45 +1,62 @@
 ---
+import QRCode from 'qrcode'
 import Layout from '@/layouts/Layout.astro'
 import ToolCatalog from '@/components/tools/ToolCatalog.astro'
 import ToolFaq from '@/components/tools/ToolFaq.astro'
-import ToolHowTo from '@/components/tools/ToolHowTo.astro'
 import ToolNativeBuildCta from '@/components/tools/ToolNativeBuildCta.astro'
 import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
 import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 
-const title = 'UDID Finder: Get Your iPhone or iPad UDID Online (Free)'
+const title = 'Find Your iPhone UDID Online, No Mac Needed (Free)'
 const description =
-  'Free UDID lookup for iPhone and iPad. Find your UDID in Safari without a Mac, iTunes, Finder, or Xcode. Install a profile, then copy your UDID, serial number, and iOS version in seconds.'
+  'Get your iPhone or iPad UDID in Safari in about a minute. No Mac, iTunes, Finder, or Xcode. Install a read-only profile, then copy your UDID with one tap.'
 
 const certificateLink = (import.meta.env.PUBLIC_IOS_UDID_CERTIFICATE_LINK || '').trim()
 const profileDownloadHref = `/api/tools/ios-udid-finder/profile?routeLocale=${encodeURIComponent(Astro.locals.locale)}`
+const toAbsoluteLocaleUrl = (path: string) => new URL(getRelativeLocaleUrl(Astro.locals.locale, path), Astro.url.origin).toString()
+// Canonical URL without query strings, used for the QR code and structured data.
+const pageUrl = `${Astro.url.origin}${Astro.url.pathname}`
+
+// Rendered at build time so desktop visitors can open the page on the device without any client-side QR library.
+const qrSvg = await QRCode.toString(pageUrl, {
+  type: 'svg',
+  margin: 2,
+  errorCorrectionLevel: 'M',
+  color: { dark: '#020617ff', light: '#ffffffff' },
+})
+const qrSvgAccessible = qrSvg.replace('<svg ', '<svg role="img" aria-label="QR code that opens this UDID finder page" class="size-full" ')
 
 const faqItems = [
   {
     question: 'What is a UDID?',
     answer:
-      'A UDID (Unique Device Identifier) is a permanent identifier Apple assigns to every iPhone, iPad, and iPod touch. Developers register UDIDs in Apple Developer so a device can install development and ad hoc builds. Recent devices use a 25-character format such as 00008110-001A2B3C4D5E6F7G, older ones a 40-character hexadecimal string.',
+      'A UDID (Unique Device Identifier) is a permanent identifier Apple assigns to every iPhone, iPad, and iPod touch. Developers register UDIDs in Apple Developer so a device can install development and ad hoc builds. Recent devices use a 25-character format such as 00008110-001A2B3C4D5E6F7A (iPhone XS, XR, and newer). Older devices use a 40-character hexadecimal string.',
   },
   {
     question: 'How do I find my iPhone UDID without a computer?',
     answer:
-      'Open this page in Safari on the iPhone, tap Download UDID profile, then open Settings, tap Profile Downloaded, and install it. Safari then opens a result page with your UDID and a copy button. No Mac, PC, iTunes, Finder, or Xcode is needed.',
+      'Open this page in Safari on the iPhone, tap Get my UDID, and tap Allow. Then open Settings, tap Profile Downloaded, and install it. Safari opens a page with your UDID and a copy button. No Mac, PC, iTunes, Finder, or Xcode is needed.',
   },
   {
     question: 'Why can I not see my UDID in the iPhone Settings app?',
     answer:
-      'Apple does not show the UDID anywhere in Settings, and since iOS 7 apps cannot read it either. The only on-device way is a profile-service request like this one, which asks iOS to share the UDID with the page you opened.',
+      'Apple does not show the UDID anywhere in Settings, and since iOS 7 apps cannot read it either. The on-device way is a Profile Service request like this one, which asks iOS to share the UDID with the page you opened.',
+  },
+  {
+    question: 'Is the UDID the same as the serial number or IMEI?',
+    answer:
+      'No. The serial number and IMEI are listed in Settings, General, About, but Apple Developer does not accept them for device registration. Apple needs the UDID, which this page reads for you.',
   },
   {
     question: 'Why do I need to install a profile?',
     answer:
-      'The configuration profile is Apple’s standard Profile Service mechanism. It only asks iOS for device attributes (UDID, product, version, serial, IMEI, MEID, device name), sends them back to this site, and then shows them to you. It does not install certificates, change settings, or give remote access to the device.',
+      "The configuration profile uses Apple's standard Profile Service mechanism. It only asks iOS for device attributes (UDID, product, version, serial, IMEI, MEID, device name), sends them back to this site, and shows them to you. It does not install certificates, change settings, or give remote access to the device.",
   },
   {
     question: 'Is it safe? Is my device data stored?',
     answer:
-      'Capgo signs the profile and only requests read-only identifiers. The device details are passed to the result page in the redirect link and in a backup cookie that expires after five minutes. When the result page loads, it removes the details from the address bar and clears the cookie. They are not saved to a database or shared with third parties.',
+      'The profile only requests read-only identifiers. The device details reach the result page in the redirect link and in a backup cookie that expires after five minutes. When the result page loads, it removes the details from the address bar, clears the cookie, and keeps them only in that browser tab until you close it. They are not saved to a database or shared with third parties.',
   },
   {
     question: 'How do I remove the profile after getting my UDID?',
@@ -52,9 +69,9 @@ const faqItems = [
       'No. TestFlight testers are invited by email or a public link, and no UDID registration is needed. You need the UDID for development builds, ad hoc distribution, and tools that install builds directly on a registered device.',
   },
   {
-    question: 'How do I register a UDID in Apple Developer?',
+    question: 'Does the 100-device limit count iPhone and iPad separately?',
     answer:
-      'Go to Certificates, Identifiers & Profiles, open Devices, select the plus button, enter a device name and the UDID, and save. Then edit or regenerate your development or ad hoc provisioning profile so it includes the new device, and rebuild the app.',
+      'Yes. Apple allows up to 100 devices of each type per membership year, so iPhones and iPads each have their own 100-device allowance. Removing a device frees its slot only when the membership year renews.',
   },
   {
     question: 'Can I find a UDID on Windows or Mac instead?',
@@ -64,27 +81,35 @@ const faqItems = [
   {
     question: 'Does it work on iPad and with browsers other than Safari?',
     answer:
-      'It works on iPhone, iPad, and iPod touch. Use Safari, because iOS only lets Safari hand configuration profiles to the Settings app. Devices managed by an MDM may block profile installation; in that case ask your administrator or use Finder or Xcode.',
+      'It works on iPhone, iPad, and iPod touch. Use Safari, because iOS only lets Safari hand configuration profiles to the Settings app. Devices managed by an MDM may block profile installation. In that case ask your administrator or use Finder or Xcode.',
   },
 ]
 
 const howToSteps = [
   {
     name: 'Open this page in Safari on the device',
-    text: 'Use the physical iPhone or iPad whose UDID you need. Chrome and other iOS browsers cannot pass profiles to Settings, so use Safari.',
+    text: 'Use the iPhone or iPad whose UDID you need. Chrome, Firefox, and in-app browsers cannot pass profiles to Settings, so use Safari.',
   },
   {
-    name: 'Download the UDID profile',
-    text: 'Tap Download UDID profile and choose Allow when iOS asks to download a configuration profile.',
+    name: 'Tap Get my UDID, then Allow',
+    text: 'iOS asks whether this website may download a configuration profile. Tap Allow, then tap Close when iOS confirms the download.',
   },
   {
-    name: 'Install it from Settings',
-    text: 'Open the Settings app, tap Profile Downloaded near the top, select Install, and enter your device passcode to confirm.',
+    name: 'Install the profile in Settings',
+    text: 'Open the Settings app and tap Profile Downloaded near the top, or go to General, VPN & Device Management. Tap Install, enter your passcode, and confirm Install if iOS asks again.',
   },
   {
     name: 'Copy your UDID',
-    text: 'Safari opens the result page with the UDID, model, iOS version, and serial number. Tap Copy next to the UDID and send it to your developer.',
+    text: 'Safari opens a page with your UDID, model, iOS version, and serial number. Tap Copy UDID or Send to developer.',
   },
+]
+
+// What the device shows at each step, so people recognize the screen they are on.
+const stepScreens = [
+  'The Safari address bar. Not Chrome, and not a browser inside another app.',
+  '"This website is trying to download a configuration profile. Do you want to allow this?"',
+  'A profile named Capgo Device Identifier, from Capgo. iOS asks for your passcode on every profile install, even a read-only one.',
+  'Your UDID, ready to copy.',
 ]
 
 const otherMethods = [
@@ -108,28 +133,33 @@ const otherMethods = [
 
 const troubleshooting = [
   {
-    error: 'Nothing happens after tapping Download UDID profile',
+    error: 'Nothing happens after tapping Get my UDID',
     fix: 'You are probably in Chrome, Firefox, or an in-app browser. Copy the link, open it in Safari, and try again.',
   },
   {
     error: 'Profile Downloaded is missing in Settings',
-    fix: 'Profiles expire from that screen after about eight minutes. Download the profile again, or look under Settings, General, VPN & Device Management.',
+    fix: 'Downloaded profiles leave that screen after about eight minutes. Download the profile again, or look under Settings, General, VPN & Device Management.',
   },
   {
     error: 'Profile installation failed',
     fix: 'Check that the device is online, then retry. If the device is supervised or managed by an MDM, profile installs may be blocked by policy.',
   },
   {
-    error: 'The result page says no device response is available',
-    fix: 'The redirect did not reach this browser (for example, it was opened in another browser) and the five-minute backup cookie has expired or was already cleared. Download and install the profile again from Safari.',
+    error: 'The result page says no device details are available',
+    fix: 'The redirect opened in another browser, or the five-minute backup cookie expired. Download and install the profile again from Safari.',
   },
 ]
 
 const relatedLinks = [
   {
-    title: 'Build and sign iOS and Android apps in the cloud with Capgo',
-    description: 'Register test devices, then run ad hoc, TestFlight, and Play release builds from the same cloud workflow.',
-    path: 'native-build',
+    title: 'iOS certificates and provisioning profiles explained',
+    description: 'How certificates, device lists, and provisioning profiles fit together after you register a UDID.',
+    path: 'blog/ios-certificates-and-provisioning-profiles-explained',
+  },
+  {
+    title: 'Distribute iOS and Android apps to testers',
+    description: 'Compare TestFlight, ad hoc, and direct install options for getting builds to testers.',
+    path: 'blog/distribute-ios-and-android-apps-to-testers',
   },
   {
     title: 'iOS signing and ad hoc distribution',
@@ -161,9 +191,9 @@ const relatedLinks = [
 const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
   name: 'Capgo iOS UDID Finder',
   description,
-  url: Astro.url.href,
+  url: pageUrl,
   applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'iOS',
+  operatingSystem: 'iOS, iPadOS',
   offers: {
     price: '0',
     priceCurrency: 'USD',
@@ -172,12 +202,12 @@ const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtime
 })
 
 const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
-  url: Astro.url.href,
+  url: pageUrl,
   questions: faqItems,
 })
 
 const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
-  url: Astro.url.href,
+  url: pageUrl,
   name: 'How to find your iPhone or iPad UDID without a Mac',
   description: 'Get the UDID of an iPhone or iPad directly on the device with Safari and a configuration profile.',
   totalTime: 'PT1M',
@@ -188,16 +218,16 @@ const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
 const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
   name: title,
   description,
-  url: Astro.url.href,
+  url: pageUrl,
 })
 
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
   includeOrganization: true,
   includeBreadcrumbs: true,
   breadcrumbs: [
-    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
-    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
-    { name: 'iOS UDID Finder', url: Astro.url.href },
+    { name: 'Home', url: toAbsoluteLocaleUrl('') },
+    { name: 'Tools', url: toAbsoluteLocaleUrl('tools') },
+    { name: 'iOS UDID Finder', url: pageUrl },
   ],
   additionalEntities: [faqLdJson, howToLdJson, webPage],
 })
@@ -206,126 +236,157 @@ const content = {
   title,
   description,
   keywords:
-    'udid, udid lookup, get udid, find iphone udid, iphone udid, ios udid finder, ipad udid finder, find udid without mac, udid without itunes, register device udid apple developer',
+    'udid, udid lookup, get udid, find iphone udid, how to find udid on iphone, iphone udid, ios udid finder, ipad udid finder, find udid without mac, udid without itunes, register device udid apple developer',
   ldJSON,
 }
+
+const linkClass = 'text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100'
+const secondaryButtonClass =
+  'inline-flex items-center justify-center rounded-2xl border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300'
 ---
 
 <Layout content={content}>
-  <div class="hero-wash">
-    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
-      <div class="pointer-events-none absolute inset-0">
-        <div class="absolute top-10 left-0 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl"></div>
-        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
-      </div>
+  <div class="hero-wash" id="udid-finder" data-device="unknown">
+    <section class="border-b border-white/10 bg-slate-950 py-12 sm:py-20">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[3fr_2fr] lg:items-center lg:px-8">
+        <div>
+          <nav aria-label="Breadcrumb" class="mb-6 text-sm text-slate-400">
+            <ol class="flex flex-wrap items-center gap-2" role="list">
+              <li><a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, '')}>Home</a></li>
+              <li aria-hidden="true">/</li>
+              <li><a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, 'tools')}>Tools</a></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" class="text-slate-300">iOS UDID Finder</li>
+            </ol>
+          </nav>
+          <p class="text-sm font-semibold text-fuchsia-300">Free UDID lookup. No account, no computer.</p>
+          <h1 class="mt-3 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">Find your iPhone or iPad UDID online</h1>
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-pretty text-slate-300">
+            Open this page in Safari on the device, tap Get my UDID, and install the profile in Settings. Safari then shows your UDID with a copy button. It takes about a
+            minute and needs no Mac, PC, cable, iTunes, or Xcode.
+          </p>
 
-      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <p class="text-sm font-semibold tracking-[0.3em] text-fuchsia-300 uppercase">Free UDID lookup</p>
-            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">UDID finder: get your iPhone or iPad UDID online</h1>
-            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-              Use this UDID finder on the device itself. Open Safari, install a lightweight configuration profile, and get your iPhone UDID in under a minute. No Mac, PC, cable,
-              iTunes, Finder, or Xcode. Copy the UDID, model, iOS version, and serial number for Apple Developer or your QA team.
+          <div data-show-for="ios-other" hidden class="mt-8 max-w-2xl rounded-2xl border border-amber-300/30 bg-amber-300/10 p-5" role="status">
+            <p class="text-base font-semibold text-amber-100">Open this page in Safari</p>
+            <p class="mt-2 text-base leading-7 text-amber-50/90">
+              You are in <span data-browser-name>another browser</span>. iOS only hands profiles to Settings from Safari, so the download will not work here. Copy the link, then
+              paste it in Safari.
             </p>
+            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>Copy page link</button>
+          </div>
 
-            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-              <a
-                href={profileDownloadHref}
-                class="inline-flex items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-300"
-              >
-                Download UDID profile
-              </a>
-              {certificateLink ? (
-                <a
-                  href={certificateLink}
-                  class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
-                >
+          <div data-show-for="desktop" hidden class="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-white/5 p-5" role="status">
+            <p class="text-base font-semibold text-white">Open this page on the iPhone or iPad</p>
+            <p class="mt-2 text-base leading-7 text-slate-300">
+              The profile has to run on the device whose UDID you need.
+              <span class="max-lg:hidden">Scan the QR code with the iPhone camera, or copy the link and send it to the device.</span>
+              <span class="lg:hidden">Copy the link and send it to the device, then open it in Safari.</span>
+            </p>
+            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>Copy page link</button>
+          </div>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href={profileDownloadHref}
+              data-udid-download
+              class="inline-flex items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-4 text-base font-semibold text-slate-950 transition hover:bg-fuchsia-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300"
+            >
+              Get my UDID
+            </a>
+            {
+              certificateLink ? (
+                <a href={certificateLink} class={secondaryButtonClass}>
                   Download trust certificate
                 </a>
               ) : (
-                <a
-                  href="#how-to"
-                  class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
-                >
-                  How it works
+                <a href="#how-to" class={secondaryButtonClass}>
+                  See the 4 steps
                 </a>
-              )}
-            </div>
-            <p class="mt-4 text-sm text-slate-400">Open this page in Safari on the iPhone or iPad you want to register. Free, no account needed.</p>
+              )
+            }
           </div>
+          <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-400">
+            iOS will ask to allow a configuration profile download. Tap Allow, then open Settings. The profile only reads device identifiers, and nothing is saved to a
+            database.
+            <a class={linkClass} href="#privacy">What it reads</a>
+          </p>
+        </div>
 
-          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
-            <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">What you get</p>
-            <dl class="mt-6 grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">UDID</dt>
-                <dd class="mt-1 text-white">Device identifier</dd>
-              </div>
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">Product</dt>
-                <dd class="mt-1 text-white">Model, e.g. iPhone15,2</dd>
-              </div>
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">iOS version</dt>
-                <dd class="mt-1 text-white">Build number</dd>
-              </div>
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">Serial</dt>
-                <dd class="mt-1 text-white">Serial number</dd>
-              </div>
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">IMEI / MEID</dt>
-                <dd class="mt-1 text-white">Cellular devices</dd>
-              </div>
-              <div>
-                <dt class="text-xs tracking-[0.2em] text-fuchsia-300 uppercase">Device name</dt>
-                <dd class="mt-1 text-white">When iOS shares it</dd>
-              </div>
-            </dl>
-            <p class="mt-6 text-sm leading-7 text-slate-300">Every value has a one-tap copy button so testers can send it straight to the developer.</p>
-          </div>
+        <div data-hide-for="ios" class="max-lg:hidden">
+          <figure class="mx-auto flex max-w-xs flex-col items-center gap-4 rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
+            <div class="size-48 overflow-hidden rounded-xl bg-white p-1" set:html={qrSvgAccessible} />
+            <figcaption class="text-sm leading-6 text-slate-300">On a computer? Scan with the iPhone or iPad camera to open this page in Safari.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <ToolHowTo
-      accent="fuchsia"
-      title="How to find your iPhone UDID without a Mac"
-      intro="Four steps on the device itself. Most people finish in under a minute."
-      steps={howToSteps}
-    />
+    <section id="how-to" class="py-16 sm:py-20" aria-labelledby="how-to-heading">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <h2 id="how-to-heading" class="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">How to find your iPhone UDID without a Mac</h2>
+        <p class="mt-4 max-w-2xl text-base leading-7 text-pretty text-slate-300">Four steps on the device itself. Each step names what you will see on screen.</p>
+
+        <ol class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {
+            howToSteps.map((step, index) => (
+              <li id={`step-${index + 1}`} class="flex gap-4 border-t border-white/10 pt-6">
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-400/15 text-sm font-semibold text-fuchsia-200 tabular-nums"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 class="text-lg font-semibold text-white">{step.name}</h3>
+                  <p class="mt-2 text-base leading-7 text-pretty text-slate-300">{step.text}</p>
+                  <p class="mt-3 text-sm leading-6 text-slate-400">
+                    <span class="font-semibold text-slate-300">On screen: </span>
+                    {stepScreens[index]}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
 
     <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
-      <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Basics</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">What is a UDID and when do you need it?</h2>
-          <div class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+      <div class="mx-auto grid max-w-6xl gap-x-10 gap-y-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <article>
+          <h2 class="text-3xl font-semibold tracking-tight text-balance text-white">What is a UDID and when do you need it?</h2>
+          <div class="mt-6 space-y-4 text-base leading-7 text-pretty text-slate-300">
             <p>
               The UDID (Unique Device Identifier) is a permanent ID tied to one iPhone or iPad. It does not change after a reset or an iOS update, and Apple hides it from the
-              Settings app and from apps.
+              Settings app and from apps. It is not the serial number or the IMEI.
             </p>
             <p>Developers ask for it when they need to install an app on your device outside the App Store:</p>
             <ul class="list-disc space-y-2 pl-5">
-              <li>Ad hoc builds shared with testers, clients, or QA.</li>
-              <li>Development builds installed from Xcode or a cloud build service.</li>
-              <li>Provisioning profiles that list the exact devices allowed to run the app.</li>
+              <li>Ad hoc builds shared with testers, clients, or QA</li>
+              <li>Development builds installed from Xcode or a cloud build service</li>
+              <li>Provisioning profiles that list the exact devices allowed to run the app</li>
             </ul>
             <p>TestFlight and App Store installs do not need a UDID.</p>
           </div>
         </article>
 
-        <article class="rounded-3xl border border-fuchsia-400/20 bg-fuchsia-400/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Security and privacy</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">What the profile does, and does not do</h2>
-          <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
-            <li>It uses Apple’s standard Profile Service flow and only requests read-only identifiers: UDID, product, iOS version, serial, IMEI, MEID, and device name.</li>
-            <li>It does not install certificates, VPNs, or device management, and cannot read your data, apps, photos, or location.</li>
-            <li>The profile is signed by Capgo, and each download carries a unique challenge that the device response must match.</li>
-            <li>
-              Results are handed to your browser through the redirect link and a backup cookie that expires after five minutes. The result page removes the details from the address
-              bar and clears the cookie when it loads. Nothing is saved to a database.
+        <article id="privacy" class="scroll-mt-24">
+          <h2 class="text-3xl font-semibold tracking-tight text-balance text-white">What the profile does, and does not do</h2>
+          <ul class="mt-6 space-y-4 text-base leading-7 text-pretty text-slate-300">
+            <li class="border-l-2 border-fuchsia-400/40 pl-4">
+              It uses Apple's standard Profile Service flow and only requests read-only identifiers: UDID, product, iOS version, serial, IMEI, MEID, and device name.
+            </li>
+            <li class="border-l-2 border-fuchsia-400/40 pl-4">
+              It does not install certificates, VPNs, or device management, and cannot read your data, apps, photos, or location.
+            </li>
+            <li class="border-l-2 border-fuchsia-400/40 pl-4">
+              In Settings it appears as Capgo Device Identifier, from Capgo. iOS asks for your passcode because it does so for every profile install, not because this one needs
+              extra access.
+            </li>
+            <li class="border-l-2 border-fuchsia-400/40 pl-4">Each download carries a unique challenge, and the device response must match it before any result is shown.</li>
+            <li class="border-l-2 border-fuchsia-400/40 pl-4">
+              Results reach your browser through the redirect link and a backup cookie that expires after five minutes. The result page clears both when it loads and keeps the
+              details in that browser tab only, until you close it. Nothing is saved to a database.
             </li>
           </ul>
         </article>
@@ -333,37 +394,35 @@ const content = {
     </section>
 
     <section class="py-16 sm:py-20">
-      <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">For developers</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">Register the UDID in Apple Developer</h2>
-          <ol class="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-slate-300">
+      <div class="mx-auto grid max-w-6xl gap-x-10 gap-y-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <article>
+          <h2 class="text-3xl font-semibold tracking-tight text-balance text-white">Register the UDID in Apple Developer</h2>
+          <p class="mt-4 text-base leading-7 text-slate-400">For the developer who receives the UDID.</p>
+          <ol class="mt-6 list-decimal space-y-3 pl-5 text-base leading-7 text-pretty text-slate-300">
             <li>Sign in to Apple Developer and open Certificates, Identifiers &amp; Profiles.</li>
             <li>Open Devices, select the plus button, and choose the iOS platform.</li>
             <li>Enter a recognizable device name and paste the UDID, or upload a list of devices as a file.</li>
             <li>Edit your development or ad hoc provisioning profile, select the new device, and download it again.</li>
             <li>Rebuild and sign the app with the updated profile, then share the build with the tester.</li>
           </ol>
-          <p class="mt-6 text-sm leading-7 text-slate-300">
+          <p class="mt-6 text-base leading-7 text-pretty text-slate-300">
             Apple allows up to 100 devices of each type per membership year. Need a signing certificate first? Use the
-            <a class="text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4" href={getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-certificate-generator')}>
-              iOS certificate generator
-            </a>
-            .
+            <a class={linkClass} href={getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-certificate-generator')}>iOS certificate generator</a>.
           </p>
         </article>
 
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Alternatives</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">Other ways to find a UDID</h2>
-          <p class="mt-4 text-sm leading-7 text-slate-300">If you already have a computer and a cable at hand, these methods work too.</p>
-          <dl class="mt-6 space-y-5 text-sm leading-7">
-            {otherMethods.map((method) => (
-              <div>
-                <dt class="font-semibold text-white">{method.name}</dt>
-                <dd class="mt-1 text-slate-300">{method.text}</dd>
-              </div>
-            ))}
+        <article>
+          <h2 class="text-3xl font-semibold tracking-tight text-balance text-white">Other ways to find a UDID</h2>
+          <p class="mt-4 text-base leading-7 text-slate-400">If you already have a computer and a cable at hand, these work too.</p>
+          <dl class="mt-6 divide-y divide-white/10 text-base leading-7">
+            {
+              otherMethods.map((method) => (
+                <div class="py-4 first:pt-0 last:pb-0">
+                  <dt class="font-semibold text-white">{method.name}</dt>
+                  <dd class="mt-1 text-pretty text-slate-300">{method.text}</dd>
+                </div>
+              ))
+            }
           </dl>
         </article>
       </div>
@@ -371,17 +430,16 @@ const content = {
 
     <section id="troubleshooting" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Troubleshooting</p>
-          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">UDID profile not working?</h2>
-        </div>
-        <dl class="mt-10 grid gap-5 md:grid-cols-2">
-          {troubleshooting.map((item) => (
-            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
-              <dt class="text-sm font-semibold text-rose-200">{item.error}</dt>
-              <dd class="mt-3 text-sm leading-7 text-slate-300">{item.fix}</dd>
-            </div>
-          ))}
+        <h2 class="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">UDID profile not working?</h2>
+        <dl class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {
+            troubleshooting.map((item) => (
+              <div class="border-t border-white/10 pt-6">
+                <dt class="text-base font-semibold text-white">{item.error}</dt>
+                <dd class="mt-2 text-base leading-7 text-pretty text-slate-300">{item.fix}</dd>
+              </div>
+            ))
+          }
         </dl>
       </div>
     </section>
@@ -389,18 +447,12 @@ const content = {
     <ToolFaq
       items={faqItems}
       title="UDID lookup FAQ"
-      intro="Answers about what a UDID is, how to get your iPhone UDID, the configuration profile, privacy, and registering test devices with Apple."
+      intro="What a UDID is, how to get it on an iPhone or iPad, what the profile does, and how developers register the device."
     />
-
-    <section class="py-8 sm:py-10">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <p class="max-w-3xl text-sm leading-7 text-slate-300">Capgo provides live updates and cloud builds for Capacitor apps.</p>
-      </div>
-    </section>
 
     <ToolNativeBuildCta
       accent="fuchsia"
-      description="For ad hoc builds, add this UDID in Apple Developer, update your provisioning profile, then run builds from Capgo Native Build without maintaining your own build farm. TestFlight uses email invites and does not need a UDID."
+      description="Capgo is a cloud platform that builds, signs, and live-updates Capacitor apps for iOS and Android. Once the UDID is in Apple Developer and your ad hoc provisioning profile includes it, Capgo Native Build produces the signed build without a Mac or your own build farm. TestFlight uses email invites and does not need a UDID."
     />
 
     <ToolRelatedLinks title="iOS testing and distribution guides" links={relatedLinks} />
@@ -408,3 +460,74 @@ const content = {
     <ToolCatalog current="ios-udid-finder" />
   </div>
 </Layout>
+
+<script>
+  type DeviceKind = 'ios-safari' | 'ios-other' | 'desktop'
+
+  const root = document.querySelector<HTMLElement>('#udid-finder')
+
+  function detectBrowser(ua: string): string | null {
+    const browsers: Array<[RegExp, string]> = [
+      [/CriOS/, 'Chrome'],
+      [/FxiOS/, 'Firefox'],
+      [/EdgiOS/, 'Edge'],
+      [/OPiOS|OPT\//, 'Opera'],
+      [/DuckDuckGo/, 'DuckDuckGo'],
+      [/GSA\//, 'the Google app'],
+      [/FBAN|FBAV|FB_IAB/, 'the Facebook in-app browser'],
+      [/Instagram/, 'the Instagram in-app browser'],
+      [/LinkedInApp/, 'the LinkedIn in-app browser'],
+      [/Twitter/, 'the X in-app browser'],
+      [/Line\//, 'the LINE in-app browser'],
+      [/Slack/, 'the Slack in-app browser'],
+    ]
+    for (const [pattern, name] of browsers) {
+      if (pattern.test(ua)) return name
+    }
+    return null
+  }
+
+  function detectDevice(): { kind: DeviceKind; browser: string | null } {
+    const ua = navigator.userAgent
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    if (!isIOS) return { kind: 'desktop', browser: null }
+    const browser = detectBrowser(ua)
+    return { kind: browser ? 'ios-other' : 'ios-safari', browser }
+  }
+
+  async function copyPageLink(button: HTMLButtonElement): Promise<void> {
+    const original = button.textContent
+    const url = `${window.location.origin}${window.location.pathname}`
+    try {
+      await navigator.clipboard.writeText(url)
+      button.textContent = 'Link copied'
+    } catch {
+      window.prompt('Copy this link', url)
+    }
+    window.setTimeout(() => {
+      button.textContent = original
+    }, 1800)
+  }
+
+  if (root) {
+    const { kind, browser } = detectDevice()
+    root.dataset.device = kind
+
+    root.querySelectorAll<HTMLElement>('[data-show-for]').forEach((element) => {
+      element.hidden = element.dataset.showFor !== kind
+    })
+    if (kind !== 'desktop') {
+      root.querySelectorAll<HTMLElement>('[data-hide-for="ios"]').forEach((element) => {
+        element.hidden = true
+      })
+    }
+    if (browser) {
+      root.querySelectorAll<HTMLElement>('[data-browser-name]').forEach((element) => {
+        element.textContent = browser
+      })
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-copy-page-link]').forEach((button) => {
+      button.addEventListener('click', () => void copyPageLink(button))
+    })
+  }
+</script>
