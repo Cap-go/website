@@ -15,7 +15,7 @@ export const hotcodepush: AlternativeCompetitor = {
   lead:
     'HotCodePush is a pay-as-you-go OTA service from the same company as Capawesome. It is strong for small fleets and React Native teams. Capgo targets Capacitor production apps that also need native cloud builds, store publishing, and release health data.',
   verdict:
-    'Choose HotCodePush when you want the first 1,000 monthly active devices free and a simple $1 per 1,000 price for updates only. Choose Capgo when you need Capacitor live updates plus native builds, store publishing, and Observe on one plan.',
+    'Choose HotCodePush when you want up to 1,000 monthly active devices free on the free plan and about $10/month at 10,000 devices on the vendor pricing slider for updates only. Choose Capgo when you need Capacitor live updates plus native builds, store publishing, and Observe on one plan.',
   status: 'OTA updates (Capawesome brand)',
   sources: [
     { label: 'HotCodePush pricing', href: 'https://hotcodepush.com/pricing' },
@@ -24,7 +24,7 @@ export const hotcodepush: AlternativeCompetitor = {
   ],
   rows: {
     pricing: {
-      text: 'Free for 1,000 monthly active devices, then $1 per 1,000 devices. Minimum paid invoice $5/month. Spending cap from $5 to $10,000. Prices in USD before VAT.',
+      text: 'Free plan covers up to 1,000 monthly active devices. Paid plans bill $1 per 1,000 devices (every device counts), with a $5/month minimum invoice. The pricing slider lists $10 at 10,000 devices. Spending cap from $5 to $10,000. Prices in USD before VAT.',
       sources: [1],
     },
     ota: {

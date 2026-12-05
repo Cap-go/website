@@ -28,7 +28,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
   keyTakeaways: [
     'Capgo is the best pick for most production teams. It combines live updates, progressive rollouts, automatic rollback, and native cloud builds from $12 per month billed yearly.',
     'Capawesome Cloud is the closest alternative. It fits teams that already rely on Capawesome plugins and want builds started from a git branch or tag.',
-    'OtaKit and HotCodePush are often cheapest at very small scale (free tiers or low device counts). Capgo is not the cheapest under 10,000 users on list prices, but it is often lowest per user at 100,000 and above, never bills bandwidth, and offers pay-as-you-go from $5. See /best/cheapest-capacitor-live-updates/ for the math.',
+    'OtaKit and HotCodePush are often cheapest at very small scale (free tiers or low device counts). On the cheapest pricing table, Capgo is not the lowest at the 1,000- and 10,000-user rows for subscription list prices, but it is often lowest per user at 100,000 and above, never bills bandwidth, and offers pay-as-you-go from $5. See /best/cheapest-capacitor-live-updates/ for the math.',
     'Ionic Appflow is no longer an option for new apps. It stopped accepting new customers on February 11, 2025, and access for existing customers ends on December 31, 2027.',
     'Self-hosting is possible but costs engineering time. The open-source Capgo updater plugin can point at your own server, which means you own uptime, storage, signing, and security.',
   ],
@@ -114,7 +114,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       bestFor: 'tiny fleets and mixed RN + Capacitor OTA',
       href: 'https://hotcodepush.com/',
       paragraphs: [
-        'HotCodePush is Capawesome\'s device-metered OTA service. The first 1,000 monthly active devices are free, then the price is $1 per 1,000 devices with a $5 minimum invoice and a spending cap you control.',
+        'HotCodePush is Capawesome\'s device-metered OTA service. The free plan covers up to 1,000 monthly active devices. Paid plans charge $1 per 1,000 devices (every device counts) with a $5 minimum invoice and a spending cap you control. The vendor slider lists about $10/month at 10,000 devices.',
         'It supports React Native, Expo, Capacitor, and Cordova with rollouts, auto-pause, signing, delta updates, and preview channels. The site documents analytics for downloads, installs, rollbacks, and crashes. It does not sell native builds.',
         'At 10,000 devices the public list price is about $10/month. Capgo is often cheaper per user at 100,000 devices and above and bundles native builds, store publishing, and Observe.',
       ],

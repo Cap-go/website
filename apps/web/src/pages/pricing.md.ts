@@ -153,7 +153,7 @@ export const GET: APIRoute = async () => {
     '- **Bandwidth**: unlimited on every plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it, bills it, or charges overage.',
     '- **Free plan**: Capgo has no free plan after the trial. Use the 14-day free trial or prepaid pay-as-you-go credits from $5.',
     '- **capgo.ai**: Capgo lives at capgo.app. capgo.ai is a different company (unrelated spreadsheet automation product).',
-    '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered; HotCodePush bills by monthly active devices ($0 for the first 1,000, then $1 per 1,000). Neither includes Capgo native cloud builds or Observe.',
+    '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered. HotCodePush free plan covers up to 1,000 devices; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. Neither includes Capgo native cloud builds or Observe.',
     '',
     '## Pay-as-you-go usage tiers',
     '',
