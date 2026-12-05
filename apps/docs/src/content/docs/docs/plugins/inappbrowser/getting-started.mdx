@@ -138,6 +138,8 @@ await InAppBrowser.show({ id: second.id });
 
 Combine proxy rules, `handleDownloads`, `openBlankTargetInWebView`, `hiddenPopupWindow`, `enableGooglePaySupport`, `postMessage()`, and `executeScript()` for document portals, upload flows, payment pages, support desks, and other embedded web apps that need native control without leaving your app.
 
+When your app should save a download and handle the file itself, set `downloadPreview: 'none'` so nothing opens after the save. See [Download preview none](/docs/plugins/inappbrowser/download-preview/).
+
 ```typescript
 const { id } = await InAppBrowser.openWebView({
   url: 'https://example.com/portal',
