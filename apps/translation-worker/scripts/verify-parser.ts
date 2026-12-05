@@ -1,6 +1,7 @@
 import { messageContextOverrides } from '../../shared/copy/messageContextOverrides'
 import messages from '../../shared/copy/messages'
 import { isGonePath } from '../../shared/gonePaths.ts'
+import { translationReadinessManifestKey } from '../../shared/translationReadiness'
 import worker, { __translationWorkerTest, TranslationCoordinator } from '../src/index'
 
 function assert(condition: unknown, message: string): void {
@@ -1041,7 +1042,7 @@ try {
     new Response(staleBlogHtml, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'X-Capgo-Translated-At': String(Date.now()),
+        'X-Capgo-Translated-At': String(Date.now() - 10 * 60 * 1000),
         'X-Capgo-Translation-Source-Hash': 'c'.repeat(64),
       },
     }),
@@ -1066,7 +1067,7 @@ try {
   const freshBlogBody = await freshBlogResponse.text()
   assert(freshBlogResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A fresh localized blog did not report HIT')
   assert(freshBlogResponse.headers.get('X-Capgo-Translation-Scripts') !== 'synced', 'A fresh HIT synced scripts on the response path')
-  assert(freshBlogBody.includes('querySelector(`#${i}-link`)'), 'A fresh HIT should keep cached scripts inside the source-check window')
+  assert(freshBlogBody.includes('querySelector(`#${i}-link`)'), 'A fresh HIT should keep cached scripts inside the 30-minute source-check window')
   assert(freshOriginFetches === 0, 'A fresh HIT fetched the English origin on the response path')
 
   const agedHitUrl = new URL('https://capgo.app/de/blog/aged-hit-script-sync/')
@@ -1075,7 +1076,7 @@ try {
     new Response(staleBlogHtml, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'X-Capgo-Translated-At': String(Date.now() - 10 * 60 * 1000),
+        'X-Capgo-Translated-At': String(Date.now() - 35 * 60 * 1000),
         'X-Capgo-Translation-Source-Hash': 'd'.repeat(64),
       },
     }),
@@ -1085,15 +1086,15 @@ try {
   const agedHitResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => agedHitTasks.push(task) })
   await Promise.all(agedHitTasks)
   const agedHitBody = await agedHitResponse.text()
-  assert(agedHitResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A 10-minute HIT did not report HIT')
-  assert(agedHitResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A 10-minute HIT with a source-hash mismatch did not sync scripts')
-  assert(agedHitBody.includes('getElementById(`${t}-link`)'), 'A 10-minute HIT did not receive the current English TOC helper')
-  assert(!agedHitBody.includes('querySelector(`#${i}-link`)'), 'A 10-minute HIT kept the stale TOC querySelector')
-  assert(blogOriginFetches === fetchesBeforeAgedHit + 1, 'A 10-minute HIT loaded the English source more than once')
+  assert(agedHitResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A 35-minute HIT did not report HIT')
+  assert(agedHitResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A 35-minute HIT with a source-hash mismatch did not sync scripts')
+  assert(agedHitBody.includes('getElementById(`${t}-link`)'), 'A 35-minute HIT did not receive the current English TOC helper')
+  assert(!agedHitBody.includes('querySelector(`#${i}-link`)'), 'A 35-minute HIT kept the stale TOC querySelector')
+  assert(blogOriginFetches === fetchesBeforeAgedHit + 1, 'A 35-minute HIT loaded the English source more than once')
   const fetchesAfterAgedHit = blogOriginFetches
   const agedHitReuseResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any)
-  assert(agedHitReuseResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A repeated 10-minute HIT lost script sync')
-  assert(blogOriginFetches === fetchesAfterAgedHit, 'A repeated 10-minute HIT did not reuse the cached English source')
+  assert(agedHitReuseResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A repeated 35-minute HIT lost script sync')
+  assert(blogOriginFetches === fetchesAfterAgedHit, 'A repeated 35-minute HIT did not reuse the cached English source')
   assert(
     translationJobs.some((job) => job.url === agedHitUrl.toString() && job.sourceHash),
     'Changed source no longer queues a refresh with its new hash',
@@ -1192,7 +1193,7 @@ try {
   assert(translationJobs.length === jobsBeforeR2Refresh, 'A fresh R2 copy still enqueued a stale retranslation')
   const repopulatedEdgeCopy = cacheEntries.get(r2RefreshedCacheKey.url)
   assert((await repopulatedEdgeCopy?.clone().text())?.includes('Neue Fassung'), 'A fresh R2 copy did not replace the stale edge copy')
-  assert(repopulatedEdgeCopy?.headers.get('Cache-Control') === 'public, max-age=600', 'Edge copies must stay short-lived so other datacenters pick up R2 refreshes')
+  assert(repopulatedEdgeCopy?.headers.get('Cache-Control') === 'public, max-age=3600', 'Edge copies must use the 1-hour edge cache TTL so warm POPs avoid redundant R2 reads')
 
   const jsonHitUrl = new URL('https://capgo.app/de/blog/json-hit-skip-script-sync/')
   cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(jsonHitUrl, 'de').url, new Response('already-checked'))
@@ -1233,6 +1234,8 @@ try {
     }),
   )
   const goneStoreKey = await __translationWorkerTest.translationStoreKey('pages', goneBlogUrl, 'fr')
+  const goneManifestKey = await translationReadinessManifestKey(goneBlogUrl)
+  storedTranslations.set(goneManifestKey, JSON.stringify({ locales: ['en', 'de', 'fr'], updatedAt: Date.now() }))
   storedTranslations.set(
     goneStoreKey,
     JSON.stringify({
@@ -1274,6 +1277,10 @@ try {
   await Promise.all(goneBackgroundTasks)
   assert(!cacheEntries.has(goneBlogCacheKey.url), 'Gone path cleanup did not purge the edge translation cache')
   assert(!storedTranslations.has(goneStoreKey), 'Gone path cleanup did not purge the R2 translation store')
+  assert(
+    JSON.stringify(JSON.parse(storedTranslations.get(goneManifestKey) ?? '{}').locales) === JSON.stringify(['en', 'de']),
+    'Gone path cleanup did not remove the purged locale from the readiness manifest',
+  )
 
   const goneR2OnlyUrl = new URL('https://capgo.app/de/blog/app-user-retention/')
   const goneR2OnlyStoreKey = await __translationWorkerTest.translationStoreKey('pages', goneR2OnlyUrl, 'de')
@@ -2087,7 +2094,7 @@ console.log('Sitemap gate checks passed')
   })
   try {
     const r2 = new Map<string, string>()
-    const r2Stats = { gets: 0, puts: 0, deletes: 0, stateGets: 0, statePuts: 0, stateDeletes: 0, memoryGets: 0 }
+    const r2Stats = { gets: 0, puts: 0, deletes: 0, stateGets: 0, statePuts: 0, stateDeletes: 0, memoryGets: 0, readinessPuts: 0 }
     let aiCallCount = 0
     const aiBatchSizes: number[] = []
     const makeHtml = (topText: string, bottomText: string, assetHash: string) =>
@@ -2129,6 +2136,7 @@ console.log('Sitemap gate checks passed')
         put: async (key: string, value: string) => {
           r2Stats.puts += 1
           if (key.startsWith('state/')) r2Stats.statePuts += 1
+          if (key.startsWith('readiness/')) r2Stats.readinessPuts += 1
           r2.set(key, value)
         },
         delete: async (key: string) => {
@@ -2148,12 +2156,18 @@ console.log('Sitemap gate checks passed')
     __translationWorkerTest.clearIsolateTranslationMemory()
     await worker.queue({ messages: [{ body: job as any }] }, testEnv as any)
     assert(r2Stats.stateGets === 0 && r2Stats.statePuts === 0 && r2Stats.stateDeletes === 0, 'Initial single-job page translation performed unnecessary state/ R2 operations')
+    const costOptManifestKey = await translationReadinessManifestKey(new URL(job.url))
+    assert(r2Stats.readinessPuts === 1, `Expected 1 readiness manifest PUT on initial page translation, got ${r2Stats.readinessPuts}`)
+    assert(
+      JSON.stringify(JSON.parse(r2.get(costOptManifestKey) ?? '{}').locales) === JSON.stringify(['en', 'fr']),
+      'Initial page translation did not populate the readiness manifest with fr',
+    )
 
     // Deploy changes asset hash AND edits 2 strings at opposite ends of a 50-segment page:
     // page-wide missing-segment batching must translate BOTH in ONE single Workers AI call,
     // with ZERO state/ R2 ops and ZERO memory/ R2 GETs (all unchanged segments come from pageMemory).
     currentHtml = makeHtml('Top heading edited today', 'Bottom copy edited today', 'bbb222')
-    r2Stats.gets = r2Stats.puts = r2Stats.deletes = r2Stats.stateGets = r2Stats.statePuts = r2Stats.stateDeletes = r2Stats.memoryGets = 0
+    r2Stats.gets = r2Stats.puts = r2Stats.deletes = r2Stats.stateGets = r2Stats.statePuts = r2Stats.stateDeletes = r2Stats.memoryGets = r2Stats.readinessPuts = 0
     aiCallCount = 0
     aiBatchSizes.length = 0
     edgeStore.clear()
@@ -2162,6 +2176,7 @@ console.log('Sitemap gate checks passed')
     assert(aiCallCount === 1, `Expected 1 combined AI call for 2 scattered edited segments, got ${aiCallCount}`)
     assert(aiBatchSizes[0] === 2, `Expected the single AI call to contain only the 2 edited segments, got ${aiBatchSizes[0]}`)
     assert(r2Stats.stateGets === 0 && r2Stats.statePuts === 0 && r2Stats.stateDeletes === 0, 'Deploy rebuild performed unnecessary state/ R2 operations')
+    assert(r2Stats.readinessPuts === 0, `Deploy rebuild of an already-ready locale should not rewrite the readiness manifest, got ${r2Stats.readinessPuts}`)
     // 2 memory GETs + 2 miss GETs for the 2 brand-new segments; 0 memory GETs for the 48 unchanged segments.
     assert(r2Stats.memoryGets <= 4, `Expected <=4 memory R2 GETs for 2 new segments, got ${r2Stats.memoryGets}`)
 
@@ -2179,13 +2194,24 @@ console.log('Sitemap gate checks passed')
     assert(r2Stats.memoryGets === memoryGetsBeforeEdgeHit, 'Memory entry cached in caches.default still hit R2')
     assert(edgeStore.has(__translationWorkerTest.memoryCacheKey(footerKey).url), 'Memory entry was not stored in caches.default')
 
-    // Negative R2 miss cache: repeated hits to an untranslated URL only check R2 once within 30s.
+    // Negative R2 miss cache: repeated hits to an untranslated URL only check R2 once within 5 minutes.
     const missingUrl = 'https://capgo.app/fr/bot-hammer-missing/'
     const getsBeforeMissBurst = r2Stats.gets
     await worker.fetch(new Request(missingUrl), testEnv as any)
     await worker.fetch(new Request(missingUrl), testEnv as any)
     await worker.fetch(new Request(missingUrl), testEnv as any)
     assert(r2Stats.gets - getsBeforeMissBurst === 1, `Expected 1 R2 GET for repeated missing-page burst, got ${r2Stats.gets - getsBeforeMissBurst}`)
+    const missCacheEntry = [...edgeStore.entries()].find(([key]) => key.includes('__capgo_translation_r2_miss') && key.includes('/fr/bot-hammer-missing/'))?.[1]
+    assert(missCacheEntry?.headers.get('Cache-Control') === 'public, max-age=300', 'Negative R2 miss cache must use 5-minute TTL (max-age=300)')
+
+    // Source freshness check marker uses 30-minute TTL (max-age=1800) to avoid redundant origin fetches.
+    const sourceCheckTasks: Promise<unknown>[] = []
+    await worker.fetch(new Request(job.url), testEnv as any, {
+      waitUntil: (task: Promise<unknown>) => sourceCheckTasks.push(task),
+    })
+    await Promise.all(sourceCheckTasks)
+    const sourceCheckEntry = edgeStore.get(__translationWorkerTest.sourceCheckKeyFor(new URL(job.url), 'fr').url)
+    assert(sourceCheckEntry?.headers.get('Cache-Control') === 'public, max-age=1800', 'Source freshness check marker must use 30-minute TTL (max-age=1800)')
 
     // Daily AI budget circuit breaker in queue: when tripped, ACK without retrying and keep serving existing page!
     let retriedOnBudget = false

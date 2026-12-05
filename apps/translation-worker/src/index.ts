@@ -1,5 +1,5 @@
 import { trackAICrawlerResponse } from '@datafast/ai-crawl'
-import { type AffonsoEnv, withAffonsoClick } from '../../shared/affonso'
+import { withAffonsoClick, type AffonsoEnv } from '../../shared/affonso'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect'
 import { resolveTranslationContexts as lookupTranslationContexts } from '../../shared/copy/translationContextLookup'
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
@@ -9,10 +9,14 @@ import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQuery
 import {
   TRANSLATION_CACHE_VERSION,
   invalidateIsolateTranslationReadiness,
+  isReadyTranslation,
   readyTranslationLocales,
   rewriteReadyAlternates,
   storedTranslationPageKey,
   translationReadinessCacheKey,
+  translationUrl,
+  updateTranslationReadinessManifest,
+  type TranslationStorePutOptions,
 } from '../../shared/translationReadiness'
 import { localeNames } from '../../web/src/services/locale'
 import { translationStyleGuide } from './style-guides'
@@ -98,11 +102,12 @@ type MessageBatch<T> = {
 
 type R2ObjectBody = {
   text(): Promise<string>
+  etag?: string
 }
 
 type R2BucketBinding = {
   get(key: string): Promise<R2ObjectBody | null>
-  put(key: string, value: string): Promise<unknown>
+  put(key: string, value: string, options?: TranslationStorePutOptions): Promise<unknown>
   delete(key: string): Promise<void>
 }
 
@@ -215,8 +220,8 @@ const DAILY_AI_BUDGET_COORDINATOR_NAME = '__daily_ai_budget__'
 // Immutable content-addressed translation memory entries can safely be cached at the POP edge.
 const MEMORY_EDGE_CACHE_SECONDS = 24 * 60 * 60
 const MISS_EDGE_CACHE_SECONDS = 10 * 60
-// Short negative cache for R2 page misses prevents bot bursts from hammering R2 GETs.
-const PAGE_R2_MISS_CACHE_SECONDS = 30
+// Negative cache for R2 page misses prevents bot bursts from hammering R2 GETs while a job runs.
+const PAGE_R2_MISS_CACHE_SECONDS = 5 * 60
 const PARTIAL_STATE_CHECKPOINT_MS = 60 * 1000
 const MEMORY_LOOKUP_CONCURRENCY = 32
 // Hybrid reasoning models think before answering by default. Translation does not need
@@ -226,9 +231,10 @@ const FRESH_MS = 24 * 60 * 60 * 1000
 const CACHE_KEEP_SECONDS = 7 * 24 * 60 * 60
 // caches.default is per datacenter while queue jobs run in whatever datacenter picks
 // them up, so a refreshed page only lands in R2 and that one datacenter's cache. Keep
-// edge copies short-lived so every datacenter picks up R2 refreshes quickly.
-const EDGE_CACHE_SECONDS = 10 * 60
-const TRANSLATION_SOURCE_CHECK_SECONDS = 5 * 60
+// edge copies at 1 hour so warm POPs avoid frequent R2 GETs while FRESH_MS (24h) and
+// TRANSLATION_SOURCE_CHECK_SECONDS (30m) still detect deploys promptly.
+const EDGE_CACHE_SECONDS = 60 * 60
+const TRANSLATION_SOURCE_CHECK_SECONDS = 30 * 60
 const TRANSLATION_PENDING_SECONDS = 10 * 60
 const TRANSLATION_RETRY_SECONDS = 5
 // Queue retention is 96 hours. Keep deduplication (and completed-job tombstones)
@@ -3309,7 +3315,7 @@ async function readStoredTranslatedResponseSafely(env: Env, requestUrl: URL, loc
   }
 }
 
-async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<void> {
+async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<StoredTranslatedResponse> {
   const key = await translationStoreKey('pages', requestUrl, locale)
   const headers: [string, string][] = []
   response.headers.forEach((value, name) => {
@@ -3332,6 +3338,7 @@ async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: 
   }
   stored.body = stored.bodyEncoding === 'text' ? await response.text() : bytesToBase64(await response.arrayBuffer())
   await env.TRANSLATION_STORE.put(key, JSON.stringify(stored))
+  return stored
 }
 
 function withEdgeCacheTtl(response: Response): Response {
@@ -3350,10 +3357,21 @@ async function cacheTranslatedResponse(
   pageMemory?: Map<string, string>,
   hadExistingPage = true,
 ): Promise<void> {
-  await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
+  const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
   await caches.default.put(cacheKey, withEdgeCacheTtl(response))
   await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
-  if (!hadExistingPage) {
+  const localizedCanonical = translationUrl(requestUrl, locale)
+  const isCanonicalReadyTarget = canonicalTranslationStoreUrl(requestUrl, locale) === localizedCanonical.toString()
+  let manifestChanged = false
+  if (isCanonicalReadyTarget) {
+    const ready = isReadyTranslation(stored, localizedCanonical, locale)
+    try {
+      manifestChanged = await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, ready)
+    } catch (error) {
+      console.error('Failed to update translation readiness manifest', { pathname: requestUrl.pathname, locale, ready, error: errorMessage(error) })
+    }
+  }
+  if (!hadExistingPage || manifestChanged) {
     invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
     await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
   }
@@ -3871,6 +3889,9 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     const key = await translationStoreKey('pages', requestUrl, locale)
     await env.TRANSLATION_STORE.delete(key)
     await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    if (canonicalTranslationStoreUrl(requestUrl, locale) === translationUrl(requestUrl, locale).toString()) {
+      await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, false)
+    }
   } catch (error) {
     console.error('Failed to purge translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
   }
@@ -4518,11 +4539,7 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
   const ogAlternates = readyLocales
     .filter((other): other is Locale => other !== locale && other in localeNames)
     .map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`)
-  repaired = insertBeforeClosingTag(
-    repaired,
-    'head',
-    [`<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`, ...ogAlternates].join('\n'),
-  )
+  repaired = insertBeforeClosingTag(repaired, 'head', [`<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`, ...ogAlternates].join('\n'))
   return repaired.replace(/<meta\b[^>]*>/gi, (tag) => {
     const name = readAttributeValue(tag, 'name') || readAttributeValue(tag, 'property')
     if (!name || !['description', 'og:description', 'twitter:description'].includes(name)) return tag

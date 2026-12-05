@@ -1,5 +1,27 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import worker, { resolveDocsRedirect } from './index'
+
+function parseJsonc(content: string): Record<string, any> {
+  const withoutComments = content.replace(/^\s*\/\/.*$/gm, '')
+  const withoutTrailingCommas = withoutComments.replace(/,\s*([}\]])/g, '$1')
+  return JSON.parse(withoutTrailingCommas)
+}
+
+function globToRegExp(rule: string): RegExp {
+  const escaped = rule
+    .split('*')
+    .map((part) => part.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'))
+    .join('.*')
+  return new RegExp(`^${escaped}$`)
+}
+
+function routesToUserWorker(rules: string[], pathname: string): boolean {
+  const assetWorkerRules = rules.filter((rule) => rule.startsWith('!/')).map((rule) => rule.slice(1))
+  const userWorkerRules = rules.filter((rule) => rule.startsWith('/'))
+  if (assetWorkerRules.some((rule) => globToRegExp(rule).test(pathname))) return false
+  return userWorkerRules.some((rule) => globToRegExp(rule).test(pathname))
+}
 
 describe('docs worker SEO & redirects', () => {
   test('resolveDocsRedirect normalizes trailing slashes, casing, and percent-encoding without chains', () => {
@@ -61,5 +83,32 @@ describe('docs worker SEO & redirects', () => {
     expect(notFound.status).toBe(404)
     expect(notFound.headers.get('X-Robots-Tag')).toBe('noindex, follow')
     expect(notFound.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  test('wrangler run_worker_first bypasses the Worker for pure hashed assets while keeping worker-managed routes', () => {
+    const config = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'))
+    const rules = config.assets.run_worker_first as string[]
+    expect(Array.isArray(rules)).toBe(true)
+
+    // Must still run through the Worker:
+    for (const workerPath of [
+      '/docs/',
+      '/docs/getting-started/quickstart/',
+      '/docs/cli',
+      '/llms.txt',
+      '/llms-full.txt',
+      '/llms-small.txt',
+      '/_llms-txt/capgo-cli.txt',
+      '/sitemap-docs-0.xml',
+      '/sitemap-docs-0.xml/',
+      '/_docs/capgo_logo.abc123.webp',
+    ]) {
+      expect(routesToUserWorker(rules, workerPath)).toBe(true)
+    }
+
+    // Pure immutable hashed assets bypass the Worker:
+    for (const assetPath of ['/_docs/hoisted.abc123.js', '/_docs/chunk.abc123.mjs', '/_docs/docs.abc123.css', '/_docs/inter.woff2', '/_docs/diagram.svg', '/_docs/hero.png']) {
+      expect(routesToUserWorker(rules, assetPath)).toBe(false)
+    }
   })
 })

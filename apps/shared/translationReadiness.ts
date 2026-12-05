@@ -1,18 +1,40 @@
 import { isNoindexHost } from './devHostNoindex'
 
-// Shared with the translation writer: keep the existing R2 namespace so ready
-// pages are discovered immediately, without backfilling an availability index.
+// Shared with the translation writer: keep the existing R2 namespace so legacy pages are
+// discovered immediately via fallback while per-page readiness manifests eliminate 8x R2 GETs.
 export const TRANSLATION_CACHE_VERSION = '2026-10-22-deepseek-style-guides-v1'
 export const TRANSLATED_LOCALES = ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'] as const
+export type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number]
 export const TRANSLATION_SOURCE_REQUEST_HEADER = 'X-Capgo-Skip-AI-Crawler-Tracking'
-export type TranslationStoreReader = { get(key: string): Promise<{ text(): Promise<string> } | null> }
+export type TranslationStorePutOptions = {
+  onlyIf?: {
+    etagMatches?: string
+    etagDoesNotMatch?: string
+  }
+}
+export type TranslationStoreObject = {
+  text(): Promise<string>
+  etag?: string
+}
+export type TranslationStoreReader = {
+  get(key: string): Promise<TranslationStoreObject | null>
+  put?(key: string, value: string, options?: TranslationStorePutOptions): Promise<unknown>
+  delete?(key: string): Promise<void>
+}
+export type TranslationReadinessManifest = {
+  locales: string[]
+  updatedAt: number
+}
 const RESPONSE_CACHE_SECONDS = 300
-// Readiness changes only when a new locale finishes translating; caching the R2 probe
-// for an hour per POP (plus a short isolate cache) avoids 8 full-object R2 GETs on every
-// 5-minute edge expiry across hundreds of POPs.
-const READINESS_CACHE_SECONDS = 3600
-const ISOLATE_READINESS_TTL_MS = 5 * 60 * 1000
+// Readiness changes only when a locale finishes translating or is purged, and capgo-translation
+// updates the shared R2 manifest plus clears its own local cache on state changes. Caching the
+// manifest read for 6 hours per POP (plus a 15-minute isolate cache) keeps R2 Class B reads low
+// across 300+ POPs.
+const READINESS_CACHE_SECONDS = 21_600
+const ISOLATE_READINESS_TTL_MS = 15 * 60 * 1000
 const ISOLATE_READINESS_MAX_ENTRIES = 2_000
+// Worst-case concurrent finish across all translated locales plus concurrent reader backfills.
+const READINESS_MANIFEST_UPDATE_ATTEMPTS = TRANSLATED_LOCALES.length + 2
 
 type IsolateReadinessEntry = { locales: string[]; expiresAt: number }
 const isolateReadinessByStore = new WeakMap<TranslationStoreReader, Map<string, IsolateReadinessEntry>>()
@@ -67,10 +89,37 @@ export function translationUrl(url: URL, locale: string): URL {
   return result
 }
 
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
 export async function storedTranslationPageKey(canonicalUrl: string, locale: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalUrl))
-  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
-  return `pages/${TRANSLATION_CACHE_VERSION}/${locale}/${hash}.json`
+  return `pages/${TRANSLATION_CACHE_VERSION}/${locale}/${await sha256Hex(canonicalUrl)}.json`
+}
+
+export async function translationReadinessManifestKey(url: URL): Promise<string> {
+  return `readiness/${TRANSLATION_CACHE_VERSION}/${await sha256Hex(translationUrl(url, 'en').toString())}.json`
+}
+
+function normalizeReadyLocales(locales: Iterable<string>): string[] {
+  const readySet = new Set(locales)
+  return ['en', ...TRANSLATED_LOCALES.filter((locale) => readySet.has(locale))]
+}
+
+function parseReadinessManifest(value: unknown): string[] | null {
+  if (!value || typeof value !== 'object') return null
+  const manifest = value as Record<string, unknown>
+  if (!Array.isArray(manifest.locales) || !manifest.locales.every((item): item is string => typeof item === 'string')) return null
+  if (typeof manifest.updatedAt !== 'number' || !Number.isFinite(manifest.updatedAt)) return null
+  return normalizeReadyLocales(manifest.locales)
+}
+
+function isPreconditionFailureError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const record = error as { status?: unknown; code?: unknown; message?: unknown }
+  if (record.status === 412 || record.code === 10031) return true
+  return typeof record.message === 'string' && /pre-?condition|412/i.test(record.message)
 }
 
 function attribute(tag: string, name: string): string | undefined {
@@ -97,6 +146,108 @@ export function isReadyTranslation(value: unknown, url: URL, locale: string): bo
   return tags.some((tag) => attribute(tag, 'rel')?.toLowerCase() === 'canonical' && attribute(tag, 'href') === url.toString())
 }
 
+async function probeReadyTranslationLocales(
+  store: TranslationStoreReader,
+  url: URL,
+  knownLocale?: { locale: TranslatedLocale; ready: boolean },
+): Promise<{ locales: string[]; failed: boolean }> {
+  let failed = false
+  const ready = await Promise.all(
+    TRANSLATED_LOCALES.map(async (locale) => {
+      if (knownLocale && knownLocale.locale === locale) return knownLocale.ready ? locale : null
+      try {
+        const localized = translationUrl(url, locale)
+        const object = await store.get(await storedTranslationPageKey(localized.toString(), locale))
+        return object && isReadyTranslation(JSON.parse(await object.text()), localized, locale) ? locale : null
+      } catch {
+        failed = true
+        return null
+      }
+    }),
+  )
+  return {
+    locales: ['en', ...ready.filter((locale): locale is TranslatedLocale => locale !== null)],
+    failed,
+  }
+}
+
+async function putReadinessManifestConditional(
+  store: TranslationStoreReader,
+  manifestKey: string,
+  locales: readonly string[],
+  options?: TranslationStorePutOptions,
+): Promise<boolean> {
+  if (!store.put) return false
+  const payload: TranslationReadinessManifest = {
+    locales: normalizeReadyLocales(locales),
+    updatedAt: Date.now(),
+  }
+  try {
+    const result = await store.put(manifestKey, JSON.stringify(payload), options)
+    // Cloudflare R2 returns `null` when an `onlyIf` precondition fails (concurrent write).
+    return result !== null
+  } catch (error) {
+    if (isPreconditionFailureError(error)) return false
+    throw error
+  }
+}
+
+/**
+ * Race-safe read-modify-write for the per-page R2 readiness manifest.
+ *
+ * Uses R2 conditional puts (`onlyIf: { etagDoesNotMatch: '*' }` on creation and
+ * `onlyIf: { etagMatches: etag }` on update) with a retry loop so concurrent queue
+ * consumers finishing different locales for the same URL cannot overwrite each other's
+ * updates. When a manifest does not yet exist and a locale becomes ready, the remaining
+ * 7 locales are probed once so pre-existing legacy translations are preserved. When a
+ * locale is already reflected in the manifest (or becomes non-ready with no manifest),
+ * zero R2 Class A PUTs are issued.
+ */
+export async function updateTranslationReadinessManifest(store: TranslationStoreReader | undefined, url: URL, locale: TranslatedLocale, ready: boolean): Promise<boolean> {
+  if (!store?.put) return false
+  const manifestKey = await translationReadinessManifestKey(url)
+
+  for (let attempt = 0; attempt < READINESS_MANIFEST_UPDATE_ATTEMPTS; attempt += 1) {
+    const existingObject = await store.get(manifestKey)
+    let existingLocales: string[] | null = null
+    if (existingObject) {
+      try {
+        existingLocales = parseReadinessManifest(JSON.parse(await existingObject.text()))
+      } catch {
+        existingLocales = null
+      }
+    }
+
+    let nextLocales: string[]
+    if (existingLocales) {
+      const alreadyReady = existingLocales.includes(locale)
+      if (alreadyReady === ready) return false
+      const updated = new Set(existingLocales)
+      if (ready) updated.add(locale)
+      else updated.delete(locale)
+      nextLocales = normalizeReadyLocales(updated)
+    } else {
+      // Do not probe 7 locales or allocate a manifest for a deleted/skipped/redirect page
+      // that has no existing manifest to remove from.
+      if (!ready && !existingObject) return false
+      const probed = await probeReadyTranslationLocales(store, url, { locale, ready })
+      if (probed.failed) return false
+      nextLocales = probed.locales
+    }
+
+    const options: TranslationStorePutOptions | undefined = existingObject
+      ? existingObject.etag
+        ? { onlyIf: { etagMatches: existingObject.etag } }
+        : undefined
+      : { onlyIf: { etagDoesNotMatch: '*' } }
+
+    const wrote = await putReadinessManifestConditional(store, manifestKey, nextLocales, options)
+    if (wrote) return true
+  }
+
+  return false
+}
+
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {
   if (!store) return ['en']
   const key = translationReadinessCacheKey(url)
@@ -112,24 +263,48 @@ export async function readyTranslationLocales(store: TranslationStoreReader | un
   } catch {
     /* Cache availability must not affect page availability. */
   }
-  let failed = false
-  const ready = await Promise.all(
-    TRANSLATED_LOCALES.map(async (locale) => {
-      try {
-        const localized = translationUrl(url, locale)
-        const object = await store.get(await storedTranslationPageKey(localized.toString(), locale))
-        return object && isReadyTranslation(JSON.parse(await object.text()), localized, locale) ? locale : null
-      } catch {
-        failed = true
-        return null
+
+  // Fast path: 1 tiny R2 manifest GET instead of 8 full-page HTML JSON GETs.
+  const manifestKey = await translationReadinessManifestKey(url)
+  let manifestObject: TranslationStoreObject | null = null
+  try {
+    manifestObject = await store.get(manifestKey)
+  } catch {
+    // Fail closed on a storage outage without caching or issuing 8 more doomed R2 GETs.
+    return ['en']
+  }
+
+  if (manifestObject) {
+    try {
+      const manifestLocales = parseReadinessManifest(JSON.parse(await manifestObject.text()))
+      if (manifestLocales) {
+        writeIsolateReadiness(store, key.url, manifestLocales)
+        await cache?.put(key, new Response(JSON.stringify(manifestLocales), { headers: { 'Cache-Control': `public, max-age=${READINESS_CACHE_SECONDS}` } })).catch(() => {})
+        return manifestLocales
       }
-    }),
-  )
-  const locales = ['en', ...ready.filter((locale): locale is (typeof TRANSLATED_LOCALES)[number] => locale !== null)]
+    } catch {
+      /* Corrupt manifest JSON falls back to the 8-locale probe below. */
+    }
+  }
+
+  // Cold/legacy fallback before a page's first manifest write: probe all 8 locales once and
+  // lazily backfill the manifest with `etagDoesNotMatch: '*'` so concurrent writer updates
+  // cannot be overwritten. One Class A PUT pays for itself after ~2 POP misses.
+  const { locales, failed } = await probeReadyTranslationLocales(store, url)
   // Fail closed on a storage error, but retry quickly instead of caching an outage.
   if (!failed) {
     writeIsolateReadiness(store, key.url, locales)
     await cache?.put(key, new Response(JSON.stringify(locales), { headers: { 'Cache-Control': `public, max-age=${READINESS_CACHE_SECONDS}` } })).catch(() => {})
+    if (store.put) {
+      const backfillOptions: TranslationStorePutOptions | undefined = manifestObject
+        ? manifestObject.etag
+          ? { onlyIf: { etagMatches: manifestObject.etag } }
+          : undefined
+        : { onlyIf: { etagDoesNotMatch: '*' } }
+      if (backfillOptions) {
+        await putReadinessManifestConditional(store, manifestKey, locales, backfillOptions).catch(() => {})
+      }
+    }
   }
   return locales
 }
