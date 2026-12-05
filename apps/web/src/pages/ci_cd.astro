@@ -329,7 +329,7 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
                 <span class="font-mono text-sm text-gray-300">iOS Build - GitHub Actions</span>
               </div>
               <div class="flex items-center space-x-2">
-                <svg aria-hidden="true" focusable="false" class="h-4 w-4 animate-pulse text-green-400" fill="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-green-400" fill="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10"></circle>
                 </svg>
                 <span class="text-sm text-green-400">Running</span>
@@ -394,7 +394,7 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
                 <span class="font-mono text-sm text-gray-300">Android Build - GitLab CI</span>
               </div>
               <div class="flex items-center space-x-2">
-                <svg aria-hidden="true" focusable="false" class="h-4 w-4 animate-pulse text-green-400" fill="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-green-400" fill="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10"></circle>
                 </svg>
                 <span class="text-sm text-green-400">Running</span>
@@ -782,56 +782,3 @@ npx @capgo/cli@latest build request com.example.app --platform android --build-m
     </section>
   </div>
 </Layout>
-
-<style>
-  @keyframes flow-right {
-    0% {
-      transform: translateX(-20px);
-      opacity: 0;
-    }
-    20% {
-      opacity: 1;
-    }
-    80% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateX(calc(100vw + 20px));
-      opacity: 0;
-    }
-  }
-
-  @keyframes pulse-gentle {
-    0%,
-    100% {
-      opacity: 0.4;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.8;
-      transform: scale(1.05);
-    }
-  }
-
-  @keyframes bounce-subtle {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-2px);
-    }
-  }
-
-  .animate-flow-right {
-    animation: flow-right 6s linear infinite;
-  }
-
-  .animate-pulse-gentle {
-    animation: pulse-gentle 2s ease-in-out infinite;
-  }
-
-  .animate-bounce-subtle {
-    animation: bounce-subtle 2s ease-in-out infinite;
-  }
-</style>

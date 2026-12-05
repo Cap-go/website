@@ -50,10 +50,6 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   display: none;
 }
 
-.product-hero > section:first-of-type > .pointer-events-none .animate-pulse.rounded-full {
-  display: none;
-}
-
 .product-hero > section:not(:first-of-type) {
   background-color: transparent;
   background-image: none;

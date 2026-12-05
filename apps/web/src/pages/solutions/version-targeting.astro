@@ -157,20 +157,6 @@ const content = { title, description, ldJSON }
   <div class="product-hero">
     <!-- Hero Section -->
     <section class="relative py-16 sm:py-20 lg:py-28">
-      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {Array.from({ length: 15 }).map(() => (
-          <div
-            class="absolute h-2 w-2 animate-pulse rounded-full bg-rose-500 opacity-20"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          />
-        ))}
-      </div>
-
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
         <div class="mb-6 flex justify-start sm:justify-center">
