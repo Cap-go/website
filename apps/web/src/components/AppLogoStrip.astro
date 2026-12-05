@@ -29,7 +29,8 @@ const stats = m.app_strip_stats(
   <p id="app-strip-title" class="px-4 text-center text-sm font-semibold text-slate-300 sm:text-base">
     {stats}
   </p>
-  <div class="app-strip-viewport mt-4 overflow-hidden">
+  <!-- min-h reserves one tile row (36px icon + py-2 + border) so the centered hero does not jump when the inline script fills the strip on a slow connection. -->
+  <div class="app-strip-viewport mt-4 min-h-[3.375rem] overflow-hidden">
     {(['noscript', 'template'] as const).map((Container) => {
       const apps = Container === 'template' ? stripApps : stripApps.slice(0, noscriptSlotCount)
       return (
