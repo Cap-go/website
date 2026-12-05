@@ -2181,32 +2181,6 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         max-width: 320px;
         margin: 0 auto;
       }
-      .nb .share-connector {
-        width: 2px;
-        height: 28px;
-        margin: 2px auto;
-        justify-self: center;
-      }
-      .nb .share-connector span {
-        inset: 0 0 auto 0;
-        width: 100%;
-        height: 42%;
-        background: linear-gradient(180deg, transparent, var(--nb-accent), transparent);
-        animation-name: sharePulseY;
-      }
-      @keyframes sharePulseY {
-        0% {
-          top: -40%;
-          opacity: 0.2;
-        }
-        40% {
-          opacity: 1;
-        }
-        100% {
-          top: 100%;
-          opacity: 0.2;
-        }
-      }
     }
     .nb .share-node {
       text-align: center;
@@ -2245,6 +2219,8 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       line-height: 1.35;
     }
     .nb .share-connector {
+      /* The grid track is auto-sized and the connector has no content, so it needs its own width. */
+      width: clamp(32px, 4vw, 64px);
       height: 2px;
       position: relative;
       overflow: hidden;
@@ -2265,17 +2241,48 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     .nb .share-connector:nth-of-type(3) span {
       animation-delay: 0.7s;
     }
+    /* Composite-only sweep: translateX % is of the 42%-wide bar, so -95.2% / 238.1% equal -40% / 100% of the track. */
     @keyframes sharePulse {
       0% {
-        left: -40%;
+        transform: translateX(-95.2%);
         opacity: 0.2;
       }
       40% {
         opacity: 1;
       }
       100% {
-        left: 100%;
+        transform: translateX(238.1%);
         opacity: 0.2;
+      }
+    }
+    /* Stacked layout: connectors turn vertical. Kept after the base rules so these win the cascade. */
+    @media (max-width: 960px) {
+      .nb .share-connector {
+        width: 2px;
+        height: 28px;
+        margin: 2px auto;
+        justify-self: center;
+      }
+      .nb .share-connector span {
+        inset: 0 0 auto 0;
+        width: 100%;
+        height: 42%;
+        background: linear-gradient(180deg, transparent, var(--nb-accent), transparent);
+        animation-name: sharePulseY;
+      }
+      /* Same sweep as sharePulse, vertical. translateY % is of the 42%-tall bar: -40% and 100% of the track. */
+      @keyframes sharePulseY {
+        0% {
+          transform: translateY(-95.2%);
+          opacity: 0.2;
+        }
+        40% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(238.1%);
+          opacity: 0.2;
+        }
       }
     }
     .nb .share-qr {
