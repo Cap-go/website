@@ -58,7 +58,7 @@ const content = {
   articleSection: 'Comparison',
   articleTags: page.keywords.split(',').map((keyword) => keyword.trim()),
   ldJSON: createLdJsonGraph(config, article, {
-    includeOrganization: true,
+    includeOrganization: false,
     additionalEntities: [
       createItemListLdJson(config, {
         url: pageUrl,

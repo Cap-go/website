@@ -7,7 +7,7 @@ const content = {
   description: 'Review the UDID, model, serial number, and other identifiers captured from the device profile response.',
   keywords: 'ios udid result, iphone udid response, ipad device identifier result, ios profile service result, tester device registration',
   robots: 'noindex, nofollow',
-  ldJSON: undefined,
+  ldJSON: [],
 }
 
 const toolHref = getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-udid-finder')
@@ -230,11 +230,12 @@ const signingDocsHref = getRelativeLocaleUrl(Astro.locals.locale, 'docs/builder/
 
   function bindCopyButtons(): void {
     document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((button) => {
+      const original = button.textContent?.trim() || 'Copy'
+      let resetTimer: number | undefined
+
       button.addEventListener('click', async () => {
         const value = button.dataset.copyValue
         if (!value) return
-
-        const original = button.textContent || 'Copy'
 
         try {
           await copyText(value)
@@ -245,7 +246,8 @@ const signingDocsHref = getRelativeLocaleUrl(Astro.locals.locale, 'docs/builder/
           announceCopyStatus('Copy to clipboard failed.')
         }
 
-        window.setTimeout(() => {
+        if (resetTimer) window.clearTimeout(resetTimer)
+        resetTimer = window.setTimeout(() => {
           button.textContent = original
           announceCopyStatus('')
         }, 1600)

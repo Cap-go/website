@@ -53,7 +53,13 @@ const since = arg === 'all' ? undefined : Date.now() - Number(arg) * 24 * 60 * 6
 if (since !== undefined && Number.isNaN(since)) throw new Error(`Invalid days argument: ${arg}`)
 
 const all = await collectUrls(SITEMAP_INDEX)
-const urls = [...new Set(all.filter((u) => u.loc?.startsWith(`https://${HOST}/`) && (since === undefined || !u.lastmod || u.lastmod.getTime() >= since)).map((u) => u.loc))]
+const urls = [
+  ...new Set(
+    all
+      .filter((u) => u.loc?.startsWith(`https://${HOST}/`) && (since === undefined || (u.lastmod !== undefined && u.lastmod.getTime() >= since)))
+      .map((u) => u.loc),
+  ),
+]
 console.log(`Found ${all.length} sitemap URLs, ${urls.length} to submit`)
 
 for (let i = 0; i < urls.length; i += BATCH_SIZE) await submit(urls.slice(i, i + BATCH_SIZE))

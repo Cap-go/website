@@ -135,6 +135,7 @@ const readPreviousStars = async (): Promise<Record<string, number>> => {
 
 const hasCompleteGitHubCache = (previousStars: Record<string, number>, previousStats: PreviousStats | null, githubUrls: string[], capgoRepoRefs: RepoRef[]) => {
   if (!previousStats?.repositories || typeof previousStats.contributorCount !== 'number') return false
+  if (githubUrls.length === 0 || capgoRepoRefs.length === 0) return false
   if (!githubUrls.every((url) => typeof previousStars[url] === 'number')) return false
 
   return capgoRepoRefs.every((repo) => {

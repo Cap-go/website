@@ -702,7 +702,7 @@
         "category": "BUSINESS"
       }
     ],
-    "usage": 10
+    "usage": 10.01
   },
   "capgo": {
     "apps": [
@@ -3522,7 +3522,7 @@
         "category": "BUSINESS"
       }
     ],
-    "usage": 10
+    "usage": 10.01
   },
   "nativeScript": {
     "apps": [

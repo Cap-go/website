@@ -8,7 +8,11 @@ import {
   storedTranslationPageKey,
   TRANSLATION_CACHE_VERSION,
   translationReadinessCacheKey,
+  translationReadinessManifestKey,
+  updateTranslationReadinessManifest,
   withTranslationReadiness,
+  type TranslationStorePutOptions,
+  type TranslationStoreReader,
 } from './translationReadiness'
 
 const url = new URL('https://capgo.app/docs/guide/')
@@ -67,9 +71,10 @@ test('readiness finds existing R2 pages and emits identical reciprocal HTML link
   } as Cache
   const locales = await readyTranslationLocales(store, url, cache)
   expect(locales).toEqual(['en', 'fr'])
-  expect(reads).toBe(8)
+  // Cold legacy page without a manifest: 1 manifest miss + 8 locale page probes.
+  expect(reads).toBe(9)
   expect(await readyTranslationLocales(store, frenchUrl, cache)).toEqual(locales)
-  expect(reads).toBe(8)
+  expect(reads).toBe(9)
   const original =
     '<html><head><link href="/feed.xml" rel="alternate" type="application/rss+xml"><link rel="alternate" hreflang="ja" href="/ja/docs/guide/"></head><body>Keep this</body></html>'
   const english = rewriteReadyAlternates(original, url, locales)
@@ -140,7 +145,36 @@ test('canonical aliases use the canonical path and preserve private caching', as
   expect(response.headers.get('Content-Encoding')).toBeNull()
 })
 
-test('readiness caches R2 probes for 1 hour at the edge and in isolate memory until invalidated', async () => {
+test('noindex pages and preview hosts skip R2 reads and hreflang injection', async () => {
+  const failStore = {
+    get: async () => {
+      throw new Error('Must not read R2 for noindex or preview host')
+    },
+  }
+  const noindexHtml = '<html><head><meta name="robots" content="noindex, follow"></head><body>Noindex</body></html>'
+  const noindexMetaRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response(noindexHtml, { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await noindexMetaRes.text()).not.toContain('hreflang=')
+
+  const noindexHeaderRes = await withTranslationReadiness(
+    new Request('https://capgo.app/featured/'),
+    new Response('<html><head></head><body>Noindex</body></html>', { headers: { 'Content-Type': 'text/html', 'X-Robots-Tag': 'noindex' } }),
+    failStore,
+  )
+  expect(await noindexHeaderRes.text()).not.toContain('hreflang=')
+
+  const previewRes = await withTranslationReadiness(
+    new Request('https://pr-123-capgo-website.digitalshift-ee.workers.dev/pricing/'),
+    new Response('<html><head></head><body>Preview</body></html>', { headers: { 'Content-Type': 'text/html' } }),
+    failStore,
+  )
+  expect(await previewRes.text()).not.toContain('hreflang=')
+})
+
+test('readiness caches R2 probes for 6 hours at the edge and in isolate memory until invalidated', async () => {
   const key = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
   let reads = 0
   let cacheMatches = 0
@@ -162,18 +196,232 @@ test('readiness caches R2 probes for 1 hour at the edge and in isolate memory un
   } as Cache
 
   expect(await readyTranslationLocales(store, url, cache)).toEqual(['en', 'fr'])
-  expect(reads).toBe(8)
+  expect(reads).toBe(9)
   expect(cacheMatches).toBe(1)
-  expect(cached.get(translationReadinessCacheKey(url).url)?.headers.get('Cache-Control')).toBe('public, max-age=3600')
+  expect(cached.get(translationReadinessCacheKey(url).url)?.headers.get('Cache-Control')).toBe('public, max-age=21600')
 
   // Subsequent lookups within the isolate TTL skip both Cache API and R2.
   expect(await readyTranslationLocales(store, frenchUrl, cache)).toEqual(['en', 'fr'])
-  expect(reads).toBe(8)
+  expect(reads).toBe(9)
   expect(cacheMatches).toBe(1)
 
-  // Invalidating isolate readiness falls back to the 1-hour edge cache before R2.
+  // Invalidating isolate readiness falls back to the 6-hour edge cache before R2.
   invalidateIsolateTranslationReadiness(store, url)
   expect(await readyTranslationLocales(store, url, cache)).toEqual(['en', 'fr'])
-  expect(reads).toBe(8)
+  expect(reads).toBe(9)
   expect(cacheMatches).toBe(2)
+})
+
+function createConditionalR2Store(initial: Record<string, string> = {}) {
+  let version = 0
+  const objects = new Map<string, { value: string; etag: string }>()
+  for (const [key, value] of Object.entries(initial)) {
+    objects.set(key, { value, etag: `etag-${++version}` })
+  }
+  const stats = { gets: 0, puts: 0, rejectedPuts: 0, deletes: 0 }
+  const store: TranslationStoreReader = {
+    get: async (key: string) => {
+      stats.gets++
+      const entry = objects.get(key)
+      if (!entry) return null
+      return { text: async () => entry.value, etag: entry.etag }
+    },
+    put: async (key: string, value: string, options?: TranslationStorePutOptions) => {
+      stats.puts++
+      const existing = objects.get(key)
+      if (options?.onlyIf?.etagDoesNotMatch === '*' && existing) {
+        stats.rejectedPuts++
+        return null
+      }
+      if (options?.onlyIf?.etagMatches !== undefined && existing?.etag !== options.onlyIf.etagMatches) {
+        stats.rejectedPuts++
+        return null
+      }
+      const etag = `etag-${++version}`
+      objects.set(key, { value, etag })
+      return { etag }
+    },
+    delete: async (key: string) => {
+      stats.deletes++
+      objects.delete(key)
+    },
+  }
+  return { store, objects, stats }
+}
+
+test('readiness manifest turns cold POP misses into a single R2 GET and lazily backfills legacy pages', async () => {
+  const frenchKey = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
+  const manifestKey = await translationReadinessManifestKey(url)
+  const { store, objects, stats } = createConditionalR2Store({
+    [frenchKey]: JSON.stringify(french),
+  })
+
+  // First POP: manifest misses, probes 8 pages, and lazily backfills the manifest.
+  expect(await readyTranslationLocales(store, url)).toEqual(['en', 'fr'])
+  expect(stats.gets).toBe(9)
+  expect(stats.puts).toBe(1)
+  expect(objects.has(manifestKey)).toBe(true)
+
+  // Second POP (cold isolate, empty edge cache): single tiny manifest GET, 0 page GETs.
+  invalidateIsolateTranslationReadiness(store, url)
+  const getsBeforeWarmManifest = stats.gets
+  const putsBeforeWarmManifest = stats.puts
+  expect(await readyTranslationLocales(store, frenchUrl)).toEqual(['en', 'fr'])
+  expect(stats.gets - getsBeforeWarmManifest).toBe(1)
+  expect(stats.puts - putsBeforeWarmManifest).toBe(0)
+})
+
+test('manifest updates preserve legacy locales, skip redundant PUTs, and handle deletes cleanly', async () => {
+  const germanUrl = new URL('https://capgo.app/de/docs/guide/')
+  const german = {
+    ...french,
+    locale: 'de',
+    body: '<html lang="de"><head><link rel="canonical" href="https://capgo.app/de/docs/guide/" /></head><body>Anleitung</body></html>',
+  }
+  const germanKey = await storedTranslationPageKey(germanUrl.toString(), 'de')
+  const manifestKey = await translationReadinessManifestKey(url)
+  const { store, objects, stats } = createConditionalR2Store({
+    [germanKey]: JSON.stringify(german),
+  })
+
+  // Removing a locale when no manifest exists still creates an authoritative manifest
+  // (excluding that locale while preserving legacy ready locales) so an overlapping cold
+  // reader backfill cannot resurrect the purged locale.
+  expect(await updateTranslationReadinessManifest(store, url, 'fr', false)).toBe(true)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de'])
+  const putsAfterRemoveInit = stats.puts
+
+  // Repeated non-ready update on an existing manifest skips writing (0 R2 PUTs).
+  expect(await updateTranslationReadinessManifest(store, url, 'fr', false)).toBe(false)
+  expect(stats.puts).toBe(putsAfterRemoveInit)
+
+  // Marking French ready updates the manifest while keeping existing German.
+  expect(await updateTranslationReadinessManifest(store, frenchUrl, 'fr', true)).toBe(true)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de', 'fr'])
+  const putsAfterInit = stats.puts
+
+  // Refreshing an already-ready locale skips writing the manifest (0 R2 PUTs).
+  expect(await updateTranslationReadinessManifest(store, frenchUrl, 'fr', true)).toBe(false)
+  expect(stats.puts).toBe(putsAfterInit)
+
+  // Purging French removes it from the manifest while keeping German.
+  expect(await updateTranslationReadinessManifest(store, frenchUrl, 'fr', false)).toBe(true)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de'])
+})
+
+test('cold readiness probe overlapping a purge cannot resurrect a purged locale', async () => {
+  const frenchKey = await storedTranslationPageKey(frenchUrl.toString(), 'fr')
+  const manifestKey = await translationReadinessManifestKey(url)
+  const {
+    store: baseStore,
+    objects,
+    stats,
+  } = createConditionalR2Store({
+    [frenchKey]: JSON.stringify(french),
+  })
+
+  // Reader starts cold before any manifest exists, reads French before deletion,
+  // then the purge deletes French and updates the manifest before the reader backfills.
+  let purgedDuringProbe = false
+  const racingStore: TranslationStoreReader = {
+    get: async (key: string) => {
+      const result = await baseStore.get(key)
+      if (!purgedDuringProbe && key === frenchKey) {
+        purgedDuringProbe = true
+        await baseStore.delete?.(frenchKey)
+        await updateTranslationReadinessManifest(baseStore, frenchUrl, 'fr', false)
+      }
+      return result
+    },
+    put: baseStore.put,
+    delete: baseStore.delete,
+  }
+
+  await readyTranslationLocales(racingStore, url)
+  expect(stats.rejectedPuts).toBeGreaterThanOrEqual(1)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en'])
+
+  // Subsequent cold readers must not see the purged French locale.
+  invalidateIsolateTranslationReadiness(baseStore, url)
+  expect(await readyTranslationLocales(baseStore, url)).toEqual(['en'])
+})
+
+test('concurrent manifest updates retry on ETag conflict without losing locales', async () => {
+  const manifestKey = await translationReadinessManifestKey(url)
+  const {
+    store: baseStore,
+    objects,
+    stats,
+  } = createConditionalR2Store({
+    [manifestKey]: JSON.stringify({ locales: ['en'], updatedAt: 1 }),
+  })
+
+  // Barrier so both concurrent writers read the exact same initial ETag before either writes.
+  let initialReads = 0
+  let releaseBarrier: (() => void) | undefined
+  const barrier = new Promise<void>((resolve) => {
+    releaseBarrier = resolve
+  })
+  const racingStore: TranslationStoreReader = {
+    get: async (key: string) => {
+      const obj = await baseStore.get(key)
+      if (key === manifestKey && initialReads < 2) {
+        initialReads++
+        if (initialReads === 2) releaseBarrier?.()
+        await barrier
+      }
+      return obj
+    },
+    put: baseStore.put,
+    delete: baseStore.delete,
+  }
+
+  const [deChanged, frChanged] = await Promise.all([
+    updateTranslationReadinessManifest(racingStore, url, 'de', true),
+    updateTranslationReadinessManifest(racingStore, url, 'fr', true),
+  ])
+
+  expect(deChanged).toBe(true)
+  expect(frChanged).toBe(true)
+  expect(stats.rejectedPuts).toBeGreaterThanOrEqual(1)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'de', 'fr'])
+})
+
+test('stale reader backfill cannot overwrite a concurrent translation write', async () => {
+  const manifestKey = await translationReadinessManifestKey(url)
+  const { store: baseStore, objects, stats } = createConditionalR2Store()
+
+  // Reader probes before French exists; French finishes and writes the manifest before the reader backfills.
+  let wroteFrenchDuringProbe = false
+  const racingStore: TranslationStoreReader = {
+    get: async (key: string) => {
+      const result = await baseStore.get(key)
+      if (!wroteFrenchDuringProbe && key.startsWith('pages/')) {
+        wroteFrenchDuringProbe = true
+        await updateTranslationReadinessManifest(baseStore, frenchUrl, 'fr', true)
+      }
+      return result
+    },
+    put: baseStore.put,
+    delete: baseStore.delete,
+  }
+
+  await readyTranslationLocales(racingStore, url)
+  expect(stats.rejectedPuts).toBeGreaterThanOrEqual(1)
+  expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'fr'])
+})
+
+test('manifest update throws when CAS retries are exhausted so queue jobs retry', async () => {
+  const manifestKey = await translationReadinessManifestKey(url)
+  const alwaysContendingStore: TranslationStoreReader = {
+    get: async (key: string) =>
+      key === manifestKey
+        ? {
+            text: async () => JSON.stringify({ locales: ['en'], updatedAt: 1 }),
+            etag: 'stale-etag',
+          }
+        : null,
+    put: async () => null,
+  }
+  await expect(updateTranslationReadinessManifest(alwaysContendingStore, frenchUrl, 'fr', true)).rejects.toThrow(/exhausted retries/i)
 })

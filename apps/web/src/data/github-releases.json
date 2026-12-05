@@ -1,11 +1,179 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.122.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.122.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.122.0",
+    "pubDate": "2026-12-04T04:15:34.000Z",
+    "description": "🆕 Changelog Added Console : Added warnings for organizations still using the legacy channel override mechanism to facilitate migration to the modern system. Fixed Backend : Improved reliability of and Drizzle error handling by retrying operations when PostgreSQL clients are detected as dead, reducing transient 500 errors. Device : Hardened channel override writes to better handle transient database errors and dead PostgreSQL clients, preventing failed update operations. Database : Optimized ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.121.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.1",
+    "pubDate": "2026-12-04T03:46:18.000Z",
+    "description": "🆕 Changelog Fixed Preserve internal relative symbolic links in native build archives to ensure build integrity and prevent link resolution failures. Changed Update Supabase schema and generated types to align with the latest backend database structure. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.121.0...cli-8.121.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.121.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.0",
+    "pubDate": "2026-12-04T03:19:52.000Z",
+    "description": "🆕 Changelog Added CLI : Support Capacitor 9 as the default major version. CLI : Send V4 checksums to versions 5-8 from x.55.0. Terminal : Implement cloud terminal worker and session billing. Self-Host : Add image featuring Caddy, single-domain support, and console + Worker routes. Self-Host : Add image for running Workers on self-hosted . Self-Host : Introduce in two phases around GoTrue on . Auth : Accept passkeys from the pre-production console. Auth : Run the custom GoTrue fork (Cap-go/au..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.9.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.9.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.9.0",
+    "pubDate": "2026-12-04T02:47:41.000Z",
+    "description": "🆕 Changelog Added Cloud Terminal Support : Introduced cloud terminal worker infrastructure and session-based billing for terminal sessions. Edge-Based Channel Stats : Enabled requests to be resolved at the edge using Logpush stats replay, reducing latency for channel management operations. Stateless File Uploads : Implemented stateless single-part TUS uploads to improve reliability and scalability for file transfers. Changed Delta File Management : Pruned expired delta files and removed the ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.8.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.3",
+    "pubDate": "2026-12-04T01:39:03.000Z",
+    "description": "🆕 Changelog Added Added support for signed alert webhook fan-out, allowing alerts to be distributed securely across multiple endpoints. Fixed Resolved issues causing 500 errors in the production environment. Quieted expected 503 console events to reduce alert noise and improve the developer experience. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.8.2...capgo-24.8.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.8.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.2",
+    "pubDate": "2026-12-04T01:29:06.000Z",
+    "description": "🆕 Changelog Removed Streamlined agent documentation by removing redundant domain rules that were invalidated by recent ablation testing, reducing overall complexity and noise. Fixed Resolved issues in the console interface to ensure consistent display and behavior of product rules during the sign-up process and on remaining pages. Changed Updated internal data structures by syncing Supabase schema definitions and regenerating associated type definitions to maintain alignment with the latest ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.16.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.16.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.16.1",
+    "pubDate": "2026-12-04T22:25:36.000Z",
+    "description": "🆕 Changelog Fixed Improved visual hierarchy and contrast across the console UI to enhance readability and reduce visual noise. Refined user interface states for empty, loading, and pressed interactions to provide clearer feedback and a more consistent experience. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.16.0...capgo-24.16.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.16.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.16.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.16.0",
+    "pubDate": "2026-12-04T16:50:05.000Z",
+    "description": "🆕 Changelog Added Self-Host : Added support for the environment variable to configure the duration of the trial period for new organizations, with a default of 15 days. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.15.0...capgo-24.16.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.15.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.15.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.15.0",
+    "pubDate": "2026-12-04T16:26:21.000Z",
+    "description": "🆕 Changelog Added now generates and writes the necessary data files for new installations, streamlining the initial setup process for self-hosted environments. Fixed Corrected the timestamp logic for the default channels database migration to ensure it is applied after all previously existing migrations, preventing potential database state conflicts. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.14.1...capgo-24.15.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.12.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.12.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.12.0",
+    "pubDate": "2026-12-04T06:22:34.000Z",
+    "description": "🆕 Changelog Changed Restrict Public Access to Hosted PostgREST : Closed the hosted PostgREST instance to the general public. API requests now require authentication or must be routed through the console, enhancing data security and access control for hosted databases. Update CLI Delivery Mechanism : Modified the distribution method for legacy Command Line Interfaces (CLIs) to be served directly from the console query endpoint, ensuring older CLI versions continue to function without relying ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.11.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.11.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.11.1",
+    "pubDate": "2026-12-04T04:46:18.000Z",
+    "description": "🆕 Changelog Changed Optimized plugin legacy Key-Value reads to reduce performance overhead and improve execution speed. Cleaned up internal plugin code by removing dead snippet branches and standardizing rollout defaults. Updated Supabase schema and generated types to maintain synchronization with the latest backend structure. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.122.0...capgo-24.11.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.11.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.11.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.11.0",
+    "pubDate": "2026-12-04T04:17:17.000Z",
+    "description": "🆕 Changelog Added Introduced a console warning for organizations still using the legacy channel override mechanism to facilitate migration to the new system. Fixed Enhanced the reliability of cron-based statistics for organizations by automatically retrying dead PostgreSQL client connections. Improved the accuracy of Drizzle database error alerts (HTTP 500s) for better monitoring and debugging. Hardened the device channel override writing process to prevent failures caused by dead database c..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.10.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.10.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.10.0",
+    "pubDate": "2026-12-04T03:21:11.000Z",
+    "description": "🆕 Changelog Added CLI : Added support for Capacitor 9 as the default major version. CLI : Implemented sending of V4 checksums to versions 5 through 8 for CLI releases x.55.0 and above. Changed Console : Updated the user onboarding flow for direct-offer users to present the plan directly instead of offering a trial or initiating a suspension. Fixed Database : Improved the reliability of the process by implementing a two-stage O(N) reference check to prevent data integrity issues during cleanu..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.8.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.1",
+    "pubDate": "2026-12-03T22:46:56.000Z",
+    "description": "🆕 Changelog Changed Optimized database storage to compress delta files upon insertion, reducing overall database size. Improved performance by preventing unnecessary manifest rebuilds when no changes occur. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.8.0...capgo-24.8.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.8.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.0",
+    "pubDate": "2026-12-03T20:55:47.000Z",
+    "description": "🆕 Changelog Added Self-hosted Proxy Image : Introduced a new Docker image featuring Caddy. This allows hosting the Console and Worker routes under a single domain, simplifying reverse proxy configuration for self-hosted environments. Two-Phase Setup for Auth : Enhanced the command for self-hosted environments to handle GoTrue initialization in two distinct phases, ensuring proper alignment with the configuration. Changed Database Connection Management : Optimized GoTrue authentication perfor..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.7.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.7.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.7.0",
+    "pubDate": "2026-12-03T17:04:28.000Z",
+    "description": "🆕 Changelog Added Self-Hosting : Added image support for running Workers on self-hosted workerd environments. Authentication : Enabled acceptance of passkeys generated from the pre-production console. Documentation : Added a contextual link to the \"What is a channel?\" documentation within the Channels feature interface. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.6.3...capgo-24.7.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.6.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.3",
+    "pubDate": "2026-12-03T15:21:31.000Z",
+    "description": "🆕 Changelog Fixed Resolved logic inconsistencies in the console by strictly enforcing the 12 product rules, ensuring correct behavior in edge cases where conditions were previously vacuous. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.6.2...capgo-24.6.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.6.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.2",
+    "pubDate": "2026-12-03T14:22:59.000Z",
+    "description": "🆕 Changelog Changed Enhanced documentation to warn users about potential runaway billing costs when using Durable Objects with automated agents. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.6.1...capgo-24.6.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.6.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.1",
+    "pubDate": "2026-12-03T13:38:42.000Z",
+    "description": "🆕 Changelog Changed Improved performance of the authentication service by caching JWKS data in the GoTrue Worker, reducing latency for token validation. Fixed Resolved connectivity issues by stopping the identification of Google, Google Fiber, and Apple office networks as VPN providers, allowing standard network traffic to proceed without unintended blocking. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.6.0...capgo-24.6.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.6.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.6.0",
+    "pubDate": "2026-12-03T07:54:31.000Z",
+    "description": "🆕 Changelog Added Auth : Run the Cap-go GoTrue fork on the GoTrue Worker --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.5.2...capgo-24.6.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.5.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.2",
+    "pubDate": "2026-12-03T03:36:02.000Z",
+    "description": "🆕 Changelog Changed Improved plugin loading performance : Optimized the plugin worker architecture to reduce the number of requests to the backend by approximately 40% through direct host resolution, caching mechanisms, and batched processing for on-premises providers. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.5.1...capgo-24.5.2"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-24.5.1",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.5.1",
     "pubDate": "2026-12-03T02:50:11.000Z",
-    "description": "🆕 Changelog Added Billing : Implement limits for trial organizations based on their current plan and display warnings when approaching resource limits. Snippets : Enable setting the entire plugin rule directly from the repository. Changed Snippets : Restrict customer domain configuration to the console interface; domains can no longer be managed via repository configuration. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.120.0...capgo 24.5.1"
+    "description": "🆕 Changelog Added Billing : Implement limits for trial organizations based on their current plan and display warnings when approaching resource limits. Snippets : Enable setting the entire plugin rule directly from the repository. Changed Snippets : Restrict customer domain configuration to the console interface; domains can no longer be managed via repository configuration. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.120.0...capgo-24.5.1"
   },
   {
     "category": "changelog",
@@ -13,7 +181,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.120.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.120.0",
     "pubDate": "2026-12-02T23:27:03.000Z",
-    "description": "🆕 Changelog Added CLI : Sign encrypted bundle bytes for v9 using the V4 checksum algorithm. Self Host : Introduced an S3 backed R2 BLOBS shim to support self hosted workerd environments. Self Host : Added the image to automatically apply database migrations during deployment. Auth : Enabled GoTrue passkeys and relayed passkey endpoints for enhanced authentication capabilities. API : Implemented Queue and Message Durable Objects for queues to improve message handling infrastructure. Email : A..."
+    "description": "🆕 Changelog Added CLI : Sign encrypted bundle bytes for v9 using the V4 checksum algorithm. Self-Host : Introduced an S3-backed R2 BLOBS shim to support self-hosted workerd environments. Self-Host : Added the image to automatically apply database migrations during deployment. Auth : Enabled GoTrue passkeys and relayed passkey endpoints for enhanced authentication capabilities. API : Implemented Queue and Message Durable Objects for queues to improve message handling infrastructure. Email : A..."
   },
   {
     "category": "changelog",
@@ -37,7 +205,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.4.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.4.0",
     "pubDate": "2026-12-02T16:39:25.000Z",
-    "description": "🆕 Changelog Added Self hosted S3 Support : Implemented an S3 backed R2 BLOBS shim for self hosted workerd environments, enabling seamless storage integration for self hosted deployments. Fixed Authentication Passkey Configuration : Resolved an issue where GoTrue would not recognize updated passkey environment variables until a full restart. The authentication service now correctly restarts to pick up these changes, ensuring passkey features work immediately after configuration updates. 🔗 Fu..."
+    "description": "🆕 Changelog Added Self-hosted S3 Support : Implemented an S3-backed R2 BLOBS shim for self-hosted workerd environments, enabling seamless storage integration for self-hosted deployments. Fixed Authentication Passkey Configuration : Resolved an issue where GoTrue would not recognize updated passkey environment variables until a full restart. The authentication service now correctly restarts to pick up these changes, ensuring passkey features work immediately after configuration updates. --- ..."
   },
   {
     "category": "changelog",
@@ -45,7 +213,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.3.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.3.0",
     "pubDate": "2026-12-02T15:25:10.000Z",
-    "description": "🆕 Changelog Added Route Queue Wakeups to Queue DO : Added support for routing queue wakeups directly to the Queue Distributed Object (DO). This feature is currently disabled by default for all queues. GoTrue Passkeys Support : Enabled passkey authentication for GoTrue and relayed the necessary passkey endpoints to enhance secure, passwordless login options. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.2.1...capgo 24.3.0"
+    "description": "🆕 Changelog Added Route Queue Wakeups to Queue DO : Added support for routing queue wakeups directly to the Queue Distributed Object (DO). This feature is currently disabled by default for all queues. GoTrue Passkeys Support : Enabled passkey authentication for GoTrue and relayed the necessary passkey endpoints to enhance secure, passwordless login options. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.2.1...capgo-24.3.0"
   },
   {
     "category": "changelog",
@@ -53,7 +221,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.1",
     "pubDate": "2026-12-02T14:57:40.000Z",
-    "description": "🆕 Changelog Changed Extended the legacy CLI deprecation timeline to January 10, 2027, providing additional time for users to migrate to the modern CLI interface. Updated internal database schema and generated type definitions to maintain consistency with the latest Supabase backend configuration. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.2.0...capgo 24.2.1"
+    "description": "🆕 Changelog Changed Extended the legacy CLI deprecation timeline to January 10, 2027, providing additional time for users to migrate to the modern CLI interface. Updated internal database schema and generated type definitions to maintain consistency with the latest Supabase backend configuration. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.2.0...capgo-24.2.1"
   },
   {
     "category": "changelog",
@@ -61,7 +229,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.2.0",
     "pubDate": "2026-12-02T14:33:04.000Z",
-    "description": "🆕 Changelog Changed Migrated authentication infrastructure : Auth functionality has been migrated to the new GoTrue service on . This update ensures a more robust and scalable authentication backend. No immediate code changes are required from users, but this change impacts the underlying service used for handling login sessions and user credentials. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.2...capgo 24.2.0"
+    "description": "🆕 Changelog Changed Migrated authentication infrastructure : Auth functionality has been migrated to the new GoTrue service on . This update ensures a more robust and scalable authentication backend. No immediate code changes are required from users, but this change impacts the underlying service used for handling login sessions and user credentials. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.1.2...capgo-24.2.0"
   },
   {
     "category": "changelog",
@@ -69,7 +237,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.2",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.2",
     "pubDate": "2026-12-02T13:52:52.000Z",
-    "description": "🆕 Changelog Changed Improved performance for plugin edge statistics : Optimized the collection and transmission of edge stats by packing data into fewer queue messages and storage writes. This reduces overhead and improves efficiency for high volume scenarios. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.1...capgo 24.1.2"
+    "description": "🆕 Changelog Changed Improved performance for plugin edge statistics : Optimized the collection and transmission of edge stats by packing data into fewer queue messages and storage writes. This reduces overhead and improves efficiency for high-volume scenarios. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.1.1...capgo-24.1.2"
   },
   {
     "category": "changelog",
@@ -77,7 +245,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.1",
     "pubDate": "2026-12-02T13:30:23.000Z",
-    "description": "🆕 Changelog Changed Improved performance of console event handling : Optimized the synchronization of console logs via WebSockets, resulting in lower overhead and faster event propagation. Enhanced plugin notification efficiency : Reduced redundant operations by skipping unnecessary key value lock deletions after notifications have been successfully delivered, improving overall plugin execution speed. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.1.0...capgo 24.1.1"
+    "description": "🆕 Changelog Changed Improved performance of console event handling : Optimized the synchronization of console logs via WebSockets, resulting in lower overhead and faster event propagation. Enhanced plugin notification efficiency : Reduced redundant operations by skipping unnecessary key-value lock deletions after notifications have been successfully delivered, improving overall plugin execution speed. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.1.0...capgo-24..."
   },
   {
     "category": "changelog",
@@ -85,7 +253,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.1.0",
     "pubDate": "2026-12-02T12:45:02.000Z",
-    "description": "🆕 Changelog Added Self hosting : Introduced the Docker image, which automatically applies database migrations to streamline initial setup and version upgrades. API : Integrated and Durable Objects to support Postgres Message Queue (pgmq) functionality, enabling more robust message handling capabilities. Email : Implemented an SMTP fallback mechanism that activates automatically when the environment variable is not configured, ensuring email delivery continuity in minimal configurations. Cons..."
+    "description": "🆕 Changelog Added Self-hosting : Introduced the Docker image, which automatically applies database migrations to streamline initial setup and version upgrades. API : Integrated and Durable Objects to support Postgres Message Queue (pgmq) functionality, enabling more robust message handling capabilities. Email : Implemented an SMTP fallback mechanism that activates automatically when the environment variable is not configured, ensuring email delivery continuity in minimal configurations. Cons..."
   },
   {
     "category": "changelog",
@@ -93,7 +261,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.5",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.5",
     "pubDate": "2026-12-02T11:08:57.000Z",
-    "description": "🆕 Changelog Removed Retired read replicas for North America, South America, Oceania, and Hong Kong regions to streamline database infrastructure and improve operational efficiency. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.0.4...capgo 24.0.5"
+    "description": "🆕 Changelog Removed Retired read replicas for North America, South America, Oceania, and Hong Kong regions to streamline database infrastructure and improve operational efficiency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.0.4...capgo-24.0.5"
   },
   {
     "category": "changelog",
@@ -101,7 +269,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.4",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.4",
     "pubDate": "2026-12-02T03:00:50.000Z",
-    "description": "🆕 Changelog Removed Retired read replicas for the Japan, India, Africa, and Middle East regions to optimize infrastructure and reduce operational overhead. Changed Updated the Supabase database schema and automatically regenerated TypeScript types to ensure consistency between the data layer and application code. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.0.3...capgo 24.0.4"
+    "description": "🆕 Changelog Removed Retired read replicas for the Japan, India, Africa, and Middle East regions to optimize infrastructure and reduce operational overhead. Changed Updated the Supabase database schema and automatically regenerated TypeScript types to ensure consistency between the data layer and application code. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.0.3...capgo-24.0.4"
   },
   {
     "category": "changelog",
@@ -109,7 +277,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.3",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.3",
     "pubDate": "2026-12-02T02:17:04.000Z",
-    "description": "🆕 Changelog Fixed Reduced the frequency of GraphQL timeouts by implementing throttling to prevent timeout storms during API requests. Changed Optimized snippet processing performance by repeating auto update strategy blocks at the edge, improving efficiency for auto update logic. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.0.2...capgo 24.0.3"
+    "description": "🆕 Changelog Fixed Reduced the frequency of GraphQL timeouts by implementing throttling to prevent timeout storms during API requests. Changed Optimized snippet processing performance by repeating auto-update strategy blocks at the edge, improving efficiency for auto-update logic. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.0.2...capgo-24.0.3"
   },
   {
     "category": "changelog",
@@ -117,7 +285,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.2",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.2",
     "pubDate": "2026-12-02T01:27:30.000Z",
-    "description": "🆕 Changelog Fixed Files : Improved reliability of file deletion by retaining edge copies for 30 days. Files : Enhanced performance by caching 404 responses for five minutes, reducing unnecessary backend requests for missing assets. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.119.1...capgo 24.0.2"
+    "description": "🆕 Changelog Fixed Files : Improved reliability of file deletion by retaining edge copies for 30 days. Files : Enhanced performance by caching 404 responses for five minutes, reducing unnecessary backend requests for missing assets. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.119.1...capgo-24.0.2"
   },
   {
     "category": "changelog",
@@ -125,7 +293,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.119.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.119.0",
     "pubDate": "2026-12-01T08:13:33.000Z",
-    "description": "🆕 Changelog Added Shell free Signing Credentials : Introduced support for shell free signing credentials to simplify the authentication process without requiring a terminal session. End to End Encrypted OTA Key Vault (Beta) : Added a new beta feature for an end to end encrypted Over The Air (OTA) key vault to enhance the security of your deployment keys. Device Bundle File Service : Enabled serving of device bundle file reads directly from a Cloudflare Snippet, improving access efficiency fo..."
+    "description": "🆕 Changelog Added Shell-free Signing Credentials : Introduced support for shell-free signing credentials to simplify the authentication process without requiring a terminal session. End-to-End Encrypted OTA Key Vault (Beta) : Added a new beta feature for an end-to-end encrypted Over-The-Air (OTA) key vault to enhance the security of your deployment keys. Device Bundle File Service : Enabled serving of device bundle file reads directly from a Cloudflare Snippet, improving access efficiency fo..."
   },
   {
     "category": "changelog",
@@ -141,7 +309,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.117.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.117.0",
     "pubDate": "2026-12-01T03:16:55.000Z",
-    "description": "🆕 Changelog Added Warn iOS projects still using CocoaPods to notify users that CocoaPods trunk is now read only. Serve legacy CLI function calls from the Cloudflare backend to support older snippet integrations. Changed Restrict build variant display to Xcode projects only, removing macOS builds from the list to prevent confusion. Stop broadcasting CLI events to Supabase Realtime to improve performance and reduce unnecessary data traffic. Fixed Restore functionality for self hosted installs ..."
+    "description": "🆕 Changelog Added Warn iOS projects still using CocoaPods to notify users that CocoaPods trunk is now read-only. Serve legacy CLI function calls from the Cloudflare backend to support older snippet integrations. Changed Restrict build variant display to Xcode projects only, removing macOS builds from the list to prevent confusion. Stop broadcasting CLI events to Supabase Realtime to improve performance and reduce unnecessary data traffic. Fixed Restore functionality for self-hosted installs ..."
   },
   {
     "category": "changelog",
@@ -149,175 +317,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.1",
     "pubDate": "2026-12-01T22:41:40.000Z",
-    "description": "🆕 Changelog Fixed Optimized the function to limit HTTP dispatches to a single request, resolving potential performance issues or excessive network calls during synchronization. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 24.0.0...capgo 24.0.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.0.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.0.0",
-    "pubDate": "2026-12-01T17:07:56.000Z",
-    "description": "🆕 Changelog Added Implemented in the backend to automatically close request resources within Durable Objects, improving resource management and stability for distributed workloads. Reverted Restored Supabase Edge Functions support for self hosting environments. This reverts the previous removal of these functions, ensuring that self hosted instances retain full compatibility with Supabase Edge Functions workflows. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.5.3....."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.5.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.3",
-    "pubDate": "2026-12-01T16:11:51.000Z",
-    "description": "🆕 Changelog Fixed Resolved an issue in storage where garbage collection batches for delta files could fail to be deleted properly; implemented a bounded request to ensure reliable cleanup and prevent accumulation of stale data. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.5.2...capgo 23.5.3"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.5.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.2",
-    "pubDate": "2026-12-01T15:32:12.000Z",
-    "description": "🆕 Changelog Fixed Resolved type compilation issues to ensure compatibility with production generated Supabase types. Changed Updated CI pipelines to source production database schema and type definitions directly via , replacing the previous reliance on . 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.5.1...capgo 23.5.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.5.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.1",
-    "pubDate": "2026-12-01T14:50:55.000Z",
-    "description": "🆕 Changelog Added Sync hosted Auth Email provider and SAML configuration from , enabling centralized management of authentication provider details. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.5.0...capgo 23.5.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.5.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.5.0",
-    "pubDate": "2026-12-01T14:44:07.000Z",
-    "description": "🆕 Changelog Added Console : Implemented logic to automatically refresh sessions signed by a different key upon loading, ensuring that authentication state is correctly synchronized when key configurations change. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.4.3...capgo 23.5.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.4.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.3",
-    "pubDate": "2026-12-01T14:18:32.000Z",
-    "description": "🆕 Changelog Changed Improved build performance by caching version metadata and standardizing responses at the edge. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.4.2...capgo 23.4.3"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.4.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.2",
-    "pubDate": "2026-12-01T12:27:58.000Z",
-    "description": "🆕 Changelog Fixed Corrected compatibility check logic to only raise warnings for native changes that the configured update strategy allows, preventing false positives for ignored changes. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.4.1...capgo 23.4.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.4.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.1",
-    "pubDate": "2026-12-01T11:53:52.000Z",
-    "description": "🆕 Changelog Fixed Ensure SQL function calls involving data writing are executed within database transactions to maintain data integrity and consistency. Enable caching of bundle files of any size in the files edge cache to improve performance and reliability for large file handling. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.4.0...capgo 23.4.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.4.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.4.0",
-    "pubDate": "2026-12-01T11:21:17.000Z",
-    "description": "🆕 Changelog Added Implemented unlimited bandwidth for users, calculated based on zone analytics data. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.3.3...capgo 23.4.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.3.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.3",
-    "pubDate": "2026-12-01T11:00:42.000Z",
-    "description": "🆕 Changelog Fixed Stopped unnecessary logpush retries for edge snippet poisoning, improving plugin stability and reducing potential error noise. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.3.2...capgo 23.3.3"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.3.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.2",
-    "pubDate": "2026-12-01T09:08:41.000Z",
-    "description": "🆕 Changelog Fixed Queues : Executed PostgreSQL Message Queue (pgmq) read and acknowledgement operations within transactions to ensure atomicity and data consistency. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.3.1...capgo 23.3.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.3.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.1",
-    "pubDate": "2026-12-01T08:39:48.000Z",
-    "description": "🆕 Changelog Fixed Run cache purge queue writes in transactions to ensure data integrity and prevent inconsistent states during plugin cache management. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.119.0...capgo 23.3.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.3.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.3.0",
-    "pubDate": "2026-12-01T08:14:44.000Z",
-    "description": "🆕 Changelog Added Introduce shell free signing credentials and an end to end encrypted OTA key vault (beta) to simplify secure configuration management and enhance the security of Over The Air updates. Fixed Pause cache purge drain processes when Cloudflare rate limits are triggered to prevent request failures during high load periods. Retry stalled forwarded console queries in visual diff tests to improve reliability and reduce false negatives in automated testing. Changed Updated CLI docum..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.2.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.2.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.2.1",
-    "pubDate": "2026-12-01T07:25:22.000Z",
-    "description": "🆕 Changelog Fixed Resolved an issue where the cache purge drain process continued operating during rate limited batches, ensuring that draining stops correctly when rate limits are applied. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.2.0...capgo 23.2.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.2.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.2.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.2.0",
-    "pubDate": "2026-12-01T07:07:06.000Z",
-    "description": "🆕 Changelog Added Files Plugin : Integrated Cloudflare Snippets to serve device bundle file reads, improving delivery performance and reliability for file operations on supported devices. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.1.2...capgo 23.2.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.1.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.2",
-    "pubDate": "2026-12-01T06:56:15.000Z",
-    "description": "🆕 Changelog Fixed Corrected Solo yearly plan pricing to ensure exactly two months are free in all regions, resolving previous discrepancies in discount calculations. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.1.1...capgo 23.1.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.1.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.1",
-    "pubDate": "2026-12-01T06:18:46.000Z",
-    "description": "🆕 Changelog Changed Improved plugin response performance for applications that have only a few device specific overrides. These apps can now resolve configuration directly from the snippet, reducing latency and improving startup speed. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/cli 8.118.0...capgo 23.1.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.1.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.1.0",
-    "pubDate": "2026-12-01T06:11:06.000Z",
-    "description": "🆕 Changelog Added Added automatic detection of App Store and Google Play links by application ID, simplifying the setup process for app store integration. Fixed Resolved an issue in the backend where the method incorrectly supported the Edge runtime, ensuring consistent behavior across supported environments. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 23.0.0...capgo 23.1.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-23.0.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.0.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-23.0.0",
-    "pubDate": "2026-12-01T05:31:48.000Z",
-    "description": "🆕 Changelog Removed Dropped support for Supabase Edge Functions : The backend is no longer compatible with Supabase Edge Functions. If you were deploying to Supabase, you must migrate your infrastructure to Cloudflare Workers. Changed Migrated backend execution to Cloudflare Workers : The backend now runs exclusively on the Cloudflare Workers platform. This change removes the dependency on Supabase for serverless execution and requires updating deployment configurations to point to Cloudflar..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.84.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.84.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.84.0",
-    "pubDate": "2026-12-01T05:09:46.000Z",
-    "description": "🆕 Changelog Added MCP : Agents now report their model name in server instructions to improve context awareness. Billing : Annual plans now support payment via bank transfer. Billing : Affonso affiliate signups initiated via the API are now correctly recorded for tracking and attribution. Plugin : Snippets can now respond to requests for built in plugins directly, reducing latency. Fixed Plugin : Collection opt outs are now correctly applied to snippet answer replays, preventing unintended da..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-22.83.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.83.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-22.83.0",
-    "pubDate": "2026-12-01T03:18:35.000Z",
-    "description": "🆕 Changelog Added Added a warning to the CLI for iOS projects still utilizing CocoaPods, noting that the CocoaPods trunk repository is now read only. Fixed Restricted the display of build variants to Xcode projects only, preventing them from appearing for macOS builds. 🔗 Full Changelog : https://github.com/Cap go/capgo.app/compare/capgo 22.82.7...capgo 22.83.0"
+    "description": "🆕 Changelog Fixed Optimized the function to limit HTTP dispatches to a single request, resolving potential performance issues or excessive network calls during synchronization. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.0.0...capgo-24.0.1"
   },
   {
     "category": "release",
@@ -325,7 +325,7 @@
     "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:02.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor accelerometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-accelerometer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -333,7 +333,7 @@
     "link": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:05:28.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor admob/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-admob/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -341,7 +341,7 @@
     "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:49:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor age range/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-age-range/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -349,7 +349,7 @@
     "link": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:07:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor alarm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-alarm/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -357,7 +357,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:58:21.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor android age signals/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-age-signals/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -365,7 +365,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:14:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor android inline install/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-inline-install/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -373,7 +373,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:01:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor android kiosk/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-kiosk/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -381,7 +381,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:17:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor android sms retriever/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-sms-retriever/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -389,7 +389,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:01:41.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor android usagestatsmanager/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-usagestatsmanager/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -397,7 +397,7 @@
     "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:45:22.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor app attest/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-attest/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -405,7 +405,7 @@
     "link": "https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:12:07.000Z",
-    "description": "Changelog Changelog was not generated automatically for this release. Full Changelog: https://github.com/Cap go/capacitor app intents/releases/tag/9.0.0"
+    "description": "Changelog Changelog was not generated automatically for this release. --- Full Changelog: https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0"
   },
   {
     "category": "release",
@@ -413,7 +413,7 @@
     "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:08:37.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor app tracking transparency/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-tracking-transparency/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -421,7 +421,7 @@
     "link": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.65",
     "guid": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.65",
     "pubDate": "2026-11-13T13:08:59.000Z",
-    "description": "🆕 Changelog Fixed Aligned Android toolchain versions with official Capacitor 8 requirements — ensures the plugin builds correctly against Capacitor 8 and prevents compatibility issues caused by mismatched Android dependencies. 🔗 Full Changelog : https://github.com/Cap go/capacitor appinsights/compare/8.0.64...8.0.65"
+    "description": "🆕 Changelog Fixed Aligned Android toolchain versions with official Capacitor 8 requirements — ensures the plugin builds correctly against Capacitor 8 and prevents compatibility issues caused by mismatched Android dependencies. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appinsights/compare/8.0.64...8.0.65"
   },
   {
     "category": "release",
@@ -429,7 +429,7 @@
     "link": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:48:25.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor appsflyer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appsflyer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -437,7 +437,7 @@
     "link": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:27:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor asset cache/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-asset-cache/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -445,7 +445,7 @@
     "link": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:20:30.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor audio recorder/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audio-recorder/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -453,7 +453,7 @@
     "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:44:42.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor audiosession/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audiosession/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -461,7 +461,7 @@
     "link": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:36:17.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor auto/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-auto/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -469,7 +469,7 @@
     "link": "https://github.com/Cap-go/capacitor-autofill-save-password/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-autofill-save-password/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:04:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor autofill save password/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-autofill-save-password/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -477,7 +477,7 @@
     "link": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
     "pubDate": "2026-12-02T04:18:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor background geolocation/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-geolocation/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",
@@ -485,7 +485,7 @@
     "link": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:25:06.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor background task/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-task/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -493,7 +493,7 @@
     "link": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:49:35.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor barometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barometer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -501,7 +501,7 @@
     "link": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:51:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor bluetooth low energy/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluetooth-low-energy/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -509,7 +509,7 @@
     "link": "https://github.com/Cap-go/capacitor-brightness/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-brightness/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:16:04.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor brightness/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-brightness/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -517,7 +517,7 @@
     "link": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:48:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor calendar/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-calendar/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -525,7 +525,7 @@
     "link": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/8.15.6",
     "guid": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/8.15.6",
     "pubDate": "2026-11-30T18:49:08.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor camera preview/compare/8.15.6...8.15.6"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-camera-preview/compare/8.15.6...8.15.6"
   },
   {
     "category": "release",
@@ -533,7 +533,7 @@
     "link": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:05:30.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor compass/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-compass/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -541,7 +541,7 @@
     "link": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:34:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor contacts/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contacts/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -549,7 +549,7 @@
     "link": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:48:12.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor contentsquare/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contentsquare/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -557,7 +557,7 @@
     "link": "https://github.com/Cap-go/capacitor-crisp/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-crisp/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:42:01.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor crisp/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-crisp/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -565,7 +565,7 @@
     "link": "https://github.com/Cap-go/capacitor-data-storage-sqlite/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-data-storage-sqlite/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:47:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor data storage sqlite/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-data-storage-sqlite/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -573,7 +573,7 @@
     "link": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:43:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor date picker/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-date-picker/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -581,7 +581,7 @@
     "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:10:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor device info/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-info/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -589,7 +589,7 @@
     "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:10:59.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor device integrity/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-integrity/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -597,7 +597,7 @@
     "link": "https://github.com/Cap-go/capacitor-document-scanner/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-document-scanner/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:40:15.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor document scanner/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-document-scanner/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -605,7 +605,7 @@
     "link": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
     "pubDate": "2026-12-02T17:04:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor downloader/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-downloader/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",
@@ -613,7 +613,7 @@
     "link": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor env/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-env/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -621,7 +621,7 @@
     "link": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:48:39.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor facebook analytics/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-facebook-analytics/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -629,7 +629,7 @@
     "link": "https://github.com/Cap-go/capacitor-fast-sql/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-fast-sql/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor fast sql/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-fast-sql/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -637,7 +637,7 @@
     "link": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:10:37.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor file/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -645,7 +645,7 @@
     "link": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:01:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor file compressor/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-compressor/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -653,7 +653,7 @@
     "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:30:12.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor file picker/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-picker/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -661,7 +661,7 @@
     "link": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:57:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor file sharer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-sharer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -669,7 +669,7 @@
     "link": "https://github.com/Cap-go/capacitor-firebase/releases/tag/storage/v8.6.2",
     "guid": "https://github.com/Cap-go/capacitor-firebase/releases/tag/storage/v8.6.2",
     "pubDate": "2026-11-27T20:45:21.000Z",
-    "description": "🆕 Changelog chore(release): storage 8.6.2 (4c12fb2) feat: ship ESM only in every firebase package (drop CommonJS and IIFE outputs) ( 34) (c531b8f) chore(release): storage 8.6.1 (854e140) chore: sync from upstream capawesome team/capacitor firebase ( 27) (0a87852) 🔗 Full Changelog : https://github.com/Cap go/capacitor firebase/compare/storage/v9.0.0 beta.0...storage/v8.6.2"
+    "description": "🆕 Changelog chore(release): storage 8.6.2 (4c12fb2) feat: ship ESM only in every firebase package (drop CommonJS and IIFE outputs) ( 34) (c531b8f) chore(release): storage 8.6.1 (854e140) chore: sync from upstream capawesome-team/capacitor-firebase ( 27) (0a87852) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-firebase/compare/storage/v9.0.0-beta.0...storage/v8.6.2"
   },
   {
     "category": "release",
@@ -677,7 +677,7 @@
     "link": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:31:17.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor flash/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-flash/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -685,7 +685,7 @@
     "link": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:34:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor gtm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-gtm/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -693,7 +693,7 @@
     "link": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:42:58.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor health/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-health/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -701,7 +701,7 @@
     "link": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:20:10.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor home indicator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-home-indicator/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -709,7 +709,7 @@
     "link": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:35:57.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor ibeacon/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ibeacon/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -717,7 +717,7 @@
     "link": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:06:20.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor in app review/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-in-app-review/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -725,7 +725,7 @@
     "link": "https://github.com/Cap-go/capacitor-inappbrowser/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-inappbrowser/releases/tag/9.0.1",
     "pubDate": "2026-12-02T02:36:57.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor inappbrowser/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-inappbrowser/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",
@@ -733,7 +733,7 @@
     "link": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:10:01.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor incoming call kit/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-incoming-call-kit/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -741,7 +741,7 @@
     "link": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:43:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor install referrer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-install-referrer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -749,7 +749,7 @@
     "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:10:11.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor intent launcher/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intent-launcher/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -757,7 +757,7 @@
     "link": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.0.0",
     "pubDate": "2026-12-01T18:52:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor intercom/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intercom/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -765,7 +765,7 @@
     "link": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:29:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor intune/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intune/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -773,7 +773,7 @@
     "link": "https://github.com/Cap-go/capacitor-is-root/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-is-root/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor is root/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-is-root/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -781,7 +781,7 @@
     "link": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:01:01.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor ivs player/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ivs-player/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -789,7 +789,7 @@
     "link": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.1",
     "pubDate": "2026-12-02T01:03:22.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor jw player/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-jw-player/compare/9.0.1...9.0.1"
   },
   {
     "category": "release",
@@ -797,7 +797,7 @@
     "link": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:39:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor keep awake/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-keep-awake/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -805,7 +805,7 @@
     "link": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:15:13.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor launch navigator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-launch-navigator/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -813,7 +813,7 @@
     "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:45:44.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor light sensor/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-light-sensor/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -821,7 +821,7 @@
     "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
     "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
     "pubDate": "2026-12-01T21:11:23.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor live activities/compare/2.0.0...2.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-activities/compare/2.0.0...2.0.0"
   },
   {
     "category": "release",
@@ -829,7 +829,7 @@
     "link": "https://github.com/Cap-go/capacitor-live-reload/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-live-reload/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor live reload/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-reload/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -837,7 +837,7 @@
     "link": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:05:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor llm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-llm/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -845,7 +845,7 @@
     "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:10:31.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor media session/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -853,7 +853,7 @@
     "link": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:24:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor mock location detector/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mock-location-detector/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -861,7 +861,7 @@
     "link": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.0.0",
     "pubDate": "2026-12-01T18:59:24.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor mqtt/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mqtt/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -869,7 +869,7 @@
     "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor mute/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mute/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -877,7 +877,7 @@
     "link": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:27:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor mux player/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mux-player/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -885,7 +885,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:09.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native audio/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-audio/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -893,7 +893,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:53:35.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native biometric/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -901,7 +901,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:44:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native loader/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-loader/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -909,7 +909,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:57:41.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native map/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-map/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -917,7 +917,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:14.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native market/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-market/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -925,7 +925,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor native navigation/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-navigation/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -933,7 +933,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-purchases/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-purchases/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:40:38.000Z",
-    "description": "🆕 Changelog Added Added support for Capacitor 9 . This upgrade integrates the latest Capacitor framework core, delivering enhanced cross platform performance, updated tooling, and improved native stability. 🔗 Full Changelog : https://github.com/Cap go/capacitor native purchases/compare/8.11.2...9.0.0"
+    "description": "🆕 Changelog Added Added support for Capacitor 9 . This upgrade integrates the latest Capacitor framework core, delivering enhanced cross-platform performance, updated tooling, and improved native stability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-purchases/compare/8.11.2...9.0.0"
   },
   {
     "category": "release",
@@ -941,7 +941,7 @@
     "link": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor nativegeocoder/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nativegeocoder/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -949,7 +949,7 @@
     "link": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:34:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor navigation bar/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-navigation-bar/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -957,7 +957,7 @@
     "link": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
     "pubDate": "2026-12-02T00:57:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor neon/compare/9.0.0...9.0.1"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-neon/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -965,7 +965,7 @@
     "link": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:12:42.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor network diagnostics/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-network-diagnostics/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -973,7 +973,7 @@
     "link": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:40:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor nfc/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nfc/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -981,7 +981,7 @@
     "link": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:32:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor passkey/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-passkey/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -989,7 +989,7 @@
     "link": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
     "pubDate": "2026-12-01T18:00:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor patch/compare/v9.0.0...v9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-patch/compare/v9.0.0...v9.0.0"
   },
   {
     "category": "release",
@@ -997,7 +997,7 @@
     "link": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:33:49.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor pay/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pay/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1005,7 +1005,7 @@
     "link": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:01:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor pdf generator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-generator/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1013,7 +1013,7 @@
     "link": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:41:26.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor pdf viewer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-viewer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1021,7 +1021,7 @@
     "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:20:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor pedometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pedometer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1029,7 +1029,7 @@
     "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:50:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor permissions/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-permissions/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1037,7 +1037,7 @@
     "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:35:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor persistent account/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-account/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1045,7 +1045,7 @@
     "link": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:23:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor persistent uuid/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-uuid/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1053,7 +1053,7 @@
     "link": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:21.000Z",
-    "description": "Changelog Changelog was not generated automatically for this release. Full changelog: https://github.com/Cap go/capacitor persona/compare/9.0.0...9.0.0"
+    "description": "Changelog Changelog was not generated automatically for this release. --- Full changelog: https://github.com/Cap-go/capacitor-persona/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1061,7 +1061,7 @@
     "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:47:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor photo library/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-photo-library/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1069,7 +1069,7 @@
     "link": "https://github.com/Cap-go/capacitor-plus/releases/tag/8.6.6",
     "guid": "https://github.com/Cap-go/capacitor-plus/releases/tag/8.6.6",
     "pubDate": "2026-11-11T17:51:17.000Z",
-    "description": "Capacitor+ v8.6.6 Added Scoped WebView bridge origin policy on Android — Added the ability to restrict which web origins can access the native WebView bridge, giving developers finer control over security boundaries. Changed Synchronized with upstream main using a plus preserving merge strategy — Pulled in the latest upstream improvements while preserving downstream additions. Fixed Resolved stale cookie overwrites on iOS — Stopped native code from replacing web view cookies with stale values..."
+    "description": "Capacitor+ v8.6.6 Added Scoped WebView bridge origin policy on Android — Added the ability to restrict which web origins can access the native WebView bridge, giving developers finer control over security boundaries. Changed Synchronized with upstream main using a plus-preserving merge strategy — Pulled in the latest upstream improvements while preserving downstream additions. Fixed Resolved stale cookie overwrites on iOS — Stopped native code from replacing web view cookies with stale values..."
   },
   {
     "category": "release",
@@ -1077,7 +1077,7 @@
     "link": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:23:52.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor pretty toast/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pretty-toast/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1085,7 +1085,7 @@
     "link": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:42:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor printer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-printer/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1093,7 +1093,7 @@
     "link": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:57:16.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor privacy screen/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-privacy-screen/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1101,7 +1101,7 @@
     "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:10:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor proximity/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-proximity/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1109,7 +1109,7 @@
     "link": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:55:07.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor realtimekit/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-realtimekit/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1117,7 +1117,7 @@
     "link": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:32:16.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor recaptcha/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-recaptcha/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1125,7 +1125,7 @@
     "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:12:05.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor rich notifications/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rich-notifications/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1133,7 +1133,7 @@
     "link": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:20:20.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor ricoh360 camera plugin/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1141,7 +1141,7 @@
     "link": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:43:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor rudderstack/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rudderstack/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1149,7 +1149,7 @@
     "link": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:34:26.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor screen orientation/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-orientation/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1157,7 +1157,7 @@
     "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:40:56.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor screen recorder/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-recorder/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1165,7 +1165,7 @@
     "link": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:03:21.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor shake/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-shake/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1173,15 +1173,15 @@
     "link": "https://github.com/Cap-go/capacitor-share-target/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-share-target/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:06:51.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor share target/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-share-target/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
-    "title": "capacitor-sheets v9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.0",
-    "pubDate": "2026-12-01T18:19:11.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor sheets/compare/v9.0.0...v9.0.0"
+    "title": "capacitor-sheets v9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.1",
+    "pubDate": "2026-12-04T14:43:45.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sheets/compare/v9.0.1...v9.0.1"
   },
   {
     "category": "release",
@@ -1189,7 +1189,7 @@
     "link": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:00:02.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor sim/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sim/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1197,7 +1197,7 @@
     "link": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:53:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor social login/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-social-login/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1205,7 +1205,7 @@
     "link": "https://github.com/Cap-go/capacitor-speech-recognition/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-speech-recognition/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:35:22.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor speech recognition/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-recognition/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1213,7 +1213,7 @@
     "link": "https://github.com/Cap-go/capacitor-speech-synthesis/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-speech-synthesis/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:55:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor speech synthesis/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-synthesis/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1221,7 +1221,7 @@
     "link": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:15:51.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor ssl pinning/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ssl-pinning/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1229,7 +1229,7 @@
     "link": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:41:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor streamcall/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-streamcall/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1237,7 +1237,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:22:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor stripe identity/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-identity/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1245,7 +1245,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:54:56.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor stripe pay/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-pay/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1253,7 +1253,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:05:02.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor stripe terminal/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-terminal/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1261,7 +1261,7 @@
     "link": "https://github.com/Cap-go/capacitor-supabase/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-supabase/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:07:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor supabase/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-supabase/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1269,7 +1269,7 @@
     "link": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:21:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor textinteraction/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-textinteraction/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1277,7 +1277,7 @@
     "link": "https://github.com/Cap-go/capacitor-transitions/releases/tag/v9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-transitions/releases/tag/v9.0.0",
     "pubDate": "2026-12-01T18:01:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor transitions/compare/v9.0.0...v9.0.0"
+    "description": "🆕 Changelog Changed Release 9.0.0 is the Capacitor 9 line of . The library is web only and has no Capacitor peer dependency, so the same transition API works in a Capacitor 9 app. The demo app in this repo was migrated to Capacitor 9. Its iOS project uses the UIScene life cycle, and its Android project uses minSdk 26 and compileSdk 37. Migration Update the app with the official Capacitor 9 update guide, then install . No component, attribute, or helper API changes are needed. --- 🔗 Full Cha..."
   },
   {
     "category": "release",
@@ -1285,7 +1285,7 @@
     "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:34:13.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor twilio video/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-video/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1293,15 +1293,15 @@
     "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor twilio voice/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-voice/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
-    "title": "capacitor-updater 8.54.2",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.2",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.2",
-    "pubDate": "2026-11-04T13:49:27.000Z",
-    "description": "🆕 Changelog Fixed Fixed the built in hash table size check for compressed assets on Android, ensuring compressed assets are loaded reliably. 🔗 Full Changelog : https://github.com/Cap go/capacitor updater/compare/8.54.1...8.54.2"
+    "title": "capacitor-updater 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.0.2",
+    "pubDate": "2026-12-04T16:27:14.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/8.54.2...9.0.2"
   },
   {
     "category": "release",
@@ -1309,7 +1309,7 @@
     "link": "https://github.com/Cap-go/capacitor-uploader/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-uploader/releases/tag/9.0.0",
     "pubDate": "2026-12-01T18:50:09.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor uploader/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uploader/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1317,7 +1317,7 @@
     "link": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:37:52.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor uwb/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uwb/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1325,7 +1325,7 @@
     "link": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:57:39.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor verisoul/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-verisoul/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1333,7 +1333,7 @@
     "link": "https://github.com/Cap-go/capacitor-video-player/releases/tag/10.0.0",
     "guid": "https://github.com/Cap-go/capacitor-video-player/releases/tag/10.0.0",
     "pubDate": "2026-12-01T20:19:56.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor video player/compare/10.0.0...10.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-player/compare/10.0.0...10.0.0"
   },
   {
     "category": "release",
@@ -1341,7 +1341,7 @@
     "link": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:20:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor video thumbnails/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-thumbnails/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1349,7 +1349,7 @@
     "link": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:13:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor volume buttons/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-volume-buttons/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1357,7 +1357,7 @@
     "link": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:08:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor watch/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-watch/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1365,7 +1365,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:40:44.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor webview crash/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-crash/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1373,7 +1373,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:20:15.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor webview guardian/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-guardian/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1381,7 +1381,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:37:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor webview version checker/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-version-checker/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1389,7 +1389,7 @@
     "link": "https://github.com/Cap-go/capacitor-wechat/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-wechat/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:29.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor wechat/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wechat/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1397,7 +1397,7 @@
     "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:33:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor widget kit/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-widget-kit/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1405,7 +1405,7 @@
     "link": "https://github.com/Cap-go/capacitor-wifi/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-wifi/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:12:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor wifi/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wifi/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1413,7 +1413,7 @@
     "link": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:08:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor youtube player/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-youtube-player/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1421,7 +1421,7 @@
     "link": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:33:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor zebra datawedge/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zebra-datawedge/compare/9.0.0...9.0.0"
   },
   {
     "category": "release",
@@ -1429,6 +1429,6 @@
     "link": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.0",
     "pubDate": "2026-12-01T17:42:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. 🔗 Full Changelog : https://github.com/Cap go/capacitor zip/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Changed Release 9.0.0 is the Capacitor 9 line of . The peer dependency is . iOS deployment target is 16.0. Swift Package Manager depends on from . Android minSdk is 26 and compileSdk is 37. Migration Update the app to Capacitor 9 with the official Capacitor 9 update guide, then install and run . No plugin API was removed. The JavaScript API ( , , the listener, and ) is the same as in 8.x. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zip/compare/8.2.5...9.0.0"
   }
 ]

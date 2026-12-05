@@ -1,5 +1,5 @@
 import { trackAICrawlerResponse } from '@datafast/ai-crawl'
-import { type AffonsoEnv, withAffonsoClick } from '../../shared/affonso'
+import { withAffonsoClick, type AffonsoEnv } from '../../shared/affonso'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect'
 import { resolveTranslationContexts as lookupTranslationContexts } from '../../shared/copy/translationContextLookup'
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
@@ -9,10 +9,14 @@ import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQuery
 import {
   TRANSLATION_CACHE_VERSION,
   invalidateIsolateTranslationReadiness,
+  isReadyTranslation,
   readyTranslationLocales,
   rewriteReadyAlternates,
   storedTranslationPageKey,
   translationReadinessCacheKey,
+  translationUrl,
+  updateTranslationReadinessManifest,
+  type TranslationStorePutOptions,
 } from '../../shared/translationReadiness'
 import { localeNames } from '../../web/src/services/locale'
 import { translationStyleGuide } from './style-guides'
@@ -98,11 +102,12 @@ type MessageBatch<T> = {
 
 type R2ObjectBody = {
   text(): Promise<string>
+  etag?: string
 }
 
 type R2BucketBinding = {
   get(key: string): Promise<R2ObjectBody | null>
-  put(key: string, value: string): Promise<unknown>
+  put(key: string, value: string, options?: TranslationStorePutOptions): Promise<unknown>
   delete(key: string): Promise<void>
 }
 
@@ -215,8 +220,8 @@ const DAILY_AI_BUDGET_COORDINATOR_NAME = '__daily_ai_budget__'
 // Immutable content-addressed translation memory entries can safely be cached at the POP edge.
 const MEMORY_EDGE_CACHE_SECONDS = 24 * 60 * 60
 const MISS_EDGE_CACHE_SECONDS = 10 * 60
-// Short negative cache for R2 page misses prevents bot bursts from hammering R2 GETs.
-const PAGE_R2_MISS_CACHE_SECONDS = 30
+// Negative cache for R2 page misses prevents bot bursts from hammering R2 GETs while a job runs.
+const PAGE_R2_MISS_CACHE_SECONDS = 5 * 60
 const PARTIAL_STATE_CHECKPOINT_MS = 60 * 1000
 const MEMORY_LOOKUP_CONCURRENCY = 32
 // Hybrid reasoning models think before answering by default. Translation does not need
@@ -226,9 +231,10 @@ const FRESH_MS = 24 * 60 * 60 * 1000
 const CACHE_KEEP_SECONDS = 7 * 24 * 60 * 60
 // caches.default is per datacenter while queue jobs run in whatever datacenter picks
 // them up, so a refreshed page only lands in R2 and that one datacenter's cache. Keep
-// edge copies short-lived so every datacenter picks up R2 refreshes quickly.
-const EDGE_CACHE_SECONDS = 10 * 60
-const TRANSLATION_SOURCE_CHECK_SECONDS = 5 * 60
+// edge copies at 1 hour so warm POPs avoid frequent R2 GETs while FRESH_MS (24h) and
+// TRANSLATION_SOURCE_CHECK_SECONDS (30m) still detect deploys promptly.
+const EDGE_CACHE_SECONDS = 60 * 60
+const TRANSLATION_SOURCE_CHECK_SECONDS = 30 * 60
 const TRANSLATION_PENDING_SECONDS = 10 * 60
 const TRANSLATION_RETRY_SECONDS = 5
 // Queue retention is 96 hours. Keep deduplication (and completed-job tombstones)
@@ -485,11 +491,6 @@ function canonicalInternalPathParts(pathname: string): { path: string; hash: str
   return { path: withTrailingSlash(path), hash }
 }
 
-function canonicalInternalPathname(pathname: string): string {
-  const { path, hash } = canonicalInternalPathParts(pathname)
-  return `${path}${hash}`
-}
-
 function shouldBypassTranslation(pathname: string): boolean {
   const originPath = stripLocalePrefix(pathname)
   if (STATIC_PREFIXES.some((prefix) => originPath === prefix || originPath.startsWith(prefix))) return true
@@ -557,11 +558,24 @@ function createOriginRequest(request: Request, originUrl: URL): Request {
   })
 }
 
+function isDocsOriginPath(pathname: string): boolean {
+  return (
+    pathname === '/docs' ||
+    pathname.startsWith('/docs/') ||
+    pathname.startsWith('/_docs/') ||
+    pathname === '/llms.txt' ||
+    pathname === '/llms-full.txt' ||
+    pathname === '/llms-small.txt' ||
+    pathname.startsWith('/_llms-txt/') ||
+    pathname.startsWith('/sitemap-docs')
+  )
+}
+
 async function fetchEnglishOrigin(request: Request, env: Env, requestUrl: URL): Promise<Response> {
   const originUrl = new URL(requestUrl)
   originUrl.pathname = stripLocalePrefix(originUrl.pathname)
 
-  const service = originUrl.pathname === '/docs' || originUrl.pathname.startsWith('/docs/') || originUrl.pathname.startsWith('/_docs/') ? env.DOCS : env.WEB
+  const service = isDocsOriginPath(originUrl.pathname) ? env.DOCS : env.WEB
   return await service.fetch(createOriginRequest(request, originUrl))
 }
 
@@ -574,7 +588,7 @@ function isRedirect(response: Response): boolean {
 }
 
 function isStableTerminalResponse(response: Response): boolean {
-  return isRedirect(response) || response.ok || response.status === 404 || response.status === 410
+  return isRedirect(response) || response.ok
 }
 
 function localizeRedirect(response: Response, requestUrl: URL, locale: Locale): Response {
@@ -820,45 +834,6 @@ async function temporaryEnglishCrawlerResponse(request: Request, env: Env, reque
     new Response(isHead ? null : localizedHtml, {
       status: 200,
       statusText: 'OK',
-      headers,
-    }),
-    'MISS',
-    locale,
-    isHead,
-  )
-}
-
-async function temporaryEnglishRetryResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, isHead = false): Promise<Response> {
-  const originResponse = await fetchEnglishOrigin(request, env, requestUrl)
-  if (isRedirect(originResponse)) return withResponseHeaders(localizeRedirect(originResponse, requestUrl, locale), 'BYPASS', locale, isHead)
-  if (isHtmlResponse(originResponse) && (originResponse.status === 404 || originResponse.status === 410)) {
-    const sourceHtml = await originResponse.text()
-    return withResponseHeaders(
-      createTranslatedHtmlResponse(
-        new Response(isHead ? null : sourceHtml, {
-          status: originResponse.status,
-          statusText: originResponse.statusText,
-          headers: originResponse.headers,
-        }),
-        sourceHtml,
-        requestUrl,
-        locale,
-      ),
-      'BYPASS',
-      locale,
-      isHead,
-    )
-  }
-  if (!originResponse.ok || !isHtmlResponse(originResponse)) return withResponseHeaders(originResponse, 'BYPASS', locale, isHead)
-
-  const headers = new Headers(originResponse.headers)
-  headers.set('Refresh', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('Retry-After', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('X-Capgo-Translation-Fallback', 'temporary-english-retry')
-  return withResponseHeaders(
-    new Response(isHead ? null : originResponse.body, {
-      status: 503,
-      statusText: 'Translation pending',
       headers,
     }),
     'MISS',
@@ -3340,7 +3315,7 @@ async function readStoredTranslatedResponseSafely(env: Env, requestUrl: URL, loc
   }
 }
 
-async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<void> {
+async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<StoredTranslatedResponse> {
   const key = await translationStoreKey('pages', requestUrl, locale)
   const headers: [string, string][] = []
   response.headers.forEach((value, name) => {
@@ -3363,6 +3338,7 @@ async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: 
   }
   stored.body = stored.bodyEncoding === 'text' ? await response.text() : bytesToBase64(await response.arrayBuffer())
   await env.TRANSLATION_STORE.put(key, JSON.stringify(stored))
+  return stored
 }
 
 function withEdgeCacheTtl(response: Response): Response {
@@ -3372,21 +3348,78 @@ function withEdgeCacheTtl(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
-async function cacheTranslatedResponse(
+async function syncTranslationReadinessManifest(
   env: Env,
   requestUrl: URL,
   locale: Locale,
-  cacheKey: Request,
-  response: Response,
-  pageMemory?: Map<string, string>,
-  hadExistingPage = true,
-): Promise<void> {
-  await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
-  await caches.default.put(cacheKey, withEdgeCacheTtl(response))
-  await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
-  if (!hadExistingPage) {
+  ready: boolean,
+  options?: { invalidateEdgeCache?: boolean; createIfMissing?: boolean },
+): Promise<boolean> {
+  const invalidateEdgeCache = options?.invalidateEdgeCache ?? false
+  const localizedCanonical = translationUrl(requestUrl, locale)
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== localizedCanonical.toString()) {
+    if (invalidateEdgeCache) {
+      invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+      await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+    }
+    return false
+  }
+  const manifestChanged = await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, ready, {
+    createIfMissing: options?.createIfMissing,
+  })
+  if (invalidateEdgeCache || manifestChanged) {
     invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
     await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+  }
+  return manifestChanged
+}
+
+async function isReadyTranslatedResponse(response: Response, requestUrl: URL, locale: Locale): Promise<boolean> {
+  if (response.status !== 200 || !isHtmlResponse(response)) return false
+  const headers: [string, string][] = []
+  response.headers.forEach((value, name) => headers.push([name, value]))
+  return isReadyTranslation(
+    {
+      cacheVersion: TRANSLATION_CACHE_VERSION,
+      locale,
+      status: response.status,
+      bodyEncoding: 'text',
+      headers,
+      body: await response.text(),
+    },
+    translationUrl(requestUrl, locale),
+    locale,
+  )
+}
+
+async function reconcileResponseReadinessManifest(env: Env, requestUrl: URL, locale: Locale, response: Response): Promise<void> {
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== translationUrl(requestUrl, locale).toString()) return
+  const ready = await isReadyTranslatedResponse(response, requestUrl, locale)
+  await syncTranslationReadinessManifest(env, requestUrl, locale, ready)
+}
+
+type CacheTranslatedResponseOptions = {
+  pageMemory?: Map<string, string>
+  hadExistingPage?: boolean
+  requireManifestSync?: boolean
+}
+
+async function cacheTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, cacheKey: Request, response: Response, options?: CacheTranslatedResponseOptions): Promise<void> {
+  const pageMemory = options?.pageMemory
+  const hadExistingPage = options?.hadExistingPage ?? true
+  const requireManifestSync = options?.requireManifestSync ?? true
+  const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
+  await caches.default.put(cacheKey, withEdgeCacheTtl(response))
+  await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
+  const ready = isReadyTranslation(stored, translationUrl(requestUrl, locale), locale)
+  if (requireManifestSync) {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, { invalidateEdgeCache: !hadExistingPage })
+    return
+  }
+  try {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, { invalidateEdgeCache: !hadExistingPage })
+  } catch (error) {
+    console.error('Failed to update translation readiness manifest', { pathname: requestUrl.pathname, locale, ready, error: errorMessage(error) })
   }
 }
 
@@ -3606,6 +3639,28 @@ function removeTagsByAttribute(html: string, tagName: string, attrName: string, 
   return `${rewritten}${html.slice(cursor)}`
 }
 
+function removeHreflangAlternateLinks(html: string): string {
+  let rewritten = ''
+  let cursor = 0
+
+  while (cursor < html.length) {
+    const nextTag = findNextHtmlTag(html, cursor)
+    if (!nextTag) break
+
+    rewritten += html.slice(cursor, nextTag.index)
+    if (tagNameOf(nextTag.tag) === 'link' && readAttributeValue(nextTag.tag, 'rel')?.toLowerCase() === 'alternate' && readAttributeValue(nextTag.tag, 'hreflang') !== null) {
+      cursor = nextTag.end
+      while (cursor < html.length && isWhitespace(html[cursor])) cursor += 1
+      continue
+    }
+
+    rewritten += nextTag.tag
+    cursor = nextTag.end
+  }
+
+  return `${rewritten}${html.slice(cursor)}`
+}
+
 function insertAfterFirstTagByAttribute(html: string, tagName: string, attrName: string, attrValue: string, insertion: string): string {
   let cursor = 0
   const normalizedValue = attrValue.toLowerCase()
@@ -3688,7 +3743,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   const englishUrl = localizedAbsoluteUrl(requestUrl, DEFAULT_LOCALE, basePath)
   let rewritten = updateHtmlLangAttribute(html, DEFAULT_LOCALE)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
+  rewritten = removeHreflangAlternateLinks(rewritten)
   rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(englishUrl)}" />`)
   rewritten = setMetaContent(rewritten, 'property', 'og:url', englishUrl)
   rewritten = setMetaContent(rewritten, 'property', 'twitter:url', englishUrl)
@@ -3697,7 +3752,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   return rewritten
 }
 
-type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
+type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; isErrorPage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
 
 function normalizeStructuredDataLabel(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
@@ -3760,44 +3815,63 @@ function collectStructuredDataTexts(html: string): string[] {
 // trail at the localized paths so structured data agrees with the canonical URL of the translated page.
 // Site-wide identities (organization, website) keep their English URL on purpose.
 // Text fields reuse the same translations as visible text and metadata.
-function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
-  const pagePath = basePath.endsWith('/') ? basePath : `${basePath}/`
-  const isPageUrl = (value: string): boolean => {
-    try {
-      const url = new URL(value)
-      const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
-      return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
-    } catch {
-      return false
-    }
-  }
-  const isSiteEntity = (type: unknown): boolean => (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
-  const walk = (node: unknown, inBreadcrumb: boolean): unknown => {
-    if (Array.isArray(node)) return node.map((entry) => walk(entry, inBreadcrumb))
-    if (!node || typeof node !== 'object') return node
-    const record = node as Record<string, unknown>
-    // On the homepage the site entities share the page URL, so they are matched by type and left alone.
-    if (!inBreadcrumb && isSiteEntity(record['@type'])) return node
-    const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
-    const result: Record<string, unknown> = {}
-    let describesPage = false
-    for (const [key, value] of Object.entries(record)) {
-      if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || isPageUrl(value))) {
-        result[key] = localizeHref(value, locale, requestUrl)
-        if (key === 'url' && !breadcrumb) describesPage = true
-      } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
-        result[key] = labels?.get(normalizeStructuredDataLabel(value)) ?? value
-      } else {
-        result[key] = walk(value, breadcrumb)
-      }
-    }
-    if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = locale
-    return result
-  }
+function isStructuredDataSiteEntity(type: unknown): boolean {
+  return (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
+}
 
+function isStructuredDataPageUrl(value: string, requestUrl: URL, pagePath: string): boolean {
+  try {
+    const url = new URL(value)
+    const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
+    return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
+  } catch {
+    return false
+  }
+}
+
+type StructuredDataWalkContext = {
+  requestUrl: URL
+  locale: Locale
+  pagePath: string
+  labels?: ReadonlyMap<string, string>
+}
+
+function localizeStructuredDataNode(node: unknown, ctx: StructuredDataWalkContext, inBreadcrumb: boolean, inItemList: boolean): unknown {
+  if (Array.isArray(node)) return node.map((entry) => localizeStructuredDataNode(entry, ctx, inBreadcrumb, inItemList))
+  if (!node || typeof node !== 'object') return node
+  const record = node as Record<string, unknown>
+  // On the homepage the site entities share the page URL, so they are matched by type and left alone.
+  if (!inBreadcrumb && isStructuredDataSiteEntity(record['@type'])) return node
+  const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
+  const itemList = inItemList || record['@type'] === 'ItemList' || record['@type'] === 'ListItem'
+  const result: Record<string, unknown> = {}
+  let describesPage = false
+  for (const [key, value] of Object.entries(record)) {
+    // Avoid shipping untranslated English articleBody inside a localized NewsArticle claiming inLanguage: locale.
+    if (key === 'articleBody') continue
+    if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || itemList || isStructuredDataPageUrl(value, ctx.requestUrl, ctx.pagePath))) {
+      result[key] = localizeHref(value, ctx.locale, ctx.requestUrl)
+      if (key === 'url' && !breadcrumb && !itemList) describesPage = true
+    } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
+      result[key] = ctx.labels?.get(normalizeStructuredDataLabel(value)) ?? value
+    } else {
+      result[key] = localizeStructuredDataNode(value, ctx, breadcrumb, itemList)
+    }
+  }
+  if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = ctx.locale
+  return result
+}
+
+function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
+  const ctx: StructuredDataWalkContext = {
+    requestUrl,
+    locale,
+    pagePath: basePath.endsWith('/') ? basePath : `${basePath}/`,
+    labels,
+  }
   return html.replace(/(<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open: string, body: string, close: string) => {
     try {
-      return `${open}${JSON.stringify(walk(JSON.parse(body), false)).replace(/</g, '\\u003c')}${close}`
+      return `${open}${JSON.stringify(localizeStructuredDataNode(JSON.parse(body), ctx, false, false)).replaceAll('<', String.raw`\u003c`)}${close}`
     } catch {
       return match
     }
@@ -3807,27 +3881,34 @@ function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, b
 function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): string {
   const basePath = stripLocalePrefix(requestUrl.pathname)
   const localizedUrl = localizedAbsoluteUrl(requestUrl, locale, basePath)
-  let rewritten = options?.preserveDocumentLanguage ? html : updateHtmlLang(html, locale)
+  const preserveLanguage = options?.preserveDocumentLanguage || options?.isErrorPage
+  let rewritten = preserveLanguage ? html : updateHtmlLang(html, locale)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
-  rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
-  rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
-  rewritten = insertBeforeClosingTag(
-    rewritten,
-    'head',
-    [
-      `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
-      ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
-    ].join('\n'),
-  )
-  rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  rewritten = removeHreflangAlternateLinks(rewritten)
+  if (options?.isErrorPage) {
+    rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'canonical')
+  } else {
+    rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
+    rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
+    rewritten = insertBeforeClosingTag(
+      rewritten,
+      'head',
+      [
+        `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
+        ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
+      ].join('\n'),
+    )
+    rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  }
   rewritten = localizeUrlAttributes(rewritten, locale, basePath, requestUrl)
-  rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
-  rewritten = expandShortMetaDescriptions(rewritten, locale)
+  if (!options?.isErrorPage) {
+    rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
+    rewritten = expandShortMetaDescriptions(rewritten, locale)
+  }
   rewritten = updateFooterLanguageButton(rewritten, locale)
   if (!rewritten.includes('capgo-edge-language-selector-hash')) {
     rewritten = insertBeforeClosingTag(rewritten, 'body', languageSelectorHashScript())
@@ -3836,7 +3917,7 @@ function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, 
   return rewritten
 }
 
-async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale): Promise<void> {
+async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale, requireManifestSync = true): Promise<void> {
   const cacheKey = cacheKeyFor(requestUrl, locale)
   try {
     await caches.default.delete(cacheKey)
@@ -3844,6 +3925,8 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     await caches.default.delete(pageR2MissKeyFor(requestUrl, locale))
     await caches.default.delete(sourceCheckKeyFor(requestUrl, locale))
     await caches.default.delete(englishSourceHtmlKeyFor(requestUrl))
+    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+    await caches.default.delete(translationReadinessCacheKey(requestUrl))
   } catch (error) {
     console.error('Failed to purge translated page edge cache', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
   }
@@ -3852,8 +3935,10 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     const key = await translationStoreKey('pages', requestUrl, locale)
     await env.TRANSLATION_STORE.delete(key)
     await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    await syncTranslationReadinessManifest(env, requestUrl, locale, false, { invalidateEdgeCache: true })
   } catch (error) {
     console.error('Failed to purge translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+    if (requireManifestSync) throw error
   }
 }
 
@@ -3884,7 +3969,7 @@ async function fetchBrandedGoneShellHtml(request: Request, env: Env, requestUrl:
 }
 
 async function serveGonePathResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, ctx: WorkerExecutionContext | undefined, isHead: boolean): Promise<Response> {
-  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale))
+  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale, false))
 
   const shell = await fetchBrandedGoneShellHtml(request, env, requestUrl)
   if (shell) {
@@ -3941,9 +4026,11 @@ async function loadSourceHtml(request: Request, env: Env, requestUrl: URL, local
 }
 
 function createTranslatedHtmlResponse(originResponse: Response, translatedHtml: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): Response {
-  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, options)
+  const isErrorPage = options?.isErrorPage || originResponse.status === 404 || originResponse.status === 410
+  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, isErrorPage ? { ...options, isErrorPage: true, preserveDocumentLanguage: true } : options)
   const headers = new Headers(originResponse.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  if (isErrorPage) headers.set('X-Robots-Tag', 'noindex, follow')
   headers.delete('Content-Length')
   return new Response(localizedHtml, {
     status: originResponse.status,
@@ -4156,6 +4243,23 @@ async function refreshCacheIncrementally(
   const renderRequest = request.method === 'GET' ? request : new Request(request, { method: 'GET' })
   const source = await loadSourceHtml(renderRequest, env, requestUrl, locale)
   if (source.type === 'response') {
+    if (source.response.status === 404 || source.response.status === 410) {
+      // Purge any previously stored translation so removed pages stop serving stale 200s,
+      // while still avoiding caching 404/410 error responses in R2 or edge cache.
+      if (storedPage !== null) {
+        await purgeTranslatedPageCache(env, requestUrl, locale)
+      } else {
+        await cleanupPartialStateIfNeeded()
+        // Reconcile the readiness manifest even when the stored page is already absent (for example,
+        // after an earlier purge attempt deleted the page but failed during manifest sync). Only
+        // create a missing manifest on retries so random 404s do not allocate manifests.
+        await syncTranslationReadinessManifest(env, requestUrl, locale, false, {
+          invalidateEdgeCache: attempt > 1,
+          createIfMissing: attempt > 1,
+        })
+      }
+      return true
+    }
     if (isStableTerminalResponse(source.response)) {
       const existingTerminal = storedPage !== undefined ? storedPage : null
       const sameTerminal =
@@ -4166,8 +4270,9 @@ async function refreshCacheIncrementally(
       const cachedResponse = toCachedResponse(source.response.clone())
       if (sameTerminal) {
         await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+        await syncTranslationReadinessManifest(env, requestUrl, locale, false)
       } else {
-        await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, undefined, existingTerminal !== null)
+        await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existingTerminal !== null })
       }
       await cleanupPartialStateIfNeeded()
       return true
@@ -4189,15 +4294,17 @@ async function refreshCacheIncrementally(
     const cachedResponse = toCachedResponse(englishPageRedirect(requestUrl), sourceHash)
     if (existing && readTranslationSourceHash(existing) === sourceHash) {
       await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+      await syncTranslationReadinessManifest(env, requestUrl, locale, false)
     } else {
-      await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, undefined, existing !== null)
+      await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existing !== null })
     }
     await cleanupPartialStateIfNeeded()
     return true
   }
   if (existing?.ok && isHtmlResponse(existing) && readTranslationSourceHash(existing) === sourceHash) {
-    // Already current in R2: only refill the edge cache, no R2 write.
-    await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing, sourceHash)))
+    // Already current in R2: only refill the edge cache and reconcile the readiness manifest.
+    await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing.clone(), sourceHash)))
+    await reconcileResponseReadinessManifest(env, requestUrl, locale, existing)
     await cleanupPartialStateIfNeeded()
     return true
   }
@@ -4212,7 +4319,7 @@ async function refreshCacheIncrementally(
   if (segments.length === 0) {
     const response = createTranslatedHtmlResponse(source.originResponse, source.sourceHtml, requestUrl, locale)
     const cachedResponse = toCachedResponse(response.clone(), sourceHash)
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, undefined, existing !== null)
+    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existing !== null })
     await cleanupPartialStateIfNeeded()
     return true
   }
@@ -4339,7 +4446,7 @@ async function refreshCacheIncrementally(
   })
   if (response.ok && isHtmlResponse(response)) {
     const cachedResponse = toCachedResponse(response.clone(), sourceHash)
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, pageMemory, existing !== null)
+    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { pageMemory, hadExistingPage: existing !== null })
   }
   await cleanupPartialStateIfNeeded()
   return true
@@ -4481,10 +4588,13 @@ function scheduleTranslatedSourceCheck(ctx: WorkerExecutionContext | undefined, 
   scheduleTranslationBackgroundTask(ctx, checkTranslatedSourceFreshnessSafely(env, new URL(requestUrl), locale, translatedResponse, priority))
 }
 
-function repairCachedSeoMetadata(html: string, locale: Locale): string {
+function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: readonly string[] = []): string {
   let repaired = removeTagsByAttribute(html, 'meta', 'property', 'og:locale')
   repaired = removeTagsByAttribute(repaired, 'meta', 'property', 'og:locale:alternate')
-  repaired = insertBeforeClosingTag(repaired, 'head', `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`)
+  const ogAlternates = readyLocales
+    .filter((other): other is Locale => other !== locale && other in localeNames)
+    .map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`)
+  repaired = insertBeforeClosingTag(repaired, 'head', [`<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`, ...ogAlternates].join('\n'))
   return repaired.replace(/<meta\b[^>]*>/gi, (tag) => {
     const name = readAttributeValue(tag, 'name') || readAttributeValue(tag, 'property')
     if (!name || !['description', 'og:description', 'twitter:description'].includes(name)) return tag
@@ -4506,8 +4616,10 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   const translatedAt = readTranslatedAt(translatedResponse)
   const knownSourceHash = readTranslationSourceHash(translatedResponse)
   const originalHtml = await translatedResponse.text()
-  const readyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
-  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale), requestUrl, readyLocales)
+  const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
+  // Always include the active served locale so the page never loses its self-referencing hreflang.
+  const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
+  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
 
   if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
     return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
@@ -4547,7 +4659,11 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
           await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
         } else {
           const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
-          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory, storedPage !== null)
+          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
+            pageMemory: keptMemory,
+            hadExistingPage: storedPage !== null,
+            requireManifestSync: false,
+          })
         }
         cacheState = 'HIT'
       } else {
@@ -4580,6 +4696,7 @@ async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1)
     const cachedResponse = await caches.default.match(cacheKey)
     if (cachedResponse) {
       if (isTranslatedResponseFreshForJob(cachedResponse, job)) {
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, cachedResponse.clone())
         if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return
@@ -4590,6 +4707,7 @@ async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1)
     if (storedResponse) {
       if (isTranslatedResponseFreshForJob(storedResponse, job)) {
         await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, job.locale)
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, storedResponse.clone())
         if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return
