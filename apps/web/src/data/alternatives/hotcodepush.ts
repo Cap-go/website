@@ -59,7 +59,7 @@ export const hotcodepush: AlternativeCompetitor = {
   better: [
     {
       title: 'You need a permanent free tier for devices',
-      text: 'HotCodePush keeps 1,000 monthly active devices free with every feature. Capgo offers a 14-day trial and pay-as-you-go credits but no free plan.',
+      text: 'HotCodePush keeps 1,000 monthly active devices free with every safety feature (SSO, audit logs, and webhooks require a paid plan). Capgo offers a 14-day trial and pay-as-you-go credits but no free plan.',
       sources: [1],
     },
     {
@@ -115,7 +115,7 @@ export const hotcodepush: AlternativeCompetitor = {
     {
       question: 'Is HotCodePush cheaper than Capgo?',
       answer:
-        'For updates only at small scale, often yes: 1,000 devices are free and 10,000 devices list at about $10/month on hotcodepush.com. Capgo is often lower per user at 100,000 devices and above, never bills bandwidth, and includes native builds. See the price table at /best/cheapest-capacitor-live-updates/.',
+        'For updates only at small scale, often yes: 1,000 devices are free and 10,000 devices list at about $10/month on hotcodepush.com. Capgo is often lower per user at 100,000 devices and above, never bills bandwidth, and includes native builds. See Capacitor live update pricing compared in Related links.',
     },
     {
       question: 'Does HotCodePush build iOS and Android apps?',

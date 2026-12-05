@@ -24,11 +24,11 @@ export const capacitorLiveUpdates: BestShortlistPage = {
   publishedAt: '2026-10-14',
   updatedAt: '2026-12-05',
   intro:
-    "A live update ships JavaScript, HTML, and CSS fixes to a Capacitor app in minutes instead of waiting days for store review. We compared five options on price, rollout control, rollback, and proven scale. Capgo ranks first: it is the most widely used Capacitor live update tool, delivers over 1 billion updates a month, and pairs updates with native cloud builds and release health data. Disclosure: we build Capgo, so every competitor claim below comes from that vendor's own pricing page or docs.",
+    "A live update ships JavaScript, HTML, and CSS fixes to a Capacitor app in minutes instead of waiting days for store review. We compared six options on price, rollout control, rollback, and proven scale. Capgo ranks first: it is the most widely used Capacitor live update tool, delivers over 1 billion updates a month, and pairs updates with native cloud builds and release health data. Disclosure: we build Capgo, so every competitor claim below comes from that vendor's own pricing page or docs.",
   keyTakeaways: [
     'Capgo is the best pick for most production teams. It combines live updates, progressive rollouts, automatic rollback, and native cloud builds from $12 per month billed yearly.',
     'Capawesome Cloud is the closest alternative. It fits teams that already rely on Capawesome plugins and want builds started from a git branch or tag.',
-    'OtaKit and HotCodePush are often cheapest at very small scale (free tiers or low device counts). On the cheapest pricing table, Capgo is not the lowest at the 1,000- and 10,000-user rows for subscription list prices, but it is often lowest per user at 100,000 and above, never bills bandwidth, and offers pay-as-you-go from $5. See /best/cheapest-capacitor-live-updates/ for the math.',
+    'OtaKit and HotCodePush are often cheapest at very small scale (free tiers or low device counts). On the cheapest pricing table, Capgo is not the lowest at the 1,000- and 10,000-user rows for subscription list prices, but it is often lowest per user at 100,000 and above, never bills bandwidth, and offers pay-as-you-go from $5. See Capacitor live update pricing compared in Related links below for the math.',
     'Ionic Appflow is no longer an option for new apps. It stopped accepting new customers on February 11, 2025, and access for existing customers ends on December 31, 2027.',
     'Self-hosting is possible but costs engineering time. The open-source Capgo updater plugin can point at your own server, which means you own uptime, storage, signing, and security.',
   ],
@@ -197,7 +197,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
           '$39/month, builds included',
           '$19/month Standard (builds included)',
           'About $10/month (devices)',
-          'Free to $10/month, depending on update volume',
+          '$10/mo Starter (40K updates at 4 releases/mo)',
           'Not sold since 2025 (was from $499/month)',
           'Hosting plus engineering time',
         ],
@@ -276,7 +276,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     {
       question: 'How much does a Capacitor live update service cost?',
       answer:
-        'At about 10,000 users, Capawesome Standard is $19/month, HotCodePush is about $10/month, OtaKit Starter is $10/month for typical release volume, and Capgo Maker is $39/month with native builds included. See /best/cheapest-capacitor-live-updates/ for 1K to 1M users.',
+        'At about 10,000 users, Capawesome Standard is $19/month, HotCodePush is about $10/month, OtaKit Starter is $10/month for typical release volume, and Capgo Maker is $39/month with native builds included. See Capacitor live update pricing compared in Related links for 1K to 1M users.',
     },
     {
       question: 'Are live updates allowed by Apple and Google?',
