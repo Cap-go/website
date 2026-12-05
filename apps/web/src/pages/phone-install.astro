@@ -24,24 +24,24 @@ const steps = [
     body: `Add ${HOSTED_MCP_URL} to Claude, ChatGPT or any client with remote MCP, and sign in with your Capgo account.`,
   },
   {
-    title: 'Set up once, in the console',
-    body: 'From the phone browser, save a GitHub repository with a fine-grained access token, and for iOS an App Store Connect API key. Secrets never go in the chat.',
+    title: 'Set up once, in Builds > Credentials',
+    body: 'From your phone browser, open your app’s Builds > Credentials tab. Save a GitHub repository and fine-grained token under Code sync, and for iOS an App Store Connect API key (Admin role, .p8 file) under Build signing credentials. Secrets never go in the chat.',
   },
   {
     title: 'Describe the app',
-    body: 'The assistant creates the Capacitor app in a Capgo cloud terminal and pushes every change to your GitHub repository.',
+    body: 'The assistant creates the Capacitor app in a Capgo cloud terminal and explicitly pushes your code to GitHub with capgo_terminal_git_push before ending the session.',
   },
   {
-    title: 'Register your iPhone',
-    body: 'Open the link the assistant sends on the iPhone and install a small profile in Settings. Capgo registers the device with Apple. Android phones skip this step.',
+    title: 'Register your iPhone & set up signing',
+    body: 'For iOS Ad Hoc installs, open the 7-day registration link in Safari and install the small profile in Settings, then the assistant runs capgo_setup_ios_signing (ad_hoc) and verifies failed_devices is empty. On Android, capgo_setup_android_signing creates an RSA 2048 keystore server-side with no device registration.',
   },
   {
-    title: 'Tap Install',
-    body: 'Capgo builds the native app. The assistant sends an install link and QR code: an Install button on iPhone, an APK download on Android.',
+    title: 'Build and tap Install',
+    body: 'Capgo builds the signed native app with outputUploadEnabled enabled (and iosDistribution: "ad_hoc" on iOS). Open the link from capgo_get_build_install_link: an over-the-air Install button on iPhone, or a direct APK download on Android.',
   },
   {
     title: 'Keep changing it',
-    body: 'Ask for changes in the chat. Capgo live updates send the new web code to the installed app, with no rebuild and no reinstall.',
+    body: 'Ask for changes in the chat. Capgo live updates send new web code to the installed app without a rebuild. When you reopen a cloud terminal, capgo_terminal_git_pull restores your pushed repository.',
   },
 ]
 
@@ -50,27 +50,27 @@ const transcript = [
   { who: 'tool', text: 'capgo_start_terminal → workspace ready' },
   { who: 'tool', text: 'capgo_terminal_run_command / capgo_terminal_write_file → Capacitor app, screens and storage' },
   { who: 'tool', text: 'capgo_terminal_git_push → main pushed to github.com/you/habits' },
-  { who: 'tool', text: 'capgo_setup_ios_signing → certificate and profiles created' },
-  { who: 'tool', text: 'capgo_get_ios_device_registration_link → link sent' },
-  { who: 'agent', text: 'Open this link on your iPhone and install the profile. Tell me when Settings says it is installed.' },
+  { who: 'tool', text: 'capgo_get_ios_device_registration_link → 7-day registration link sent' },
+  { who: 'agent', text: 'Open this link in Safari on your iPhone and install the profile in Settings. Tell me once it is installed.' },
   { who: 'you', text: 'Done.' },
-  { who: 'tool', text: 'capgo_request_build · capgo_start_build → iOS Ad Hoc build succeeded' },
-  { who: 'tool', text: 'capgo_get_build_install_link → install page and QR code' },
-  { who: 'agent', text: 'Open this link on your iPhone and tap Install. The app appears on your home screen.' },
+  { who: 'tool', text: 'capgo_setup_ios_signing (ad_hoc) → certificate & Ad Hoc profile created (failed_devices: [])' },
+  { who: 'tool', text: 'capgo_request_build (ad_hoc, outputUploadEnabled) · capgo_start_build → iOS build succeeded' },
+  { who: 'tool', text: 'capgo_get_build_install_link → over-the-air install page ready' },
+  { who: 'agent', text: 'Open this link in Safari on your iPhone and tap Install. The app appears on your home screen.' },
 ]
 
 const setup = [
   {
-    title: 'GitHub repository and token',
-    body: 'Save a repository and a fine-grained personal access token in the Capgo console. Capgo stores the token encrypted. It never enters the sandbox user environment or the chat.',
+    title: 'Code sync (GitHub)',
+    body: 'Open your app’s Builds > Credentials tab (#code-sync) in the signed-in Capgo console (MFA supported). Save your repository and fine-grained token. Capgo encrypts it with AES-256-GCM and passes it only to root git in the sandbox—never to chat, MCP, or unprivileged sandbox commands.',
   },
   {
-    title: 'App Store Connect API key (iOS)',
-    body: 'Create a key with the Admin role, download the .p8 file, then note the key ID and issuer ID. App Store Connect works in a phone browser. Save the key in the console, and Capgo creates the distribution certificate and provisioning profiles.',
+    title: 'Build signing credentials (iOS)',
+    body: 'Create a team API key with the Admin role in App Store Connect (works in a phone browser), download the .p8 file, and save it in Builds > Credentials (#signing-credentials). Capgo creates the distribution certificate and Ad Hoc or App Store profiles on the server.',
   },
   {
-    title: 'Nothing to upload for Android',
-    body: 'Every Android build needs a keystore. The assistant calls capgo_setup_android_signing and Capgo creates it on the server, so you need no computer.',
+    title: 'Android keystore (created on Capgo)',
+    body: 'Nothing to upload. capgo_setup_android_signing generates an RSA 2048 PKCS#12 keystore server-side (kept untouched on re-run) and returns the SHA-256 fingerprint for Firebase, Google Sign-In, or App Links.',
   },
 ]
 
@@ -78,18 +78,18 @@ const platforms = [
   {
     name: 'iPhone',
     points: [
-      'The registration link installs a small profile in Settings. Capgo reads the device UDID, registers it with Apple and refreshes the Ad Hoc profile.',
-      'The install page has an Install button for an over-the-air Ad Hoc install.',
+      'capgo_get_ios_device_registration_link issues a 7-day link (up to 100 iPhones per app). Open it in Safari and install the registration profile in Settings.',
+      'capgo_setup_ios_signing (ad_hoc) creates the distribution certificate and Ad Hoc profile and reports failed_devices; switch to app_store when you are ready for TestFlight and the App Store.',
+      'capgo_get_build_install_link serves an itms-services page with a one-tap Install button in Safari.',
       'iOS 16 and later ask you once to turn on Developer Mode in Settings > Privacy & Security, on the phone.',
-      'Apple allows 100 iPhones per developer account per year.',
     ],
   },
   {
     name: 'Android',
     points: [
-      'The install link downloads the APK.',
-      'capgo_setup_android_signing creates the keystore on the server.',
-      'Allow your browser to install unknown apps once.',
+      'capgo_setup_android_signing creates an RSA 2048 PKCS#12 keystore server-side, keeps any existing keystore untouched, and returns its SHA-256 fingerprint.',
+      'Build with outputUploadEnabled: true (and playstore_upload: false if Play credentials are saved) to keep an installable APK.',
+      'capgo_get_build_install_link opens a page with a direct APK Download button. Allow your browser to install unknown apps once.',
       'No device registration and no device limit.',
     ],
   },
@@ -97,20 +97,20 @@ const platforms = [
 
 const safety = [
   {
-    title: 'Secrets stay out of the chat',
-    body: 'The GitHub token and the App Store Connect key are entered in the Capgo console, never pasted into the conversation.',
+    title: 'Entered only in the console',
+    body: 'Both Build signing credentials and Code sync live in your signed-in Capgo console (with MFA) under Builds > Credentials, never pasted into the chat or MCP arguments.',
   },
   {
-    title: 'Encrypted token',
-    body: 'The GitHub token is stored encrypted. The sandbox user environment never sees it.',
+    title: 'AES-256-GCM & root-only git',
+    body: 'Your GitHub token is stored AES-256-GCM encrypted and passed only to root git in the sandbox—never visible to chat, MCP, or unprivileged sandbox commands (uid 1000).',
   },
   {
-    title: 'Pushed work is kept',
-    body: 'capgo_terminal_git_push saves each change to your repository before the sandbox ends. capgo_terminal_git_pull restores the pushed code in a new sandbox.',
+    title: 'Explicit push and pull',
+    body: 'Ending a terminal session deletes unsaved workspace files. Push before stopping with capgo_terminal_git_push, and restore your repository in a new session with capgo_terminal_git_pull.',
   },
   {
     title: 'Signing on the server',
-    body: 'Capgo creates the iOS certificate and profiles from your API key, and the Android keystore with capgo_setup_android_signing. No Mac, no Keychain, no keytool.',
+    body: 'Capgo creates the iOS certificate and profiles from your Admin App Store Connect key, and the RSA 2048 Android keystore with capgo_setup_android_signing. No Mac, no Keychain, no keytool.',
   },
 ]
 
@@ -128,21 +128,22 @@ const faqs = [
   {
     question: 'Do I need TestFlight?',
     answer:
-      'No. The iPhone build is an Ad Hoc build for the devices you registered, installed from the Capgo install page. You can still ship to TestFlight and the App Store later with Capgo Cloud Build.',
+      'No. For direct phone installs, iOS uses an Ad Hoc build (iosDistribution: "ad_hoc") for registered devices, installed over the air from the Capgo install page. When you are ready for TestFlight or the App Store, run capgo_setup_ios_signing with distribution "app_store" and build with Capgo Cloud Build.',
   },
   {
     question: 'What do I need for iOS?',
     answer:
-      'An Apple Developer account and an App Store Connect API key with the Admin role: the .p8 file, the key ID and the issuer ID. You can download them from App Store Connect in a phone browser and upload them in the Capgo console. Capgo then creates the certificate and profiles.',
+      'An Apple Developer account and an App Store Connect API key with the Admin role: the .p8 file, key ID, and issuer ID. You can create them in App Store Connect from a phone browser and save them in the Capgo console under Builds > Credentials (#signing-credentials). Register your iPhone with the 7-day link first, then Capgo creates the certificate and Ad Hoc profile.',
   },
   {
     question: 'How many iPhones can I add?',
-    answer: 'Apple allows 100 iPhones per developer account per year. Each one registers from the link the assistant sends. Android phones need no registration.',
+    answer:
+      'Up to 100 iPhones per app (matching Apple’s yearly limit of 100 iPhones per developer account). Each iPhone registers from the 7-day link in Safari, and you can inspect or remove devices with capgo_list_ios_devices and capgo_remove_ios_device. Android phones need no registration.',
   },
   {
     question: 'What happens to my code when the sandbox ends?',
     answer:
-      'Everything pushed is in your GitHub repository. The assistant pushes each change with capgo_terminal_git_push, before the session ends, and restores the code in a new sandbox with capgo_terminal_git_pull. Changes made after the last push are deleted with the sandbox.',
+      'Ending a terminal session deletes unsaved workspace files. Code sync is explicit: push changes with capgo_terminal_git_push before ending the session, and pull them in a new session with capgo_terminal_git_pull. Only pushed commits survive in your GitHub repository.',
   },
   {
     question: 'How do I update the app after I install it?',
@@ -163,11 +164,11 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   applicationSubCategory: 'Mobile app build and internal distribution from AI chat',
   featureList: [
     'Build a Capacitor app from Claude, ChatGPT or any MCP client',
-    'Code pushed to your GitHub repository from the Capgo cloud terminal',
-    'iOS signing created from an App Store Connect API key, no Mac',
-    'Android keystore created on the server',
-    'iPhone registration from a link opened on the phone',
-    'Install page with an Install button on iPhone and an APK download on Android',
+    'Explicit GitHub code sync (capgo_terminal_git_push / capgo_terminal_git_pull) with AES-256-GCM encrypted token',
+    'Server-side iOS Ad Hoc and App Store signing from an Admin App Store Connect API key',
+    'Server-side RSA 2048 PKCS#12 Android keystore with SHA-256 fingerprint',
+    '7-day iPhone registration link (up to 100 iPhones per app) opened in Safari',
+    'Over-the-air itms-services Install button on iPhone and direct APK download on Android',
     'Live updates to the installed app without a rebuild',
   ],
 })
@@ -215,8 +216,8 @@ const relatedLinks = [
           </span>
         </h1>
         <p class="lead hero-lead">
-          Ask your AI assistant for an app. Capgo builds the real native app and sends a link. Open it on your iPhone or Android phone and tap Install. No computer, no TestFlight,
-          no Expo Go.
+          Ask your AI assistant for an app. Capgo builds the real native app and sends an install link. Open it on your iPhone or Android phone and tap Install. No computer, no
+          TestFlight, no Expo Go.
         </p>
         <div class="hero-ctas">
           <div class="hero-cta-buttons">
@@ -250,7 +251,7 @@ const relatedLinks = [
         </h2>
         <ol class="mt-8 grid gap-3">
           {steps.map((step, index) => (
-            <li class="rounded-lg border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
+            <li class="min-w-0 rounded-lg border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 wrap-anywhere text-slate-300">
               <span class="font-semibold text-white">
                 {index + 1}. {step.title}.
               </span>{' '}
@@ -259,11 +260,11 @@ const relatedLinks = [
           ))}
         </ol>
       </div>
-      <figure class="min-w-0 rounded-lg border border-white/10 bg-slate-950 p-4 sm:p-5" aria-label="Example conversation">
+      <figure class="min-w-0 overflow-hidden rounded-lg border border-white/10 bg-slate-950 p-4 sm:p-5" aria-label="Example conversation">
         <figcaption class="font-mono text-xs font-semibold tracking-wide text-slate-400 uppercase">Example session</figcaption>
         <ul class="mt-4 grid gap-2">
           {transcript.map((line) => (
-            <li class="flex items-start gap-3">
+            <li class="flex min-w-0 items-start gap-3">
               <span
                 class:list={[
                   'mt-0.5 w-12 shrink-0 rounded-md border px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold',
@@ -274,7 +275,7 @@ const relatedLinks = [
               >
                 {line.who}
               </span>
-              <span class:list={['min-w-0 text-sm leading-6 break-words', line.who === 'tool' ? 'font-mono text-slate-300' : 'text-slate-100']}>{line.text}</span>
+              <span class:list={['min-w-0 flex-1 text-sm leading-6 wrap-anywhere', line.who === 'tool' ? 'font-mono text-slate-300' : 'text-slate-100']}>{line.text}</span>
             </li>
           ))}
         </ul>
@@ -286,10 +287,11 @@ const relatedLinks = [
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">One-time setup</p>
       <h2 id="pi-setup-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
-        Done once, from the phone browser
+        Done once, in Builds &gt; Credentials
       </h2>
       <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
-        You enter the secrets in the Capgo console, not in the chat. After that, the assistant does the rest from the conversation.
+        Both Build signing credentials and Code sync live on your app’s Builds &gt; Credentials tab in the signed-in Capgo console—never in chat. After that, the assistant runs the
+        whole loop from the conversation.
       </p>
       <div class="mt-8 grid gap-4 md:grid-cols-3">
         {setup.map((item) => (
@@ -306,22 +308,22 @@ const relatedLinks = [
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Install</p>
       <h2 id="pi-platforms-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
-        One install link for iPhone and Android
+        Direct install links for iPhone and Android
       </h2>
       <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
-        After a build, capgo_get_build_install_link returns a link and a QR code. The page shows the right install for the phone that opens it.
+        After a build finishes, capgo_get_build_install_link returns a signed install link. Open it on the phone for a one-tap iOS install or an Android APK download.
       </p>
       <div class="mt-8 grid gap-4 md:grid-cols-2">
         {platforms.map((platform) => (
-          <article class="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+          <article class="min-w-0 rounded-lg border border-white/10 bg-white/[0.04] p-5">
             <h3 class="text-lg font-semibold text-white">{platform.name}</h3>
             <ul class="mt-3 grid gap-2">
               {platform.points.map((point) => (
-                <li class="flex gap-2 text-sm leading-6 text-slate-300">
+                <li class="flex min-w-0 gap-2 text-sm leading-6 text-slate-300">
                   <span class="text-emerald-300" aria-hidden="true">
                     ✓
                   </span>
-                  <span>{point}</span>
+                  <span class="min-w-0 flex-1 wrap-anywhere">{point}</span>
                 </li>
               ))}
             </ul>
@@ -356,17 +358,17 @@ const relatedLinks = [
           Internal distribution, for Capacitor, from a chat
         </h2>
         <p class="mt-5 text-base leading-7 text-slate-300">
-          Expo's internal distribution installs Ad Hoc builds on registered iPhones and APKs on Android from a link. Capgo phone install does the same for Capacitor apps, and the
+          Expo’s internal distribution installs Ad Hoc builds on registered iPhones and APKs on Android from a link. Capgo phone install does the same for Capacitor apps, and the
           assistant drives every step from the chat, so you never need a computer.
         </p>
       </div>
       <dl class="divide-y divide-white/10 border-y border-white/10">
         {[
           ['What you install', 'Your own native app, with its name, icon and plugins'],
-          ['iPhone', 'Ad Hoc build for devices registered from a link on the phone'],
-          ['Android', 'APK download, keystore created by Capgo on the server'],
-          ['Signing', 'iOS: created from an App Store Connect API key. Android: keystore created on the server'],
-          ['Code', 'In your GitHub repository, pushed from the cloud terminal'],
+          ['iPhone', 'Ad Hoc build for iPhones registered via a 7-day Safari link, or App Store / TestFlight when ready'],
+          ['Android', 'Direct APK download, RSA 2048 PKCS#12 keystore created server-side on Capgo'],
+          ['Signing', 'iOS: Admin App Store Connect key in Builds > Credentials. Android: created on the server'],
+          ['Code', 'Explicit push/pull to your GitHub repository, AES-256-GCM encrypted token'],
           ['Updates', 'Capgo live updates, no rebuild for web code changes'],
         ].map(([label, value]) => (
           <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
@@ -408,7 +410,7 @@ const relatedLinks = [
         <h2 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">Connect the Capgo MCP, then ask for the app.</h2>
         <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
           It uses the build minutes and the{' '}
-          <a class="text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href={terminalUrl}>
+          <a class="text-emerald-300 underline underline-offset-4 [@media(hover:hover)]:hover:text-emerald-200" href={terminalUrl}>
             cloud terminal
           </a>{' '}
           minutes of your plan.
@@ -417,13 +419,13 @@ const relatedLinks = [
       <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
         <a
           href={getRelativeLocaleUrl(locale, 'register')}
-          class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
+          class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:bg-emerald-400"
         >
           Start a free trial
         </a>
         <a
           href={pricingUrl}
-          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [@media(hover:hover)]:hover:bg-white/10"
         >
           See plans
         </a>

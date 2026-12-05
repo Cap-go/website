@@ -16,6 +16,7 @@ const description =
 
 const docsUrl = getRelativeLocaleUrl(locale, 'docs/ai/cloud-terminal')
 const mcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
+const phoneInstallUrl = getRelativeLocaleUrl(locale, 'phone-install')
 const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
 const overagePrice = `$${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)}`
 // Paid rows come from the same plan rows as /pricing; the trial cap is fixed in terminal_org_limits.
@@ -40,7 +41,7 @@ const steps = [
   },
   {
     title: 'It ships through Capgo',
-    body: 'It uploads the bundle as a live update, or sends the project to Capgo Cloud Build for an iOS or Android binary. You can open it on a cloud simulator.',
+    body: 'It uploads the bundle as a live update, or sends the project to Capgo Cloud Build for an iOS or Android binary. Open it on a cloud simulator, or install it directly on your iPhone or Android phone from a link.',
   },
 ]
 
@@ -100,12 +101,12 @@ const faqs = [
   {
     question: 'Can it build iOS apps without a Mac?',
     answer:
-      'Yes. The terminal packages the project and Capgo Cloud Build compiles it on Capgo Macs. You add your signing certificates once in the console. Then you can open the build on a Capgo cloud simulator, or install it on your iPhone from a link.',
+      'Yes. The terminal packages the project and Capgo Cloud Build compiles it on Capgo Macs. Save an Admin App Store Connect API key once in Builds > Credentials (#signing-credentials), register your iPhone from a 7-day Safari link, and Capgo creates the signing files server-side. Then open the build on a Capgo cloud simulator or install it on your iPhone from a link.',
   },
   {
     question: 'What happens to my files when the session ends?',
     answer:
-      'They are deleted with the container. Save a GitHub repository and token once in the console: capgo_terminal_git_push pushes the code there, and capgo_terminal_git_pull restores it in a new session. You can also ship the result as a bundle or a native build before the session ends.',
+      'Unsaved files are deleted with the container. Save a GitHub repository and token once in Builds > Credentials (#code-sync): capgo_terminal_git_push explicitly pushes changes before you end the session, and capgo_terminal_git_pull restores them in a new session. You can also ship the result as a bundle or a native build before the session ends.',
   },
   {
     question: 'Which tools does the assistant use?',
@@ -118,7 +119,8 @@ const faqs = [
   },
   {
     question: 'What happens when the included minutes run out?',
-    answer: 'With usage credits, the terminal keeps working and each extra minute is taken from the credits. Without credits, running sessions finish but no new session starts until the next billing cycle, an upgrade or a credit purchase.',
+    answer:
+      'With usage credits, the terminal keeps working and each extra minute is taken from the credits. Without credits, running sessions finish but no new session starts until the next billing cycle, an upgrade or a credit purchase.',
   },
 ]
 
@@ -261,6 +263,21 @@ const relatedLinks = [
           </article>
         ))}
       </div>
+      <div class="mt-8 rounded-lg border border-emerald-400/25 bg-emerald-500/[0.06] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <p class="font-mono text-xs font-semibold tracking-wide text-emerald-300 uppercase">Zero-computer phone install</p>
+          <p class="mt-1 text-sm leading-6 text-slate-200">
+            Pair the cloud terminal with direct phone install: push code to GitHub, sign iOS &amp; Android on Capgo, and install the real native app from a link—no TestFlight, no
+            Expo Go.
+          </p>
+        </div>
+        <a
+          href={phoneInstallUrl}
+          class="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-300/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:mt-0 [@media(hover:hover)]:hover:bg-emerald-500/25"
+        >
+          See phone install →
+        </a>
+      </div>
     </div>
   </section>
 
@@ -299,16 +316,26 @@ const relatedLinks = [
         <table class="w-full min-w-[32rem] text-left text-sm">
           <thead class="bg-white/[0.04] text-slate-300">
             <tr>
-              <th scope="col" class="px-4 py-3 font-semibold">Plan</th>
-              <th scope="col" class="px-4 py-3 font-semibold">Minutes each month</th>
-              <th scope="col" class="px-4 py-3 font-semibold">Sessions at once</th>
-              <th scope="col" class="px-4 py-3 font-semibold">Longest session</th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Plan
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Minutes each month
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Sessions at once
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Longest session
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-white/10 text-slate-200">
             {terminalPlanRows.map((row) => (
               <tr>
-                <th scope="row" class="px-4 py-3 font-semibold text-white">{row.name}</th>
+                <th scope="row" class="px-4 py-3 font-semibold text-white">
+                  {row.name}
+                </th>
                 <td class="px-4 py-3">{row.minutes.toLocaleString('en-US')}</td>
                 <td class="px-4 py-3">{row.sessions}</td>
                 <td class="px-4 py-3">{row.maxSessionMinutes} minutes</td>
@@ -318,7 +345,11 @@ const relatedLinks = [
         </table>
       </div>
       <p class="mt-4 text-sm text-slate-400">
-        Extra minutes: {overagePrice} each from <a class="text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href={pricingUrl}>usage credits</a>. Terminal minutes are separate from native build minutes.
+        Extra minutes: {overagePrice} each from{' '}
+        <a class="text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href={pricingUrl}>
+          usage credits
+        </a>
+        . Terminal minutes are separate from native build minutes.
       </p>
     </div>
   </section>

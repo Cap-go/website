@@ -171,6 +171,12 @@ https://development.capgo.app/*
 /pricing/
   Link: </pricing.md>; rel="alternate"; type="text/markdown"
 
+/cloud-terminal/
+  Link: </cloud-terminal.md>; rel="alternate"; type="text/markdown"
+
+/phone-install/
+  Link: </phone-install.md>; rel="alternate"; type="text/markdown"
+
 /featured/
   X-Robots-Tag: noindex, follow
 

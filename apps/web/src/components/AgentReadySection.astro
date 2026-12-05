@@ -144,12 +144,19 @@ const tools = [
       </div>
     )}
 
-    <div class="mt-10 text-center">
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center">
       <a
         href={getRelativeLocaleUrl(locale, 'skills')}
         class="inline-flex items-center gap-1 text-sm font-semibold text-[#44BCFF]! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44BCFF] [@media(hover:hover)]:hover:text-white!"
       >
         {m.agent_ready_cta({}, { locale })}
+        <span aria-hidden="true">→</span>
+      </a>
+      <a
+        href={getRelativeLocaleUrl(locale, 'phone-install')}
+        class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-300! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:text-white!"
+      >
+        Install on your phone from chat
         <span aria-hidden="true">→</span>
       </a>
     </div>

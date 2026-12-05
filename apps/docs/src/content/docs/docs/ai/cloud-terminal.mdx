@@ -65,8 +65,9 @@ Each session belongs to one app. Anyone in the organization with build access to
    | `capgo_terminal_run_command`  | Runs one shell command and returns `exitCode`, `stdout` and `truncated`.         |
    | `capgo_terminal_write_file`   | Creates or replaces a text file (up to 1 MiB).                                   |
    | `capgo_terminal_read_file`    | Reads a text file.                                                               |
-   | `capgo_terminal_git_push`     | Pushes the code to the GitHub repository saved in the console.                   |
-   | `capgo_terminal_git_pull`     | Restores the code from that repository in a new session.                         |
+   | `capgo_get_code_sync`         | Shows the GitHub repository saved for the app (or returns `setup_url`).          |
+   | `capgo_terminal_git_push`     | Explicitly commits and pushes workspace changes to your saved GitHub repository. |
+   | `capgo_terminal_git_pull`     | Explicitly restores pushed code from GitHub into a new session.                  |
    | `capgo_stop_terminal`         | Ends the session, stops billing and deletes its files.                           |
 
 4. The assistant stops the session when it is done. If it forgets, the session ends by itself after 10 idle minutes.
@@ -128,9 +129,9 @@ To try the app on a device without installing anything, start a [cloud simulator
 
 ## Keep the code in GitHub
 
-Save a GitHub repository and a fine-grained personal access token once in the Capgo console. A phone browser is enough; never paste the token into the chat. Capgo stores the token encrypted, and it never enters the sandbox user environment.
+Save a GitHub repository and a fine-grained personal access token once in the signed-in Capgo console (MFA supported) under **Builds > Credentials** (`/app/<app_id>/builds/credentials#code-sync`). A phone browser is enough; never paste the token into the chat. Capgo stores the token **AES-256-GCM encrypted** and passes it only to root `git` in the sandbox, so it is never visible to chat, MCP, or unprivileged sandbox commands (`uid 1000`).
 
-The assistant then calls `capgo_terminal_git_push` after each change to push the code to that repository. In a new session it calls `capgo_terminal_git_pull` to restore the code. Only pushed work can be restored: changes made after the last push are deleted with the session, so push before you stop the session or it reaches its time limit.
+Code sync uses explicit push and pull actions. Call `capgo_terminal_git_push` after meaningful changes and before ending the session, because ending a session deletes all unsaved workspace files. In a new session, call `capgo_terminal_git_pull` (then `npm install`) to restore the pushed code.
 
 ## Public API
 
@@ -142,6 +143,8 @@ The same actions are REST endpoints on `https://api.capgo.app`. Send a Capgo API
 | `POST /build/terminal/:id/command`   | `app_id`, `command`          | `data.exitCode`, `data.stdout`, `data.truncated`                                               |
 | `POST /build/terminal/:id/read`      | `app_id`, `path`             | `data.content`, `data.truncated`                                                               |
 | `POST /build/terminal/:id/write`     | `app_id`, `path`, `content`  | `data.ok`, `data.path`                                                                         |
+| `POST /build/terminal/:id/git/push`  | `app_id`, `message` (opt.)   | `data.status`, `data.commit`, `data.repository_url`                                            |
+| `POST /build/terminal/:id/git/pull`  | `app_id`                     | `data.status`, `data.commit`, `data.repository_url`                                            |
 | `POST /build/terminal/:id/stop`      | `app_id`                     | `data.status: "ended"`                                                                         |
 
 ```bash

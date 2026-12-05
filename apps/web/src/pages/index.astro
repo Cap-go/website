@@ -37,6 +37,7 @@ const homepageFeatureList = [
   'Maintained Capacitor plugins for native features',
   'Migration to Capacitor and Capacitor major version upgrades',
   'Cloud native iOS and Android builds',
+  'Zero-computer phone install: build from chat and install Ad Hoc iOS and Android APK builds from a link',
   'App Store and Google Play publishing',
   'Live updates with channels, staged rollouts, and rollback',
   'Release health monitoring, device logs, and analytics',
@@ -53,9 +54,7 @@ let homepageOffers: HomepageLdJsonOffers = {
   ],
 }
 
-const paidPlans = getPlans().filter(
-  (plan) => plan.name !== 'Free' && Number.isFinite(plan.price_m) && Number.isFinite(plan.price_y),
-)
+const paidPlans = getPlans().filter((plan) => plan.name !== 'Free' && Number.isFinite(plan.price_m) && Number.isFinite(plan.price_y))
 if (paidPlans.length > 0) {
   const entryPlan = paidPlans.reduce((lowest, plan) => (planMonthlyPrice(plan) < planMonthlyPrice(lowest) ? plan : lowest), paidPlans[0])
   homepageOffers = {
@@ -104,5 +103,4 @@ const content = {
     <AgentOnboardingSection />
     <AskAiSection />
   </div>
-
 </Layout>
