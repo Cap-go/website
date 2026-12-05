@@ -1570,17 +1570,21 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       color: #fff;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
-    .nb .btn-primary:hover {
-      background: var(--cap-blue-700);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .btn-primary:hover {
+        background: var(--cap-blue-700);
+      }
     }
     .nb .btn-ghost {
       background: rgba(255, 255, 255, 0.04);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .nb .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.3);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
     }
 
     /* ---- hero ---- */
@@ -1868,9 +1872,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       border-radius: 8px;
       padding: 6px 10px;
     }
-    .nb .demo-replay:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .demo-replay:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
     }
     .nb .demo-tab {
       font-family: var(--nb-font-mono);
@@ -1883,9 +1889,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       padding: 3px 10px;
       transition: all 0.15s;
     }
-    .nb .demo-tab:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .demo-tab:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
     }
     .nb .demo-tab.active {
       background: var(--nb-accent-bg);
@@ -1924,8 +1932,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         transform 0.2s,
         background 0.2s;
     }
-    .nb .tile:hover {
-      border-color: var(--nb-card-border-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .tile:hover {
+        border-color: var(--nb-card-border-hover);
+      }
     }
     .nb .tile::before {
       content: '';
@@ -2031,8 +2041,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     .nb .tile-hero::before {
       display: none;
     }
-    .nb .tile-hero:hover {
-      transform: none;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .tile-hero:hover {
+        transform: none;
+      }
     }
     .nb .tile-hero .ttl {
       font-size: clamp(1.6rem, 2.8vw, 2.4rem);
@@ -2091,8 +2103,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     .nb .bento .tile:not(.tile-hero)::before {
       opacity: 0;
     }
-    .nb .bento .tile:not(.tile-hero):hover {
-      border-color: var(--nb-card-border-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .bento .tile:not(.tile-hero):hover {
+        border-color: var(--nb-card-border-hover);
+      }
     }
     .nb .bento .tile.open:not(.tile-hero) {
       border-color: var(--nb-accent-line);
@@ -2107,16 +2121,20 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         background 0.25s,
         border-color 0.25s;
     }
-    .nb .bento .tile:hover .icon {
-      color: var(--nb-accent);
-      border-color: var(--nb-accent-line);
-      background: var(--nb-accent-bg);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .bento .tile:hover .icon {
+        color: var(--nb-accent);
+        border-color: var(--nb-accent-line);
+        background: var(--nb-accent-bg);
+      }
     }
     .nb .bento .tile .ttl-accent {
       color: #fff;
     }
-    .nb .bento .tile:hover .ttl-accent {
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .bento .tile:hover .ttl-accent {
+        color: #fff;
+      }
     }
 
     /* ---- QR share / direct distribution ---- */
@@ -2505,8 +2523,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       color: #93c5fd;
       transition: color 0.15s ease;
     }
-    .nb .share-docs:hover {
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .share-docs:hover {
+        color: #fff;
+      }
     }
 
     /* ---- onboarding wizard ---- */
@@ -2564,8 +2584,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         background 0.15s,
         color 0.15s;
     }
-    .nb .onboarding-platform-toggle .opt:hover {
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .onboarding-platform-toggle .opt:hover {
+        color: #fff;
+      }
     }
     .nb .onboarding-platform-toggle .opt.active {
       background: rgba(255, 255, 255, 0.1);
@@ -2614,9 +2636,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         background 0.15s,
         color 0.15s;
     }
-    .nb .wizard-step:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.04);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .wizard-step:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.04);
+      }
     }
     .nb .wizard-step[hidden] {
       display: none;
@@ -5269,8 +5293,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .nb .faq-doc-link:hover {
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb .faq-doc-link:hover {
+        color: #fff;
+      }
     }
     .nb .faq-doc-link:focus-visible {
       outline: 2px solid var(--nb-accent);
@@ -5382,9 +5408,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .nb button.mcp-ed:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      .nb button.mcp-ed:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #fff;
+      }
     }
     .nb .mcp-ed.is-active {
       color: #fff;
@@ -5453,9 +5481,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .nb .mcp-copy:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
+    @media (hover: hover) and (pointer: fine) {
+      .nb .mcp-copy:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
     }
     .nb .mcp-copy.copied {
       color: var(--nb-ok);

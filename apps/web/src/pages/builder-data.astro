@@ -1309,9 +1309,13 @@ const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build'
     right: 0;
     transform: none;
   }
-  .data-spark i[data-tip]:hover::after,
   .data-spark i[data-tip]:focus-visible::after {
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .data-spark i[data-tip]:hover::after {
+      opacity: 1;
+    }
   }
   .data-trend {
     padding: 20px 20px 12px;
@@ -1485,9 +1489,13 @@ const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build'
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .data-inline-link:hover,
   .data-inline-link:focus-visible {
     color: #bfdbfe;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .data-inline-link:hover {
+      color: #bfdbfe;
+    }
   }
   .data-kpis {
     display: grid;

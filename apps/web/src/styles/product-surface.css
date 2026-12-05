@@ -30,9 +30,11 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   color: #111827;
 }
 
-.product-hero a.bg-white:hover {
-  background-color: #f3f4f6;
-  color: #111827;
+@media (hover: hover) and (pointer: fine) {
+  .product-hero a.bg-white:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+  }
 }
 
 /* Inverse of a.bg-white: keep dark trial CTAs solid on white plan cards. */
@@ -41,9 +43,11 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   color: #fff;
 }
 
-.product-hero :is(a, button).bg-gray-950:hover {
-  background-color: #1e2939;
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .product-hero :is(a, button).bg-gray-950:hover {
+    background-color: #1e2939;
+    color: #fff;
+  }
 }
 
 .product-hero .blur-3xl {
@@ -96,23 +100,25 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   box-shadow: none;
 }
 
-.product-hero
-  :is(a, button):is(
-    [class*='bg-amber-'],
-    [class*='bg-orange-'],
-    [class*='bg-rose-'],
-    [class*='bg-pink-'],
-    [class*='bg-purple-'],
-    [class*='bg-violet-'],
-    [class*='bg-emerald-'],
-    [class*='bg-green-'],
-    [class*='bg-cyan-'],
-    [class*='bg-teal-'],
-    [class*='bg-sky-'],
-    [class*='bg-red-'],
-    [class*='bg-yellow-']
-  ):hover {
-  background-color: #3b82f6;
+@media (hover: hover) and (pointer: fine) {
+  .product-hero
+    :is(a, button):is(
+      [class*='bg-amber-'],
+      [class*='bg-orange-'],
+      [class*='bg-rose-'],
+      [class*='bg-pink-'],
+      [class*='bg-purple-'],
+      [class*='bg-violet-'],
+      [class*='bg-emerald-'],
+      [class*='bg-green-'],
+      [class*='bg-cyan-'],
+      [class*='bg-teal-'],
+      [class*='bg-sky-'],
+      [class*='bg-red-'],
+      [class*='bg-yellow-']
+    ):hover {
+    background-color: #3b82f6;
+  }
 }
 
 .product-hero
@@ -194,9 +200,11 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   background-color: rgba(255, 255, 255, 0.03);
 }
 
-.product-hero a:not(.bg-gray-950)[class*='hover:bg-gray-']:hover,
-.product-hero a:not(.bg-gray-950)[class*='hover:bg-slate-']:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .product-hero a:not(.bg-gray-950)[class*='hover:bg-gray-']:hover,
+  .product-hero a:not(.bg-gray-950)[class*='hover:bg-slate-']:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
 }
 
 :is(.lu, .nb, .cli, .ma, .sk).bg-ad .hero {
@@ -224,9 +232,11 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   box-shadow: none;
 }
 
-:is(.lu, .nb, .cli, .ma, .sk).bg-ad .btn-primary:hover {
-  box-shadow: none;
-  transform: none;
+@media (hover: hover) and (pointer: fine) {
+  :is(.lu, .nb, .cli, .ma, .sk).bg-ad .btn-primary:hover {
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 :is(.lu, .nb, .cli, .ma, .sk).bg-ad .hbv-u-rule {
@@ -269,10 +279,12 @@ body:has(:is(.lu, .nb, .cli, .ma, .sk, .product-hero, .hero-wash, main.data-page
   border-color: #2e2e2e;
 }
 
-.lu.bg-ad .bento .tile:not(.tile-hero):hover,
-.nb.bg-ad .bento .tile:not(.tile-hero):hover {
-  transform: none;
-  border-color: #3a3a3a;
+@media (hover: hover) and (pointer: fine) {
+  .lu.bg-ad .bento .tile:not(.tile-hero):hover,
+  .nb.bg-ad .bento .tile:not(.tile-hero):hover {
+    transform: none;
+    border-color: #3a3a3a;
+  }
 }
 
 :is(.lu, .nb, .cli).bg-ad table.comp thead th.us {

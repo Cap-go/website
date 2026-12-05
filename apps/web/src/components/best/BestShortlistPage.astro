@@ -726,17 +726,20 @@ const toc = [
     background: var(--bsl-blue);
     color: #fff;
   }
-  .bsl-btn-primary:hover {
-    background: #1d4ed8;
-    transform: translateY(-1px);
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-btn-primary:hover {
+      background: #1d4ed8;
+    }
   }
   .bsl-btn-ghost {
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.04);
   }
-  .bsl-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.1);
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
   .bsl-side {
     display: none;
@@ -763,8 +766,10 @@ const toc = [
   .bsl-toc a {
     color: var(--bsl-muted);
   }
-  .bsl-toc a:hover {
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-toc a:hover {
+      color: #fff;
+    }
   }
   .bsl-side-cta {
     display: grid;

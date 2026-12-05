@@ -61,8 +61,10 @@ body:has(.cli.mcp) {
 .cli.mcp .btn-primary {
   box-shadow: 0 0 36px rgba(5, 150, 105, 0.42);
 }
-.cli.mcp .btn-primary:hover {
-  box-shadow: 0 0 50px rgba(5, 150, 105, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .cli.mcp .btn-primary:hover {
+    box-shadow: 0 0 50px rgba(5, 150, 105, 0.55);
+  }
 }
 .cli.bg-ad {
   background: transparent;
@@ -120,8 +122,16 @@ body:has(.cli.mcp) {
   font-weight: 600;
   border-radius: 12px;
   border: 0;
-  transition: all 0.18s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s var(--ease-out, ease-out);
   white-space: nowrap;
+}
+.cli .btn:active {
+  transform: scale(0.97);
 }
 .cli .btn-lg {
   padding: 14px 24px;
@@ -132,19 +142,22 @@ body:has(.cli.mcp) {
   color: #fff;
   box-shadow: 0 0 36px rgba(37, 99, 235, 0.42);
 }
-.cli .btn-primary:hover {
-  background: var(--cap-blue-700);
-  box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .cli .btn-primary:hover {
+    background: var(--cap-blue-700);
+    box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
+  }
 }
 .cli .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
-.cli .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .cli .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 .cli .hero {
   padding: 96px 0 80px;
@@ -398,9 +411,11 @@ body:has(.cli.mcp) {
   border-radius: 8px;
   padding: 6px 10px;
 }
-.cli .demo-replay:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .cli .demo-replay:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
 }
 .cli .demo-tab {
   font-family: var(--cli-font-mono);
@@ -413,9 +428,11 @@ body:has(.cli.mcp) {
   padding: 3px 10px;
   transition: all 0.15s;
 }
-.cli .demo-tab:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.25);
+@media (hover: hover) and (pointer: fine) {
+  .cli .demo-tab:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
 }
 .cli .demo-tab.active {
   background: rgba(96, 165, 250, 0.12);

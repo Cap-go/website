@@ -72,9 +72,13 @@ const stats = m.app_strip_stats(
   .app-strip-track {
     animation: app-strip-scroll 50s linear infinite;
   }
-  .app-strip:hover .app-strip-track,
   .app-strip:focus-within .app-strip-track {
     animation-play-state: paused;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .app-strip:hover .app-strip-track {
+      animation-play-state: paused;
+    }
   }
   @keyframes app-strip-scroll {
     to {
