@@ -81,6 +81,7 @@ const secondaryButtonClass =
 
 <script>
   const UDID_RESULT_ENDPOINT = '/api/tools/ios-udid-finder/result'
+  const RESULT_LOOKUP_TIMEOUT_MS = 4000
   const SESSION_KEY = 'capgo-udid-result'
   const fields = [
     ['UDID', 'udid'],
@@ -93,6 +94,11 @@ const secondaryButtonClass =
   ] as const
 
   type Payload = Record<(typeof fields)[number][1], string>
+
+  /** A new attempt that arrived without a UDID must not fall back to an older saved result. */
+  type LoadResult = { payload: Payload | null; freshAttemptFailed: boolean }
+
+  let current: Payload | null = null
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
@@ -130,14 +136,23 @@ const secondaryButtonClass =
     }
   }
 
-  function payloadFromQuery(): Payload | null {
-    const url = new URL(window.location.href)
-    const value = url.searchParams.get('p')
-    if (!value) return null
+  /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
+  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), RESULT_LOOKUP_TIMEOUT_MS)
+    try {
+      const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal })
+      if (!response.ok) return { ok: false, payload: null }
+      const data = (await response.json()) as { payload?: unknown } | null
+      return { ok: true, payload: data?.payload ?? null }
+    } catch {
+      return { ok: false, payload: null }
+    } finally {
+      window.clearTimeout(timer)
+    }
+  }
 
-    url.searchParams.delete('p')
-    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-
+  function decodeQueryPayload(value: string): Payload | null {
     try {
       const bytes = Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0))
       return normalizePayload(JSON.parse(new TextDecoder().decode(bytes)))
@@ -146,25 +161,25 @@ const secondaryButtonClass =
     }
   }
 
-  async function payloadFromCookie(): Promise<Payload | null> {
-    try {
-      const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-      if (!response.ok) return null
-      const data = (await response.json()) as { payload?: unknown } | null
-      return normalizePayload(data?.payload)
-    } catch {
-      return null
-    }
-  }
+  async function loadPayload(): Promise<LoadResult> {
+    const url = new URL(window.location.href)
+    const queryValue = url.searchParams.get('p')
 
-  async function loadPayload(): Promise<Payload | null> {
-    const fromQuery = payloadFromQuery()
-    if (fromQuery) {
+    if (queryValue !== null) {
+      url.searchParams.delete('p')
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
       // The result endpoint clears the backup cookie, so call it even when the link carried the data.
-      void fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => undefined)
-      return fromQuery
+      void fetchResultEndpoint()
+      const payload = decodeQueryPayload(queryValue)
+      return { payload, freshAttemptFailed: !payload }
     }
-    return (await payloadFromCookie()) ?? readSession()
+
+    const fromEndpoint = await fetchResultEndpoint()
+    if (fromEndpoint.payload) {
+      const payload = normalizePayload(fromEndpoint.payload)
+      return { payload, freshAttemptFailed: !payload }
+    }
+    return { payload: readSession(), freshAttemptFailed: false }
   }
 
   async function copyText(value: string): Promise<void> {
@@ -196,8 +211,10 @@ const secondaryButtonClass =
     announce(label)
   }
 
-  function bindCopy(button: HTMLButtonElement, value: string, name: string): void {
+  function bindCopy(button: HTMLButtonElement, getValue: () => string | null, name: string): void {
     button.addEventListener('click', async () => {
+      const value = getValue()
+      if (!value) return
       try {
         await copyText(value)
         flash(button, `${name} copied to clipboard.`, 'Copied')
@@ -234,58 +251,76 @@ const secondaryButtonClass =
       'inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 px-4 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300'
     button.textContent = 'Copy'
     button.setAttribute('aria-label', `Copy ${label}`)
-    bindCopy(button, value, label)
+    bindCopy(button, () => value, label)
 
     row.append(text, button)
     return row
   }
 
   function render(payload: Payload | null): void {
+    current = payload
     if (loading) loading.hidden = true
 
     if (!payload) {
       if (ready) ready.hidden = true
       if (empty) empty.hidden = false
+      if (udidValue) udidValue.textContent = ''
+      rowsRoot?.replaceChildren()
       document.title = 'No device details yet | iOS UDID Finder'
       return
     }
 
-    writeSession(payload)
     document.title = 'Your UDID is ready | iOS UDID Finder'
     if (empty) empty.hidden = true
     if (ready) ready.hidden = false
     if (udidValue) udidValue.textContent = payload.udid
-
     rowsRoot?.replaceChildren(...fields.filter(([, key]) => key !== 'udid' && payload[key]).map(([label, key]) => buildRow(label, payload[key])))
-
-    const copyUdid = document.querySelector<HTMLButtonElement>('#copy-udid')
-    if (copyUdid) bindCopy(copyUdid, payload.udid, 'UDID')
-
-    const copyAll = document.querySelector<HTMLButtonElement>('#copy-all')
-    if (copyAll) bindCopy(copyAll, detailsText(payload), 'All details')
-
-    document.querySelector<HTMLButtonElement>('#share-details')?.addEventListener('click', async (event) => {
-      const button = event.currentTarget as HTMLButtonElement
-      const text = detailsText(payload)
-      if (typeof navigator.share === 'function') {
-        try {
-          await navigator.share({ title: 'My iOS device UDID', text })
-          return
-        } catch (error) {
-          if (error instanceof DOMException && error.name === 'AbortError') return
-        }
-      }
-      window.location.href = `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
-      announce('Opening your email app.')
-      button.blur()
-    })
-
-    document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => {
-      writeSession(null)
-      render(null)
-      announce('Device details cleared from this tab.')
-    })
   }
 
-  void loadPayload().then(render)
+  function openEmail(text: string): void {
+    window.location.href = `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
+    announce('Opening your email app.')
+  }
+
+  const copyUdidButton = document.querySelector<HTMLButtonElement>('#copy-udid')
+  if (copyUdidButton) bindCopy(copyUdidButton, () => current?.udid ?? null, 'UDID')
+
+  const copyAllButton = document.querySelector<HTMLButtonElement>('#copy-all')
+  if (copyAllButton) bindCopy(copyAllButton, () => (current ? detailsText(current) : null), 'All details')
+
+  document.querySelector<HTMLButtonElement>('#share-details')?.addEventListener('click', async () => {
+    if (!current) return
+    const shareData = { title: 'My iOS device UDID', text: detailsText(current) }
+    // canShare tells us up front whether the share sheet can start. After it starts, an AbortError means the user cancelled.
+    const canShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
+    if (!canShare) {
+      openEmail(shareData.text)
+      return
+    }
+    try {
+      await navigator.share(shareData)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      openEmail(shareData.text)
+    }
+  })
+
+  document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', async () => {
+    writeSession(null)
+    render(null)
+    // Reach the result endpoint so the five-minute backup cookie is gone too, then confirm.
+    const cleared = await fetchResultEndpoint()
+    announce(cleared.ok ? 'Device details cleared.' : 'Cleared from this tab. Close the tab to make sure the details are gone.')
+  })
+
+  // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) render(readSession())
+  })
+
+  void loadPayload().then(({ payload, freshAttemptFailed }) => {
+    if (payload) writeSession(payload)
+    else if (freshAttemptFailed) writeSession(null)
+    render(payload)
+  })
 </script>

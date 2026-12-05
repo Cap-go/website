@@ -480,6 +480,7 @@ const secondaryButtonClass =
       [/Twitter/, 'the X in-app browser'],
       [/Line\//, 'the LINE in-app browser'],
       [/Slack/, 'the Slack in-app browser'],
+      [/Brave\//, 'Brave'],
     ]
     for (const [pattern, name] of browsers) {
       if (pattern.test(ua)) return name
@@ -492,7 +493,9 @@ const secondaryButtonClass =
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
     if (!isIOS) return { kind: 'desktop', browser: null }
     const browser = detectBrowser(ua)
-    return { kind: browser ? 'ios-other' : 'ios-safari', browser }
+    if (browser) return { kind: 'ios-other', browser }
+    // Safari always sends a Safari/ token. Embedded web views from other apps usually do not, so treat those as another browser.
+    return /Safari\//.test(ua) ? { kind: 'ios-safari', browser: null } : { kind: 'ios-other', browser: null }
   }
 
   async function copyPageLink(button: HTMLButtonElement): Promise<void> {
