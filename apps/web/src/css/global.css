@@ -271,8 +271,8 @@ body,
     outline-offset: 2px;
   }
 
-  /* Prices, counters and timers keep the same width while their digits change. */
-  :where(time, data) {
+  /* Prices, counters and timers keep the same width while their digits change (monthly/yearly toggle, currency localization). */
+  :where(time, data, [data-price-amount], [data-price]) {
     font-variant-numeric: tabular-nums;
   }
 }
