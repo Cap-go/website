@@ -1554,8 +1554,16 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       font-weight: 600;
       border-radius: 12px;
       border: 0;
-      transition: all 0.18s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.12s var(--ease-out, ease-out);
       white-space: nowrap;
+    }
+    .nb .btn:active {
+      transform: scale(0.97);
     }
     .nb .btn-lg {
       padding: 14px 24px;
@@ -1887,7 +1895,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
       padding: 3px 10px;
-      transition: all 0.15s;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .nb .demo-tab:hover {
@@ -3387,7 +3398,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       margin-top: 1px;
       border: 1.3px solid rgba(0, 0, 0, 0.28);
       color: #86868b;
-      transition: all 0.25s;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
     }
     .nb .asc-steps li.current .asc-badge {
       background: var(--asc-accent);
@@ -3604,7 +3618,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       padding-top: 0;
       padding-bottom: 0;
       overflow: hidden;
-      transition: all 0.4s ease;
+      transition:
+        opacity 0.3s var(--ease-out, ease-out),
+        transform 0.3s var(--ease-out, ease-out),
+        max-height 0.3s var(--ease-out, ease-out),
+        padding 0.3s var(--ease-out, ease-out);
     }
     .nb .asc-newkey.show {
       opacity: 1;
@@ -5406,7 +5424,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       border-radius: 9px;
       padding: 7px 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .nb button.mcp-ed:hover {
@@ -5479,7 +5500,10 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       border-radius: 7px;
       padding: 3px 10px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .nb .mcp-copy:hover {
