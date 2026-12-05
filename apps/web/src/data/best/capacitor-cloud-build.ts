@@ -145,7 +145,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       ],
       facts: [
         { label: 'Price', value: 'Standard $19/month for 10K MAU and 200 build min' },
-        { label: 'Build minutes', value: '200/month on Standard; more on Advanced' },
+        { label: 'Build minutes', value: '200/month on Standard and Advanced' },
         { label: 'Store upload', value: 'TestFlight, Google Play, AppGallery, Firebase' },
         { label: 'Trial', value: '14 days' },
       ],

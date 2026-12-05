@@ -27,7 +27,7 @@ export const otakit: AlternativeCompetitor = {
   ],
   rows: {
     pricing: {
-      text: 'Free up to 5,000 updates/month. $10/month Starter for up to 100,000 updates. OtaKit publishes $25/month at 250,000 weekly users (about 1,000,000 updates/month) on its Capacitor comparison post; that page does not split monthly vs yearly billing. Dedicated otakit.app/pricing returned 404 on 2026-12-05. Enterprise on request.',
+      text: 'Free up to 5,000 updates/month. $10/month Starter for up to 100,000 updates. OtaKit publishes $25/month at 250,000 users with weekly releases (about 1,000,000 updates/month) on its Capacitor comparison post; that page does not split monthly vs yearly billing. Dedicated otakit.app/pricing returned 404 on 2026-12-05. Enterprise on request.',
       sources: [1],
     },
     ota: {

@@ -983,7 +983,7 @@ const messages = {
   compare_capawesome_delta_compat_them: 'Native version ranges you set on each upload or channel.',
   compare_capawesome_delta_audit_label: 'Audit logs',
   compare_capawesome_delta_audit_capgo: 'Included on every plan.',
-  compare_capawesome_delta_audit_them: 'Business plan and above, from $249/month.',
+  compare_capawesome_delta_audit_them: 'Advanced plan and above, from $199/month.',
   compare_capawesome_delta_push_label: 'Push notifications',
   compare_capawesome_delta_push_capgo: 'Hosted push for iOS and Android in the same plan, plus silent update checks that speed up rollouts.',
   compare_capawesome_delta_push_them: 'Not part of Capawesome Cloud.',
@@ -1021,7 +1021,7 @@ const messages = {
   compare_capawesome_step2_text:
     'Set <code>CapacitorUpdater</code> options in <code>capacitor.config.ts</code> and call <code>notifyAppReady()</code> on launch. Channels live in the Capgo dashboard or API.',
   compare_capawesome_step3_text: 'Replace the Capawesome deploy step in CI with <code>npx @capgo/cli@latest bundle upload</code>.',
-  compare_capawesome_support: 'Community chat on every plan. Standard includes email support; Advanced adds priority support.',
+  compare_capawesome_support: 'Community chat on every plan. Email support on Standard and Advanced. Premium support on Enterprise.',
   compare_capawesome_verdict:
     'Capgo prioritizes fast evolution: security fixes, bug fixes, and new Capacitor and OS support reach npm on a frequent cadence (48 updater releases on 23 publish days from August 1 through November 4, 2026, per npm). The tradeoff is more change to track in your stack. Capawesome prioritizes slower, more careful releases and stability (13 live-update npm releases on 8 publish days in the same window, latest October 19, 2026). The tradeoff is waiting longer for those fixes and compatibility updates. Choose Capgo if you value speed and fast evolution, or Capawesome if you value more stability.',
   compare_capgo_company: 'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',

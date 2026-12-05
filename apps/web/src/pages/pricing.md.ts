@@ -43,6 +43,61 @@ function renderTiers(credits: CreditStep[], type: string): string {
   return [`### ${config.title}`, '', `| Usage above plan allowance | Price |`, '| --- | --- |', ...rows].join('\n')
 }
 
+function planByName(plans: Plan[], name: string): Plan | undefined {
+  return plans.find((plan) => plan.name === name)
+}
+
+function yearlyBilledMonthly(plan: Plan | undefined): string {
+  if (!plan?.price_y) return '—'
+  return `$${Math.round(plan.price_y / 12)}/month billed yearly`
+}
+
+function paygMauEstimate(credits: CreditStep[], users: number): string {
+  const step = credits
+    .filter((credit) => credit.type === 'mau')
+    .sort((a, b) => a.step_min - b.step_min)[0]
+  if (!step) return '—'
+  const cost = (creditDisplayPrice(step) * users) / 1000
+  const rounded = Number(cost.toFixed(cost < 10 ? 2 : 0))
+  return `about $${rounded.toLocaleString('en-US')}`
+}
+
+function renderCapgoCostScaleRows(plans: Plan[], credits: CreditStep[]): string[] {
+  const solo = planByName(plans, 'Solo')
+  const maker = planByName(plans, 'Maker')
+  const team = planByName(plans, 'Team')
+  const enterprise = planByName(plans, 'Enterprise')
+  const tiers = [
+    {
+      usersLabel: '1,000',
+      planLabel: `Solo (${(solo?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 1000)})`,
+      plan: solo,
+      builds: 'Yes on Solo; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '10,000',
+      planLabel: `Maker (${(maker?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 10000)})`,
+      plan: maker,
+      builds: 'Yes on Maker; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '100,000',
+      planLabel: `Team (${(team?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: team,
+      builds: 'Yes',
+    },
+    {
+      usersLabel: '1,000,000',
+      planLabel: `Enterprise (${(enterprise?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: enterprise,
+      builds: 'Yes',
+    },
+  ]
+  return tiers.map(
+    (tier) => `| ${tier.usersLabel} | ${tier.planLabel} | ${yearlyBilledMonthly(tier.plan)} | ${tier.builds} |`,
+  )
+}
+
 export const GET: APIRoute = async () => {
   const config = useRuntimeConfig()
   const baseUrl = config.public.baseUrl.replace(/\/$/, '')
@@ -89,10 +144,7 @@ export const GET: APIRoute = async () => {
     '',
     '| Monthly active users | Typical Capgo plan | Monthly list price (yearly billing) | Native builds included |',
     '| --- | --- | --- | --- |',
-    '| 1,000 | Solo (2,000 MAU included) or pay as you go (~$3) | $12/month billed yearly | Yes on Solo; PAYG buys usage credits (build minutes billed below) |',
-    '| 10,000 | Maker (10,000 MAU included) or pay as you go (~$30) | $33/month billed yearly | Yes on Maker; PAYG buys usage credits (build minutes billed below) |',
-    '| 100,000 | Team (100,000 MAU included) | $83/month billed yearly | Yes |',
-    '| 1,000,000 | Enterprise (1,000,000 MAU included) | $208/month billed yearly | Yes |',
+    ...renderCapgoCostScaleRows(plans, credits),
     '',
     'For side-by-side prices with Capawesome Cloud, HotCodePush, and OtaKit, see the comparison table at ' + `${baseUrl}/best/cheapest-capacitor-live-updates/`,
     '',
