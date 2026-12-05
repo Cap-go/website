@@ -38,6 +38,20 @@ const comparisons = [
     href: getRelativeLocaleUrl(locale, 'alternatives/capawesome'),
   },
   {
+    name: 'HotCodePush',
+    title: m.alternatives_index_card_title({ competitor: 'HotCodePush' }, { locale }),
+    status: m.alternatives_sum_hotcodepush_status({}, { locale }),
+    text: 'Free for 1,000 monthly active devices, then $1 per 1,000. Same company as Capawesome. Updates only.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/hotcodepush'),
+  },
+  {
+    name: 'OtaKit',
+    title: m.alternatives_index_card_title({ competitor: 'OtaKit' }, { locale }),
+    status: m.alternatives_sum_otakit_status({}, { locale }),
+    text: 'MIT-licensed Capacitor OTA with a free tier billed by updates delivered, not MAU.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/otakit'),
+  },
+  {
     name: 'Microsoft CodePush',
     title: m.alternatives_index_card_title({ competitor: 'Microsoft CodePush' }, { locale }),
     status: m.alternatives_sum_codepush_status({}, { locale }),
@@ -131,6 +145,20 @@ const summary: Array<{ name: string; us?: boolean; live: Cell; builds: Cell; pri
     builds: cell(m.alternatives_sum_capawesome_builds({}, { locale }), 3),
     price: cell(m.alternatives_sum_capawesome_price({}, { locale }), 3),
     status: cell(m.alternatives_sum_capawesome_status({}, { locale }), 4),
+  },
+  {
+    name: 'HotCodePush',
+    live: cell(m.alternatives_sum_hotcodepush_live({}, { locale })),
+    builds: cell(m.alternatives_sum_hotcodepush_builds({}, { locale })),
+    price: cell(m.alternatives_sum_hotcodepush_price({}, { locale })),
+    status: cell(m.alternatives_sum_hotcodepush_status({}, { locale })),
+  },
+  {
+    name: 'OtaKit',
+    live: cell(m.alternatives_sum_otakit_live({}, { locale })),
+    builds: cell(m.alternatives_sum_otakit_builds({}, { locale })),
+    price: cell(m.alternatives_sum_otakit_price({}, { locale })),
+    status: cell(m.alternatives_sum_otakit_status({}, { locale })),
   },
   {
     name: 'Microsoft CodePush',

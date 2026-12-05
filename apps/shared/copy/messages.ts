@@ -247,9 +247,18 @@ const messages = {
   alternatives_sum_appflow_live: 'Capacitor and Cordova',
   alternatives_sum_appflow_price: 'From $499/month (no new customers)',
   alternatives_sum_appflow_status: 'Winding down, access ends Dec 31, 2027',
-  alternatives_sum_capawesome_builds: 'Yes, on Platform plans',
+  alternatives_sum_capawesome_builds: 'Yes, included on Standard',
   alternatives_sum_capawesome_live: 'Capacitor, Ionic, and Cordova',
-  alternatives_sum_capawesome_price: 'From $9/month (live updates only)',
+  alternatives_sum_capawesome_price: 'From $19/month (10K MAU, builds included)',
+  alternatives_sum_hotcodepush_builds: 'No (updates only)',
+  alternatives_sum_hotcodepush_live: 'Capacitor, Cordova, React Native, Expo',
+  alternatives_sum_hotcodepush_price: 'Free for 1K devices, then $1 per 1K',
+  alternatives_sum_hotcodepush_status: 'Active',
+  alternatives_sum_otakit_builds: 'No (updates only)',
+  alternatives_sum_otakit_live: 'Capacitor',
+  alternatives_sum_otakit_price: 'Free for 5K updates/month',
+  alternatives_sum_otakit_status: 'Active',
+  capgo_product_one_liner: 'Capgo is live updates, native cloud builds, and store publishing for Capacitor apps.',
   alternatives_sum_capawesome_status: 'Active',
   alternatives_sum_capgo_builds: 'Yes, Capacitor, CLI + MCP',
   alternatives_sum_capgo_live: 'Capacitor, Cordova, and Electron',
@@ -919,13 +928,14 @@ const messages = {
   compare_capawesome_not_for_1:
     "You want Capawesome's slower, more stable release rhythm and accept waiting longer for security patches, bug fixes, and Capacitor compatibility updates on npm.",
   compare_capawesome_not_for_2: 'You want a free plan after the trial; Capgo has a 14-day trial but no free plan.',
-  compare_capawesome_company: 'Capawesome (Genz IT Solutions GmbH), based in Germany. Live updates launched in 2024.',
+  compare_capawesome_company:
+    'Capawesome (Genz IT Solutions GmbH), based in Germany. HotCodePush is a second brand from the same company. Live updates launched in 2024.',
   compare_capawesome_eyebrow: 'Capawesome Cloud alternative',
   compare_capawesome_frameworks: 'Capacitor, Ionic, and Cordova.',
   compare_capawesome_faq_a1:
     'Capawesome is a mobile DevOps platform from Genz IT Solutions in Germany: 100+ open source Capacitor SDKs, a CLI, and Capawesome Cloud for OTA live updates, cloud native builds, and app store publishing.',
   compare_capawesome_faq_a2:
-    'Live Updates plans start at $9/month for 1K MAU ($29 at 10K, $79 at 50K, $249 at 250K). Platform plans with native builds start at $19/month ($49, $149, $499). Yearly billing includes two months free. Paid plans include a 14-day free trial.',
+    'Standard plan is $19/month and includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Yearly billing includes two months free. Paid plans include a 14-day free trial.',
   compare_capawesome_faq_a3:
     'Capawesome Cloud plans are paid after the 14-day trial, except for qualifying open source projects accepted into its free program. Open source Capacitor SDKs and the CLI are free to use.',
   compare_capawesome_faq_a4:
@@ -936,7 +946,8 @@ const messages = {
   compare_capawesome_faq_q4: 'How does Capawesome Cloud compare to Capgo?',
   compare_capawesome_lead:
     'Both ship Capacitor live updates with channels and rollback. Capgo bundles release health, native builds, and push on one plan. Updater release cadence on npm differs: 48 @capgo/capacitor-updater publishes from August 1 through November 4, 2026, versus 13 for @capawesome/capacitor-live-update in the same period (npm publish dates).',
-  compare_capawesome_native_builds: 'Cloud iOS and Android builds on Platform plans, from 200 to 5,000 build minutes per month, plus store publishing.',
+  compare_capawesome_native_builds:
+    'Cloud iOS and Android builds and store publishing are included on Standard and above. Standard includes 200 build minutes per month; extra minutes are $0.08.',
   compare_capawesome_obs_eyebrow: 'After you ship',
   compare_capawesome_obs_title: 'See what every release does on real devices',
   compare_capawesome_obs_lead:
@@ -947,7 +958,7 @@ const messages = {
   compare_capawesome_delta_live_capgo: 'Installs, failed attempts, adoption, and success rate for the release that is live, in 5-minute buckets.',
   compare_capawesome_delta_live_them: 'Active devices and adoption, inferred from update-check requests.',
   compare_capawesome_delta_price_them:
-    '$19, $49, $149, or $499 a month billed monthly (about $16, $41, $124, or $416 billed yearly) for 1K, 10K, 50K, or 250K users on Platform plans.',
+    '$19/month Standard for 10,000 MAU and 200 build minutes, then $1 per extra 1,000 MAU and $0.08 per extra build minute up to your spend limit.',
   compare_capawesome_delta_price_capgo:
     '$14, $39, $99, or $249 a month billed monthly ($12, $33, $83, or $208 billed yearly) for 2K, 10K, 100K, or 1M users. Build minutes are always included.',
   compare_capawesome_delta_price_label: 'Live updates + native builds',
@@ -999,7 +1010,7 @@ const messages = {
     'Live Update plugin and CLI are open source under MIT. The cloud service is hosted by Capawesome; bundles can be served from your own servers or CDN while metadata stays in Capawesome Cloud.',
   compare_capawesome_ota: 'Live updates with channels, gradual rollouts, RSA bundle signing, and automatic rollback.',
   compare_capawesome_pricing:
-    'Live Updates plans from $9/month (1K MAU) to $249/month (250K MAU). Platform plans with native builds from $19/month to $499/month. 14-day free trial.',
+    'Standard plan $19/month includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing. Extra MAU $1 per 1,000, extra build minutes $0.08. Advanced $199/month. Hard spend limit from $0. 14-day free trial.',
   compare_capawesome_rollback: 'Channels for dev, staging, production, and customer tracks. Rollouts at 10%, 25%, 50%, or 100%, and automatic rollback to the last healthy bundle.',
   compare_capawesome_source_about: 'Capawesome: About',
   compare_capawesome_source_cloud: 'Capawesome Cloud overview',
@@ -1115,6 +1126,36 @@ const messages = {
   compare_expo_map_workflows_link: 'Open Capacitor CI/CD',
   compare_expo_map_workflows_text: 'Keep GitHub Actions or GitLab CI. Call Capgo Build on each commit for signed native binaries instead of adopting Expo-only workflow YAML.',
   compare_expo_map_workflows_title: 'CI/CD with Capgo Build',
+  compare_expo_webapp_title: 'Expo or Capacitor to turn a web app into a mobile app',
+  compare_expo_webapp_lead:
+    'This is the question teams ask when they already ship a web product and want App Store and Google Play builds without rewriting the UI in React Native.',
+  compare_expo_webapp_p1:
+    'Capacitor wraps your existing web app in a native shell, reuses your React, Vue, Angular, or Svelte codebase, and reaches iOS and Android plugins through Capacitor. Expo targets React Native: you rebuild screens with RN components even when you start from web skills.',
+  compare_expo_webapp_p2:
+    'If the goal is maximum code sharing with the browser, pick Capacitor. Capgo then adds live updates, signed native iOS and Android builds in the cloud, and store publishing on top of that Capacitor route.',
+  compare_appflow_coverage_title: 'Live updates, builds, store publishing, and price',
+  compare_appflow_coverage_lead:
+    'Appflow is often described as updates only in third-party lists. Capgo ships all three on one plan, with public list prices checked on the vendor sites below.',
+  compare_appflow_coverage_caption: 'Side-by-side coverage for teams replacing Appflow',
+  compare_appflow_end_date:
+    'Ionic Appflow access for existing customers ends December 31, 2027. Ionic stopped new Appflow sales on February 11, 2025.',
+  compare_appflow_coverage_col_feature: 'Feature',
+  compare_appflow_coverage_col_capgo: 'Capgo',
+  compare_appflow_coverage_col_appflow: 'Ionic Appflow',
+  compare_appflow_coverage_row_live: 'Live updates (OTA)',
+  compare_appflow_coverage_row_builds: 'Native iOS and Android builds',
+  compare_appflow_coverage_row_store: 'App Store and Google Play publishing',
+  compare_appflow_coverage_row_price: 'Starting public list price',
+  compare_appflow_coverage_capgo_live: 'Yes, channels and rollback',
+  compare_appflow_coverage_capgo_builds: 'Yes, Capgo Build in every paid plan',
+  compare_appflow_coverage_capgo_store: 'Yes',
+  compare_appflow_coverage_capgo_price: '$12/month billed yearly ($14 monthly) with builds included',
+  compare_appflow_coverage_appflow_live: 'Yes, until end of 2027',
+  compare_appflow_coverage_appflow_builds: 'Yes, until end of 2027',
+  compare_appflow_coverage_appflow_store: 'Yes',
+  compare_appflow_coverage_appflow_price: 'Was from $499/month for Live Updates (closed to new customers)',
+  best_appflow_alternative_body_p1:
+    'Map Appflow features you use today: live updates, native builds, and store publishing. Pick a stack that still sells all three after Appflow access ends on December 31, 2027.',
   compare_expo_meta_description:
     'Compare Expo Application Services (EAS Build, Submit, Workflows, Update) with Capgo for Capacitor. An Expo alternative if you already have a web app.',
   compare_expo_meta_title: 'Expo EAS vs Capgo for Capacitor | Expo Alternative',
@@ -7419,8 +7460,6 @@ const messages = {
   best_appflow_alternative_hero_title: 'Best Appflow alternative for Ionic teams',
   best_appflow_alternative_hero_subtitle: 'Replace Appflow live updates and cloud builds without giving up Capacitor or your git-based CI.',
   best_appflow_alternative_body_title: 'Evaluation checklist',
-  best_appflow_alternative_body_p1:
-    'Map Appflow features you use today — live updates, native builds, store deploy — to a stack that will still be maintained after Appflow access ends.',
   best_appflow_alternative_body_li1: 'Live update channels and rollback',
   best_appflow_alternative_body_li2: 'Native iOS and Android builds',
   best_appflow_alternative_body_li3: 'Documented migration from Appflow',
@@ -7491,7 +7530,7 @@ const messages = {
     'A hosted service from Capawesome (Genz IT Solutions GmbH, Germany) for Capacitor live updates, launched in 2024. Platform plans add cloud iOS and Android builds and store publishing.',
   review_capawesome_faq_q2: 'How much does Capawesome Cloud cost?',
   review_capawesome_faq_a2:
-    'Live Updates plans run from $9/month (1K MAU) to $249/month (250K MAU). Platform plans with native builds run from $19/month to $499/month. Capgo starts at $12/month billed yearly, with native build time included.',
+    'Standard plan is $19/month for 10,000 MAU with live updates, native builds, and store publishing on one plan ($199/month Advanced). Capgo starts at $12/month billed yearly, with native build time included.',
   review_capawesome_faq_q3: 'Is Capawesome Cloud open source?',
   review_capawesome_faq_a3:
     'The Live Update plugin and CLI are open source under MIT, but the cloud service is hosted by Capawesome and bundle metadata stays there. The Capgo updater is MPL-2.0 and its backend is AGPL-3.0, so you can run the whole stack yourself.',
