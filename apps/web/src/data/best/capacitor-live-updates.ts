@@ -115,7 +115,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       href: 'https://hotcodepush.com/',
       paragraphs: [
         'HotCodePush is Capawesome\'s device-metered OTA service. The first 1,000 monthly active devices are free, then the price is $1 per 1,000 devices with a $5 minimum invoice and a spending cap you control.',
-        'It supports React Native, Expo, Capacitor, and Cordova with rollouts, auto-pause, signing, delta updates, and preview channels. It does not sell native builds or release health analytics.',
+        'It supports React Native, Expo, Capacitor, and Cordova with rollouts, auto-pause, signing, delta updates, and preview channels. The site documents analytics for downloads, installs, rollbacks, and crashes. It does not sell native builds.',
         'At 10,000 devices the public list price is about $10/month. Capgo is often cheaper per user at 100,000 devices and above and bundles native builds, store publishing, and Observe.',
       ],
       facts: [
@@ -133,7 +133,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       href: 'https://otakit.app',
       paragraphs: [
         'OtaKit is a young, MIT-licensed live update project for Capacitor. Its site reports more than 1,000 apps registered and 20 million updates delivered. It is the only option here with a permanent free tier.',
-        'The free plan covers 5,000 updates per month with unlimited apps. Starter costs $10 per month for 100,000 updates, and Pro costs $25 per month billed yearly ($50 monthly) for 1 million updates. Enterprise is priced on request. Billing is based on update downloads instead of active users, which favors apps with many users and few releases.',
+        'The free plan covers 5,000 updates per month with unlimited apps. Starter costs $10 per month for 100,000 updates. OtaKit\'s public Capacitor comparison lists $25 per month at 250,000 weekly users (about 1 million updates per month). Enterprise is priced on request. Billing is based on update downloads instead of active users, which favors apps with many users and few releases.',
         "On the technical side, OtaKit ships delta downloads, signed manifests, SHA-256 integrity checks, optional AES-256-GCM end-to-end encryption, runtime channel switching, and automatic rollback when notifyAppReady() is not called in time. Delivery runs through Cloudflare's CDN, and the whole stack (Next.js console, Postgres, S3-compatible storage) can be self-hosted.",
         'The trade-offs are scope and maturity. OtaKit has no native build service, so you still build and sign store binaries yourself or with another vendor. Support is through GitHub issues and a contact form, with priority support on Pro and SLAs only on Enterprise. The project has a much shorter production history than Capgo or Capawesome, which matters if you have thousands of paying users depending on each release.',
       ],
@@ -224,7 +224,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       },
       {
         label: 'Device-level release analytics',
-        cells: ['Installs, failures, crashes, per-device timeline', 'Update checks only', 'Not documented', 'Real-time device activity', 'Not documented', 'Build your own'],
+        cells: ['Installs, failures, crashes, per-device timeline', 'Update checks only', 'Downloads, installs, rollbacks, crashes (per site)', 'Real-time device activity', 'Not documented', 'Build your own'],
       },
       {
         label: 'Native cloud builds',

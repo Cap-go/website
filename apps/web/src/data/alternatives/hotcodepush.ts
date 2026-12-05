@@ -48,7 +48,7 @@ export const hotcodepush: AlternativeCompetitor = {
       sources: [1],
     },
     support: {
-      text: 'Standard support channels listed on the site. Enterprise adds SLA credits, SSO, DPA, and an account manager.',
+      text: 'Standard support channels listed on the site. SLA credits and SSO come with every paid plan. Enterprise adds custom invoicing, an account manager, and longer retention.',
       sources: [1],
     },
     company: {
@@ -74,7 +74,6 @@ export const hotcodepush: AlternativeCompetitor = {
     },
   ],
   notFor: [
-    'You need native cloud builds and store publishing in the same account as live updates.',
     'Capgo has no free plan after the trial, while HotCodePush stays free for 1,000 monthly active devices.',
   ],
   alternatives: [

@@ -939,7 +939,7 @@ const messages = {
   compare_capawesome_faq_a3:
     'Capawesome Cloud plans are paid after the 14-day trial, except for qualifying open source projects accepted into its free program. Open source Capacitor SDKs and the CLI are free to use.',
   compare_capawesome_faq_a4:
-    'Both deliver Capacitor live updates with channels, signing, and rollback. Capawesome Cloud sells separate Live Updates, Platform, and SDK plans. Capgo bundles live updates, native builds, Observe, and push on one plan, with device-reported release health and rollouts that auto-pause when failure rates spike.',
+    'Both deliver Capacitor live updates with channels, signing, and rollback. Capawesome Cloud Standard bundles live updates, native builds, and app store publishing on one plan. Capgo bundles live updates, native builds, Observe, and push on one plan, with device-reported release health and rollouts that auto-pause when failure rates spike.',
   compare_capawesome_faq_q1: 'What is Capawesome?',
   compare_capawesome_faq_q2: 'How much does Capawesome cost?',
   compare_capawesome_faq_q3: 'Is Capawesome free?',
@@ -989,7 +989,7 @@ const messages = {
   compare_capawesome_delta_push_them: 'Not part of Capawesome Cloud.',
   compare_capawesome_delta_plan_label: 'What one plan includes',
   compare_capawesome_delta_plan_capgo: 'Live updates, native builds, Observe, and push notifications. One plan, sized by monthly active users.',
-  compare_capawesome_delta_plan_them: 'Separate Live Updates, Platform, and SDK plans.',
+  compare_capawesome_delta_plan_them: 'Standard plan bundles live updates, builds, and publishing; Advanced adds scale.',
   compare_capawesome_delta_ai_label: 'AI agents',
   compare_capawesome_delta_ai_capgo: 'Hosted MCP server, agent skills, setup guides for 12 coding agents, and plain-text pricing and docs for agents.',
   compare_capawesome_delta_ai_them: 'MCP server and agent skills.',
@@ -1021,7 +1021,7 @@ const messages = {
   compare_capawesome_step2_text:
     'Set <code>CapacitorUpdater</code> options in <code>capacitor.config.ts</code> and call <code>notifyAppReady()</code> on launch. Channels live in the Capgo dashboard or API.',
   compare_capawesome_step3_text: 'Replace the Capawesome deploy step in CI with <code>npx @capgo/cli@latest bundle upload</code>.',
-  compare_capawesome_support: 'Community chat on every plan. Email support from Professional (Live Updates) or Starter (Platform), and priority support on Business.',
+  compare_capawesome_support: 'Community chat on every plan. Standard includes email support; Advanced adds priority support.',
   compare_capawesome_verdict:
     'Capgo prioritizes fast evolution: security fixes, bug fixes, and new Capacitor and OS support reach npm on a frequent cadence (48 updater releases on 23 publish days from August 1 through November 4, 2026, per npm). The tradeoff is more change to track in your stack. Capawesome prioritizes slower, more careful releases and stability (13 live-update npm releases on 8 publish days in the same window, latest October 19, 2026). The tradeoff is waiting longer for those fixes and compatibility updates. Choose Capgo if you value speed and fast evolution, or Capawesome if you value more stability.',
   compare_capgo_company: 'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',
