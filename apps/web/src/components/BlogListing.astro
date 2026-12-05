@@ -202,7 +202,16 @@ const pageDescription = currentCategory
               ))
             }
           </div>
-          <p id="blog-empty-state" class="hidden rounded-lg border border-gray-800 bg-gray-950/40 px-5 py-6 text-gray-300">No articles match your search.</p>
+          <div id="blog-empty-state" class="hidden rounded-lg border border-gray-800 bg-gray-950/40 px-5 py-6 text-gray-300">
+            <p>No articles match your search. Try fewer words or clear the search.</p>
+            <button
+              id="blog-clear-search"
+              type="button"
+              class="mt-4 inline-flex min-h-10 items-center rounded-md border border-gray-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-blue-400 hover:bg-gray-900 focus-visible:ring-2 focus-visible:ring-blue-400/40 focus-visible:outline-none"
+            >
+              Clear search
+            </button>
+          </div>
         </div>
       </div>
       <section aria-labelledby="blog-listing-cta-heading" class="mt-16 rounded-3xl border border-gray-800 px-6 py-12 text-center sm:px-12">
@@ -221,25 +230,35 @@ const pageDescription = currentCategory
       const cards = Array.from(document.querySelectorAll('[data-blog-card]')) as HTMLElement[]
       const resultsCount = document.getElementById('blog-search-results-count')
       const emptyState = document.getElementById('blog-empty-state')
+      const clearSearchButton = document.getElementById('blog-clear-search')
       const totalPosts = cards.length
 
       function filterPosts() {
         const searchTerm = searchInput?.value.toLowerCase().trim() ?? ''
+        const searchWords = searchTerm ? searchTerm.split(/\s+/) : []
         let visibleCount = 0
 
         cards.forEach((card) => {
-          const matches = searchTerm === '' || (card.dataset.search ?? '').includes(searchTerm)
+          const haystack = card.dataset.search ?? ''
+          const matches = searchWords.length === 0 || searchWords.every((word) => haystack.includes(word))
           card.hidden = !matches
           if (matches) visibleCount++
         })
 
         if (resultsCount) {
-          resultsCount.textContent = searchTerm ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.textContent = searchWords.length > 0 ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.classList.toggle('sr-only', searchWords.length > 0 && visibleCount === 0)
         }
-        emptyState?.classList.toggle('hidden', visibleCount > 0)
+        emptyState?.classList.toggle('hidden', visibleCount > 0 || totalPosts === 0)
       }
 
       searchInput?.addEventListener('input', filterPosts)
+      clearSearchButton?.addEventListener('click', () => {
+        if (!searchInput) return
+        searchInput.value = ''
+        filterPosts()
+        searchInput.focus()
+      })
       categorySelect?.addEventListener('change', () => {
         if (categorySelect.value) window.location.href = categorySelect.value
       })
