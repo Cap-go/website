@@ -24,7 +24,7 @@
  */
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
+    &:hover { /* NOSONAR - `&` is Tailwind's variant target inside @custom-variant, not native nesting (css:S8776) */
       @slot;
     }
   }
