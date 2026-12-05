@@ -416,3 +416,38 @@ test('a tracker that throws after signup still sends the new account to the cons
   expect((values.registerStatus as { textContent: string }).textContent).toBe('Account created. Opening Capgo…')
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })
+
+test('a Turnstile timeout loop is reported once and points at the checkbox instead of resetting', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  let onTurnstile: (event: { detail: { kind: string } }) => void = () => {}
+  const captures: any[] = []
+  let resets = 0
+  const status = { textContent: '', dataset: { retrying: 'retrying', blocked: 'blocked' }, classList: { toggle() {} } }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({}), addEventListener() {}, dataset: { captchaRequired: 'tick the box' } },
+    'captcha-status': status,
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: {
+      getElementById: (id: string) => values[id],
+      querySelectorAll: () => [],
+      addEventListener: (_name: string, callback: typeof onTurnstile) => (onTurnstile = callback),
+    },
+    getPasswordRuleStatus: () => ({}),
+    window: {
+      location: { search: '' },
+      posthog: { capture: (event: string, properties: any) => captures.push({ event, ...properties }) },
+      turnstile: { reset: () => resets++ },
+      setTimeout: (callback: () => void) => callback(),
+    },
+  })
+  // Turnstile refreshes the unticked box and fires timeout-callback again on every refresh.
+  for (let i = 0; i < 50; i++) onTurnstile({ detail: { kind: 'timeout' } })
+  expect(captures.map((capture) => capture.code)).toEqual(['turnstile_timeout'])
+  expect(resets).toBe(0)
+  expect(status.textContent).toBe('tick the box')
+  // A real error loop is reported until the visitor is told what to change, then goes quiet.
+  for (let i = 0; i < 20; i++) onTurnstile({ detail: { kind: 'error' } })
+  expect(captures.filter((capture) => capture.code === 'turnstile_error')).toHaveLength(3)
+  expect(status.textContent).toBe('blocked')
+})
