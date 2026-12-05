@@ -209,6 +209,7 @@ platform :ios do
   desc "Register new device"
   lane :register_new_device do  |options|
       device_name = prompt(text: "Enter the device name: ")
+      # Testers can share a UDID from the iOS UDID finder (/tools/ios-udid-finder/) in Safari on the device.
       device_udid = prompt(text: "Enter the device UDID: ")
       device_hash = {}
       device_hash[device_name] = device_udid
