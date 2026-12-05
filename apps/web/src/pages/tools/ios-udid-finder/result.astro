@@ -346,6 +346,18 @@ const secondaryButtonClass =
 
   document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearBackupCookie())
 
+  // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
+  // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) return
+    current = null
+    if (udidValue) udidValue.textContent = ''
+    rowsRoot?.replaceChildren()
+    document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
+    if (ready) ready.hidden = true
+    if (loading) loading.hidden = false
+  })
+
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) render(readSession())
