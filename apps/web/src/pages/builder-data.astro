@@ -1309,6 +1309,7 @@ const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build'
     right: 0;
     transform: none;
   }
+  /* Tooltips carry data (date, success rate), so :hover stays ungated: a tap on touch devices must reveal them too. */
   .data-spark i[data-tip]:hover::after,
   .data-spark i[data-tip]:focus-visible::after {
     opacity: 1;

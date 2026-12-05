@@ -130,8 +130,9 @@ const titleFix = titleString || (imageUrl.split('/').pop() || '.').split('.')[0]
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="color-scheme" content="dark light" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+<!-- The site is dark in both OS themes, so the browser bar matches the header wash (#0d1525) in both. -->
+<meta name="theme-color" content="#0d1525" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0d1525" media="(prefers-color-scheme: dark)" />
 <meta name="referrer" content="origin-when-cross-origin" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="generator" content={Astro.generator} />
