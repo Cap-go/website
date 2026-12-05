@@ -110,5 +110,8 @@ describe('docs worker SEO & redirects', () => {
     for (const assetPath of ['/_docs/hoisted.abc123.js', '/_docs/chunk.abc123.mjs', '/_docs/docs.abc123.css', '/_docs/inter.woff2', '/_docs/diagram.svg', '/_docs/hero.png']) {
       expect(routesToUserWorker(rules, assetPath)).toBe(false)
     }
+
+    // Development keeps Worker-first so withDevHostNoindex applies X-Robots-Tag: noindex, nofollow.
+    expect(config.env.development.assets.run_worker_first).toBe(true)
   })
 })

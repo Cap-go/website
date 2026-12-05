@@ -410,3 +410,18 @@ test('stale reader backfill cannot overwrite a concurrent translation write', as
   expect(stats.rejectedPuts).toBeGreaterThanOrEqual(1)
   expect(JSON.parse(objects.get(manifestKey)!.value).locales).toEqual(['en', 'fr'])
 })
+
+test('manifest update throws when CAS retries are exhausted so queue jobs retry', async () => {
+  const manifestKey = await translationReadinessManifestKey(url)
+  const alwaysContendingStore: TranslationStoreReader = {
+    get: async (key: string) =>
+      key === manifestKey
+        ? {
+            text: async () => JSON.stringify({ locales: ['en'], updatedAt: 1 }),
+            etag: 'stale-etag',
+          }
+        : null,
+    put: async () => null,
+  }
+  await expect(updateTranslationReadinessManifest(alwaysContendingStore, frenchUrl, 'fr', true)).rejects.toThrow(/exhausted retries/i)
+})

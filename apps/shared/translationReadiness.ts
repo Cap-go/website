@@ -200,7 +200,10 @@ async function computeNextManifestLocales(
     return normalizeReadyLocales(updated)
   }
   const probed = await probeReadyTranslationLocales(store, url, { locale, ready })
-  return probed.failed ? null : probed.locales
+  if (probed.failed) {
+    throw new Error(`Translation readiness probe failed while updating manifest for ${url.pathname}`)
+  }
+  return probed.locales
 }
 
 async function putReadinessManifestConditional(
@@ -283,7 +286,7 @@ export async function updateTranslationReadinessManifest(store: TranslationStore
     if (wrote) return true
   }
 
-  return false
+  throw new Error(`Translation readiness manifest update exhausted retries for ${url.pathname}`)
 }
 
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {

@@ -34,6 +34,8 @@ describe('capgo-website wrangler run_worker_first static routing', () => {
       '/pricing/',
       '/blog/capacitor-live-updates/',
       '/blog/capacitor-live-updates/app.js',
+      '/blog/capacitor-live-updates/missing.png',
+      '/de/blog/capacitor-live-updates/missing.webp',
       '/plugins/tailwind-capacitor/demo/',
       '/plugins/tailwind-capacitor/demo/shell/',
       '/agents/',
@@ -72,6 +74,7 @@ describe('capgo-website wrangler run_worker_first static routing', () => {
       '/_astro/hoisted.abc123.js',
       '/_astro/chunk.abc123.mjs',
       '/_astro/icon.abc123.svg',
+      '/_astro/hero.abc123.webp',
       '/icons/android.svg',
       '/agents/claude.svg',
       '/app-store-refusal-horror-story/diagram.svg',
@@ -82,11 +85,18 @@ describe('capgo-website wrangler run_worker_first static routing', () => {
       '/site.webmanifest',
       '/capgo_logo.webp',
       '/blog-images/hero.webp',
-      '/plugins/updater.webp',
+      '/avatars/founder.webp',
       '/fonts/inter.woff2',
       '/fonts/inter.woff',
     ]) {
       expect(routesToUserWorker(rules, assetPath)).toBe(false)
     }
+  })
+
+  test('preserves non-production noindex headers for bypassed assets', () => {
+    expect(config.env.development.assets.run_worker_first).toBe(true)
+    const headersFile = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')
+    expect(headersFile).toContain('https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: noindex, nofollow')
+    expect(headersFile).toContain('https://development.capgo.app/*\n  X-Robots-Tag: noindex, nofollow')
   })
 })

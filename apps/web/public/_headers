@@ -1,3 +1,9 @@
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://development.capgo.app/*
+  X-Robots-Tag: noindex, nofollow
+
 /
   Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
   Link: </openapi.json>; rel="service-desc"; type="application/openapi+json"

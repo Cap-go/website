@@ -3348,6 +3348,47 @@ function withEdgeCacheTtl(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
+async function syncTranslationReadinessManifest(env: Env, requestUrl: URL, locale: Locale, ready: boolean, invalidateEdgeCache: boolean): Promise<boolean> {
+  const localizedCanonical = translationUrl(requestUrl, locale)
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== localizedCanonical.toString()) {
+    if (invalidateEdgeCache) {
+      invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+      await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+    }
+    return false
+  }
+  const manifestChanged = await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, ready)
+  if (invalidateEdgeCache || manifestChanged) {
+    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+    await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+  }
+  return manifestChanged
+}
+
+async function isReadyTranslatedResponse(response: Response, requestUrl: URL, locale: Locale): Promise<boolean> {
+  if (response.status !== 200 || !isHtmlResponse(response)) return false
+  const headers: [string, string][] = []
+  response.headers.forEach((value, name) => headers.push([name, value]))
+  return isReadyTranslation(
+    {
+      cacheVersion: TRANSLATION_CACHE_VERSION,
+      locale,
+      status: response.status,
+      bodyEncoding: 'text',
+      headers,
+      body: await response.text(),
+    },
+    translationUrl(requestUrl, locale),
+    locale,
+  )
+}
+
+async function reconcileResponseReadinessManifest(env: Env, requestUrl: URL, locale: Locale, response: Response): Promise<void> {
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== translationUrl(requestUrl, locale).toString()) return
+  const ready = await isReadyTranslatedResponse(response, requestUrl, locale)
+  await syncTranslationReadinessManifest(env, requestUrl, locale, ready, false)
+}
+
 async function cacheTranslatedResponse(
   env: Env,
   requestUrl: URL,
@@ -3356,24 +3397,20 @@ async function cacheTranslatedResponse(
   response: Response,
   pageMemory?: Map<string, string>,
   hadExistingPage = true,
+  requireManifestSync = true,
 ): Promise<void> {
   const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
   await caches.default.put(cacheKey, withEdgeCacheTtl(response))
   await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
-  const localizedCanonical = translationUrl(requestUrl, locale)
-  const isCanonicalReadyTarget = canonicalTranslationStoreUrl(requestUrl, locale) === localizedCanonical.toString()
-  let manifestChanged = false
-  if (isCanonicalReadyTarget) {
-    const ready = isReadyTranslation(stored, localizedCanonical, locale)
-    try {
-      manifestChanged = await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, ready)
-    } catch (error) {
-      console.error('Failed to update translation readiness manifest', { pathname: requestUrl.pathname, locale, ready, error: errorMessage(error) })
-    }
+  const ready = isReadyTranslation(stored, translationUrl(requestUrl, locale), locale)
+  if (requireManifestSync) {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, !hadExistingPage)
+    return
   }
-  if (!hadExistingPage || manifestChanged) {
-    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
-    await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+  try {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, !hadExistingPage)
+  } catch (error) {
+    console.error('Failed to update translation readiness manifest', { pathname: requestUrl.pathname, locale, ready, error: errorMessage(error) })
   }
 }
 
@@ -3871,7 +3908,7 @@ function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, 
   return rewritten
 }
 
-async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale): Promise<void> {
+async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale, requireManifestSync = true): Promise<void> {
   const cacheKey = cacheKeyFor(requestUrl, locale)
   try {
     await caches.default.delete(cacheKey)
@@ -3889,11 +3926,10 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     const key = await translationStoreKey('pages', requestUrl, locale)
     await env.TRANSLATION_STORE.delete(key)
     await deletePartialTranslationStateSafely(env, requestUrl, locale)
-    if (canonicalTranslationStoreUrl(requestUrl, locale) === translationUrl(requestUrl, locale).toString()) {
-      await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, false)
-    }
+    await syncTranslationReadinessManifest(env, requestUrl, locale, false, true)
   } catch (error) {
     console.error('Failed to purge translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+    if (requireManifestSync) throw error
   }
 }
 
@@ -3924,7 +3960,7 @@ async function fetchBrandedGoneShellHtml(request: Request, env: Env, requestUrl:
 }
 
 async function serveGonePathResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, ctx: WorkerExecutionContext | undefined, isHead: boolean): Promise<Response> {
-  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale))
+  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale, false))
 
   const shell = await fetchBrandedGoneShellHtml(request, env, requestUrl)
   if (shell) {
@@ -4218,6 +4254,7 @@ async function refreshCacheIncrementally(
       const cachedResponse = toCachedResponse(source.response.clone())
       if (sameTerminal) {
         await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+        await syncTranslationReadinessManifest(env, requestUrl, locale, false, false)
       } else {
         await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, undefined, existingTerminal !== null)
       }
@@ -4241,6 +4278,7 @@ async function refreshCacheIncrementally(
     const cachedResponse = toCachedResponse(englishPageRedirect(requestUrl), sourceHash)
     if (existing && readTranslationSourceHash(existing) === sourceHash) {
       await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+      await syncTranslationReadinessManifest(env, requestUrl, locale, false, false)
     } else {
       await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, undefined, existing !== null)
     }
@@ -4248,8 +4286,9 @@ async function refreshCacheIncrementally(
     return true
   }
   if (existing?.ok && isHtmlResponse(existing) && readTranslationSourceHash(existing) === sourceHash) {
-    // Already current in R2: only refill the edge cache, no R2 write.
-    await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing, sourceHash)))
+    // Already current in R2: only refill the edge cache and reconcile the readiness manifest.
+    await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing.clone(), sourceHash)))
+    await reconcileResponseReadinessManifest(env, requestUrl, locale, existing)
     await cleanupPartialStateIfNeeded()
     return true
   }
@@ -4604,7 +4643,7 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
           await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
         } else {
           const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
-          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory, storedPage !== null)
+          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), keptMemory, storedPage !== null, false)
         }
         cacheState = 'HIT'
       } else {
@@ -4637,6 +4676,7 @@ async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1)
     const cachedResponse = await caches.default.match(cacheKey)
     if (cachedResponse) {
       if (isTranslatedResponseFreshForJob(cachedResponse, job)) {
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, cachedResponse.clone())
         if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return
@@ -4647,6 +4687,7 @@ async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1)
     if (storedResponse) {
       if (isTranslatedResponseFreshForJob(storedResponse, job)) {
         await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, job.locale)
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, storedResponse.clone())
         if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return

@@ -2264,6 +2264,85 @@ console.log('Sitemap gate checks passed')
     await Promise.all(failOpenTasks)
     const failOpenBody = await failOpenResponse.text()
     assert(failOpenResponse.status === 200 && failOpenBody.includes('FR Top heading edited today'), 'Existing translated page was not preserved when budget tripped')
+
+    // Failed readiness manifest update after a successful page write must retry the queue job
+    // and reconcile the manifest on retry even when the stored page is already fresh.
+    const reconcileUrl = 'https://capgo.app/reconcile-manifest/'
+    const reconcileHtml = makeHtml('Reconcile heading', 'Reconcile body', 'ddd444')
+    const reconcileManifestKey = await translationReadinessManifestKey(new URL(reconcileUrl))
+    r2.set(reconcileManifestKey, JSON.stringify({ locales: ['en', 'de'], updatedAt: 1 }))
+    let failNextManifestPut = true
+    let reconcileAiCalls = 0
+    let reconcilePagePuts = 0
+    const reconcileEnv = {
+      ...testEnv,
+      WEB: {
+        fetch: async () => new Response(reconcileHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+      },
+      TRANSLATION_STORE: {
+        ...testEnv.TRANSLATION_STORE,
+        put: async (key: string, value: string) => {
+          if (key.startsWith('pages/')) reconcilePagePuts += 1
+          if (key === reconcileManifestKey && failNextManifestPut) {
+            failNextManifestPut = false
+            throw new Error('Transient R2 manifest write failure')
+          }
+          r2.set(key, value)
+        },
+      },
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+          reconcileAiCalls += 1
+          const payload = JSON.parse(input.messages[1].content) as { items: Array<{ id: string; text: string }> }
+          return { response: JSON.stringify({ translations: Object.fromEntries(payload.items.map((i) => [i.id, `FR ${i.text}`])) }) }
+        },
+      },
+    }
+    const reconcileJob = {
+      url: reconcileUrl,
+      locale: 'fr' as const,
+      cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+      reason: 'miss' as const,
+      jobId: 'reconcile-job-1',
+    }
+    let attempt1Retried = false
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: reconcileJob as any,
+            attempts: 1,
+            retry: () => {
+              attempt1Retried = true
+            },
+          },
+        ],
+      },
+      reconcileEnv as any,
+    )
+    assert(attempt1Retried, 'Queue job did not retry when readiness manifest update failed after page write')
+    assert(reconcilePagePuts === 1 && reconcileAiCalls === 1, 'Expected initial page write and AI call before manifest failure')
+    assert(!JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('fr'), 'Manifest should not include fr before retry succeeds')
+
+    // Attempt 2 hits the fresh-page guard (0 extra AI calls, 0 extra page PUTs) and reconciles the manifest.
+    let attempt2Retried = false
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: reconcileJob as any,
+            attempts: 2,
+            retry: () => {
+              attempt2Retried = true
+            },
+          },
+        ],
+      },
+      reconcileEnv as any,
+    )
+    assert(!attempt2Retried, 'Manifest reconciliation retry unexpectedly failed')
+    assert(reconcilePagePuts === 1 && reconcileAiCalls === 1, 'Retry should reuse fresh page without re-translating or rewriting the page')
+    assert(JSON.parse(r2.get(reconcileManifestKey)!).locales.includes('fr'), 'Fresh-page retry did not reconcile missing fr locale into manifest')
   } finally {
     if (savedCaches) Object.defineProperty(globalThis, 'caches', savedCaches)
     else delete (globalThis as { caches?: unknown }).caches
