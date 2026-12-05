@@ -88,11 +88,6 @@ export const hotcodepush: AlternativeCompetitor = {
       text: 'MIT-licensed Capacitor live updates with a free tier billed by updates delivered, not devices.',
       href: 'alternatives/otakit',
     },
-    {
-      name: 'Capgo',
-      text: 'Capacitor live updates with native builds, Observe, and pay-as-you-go credits from $5.',
-      href: 'https://capgo.app',
-    },
   ],
   migration: {
     title: 'Move from HotCodePush to Capgo',
