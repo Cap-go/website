@@ -60,7 +60,7 @@ const totalStars = getTotalStars()
     <!-- Top Row: 3 Cards -->
     <div class="mb-8 grid grid-cols-1 gap-8 md:grid-cols-3">
       <!-- Updates Delivered -->
-      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20">
+      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition duration-150 hover:border-white/20">
         <!-- Visual Area -->
         <div class="relative mb-6 flex h-44 items-center justify-center">
           <img src="/planet_updates.webp" alt="" width="850" height="571" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover opacity-90" />
@@ -80,7 +80,7 @@ const totalStars = getTotalStars()
       </div>
 
       <!-- Apps -->
-      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20">
+      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition duration-150 hover:border-white/20">
         <!-- Visual Area -->
         {(['noscript', 'template'] as const).map((Container) => {
           const rows = Container === 'template' ? appLogoRows : appLogoRows.map((row, i) => row.slice(0, wallRowSlots[i]))
@@ -121,7 +121,7 @@ const totalStars = getTotalStars()
       </div>
 
       <!-- GitHub Stars -->
-      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20">
+      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition duration-150 hover:border-white/20">
         <!-- Visual Area -->
         <div class="relative mb-6 flex h-44 items-center justify-center">
           <div class="relative flex h-full w-full items-center justify-center">
@@ -155,7 +155,7 @@ const totalStars = getTotalStars()
     <!-- Bottom Row: 2 Cards -->
     <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
       <!-- Active Users & Success Rate -->
-      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20">
+      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition duration-150 hover:border-white/20">
         <!-- Visual Area -->
         <div class="relative mb-6 flex h-48 items-center justify-center">
           <img src="/updates_nbar.svg" alt="Active Users Chart" class="absolute inset-0 h-full w-full object-cover opacity-90" />
@@ -187,7 +187,7 @@ const totalStars = getTotalStars()
       </div>
 
       <!-- Speed & API Response -->
-      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20">
+      <div class="group relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-[#1a1d24]/90 to-[#14161b]/90 p-8 backdrop-blur-sm transition duration-150 hover:border-white/20">
         <!-- Visual Area -->
         <div class="relative mb-6 flex h-48 items-center justify-center overflow-hidden">
           <div class="relative flex h-full w-full items-center justify-center">

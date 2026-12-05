@@ -18,9 +18,27 @@
   font-display: swap;
 }
 
-html,
-body {
-  scroll-behavior: smooth;
+/*
+ * Hover styles only apply on devices that can really hover, so a tap never leaves a card or button
+ * stuck in its hover state. Touch users get :active feedback instead.
+ */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { /* NOSONAR - `&` is Tailwind's variant target inside @custom-variant, not native nesting (css:S8776) */
+      @slot;
+    }
+  }
+}
+
+/* Smooth in-page anchor scrolling, but only for visitors who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -60,12 +78,15 @@ body,
   /* Custom Font Sizes */
   --font-size-tiny: 0.4rem;
 
-  /* Custom Animations */
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-float-slow: float-slow 8s ease-in-out infinite;
-  --animate-float-medium: float-medium 6s ease-in-out infinite;
-  --animate-float-fast: float-fast 4s ease-in-out infinite;
-  --animate-fade-in: fadeIn 0.8s ease-out forwards;
+  /*
+   * Motion tokens. These replace Tailwind's weak default curves, so every ease-out / ease-in-out
+   * utility on the site gets the stronger curve. Use ease-out for things entering or leaving,
+   * ease-in-out for things moving on screen, and the drawer curve for sheets and drawers.
+   * Never use ease-in on UI: it delays the exact moment the visitor is watching.
+   */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Custom Breakpoints */
   --breakpoint-tab: 361px;
@@ -192,58 +213,6 @@ body,
   --color-green: #88d4a6;
 }
 
-/* Custom Keyframes for Animations */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-@keyframes float-medium {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes float-fast {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Hide duplicate H1 in blog/prose content - titles are already rendered in page templates */
 .blog.prose > h1:first-child:not(:where(.not-content *)),
 .prose.prose-invert > h1:first-child:not(:where(.not-content *)) {
@@ -282,6 +251,44 @@ body,
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* No 300ms double-tap-zoom wait on controls; pinch zoom stays available. */
+  a,
+  button,
+  summary,
+  label,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /*
+   * Keyboard focus is always visible. Components that draw their own ring (focus-visible:ring-*,
+   * outline-none) override this from the utilities layer, so they keep their design.
+   */
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-sky-400);
+    outline-offset: 2px;
+  }
+
+  /* Prices, counters and timers keep the same width while their digits change (monthly/yearly toggle, currency localization). */
+  :where(time, data, [data-price-amount], [data-price]) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Reduced motion safety net: decorative loops and entrances jump straight to their final frame,
+ * so nothing that starts hidden stays hidden. Loading spinners keep turning because they carry meaning.
+ * Components with richer reduced-motion handling (marquees, the hero map) already opt out on their own.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin, .lds-roller, .lds-roller *),
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

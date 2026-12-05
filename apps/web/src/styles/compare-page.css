@@ -133,8 +133,10 @@
   color: #93c5fd;
   white-space: nowrap;
 }
-.lu .cmp-ref:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-ref:hover {
+    text-decoration: underline;
+  }
 }
 .lu .cmp-cell-label {
   display: none;
@@ -221,8 +223,10 @@
   color: #93c5fd;
   word-break: break-word;
 }
-.lu .cmp-sources a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-sources a:hover {
+    text-decoration: underline;
+  }
 }
 .lu .cmp-corrections {
   margin: 16px 0 0;
@@ -234,8 +238,10 @@
   color: #93c5fd;
   word-break: break-word;
 }
-.lu .cmp-corrections a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-corrections a:hover {
+    text-decoration: underline;
+  }
 }
 .lu .cmp-not-for {
   margin-top: 36px;
@@ -297,8 +303,10 @@
   font-weight: 600;
   color: #93c5fd;
 }
-.lu .cmp-card a.cmp-card-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-card a.cmp-card-link:hover {
+    text-decoration: underline;
+  }
 }
 .lu .cmp-card-status {
   display: block;
@@ -420,8 +428,10 @@
 .lu table.cmp-simple a {
   color: #93c5fd;
 }
-.lu table.cmp-simple a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu table.cmp-simple a:hover {
+    text-decoration: underline;
+  }
 }
 .lu table.cmp-summary {
   min-width: 860px;
@@ -482,9 +492,11 @@
     border-color 0.18s,
     color 0.18s;
 }
-.lu .cmp-links a:hover {
-  color: #fff;
-  border-color: rgba(96, 165, 250, 0.45);
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-links a:hover {
+    color: #fff;
+    border-color: rgba(96, 165, 250, 0.45);
+  }
 }
 .lu .cmp-note {
   max-width: 860px;
@@ -535,8 +547,10 @@
 .lu .cmp-guide-list a {
   color: #93c5fd;
 }
-.lu .cmp-guide-list a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-guide-list a:hover {
+    text-decoration: underline;
+  }
 }
 @media (max-width: 760px) {
   .lu table.cmp-summary {
@@ -654,6 +668,8 @@
   color: #93c5fd;
   white-space: nowrap;
 }
-.lu .cmp-rank a.cmp-card-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .cmp-rank a.cmp-card-link:hover {
+    text-decoration: underline;
+  }
 }

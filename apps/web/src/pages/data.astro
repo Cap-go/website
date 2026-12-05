@@ -1316,6 +1316,7 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
     right: 0;
     transform: none;
   }
+  /* Tooltips carry data (date, success rate), so :hover stays ungated: a tap on touch devices must reveal them too. */
   .data-spark i[data-tip]:hover::after,
   .data-spark i[data-tip]:focus-visible::after {
     opacity: 1;
@@ -1581,6 +1582,7 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       opacity 120ms ease,
       transform 120ms ease;
   }
+  /* Data tooltips: :hover stays ungated so a tap reveals the value on touch devices. */
   .data-bar:hover::after,
   .data-bar:focus-visible::after,
   .data-version-chart > div:hover::after,

@@ -1063,9 +1063,13 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
     font-weight: 700;
     text-decoration: none;
   }
-  .enterprise-product .enterprise-text-link:hover,
   .enterprise-product .enterprise-text-link:focus-visible {
     color: #bfdbfe;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .enterprise-product .enterprise-text-link:hover {
+      color: #bfdbfe;
+    }
   }
   .enterprise-product .enterprise-text-link:focus-visible {
     outline: 2px solid var(--relief-blue);
@@ -1713,8 +1717,10 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .enterprise-product .enterprise-faq-link:hover {
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .enterprise-product .enterprise-faq-link:hover {
+      color: #fff;
+    }
   }
   .enterprise-product .enterprise-faq-link:focus-visible {
     outline: 2px solid var(--relief-blue);
@@ -1875,9 +1881,11 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
       border-color 0.18s ease,
       background 0.18s ease;
   }
-  .enterprise-product #real-app-examples .solution-app-example-card:hover {
-    border-color: rgba(96, 165, 250, 0.25);
-    background: rgba(255, 255, 255, 0.035);
+  @media (hover: hover) and (pointer: fine) {
+    .enterprise-product #real-app-examples .solution-app-example-card:hover {
+      border-color: rgba(96, 165, 250, 0.25);
+      background: rgba(255, 255, 255, 0.035);
+    }
   }
   .enterprise-product #real-app-examples .solution-app-example-card img {
     border-radius: 12px;
@@ -1906,11 +1914,17 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
     border-radius: 12px;
     color: var(--relief-blue);
   }
-  .enterprise-product #real-app-examples .solution-app-example-link:hover,
   .enterprise-product #real-app-examples .solution-app-example-link:focus-visible {
     border-color: rgba(96, 165, 250, 0.34);
     background: rgba(96, 165, 250, 0.08);
     color: #bfdbfe;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .enterprise-product #real-app-examples .solution-app-example-link:hover {
+      border-color: rgba(96, 165, 250, 0.34);
+      background: rgba(96, 165, 250, 0.08);
+      color: #bfdbfe;
+    }
   }
   .enterprise-product #real-app-examples .solution-app-examples-plays {
     border-color: var(--ent-border);

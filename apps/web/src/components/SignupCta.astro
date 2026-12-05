@@ -127,10 +127,14 @@ const isCompact = size === 'compact'
   .signup-cta.is-light .signup-cta-team-link {
     color: #111827;
   }
-  .signup-cta .signup-cta-team-link:hover {
-    color: #93c5fd;
+  @media (hover: hover) and (pointer: fine) {
+    .signup-cta .signup-cta-team-link:hover {
+      color: #93c5fd;
+    }
   }
-  .signup-cta.is-light .signup-cta-team-link:hover {
-    color: #2563eb;
+  @media (hover: hover) and (pointer: fine) {
+    .signup-cta.is-light .signup-cta-team-link:hover {
+      color: #2563eb;
+    }
   }
 </style>
