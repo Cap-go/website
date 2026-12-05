@@ -1,12 +1,12 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17292,
-  "releaseCount": 8659,
+  "versionCount": 17307,
+  "releaseCount": 8671,
   "closedIssueCount": 1839,
-  "mergedPullRequestCount": 10880,
-  "resolvedItemCount": 12719,
-  "totalStars": 3252,
+  "mergedPullRequestCount": 10905,
+  "resolvedItemCount": 12744,
+  "totalStars": 3256,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -55,7 +55,7 @@
     },
     "Cap-go/capacitor-auto": {
       "url": "https://github.com/Cap-go/capacitor-auto",
-      "stars": 3,
+      "stars": 4,
       "contributors": 2,
       "versionTags": 18,
       "releases": 18,
@@ -75,10 +75,10 @@
       "url": "https://github.com/Cap-go/capacitor-sheets",
       "stars": 10,
       "contributors": 2,
-      "versionTags": 36,
-      "releases": 35,
+      "versionTags": 37,
+      "releases": 36,
       "closedIssues": 6,
-      "mergedPullRequests": 72
+      "mergedPullRequests": 73
     },
     "Cap-go/capacitor-native-biometric": {
       "url": "https://github.com/Cap-go/capacitor-native-biometric",
@@ -138,19 +138,19 @@
       "url": "https://github.com/Cap-go/capacitor-updater",
       "stars": 891,
       "contributors": 55,
-      "versionTags": 798,
-      "releases": 241,
+      "versionTags": 799,
+      "releases": 242,
       "closedIssues": 276,
-      "mergedPullRequests": 572
+      "mergedPullRequests": 576
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6111,
-      "releases": 1862,
+      "versionTags": 6124,
+      "releases": 1872,
       "closedIssues": 424,
-      "mergedPullRequests": 3073
+      "mergedPullRequests": 3092
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -532,7 +532,7 @@
     },
     "Cap-go/capacitor-background-geolocation": {
       "url": "https://github.com/Cap-go/capacitor-background-geolocation",
-      "stars": 31,
+      "stars": 32,
       "contributors": 13,
       "versionTags": 107,
       "releases": 89,
@@ -640,7 +640,7 @@
     },
     "Cap-go/capacitor-live-activities": {
       "url": "https://github.com/Cap-go/capacitor-live-activities",
-      "stars": 9,
+      "stars": 10,
       "contributors": 4,
       "versionTags": 17,
       "releases": 16,
@@ -1252,7 +1252,7 @@
     },
     "Cap-go/capacitor-widget-kit": {
       "url": "https://github.com/Cap-go/capacitor-widget-kit",
-      "stars": 10,
+      "stars": 11,
       "contributors": 4,
       "versionTags": 20,
       "releases": 19,
@@ -1302,7 +1302,7 @@
       "versionTags": 0,
       "releases": 0,
       "closedIssues": 4,
-      "mergedPullRequests": 125
+      "mergedPullRequests": 126
     }
   }
 }
