@@ -143,12 +143,14 @@ const secondaryButtonClass =
     }
   }
 
-  function writeSession(payload: Payload | null): void {
+  /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
+  function writeSession(payload: Payload | null): boolean {
     try {
       if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload))
       else window.sessionStorage.removeItem(SESSION_KEY)
+      return true
     } catch {
-      // Private mode or blocked storage: the result still shows, it just will not survive a reload.
+      return false
     }
   }
 
@@ -364,8 +366,10 @@ const secondaryButtonClass =
   })
 
   void loadPayload().then(({ payload, freshAttemptFailed }) => {
-    if (payload) writeSession(payload)
-    else if (freshAttemptFailed) writeSession(null)
+    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
+    if (payload && !writeSession(payload)) writeSession(null)
+    else if (!payload && freshAttemptFailed) writeSession(null)
     render(payload)
+    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
   })
 </script>
