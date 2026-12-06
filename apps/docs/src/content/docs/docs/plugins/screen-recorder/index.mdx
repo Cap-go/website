@@ -37,14 +37,14 @@ Start with `start()` and the other core methods listed below.
 ## Core Capabilities
 
 - `start` - Start recording the device screen.
-- `stop` - Stop the current screen recording.
+- `stop` - Stop the current screen recording and get the saved file URL (`{ url }`).
 
 ## Public API
 
 | Method | Description |
 | --- | --- |
 | `start` | Start recording the device screen. |
-| `stop` | Stop the current screen recording. |
+| `stop` | Stop the current screen recording. Resolves with `{ url }`, the saved file URI. |
 | `getPluginVersion` | Get the native Capacitor plugin version. |
 
 ## Source Of Truth
