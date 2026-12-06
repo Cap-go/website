@@ -1,11 +1,11 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17307,
-  "releaseCount": 8671,
+  "versionCount": 17311,
+  "releaseCount": 8675,
   "closedIssueCount": 1839,
-  "mergedPullRequestCount": 10905,
-  "resolvedItemCount": 12744,
+  "mergedPullRequestCount": 10911,
+  "resolvedItemCount": 12750,
   "totalStars": 3256,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -267,7 +267,7 @@
       "versionTags": 563,
       "releases": 212,
       "closedIssues": 229,
-      "mergedPullRequests": 469
+      "mergedPullRequests": 471
     },
     "Cap-go/capacitor-mqtt": {
       "url": "https://github.com/Cap-go/capacitor-mqtt",
@@ -327,10 +327,10 @@
       "url": "https://github.com/Cap-go/capacitor-ivs-player",
       "stars": 12,
       "contributors": 4,
-      "versionTags": 116,
-      "releases": 59,
+      "versionTags": 117,
+      "releases": 60,
       "closedIssues": 2,
-      "mergedPullRequests": 75
+      "mergedPullRequests": 76
     },
     "Cap-go/capacitor-home-indicator": {
       "url": "https://github.com/Cap-go/capacitor-home-indicator",
@@ -723,10 +723,10 @@
       "url": "https://github.com/Cap-go/capacitor-pdf-viewer",
       "stars": 1,
       "contributors": 3,
-      "versionTags": 18,
-      "releases": 11,
+      "versionTags": 19,
+      "releases": 12,
       "closedIssues": 0,
-      "mergedPullRequests": 10
+      "mergedPullRequests": 11
     },
     "Cap-go/capacitor-permissions": {
       "url": "https://github.com/Cap-go/capacitor-permissions",
@@ -813,10 +813,10 @@
       "url": "https://github.com/Cap-go/capacitor-video-player",
       "stars": 16,
       "contributors": 3,
-      "versionTags": 91,
-      "releases": 89,
+      "versionTags": 92,
+      "releases": 90,
       "closedIssues": 28,
-      "mergedPullRequests": 83
+      "mergedPullRequests": 84
     },
     "Cap-go/capacitor-volume-buttons": {
       "url": "https://github.com/Cap-go/capacitor-volume-buttons",
@@ -894,10 +894,10 @@
       "url": "https://github.com/Cap-go/capacitor-pretty-toast",
       "stars": 6,
       "contributors": 4,
-      "versionTags": 34,
-      "releases": 34,
+      "versionTags": 35,
+      "releases": 35,
       "closedIssues": 3,
-      "mergedPullRequests": 44
+      "mergedPullRequests": 45
     },
     "Cap-go/capacitor-patch": {
       "url": "https://github.com/Cap-go/capacitor-patch",
