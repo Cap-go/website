@@ -21,6 +21,31 @@
   max-width: 720px;
   margin: 22px auto 0;
 }
+.lu .cmp-hero .cmp-capgo-intro {
+  max-width: 48rem;
+  margin: 22px auto 0;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.62);
+}
+.lu .cmp-list {
+  margin: 20px 0 0;
+  padding-left: 1.35rem;
+  max-width: 860px;
+  list-style: disc;
+}
+.lu .cmp-list li {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+.lu .cmp-list li:last-child {
+  margin-bottom: 0;
+}
+.lu .cmp-list a {
+  color: #93c5fd;
+}
 .lu .cmp-verdict {
   max-width: 760px;
   margin: 28px auto 0;
