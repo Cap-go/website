@@ -59,7 +59,11 @@ async function watchScreenCapture(): Promise<() => Promise<void>> {
     setSensitiveContentHidden(isCaptured);
   }
 
-  return () => handle.remove();
+  return async () => {
+    await handle.remove();
+    // Leave the shared body state clean for other screens.
+    setSensitiveContentHidden(false);
+  };
 }
 
 let stopWatching: (() => Promise<void>) | undefined;
