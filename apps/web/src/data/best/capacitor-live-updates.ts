@@ -96,7 +96,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
         'Live updates include channels for development, staging, production, and customer-specific tracks, rollouts at fixed steps of 10, 25, 50, or 100 percent, and automatic rollback to the last healthy bundle after a crash. A distinctive feature is the Cloud Runner: you point the CLI at a git branch or tag, and Capawesome clones, builds, and ships the update for you.',
         'Standard plan ($19/month) includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Publishing covers TestFlight, Google Play, Huawei AppGallery, and Firebase App Distribution.',
         'The main gap is release analytics. Its plugin calls two endpoints, the channel list and the latest bundle, and does not report device events, so adoption is inferred from update checks and there is no per-device failure timeline or crash data by version.',
-        'HotCodePush is a second OTA brand from the same company with device-based pricing (free for 1,000 devices, then $1 per 1,000). Every plan has a 14-day free trial, and open-source projects can apply for a free Capawesome plan.',
+        'HotCodePush is a second OTA brand from the same company with device-based pricing: free up to 1,000 devices on the free plan; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. Every plan has a 14-day free trial, and open-source projects can apply for a free Capawesome plan.',
       ],
       facts: [
         { label: 'Price', value: '$19/month Standard for 10K MAU (builds included)' },
@@ -119,7 +119,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
         'At 10,000 devices the public list price is about $10/month. At 100,000 devices HotCodePush lists about $100/month on the slider versus Capgo Team $83/month billed yearly; OtaKit can cost less at the same user counts when assuming four releases per month (updates delivered = users × 4). Capgo bundles native builds, store publishing, and Observe.',
       ],
       facts: [
-        { label: 'Price', value: 'Free for 1K devices; about $10/month for 10K' },
+        { label: 'Price', value: 'Free up to 1K devices; paid plans $1 per 1K devices (all count), $5 min invoice' },
         { label: 'Company', value: 'Capawesome (Genz IT Solutions GmbH)' },
         { label: 'Native builds', value: 'Not included' },
         { label: 'Frameworks', value: 'RN, Expo, Capacitor, Cordova' },
