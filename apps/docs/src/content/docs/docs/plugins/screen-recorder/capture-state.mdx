@@ -26,7 +26,7 @@ Treat this signal as a best effort. It helps you hide content during common reco
 
 ## Example
 
-Add a CSS rule that hides the sensitive parts of the page, then toggle it from the plugin. Register the listener before reading the current state, so a change during the first read is not missed. Remove the listener when the screen unmounts.
+Add a CSS rule that hides the sensitive parts of the page, then toggle it from the plugin. Register the listener before reading the current state, so a change during the first read is not missed. Keep the listener while the screen is shown, and remove it only when the screen unmounts.
 
 ```css
 body.hide-sensitive .sensitive {
@@ -42,7 +42,12 @@ function setSensitiveContentHidden(hidden: boolean) {
   document.body.classList.toggle('hide-sensitive', hidden);
 }
 
-if (Capacitor.getPlatform() !== 'web') {
+// Call when the screen mounts. Returns a cleanup function to call when it unmounts.
+async function watchScreenCapture(): Promise<() => Promise<void>> {
+  if (Capacitor.getPlatform() === 'web') {
+    return async () => {};
+  }
+
   let gotEvent = false;
   const handle = await ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
     gotEvent = true;
@@ -54,9 +59,14 @@ if (Capacitor.getPlatform() !== 'web') {
     setSensitiveContentHidden(isCaptured);
   }
 
-  // Later, when the screen unmounts:
-  await handle.remove();
+  return () => handle.remove();
 }
+
+// On mount:
+const stopWatching = await watchScreenCapture();
+
+// On unmount (keep the listener until then):
+// await stopWatching();
 ```
 
 ## Notes
