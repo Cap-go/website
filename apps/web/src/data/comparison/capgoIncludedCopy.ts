@@ -15,7 +15,8 @@ export const CAPGO_INCLUDED_FEATURES = {
   bandwidthOrStorage: 'Bandwidth or storage fees',
   automaticRollback: 'Automatic rollback',
   capacitorLiveUpdates: 'Capacitor live updates',
-  easOta: 'OTA updates (EAS Update)',
+  overTheAirUpdates: 'Over-the-air updates',
+  expoObserve: 'Expo Observe',
 } as const
 
 export const CAPGO_INCLUDED_VALUES = {

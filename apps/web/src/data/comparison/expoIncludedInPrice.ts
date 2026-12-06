@@ -9,12 +9,12 @@ export const expoIncludedInPrice: IncludedInPriceBlock = {
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [
     capgoVs('Not listed for Capacitor (Expo targets React Native)', F.capacitorLiveUpdates, V.onEveryPlan),
-    capgoVs('EAS Build listed separately on expo.dev/pricing', F.nativeBuilds, V.buildMinutes),
-    capgoVs('EAS Update listed separately on expo.dev/pricing', F.easOta, V.onEveryPlan),
-    capgoVs('Not listed on expo.dev/pricing', F.observe, V.observeLimits),
-    capgoVs('Not listed as bundled with EAS on expo.dev/pricing', F.pushNotifications, V.pushUnlimited),
-    capgoVs('Not listed on expo.dev/pricing for Capacitor', F.unlimitedBandwidthShort, V.bandwidthUnlimited),
+    capgoVs('Every plan includes Expo Build per expo.dev/pricing', F.nativeBuilds, V.buildMinutes),
+    capgoVs('Send updates to 1K MAUs on Free; tiers vary by plan per expo.dev/pricing', F.overTheAirUpdates, V.onEveryPlan),
+    capgoVs('Access to Observe on every plan; 100K included events/month on Free', F.expoObserve, V.observeLimits),
+    capgoVs('Not listed as bundled with Expo plans on expo.dev/pricing', F.pushNotifications, V.pushUnlimited),
+    capgoVs('100 GiB global edge bandwidth on Free; overage priced per expo.dev/pricing', F.unlimitedBandwidthShort, V.bandwidthUnlimited),
   ],
   gapNote:
-    'Expo sells EAS Build, EAS Update, and Submit as separate meters for React Native. Capgo targets Capacitor with live updates, builds, notifications, and Observe on one plan per capgo.app/pricing. This page is for teams comparing Expo with a Capacitor path, not a dollar-for-dollar EAS bundle.',
+    'Expo and the Expo SDK are free and open source (MIT license). Every plan includes Expo Build, Expo Submit, Expo Update, and CI/CD Workflows per expo.dev/pricing. Plans differ in included credit, queue priority, concurrency, included monthly active users for updates, and support. Expo targets React Native; this page is for teams comparing Expo with a Capacitor path, not a dollar-for-dollar bundle.',
 }

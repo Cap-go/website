@@ -39,11 +39,11 @@ const { block, checkedOn = INCLUDED_IN_PRICE_CHECKED_ON } = Astro.props
             <tr>
               <th scope="row">{row.feature}</th>
               <td class="us">
-                <span class="cmp-cell-label" aria-hidden="true">Capgo</span>
+                <span class="cmp-cell-label">Capgo</span>
                 {row.capgo}
               </td>
               <td class="them">
-                <span class="cmp-cell-label" aria-hidden="true">{block.competitorName}</span>
+                <span class="cmp-cell-label">{block.competitorName}</span>
                 {row.competitor}
               </td>
             </tr>

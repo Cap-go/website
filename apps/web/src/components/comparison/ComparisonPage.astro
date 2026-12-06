@@ -230,13 +230,13 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
               <tr>
                 <th scope="row">{row.label}</th>
                 <td class="us">
-                  <span class="cmp-cell-label" aria-hidden="true">
+                  <span class="cmp-cell-label">
                     Capgo
                   </span>
                   {capgoRows[row.id] ?? row.capgo}
                 </td>
                 <td class="them">
-                  <span class="cmp-cell-label" aria-hidden="true">
+                  <span class="cmp-cell-label">
                     {competitor}
                   </span>
                   {rows[row.id].text}

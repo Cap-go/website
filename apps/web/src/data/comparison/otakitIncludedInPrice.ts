@@ -11,13 +11,13 @@ export const otakitIncludedInPrice: IncludedInPriceBlock = {
     capgoVs('Included (pay per updates delivered)', F.liveUpdates, V.onEveryPlan),
     capgoVs('Not listed on their pricing page', F.nativeBuilds, V.buildMinutes),
     capgoVs('Not listed on their pricing page', F.appStorePublishing, V.onEveryPlan),
-    capgoVs('Not listed on their pricing page', F.observe, V.observeLimits),
-    capgoVs('Not listed on their pricing page', F.pushNotifications, V.pushUnlimited),
+    capgoVs('Listed on otakit.app/#pricing: Real-time analytics', F.observe, V.observeLimits),
+    capgoVs('Listed on otakit.app/#pricing: Free push notifications', F.pushNotifications, V.pushUnlimited),
     capgoVs('Listed on otakit.app product page', F.channelsRollouts, V.included),
     capgoVs('Pricing page: no bandwidth or storage fees listed', F.bandwidthOrStorage, V.bandwidthUnlimitedLong),
   ],
   gapNote:
-    'OtaKit charges for updates delivered, not a full release platform. Capgo includes builds, publishing, Observe, and notifications on paid plans. OtaKit is often lower on raw price at 100K and 1M users when assuming four releases per month.',
+    'OtaKit charges for updates delivered and lists real-time analytics and free push notifications on otakit.app/#pricing. Capgo adds native builds and store publishing on paid plans. OtaKit is often lower on raw price at 100K and 1M users when assuming four releases per month.',
 }
 
 export const otakitIncludedInPriceDetailed: IncludedInPriceBlock = {
@@ -34,5 +34,5 @@ export const otakitIncludedInPriceDetailed: IncludedInPriceBlock = {
     ),
   ],
   gapNote:
-    'OtaKit pricing is scoped to update delivery. It does not list native builds, store publishing, Observe, or push notifications. To match Capgo you would supply your own build and publish pipeline plus separate notification and analytics tooling. OtaKit can still be cheaper on raw update billing at 100K and 1M users when assuming four releases per month.',
+    'OtaKit pricing covers update delivery plus real-time analytics and free push notifications per otakit.app/#pricing. It does not list native builds or store publishing. To match Capgo you would supply your own build and publish pipeline. OtaKit can still be cheaper on raw update billing at 100K and 1M users when assuming four releases per month.',
 }
