@@ -26,7 +26,9 @@ const { promptHtml, hidden = false } = Astro.props
           <span>Source guide</span>
         </div>
       </div>
-      <button type="button" class="ai-install-panel__copy"> Copy for AI </button>
+      <button type="button" class="ai-install-panel__copy">
+        Copy for AI
+      </button>
     </div>
 
     <div class="ai-install-panel__prompt-surface">
@@ -43,6 +45,8 @@ const { promptHtml, hidden = false } = Astro.props
 </section>
 
 <script>
+  import { copyTextToClipboard } from '../../../../shared/clipboard.client'
+
   document.querySelectorAll('.ai-install-panel__toggle').forEach((button) => {
     button.addEventListener('click', () => {
       const panel = button.closest('.ai-install-panel')
@@ -59,7 +63,8 @@ const { promptHtml, hidden = false } = Astro.props
     })
   })
 
-  document.querySelectorAll('.ai-install-panel__copy').forEach((button) => {
+  document.querySelectorAll<HTMLButtonElement>('.ai-install-panel__copy').forEach((button) => {
+    const originalText = button.textContent || 'Copy for AI'
     let resetTimer: number | undefined
 
     button.addEventListener('click', async () => {
@@ -71,46 +76,24 @@ const { promptHtml, hidden = false } = Astro.props
         return
       }
 
-      const originalText = button.textContent
-
-      const fallbackCopy = (value: string) => {
-        const textarea = document.createElement('textarea')
-        textarea.value = value
-        textarea.style.position = 'fixed'
-        textarea.style.opacity = '0'
-        document.body.appendChild(textarea)
-        textarea.focus()
-        textarea.select()
-        const legacyCopy = Reflect.get(document, 'execCommand')
-        if (typeof legacyCopy !== 'function' || !legacyCopy.call(document, 'copy')) {
-          throw new Error('Fallback copy method failed')
-        }
-        document.body.removeChild(textarea)
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
       }
 
       try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(content)
-        } else {
-          fallbackCopy(content)
-        }
-
+        await copyTextToClipboard(content)
         button.textContent = 'Copied'
       } catch {
-        try {
-          fallbackCopy(content)
-          button.textContent = 'Copied'
-        } catch {
-          button.textContent = 'Copy failed'
-        }
+        button.textContent = 'Copy failed'
       }
 
-      if (resetTimer) {
+      if (resetTimer !== undefined) {
         window.clearTimeout(resetTimer)
       }
-
       resetTimer = window.setTimeout(() => {
-        button.textContent = originalText ?? 'Copy for AI'
+        button.textContent = originalText
+        resetTimer = undefined
       }, 2000)
     })
   })

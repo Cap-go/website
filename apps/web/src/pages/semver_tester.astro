@@ -25,7 +25,9 @@ import Layout from '../layouts/Layout.astro'
           <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div>
               <div class="mb-2 flex items-center gap-2">
-                <label class="text-sm font-medium text-gray-700" for="version1">Native Baseline Version</label>
+                <label class="text-sm font-medium text-gray-700" for="version1">
+                  Native Baseline Version
+                </label>
                 <a
                   href="#local-version-guide"
                   class="inline-flex size-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none"
@@ -42,12 +44,16 @@ import Layout from '../layouts/Layout.astro'
                 aria-describedby="version1-help version1-status"
                 class="w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-lg focus:border-transparent focus:ring-2 focus:ring-gray-500 focus:outline-none"
               />
-              <p id="version1-help" class="mt-1 text-xs text-gray-500">The native version sent to Capgo as version_build, from config or native app metadata.</p>
+              <p id="version1-help" class="mt-1 text-xs text-gray-500">
+                The native version sent to Capgo as version_build, from config or native app metadata.
+              </p>
               <div id="version1-status" class="mt-1 text-sm" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
 
             <div>
-              <label class="mb-2 block text-sm font-medium text-gray-700" for="version2">Remote Version</label>
+              <label class="mb-2 block text-sm font-medium text-gray-700" for="version2">
+                Remote Version
+              </label>
               <input
                 type="text"
                 id="version2"
@@ -61,7 +67,13 @@ import Layout from '../layouts/Layout.astro'
 
           <!-- Advanced Settings Toggle -->
           <div class="border-t border-gray-200 pt-4">
-            <button type="button" id="advanced-toggle" class="flex w-full items-center justify-between rounded-md p-2 text-left hover:bg-gray-50">
+            <button
+              type="button"
+              id="advanced-toggle"
+              aria-expanded="false"
+              aria-controls="advanced-panel"
+              class="flex w-full items-center justify-between rounded-md p-2 text-left hover:bg-gray-50"
+            >
               <span class="text-sm font-medium text-gray-700">Advanced Settings</span>
               <svg
                 id="advanced-chevron"
@@ -126,8 +138,7 @@ import Layout from '../layouts/Layout.astro'
                           aria-checked="true"
                           aria-label="Allow updates for iOS"
                         >
-                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                          ></span>
+                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                         </button>
                       </div>
 
@@ -144,8 +155,7 @@ import Layout from '../layouts/Layout.astro'
                           aria-checked="true"
                           aria-label="Allow updates for Android"
                         >
-                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                          ></span>
+                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                         </button>
                       </div>
 
@@ -162,8 +172,7 @@ import Layout from '../layouts/Layout.astro'
                           aria-checked="true"
                           aria-label="Allow development build"
                         >
-                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                          ></span>
+                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                         </button>
                       </div>
 
@@ -180,8 +189,7 @@ import Layout from '../layouts/Layout.astro'
                           aria-checked="true"
                           aria-label="Allow Emulators"
                         >
-                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                          ></span>
+                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                         </button>
                       </div>
 
@@ -198,8 +206,7 @@ import Layout from '../layouts/Layout.astro'
                           aria-checked="true"
                           aria-label="Disable auto downgrade under native"
                         >
-                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                          ></span>
+                          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                         </button>
                       </div>
 
@@ -209,7 +216,9 @@ import Layout from '../layouts/Layout.astro'
                           id="update-strategy"
                           class="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-gray-500 focus:outline-none"
                         >
-                          <option value="major" selected>Major</option>
+                          <option value="major" selected>
+                            Major
+                          </option>
                           <option value="minor">Minor</option>
                           <option value="patch">Patch</option>
                           <option value="metadata">Metadata</option>
@@ -261,9 +270,8 @@ import Layout from '../layouts/Layout.astro'
                 version unless your build copies that value into config or native metadata.
               </p>
               <p>
-                Capgo still uses <code class="rounded bg-gray-100 px-1">version_name</code> to know which downloaded bundle is currently installed. Channel semver policies such as <code
-                  class="rounded bg-gray-100 px-1">major</code
-                >, <code class="rounded bg-gray-100 px-1">minor</code>, and
+                Capgo still uses <code class="rounded bg-gray-100 px-1">version_name</code> to know which downloaded bundle is currently installed. Channel semver policies such as{' '}
+                <code class="rounded bg-gray-100 px-1">major</code>, <code class="rounded bg-gray-100 px-1">minor</code>, and
                 <code class="rounded bg-gray-100 px-1">patch</code> compare the remote bundle against <code class="rounded bg-gray-100 px-1">version_build</code>.
               </p>
 
@@ -274,8 +282,12 @@ import Layout from '../layouts/Layout.astro'
                     Set <code class="rounded bg-gray-100 px-1">CapacitorUpdater.version</code> when you want one explicit version sent by the app.
                   </p>
                   <div class="mt-3 space-y-2 text-xs">
-                    <p><strong>Pro:</strong> easy to keep the same across iOS and Android builds.</p>
-                    <p><strong>Con:</strong> stale config can report the wrong version if you forget to update it before a native release.</p>
+                    <p>
+                      <strong>Pro:</strong> easy to keep the same across iOS and Android builds.
+                    </p>
+                    <p>
+                      <strong>Con:</strong> stale config can report the wrong version if you forget to update it before a native release.
+                    </p>
                   </div>
                 </div>
 
@@ -286,19 +298,29 @@ import Layout from '../layouts/Layout.astro'
                     <code class="rounded bg-gray-100 px-1">versionName</code>.
                   </p>
                   <div class="mt-3 space-y-2 text-xs">
-                    <p><strong>Pro:</strong> matches the binary users installed from TestFlight, App Store, Play Store, or internal testing.</p>
-                    <p><strong>Con:</strong> changing it requires a native build and can differ by platform if release settings drift.</p>
+                    <p>
+                      <strong>Pro:</strong> matches the binary users installed from TestFlight, App Store, Play Store, or internal testing.
+                    </p>
+                    <p>
+                      <strong>Con:</strong> changing it requires a native build and can differ by platform if release settings drift.
+                    </p>
                   </div>
                 </div>
 
                 <div class="rounded-md border border-gray-200 p-4">
                   <h3 class="font-medium text-gray-900">Bundle targeting</h3>
                   <p class="mt-2 text-xs text-gray-600">
-                    Compare it with remote bundle versions, channel semver rules, or metadata upload constraints such as <code class="rounded bg-gray-100 px-1">--min-update-version</code>. The channel must use <code class="rounded bg-gray-100 px-1">--disable-auto-update metadata</code>.
+                    Compare it with remote bundle versions, channel semver rules, or metadata upload constraints such as{' '}
+                    <code class="rounded bg-gray-100 px-1">--min-update-version</code>. The channel must use{' '}
+                    <code class="rounded bg-gray-100 px-1">--disable-auto-update metadata</code>.
                   </p>
                   <div class="mt-3 space-y-2 text-xs">
-                    <p><strong>Pro:</strong> prevents sending JavaScript that needs newer native code to old app binaries.</p>
-                    <p><strong>Con:</strong> rules that are too strict can block valid updates until the channel or bundle metadata is adjusted.</p>
+                    <p>
+                      <strong>Pro:</strong> prevents sending JavaScript that needs newer native code to old app binaries.
+                    </p>
+                    <p>
+                      <strong>Con:</strong> rules that are too strict can block valid updates until the channel or bundle metadata is adjusted.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -320,21 +342,31 @@ import Layout from '../layouts/Layout.astro'
               <path
                 fill-rule="evenodd"
                 d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </div>
           <div class="ml-3">
             <h3 class="text-sm font-medium text-gray-800">Why Capgo uses Semantic Versioning</h3>
             <div class="mt-2 text-sm text-gray-700">
               <p class="mb-2">
-                <a href="https://semver.org/" target="_blank" rel="noopener" class="underline">Semantic Versioning</a> is the most widely adopted versioning standard in software development.
-                By using semver, Capgo ensures compatibility and safety when delivering live updates to your Capacitor apps.
+                <a href="https://semver.org/" target="_blank" rel="noopener" class="underline">
+                  Semantic Versioning
+                </a>{' '}
+                is the most widely adopted versioning standard in software development. By using semver, Capgo ensures compatibility and safety when delivering live updates to your
+                Capacitor apps.
               </p>
               <p class="mb-2">The semver standard allows Capgo to understand exactly what changes are included in each update:</p>
               <ul class="ml-4 list-inside list-disc space-y-1">
-                <li><strong>Patch updates (1.0.0 → 1.0.1):</strong> Bug fixes, safe to apply automatically</li>
-                <li><strong>Minor updates (1.0.0 → 1.1.0):</strong> New features, backward compatible</li>
-                <li><strong>Major updates (1.0.0 → 2.0.0):</strong> Breaking changes, require native app store release</li>
+                <li>
+                  <strong>Patch updates (1.0.0 → 1.0.1):</strong> Bug fixes, safe to apply automatically
+                </li>
+                <li>
+                  <strong>Minor updates (1.0.0 → 1.1.0):</strong> New features, backward compatible
+                </li>
+                <li>
+                  <strong>Major updates (1.0.0 → 2.0.0):</strong> Breaking changes, require native app store release
+                </li>
               </ul>
               <p class="mt-2">
                 This prevents Capgo from ever sending an incompatible update to your native code, protecting your users from crashes and ensuring your app remains stable.
@@ -352,7 +384,8 @@ import Layout from '../layouts/Layout.astro'
               <path
                 fill-rule="evenodd"
                 d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </div>
           <div class="ml-3">
@@ -381,8 +414,7 @@ import Layout from '../layouts/Layout.astro'
                     </div>
                   </div>
                   <p class="mt-2 text-xs text-gray-600">
-                    <strong>Important:</strong> Build metadata is ignored in version precedence -
-                    <code>1.2.0+anything</code> equals <code>1.2.0</code> for Capgo's update logic.
+                    <strong>Important:</strong> Build metadata is ignored in version precedence -<code>1.2.0+anything</code> equals <code>1.2.0</code> for Capgo's update logic.
                   </p>
                 </div>
 
@@ -403,8 +435,7 @@ import Layout from '../layouts/Layout.astro'
                     </div>
                   </div>
                   <p class="mt-2 text-xs text-gray-600">
-                    <strong>Note:</strong> Pre-release versions have lower precedence -
-                    <code>1.3.0-beta.1 &lt; 1.3.0</code>
+                    <strong>Note:</strong> Pre-release versions have lower precedence -<code>1.3.0-beta.1 &lt; 1.3.0</code>
                   </p>
                 </div>
 
@@ -431,7 +462,8 @@ import Layout from '../layouts/Layout.astro'
               <path
                 fill-rule="evenodd"
                 d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </div>
           <div class="ml-3">
@@ -443,10 +475,18 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">🚀 Startup / Fast Development</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">0.1.0</code> - First MVP release</div>
-                      <div><code class="rounded bg-gray-200 px-1">0.2.0-beta.1</code> - New feature testing</div>
-                      <div><code class="rounded bg-gray-200 px-1">0.2.0+ui.v2</code> - UI redesign metadata</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.0.0</code> - Production ready</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">0.1.0</code> - First MVP release
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">0.2.0-beta.1</code> - New feature testing
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">0.2.0+ui.v2</code> - UI redesign metadata
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.0.0</code> - Production ready
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Use 0.x.x for pre-1.0 development, metadata for design tracking</p>
                   </div>
@@ -454,9 +494,15 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">🏢 Enterprise / Regulated</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">2.1.0</code> → Quarterly release</div>
-                      <div><code class="rounded bg-gray-200 px-1">2.1.1+sec.patch.cve2024</code> → Security patch with tracking</div>
-                      <div><code class="rounded bg-gray-200 px-1">2.2.0-rc.1+audit.ready</code> → Pre-audit release candidate</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">2.1.0</code> → Quarterly release
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">2.1.1+sec.patch.cve2024</code> → Security patch with tracking
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">2.2.0-rc.1+audit.ready</code> → Pre-audit release candidate
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Strict semver with compliance metadata</p>
                   </div>
@@ -464,9 +510,15 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">🎮 Gaming / Creative Apps</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">1.0.0+season.winter.2024</code> → Seasonal content</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.1.0+event.halloween</code> → Event-driven features</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.2.0+assets.hd.remaster</code> → Asset updates</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.0.0+season.winter.2024</code> → Seasonal content
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.1.0+event.halloween</code> → Event-driven features
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.2.0+assets.hd.remaster</code> → Asset updates
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Creative metadata for content tracking</p>
                   </div>
@@ -477,9 +529,15 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">⚡ Hotfix Strategy</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">1.2.0</code> → Current production</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.2.1-hotfix.payment</code> → Critical bug fix</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.2.1+urgent.20240315.1430</code> → Released with timestamp</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.2.0</code> → Current production
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.2.1-hotfix.payment</code> → Critical bug fix
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.2.1+urgent.20240315.1430</code> → Released with timestamp
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Pre-release for testing, metadata for deployment tracking</p>
                   </div>
@@ -487,9 +545,15 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">🌍 Multi-Platform Strategy</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">1.3.0+ios.optimized</code> → iOS-specific optimizations</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.3.0+android.material3</code> → Android design updates</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.3.0+web.pwa.ready</code> → PWA capabilities</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.3.0+ios.optimized</code> → iOS-specific optimizations
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.3.0+android.material3</code> → Android design updates
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.3.0+web.pwa.ready</code> → PWA capabilities
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Same version, platform-specific metadata</p>
                   </div>
@@ -497,9 +561,15 @@ import Layout from '../layouts/Layout.astro'
                   <div>
                     <h4 class="mb-2 font-medium text-gray-800">🔄 CI/CD Integration</h4>
                     <div class="space-y-1 text-xs">
-                      <div><code class="rounded bg-gray-200 px-1">1.4.0-alpha.1+build.123</code> → Automated pre-release</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.4.0+deploy.staging.456</code> → Staging deployment</div>
-                      <div><code class="rounded bg-gray-200 px-1">1.4.0+prod.final.789</code> → Production deployment</div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.4.0-alpha.1+build.123</code> → Automated pre-release
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.4.0+deploy.staging.456</code> → Staging deployment
+                      </div>
+                      <div>
+                        <code class="rounded bg-gray-200 px-1">1.4.0+prod.final.789</code> → Production deployment
+                      </div>
                     </div>
                     <p class="mt-1 text-xs text-gray-600">Automated versioning with deployment metadata</p>
                   </div>
@@ -511,7 +581,9 @@ import Layout from '../layouts/Layout.astro'
                 <ul class="mt-1 list-inside list-disc space-y-1">
                   <li>Use build metadata (+) for tracking, timestamps, or cosmetic info that doesn't affect compatibility</li>
                   <li>Use pre-release identifiers (-) for development channels that need different update precedence</li>
-                  <li>Combine both for maximum flexibility: <code>1.2.0-beta.1+ui.dark.theme.20240315</code></li>
+                  <li>
+                    Combine both for maximum flexibility: <code>1.2.0-beta.1+ui.dark.theme.20240315</code>
+                  </li>
                   <li>Remember: Capgo respects semver precedence rules, so plan your channel strategy accordingly</li>
                 </ul>
               </div>
@@ -528,7 +600,8 @@ import Layout from '../layouts/Layout.astro'
               <path
                 fill-rule="evenodd"
                 d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </div>
           <div class="ml-3">
@@ -541,8 +614,16 @@ import Layout from '../layouts/Layout.astro'
               <p>
                 For example, npm treats versions like <code class="rounded bg-yellow-200 px-1">1.0.0-alpha.1</code>
                 differently than the specification requires. See our
-                <a href="https://github.com/npm/node-semver/issues/376" target="_blank" rel="noopener" class="underline"> reported issue </a> and
-                <a href="https://github.com/npm/node-semver/pull/476" target="_blank" rel="noopener" class="underline"> attempted fix </a> that was never merged.
+                <a href="https://github.com/npm/node-semver/issues/376" target="_blank" rel="noopener" class="underline">
+                  {' '}
+                  reported issue{' '}
+                </a>{' '}
+                and
+                <a href="https://github.com/npm/node-semver/pull/476" target="_blank" rel="noopener" class="underline">
+                  {' '}
+                  attempted fix{' '}
+                </a>{' '}
+                that was never merged.
               </p>
             </div>
           </div>
@@ -649,7 +730,9 @@ import Layout from '../layouts/Layout.astro'
       <div class="mt-8 text-center text-sm text-gray-500">
         <p>
           This tool follows the official
-          <a href="https://semver.org/" target="_blank" rel="noopener" class="underline">Semantic Versioning specification</a>
+          <a href="https://semver.org/" target="_blank" rel="noopener" class="underline">
+            Semantic Versioning specification
+          </a>
           unlike npm's implementation.
         </p>
       </div>
@@ -717,17 +800,21 @@ import Layout from '../layouts/Layout.astro'
       }
     }
 
+    const NEUTRAL_RESULTS_HTML = '<div class="py-8 text-center text-gray-400">Enter two semantic versions to see comparison</div>'
+
     function compareVersions() {
       const version1 = (document.getElementById('version1') as HTMLInputElement).value.trim()
       const version2 = (document.getElementById('version2') as HTMLInputElement).value.trim()
+      const resultsDiv = document.getElementById('results') as HTMLElement
+      if (!resultsDiv) return
 
-      if (!version1 || !version2) return
+      if (!version1 || !version2) {
+        resultsDiv.innerHTML = NEUTRAL_RESULTS_HTML
+        return
+      }
 
       const valid1 = validateVersion(version1)
       const valid2 = validateVersion(version2)
-
-      const resultsDiv = document.getElementById('results') as HTMLElement
-      if (!resultsDiv) return
 
       if (!valid1.valid || !valid2.valid) {
         resultsDiv.innerHTML = `
@@ -999,6 +1086,7 @@ import Layout from '../layouts/Layout.astro'
     function toggleAdvancedSettings() {
       const panel = document.getElementById('advanced-panel') as HTMLElement
       const chevron = document.getElementById('advanced-chevron') as HTMLElement
+      const toggle = document.getElementById('advanced-toggle') as HTMLButtonElement | null
 
       if (!panel || !chevron) return
 
@@ -1007,9 +1095,11 @@ import Layout from '../layouts/Layout.astro'
       if (isHidden) {
         panel.classList.remove('hidden')
         chevron.classList.add('rotate-180')
+        toggle?.setAttribute('aria-expanded', 'true')
       } else {
         panel.classList.add('hidden')
         chevron.classList.remove('rotate-180')
+        toggle?.setAttribute('aria-expanded', 'false')
       }
     }
 

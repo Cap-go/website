@@ -9,8 +9,7 @@ import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwa
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const title = 'Find Your iPhone UDID Online, No Mac Needed (Free)'
-const description =
-  'Get your iPhone or iPad UDID in Safari in about a minute. No Mac, iTunes, Finder, or Xcode. Install a read-only profile, then copy your UDID with one tap.'
+const description = 'Get your iPhone or iPad UDID in Safari in about a minute. No Mac, iTunes, Finder, or Xcode. Install a read-only profile, then copy your UDID with one tap.'
 
 const certificateLink = (import.meta.env.PUBLIC_IOS_UDID_CERTIFICATE_LINK || '').trim()
 const profileDownloadHref = `/api/tools/ios-udid-finder/profile?routeLocale=${encodeURIComponent(Astro.locals.locale)}`
@@ -252,18 +251,28 @@ const secondaryButtonClass =
         <div>
           <nav aria-label="Breadcrumb" class="mb-6 text-sm text-slate-400">
             <ol class="flex flex-wrap items-center gap-2" role="list">
-              <li><a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, '')}>Home</a></li>
+              <li>
+                <a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, '')}>
+                  Home
+                </a>
+              </li>
               <li aria-hidden="true">/</li>
-              <li><a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, 'tools')}>Tools</a></li>
+              <li>
+                <a class="hover:text-white" href={getRelativeLocaleUrl(Astro.locals.locale, 'tools')}>
+                  Tools
+                </a>
+              </li>
               <li aria-hidden="true">/</li>
-              <li aria-current="page" class="text-slate-300">iOS UDID Finder</li>
+              <li aria-current="page" class="text-slate-300">
+                iOS UDID Finder
+              </li>
             </ol>
           </nav>
           <p class="text-sm font-semibold text-fuchsia-300">Free UDID lookup. No account, no computer.</p>
           <h1 class="mt-3 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">Find your iPhone or iPad UDID online</h1>
           <p class="mt-5 max-w-2xl text-lg leading-8 text-pretty text-slate-300">
-            Open this page in Safari on the device, tap Get my UDID, and install the profile in Settings. Safari then shows your UDID with a copy button. It takes about a
-            minute and needs no Mac, PC, cable, iTunes, or Xcode.
+            Open this page in Safari on the device, tap Get my UDID, and install the profile in Settings. Safari then shows your UDID with a copy button. It takes about a minute
+            and needs no Mac, PC, cable, iTunes, or Xcode.
           </p>
 
           <div data-show-for="ios-other" hidden class="mt-8 max-w-2xl rounded-2xl border border-amber-300/30 bg-amber-300/10 p-5" role="status">
@@ -272,7 +281,9 @@ const secondaryButtonClass =
               You are in <span data-browser-name>another browser</span>. iOS only hands profiles to Settings from Safari, so the download will not work here. Copy the link, then
               paste it in Safari.
             </p>
-            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>Copy page link</button>
+            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>
+              Copy page link
+            </button>
           </div>
 
           <div data-show-for="desktop" hidden class="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-white/5 p-5" role="status">
@@ -282,7 +293,9 @@ const secondaryButtonClass =
               <span class="max-lg:hidden">Scan the QR code with the iPhone camera, or copy the link and send it to the device.</span>
               <span class="lg:hidden">Copy the link and send it to the device, then open it in Safari.</span>
             </p>
-            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>Copy page link</button>
+            <button type="button" data-copy-page-link class={`mt-4 ${secondaryButtonClass}`}>
+              Copy page link
+            </button>
           </div>
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -293,22 +306,21 @@ const secondaryButtonClass =
             >
               Get my UDID
             </a>
-            {
-              certificateLink ? (
-                <a href={certificateLink} class={secondaryButtonClass}>
-                  Download trust certificate
-                </a>
-              ) : (
-                <a href="#how-to" class={secondaryButtonClass}>
-                  See the 4 steps
-                </a>
-              )
-            }
+            {certificateLink ? (
+              <a href={certificateLink} class={secondaryButtonClass}>
+                Download trust certificate
+              </a>
+            ) : (
+              <a href="#how-to" class={secondaryButtonClass}>
+                See the 4 steps
+              </a>
+            )}
           </div>
           <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-400">
-            iOS will ask to allow a configuration profile download. Tap Allow, then open Settings. The profile only reads device identifiers, and nothing is saved to a
-            database.
-            <a class={linkClass} href="#privacy">What it reads</a>
+            iOS will ask to allow a configuration profile download. Tap Allow, then open Settings. The profile only reads device identifiers, and nothing is saved to a database.
+            <a class={linkClass} href="#privacy">
+              What it reads
+            </a>
           </p>
         </div>
 
@@ -323,30 +335,27 @@ const secondaryButtonClass =
 
     <section id="how-to" class="py-16 sm:py-20" aria-labelledby="how-to-heading">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 id="how-to-heading" class="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">How to find your iPhone UDID without a Mac</h2>
+        <h2 id="how-to-heading" class="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+          How to find your iPhone UDID without a Mac
+        </h2>
         <p class="mt-4 max-w-2xl text-base leading-7 text-pretty text-slate-300">Four steps on the device itself. Each step names what you will see on screen.</p>
 
         <ol class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
-          {
-            howToSteps.map((step, index) => (
-              <li id={`step-${index + 1}`} class="flex gap-4 border-t border-white/10 pt-6">
-                <span
-                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-400/15 text-sm font-semibold text-fuchsia-200 tabular-nums"
-                  aria-hidden="true"
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 class="text-lg font-semibold text-white">{step.name}</h3>
-                  <p class="mt-2 text-base leading-7 text-pretty text-slate-300">{step.text}</p>
-                  <p class="mt-3 text-sm leading-6 text-slate-400">
-                    <span class="font-semibold text-slate-300">On screen: </span>
-                    {stepScreens[index]}
-                  </p>
-                </div>
-              </li>
-            ))
-          }
+          {howToSteps.map((step, index) => (
+            <li id={`step-${index + 1}`} class="flex gap-4 border-t border-white/10 pt-6">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-400/15 text-sm font-semibold text-fuchsia-200 tabular-nums" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div>
+                <h3 class="text-lg font-semibold text-white">{step.name}</h3>
+                <p class="mt-2 text-base leading-7 text-pretty text-slate-300">{step.text}</p>
+                <p class="mt-3 text-sm leading-6 text-slate-400">
+                  <span class="font-semibold text-slate-300">On screen: </span>
+                  {stepScreens[index]}
+                </p>
+              </div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -407,7 +416,10 @@ const secondaryButtonClass =
           </ol>
           <p class="mt-6 text-base leading-7 text-pretty text-slate-300">
             Apple allows up to 100 devices of each type per membership year. Need a signing certificate first? Use the
-            <a class={linkClass} href={getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-certificate-generator')}>iOS certificate generator</a>.
+            <a class={linkClass} href={getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-certificate-generator')}>
+              iOS certificate generator
+            </a>
+            .
           </p>
         </article>
 
@@ -415,14 +427,12 @@ const secondaryButtonClass =
           <h2 class="text-3xl font-semibold tracking-tight text-balance text-white">Other ways to find a UDID</h2>
           <p class="mt-4 text-base leading-7 text-slate-400">If you already have a computer and a cable at hand, these work too.</p>
           <dl class="mt-6 divide-y divide-white/10 text-base leading-7">
-            {
-              otherMethods.map((method) => (
-                <div class="py-4 first:pt-0 last:pb-0">
-                  <dt class="font-semibold text-white">{method.name}</dt>
-                  <dd class="mt-1 text-pretty text-slate-300">{method.text}</dd>
-                </div>
-              ))
-            }
+            {otherMethods.map((method) => (
+              <div class="py-4 first:pt-0 last:pb-0">
+                <dt class="font-semibold text-white">{method.name}</dt>
+                <dd class="mt-1 text-pretty text-slate-300">{method.text}</dd>
+              </div>
+            ))}
           </dl>
         </article>
       </div>
@@ -432,23 +442,17 @@ const secondaryButtonClass =
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <h2 class="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">UDID profile not working?</h2>
         <dl class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
-          {
-            troubleshooting.map((item) => (
-              <div class="border-t border-white/10 pt-6">
-                <dt class="text-base font-semibold text-white">{item.error}</dt>
-                <dd class="mt-2 text-base leading-7 text-pretty text-slate-300">{item.fix}</dd>
-              </div>
-            ))
-          }
+          {troubleshooting.map((item) => (
+            <div class="border-t border-white/10 pt-6">
+              <dt class="text-base font-semibold text-white">{item.error}</dt>
+              <dd class="mt-2 text-base leading-7 text-pretty text-slate-300">{item.fix}</dd>
+            </div>
+          ))}
         </dl>
       </div>
     </section>
 
-    <ToolFaq
-      items={faqItems}
-      title="UDID lookup FAQ"
-      intro="What a UDID is, how to get it on an iPhone or iPad, what the profile does, and how developers register the device."
-    />
+    <ToolFaq items={faqItems} title="UDID lookup FAQ" intro="What a UDID is, how to get it on an iPhone or iPad, what the profile does, and how developers register the device." />
 
     <ToolNativeBuildCta
       accent="fuchsia"
@@ -462,6 +466,8 @@ const secondaryButtonClass =
 </Layout>
 
 <script>
+  import { copyTextToClipboard } from '../../../../../shared/clipboard.client'
+
   type DeviceKind = 'ios-safari' | 'ios-other' | 'desktop'
 
   const root = document.querySelector<HTMLElement>('#udid-finder')
@@ -498,18 +504,32 @@ const secondaryButtonClass =
     return /Safari\//.test(ua) ? { kind: 'ios-safari', browser: null } : { kind: 'ios-other', browser: null }
   }
 
+  const copyLinkTimers = new WeakMap<HTMLButtonElement, number>()
+
   async function copyPageLink(button: HTMLButtonElement): Promise<void> {
-    const original = button.textContent
+    if (!button.dataset.originalLabel) {
+      button.dataset.originalLabel = button.textContent || 'Copy page link'
+    }
+    const original = button.dataset.originalLabel
     const url = `${window.location.origin}${window.location.pathname}`
+
+    const pendingTimer = copyLinkTimers.get(button)
+    if (pendingTimer !== undefined) {
+      window.clearTimeout(pendingTimer)
+    }
+
     try {
-      await navigator.clipboard.writeText(url)
+      await copyTextToClipboard(url)
       button.textContent = 'Link copied'
     } catch {
-      window.prompt('Copy this link', url)
+      button.textContent = 'Copy failed'
     }
-    window.setTimeout(() => {
+
+    const timer = window.setTimeout(() => {
       button.textContent = original
+      copyLinkTimers.delete(button)
     }, 1800)
+    copyLinkTimers.set(button, timer)
   }
 
   if (root) {
@@ -530,6 +550,7 @@ const secondaryButtonClass =
       })
     }
     root.querySelectorAll<HTMLButtonElement>('[data-copy-page-link]').forEach((button) => {
+      button.dataset.originalLabel = button.textContent || 'Copy page link'
       button.addEventListener('click', () => void copyPageLink(button))
     })
   }

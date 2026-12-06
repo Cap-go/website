@@ -137,17 +137,45 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       <div class="data-shell">
         <div class="data-title-row">
           <h1>Live Updates</h1>
-          <p class="data-badge" data-status-badge data-tone={pending ? 'loading' : 'operational'}><span aria-hidden="true"></span> {pending ? 'Loading' : 'Operational'}</p>
+          <p class="data-badge" data-status-badge data-tone={pending ? 'loading' : 'operational'}>
+            <span aria-hidden="true"></span> {pending ? 'Loading' : 'Operational'}
+          </p>
         </div>
         <p class="data-summary">Global install success for the last 30 days. Each rate is one app, device, and UTC day, not a live queue, and not a build count.</p>
-        <p class="data-crosslink">Building binaries in the cloud? See <a class="data-inline-link" href={builderDataHref}>Native Build reliability data</a>.</p>
-        <p class="data-updated" data-updated aria-live="polite" translate="no">{updatedLabel}</p>
+        <p class="data-crosslink">
+          Building binaries in the cloud? See{' '}
+          <a class="data-inline-link" href={builderDataHref}>
+            Native Build reliability data
+          </a>
+          .
+        </p>
+        <p class="data-updated" data-updated aria-live="polite" translate="no">
+          {updatedLabel}
+        </p>
         <p class="data-sr-only" data-kpi-status aria-live="polite"></p>
         <div class="data-kpis" aria-label="Global reliability">
-          <div><p>Success</p><strong data-kpi="success-rate" translate="no">{formatRate(metrics.success_rate)}</strong></div>
-          <div><p>First try</p><strong data-kpi="first-try" translate="no">{formatRate(metrics.first_try_rate)}</strong></div>
-          <div><p>Rollback</p><strong data-kpi="rollback" translate="no">{formatRate(metrics.rollback_rate)}</strong></div>
-          <div><p>Window</p><strong>30 days</strong></div>
+          <div>
+            <p>Success</p>
+            <strong data-kpi="success-rate" translate="no">
+              {formatRate(metrics.success_rate)}
+            </strong>
+          </div>
+          <div>
+            <p>First try</p>
+            <strong data-kpi="first-try" translate="no">
+              {formatRate(metrics.first_try_rate)}
+            </strong>
+          </div>
+          <div>
+            <p>Rollback</p>
+            <strong data-kpi="rollback" translate="no">
+              {formatRate(metrics.rollback_rate)}
+            </strong>
+          </div>
+          <div>
+            <p>Window</p>
+            <strong>30 days</strong>
+          </div>
         </div>
       </div>
     </section>
@@ -165,56 +193,68 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
         <div class="data-cards">
           <article class="data-card" data-platform-card="ios">
             <h3>
-              <svg viewBox="0 0 24 24" aria-hidden="true"
-                ><path
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
                   fill="currentColor"
                   d="M16.4 12.7c0-2.4 2-3.4 2.1-3.5-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6.1-3.1.9-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2-.1 1.6-.8 3.1-.8s1.8.8 3.2.7c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.5-1-2.5-3.9zM14.3 5.9c.6-.8 1.1-1.9.9-3-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.8-.9 2.9 1.1.1 2.2-.5 2.9-1.4z"
-                ></path></svg
-              >
+                ></path>
+              </svg>
               iOS
             </h3>
             <div class="data-card-stats">
               <div>
                 <p>Success</p>
-                <strong data-kpi="ios-success" translate="no">{formatRate(ios.success_rate)}</strong>
+                <strong data-kpi="ios-success" translate="no">
+                  {formatRate(ios.success_rate)}
+                </strong>
                 <small>Last 30 days</small>
               </div>
               <div>
                 <p>Failure</p>
-                <strong data-kpi="ios-failure" data-tone="poor" translate="no">{formatRate(failureRate(ios.success_rate))}</strong>
+                <strong data-kpi="ios-failure" data-tone="poor" translate="no">
+                  {formatRate(failureRate(ios.success_rate))}
+                </strong>
                 <small data-top-failure="ios">{pending ? 'Loading…' : ios.top_failure ? `${getFailureReasonInfo(ios.top_failure.reason).label}` : 'No leading failure'}</small>
               </div>
             </div>
             <div class="data-spark" data-spark="ios" role="img" aria-label="iOS daily success">
-              {sparklineRows.map((row) => <i data-tone={sparkTone(row.ios)} data-tip={sparkTip(row.date, row.ios)} />)}
+              {sparklineRows.map((row) => (
+                <i data-tone={sparkTone(row.ios)} data-tip={sparkTip(row.date, row.ios)} />
+              ))}
             </div>
           </article>
           <article class="data-card" data-platform-card="android">
             <h3>
-              <svg viewBox="0 0 24 24" aria-hidden="true"
-                ><path
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
                   fill="currentColor"
                   d="M17.6 9.5h.1c.8 0 1.4.6 1.4 1.4v6.4c0 .8-.6 1.4-1.4 1.4h-.1v2.2c0 .8-.6 1.4-1.4 1.4s-1.4-.6-1.4-1.4v-2.2H10.2v2.2c0 .8-.6 1.4-1.4 1.4s-1.4-.6-1.4-1.4v-2.2h-.1c-.8 0-1.4-.6-1.4-1.4v-6.4c0-.8.6-1.4 1.4-1.4h10.3zM7.4 4.8l.8 1.4c1.1-.6 2.4-.9 3.8-.9s2.7.3 3.8.9l.8-1.4c.2-.4.7-.5 1.1-.3.4.2.5.7.3 1.1l-.7 1.3C18.6 8 19.5 9.6 19.5 11.4H4.5c0-1.8.9-3.4 2.3-4.5l-.7-1.3c-.2-.4-.1-.9.3-1.1.4-.2.9-.1 1.1.3zM9 12.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
-                ></path></svg
-              >
+                ></path>
+              </svg>
               Android
             </h3>
             <div class="data-card-stats">
               <div>
                 <p>Success</p>
-                <strong data-kpi="android-success" translate="no">{formatRate(android.success_rate)}</strong>
+                <strong data-kpi="android-success" translate="no">
+                  {formatRate(android.success_rate)}
+                </strong>
                 <small>Last 30 days</small>
               </div>
               <div>
                 <p>Failure</p>
-                <strong data-kpi="android-failure" data-tone="poor" translate="no">{formatRate(failureRate(android.success_rate))}</strong>
-                <small data-top-failure="android"
-                  >{pending ? 'Loading…' : android.top_failure ? `${getFailureReasonInfo(android.top_failure.reason).label}` : 'No leading failure'}</small
-                >
+                <strong data-kpi="android-failure" data-tone="poor" translate="no">
+                  {formatRate(failureRate(android.success_rate))}
+                </strong>
+                <small data-top-failure="android">
+                  {pending ? 'Loading…' : android.top_failure ? `${getFailureReasonInfo(android.top_failure.reason).label}` : 'No leading failure'}
+                </small>
               </div>
             </div>
             <div class="data-spark" data-spark="android" role="img" aria-label="Android daily success">
-              {sparklineRows.map((row) => <i data-tone={sparkTone(row.android)} data-tip={sparkTip(row.date, row.android)} />)}
+              {sparklineRows.map((row) => (
+                <i data-tone={sparkTone(row.android)} data-tip={sparkTip(row.date, row.android)} />
+              ))}
             </div>
           </article>
         </div>
@@ -238,34 +278,55 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
         <div class="data-trend" data-trend>
           <div class="data-trend-head">
             <p>Install success</p>
-            <p class="data-sr-only" id="trend-window-label">Trend window</p>
+            <p class="data-sr-only" id="trend-window-label">
+              Trend window
+            </p>
             <div class="data-periods" role="group" aria-labelledby="trend-window-label">
-              {
-                TREND_RANGE_OPTIONS.map((option) => (
-                  <button type="button" data-trend-range={option.key} aria-pressed={option.key === '1m' ? 'true' : 'false'}>
-                    {option.label}
-                  </button>
-                ))
-              }
+              {TREND_RANGE_OPTIONS.map((option) => (
+                <button type="button" data-trend-range={option.key} aria-pressed={option.key === '1m' ? 'true' : 'false'}>
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
           <div class="data-chart-skeleton" data-daily-skeleton aria-hidden="true" hidden={chartRows.length > 0}>
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
           </div>
           <div class="data-trend-plot" translate="no">
             <svg class="data-trend-svg" data-trend-svg viewBox="0 0 800 260" role="img" aria-label="iOS and Android install success">
               <line x1="44" y1="16" x2="784" y2="16"></line>
               <line x1="44" y1="124" x2="784" y2="124"></line>
               <line x1="44" y1="232" x2="784" y2="232"></line>
-              <text data-trend-max x="0" y="20">{formatRate(chartRange.max)}</text>
-              <text data-trend-mid x="0" y="128">{formatRate(chartMid)}</text>
-              <text data-trend-min x="0" y="236">{formatRate(chartRange.min)}</text>
+              <text data-trend-max x="0" y="20">
+                {formatRate(chartRange.max)}
+              </text>
+              <text data-trend-mid x="0" y="128">
+                {formatRate(chartMid)}
+              </text>
+              <text data-trend-min x="0" y="236">
+                {formatRate(chartRange.min)}
+              </text>
               <polyline data-trend-line="ios" points={iosChart}></polyline>
               <polyline data-trend-line="android" points={androidChart}></polyline>
               <g data-trend-markers="ios"></g>
               <g data-trend-markers="android"></g>
-              <text data-trend-start x="44" y="256">{chartRows[0]?.date ?? ''}</text>
-              <text data-trend-end x="784" y="256" text-anchor="end">{chartRows.at(-1)?.date ?? ''}</text>
+              <text data-trend-start x="44" y="256">
+                {chartRows[0]?.date ?? ''}
+              </text>
+              <text data-trend-end x="784" y="256" text-anchor="end">
+                {chartRows.at(-1)?.date ?? ''}
+              </text>
             </svg>
             <div
               class="data-trend-overlay"
@@ -284,7 +345,9 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
             <span data-legend="android">Android</span>
           </div>
         </div>
-        <p class="data-empty" data-daily-empty aria-live="polite" hidden={!pending && chartRows.length > 0}>{pending ? 'Loading install success trend…' : ''}</p>
+        <p class="data-empty" data-daily-empty aria-live="polite" hidden={!pending && chartRows.length > 0}>
+          {pending ? 'Loading install success trend…' : ''}
+        </p>
       </div>
     </section>
 
@@ -304,12 +367,16 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
             <div class="data-card-stats">
               <div>
                 <p>Success</p>
-                <strong data-kpi="zip-success" translate="no">{formatRate(metrics.zip_success_rate)}</strong>
+                <strong data-kpi="zip-success" translate="no">
+                  {formatRate(metrics.zip_success_rate)}
+                </strong>
                 <small>Last 30 days</small>
               </div>
               <div>
                 <p>Failure</p>
-                <strong data-kpi="zip-failure" data-tone="poor" translate="no">{formatRate(failureRate(metrics.zip_success_rate))}</strong>
+                <strong data-kpi="zip-failure" data-tone="poor" translate="no">
+                  {formatRate(failureRate(metrics.zip_success_rate))}
+                </strong>
               </div>
             </div>
           </article>
@@ -318,12 +385,16 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
             <div class="data-card-stats">
               <div>
                 <p>Success</p>
-                <strong data-kpi="delta-success" translate="no">{formatRate(metrics.delta_success_rate)}</strong>
+                <strong data-kpi="delta-success" translate="no">
+                  {formatRate(metrics.delta_success_rate)}
+                </strong>
                 <small>Last 30 days</small>
               </div>
               <div>
                 <p>Failure</p>
-                <strong data-kpi="delta-failure" data-tone="poor" translate="no">{formatRate(failureRate(metrics.delta_success_rate))}</strong>
+                <strong data-kpi="delta-failure" data-tone="poor" translate="no">
+                  {formatRate(failureRate(metrics.delta_success_rate))}
+                </strong>
               </div>
             </div>
           </article>
@@ -352,20 +423,18 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
               </tr>
             </thead>
             <tbody data-countries translate="no">
-              {
-                metrics.countries.map((item) => {
-                  const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
-                  const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
-                  return (
-                    <tr>
-                      <th scope="row">{labelForKey('country', item.key)}</th>
-                      <td>{formatPct(item.share)}</td>
-                      <td data-tone={tone}>{formatPct(item.success_rate)}</td>
-                      <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
-                    </tr>
-                  )
-                })
-              }
+              {metrics.countries.map((item) => {
+                const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
+                const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
+                return (
+                  <tr>
+                    <th scope="row">{labelForKey('country', item.key)}</th>
+                    <td>{formatPct(item.share)}</td>
+                    <td data-tone={tone}>{formatPct(item.success_rate)}</td>
+                    <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -396,20 +465,18 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
               </tr>
             </thead>
             <tbody data-platforms translate="no">
-              {
-                metrics.platforms.map((item) => {
-                  const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
-                  const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
-                  return (
-                    <tr>
-                      <th scope="row">{labelForKey('platform', item.key)}</th>
-                      <td>{formatPct(item.share)}</td>
-                      <td data-tone={tone}>{formatPct(item.success_rate)}</td>
-                      <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
-                    </tr>
-                  )
-                })
-              }
+              {metrics.platforms.map((item) => {
+                const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
+                const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
+                return (
+                  <tr>
+                    <th scope="row">{labelForKey('platform', item.key)}</th>
+                    <td>{formatPct(item.share)}</td>
+                    <td data-tone={tone}>{formatPct(item.success_rate)}</td>
+                    <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -425,41 +492,46 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
           <p class="data-eyebrow">Failures</p>
           <h2 id="failures-title">Top failure reasons</h2>
           <p class="data-sr-only" data-failures-status aria-live="polite"></p>
-          <p class="data-copy" data-failures-lead translate="no">{topFailureLead}</p>
+          <p class="data-copy" data-failures-lead translate="no">
+            {topFailureLead}
+          </p>
           <p class="data-copy data-copy-secondary">
             Many failures are normal on real devices: flaky networks, intentional channel policies, and automatic rollbacks all show up here. We keep the list public so you can
             trust the numbers.
           </p>
           <p class="data-copy data-copy-secondary">
-            Code meanings follow our <a class="data-inline-link" href="/docs/webapp/logs/">logs docs</a>. Cloud build success rates live on <a
-              class="data-inline-link"
-              href={builderDataHref}>Native Build data</a
-            >.
+            Code meanings follow our{' '}
+            <a class="data-inline-link" href="/docs/webapp/logs/">
+              logs docs
+            </a>
+            . Cloud build success rates live on{' '}
+            <a class="data-inline-link" href={builderDataHref}>
+              Native Build data
+            </a>
+            .
           </p>
         </div>
         <ol class="data-failures" data-failures aria-live="polite" translate="no">
-          {
-            metrics.failures.length
-              ? metrics.failures.map((item, index) => {
-                  const info = getFailureReasonInfo(item.reason)
-                  return (
-                    <li>
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                      <div class="data-failure-copy">
-                        <strong>{info.label}</strong>
-                        <p>{info.explanation}</p>
-                      </div>
-                      <b>{Math.ceil(item.share)}%</b>
-                      <i aria-hidden="true">
-                        <em style={`--share: ${item.share}%`} />
-                      </i>
-                    </li>
-                  )
-                })
-              : pending
-                ? [<li class="data-empty">Loading failure mix…</li>]
-                : [<li class="data-empty">No failures in this window.</li>]
-          }
+          {metrics.failures.length
+            ? metrics.failures.map((item, index) => {
+                const info = getFailureReasonInfo(item.reason)
+                return (
+                  <li>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <div class="data-failure-copy">
+                      <strong>{info.label}</strong>
+                      <p>{info.explanation}</p>
+                    </div>
+                    <b>{Math.ceil(item.share)}%</b>
+                    <i aria-hidden="true">
+                      <em style={`--share: ${item.share}%`} />
+                    </i>
+                  </li>
+                )
+              })
+            : pending
+              ? [<li class="data-empty">Loading failure mix…</li>]
+              : [<li class="data-empty">No failures in this window.</li>]}
         </ol>
       </div>
     </section>
@@ -485,20 +557,18 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
               </tr>
             </thead>
             <tbody data-versions translate="no">
-              {
-                metrics.updater_versions.map((item) => {
-                  const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
-                  const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
-                  return (
-                    <tr>
-                      <th scope="row">{labelForKey('version', item.key)}</th>
-                      <td>{formatPct(item.share)}</td>
-                      <td data-tone={tone}>{formatPct(item.success_rate)}</td>
-                      <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
-                    </tr>
-                  )
-                })
-              }
+              {metrics.updater_versions.map((item) => {
+                const failure = item.top_failure ? getFailureReasonInfo(item.top_failure.reason) : null
+                const tone = item.success_rate === null ? undefined : item.success_rate >= 85 ? 'good' : item.success_rate >= 70 ? 'ok' : 'poor'
+                return (
+                  <tr>
+                    <th scope="row">{labelForKey('version', item.key)}</th>
+                    <td>{formatPct(item.share)}</td>
+                    <td data-tone={tone}>{formatPct(item.success_rate)}</td>
+                    <td title={failure?.explanation}>{failure ? `${failure.label} (${Math.ceil(item.top_failure!.share)}%)` : '—'}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -845,16 +915,14 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       if (trendStart) trendStart.textContent = formatTrendAxisLabel(rows[0]?.date ?? '', trendRange)
       if (trendEnd) trendEnd.textContent = formatTrendAxisLabel(rows.at(-1)?.date ?? '', trendRange)
       if (trendSvg) trendSvg.style.display = rows.length ? '' : 'none'
-      if (dailySkeleton) dailySkeleton.hidden = rows.length > 0
+      if (dailySkeleton) dailySkeleton.hidden = true
       if (dailyEmpty) {
         dailyEmpty.hidden = rows.length > 0
         dailyEmpty.textContent = 'Success-rate data is temporarily unavailable.'
       }
       if (dailyStatus) {
         const unit = trendRowUnit(rows, trendRange)
-        dailyStatus.textContent = rows.length
-          ? `Install success trend updated with ${rows.length} ${unit}${rows.length === 1 ? '' : 's'}`
-          : 'Install success trend unavailable'
+        dailyStatus.textContent = rows.length ? `Install success trend updated with ${rows.length} ${unit}${rows.length === 1 ? '' : 's'}` : 'Install success trend unavailable'
       }
       trendRows = rows
       clearTrendSelection()
@@ -955,6 +1023,8 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
 
     function renderUnavailable() {
       latestMetrics = null
+      trendRows = []
+      clearTrendSelection()
       if (updated) updated.textContent = 'Delivery data is temporarily unavailable. Check back shortly.'
       if (statusBadge) {
         statusBadge.dataset.tone = 'unavailable'
@@ -962,6 +1032,7 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       }
       if (trendSvg) trendSvg.style.display = 'none'
       if (dailySkeleton) dailySkeleton.hidden = true
+      if (trendOverlay) trendOverlay.hidden = true
       if (dailyEmpty) {
         dailyEmpty.hidden = false
         dailyEmpty.textContent = 'Success-rate data is temporarily unavailable.'
@@ -977,6 +1048,8 @@ const builderDataHref = getRelativeLocaleUrl(Astro.locals.locale, 'builder-data'
       if (iosFailureKpi) iosFailureKpi.textContent = '—'
       if (androidSuccessKpi) androidSuccessKpi.textContent = '—'
       if (androidFailureKpi) androidFailureKpi.textContent = '—'
+      if (iosTopFailure) iosTopFailure.textContent = 'Unavailable'
+      if (androidTopFailure) androidTopFailure.textContent = 'Unavailable'
       if (zipSuccessKpi) zipSuccessKpi.textContent = '—'
       if (zipFailureKpi) zipFailureKpi.textContent = '—'
       if (deltaSuccessKpi) deltaSuccessKpi.textContent = '—'

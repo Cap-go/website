@@ -151,6 +151,8 @@ const content = {
 </style>
 
 <script>
+  import { copyTextToClipboard } from '../../../shared/clipboard.client'
+
   const typed = document.querySelector<HTMLElement>('[data-typed]')
   const words = ['@agent', 'install capgo', 'ship an update', 'build for ios']
   if (typed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -177,14 +179,27 @@ const content = {
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
     const status = document.querySelector<HTMLElement>('[data-copy-status]')
+    const label = button.querySelector<HTMLElement>('[data-copy-label]')
+    const originalLabel = label?.textContent || 'Copy prompt'
+    let resetTimer: number | undefined
+
     button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(button.dataset.copy ?? '')
-      const label = button.querySelector<HTMLElement>('[data-copy-label]')
-      if (label) label.textContent = 'Copied'
-      if (status) status.textContent = 'Prompt copied'
-      ;(window as any).posthog?.capture('agents_prompt_copy', { location: 'for-agents' })
-      setTimeout(() => {
-        if (label) label.textContent = 'Copy prompt'
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+      }
+
+      try {
+        await copyTextToClipboard(button.dataset.copy ?? '')
+        if (label) label.textContent = 'Copied'
+        if (status) status.textContent = 'Prompt copied'
+        ;(window as any).posthog?.capture('agents_prompt_copy', { location: 'for-agents' })
+      } catch {
+        if (label) label.textContent = 'Copy failed'
+        if (status) status.textContent = 'Copy failed'
+      }
+
+      resetTimer = window.setTimeout(() => {
+        if (label) label.textContent = originalLabel
       }, 2000)
     })
   })
