@@ -11,10 +11,10 @@ export const otakitIncludedInPrice: IncludedInPriceBlock = {
     capgoVs('Included (pay per updates delivered)', F.liveUpdates, V.onEveryPlan),
     capgoVs('Not listed on their pricing page', F.nativeBuilds, V.buildMinutes),
     capgoVs('Not listed on their pricing page', F.appStorePublishing, V.onEveryPlan),
-    capgoVs('Listed on otakit.app/#pricing: Real-time analytics', F.observe, V.observeLimits),
-    capgoVs('Listed on otakit.app/#pricing: Free push notifications', F.pushNotifications, V.pushUnlimited),
+    capgoVs('OtaKit: real-time analytics listed on otakit.app/#pricing', F.observe, V.observeLimits),
+    capgoVs('OtaKit: free push notifications listed on otakit.app/#pricing', F.pushNotifications, V.pushUnlimited),
     capgoVs('Listed on otakit.app product page', F.channelsRollouts, V.included),
-    capgoVs('Pricing page: no bandwidth or storage fees listed', F.bandwidthOrStorage, V.bandwidthUnlimitedLong),
+    capgoVs('Pricing page: no bandwidth or storage fees listed', F.bandwidthOrStorage, V.capgoBandwidthStorage),
   ],
   gapNote:
     'OtaKit charges for updates delivered and lists real-time analytics and free push notifications on otakit.app/#pricing. Capgo adds native builds and store publishing on paid plans. OtaKit is often lower on raw price at 100K and 1M users when assuming four releases per month.',
@@ -30,7 +30,7 @@ export const otakitIncludedInPriceDetailed: IncludedInPriceBlock = {
     capgoVs(
       'Pricing page: no bandwidth charges or storage fees listed',
       F.bandwidthOrStorage,
-      V.bandwidthUnlimitedLong,
+      V.capgoBandwidthStorage,
     ),
   ],
   gapNote:

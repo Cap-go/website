@@ -7,7 +7,7 @@ import {
 } from '@/data/comparison/capgoIncludedCopy'
 
 const HOTCODEPUSH_ANALYTICS =
-  'Listed: OTA update analytics (applied, failed, skipped, rolled back) per hotcodepush.com/features/analytics'
+  'HotCodePush: OTA update analytics (applied, failed, skipped, rolled back) per hotcodepush.com/features/analytics'
 
 export const hotcodepushIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'HotCodePush',
