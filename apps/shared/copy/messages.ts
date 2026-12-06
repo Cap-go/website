@@ -580,7 +580,7 @@ const messages = {
   application_definition: '<strong>Application</strong> means the software program provided by the Company downloaded by You on any electronic device named {brand}.',
   application_definition_refund: 'Application means the software program provided by the Company downloaded by You on any electronic device, named $1',
   apps: 'Apps',
-  apps_with_20m_users: 'Apps with 20M+ users',
+  apps_with_20m_users: 'Apps with 20M+ installs',
   architecture_review_optimization: 'Architecture review, performance optimization, and strategic guidance for your mobile development team.',
   are_there_any_setup_fees_answer:
     "No setup fees, ever. All our pricing is transparent and includes everything you need to get started. All plans consist of a base plan price plus credit usage for any usage beyond your plan limits. Unlike other platforms in this space, we don't hide any costs - what you see is what you pay.",
@@ -3811,7 +3811,7 @@ const messages = {
   nav_cta_start_free: 'Start for free',
   direct_offer_cta_get_started: 'Choose a paid plan',
   direct_offer_cta_start_shipping: 'Start shipping now',
-  direct_offer_price_guarantee_note: 'From {price}/month. 14-day money-back guarantee. Cancel anytime.',
+  direct_offer_price_guarantee_note: 'From {price}/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
   direct_offer_monthly_start: 'Paid plans from {price} USD/month, billed monthly.',
   direct_offer_payment_step: 'Create your account, then choose a plan and pay. No free trial.',
   direct_offer_monthly_plans: 'See monthly plans',
@@ -6459,6 +6459,7 @@ const messages = {
   transparency_eyebrow: 'Open by default',
   transparency_metrics_aria: 'Daily live update success rate over the last 30 days',
   transparency_metrics_build_success: 'Native build success, last 30 days',
+  transparency_metrics_definition: 'Update rates count each app, device, and UTC day once over the last 30 days. Build success counts finished cloud builds.',
   transparency_metrics_first_try: 'Installed on first try',
   transparency_metrics_link: 'See the full breakdown',
   transparency_metrics_live: 'Live',
@@ -6647,7 +6648,7 @@ const messages = {
     'Every Capgo plan includes Native Builds alongside live updates, notifications, and Observe; plans differ by usage limits such as included native build minutes, not by locking builds behind a separate product tier. The Solo plan includes 60 minutes of native build time per month on the public pricing table. See the <a href="{nativeBuildUrl}">Capgo native build product page</a> and <a href="{buildDocsUrl}">Capgo CLI build reference</a> for setup and commands.',
   why_capgo_build_reason5_title: 'Native builds on the same subscription as live updates',
   why_capgo_build_seo_title: '5 reasons to build Capacitor apps with Capgo Build',
-  why_live_updates_commercial: 'From $14/month. 14-day money-back guarantee. Cancel anytime.',
+  why_live_updates_commercial: 'From $14/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
   why_live_updates_description:
@@ -6715,7 +6716,7 @@ const messages = {
   with_us: 'with us?',
   work_without_internet_connection: 'Work without internet connection',
   works_with_stack: 'Works with your stack',
-  worldwide_success_rate: 'worldwide success rate',
+  worldwide_success_rate: 'update success, last 30 days',
   written_by: 'Written by',
   yearly_plan: 'Yearly Plan',
   yearly_two_months_free: '2 months free',

@@ -121,6 +121,7 @@ const smallCards = [
               </div>
             ))}
           </dl>
+          <p class="mt-1 text-xs leading-5 text-gray-400">{m.transparency_metrics_definition({}, { locale })}</p>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
             <span class="text-gray-400" data-metrics-status aria-live="polite">
               {m.transparency_metrics_loading({}, { locale })}

@@ -5,11 +5,15 @@ import { customerApps, featuredCustomerLogos } from '@/config/customerApps'
 import dayjs from 'dayjs'
 import { siteMetrics } from '@/config/siteMetrics'
 import { getTotalStars } from '@/services/github'
+import transparency from '@/data/transparency.json'
+import { formatMetricPercent } from '@/lib/transparencyMetrics'
 
 // Same customer list as the top strip, so both show every logo in /public/logo_cloud.
 const appLogos = customerApps.map(({ name, icon }) => ({ name, slug: icon.replace('/logo_cloud/', '').replace('_logo.webp', '') }))
 const allLogos = [...featuredCustomerLogos, ...appLogos]
 // Without JS each row keeps its original slot count; with JS every logo is shown at the original scroll speed.
+// Same 30-day build-time snapshot as the live delivery metrics card, so the two success rates match.
+const updateSuccessRate = formatMetricPercent(transparency.metrics?.live?.success_rate)
 const wallRowSlots = [15, 14, 14]
 const appLogoRows = [0, 1, 2].map((row) => allLogos.filter((_, index) => index % 3 === row))
 
@@ -179,7 +183,7 @@ const totalStars = getTotalStars()
               <div class="text-sm font-semibold text-white">{m.active_users_up_to_date({}, { locale: Astro.locals.locale })}</div>
             </div>
             <div>
-              <div class="mb-2 text-4xl font-bold text-white sm:text-5xl">82%</div>
+              <div class="mb-2 text-4xl font-bold text-white sm:text-5xl">{updateSuccessRate}</div>
               <div class="text-sm font-semibold text-white">{m.worldwide_success_rate({}, { locale: Astro.locals.locale })}</div>
             </div>
           </div>
