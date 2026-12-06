@@ -262,7 +262,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
         text: 'A CTO went from zero to channel-based rollouts in less than a day, testing on their own device before production.',
         source: 'Nate van Jole, CTO',
       },
-      { metric: '1B+ per month', text: 'Updates delivered across more than 4,700 apps on the same platform that runs Capgo Builder.', source: 'Capgo platform data, 2026' },
+      { metric: '1B+ per month', text: 'Updates delivered across more than 5,700 apps on the same platform that runs Capgo Builder.', source: 'Capgo platform data, 2026' },
     ],
     link: { label: 'Read more Capgo customer reviews', href: '#testimonials' },
   },

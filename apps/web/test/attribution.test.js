@@ -421,7 +421,7 @@ test('direct-offer hero uses Start shipping now without step copy and preserves 
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
 
   expect(messages).toContain("direct_offer_cta_start_shipping: 'Start shipping now'")
-  expect(messages).toContain("direct_offer_price_guarantee_note: 'From {price}/month. 14-day money-back guarantee. Cancel anytime.'")
+  expect(messages).toContain("direct_offer_price_guarantee_note: 'From {price}/month billed monthly. 14-day money-back guarantee. Cancel anytime.'")
 
   expect(signupCta).toContain('m.direct_offer_cta_start_shipping')
   expect(signupCta).toContain('m.direct_offer_price_guarantee_note')
