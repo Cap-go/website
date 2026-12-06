@@ -40,7 +40,8 @@ Live updates (bundles, channels, devices, statistics), the console, API keys and
 ## Requirements
 
 - A Linux server, amd64 or arm64, with Docker and Docker Compose v2 (`docker compose`).
-- Memory and disk: {/* TODO(#125): measured numbers */}
+- Memory: the running stack uses about 450 MB on a new install (`db`, `workers` and `storage` about 130 MB each). Building the images, on the first run and on each upgrade, needs more. The build was tested with 8 GB.
+- Disk: about 12 GB free for the first build. The images take about 3 GB. The build cache takes about 8 GB, which `docker builder prune` frees after a build (the next build is then slower). The data of a new install takes about 80 MB and grows with your bundles and statistics.
 - A domain name (for example `capgo.example.com`) whose DNS record points at the server.
 - Ports 80 and 443 open to the internet. Let's Encrypt uses them to issue the certificate.
 - Git and OpenSSL.
@@ -54,7 +55,7 @@ Choose the domain carefully. Passkeys are bound to it: once users have registere
 
 <Steps>
 
-1. **Get the code at a release tag.** Releases are named `capgo-<version>` ([list of releases](https://github.com/Cap-go/capgo.app/releases)). Use a release that contains the `selfhost/compose.yml` file.
+1. **Get the code at a release tag.** Releases are named `capgo-<version>` ([list of releases](https://github.com/Cap-go/capgo.app/releases)). The stack is in every release from `capgo-24.23.0` on. The command below checks out the latest one.
 
    ```bash
    git clone https://github.com/Cap-go/capgo.app.git capgo
@@ -230,7 +231,36 @@ Compose names them after the project, `capgo`: for example `capgo_db-data`.
 
 ### Backup and restore
 
-{/* TODO(#125): tested backup and restore commands */}
+A backup is a copy of `.env` and of the five volumes. The stack is stopped while the volumes are copied, so the database files are consistent: Capgo is down for the time it takes to copy them.
+
+```bash
+docker compose stop
+mkdir -p backup && cp .env backup/
+for volume in db-data storage-data workers-data proxy-data proxy-config; do
+  docker run --rm -v "capgo_$volume:/volume:ro" -v "$PWD/backup:/backup" alpine \
+    tar -czf "/backup/$volume.tar.gz" -C /volume .
+done
+docker compose up -d
+```
+
+<Aside type="caution">
+`backup/.env` holds every password and secret of your installation. Store the backup away from the server and keep it as private as the server itself.
+</Aside>
+
+To restore, check out the same release as the backup (step 1 of [Install](#install)), put the `backup` folder in `selfhost`, and run:
+
+```bash
+cp backup/.env .env
+docker compose down
+docker compose create --build
+for volume in db-data storage-data workers-data proxy-data proxy-config; do
+  docker run --rm -v "capgo_$volume:/volume" -v "$PWD/backup:/backup:ro" alpine \
+    sh -c "find /volume -mindepth 1 -delete && tar -xzf /backup/$volume.tar.gz -C /volume"
+done
+docker compose up -d
+```
+
+`docker compose create` creates the containers and empty volumes without starting anything. The loop then replaces the content of each volume with the backup.
 
 ### Logs
 
