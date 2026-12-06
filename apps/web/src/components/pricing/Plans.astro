@@ -206,7 +206,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
                 <span class="sr-only">{`Start ${plan.name} free trial`}</span>
               </span>
-              <span data-direct-copy>
+              <span data-direct-copy data-nosnippet>
                 <span aria-hidden="true">{m.direct_offer_cta_get_started({}, { locale: Astro.locals.locale })}</span>
                 <span class="sr-only">{m.direct_offer_plan_cta_aria_label({ plan: plan.name }, { locale: Astro.locals.locale })}</span>
               </span>

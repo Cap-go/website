@@ -1,0 +1,262 @@
+---
+import '@/styles/lu-product.css'
+import '@/styles/compare-page.css'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
+import SignupCta from '@/components/SignupCta.astro'
+import Layout from '@/layouts/Layout.astro'
+import m from '@/copy/messages'
+import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
+import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
+import { cheapestIncludedBlocks } from '@/data/comparison/cheapestIncluded'
+
+const locale = Astro.locals.locale
+const config = Astro.locals.runtimeConfig.public
+const pageUrl = new URL(Astro.url.pathname, config.baseUrl).href
+const checkedOn = '2026-12-05'
+const title = `Capacitor live update pricing compared (2026): Capgo, Capawesome, HotCodePush, OtaKit | ${config.brand}`
+const description =
+  'Honest monthly cost table at 1K, 10K, 100K, and 1M users for Capacitor live updates. Capgo, Capawesome Cloud, HotCodePush, and OtaKit prices with sources and formulas.'
+const heading = 'Capacitor live update pricing compared (2026)'
+
+const faq = [
+  {
+    question: 'What is the cheapest live update service for Capacitor?',
+    answer:
+      'It depends on size. HotCodePush and OtaKit are often lowest at 1,000 and 10,000 users on this table. At 100,000 users, when assuming four releases per month (updates delivered = users × 4), OtaKit Pro ($25/mo billed yearly) is lowest; Capgo Team ($83/mo billed yearly) is less than Capawesome ($109) and HotCodePush ($100). At 1,000,000 users with the same release assumption, OtaKit is about $175/mo and Capgo Enterprise is $208/mo billed yearly. See the table on this page.',
+  },
+  {
+    question: 'Does Capgo have a free plan?',
+    answer: 'No. Capgo has a 14-day free trial with no credit card and optional pay-as-you-go prepaid credits from $5. There is no permanent free plan.',
+  },
+  {
+    question: 'Does Capgo charge for bandwidth?',
+    answer: 'No. Bandwidth is unlimited on every Capgo plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it or bills it.',
+  },
+]
+
+const content = {
+  title,
+  description,
+  canonical: pageUrl,
+  url: pageUrl,
+  image: `${config.baseUrl}/capgo_social.png`,
+  keywords:
+    'cheapest Capacitor live updates, Capacitor OTA pricing, Capgo vs HotCodePush price, Capawesome live updates cost, OtaKit pricing',
+  ldJSON: createLdJsonGraph(
+    config,
+    createWebPageLdJson(config, {
+      name: heading,
+      description,
+      url: pageUrl,
+      datePublished: `${checkedOn}T00:00:00Z`,
+      dateModified: `${checkedOn}T00:00:00Z`,
+      inLanguage: locale,
+    }),
+    {
+      includeOrganization: true,
+      additionalEntities: [
+        createItemListLdJson(config, {
+          url: pageUrl,
+          name: heading,
+          description,
+          items: [
+            { name: 'Capgo', url: config.baseUrl, description: 'Live updates, native builds, and store publishing for Capacitor.' },
+            { name: 'Capawesome Cloud', url: 'https://capawesome.io/cloud/', description: 'Standard plan includes MAU, builds, and publishing.' },
+            { name: 'HotCodePush', url: 'https://hotcodepush.com/', description: 'Device-based OTA from Capawesome.' },
+            { name: 'OtaKit', url: 'https://otakit.app/', description: 'Update-based OTA for Capacitor.' },
+          ],
+        }),
+        createFAQPageLdJson(config, { url: pageUrl, questions: faq }),
+      ],
+    },
+  ),
+}
+
+const breadcrumbs = [
+  { name: 'Home', url: getAbsoluteLocaleUrl(config.baseUrl, locale, '') },
+  { name: 'Best Capacitor live updates', url: getAbsoluteLocaleUrl(config.baseUrl, locale, 'best/capacitor-live-updates/') },
+  { name: 'Live update pricing', url: pageUrl },
+]
+---
+
+<Layout content={content}>
+  <div class="lu bg-ad cmp">
+    <section class="section hero cmp-hero bg-grid grain">
+      <div class="shell">
+        <PageBreadcrumbs items={breadcrumbs} class="mb-6" />
+        <h1 class="cmp-h1">{heading}</h1>
+        <p class="lead">
+          Plain list prices for Capacitor OTA at 1,000, 10,000, 100,000, and 1,000,000 monthly users. We show our math and link each vendor's own pricing page. Prices checked on {checkedOn}.
+        </p>
+        <p class="cmp-capgo-intro">{m.capgo_product_one_liner({}, { locale })}</p>
+        <div class="hero-ctas mt-6">
+          <SignupCta id="cheapest-live-updates-cta" align="start" />
+        </div>
+      </div>
+    </section>
+
+    {cheapestIncludedBlocks.map((block) => (
+      <IncludedInPriceSection block={block} checkedOn={checkedOn} />
+    ))}
+
+    <section class="section" id="price-table">
+      <div class="shell">
+        <div class="section-head section-head--wide">
+          <div class="eyebrow eyebrow--blue">List prices</div>
+          <h2 class="h2-section">Monthly cost by user count</h2>
+          <p class="lead">Sourced vendor math only. Use the included-in-the-price tables above for product scope.</p>
+        </div>
+        <div class="comp-wrap">
+          <table class="comp comp-prose cmp-table">
+            <caption class="cmp-caption">
+              Monthly list price snapshot. OtaKit assumes four releases per month (updates delivered = users × releases). Capawesome Standard spend limit must be raised above $0 for overage at 100K+.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Monthly users</th>
+                <th scope="col">Capgo</th>
+                <th scope="col">Capawesome Cloud</th>
+                <th scope="col">HotCodePush</th>
+                <th scope="col">OtaKit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1,000</th>
+                <td>
+                  <span class="cmp-cell-label">Capgo</span>
+                  about $3 pay as you go ($3 × 1) or Solo $14/mo monthly or $12/mo billed yearly
+                </td>
+                <td>
+                  <span class="cmp-cell-label">Capawesome Cloud</span>
+                  $19 Standard (10K MAU included)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">HotCodePush</span>
+                  $0 (first 1,000 devices free)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">OtaKit</span>
+                  $0 (within 5K updates/mo free tier)
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">10,000</th>
+                <td>
+                  <span class="cmp-cell-label">Capgo</span>
+                  Maker $39/mo monthly or $33/mo billed yearly or about $30 pay as you go ($3 × 10)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">Capawesome Cloud</span>
+                  $19 Standard (10K included)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">HotCodePush</span>
+                  $10 (vendor pricing slider)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">OtaKit</span>
+                  $10 Starter (40,000 updates)
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">100,000</th>
+                <td>
+                  <span class="cmp-cell-label">Capgo</span>
+                  Team $99/mo monthly or $83/mo billed yearly
+                </td>
+                <td>
+                  <span class="cmp-cell-label">Capawesome Cloud</span>
+                  $109 ($19 + 90 × $1 extra MAU)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">HotCodePush</span>
+                  $100 (vendor pricing slider)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">OtaKit</span>
+                  $25/mo Pro billed yearly (400K updates within 1M included)
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">1,000,000</th>
+                <td>
+                  <span class="cmp-cell-label">Capgo</span>
+                  Enterprise $249/mo monthly or $208/mo billed yearly
+                </td>
+                <td>
+                  <span class="cmp-cell-label">Capawesome Cloud</span>
+                  $1,009 ($19 + 990 × $1 extra MAU)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">HotCodePush</span>
+                  $1,000 (vendor pricing slider)
+                </td>
+                <td>
+                  <span class="cmp-cell-label">OtaKit</span>
+                  ~$175/mo est. ($25/mo Pro billed yearly + 3 × $50 one-time packs; 4M updates per OtaKit pricing table)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">Formulas (checked {checkedOn})</h2>
+        <ul class="cmp-list">
+          <li>
+            <strong>Capgo:</strong> plan tiers from <a href="https://capgo.app/pricing.md">capgo.app/pricing.md</a> or pay as you go at $3 per 1,000 MAU.
+          </li>
+          <li>
+            <strong>Capawesome:</strong> $19 Standard + max(0, users − 10,000) ÷ 1,000 × $1 from <a href="https://capawesome.io/pricing.md">capawesome.io/pricing.md</a>.
+          </li>
+          <li>
+            <strong>HotCodePush:</strong> free for up to 1,000 monthly active devices. Paid plans charge $1 per 1,000 monthly active devices, counting every device, with a $5 minimum paid invoice. The vendor pricing slider lists $10 at 10,000 devices, $100 at 100,000, and $1,000 at 1,000,000 on{' '}
+            <a href="https://hotcodepush.com/pricing">hotcodepush.com/pricing</a> (checked {checkedOn}).
+          </li>
+          <li>
+            <strong>OtaKit:</strong> updates/month = users × 4; free to 5,000 updates/month, $10/mo Starter to 100,000 updates. At 100,000 users (400,000 updates) Starter is insufficient; the table uses Pro at $25/mo billed yearly (1,000,000 updates included). Tier caps and Pro overage packs on{' '}
+            <a href="https://otakit.app/#pricing">otakit.app pricing</a> (checked {checkedOn}).
+          </li>
+        </ul>
+        </div>
+
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">How to read this table</h2>
+        <ul class="cmp-list">
+          <li>At 1,000 and 10,000 users, HotCodePush and OtaKit are usually lowest on this snapshot.</li>
+          <li>
+            At 100,000 users, when assuming four releases per month (updates delivered = users × 4), OtaKit Pro ($25/mo billed yearly) is lowest. Capgo Team ($83/mo billed yearly) is less than Capawesome Standard ($109) and HotCodePush ($100).
+          </li>
+          <li>
+            At 1,000,000 users with the same release assumption, OtaKit is about $175/mo versus Capgo Enterprise ($208/mo billed yearly). Capgo is still less than Capawesome ($1,009) and HotCodePush ($1,000).
+          </li>
+          <li>Capgo never bills bandwidth and can run on pay-as-you-go credits from $5 with no subscription.</li>
+          <li>Capgo includes native builds and store publishing on paid plans; HotCodePush and OtaKit are OTA only. Capawesome Standard also includes builds and publishing.</li>
+        </ul>
+        </div>
+
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">FAQ</h2>
+        <dl class="cmp-faq">
+          {faq.map((item) => (
+            <div>
+              <dt>{item.question}</dt>
+              <dd>{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+        </div>
+
+        <p class="mt-8">
+          <a href={getRelativeLocaleUrl(locale, 'best/capacitor-live-updates')}>Best Capacitor live update tools shortlist</a>
+          {' · '}
+          <a href={getRelativeLocaleUrl(locale, 'alternatives/capawesome')}>Capgo vs Capawesome</a>
+          {' · '}
+          <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush')}>Capgo vs HotCodePush</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</Layout>
