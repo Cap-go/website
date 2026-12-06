@@ -74,8 +74,8 @@ const secondaryButtonClass =
           Start again in Safari
         </a>
         <div id="clear-warning" hidden class="mt-8 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-5" role="alert">
-          <p class="text-base leading-7 text-amber-50">
-            Removed from this tab, but the server could not be reached to delete the short backup copy. It expires on its own within five minutes of the profile install.
+          <p id="clear-warning-text" class="text-base leading-7 text-amber-50">
+            The details could not be fully deleted. Try again, or close this tab. The server backup expires on its own within five minutes of the profile install.
           </p>
           <button
             type="button"
@@ -336,20 +336,34 @@ const secondaryButtonClass =
 
   const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
 
-  /** Reaches the result endpoint, which expires the five-minute backup cookie, and only confirms once it answered. */
-  async function clearBackupCookie(): Promise<void> {
-    const cleared = await fetchResultEndpoint()
-    if (clearWarning) clearWarning.hidden = cleared.ok
-    announce(cleared.ok ? 'Device details cleared.' : 'Removed from this tab. The server backup could not be deleted yet. It expires within five minutes.')
+  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
+
+  /**
+   * Deletes both copies: the tab's saved entry and the five-minute backup cookie (the result endpoint expires it).
+   * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
+   */
+  async function clearAllDetails(): Promise<void> {
+    const tabCleared = writeSession(null)
+    if (!tabCleared) sessionTrusted = false
+    render(null)
+    const serverCleared = (await fetchResultEndpoint()).ok
+
+    let message = 'Device details cleared.'
+    if (!tabCleared && !serverCleared) {
+      message = 'This tab could not delete its saved copy, and the server could not be reached. Close this tab. The server backup expires within five minutes.'
+    } else if (!tabCleared) {
+      message = 'This tab could not delete its saved copy. Close this tab to remove it.'
+    } else if (!serverCleared) {
+      message = 'Removed from this tab, but the server could not be reached to delete the short backup copy. It expires on its own within five minutes of the profile install.'
+    }
+
+    if (clearWarningText && message !== 'Device details cleared.') clearWarningText.textContent = message
+    if (clearWarning) clearWarning.hidden = tabCleared && serverCleared
+    announce(message)
   }
 
-  document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', async () => {
-    if (!writeSession(null)) sessionTrusted = false
-    render(null)
-    await clearBackupCookie()
-  })
-
-  document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearBackupCookie())
+  document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
+  document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
 
   // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
   // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
