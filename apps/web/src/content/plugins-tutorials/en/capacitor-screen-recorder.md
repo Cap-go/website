@@ -47,17 +47,21 @@ console.log('Recording saved to gallery');
 
 ### Detect screen capture
 
-Hide sensitive content while the OS records the screen. Requires plugin 9.1.0 or newer.
+Hide sensitive content while the OS records the screen. Requires plugin 9.1.0 or newer. On Android 15+ only OS-detected recordings are reported; mirroring tools such as scrcpy may be missed.
 
 ```typescript
 import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
 
-const { isCaptured } = await ScreenRecorder.getCaptureState();
-console.log('Captured now:', isCaptured);
-
+let gotEvent = false;
 await ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
+  gotEvent = true;
   console.log('Capture changed:', isCaptured);
 });
+
+const { isCaptured } = await ScreenRecorder.getCaptureState();
+if (!gotEvent) {
+  console.log('Captured now:', isCaptured);
+}
 ```
 
 Guide: /docs/plugins/screen-recorder/capture-state/
