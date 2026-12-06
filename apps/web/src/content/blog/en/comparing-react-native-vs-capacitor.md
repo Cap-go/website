@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2023-06-11T00:00:00.000Z
-updated_at: 2026-11-21T10:30:00.000Z
+updated_at: 2026-12-06T22:46:51.000Z
 head_image: /react_native_vs_react_capacitor.webp
 head_image_alt: "Comparing React Native vs Capacitor Capgo blog illustration"
 keywords: capacitor vs react native, react native vs capacitor, capacitor react, capacitor react native, capacitor js vs react native, capacitor alternatives, capacitor alternative, mobile app development, live updates, OTA updates, Capacitor 8, Expo, React Native New Architecture
