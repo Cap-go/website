@@ -421,6 +421,7 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     ])
 
     const docListeners = new Map<string, Listener[]>()
+    const docClickCaptureFlags: boolean[] = []
     const fakeWindow = {
       innerHeight: 800,
       location: {
@@ -432,10 +433,13 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     }
     const fakeDocument = {
       getElementById: (id: string) => byId.get(id) ?? null,
-      addEventListener: (type: string, fn: Listener) => {
+      addEventListener: (type: string, fn: Listener, options?: boolean | AddEventListenerOptions) => {
         const list = docListeners.get(type) ?? []
         list.push(fn)
         docListeners.set(type, list)
+        if (type === 'click') {
+          docClickCaptureFlags.push(typeof options === 'boolean' ? options : Boolean(options?.capture))
+        }
       },
     }
 
@@ -458,7 +462,8 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(items.get('fr')!.getAttribute('href')).toBe('/fr/docs/webapp/setup/?tab=npm#install-plugin')
 
-    // Outside click closes menu and resets aria-expanded
+    // Outside click uses capture phase (so Copy Page stopPropagation does not leave menu open) and resets aria-expanded
+    expect(docClickCaptureFlags).toContain(true)
     const outsideTarget = new FakeNode('div')
     for (const fn of docListeners.get('click') ?? []) {
       await fn({ target: outsideTarget })

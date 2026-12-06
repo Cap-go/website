@@ -113,7 +113,7 @@ const getLocalizedPath = (locale) => {
       const target = event.target
       if (target instanceof Node && (button.contains(target) || languageMenu.contains(target))) return
       closeMenu()
-    })
+    }, true)
 
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.key !== 'Escape' || languageMenu.classList.contains('hidden')) return
