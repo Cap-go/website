@@ -26,7 +26,7 @@ Treat this signal as a best effort. It helps you hide content during common reco
 
 ## Example
 
-Add a CSS rule that hides the sensitive parts of the page, then toggle it from the plugin. Register the listener before reading the current state, so a change during the first read is not missed. Keep the listener while the screen is shown, and remove it only when the screen unmounts.
+Add a CSS rule that hides the sensitive parts of the page, then toggle it from the plugin. Register the listener before reading the current state, so a change during the first read is not missed. Keep the listener while the screen is shown, and remove it only when the screen unmounts. If several screens watch at once, the class stays set until the last one unmounts.
 
 ```css
 body.hide-sensitive .sensitive {
@@ -42,57 +42,62 @@ function setSensitiveContentHidden(hidden: boolean) {
   document.body.classList.toggle('hide-sensitive', hidden);
 }
 
-// The mount that last applied a capture state owns the shared body class.
-let owner: symbol | undefined;
+// Capture state is global to the device, so every mounted screen applies the same value.
+// The body class is cleared only when the last watching screen unmounts.
+let mountedWatchers = 0;
 
 // Call when the screen mounts. Returns a cleanup function to call when it unmounts.
-async function watchScreenCapture(): Promise<() => Promise<void>> {
+function watchScreenCapture(): () => Promise<void> {
   if (Capacitor.getPlatform() === 'web') {
     return async () => {};
   }
 
-  const token = Symbol('capture-watcher');
-  let disposing = false;
+  mountedWatchers += 1;
+  let disposed = false;
+  let gotEvent = false;
   const apply = (hidden: boolean) => {
-    if (disposing) {
-      return;
+    // A late event or read from an unmounted screen must not touch the shared class.
+    if (!disposed) {
+      setSensitiveContentHidden(hidden);
     }
-    owner = token;
-    setSensitiveContentHidden(hidden);
   };
 
-  let gotEvent = false;
-  const handle = await ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
+  // Register the listener before the first read so a change during the read is not missed.
+  const ready = ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
     gotEvent = true;
     apply(isCaptured);
   });
-
-  const { isCaptured } = await ScreenRecorder.getCaptureState();
-  if (!gotEvent) {
-    apply(isCaptured);
-  }
+  void ready
+    .then(() => ScreenRecorder.getCaptureState())
+    .then(({ isCaptured }) => {
+      if (!gotEvent) {
+        apply(isCaptured);
+      }
+    })
+    .catch(() => {
+      // Keep the listener; the next change event updates the class.
+    });
 
   return async () => {
-    disposing = true;
-    await handle.remove();
-    // Reset only if no newer screen took over the body class meanwhile.
-    if (owner === token) {
-      owner = undefined;
+    if (disposed) {
+      return;
+    }
+    // Mark disposed and release the shared class before awaiting anything.
+    disposed = true;
+    mountedWatchers -= 1;
+    if (mountedWatchers === 0) {
       setSensitiveContentHidden(false);
+    }
+    try {
+      const handle = await ready;
+      await handle.remove();
+    } catch {
+      // The listener was never registered, so there is nothing to remove.
     }
   };
 }
 
-// Each mount keeps its own setup promise, so an unmount that beats setup still removes its own listener.
-function onMount(): () => Promise<void> {
-  const ready = watchScreenCapture();
-  return async () => {
-    const stop = await ready;
-    await stop();
-  };
-}
-
-// Usage: const onUnmount = onMount(); later, when the screen unmounts: await onUnmount();
+// Usage: const stopWatching = watchScreenCapture(); later, when the screen unmounts: await stopWatching();
 ```
 
 ## Notes
