@@ -15,6 +15,12 @@ afterEach(() => {
 
 function setupMockDocument(execCommandImpl: (command: string) => boolean) {
   const appended: Array<Record<string, unknown>> = []
+  let activeFocusRestores = 0
+  const triggerButton = {
+    focus() {
+      activeFocusRestores += 1
+    },
+  }
   const body = {
     appendChild(node: Record<string, unknown>) {
       node.parentNode = body
@@ -30,6 +36,7 @@ function setupMockDocument(execCommandImpl: (command: string) => boolean) {
   }
 
   globalThis.document = {
+    activeElement: triggerButton,
     body,
     createElement(tag: string) {
       const el: Record<string, unknown> = {
@@ -54,7 +61,7 @@ function setupMockDocument(execCommandImpl: (command: string) => boolean) {
     execCommand: execCommandImpl,
   } as unknown as Document
 
-  return { appended }
+  return { appended, getActiveFocusRestores: () => activeFocusRestores }
 }
 
 describe('clipboard.client', () => {
@@ -86,7 +93,7 @@ describe('clipboard.client', () => {
       writable: true,
     })
     let copiedCommand = ''
-    const { appended } = setupMockDocument((cmd) => {
+    const { appended, getActiveFocusRestores } = setupMockDocument((cmd) => {
       copiedCommand = cmd
       return true
     })
@@ -95,6 +102,7 @@ describe('clipboard.client', () => {
 
     expect(copiedCommand).toBe('copy')
     expect(appended).toHaveLength(0)
+    expect(getActiveFocusRestores()).toBe(1)
   })
 
   it('falls back to execCommand when writeText rejects and removes textarea', async () => {

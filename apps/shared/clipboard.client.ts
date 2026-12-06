@@ -1,4 +1,5 @@
 export function fallbackCopyText(value: string): void {
+  const previousActiveElement = document.activeElement as { focus?: () => void } | null
   const textarea = document.createElement('textarea')
   textarea.value = value
   textarea.setAttribute('readonly', 'true')
@@ -16,6 +17,9 @@ export function fallbackCopyText(value: string): void {
     }
   } finally {
     textarea.remove()
+    if (previousActiveElement && previousActiveElement !== textarea && typeof previousActiveElement.focus === 'function') {
+      previousActiveElement.focus()
+    }
   }
 }
 

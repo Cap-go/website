@@ -681,6 +681,7 @@ const skillCount = skills.length
 
       if (resetTimer !== undefined) {
         window.clearTimeout(resetTimer)
+        resetTimer = undefined
       }
 
       try {
@@ -690,8 +691,12 @@ const skillCount = skills.length
         if (label) label.textContent = 'Copy failed'
       }
 
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+      }
       resetTimer = window.setTimeout(() => {
         if (label) label.textContent = originalText
+        resetTimer = undefined
       }, 1600)
     })
   })

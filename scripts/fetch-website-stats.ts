@@ -109,6 +109,7 @@ async function main() {
   if (!live) {
     if (cached) {
       console.warn('Live fetch failed. Keeping existing website-stats.json cache.')
+      process.exitCode = 1
       return
     }
 

@@ -78,6 +78,7 @@ const { promptHtml, hidden = false } = Astro.props
 
       if (resetTimer !== undefined) {
         window.clearTimeout(resetTimer)
+        resetTimer = undefined
       }
 
       try {
@@ -87,8 +88,12 @@ const { promptHtml, hidden = false } = Astro.props
         button.textContent = 'Copy failed'
       }
 
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+      }
       resetTimer = window.setTimeout(() => {
         button.textContent = originalText
+        resetTimer = undefined
       }, 2000)
     })
   })

@@ -5717,6 +5717,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
           if (copied) {
             btn.classList.add('copied')
             if (isIcon) {
+              btn.textContent = originalText
               btn.setAttribute('aria-label', btn.getAttribute('data-copied') || 'Copied')
             } else {
               btn.textContent = btn.getAttribute('data-copied') || 'Copied'
@@ -5725,6 +5726,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             btn.classList.remove('copied')
             if (isIcon) {
               btn.setAttribute('aria-label', 'Copy failed')
+              btn.textContent = 'Copy failed'
             } else {
               btn.textContent = 'Copy failed'
             }
@@ -5732,11 +5734,11 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
 
           resetTimer = window.setTimeout(() => {
             btn.classList.remove('copied')
-            if (isIcon) {
-              if (originalAriaLabel !== null) btn.setAttribute('aria-label', originalAriaLabel)
-            } else {
-              btn.textContent = originalText
+            btn.textContent = originalText
+            if (isIcon && originalAriaLabel !== null) {
+              btn.setAttribute('aria-label', originalAriaLabel)
             }
+            resetTimer = undefined
           }, 1400)
         })
       })

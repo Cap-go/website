@@ -406,6 +406,7 @@ Set up the project so an AI agent can use Capgo's MCP release tools through inst
     const pendingTimer = resetTimers.get(button)
     if (pendingTimer !== undefined) {
       window.clearTimeout(pendingTimer)
+      resetTimers.delete(button)
     }
 
     try {
@@ -415,6 +416,10 @@ Set up the project so an AI agent can use Capgo's MCP release tools through inst
       button.textContent = 'Copy failed'
     }
 
+    const latestTimer = resetTimers.get(button)
+    if (latestTimer !== undefined) {
+      window.clearTimeout(latestTimer)
+    }
     const timer = window.setTimeout(() => {
       button.textContent = original
       resetTimers.delete(button)

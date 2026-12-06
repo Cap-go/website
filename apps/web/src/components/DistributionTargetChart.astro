@@ -200,11 +200,16 @@ const rootId = `${platform}-target-chart`
       return Number.isInteger(value) ? String(value) : value.toFixed(1)
     }
 
+    let percentNumberDirty = false
+
     function renderFromPercent(rawTarget: number, options: { syncNumberInput?: boolean } = {}) {
       const { syncNumberInput = true } = options
       const target = clampTarget(rawTarget)
       percentInput!.value = String(target)
-      if (percentNumber && syncNumberInput) percentNumber.value = formatTarget(target)
+      if (percentNumber && syncNumberInput) {
+        percentNumber.value = formatTarget(target)
+        percentNumberDirty = false
+      }
       percentInput!.setAttribute('aria-valuenow', String(target))
       const row = newestMeeting(target)
       if (!row) {
@@ -221,14 +226,17 @@ const rootId = `${platform}-target-chart`
 
     versionSelect.addEventListener('change', () => {
       if (syncing) return
+      percentNumberDirty = false
       renderFromVersion(versionSelect.value)
     })
 
     percentInput.addEventListener('input', () => {
+      percentNumberDirty = false
       renderFromPercent(Number(percentInput.value))
     })
 
     percentNumber?.addEventListener('input', () => {
+      percentNumberDirty = true
       const raw = percentNumber.value.trim()
       if (!raw || raw.endsWith('.')) return
       const parsed = Number(raw)
@@ -237,18 +245,23 @@ const rootId = `${platform}-target-chart`
     })
 
     const commitPercentNumber = () => {
+      percentNumberDirty = false
       const raw = percentNumber?.value.trim() ?? ''
       const parsed = raw ? Number(raw) : Number.NaN
       renderFromPercent(parsed, { syncNumberInput: true })
     }
 
     percentNumber?.addEventListener('change', commitPercentNumber)
-    percentNumber?.addEventListener('blur', commitPercentNumber)
+    percentNumber?.addEventListener('blur', () => {
+      if (!percentNumberDirty) return
+      commitPercentNumber()
+    })
 
     root.querySelectorAll<HTMLButtonElement>('[data-row-id]').forEach((button) => {
       button.addEventListener('click', () => {
         const id = button.dataset.rowId
         if (!id) return
+        percentNumberDirty = false
         syncing = true
         versionSelect.value = id
         syncing = false

@@ -168,6 +168,14 @@ describe('DistributionTargetChart Coyote Time and unreachable target selection',
     await percentNumber.dispatch('change')
     expect(percentNumber.value).toBe('95')
     expect(row16.getAttribute('aria-pressed')).toBe('true')
+
+    // Focusing and blurring the coverage number field without editing preserves a manual version selection
+    versionSelect.value = 'ios-17'
+    await versionSelect.dispatch('change')
+    expect(row17.getAttribute('aria-pressed')).toBe('true')
+    await percentNumber.dispatch('blur')
+    expect(row17.getAttribute('aria-pressed')).toBe('true')
+    expect(versionSelect.value).toBe('ios-17')
   })
 })
 
@@ -262,10 +270,14 @@ describe('data.astro and builder-data.astro skeleton and unavailable liveness gu
   it('hides dailySkeleton unconditionally in renderTrend and cleans up unavailable state on builder-data.astro', () => {
     const source = readFileSync(resolve(webRoot, 'src/pages/builder-data.astro'), 'utf8')
     expect(source).toContain('data-daily-empty')
-    expect(source).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
-    expect(source).not.toContain('if (dailySkeleton) dailySkeleton.hidden = rows.length > 0')
 
-    const unavailableBlock = source.slice(source.indexOf('function renderUnavailable()'), source.indexOf('async function fetchMetrics()'))
+    const renderTrendStart = source.indexOf('function renderTrend(')
+    const renderTrendEnd = source.indexOf('function renderUnavailable()')
+    const renderTrendBlock = source.slice(renderTrendStart, renderTrendEnd)
+    expect(renderTrendBlock).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
+    expect(renderTrendBlock).not.toContain('if (dailySkeleton) dailySkeleton.hidden = rows.length > 0')
+
+    const unavailableBlock = source.slice(renderTrendEnd, source.indexOf('async function fetchMetrics()'))
     expect(unavailableBlock).toContain('trendRows = []')
     expect(unavailableBlock).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
     expect(unavailableBlock).toContain('if (trendOverlay) trendOverlay.hidden = true')
@@ -278,10 +290,13 @@ describe('data.astro and builder-data.astro skeleton and unavailable liveness gu
 
   it('hides dailySkeleton unconditionally in renderTrend and cleans up unavailable state on data.astro', () => {
     const source = readFileSync(resolve(webRoot, 'src/pages/data.astro'), 'utf8')
-    expect(source).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
-    expect(source).not.toContain('if (dailySkeleton) dailySkeleton.hidden = rows.length > 0')
+    const renderTrendStart = source.indexOf('function renderTrend(')
+    const renderTrendEnd = source.indexOf('function renderUnavailable()')
+    const renderTrendBlock = source.slice(renderTrendStart, renderTrendEnd)
+    expect(renderTrendBlock).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
+    expect(renderTrendBlock).not.toContain('if (dailySkeleton) dailySkeleton.hidden = rows.length > 0')
 
-    const unavailableBlock = source.slice(source.indexOf('function renderUnavailable()'), source.indexOf('const METRICS_CACHE_KEY'))
+    const unavailableBlock = source.slice(renderTrendEnd, source.indexOf('const METRICS_CACHE_KEY'))
     expect(unavailableBlock).toContain('trendRows = []')
     expect(unavailableBlock).toContain('if (dailySkeleton) dailySkeleton.hidden = true')
     expect(unavailableBlock).toContain('if (trendOverlay) trendOverlay.hidden = true')

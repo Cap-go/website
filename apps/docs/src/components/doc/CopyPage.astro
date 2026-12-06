@@ -352,6 +352,7 @@ const translations = {
     }
 
     function fallbackCopy(value) {
+      const previousActiveElement = document.activeElement
       const textarea = document.createElement('textarea')
       textarea.value = value
       textarea.setAttribute('readonly', 'true')
@@ -368,10 +369,9 @@ const translations = {
           throw new Error('Fallback copy method also failed')
         }
       } finally {
-        if (typeof textarea.remove === 'function') {
-          textarea.remove()
-        } else {
-          textarea.parentNode?.removeChild(textarea)
+        textarea.remove()
+        if (previousActiveElement && previousActiveElement !== textarea && typeof previousActiveElement.focus === 'function') {
+          previousActiveElement.focus()
         }
       }
     }
@@ -387,6 +387,8 @@ const translations = {
       }
 
       clearResetTimer()
+      if (title) title.textContent = originalText
+      updateFeedback('')
 
       try {
         // Disable button during operation

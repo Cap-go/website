@@ -345,41 +345,53 @@ describe('InstallPromptForAIPanel.astro clipboard behavior', () => {
     copyBtn.closest = (sel: string) => (sel === '.ai-install-panel' ? panel : null)
     panel.querySelector = (sel: string) => (sel === 'pre code' ? code : null)
 
+    const activeTimers = new Map<number, () => void>()
     let clearedTimers = 0
-    let scheduledCb: (() => void) | undefined
     let timerId = 1
-    let shouldFail = false
+    const pendingResolvers: Array<{ resolve: () => void; reject: (err: Error) => void }> = []
 
     const fakeWindow = {
       setTimeout: (cb: () => void) => {
-        scheduledCb = cb
-        return timerId++
+        const id = timerId++
+        activeTimers.set(id, cb)
+        return id
       },
-      clearTimeout: () => {
+      clearTimeout: (id: number) => {
         clearedTimers += 1
+        activeTimers.delete(id)
       },
     }
     const fakeDocument = {
       querySelectorAll: (sel: string) => (sel === '.ai-install-panel__copy' ? [copyBtn] : []),
     }
-    const fakeCopy = async () => {
-      if (shouldFail) throw new Error('blocked')
-    }
+    const fakeCopy = () =>
+      new Promise<void>((resolve, reject) => {
+        pendingResolvers.push({ resolve, reject })
+      })
 
     new Function('document', 'window', 'HTMLElement', 'copyTextToClipboard', js)(fakeDocument, fakeWindow, FakeNode, fakeCopy)
 
-    await copyBtn.dispatch('click')
+    // Launch two overlapping clipboard attempts before either settles
+    const firstClick = copyBtn.dispatch('click')
+    const secondClick = copyBtn.dispatch('click')
+    expect(pendingResolvers).toHaveLength(2)
+
+    pendingResolvers[0].resolve()
+    await firstClick
     expect(copyBtn.textContent).toBe('Copied')
+    const firstTimerId = [...activeTimers.keys()][0]
 
-    await copyBtn.dispatch('click')
-    expect(clearedTimers).toBe(1)
-    scheduledCb?.()
-    expect(copyBtn.textContent).toBe('Copy for AI')
-
-    shouldFail = true
-    await copyBtn.dispatch('click')
+    pendingResolvers[1].reject(new Error('blocked'))
+    await secondClick
     expect(copyBtn.textContent).toBe('Copy failed')
-    scheduledCb?.()
+    // Earlier timer must have been cancelled when second attempt completed
+    expect(activeTimers.has(firstTimerId)).toBe(false)
+    expect(clearedTimers).toBe(1)
+
+    // Only the latest timer remains and restores the original label
+    const remainingTimers = [...activeTimers.values()]
+    expect(remainingTimers).toHaveLength(1)
+    remainingTimers[0]()
     expect(copyBtn.textContent).toBe('Copy for AI')
   })
 })
@@ -434,8 +446,14 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     // Simulate user navigating to a TOC anchor after initial load
     fakeWindow.location.hash = '#install-plugin'
 
-    // Open menu -> syncs aria-expanded and updates href with live hash
-    await button.dispatch('click', { stopPropagation() {} })
+    // Open menu -> syncs aria-expanded, does NOT call stopPropagation, and updates href with live hash
+    let propagationStopped = false
+    await button.dispatch('click', {
+      stopPropagation() {
+        propagationStopped = true
+      },
+    })
+    expect(propagationStopped).toBe(false)
     expect(menu.classList.contains('hidden')).toBe(false)
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(items.get('fr')!.getAttribute('href')).toBe('/fr/docs/webapp/setup/?tab=npm#install-plugin')
@@ -448,12 +466,19 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     expect(menu.classList.contains('hidden')).toBe(true)
     expect(button.getAttribute('aria-expanded')).toBe('false')
 
-    // Re-open and close with Escape -> restores focus to toggle button
+    // Re-open: already-handled Escape (defaultPrevented) must NOT close menu or steal focus
     button.focused = false
-    await button.dispatch('click', { stopPropagation() {} })
+    await button.dispatch('click')
     expect(button.getAttribute('aria-expanded')).toBe('true')
     for (const fn of docListeners.get('keydown') ?? []) {
-      await fn({ key: 'Escape', preventDefault() {} })
+      await fn({ key: 'Escape', defaultPrevented: true, preventDefault() {} })
+    }
+    expect(menu.classList.contains('hidden')).toBe(false)
+    expect(button.focused).toBe(false)
+
+    // Unhandled Escape closes menu and restores focus to toggle button
+    for (const fn of docListeners.get('keydown') ?? []) {
+      await fn({ key: 'Escape', defaultPrevented: false, preventDefault() {} })
     }
     expect(menu.classList.contains('hidden')).toBe(true)
     expect(button.getAttribute('aria-expanded')).toBe('false')
