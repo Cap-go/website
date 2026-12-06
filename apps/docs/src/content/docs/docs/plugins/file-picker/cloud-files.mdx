@@ -1,0 +1,58 @@
+---
+title: Cloud files and partial failures
+description: "Pick files from iCloud Drive, OneDrive, Google Drive and Google Photos with @capgo/capacitor-file-picker, set a copy timeout, and handle items that fail."
+sidebar:
+  order: 3
+---
+
+`@capgo/capacitor-file-picker` can pick files and media that live in iCloud Drive, OneDrive, Google Drive or Google Photos, even when they are not downloaded on the device yet.
+
+## What you get
+
+- **Readable local paths**: every returned `path` is a local copy your app can read right away, on iOS and Android.
+- **No frozen UI**: Android copies picked items on a background thread, so large cloud downloads never block the main thread.
+- **Partial results**: if one item cannot be loaded, the other items still come back in `files`. The failed item is listed in `failures`.
+- **Selection order kept**: `files` follow the order the user picked them in.
+
+## Set a copy timeout
+
+`copyTimeoutMs` is the maximum time each picked item may take to download and copy on native platforms. The default is `180000` (3 minutes) and the maximum is `600000` (10 minutes). Items that take longer are reported in `failures` with reason `timeout`. Web does not enforce this timeout.
+
+```typescript
+import { CapgoFilePicker } from '@capgo/capacitor-file-picker';
+
+const { files, failures = [] } = await CapgoFilePicker.pickFiles({
+  limit: 0,
+  copyTimeoutMs: 120000,
+});
+```
+
+`copyTimeoutMs` is also accepted by `pickImages`, `pickVideos` and `pickMedia`.
+
+## Handle failures
+
+Each entry in `failures` has:
+
+| Field | Description |
+| --- | --- |
+| `index` | Zero-based index in the user's selection order |
+| `name` | Display name when known |
+| `reason` | `gone`, `denied`, `transient` or `timeout` |
+| `message` | Human-readable detail |
+
+```typescript
+for (const failure of failures) {
+  if (failure.reason === 'transient' || failure.reason === 'timeout') {
+    console.warn(`Retry ${failure.name ?? 'item ' + failure.index}: ${failure.message}`);
+  } else {
+    console.warn(`Skipped ${failure.name ?? 'item ' + failure.index}: ${failure.reason}`);
+  }
+}
+```
+
+Native platforms always include `failures`. On web, `failures` is omitted when it is empty, so default it to an empty array as shown above.
+
+## Related
+
+- [Getting started](/docs/plugins/file-picker/getting-started/)
+- [Plugin source on GitHub](https://github.com/Cap-go/capacitor-file-picker/)
