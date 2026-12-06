@@ -29,14 +29,12 @@ export interface P12ConversionResult {
 let forgePromise: Promise<any> | undefined
 
 export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
-  if (!forgePromise) {
-    forgePromise = loader()
-      .then((module) => module?.default ?? module)
-      .catch((error) => {
-        forgePromise = undefined
-        throw error
-      })
-  }
+  forgePromise ??= loader()
+    .then((module) => module?.default ?? module)
+    .catch((error) => {
+      forgePromise = undefined
+      throw error
+    })
   return await forgePromise
 }
 

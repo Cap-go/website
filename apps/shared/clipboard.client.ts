@@ -15,11 +15,7 @@ export function fallbackCopyText(value: string): void {
       throw new Error('Copy failed')
     }
   } finally {
-    if (typeof textarea.remove === 'function') {
-      textarea.remove()
-    } else {
-      textarea.parentNode?.removeChild(textarea)
-    }
+    textarea.remove()
   }
 }
 

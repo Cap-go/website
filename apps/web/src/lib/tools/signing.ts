@@ -4,14 +4,12 @@ let forgePromise: Promise<any> | undefined
 type ForgeKeyPair = { privateKey: any; publicKey: any }
 
 export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
-  if (!forgePromise) {
-    forgePromise = loader()
-      .then((module) => module?.default ?? module)
-      .catch((error) => {
-        forgePromise = undefined
-        throw error
-      })
-  }
+  forgePromise ??= loader()
+    .then((module) => module?.default ?? module)
+    .catch((error) => {
+      forgePromise = undefined
+      throw error
+    })
   return await forgePromise
 }
 

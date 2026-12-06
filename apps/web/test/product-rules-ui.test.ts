@@ -2,45 +2,14 @@ import { canParse, compare, parse } from '@std/semver'
 import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { extractLastScript as extractAstroScript, FakeClassList } from '../../shared/test/fakeDom'
 import { formatPercent } from '../src/lib/formatPercent'
 
 const webRoot = resolve(import.meta.dir, '..')
 const transpiler = new Bun.Transpiler({ loader: 'ts' })
 
 function extractLastScript(relativePath: string): string {
-  const source = readFileSync(resolve(webRoot, relativePath), 'utf8')
-  const matches = [...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
-  if (!matches.length) throw new Error(`No <script> block found in ${relativePath}`)
-  return matches.at(-1)![1]
-}
-
-class FakeClassList {
-  private set = new Set<string>()
-  constructor(initial: string[] = []) {
-    for (const c of initial) this.set.add(c)
-  }
-  add(...names: string[]) {
-    for (const n of names) this.set.add(n)
-  }
-  remove(...names: string[]) {
-    for (const n of names) this.set.delete(n)
-  }
-  contains(name: string) {
-    return this.set.has(name)
-  }
-  toggle(name: string, force?: boolean) {
-    if (force === undefined) {
-      if (this.set.has(name)) {
-        this.set.delete(name)
-        return false
-      }
-      this.set.add(name)
-      return true
-    }
-    if (force) this.set.add(name)
-    else this.set.delete(name)
-    return force
-  }
+  return extractAstroScript(webRoot, relativePath)
 }
 
 type Listener = (event?: any) => any
@@ -322,6 +291,40 @@ describe('data.astro and builder-data.astro skeleton and unavailable liveness gu
   })
 })
 
+function createCopyButtonHarness(button: FakeDomElement) {
+  let clearedTimers = 0
+  let scheduledCb: (() => void) | undefined
+  let nextTimerId = 1
+  let shouldFail = false
+
+  const fakeWindow = {
+    setTimeout: (cb: () => void) => {
+      scheduledCb = cb
+      return nextTimerId++
+    },
+    clearTimeout: () => {
+      clearedTimers += 1
+    },
+  }
+  const fakeDocument = {
+    querySelectorAll: () => [button],
+  }
+  const fakeCopy = async () => {
+    if (shouldFail) throw new Error('blocked')
+  }
+
+  return {
+    fakeWindow,
+    fakeDocument,
+    fakeCopy,
+    getClearedTimers: () => clearedTimers,
+    runScheduledTimeout: () => scheduledCb?.(),
+    setShouldFail: (value: boolean) => {
+      shouldFail = value
+    },
+  }
+}
+
 describe('web clipboard copy buttons preserve original labels, cancel timers, and report failures', () => {
   it('solutions/[builder]-to-mobile.astro keeps original label on rapid double click and shows Copy failed on error', async () => {
     const scriptSource = extractLastScript('src/pages/solutions/[builder]-to-mobile.astro').replace(/^\s*import\s+.*$/gm, '')
@@ -331,28 +334,8 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
     button.dataset.copyPrompt = 'Install Capgo'
     button.textContent = 'Copy prompt'
 
-    let clearedTimers = 0
-    let scheduledCb: (() => void) | undefined
-    let nextTimerId = 1
-    let shouldFail = false
-
-    const fakeWindow = {
-      setTimeout: (cb: () => void) => {
-        scheduledCb = cb
-        return nextTimerId++
-      },
-      clearTimeout: () => {
-        clearedTimers += 1
-      },
-    }
-    const fakeDocument = {
-      querySelectorAll: () => [button],
-    }
-    const fakeCopy = async () => {
-      if (shouldFail) throw new Error('blocked')
-    }
-
-    new Function('document', 'window', 'copyTextToClipboard', js)(fakeDocument, fakeWindow, fakeCopy)
+    const harness = createCopyButtonHarness(button)
+    new Function('document', 'window', 'copyTextToClipboard', js)(harness.fakeDocument, harness.fakeWindow, harness.fakeCopy)
 
     // First click succeeds
     await button.dispatch('click')
@@ -360,17 +343,17 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
 
     // Rapid second click while still showing "Copied" must cancel timer and NOT corrupt originalLabel
     await button.dispatch('click')
-    expect(clearedTimers).toBe(1)
+    expect(harness.getClearedTimers()).toBe(1)
     expect(button.textContent).toBe('Copied')
 
-    scheduledCb?.()
+    harness.runScheduledTimeout()
     expect(button.textContent).toBe('Copy prompt')
 
     // Failed copy shows explicit error feedback and restores original label
-    shouldFail = true
+    harness.setShouldFail(true)
     await button.dispatch('click')
     expect(button.textContent).toBe('Copy failed')
-    scheduledCb?.()
+    harness.runScheduledTimeout()
     expect(button.textContent).toBe('Copy prompt')
   })
 
@@ -384,41 +367,21 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
     button.setAttribute('data-skills-copy', 'npx skills add capgo')
     button.querySelector = (selector: string) => (selector === '[data-skills-copy-label]' ? label : null)
 
-    let clearedTimers = 0
-    let scheduledCb: (() => void) | undefined
-    let nextTimerId = 1
-    let shouldFail = false
-
-    const fakeWindow = {
-      setTimeout: (cb: () => void) => {
-        scheduledCb = cb
-        return nextTimerId++
-      },
-      clearTimeout: () => {
-        clearedTimers += 1
-      },
-    }
-    const fakeDocument = {
-      querySelectorAll: () => [button],
-    }
-    const fakeCopy = async () => {
-      if (shouldFail) throw new Error('blocked')
-    }
-
-    new Function('document', 'window', 'copyTextToClipboard', js)(fakeDocument, fakeWindow, fakeCopy)
+    const harness = createCopyButtonHarness(button)
+    new Function('document', 'window', 'copyTextToClipboard', js)(harness.fakeDocument, harness.fakeWindow, harness.fakeCopy)
 
     await button.dispatch('click')
     expect(label.textContent).toBe('Copied')
 
     await button.dispatch('click')
-    expect(clearedTimers).toBe(1)
-    scheduledCb?.()
+    expect(harness.getClearedTimers()).toBe(1)
+    harness.runScheduledTimeout()
     expect(label.textContent).toBe('Copy skill')
 
-    shouldFail = true
+    harness.setShouldFail(true)
     await button.dispatch('click')
     expect(label.textContent).toBe('Copy failed')
-    scheduledCb?.()
+    harness.runScheduledTimeout()
     expect(label.textContent).toBe('Copy skill')
   })
 

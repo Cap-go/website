@@ -42,7 +42,7 @@ describe('signing tools input validation', () => {
       validityYears: 10,
     })
     expect(normalized.password).toBe(maxValid)
-    expect(normalized.password.length).toBe(128)
+    expect(normalized.password).toHaveLength(128)
   })
 })
 
