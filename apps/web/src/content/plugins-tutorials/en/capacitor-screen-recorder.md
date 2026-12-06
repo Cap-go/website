@@ -15,7 +15,7 @@ bunx cap sync
 ## What This Plugin Exposes
 
 - `start` - Start recording the device screen.
-- `stop` - Stop the current screen recording.
+- `stop` - Stop the current screen recording and get the saved file URL (`{ url }`).
 
 ## Example Usage
 
@@ -35,13 +35,13 @@ await ScreenRecorder.start({ recordAudio: true });
 
 ### `stop`
 
-Stop the current screen recording.
+Stop the current screen recording. Resolves with `{ url }`, the local URI of the saved file.
 
 ```typescript
 import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
 
-await ScreenRecorder.stop();
-console.log('Recording saved to gallery');
+const { url } = await ScreenRecorder.stop();
+console.log('Recording saved to gallery', url);
 ```
 
 ## Full Reference

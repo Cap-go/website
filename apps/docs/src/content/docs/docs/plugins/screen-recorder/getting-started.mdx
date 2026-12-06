@@ -52,9 +52,32 @@ await ScreenRecorder.start({ format: 'mov' });
 ```typescript
 import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
 
-await ScreenRecorder.stop();
-console.log('Recording saved to gallery');
+const { url } = await ScreenRecorder.stop();
+console.log('Recording saved to gallery', url);
 ```
+
+## Get the recording file from `stop()`
+
+`stop()` resolves with `{ url }`, the local URI of the saved recording, so you can process or upload the video without asking the user to pick it again.
+
+```typescript
+import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
+
+await ScreenRecorder.start({ recordAudio: true });
+// ...later
+const { url } = await ScreenRecorder.stop();
+if (url) {
+  await uploadRecording(url);
+}
+```
+
+| Platform | `url` |
+| --- | --- |
+| Android 13+ (API 33+) | `content://` MediaStore URI when the recording was published, `file://` URI of the app-local copy when publishing failed |
+| Android 12 and older | `file://` URI |
+| iOS | `file://` URI. The file stays on disk after `stop()` resolves, so your app owns it and should delete it when finished. |
+
+`url` is an empty string when no recording was active or the file path could not be resolved. On iOS, `saveToCameraRoll: false` skips adding the video to Photos and keeps the file for you to use.
 
 ## Common pitfalls
 
@@ -90,12 +113,13 @@ Stop the current screen recording.
 Stops the active screen recording and saves the video to the device's
 camera roll or gallery. On iOS, the system will show a preview of the
 recording. On Android, the video is saved directly to the gallery.
+Resolves with `{ url }`, the local URI of the saved file.
 
 ```typescript
 import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
 
-await ScreenRecorder.stop();
-console.log('Recording saved to gallery');
+const { url } = await ScreenRecorder.stop();
+console.log('Recording saved to gallery', url);
 ```
 
 ## Source Of Truth
