@@ -1,5 +1,6 @@
 import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
 import { CAPGO_PRICING_URL } from '@/data/comparison/includedInPriceTypes'
+import { CAPGO_INCLUDED_FEATURES as F, CAPGO_INCLUDED_VALUES as V, capgoVs } from '@/data/comparison/capgoIncludedCopy'
 
 export const appflowIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'Ionic Appflow',
@@ -7,12 +8,12 @@ export const appflowIncludedInPrice: IncludedInPriceBlock = {
   competitorPricingUrl: 'https://ionic.io/blog/the-future-of-ionics-commercial-products',
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [
-    { feature: 'Live updates for Capacitor', capgo: 'Included on every plan', competitor: 'Listed for existing customers (no new sales after February 2025)' },
-    { feature: 'Native cloud builds', capgo: 'Included build minutes on paid plans', competitor: 'Listed historically for Appflow customers' },
-    { feature: 'Capgo Observe (release health events)', capgo: 'Included event limits per plan', competitor: 'Not listed on the Ionic wind-down post' },
-    { feature: 'Native push notifications', capgo: 'Unlimited on every plan', competitor: 'Not listed on the Ionic wind-down post' },
-    { feature: 'App Store publishing', capgo: 'Included on every plan', competitor: 'Not listed on the Ionic wind-down post' },
-    { feature: 'New customer sign-up', capgo: 'Open', competitor: 'Not accepting new customers (February 2025)' },
+    capgoVs('Listed for existing customers (no new sales after February 2025)', 'Live updates for Capacitor', V.onEveryPlan),
+    capgoVs('Listed historically for Appflow customers', F.nativeBuilds, V.buildMinutes),
+    capgoVs('Not listed on the Ionic wind-down post', F.observe, V.observeLimits),
+    capgoVs('Not listed on the Ionic wind-down post', F.pushNotifications, V.pushUnlimited),
+    capgoVs('Not listed on the Ionic wind-down post', F.appStorePublishing, V.onEveryPlan),
+    capgoVs('Not accepting new customers (February 2025)', 'New customer sign-up', 'Open'),
   ],
   gapNote:
     'Appflow is winding down with access ending December 31, 2027. Capgo is an active replacement with builds, updates, Observe, and notifications on current plans. Existing Appflow contracts are not priced here.',
