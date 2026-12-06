@@ -1,0 +1,53 @@
+---
+title: Detect screen capture
+description: "Know when the OS is recording or mirroring the device screen with getCaptureState() and the captureStateChanged event."
+sidebar:
+  order: 3
+---
+
+## When to use it
+
+Requires `@capgo/capacitor-screen-recorder` **9.1.0** or newer from [capacitor-screen-recorder #268](https://github.com/Cap-go/capacitor-screen-recorder/pull/268/).
+
+Use capture detection when your app shows something that should not end up in a screen recording, like a one-time code, a payment card or private messages. You can blur the screen, show a warning, or log the event. This does not block the recording; it only tells your app that capture is happening.
+
+## Platform behavior
+
+| Platform | Source | What `isCaptured: true` means |
+| --- | --- | --- |
+| iOS | `UIScreen.isCaptured` and `UIScreen.capturedDidChangeNotification` | The screen is being recorded by ReplayKit or the system recorder, or mirrored with AirPlay. |
+| Android 15+ (API 35) | `WindowManager.addScreenRecordingCallback` | One of your app's windows is visible in a screen recording. |
+| Android 14 and older | None | Always `false`. The OS gives apps no supported signal. |
+| Web | None | `getCaptureState()` rejects. Guard with `Capacitor.getPlatform()`. |
+
+On Android the plugin declares the normal `DETECT_SCREEN_RECORDING` permission for you. It is granted at install, so there is no prompt.
+
+## Example
+
+Read the current state once, then follow changes with the listener. Remove the listener when the screen unmounts.
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
+
+function setSensitiveContentHidden(hidden: boolean) {
+  document.body.classList.toggle('hide-sensitive', hidden);
+}
+
+if (Capacitor.getPlatform() !== 'web') {
+  const { isCaptured } = await ScreenRecorder.getCaptureState();
+  setSensitiveContentHidden(isCaptured);
+
+  const handle = await ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
+    setSensitiveContentHidden(isCaptured);
+  });
+
+  // Later, when the screen unmounts:
+  await handle.remove();
+}
+```
+
+## Notes
+
+- `captureStateChanged` fires on changes only. Call `getCaptureState()` first so an app opened during a recording starts in the right state.
+- Screenshots are not screen capture and do not trigger the event.

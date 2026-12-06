@@ -16,6 +16,7 @@ bunx cap sync
 
 - `start` - Start recording the device screen.
 - `stop` - Stop the current screen recording.
+- `getCaptureState` and `captureStateChanged` - Detect when the OS records or mirrors the screen (iOS, Android 15+).
 
 ## Example Usage
 
@@ -43,6 +44,23 @@ import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
 await ScreenRecorder.stop();
 console.log('Recording saved to gallery');
 ```
+
+### Detect screen capture
+
+Hide sensitive content while the OS records the screen. Requires plugin 9.1.0 or newer.
+
+```typescript
+import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
+
+const { isCaptured } = await ScreenRecorder.getCaptureState();
+console.log('Captured now:', isCaptured);
+
+await ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
+  console.log('Capture changed:', isCaptured);
+});
+```
+
+Guide: /docs/plugins/screen-recorder/capture-state/
 
 ## Full Reference
 
