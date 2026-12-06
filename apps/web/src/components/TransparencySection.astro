@@ -283,6 +283,10 @@ const smallCards = [
   }
 
   function render(snapshot: Snapshot) {
+    // The homepage numbers block shows the same update success rate; keep it in step with this card.
+    document.querySelectorAll<HTMLElement>('[data-shared-update-success]').forEach((cell) => {
+      if (typeof snapshot.live?.success_rate === 'number') cell.textContent = formatMetricPercent(snapshot.live.success_rate)
+    })
     if (!section) return
     current = snapshot
     const { live, builder } = snapshot
