@@ -3,8 +3,15 @@ import { createHash } from 'node:crypto'
 let forgePromise: Promise<any> | undefined
 type ForgeKeyPair = { privateKey: any; publicKey: any }
 
-async function getForge(): Promise<any> {
-  forgePromise ||= import('node-forge').then((module) => module.default ?? module)
+export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
+  if (!forgePromise) {
+    forgePromise = loader()
+      .then((module) => module?.default ?? module)
+      .catch((error) => {
+        forgePromise = undefined
+        throw error
+      })
+  }
   return await forgePromise
 }
 
@@ -79,7 +86,7 @@ function requireField(value: string, label: string): string {
 }
 
 function validateCountry(value: string): string {
-  const normalized = requireField(cleanField(value, 2), 'Country code').toUpperCase()
+  const normalized = requireField(cleanField(value), 'Country code').toUpperCase()
   if (!/^[A-Z]{2}$/.test(normalized)) {
     throw new ToolInputError('Country code must use the ISO 3166-1 alpha-2 format, for example US or FR.')
   }
@@ -114,11 +121,14 @@ function validateAlias(value: string): string {
 }
 
 function validatePassword(value: string): string {
-  const normalized = requireField(String(value ?? '').slice(0, MAX_PASSWORD_LENGTH), 'Password')
-  if (normalized.length < 8) {
+  const raw = requireField(String(value ?? ''), 'Password')
+  if (raw.length < 8) {
     throw new ToolInputError('Password must be at least 8 characters long.')
   }
-  return normalized
+  if (raw.length > MAX_PASSWORD_LENGTH) {
+    throw new ToolInputError(`Password must be at most ${MAX_PASSWORD_LENGTH} characters long.`)
+  }
+  return raw
 }
 
 function validateValidityYears(value: unknown): number {

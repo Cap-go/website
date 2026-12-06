@@ -4,17 +4,29 @@ const STORAGE_DARK = 'tc-demo-dark'
 export type TailwindCapacitorDemoPlatform = 'ios' | 'material'
 
 function readStoredPlatform(): TailwindCapacitorDemoPlatform {
-  const value = localStorage.getItem(STORAGE_PLATFORM)
-  return value === 'material' ? 'material' : 'ios'
+  try {
+    const value = localStorage.getItem(STORAGE_PLATFORM)
+    return value === 'material' ? 'material' : 'ios'
+  } catch {
+    return 'ios'
+  }
 }
 
 function readStoredDark(): boolean {
-  return localStorage.getItem(STORAGE_DARK) === '1'
+  try {
+    return localStorage.getItem(STORAGE_DARK) === '1'
+  } catch {
+    return false
+  }
 }
 
 function writeStoredTheme(platform: TailwindCapacitorDemoPlatform, dark: boolean) {
-  localStorage.setItem(STORAGE_PLATFORM, platform)
-  localStorage.setItem(STORAGE_DARK, dark ? '1' : '0')
+  try {
+    localStorage.setItem(STORAGE_PLATFORM, platform)
+    localStorage.setItem(STORAGE_DARK, dark ? '1' : '0')
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
 }
 
 export function bindTailwindCapacitorDemoTheme(root: HTMLElement, slug: string) {
@@ -90,7 +102,10 @@ export function bindTailwindCapacitorDemoTheme(root: HTMLElement, slug: string) 
   })
 
   for (const iframe of iframes()) {
-    iframe.setAttribute('src', shellSrc(iframe))
+    const nextSrc = shellSrc(iframe)
+    if (iframe.getAttribute('src') !== nextSrc) {
+      iframe.setAttribute('src', nextSrc)
+    }
     iframe.addEventListener('load', () => {
       iframe.contentWindow?.postMessage({ type: 'tc-demo-theme', platform, dark }, window.location.origin)
     })

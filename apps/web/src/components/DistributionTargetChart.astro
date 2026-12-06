@@ -38,16 +38,16 @@ const rootId = `${platform}-target-chart`
 >
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <p class:list={['font-mono text-sm font-semibold tracking-wide uppercase', accentText]}>Choose your minimum</p>
-    <h2 class="mt-3 max-w-[35ch] text-3xl font-semibold tracking-tight text-balance text-white">
-      What {targetNoun} covers your users?
-    </h2>
+    <h2 class="mt-3 max-w-[35ch] text-3xl font-semibold tracking-tight text-balance text-white">What {targetNoun} covers your users?</h2>
     <p class="mt-3 max-w-[56ch] text-base text-pretty text-slate-400 sm:text-sm">
       Pick a minimum {versionLabel}, or set the user coverage you need. The chart answers: if this is your floor, what share of devices can install your app.
     </p>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <label for={`${rootId}-version`} class="text-base font-medium text-white sm:text-sm">Minimum {versionLabel}</label>
+        <label for={`${rootId}-version`} class="text-base font-medium text-white sm:text-sm">
+          Minimum {versionLabel}
+        </label>
         <div class="inline-grid grid-cols-[1fr_--spacing(8)]">
           <select
             id={`${rootId}-version`}
@@ -58,13 +58,11 @@ const rootId = `${platform}-target-chart`
               'focus-visible:outline-2 focus-visible:-outline-offset-1',
             ]}
           >
-            {
-              sorted.map((row) => (
-                <option value={row.id} selected={row.id === defaultRow?.id}>
-                  {row.label} — {formatPercent(row.reach)}
-                </option>
-              ))
-            }
+            {sorted.map((row) => (
+              <option value={row.id} selected={row.id === defaultRow?.id}>
+                {row.label} — {formatPercent(row.reach)}
+              </option>
+            ))}
           </select>
           <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-slate-300" aria-hidden="true">
             <path d="M.5.5 4 4 7.5.5" stroke="currentcolor"></path>
@@ -74,7 +72,9 @@ const rootId = `${platform}-target-chart`
 
       <div class="flex flex-col gap-2">
         <div class="flex items-end justify-between gap-3">
-          <label for={`${rootId}-percent`} class="text-base font-medium text-white sm:text-sm">Target coverage</label>
+          <label for={`${rootId}-percent`} class="text-base font-medium text-white sm:text-sm">
+            Target coverage
+          </label>
           <div class="flex items-center gap-1">
             <input
               id={`${rootId}-percent-number`}
@@ -92,7 +92,9 @@ const rootId = `${platform}-target-chart`
                 'focus-visible:outline-2 focus-visible:-outline-offset-1',
               ]}
             />
-            <span class="text-base text-slate-400 sm:text-sm" aria-hidden="true">%</span>
+            <span class="text-base text-slate-400 sm:text-sm" aria-hidden="true">
+              %
+            </span>
           </div>
         </div>
         <input
@@ -109,42 +111,40 @@ const rootId = `${platform}-target-chart`
           aria-valuenow={defaultTarget}
           aria-label="Target coverage slider"
         />
-        <p class="text-base text-slate-400 sm:text-sm">
-          Finds the newest {versionLabel} that still reaches at least this many users. Use tenths for targets like 99.5% or 99.9%.
-        </p>
+        <p class="text-base text-slate-400 sm:text-sm">Finds the newest {versionLabel} that still reaches at least this many users. Use tenths for targets like 99.5% or 99.9%.</p>
       </div>
     </div>
 
     <div id={`${rootId}-result`} class="mt-8 rounded-2xl border border-white/10 bg-white/5 px-5 py-4" aria-live="polite">
-      <p id={`${rootId}-result-text`} class="text-base text-pretty text-slate-200 sm:text-sm">Loading target…</p>
+      <p id={`${rootId}-result-text`} class="text-base text-pretty text-slate-200 sm:text-sm">
+        Loading target…
+      </p>
     </div>
 
     <ul class="mt-10 divide-y divide-white/10 border-y border-white/10" role="list">
-      {
-        sorted.map((row) => (
-          <li>
-            <button
-              type="button"
-              data-row-id={row.id}
-              data-reach={String(row.reach)}
-              class:list={[
-                'grid w-full items-center gap-4 py-4 text-left sm:grid-cols-[minmax(10rem,220px)_1fr_5rem]',
-                'focus-visible:outline-2 focus-visible:outline-offset-2',
-                ring,
-              ]}
-            >
-              <div class="min-w-0">
-                <p class="font-medium text-white">{row.label}</p>
-                {row.detail && <p class="mt-1 text-base text-slate-400 sm:text-sm">{row.detail}</p>}
-              </div>
-              <div class="h-3 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                <div class:list={['h-full w-(--bar-width) rounded-full bg-linear-to-r', barFrom, barTo]} style={`--bar-width: ${Math.min(100, row.reach)}%`} />
-              </div>
-              <p class="text-right font-mono text-base font-semibold text-white tabular-nums sm:text-sm">{formatPercent(row.reach)}</p>
-            </button>
-          </li>
-        ))
-      }
+      {sorted.map((row) => (
+        <li>
+          <button
+            type="button"
+            data-row-id={row.id}
+            data-reach={String(row.reach)}
+            class:list={[
+              'grid w-full items-center gap-4 py-4 text-left sm:grid-cols-[minmax(10rem,220px)_1fr_5rem]',
+              'focus-visible:outline-2 focus-visible:outline-offset-2',
+              ring,
+            ]}
+          >
+            <div class="min-w-0">
+              <p class="font-medium text-white">{row.label}</p>
+              {row.detail && <p class="mt-1 text-base text-slate-400 sm:text-sm">{row.detail}</p>}
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <div class:list={['h-full w-(--bar-width) rounded-full bg-linear-to-r', barFrom, barTo]} style={`--bar-width: ${Math.min(100, row.reach)}%`} />
+            </div>
+            <p class="text-right font-mono text-base font-semibold text-white tabular-nums sm:text-sm">{formatPercent(row.reach)}</p>
+          </button>
+        </li>
+      ))}
     </ul>
   </div>
 </section>
@@ -200,13 +200,15 @@ const rootId = `${platform}-target-chart`
       return Number.isInteger(value) ? String(value) : value.toFixed(1)
     }
 
-    function renderFromPercent(rawTarget: number) {
+    function renderFromPercent(rawTarget: number, options: { syncNumberInput?: boolean } = {}) {
+      const { syncNumberInput = true } = options
       const target = clampTarget(rawTarget)
       percentInput!.value = String(target)
-      if (percentNumber) percentNumber.value = formatTarget(target)
+      if (percentNumber && syncNumberInput) percentNumber.value = formatTarget(target)
       percentInput!.setAttribute('aria-valuenow', String(target))
       const row = newestMeeting(target)
       if (!row) {
+        paintSelection('')
         resultText!.textContent = `No ${targetNoun} in this dataset reaches ${formatTarget(target)}%. Lower the coverage target.`
         return
       }
@@ -227,12 +229,21 @@ const rootId = `${platform}-target-chart`
     })
 
     percentNumber?.addEventListener('input', () => {
-      renderFromPercent(Number(percentNumber.value))
+      const raw = percentNumber.value.trim()
+      if (!raw || raw.endsWith('.')) return
+      const parsed = Number(raw)
+      if (!Number.isFinite(parsed) || parsed < minTarget || parsed > maxTarget) return
+      renderFromPercent(parsed, { syncNumberInput: false })
     })
 
-    percentNumber?.addEventListener('change', () => {
-      renderFromPercent(Number(percentNumber.value))
-    })
+    const commitPercentNumber = () => {
+      const raw = percentNumber?.value.trim() ?? ''
+      const parsed = raw ? Number(raw) : Number.NaN
+      renderFromPercent(parsed, { syncNumberInput: true })
+    }
+
+    percentNumber?.addEventListener('change', commitPercentNumber)
+    percentNumber?.addEventListener('blur', commitPercentNumber)
 
     root.querySelectorAll<HTMLButtonElement>('[data-row-id]').forEach((button) => {
       button.addEventListener('click', () => {

@@ -66,7 +66,7 @@ function webJson(body: unknown, status = 200, headers: HeadersInit = {}): Respon
   })
 }
 
-async function handleSponsors(env: Env): Promise<Response> {
+export async function handleSponsors(env: Env, fetchImpl?: typeof fetch): Promise<Response> {
   const token = env.PERSONAL_ACCESS_TOKEN?.trim()
   if (!token) {
     return webJson([], 500)
@@ -126,14 +126,20 @@ async function handleSponsors(env: Env): Promise<Response> {
   `
 
   try {
-    const response = await signedFetch(env, 'https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+    const response = await signedFetch(
+      env,
+      'https://api.github.com/graphql',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(15_000),
       },
-      body: JSON.stringify({ query }),
-    })
+      fetchImpl ? { fetchImpl } : undefined,
+    )
 
     if (!response.ok) {
       const body = await response.text()
@@ -149,7 +155,7 @@ async function handleSponsors(env: Env): Promise<Response> {
 
     const riderxNodes = data?.data?.riderx?.sponsorshipsAsMaintainer?.nodes || []
     const capgoNodes = data?.data?.capgo?.sponsorshipsAsMaintainer?.nodes || []
-    const allSponsors = [...riderxNodes, ...capgoNodes]
+    const allSponsors = [...riderxNodes, ...capgoNodes].filter((sponsorship) => Boolean(sponsorship?.sponsorEntity?.login))
     const calculateTier = (sponsorship: any) => {
       const tier = sponsorship?.tier?.monthlyPriceInDollars ?? 0
       if (tier >= 100) return 'platinum'

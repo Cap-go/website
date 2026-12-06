@@ -91,7 +91,9 @@ const translations = {
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <text x="2" y="18" font-size="20" font-weight="bold" fill="currentColor">M↓</text>
+        <text x="2" y="18" font-size="20" font-weight="bold" fill="currentColor">
+          M↓
+        </text>
       </svg>
       <div>
         <div class="menu-item-title">{translations.viewAsMarkdown}</div>
@@ -319,60 +321,72 @@ const translations = {
 
   // Copy page as markdown
   document.querySelectorAll('.copy-markdown').forEach((btn) => {
+    const title = btn.querySelector('.menu-item-title')
+    const originalText = title?.textContent || translations.copyPage
+    const container = btn.closest('.copy-page-container')
+    const feedback = container?.querySelector('.copy-page-feedback')
     let resetTimer
+
+    function updateFeedback(message) {
+      if (feedback instanceof HTMLElement) {
+        feedback.textContent = message
+      }
+    }
+
+    function clearResetTimer() {
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
+      }
+    }
+
+    function resetFeedback() {
+      clearResetTimer()
+      resetTimer = window.setTimeout(() => {
+        if (title) {
+          title.textContent = originalText
+        }
+        updateFeedback('')
+        resetTimer = undefined
+      }, 2000)
+    }
+
+    function fallbackCopy(value) {
+      const textarea = document.createElement('textarea')
+      textarea.value = value
+      textarea.setAttribute('readonly', 'true')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+
+      try {
+        textarea.focus()
+        textarea.select()
+        const legacyCopy = Reflect.get(document, 'execCommand')
+        const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
+        if (!copied) {
+          throw new Error('Fallback copy method also failed')
+        }
+      } finally {
+        if (typeof textarea.remove === 'function') {
+          textarea.remove()
+        } else {
+          textarea.parentNode?.removeChild(textarea)
+        }
+      }
+    }
 
     btn.addEventListener('click', async (e) => {
       e.preventDefault()
       e.stopPropagation()
 
-      const pageSlug = document.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
+      const pageSlug = container?.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
       if (!pageSlug) {
         console.error('Page slug not found')
         return
       }
 
-      const title = btn.querySelector('.menu-item-title')
-      const originalText = title?.textContent
-      const container = btn.closest('.copy-page-container')
-      const feedback = container?.querySelector('.copy-page-feedback')
-
-      function updateFeedback(message) {
-        if (feedback instanceof HTMLElement) {
-          feedback.textContent = message
-        }
-      }
-
-      function resetFeedback() {
-        if (resetTimer) {
-          window.clearTimeout(resetTimer)
-        }
-
-        resetTimer = window.setTimeout(() => {
-          if (title) {
-            title.textContent = originalText || translations.copyPage
-          }
-          updateFeedback('')
-        }, 2000)
-      }
-
-      function fallbackCopy(value) {
-        const textarea = document.createElement('textarea')
-        textarea.value = value
-        textarea.style.position = 'fixed'
-        textarea.style.opacity = '0'
-        document.body.appendChild(textarea)
-        textarea.focus()
-        textarea.select()
-
-        const legacyCopy = Reflect.get(document, 'execCommand')
-        const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
-
-        document.body.removeChild(textarea)
-
-        if (!copied) {
-          throw new Error('Fallback copy method also failed')
-        }
-      }
+      clearResetTimer()
 
       try {
         // Disable button during operation
@@ -395,7 +409,7 @@ const translations = {
         for (const mdPath of paths) {
           try {
             console.log('Trying to fetch from:', mdPath)
-            const response = await fetch(mdPath)
+            const response = await fetch(mdPath, { signal: AbortSignal.timeout(8000) })
             if (response.ok) {
               content = await response.text()
               console.log('Successfully fetched from:', mdPath, 'Length:', content.length)
@@ -449,17 +463,17 @@ const translations = {
       return
     }
 
-    const pageSlug = document.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
+    const pageSlug = link.closest('.copy-page-container')?.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
     if (pageSlug) {
       link.href = `/${pageSlug}.md`
     }
   })
 
   // Get markdown URL - use absolute URL for AI assistants
-  function getMarkdownUrl() {
+  function getMarkdownUrl(trigger) {
     if (markdownSourceUrl) return markdownSourceUrl
 
-    const pageSlug = document.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
+    const pageSlug = trigger.closest('.copy-page-container')?.querySelector('.copy-page-button')?.getAttribute('data-page-slug')
     if (!pageSlug) return window.location.href
     const baseUrl = window.location.origin
     return `${baseUrl}/${pageSlug}.md`
@@ -468,21 +482,21 @@ const translations = {
   // Open in AI assistants - pass markdown URL
   document.querySelectorAll('.open-chatgpt').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const markdownUrl = getMarkdownUrl()
+      const markdownUrl = getMarkdownUrl(btn)
       window.open(`https://chat.openai.com/?q=${encodeURIComponent(`Please help me understand this documentation: ${markdownUrl}`)}`, '_blank')
     })
   })
 
   document.querySelectorAll('.open-claude').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const markdownUrl = getMarkdownUrl()
+      const markdownUrl = getMarkdownUrl(btn)
       window.open(`https://claude.ai/new?q=${encodeURIComponent(`Please help me understand this documentation: ${markdownUrl}`)}`, '_blank')
     })
   })
 
   document.querySelectorAll('.open-perplexity').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const markdownUrl = getMarkdownUrl()
+      const markdownUrl = getMarkdownUrl(btn)
       window.open(`https://www.perplexity.ai/?q=${encodeURIComponent(`Please help me understand this documentation: ${markdownUrl}`)}`, '_blank')
     })
   })

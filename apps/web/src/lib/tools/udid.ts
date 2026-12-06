@@ -1,7 +1,14 @@
 let forgePromise: Promise<any> | undefined
 
-async function getForge(): Promise<any> {
-  forgePromise ||= import('node-forge').then((module) => module.default ?? module)
+export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
+  if (!forgePromise) {
+    forgePromise = loader()
+      .then((module) => module?.default ?? module)
+      .catch((error) => {
+        forgePromise = undefined
+        throw error
+      })
+  }
   return await forgePromise
 }
 

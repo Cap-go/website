@@ -28,8 +28,15 @@ export interface P12ConversionResult {
 
 let forgePromise: Promise<any> | undefined
 
-async function getForge(): Promise<any> {
-  forgePromise ||= import('node-forge').then((module) => module.default ?? module)
+export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
+  if (!forgePromise) {
+    forgePromise = loader()
+      .then((module) => module?.default ?? module)
+      .catch((error) => {
+        forgePromise = undefined
+        throw error
+      })
+  }
   return await forgePromise
 }
 
@@ -106,9 +113,7 @@ export async function convertCertificateToP12(input: P12ConversionInput): Promis
     throw new P12ConversionError('This certificate does not contain an RSA public key, so it cannot be paired with the private key.')
   }
   if (!publicKey.n.equals(privateKey.n) || !publicKey.e.equals(privateKey.e)) {
-    throw new P12ConversionError(
-      'The certificate does not match this private key. Use the private key generated together with the CSR you uploaded to Apple for this certificate.',
-    )
+    throw new P12ConversionError('The certificate does not match this private key. Use the private key generated together with the CSR you uploaded to Apple for this certificate.')
   }
 
   const commonName = getSubjectField(certificate, 'CN') || 'Apple certificate'
