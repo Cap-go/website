@@ -541,6 +541,12 @@
 .lu .cmp-subsection {
   margin-top: 72px;
 }
+.lu .cmp-block-gap {
+  margin-top: 3.5rem;
+}
+.lu .cmp-included .section-head {
+  margin-bottom: 28px;
+}
 .lu .cmp-h3 {
   margin: 0;
   font-size: clamp(1.4rem, 2.6vw, 2rem);

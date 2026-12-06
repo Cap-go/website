@@ -7,6 +7,8 @@ import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
+import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
+import { cheapestIncludedBlocks } from '@/data/comparison/cheapestIncluded'
 
 const locale = Astro.locals.locale
 const config = Astro.locals.runtimeConfig.public
@@ -94,8 +96,17 @@ const breadcrumbs = [
       </div>
     </section>
 
-    <section class="section">
+    {cheapestIncludedBlocks.map((block) => (
+      <IncludedInPriceSection block={block} checkedOn={checkedOn} />
+    ))}
+
+    <section class="section" id="price-table">
       <div class="shell">
+        <div class="section-head section-head--wide">
+          <div class="eyebrow eyebrow--blue">List prices</div>
+          <h2 class="h2-section">Monthly cost by user count</h2>
+          <p class="lead">Sourced vendor math only. Use the included-in-the-price tables above for product scope.</p>
+        </div>
         <div class="comp-wrap">
           <table class="comp comp-prose cmp-table">
             <caption class="cmp-caption">
@@ -191,7 +202,8 @@ const breadcrumbs = [
           </table>
         </div>
 
-        <h2 class="cmp-h3 mt-10">Formulas (checked {checkedOn})</h2>
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">Formulas (checked {checkedOn})</h2>
         <ul class="cmp-list">
           <li>
             <strong>Capgo:</strong> plan tiers from <a href="https://capgo.app/pricing.md">capgo.app/pricing.md</a> or pay as you go at $3 per 1,000 MAU.
@@ -208,8 +220,10 @@ const breadcrumbs = [
             <a href="https://otakit.app/#pricing">otakit.app pricing</a> (checked {checkedOn}).
           </li>
         </ul>
+        </div>
 
-        <h2 class="cmp-h3 mt-10">How to read this table</h2>
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">How to read this table</h2>
         <ul class="cmp-list">
           <li>At 1,000 and 10,000 users, HotCodePush and OtaKit are usually lowest on this snapshot.</li>
           <li>
@@ -221,8 +235,10 @@ const breadcrumbs = [
           <li>Capgo never bills bandwidth and can run on pay-as-you-go credits from $5 with no subscription.</li>
           <li>Capgo includes native builds and store publishing on paid plans; HotCodePush and OtaKit are OTA only. Capawesome Standard also includes builds and publishing.</li>
         </ul>
+        </div>
 
-        <h2 class="cmp-h3 mt-10">FAQ</h2>
+        <div class="cmp-block-gap">
+        <h2 class="cmp-h3">FAQ</h2>
         <dl class="cmp-faq">
           {faq.map((item) => (
             <div>
@@ -231,6 +247,7 @@ const breadcrumbs = [
             </div>
           ))}
         </dl>
+        </div>
 
         <p class="mt-8">
           <a href={getRelativeLocaleUrl(locale, 'best/capacitor-live-updates')}>Best Capacitor live update tools shortlist</a>

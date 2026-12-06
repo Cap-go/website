@@ -7,6 +7,7 @@ import { pageDates, toIsoDate } from '@/data/pageDates'
 import { breadcrumbGraphOptions, buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
+import { expoIncludedInPrice } from '@/data/comparison/expoIncludedInPrice'
 
 const locale = Astro.locals.locale
 const dates = pageDates['alternatives/expo']
@@ -171,6 +172,7 @@ const related = [
     testimonials={productTestimonials.nativeBuild.concat(productTestimonials.liveUpdate.slice(0, 1))}
     related={related}
     secondaryCta={{ label: m.compare_expo_secondary_cta({}, { locale }), href: liveUpdateUrl }}
+    includedInPrice={expoIncludedInPrice}
   >
     <div slot="after-table" class="cmp-subsection">
       <div class="section-head section-head--wide cmp-subhead" id="expo-or-capacitor-web-app">

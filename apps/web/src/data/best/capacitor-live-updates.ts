@@ -1,4 +1,5 @@
 import { MARTIN_PROFILE_URL } from '@/config/blogEditorialTeam'
+import { cheapestIncludedBlocks } from '@/data/comparison/cheapestIncluded'
 import type { BestShortlistPage } from './types'
 
 // Facts checked on 2026-12-05 against the vendors' public pricing pages and docs:
@@ -22,7 +23,8 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     sameAs: ['https://github.com/riderx', 'https://www.linkedin.com/company/capgo'],
   },
   publishedAt: '2026-10-14',
-  updatedAt: '2026-12-05',
+  updatedAt: '2026-12-06',
+  valueForMoney: cheapestIncludedBlocks,
   intro:
     "A live update ships JavaScript, HTML, and CSS fixes to a Capacitor app in minutes instead of waiting days for store review. We compared six options on price, rollout control, rollback, and proven scale. Capgo ranks first: it is the most widely used Capacitor live update tool, delivers over 1 billion updates a month, and pairs updates with native cloud builds and release health data. Disclosure: we build Capgo, so every competitor claim below comes from that vendor's own pricing page or docs.",
   keyTakeaways: [
@@ -94,9 +96,9 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       paragraphs: [
         'Capawesome Cloud comes from Capawesome (Genz IT Solutions GmbH), a German company that maintains a large set of Capacitor plugins. Its live update service launched in 2024 and supports Capacitor, Ionic, and Cordova apps.',
         'Live updates include channels for development, staging, production, and customer-specific tracks, rollouts at fixed steps of 10, 25, 50, or 100 percent, and automatic rollback to the last healthy bundle after a crash. A distinctive feature is the Cloud Runner: you point the CLI at a git branch or tag, and Capawesome clones, builds, and ships the update for you.',
-        'Standard plan ($19/month) includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Publishing covers TestFlight, Google Play, Huawei AppGallery, and Firebase App Distribution.',
+        'Standard plan ($19/month) includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Publishing covers TestFlight, Google Play, Huawei AppGallery, and Firebase App Distribution. Capawesome Cloud plans include a 14-day free trial, and open-source projects can apply for a free Capawesome plan.',
         'The main gap is release analytics. Its plugin calls two endpoints, the channel list and the latest bundle, and does not report device events, so adoption is inferred from update checks and there is no per-device failure timeline or crash data by version.',
-        'HotCodePush is a second OTA brand from the same company with device-based pricing: free up to 1,000 devices on the free plan; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. Every plan has a 14-day free trial, and open-source projects can apply for a free Capawesome plan.',
+        'HotCodePush is a second OTA brand from the same company with device-based pricing: free up to 1,000 devices on the free plan; paid plans count every device at $1 per 1,000 with a $5 minimum invoice.',
       ],
       facts: [
         { label: 'Price', value: '$19/month Standard for 10K MAU (builds included)' },

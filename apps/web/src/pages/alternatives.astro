@@ -352,6 +352,13 @@ const content = {
           <div class="eyebrow eyebrow--blue">{m.compare_table_eyebrow({}, { locale })}</div>
           <h2 class="h2-section">{m.alternatives_summary_title({}, { locale })}</h2>
           <p class="lead">{m.alternatives_summary_lead({}, { locale })}</p>
+          <p class="cmp-note">
+            Capgo is not always the lowest list price. Paid Capgo plans include native builds, store publishing, Capgo Observe, and notifications per{' '}
+            <a href="https://capgo.app/pricing/">capgo.app/pricing</a>. Compare included-in-the-price tables on{' '}
+            <a href={getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates/')}>live update pricing</a>,{' '}
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush/')}>HotCodePush</a>, and{' '}
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/otakit/')}>OtaKit</a>.
+          </p>
         </div>
         <div class="comp-wrap cmp-wrap-scroll">
           <table class="cmp-simple cmp-summary">

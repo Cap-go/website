@@ -1,3 +1,4 @@
+import { CAPGO_PRICING_URL } from '@/data/comparison/includedInPriceTypes'
 import type { AlternativeCompetitor } from './types'
 
 export const otakit: AlternativeCompetitor = {
@@ -5,7 +6,7 @@ export const otakit: AlternativeCompetitor = {
   name: 'OtaKit',
   category: 'live-updates',
   publishedAt: '2026-10-12',
-  updatedAt: '2026-12-05',
+  updatedAt: '2026-12-06',
   metaTitle: 'Best OtaKit Alternative in 2026 | Capgo',
   metaDescription:
     'Compare OtaKit and Capgo for Capacitor live updates: pricing, rollback, channels, native builds, open source, and support. See which OTA tool fits your team.',
@@ -139,4 +140,22 @@ export const otakit: AlternativeCompetitor = {
         'No. Both use a Capacitor plugin with a ready signal on startup. You swap the plugin, ship one store release, and change the upload command in CI.',
     },
   ],
+  includedInPrice: {
+    competitorName: 'OtaKit',
+    competitorPricingLabel: 'otakit.app pricing',
+    competitorPricingUrl: 'https://otakit.app/#pricing',
+    capgoPricingUrl: CAPGO_PRICING_URL,
+    rows: [
+      { feature: 'Live updates (OTA)', capgo: 'Included on every plan', competitor: 'Included (billed by updates delivered)' },
+      { feature: 'Native cloud builds', capgo: 'Included build minutes on paid plans', competitor: 'Not listed on their pricing page' },
+      { feature: 'App Store publishing', capgo: 'Included on every plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Capgo Observe (release health events)', capgo: 'Included event limits per plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Native push notifications', capgo: 'Unlimited on every plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Release channels', capgo: 'Included', competitor: 'Listed on otakit.app product page' },
+      { feature: 'Rollouts and rollback', capgo: 'Included', competitor: 'Listed on otakit.app product page (safe rollouts)' },
+      { feature: 'Bandwidth or storage fees', capgo: 'Unlimited bandwidth on every plan', competitor: 'Pricing page: no bandwidth charges or storage fees listed' },
+    ],
+    gapNote:
+      'OtaKit pricing is scoped to update delivery. It does not list native builds, store publishing, Observe, or push notifications. To match Capgo you would supply your own build and publish pipeline plus separate notification and analytics tooling. OtaKit can still be cheaper on raw update billing at 100K and 1M users when assuming four releases per month.',
+  },
 }

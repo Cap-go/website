@@ -8,6 +8,7 @@ import { pageDates, toIsoDate } from '@/data/pageDates'
 import { breadcrumbGraphOptions, buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createLdJsonGraph, createServiceLdJson, createWebPageLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
+import { appflowIncludedInPrice } from '@/data/comparison/appflowIncludedInPrice'
 
 const locale = Astro.locals.locale
 const dates = pageDates['alternatives/ionic-appflow']
@@ -158,6 +159,7 @@ const related = [
     reviewWall
     related={related}
     secondaryCta={{ label: m.compare_migration_docs_cta({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo/') }}
+    includedInPrice={appflowIncludedInPrice}
   >
     <div slot="after-table" class="cmp-subsection">
       <div class="section-head section-head--wide cmp-subhead">

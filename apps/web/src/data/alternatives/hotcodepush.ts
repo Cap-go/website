@@ -1,3 +1,4 @@
+import { CAPGO_PRICING_URL } from '@/data/comparison/includedInPriceTypes'
 import type { AlternativeCompetitor } from './types'
 
 export const hotcodepush: AlternativeCompetitor = {
@@ -5,7 +6,7 @@ export const hotcodepush: AlternativeCompetitor = {
   name: 'HotCodePush',
   category: 'live-updates',
   publishedAt: '2026-12-05',
-  updatedAt: '2026-12-05',
+  updatedAt: '2026-12-06',
   metaTitle: 'Best HotCodePush Alternative in 2026 | Capgo',
   metaDescription:
     'Compare HotCodePush and Capgo for Capacitor live updates: device-based pricing vs MAU plans, React Native support, native builds, rollback, and open source.',
@@ -126,4 +127,22 @@ export const hotcodepush: AlternativeCompetitor = {
       answer: 'No. Capgo serves Capacitor, Ionic, Cordova, and Electron. React Native teams should compare HotCodePush, Expo EAS Update, or Revopush.',
     },
   ],
+  includedInPrice: {
+    competitorName: 'HotCodePush',
+    competitorPricingLabel: 'hotcodepush.com/pricing',
+    competitorPricingUrl: 'https://hotcodepush.com/pricing',
+    capgoPricingUrl: CAPGO_PRICING_URL,
+    rows: [
+      { feature: 'Live updates (OTA)', capgo: 'Included on every plan', competitor: 'Included on every plan (free for 1,000 monthly active devices)' },
+      { feature: 'Native cloud builds', capgo: 'Included build minutes on paid plans', competitor: 'Not listed on their pricing page' },
+      { feature: 'App Store publishing', capgo: 'Included on every plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Capgo Observe (release health events)', capgo: 'Included event limits per plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Native push notifications', capgo: 'Unlimited on every plan', competitor: 'Not listed on their pricing page' },
+      { feature: 'Progressive rollouts', capgo: 'Included (channels and progressive rollout)', competitor: 'Listed: rollouts and auto-pause on every plan' },
+      { feature: 'Automatic rollback', capgo: 'Included', competitor: 'Listed: rollback on the device on every plan' },
+      { feature: 'Update bandwidth metering', capgo: 'Unlimited bandwidth on every plan', competitor: 'Listed: releases, data transfer, and storage not metered (fair use)' },
+    ],
+    gapNote:
+      'HotCodePush pricing covers OTA delivery well at small device counts. It does not list native builds, store publishing, Observe-style release health, or push notifications. To match Capgo you would keep or add CI for binaries, store submission, notifications, and release analytics elsewhere. HotCodePush can still be cheaper on raw OTA price at some tiers in the table below.',
+  },
 }
