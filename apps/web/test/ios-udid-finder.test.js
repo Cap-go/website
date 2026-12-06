@@ -110,3 +110,18 @@ test('callback POST rejects challenge mismatch', async () => {
 
   expect(response?.status).toBe(400)
 })
+
+test('result endpoint expires the backup cookie and is not cacheable', async () => {
+  const response = await handleToolApiRequest(
+    new Request('https://capgo.app/api/tools/ios-udid-finder/result', { headers: { Cookie: 'ios_udid_payload=abc' } }),
+    emptyEnv,
+    '/api/tools/ios-udid-finder/result',
+  )
+
+  expect(response?.status).toBe(200)
+  expect(response?.headers.get('Cache-Control')).toBe('no-store')
+  expect(response?.headers.get('Content-Type')).toBe('application/json')
+  const setCookie = response?.headers.get('Set-Cookie') ?? ''
+  expect(setCookie).toContain('ios_udid_payload=;')
+  expect(setCookie).toContain('Max-Age=0')
+})

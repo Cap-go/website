@@ -13,6 +13,8 @@ const {
   title = 'More mobile delivery tools',
   intro = 'Use these generators and device utilities together to keep signing, testing, and distribution moving without leaving the browser.',
 } = Astro.props as Props
+
+const otherTools = toolCatalog.filter((tool) => tool.slug !== current)
 ---
 
 <section class="py-16 sm:py-20">
@@ -25,10 +27,9 @@ const {
       <p class="max-w-2xl text-sm leading-7 text-slate-300">{intro}</p>
     </div>
 
-    <div class="grid gap-5 md:grid-cols-3">
+    <div class={`grid gap-5 ${otherTools.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
       {
-        toolCatalog
-          .filter((tool) => tool.slug !== current)
+        otherTools
           .map((tool) => (
             <a
               href={getRelativeLocaleUrl(Astro.locals.locale, tool.href)}

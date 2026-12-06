@@ -40,24 +40,33 @@ type RateLimitEntry = {
   resetAt: number
 }
 
+/**
+ * Merge header sets without losing repeated values. Spreading a Headers instance yields {}, which silently dropped
+ * Set-Cookie and Cache-Control from callers that pass a Headers object.
+ */
+function mergeHeaders(...sources: HeadersInit[]): Headers {
+  const merged = new Headers()
+  for (const source of sources) {
+    const headers = new Headers(source)
+    headers.forEach((value, key) => {
+      if (key !== 'set-cookie') merged.set(key, value)
+    })
+    for (const cookie of headers.getSetCookie()) merged.append('Set-Cookie', cookie)
+  }
+  return merged
+}
+
 function webJson(body: unknown, status = 200, headers: HeadersInit = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: {
-      ...JSON_HEADERS,
-      ...headers,
-    },
+    headers: mergeHeaders(JSON_HEADERS, headers),
   })
 }
 
 function redirect(path: string, status = 302, headers: HeadersInit = {}): Response {
   return new Response(null, {
     status,
-    headers: {
-      ...NO_STORE_HEADERS,
-      ...headers,
-      Location: path,
-    },
+    headers: mergeHeaders(NO_STORE_HEADERS, headers, { Location: path }),
   })
 }
 
