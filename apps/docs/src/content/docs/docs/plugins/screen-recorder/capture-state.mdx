@@ -45,6 +45,8 @@ function setSensitiveContentHidden(hidden: boolean) {
 // Capture state is global to the device, so every mounted screen applies the same value.
 // The body class is cleared only when the last watching screen unmounts.
 let mountedWatchers = 0;
+// Bumped by every capture event in any watcher, so an initial read never overwrites a newer event.
+let captureEventCount = 0;
 
 // Call when the screen mounts. Returns a cleanup function to call when it unmounts.
 function watchScreenCapture(): () => Promise<void> {
@@ -54,7 +56,7 @@ function watchScreenCapture(): () => Promise<void> {
 
   mountedWatchers += 1;
   let disposed = false;
-  let gotEvent = false;
+  let eventCountAtRead = 0;
   const apply = (hidden: boolean) => {
     // A late event or read from an unmounted screen must not touch the shared class.
     if (!disposed) {
@@ -64,13 +66,17 @@ function watchScreenCapture(): () => Promise<void> {
 
   // Register the listener before the first read so a change during the read is not missed.
   const ready = ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
-    gotEvent = true;
+    captureEventCount += 1;
     apply(isCaptured);
   });
   void ready
-    .then(() => ScreenRecorder.getCaptureState())
+    .then(() => {
+      eventCountAtRead = captureEventCount;
+      return ScreenRecorder.getCaptureState();
+    })
     .then(({ isCaptured }) => {
-      if (!gotEvent) {
+      // Skip the read if any watcher received an event after it started; that event is newer.
+      if (captureEventCount === eventCountAtRead) {
         apply(isCaptured);
       }
     })
