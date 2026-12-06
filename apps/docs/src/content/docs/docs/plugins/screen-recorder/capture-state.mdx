@@ -62,11 +62,28 @@ async function watchScreenCapture(): Promise<() => Promise<void>> {
   return () => handle.remove();
 }
 
-// On mount:
-const stopWatching = await watchScreenCapture();
+let stopWatching: (() => Promise<void>) | undefined;
+let unmounted = false;
+
+// On mount. If the screen unmounts before setup finishes, remove the listener as soon as it is ready:
+function onMount() {
+  unmounted = false;
+  void watchScreenCapture().then(async (stop) => {
+    if (unmounted) {
+      await stop();
+    } else {
+      stopWatching = stop;
+    }
+  });
+}
 
 // On unmount (keep the listener until then):
-// await stopWatching();
+async function onUnmount() {
+  unmounted = true;
+  const stop = stopWatching;
+  stopWatching = undefined;
+  await stop?.();
+}
 ```
 
 ## Notes
