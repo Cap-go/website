@@ -1,0 +1,266 @@
+---
+title: "Self-hosting Capgo with Docker Compose"
+description: "Run the whole Capgo platform (console, API, live updates, storage and database) on your own Linux server with Docker Compose. Install, connect your apps and the CLI, upgrade, back up and troubleshoot."
+sidebar:
+  label: "Getting started"
+  order: 1
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+This guide runs the whole Capgo platform on one Linux server with Docker Compose: the console, the API, the live update endpoints, bundle storage and the database. You don't need a Cloudflare or Supabase account.
+
+The stack is defined in [`selfhost/compose.yml`](https://github.com/Cap-go/capgo.app/blob/main/selfhost/compose.yml) in the Capgo repository. Capgo's own images are built on your server from that checkout: nothing is downloaded from a Capgo registry.
+
+<Aside type="note">
+This page is about running the **whole Capgo platform** yourself. To keep using your own update server with only the updater plugin, see [Self-hosted updates](/docs/plugins/updater/self-hosted/getting-started/).
+</Aside>
+
+## What you get
+
+| Service | What it does |
+| --- | --- |
+| `proxy` | Caddy. The only public service (ports 80 and 443). Gets the TLS certificate, serves the console and routes requests to the Workers. |
+| `workers` | Capgo's API, plugin and files Workers, run by [workerd](https://github.com/cloudflare/workerd) in one container. |
+| `auth` | GoTrue, the authentication server. Internal: clients reach it through the API at `/auth/v1`. |
+| `storage` | RustFS, an S3-compatible server for bundles and attachments. Internal. |
+| `db` | Postgres (`supabase/postgres` image). Internal. |
+| `setup-db`, `setup`, `db-settings`, `storage-init` | One-shot jobs: create the database roles, apply the migrations, write the first settings and create the buckets. They exit when done and run again on each `docker compose up`. |
+
+### What is not available when self-hosting
+
+These Capgo Cloud features need Cloud services that the self-hosted Workers don't get:
+
+- **Billing.** There is no Stripe. Every organization uses one plan, named Solo, with no limits.
+- **Native builds** ([Capgo Builder](/docs/builder/)) and the AI analysis of build logs.
+- Capgo's product analytics (PostHog) and marketing emails (Bento).
+
+Live updates (bundles, channels, devices, statistics), the console, API keys and the CLI run on your server.
+
+## Requirements
+
+- A Linux server, amd64 or arm64, with Docker and Docker Compose v2 (`docker compose`).
+- Memory and disk: {/* TODO(#125): measured numbers */}
+- A domain name (for example `capgo.example.com`) whose DNS record points at the server.
+- Ports 80 and 443 open to the internet. Let's Encrypt uses them to issue the certificate.
+- Git and OpenSSL.
+- Optional: an SMTP server, for password reset and invitation emails.
+
+<Aside type="caution">
+Choose the domain carefully. Passkeys are bound to it: once users have registered passkeys, changing `DOMAIN` makes all of them unusable.
+</Aside>
+
+## Install
+
+<Steps>
+
+1. **Get the code at a release tag.** Releases are named `capgo-<version>` ([list of releases](https://github.com/Cap-go/capgo.app/releases)). Use a release that contains the `selfhost/compose.yml` file.
+
+   ```bash
+   git clone https://github.com/Cap-go/capgo.app.git capgo
+   cd capgo
+   git checkout "$(git tag --list 'capgo-*' --sort=-v:refname | head -n 1)"
+   cd selfhost
+   cp .env.example .env
+   ```
+
+   Every command below runs in the `selfhost` folder.
+
+2. **Generate the secrets.** Every `CHANGE_ME` in `.env` must be replaced. The secrets end up inside connection URLs, so use only letters and digits:
+
+   ```bash
+   for key in POSTGRES_PASSWORD GOTRUE_DB_PASSWORD JWT_SECRET API_SECRET S3_SECRET_ACCESS_KEY \
+     BUILD_CREDENTIALS_ENCRYPTION_KEY BUNDLE_UPLOAD_SESSION_SECRET MANIFEST_SIZE_RECEIPT_SECRET \
+     MANIFEST_UPLOAD_CAPABILITY_SECRET WEBHOOK_SECRET; do
+     sed -i "s/^$key=CHANGE_ME\$/$key=$(openssl rand -hex 32)/" .env
+   done
+   # The S3 access key is 3 to 20 characters.
+   sed -i "s/^S3_ACCESS_KEY_ID=CHANGE_ME\$/S3_ACCESS_KEY_ID=capgo$(openssl rand -hex 6)/" .env
+   ```
+
+3. **Create `ANON_KEY` and `SERVICE_ROLE_KEY`.** They are two JWTs signed with `JWT_SECRET` (HS256), with the roles `anon` and `service_role`. This command needs only Docker: it signs both with Node.js in a temporary container and writes them into `.env`.
+
+   ```bash
+   keys=$(docker run --rm -e JWT_SECRET="$(sed -n 's/^JWT_SECRET=//p' .env)" node:24-alpine node -e '
+   const crypto = require("crypto"), secret = process.env.JWT_SECRET, now = Math.floor(Date.now() / 1000)
+   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url")
+   for (const role of ["anon", "service_role"]) {
+     const t = b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ role, iss: "capgo-selfhost", iat: now, exp: now + 315360000 })
+     console.log(t + "." + crypto.createHmac("sha256", secret).update(t).digest("base64url"))
+   }')
+   sed -i "s/^ANON_KEY=.*/ANON_KEY=$(echo "$keys" | sed -n 1p)/; s/^SERVICE_ROLE_KEY=.*/SERVICE_ROLE_KEY=$(echo "$keys" | sed -n 2p)/" .env
+   ```
+
+   The keys expire after 10 years. If you change `JWT_SECRET` later, run this step again.
+
+4. **Set your domain and email.** Edit `.env`:
+
+   ```bash title=".env"
+   DOMAIN=capgo.example.com
+   CAPGO_PUBLIC_URL=https://capgo.example.com
+   # Optional: certificate expiry notices
+   ACME_EMAIL=you@example.com
+
+   SMTP_HOST=smtp.example.com
+   SMTP_PORT=465
+   SMTP_USER=capgo@example.com
+   SMTP_PASS=your-smtp-password
+   SMTP_TLS=true
+   EMAIL_FROM=capgo@example.com
+   ```
+
+   - `DOMAIN` is the host name only, without scheme or port.
+   - `CAPGO_PUBLIC_URL` is `https://` followed by `DOMAIN`, without a port.
+   - Without `SMTP_HOST`, password reset and invitation emails are not sent. `SMTP_TLS=true` means TLS from the first byte (port 465). STARTTLS (port 587) is not supported.
+
+   `.env` lists every other setting with a comment: Turnstile captcha, passkeys, host ports, image versions.
+
+5. **Build and start the stack.**
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   The first run builds Capgo's images, which takes several minutes. The services start in order: `db`, `setup-db`, `auth`, `setup`, `db-settings`, `workers`, `proxy`.
+
+6. **Check that it runs.**
+
+   ```bash
+   docker compose ps -a
+   ```
+
+   `proxy`, `workers`, `auth`, `storage` and `db` are `Up` (`workers`, `auth` and `db` also show `healthy`). `setup-db`, `setup`, `db-settings` and `storage-init` show `Exited (0)`. Then check the proxy and the certificate:
+
+   ```bash
+   curl -fsS https://capgo.example.com/config.js
+   ```
+
+   The answer contains `https://capgo.example.com/api`.
+
+7. **Create your account.** Open `https://<DOMAIN>`, sign up, then create your organization in the console.
+
+8. **Optional: close sign-up.** When every account you need exists, set `CAPGO_DISABLE_SIGNUP=true` in `.env` and run `docker compose up -d` again.
+
+</Steps>
+
+## Connect your apps and the CLI
+
+All URLs below use `https://capgo.example.com`: replace it with your `CAPGO_PUBLIC_URL`.
+
+### The updater plugin
+
+Point the [updater plugin](/docs/plugins/updater/settings/) at your server in `capacitor.config.ts` (or `capacitor.config.json`), then run `npx cap sync`:
+
+```ts title="capacitor.config.ts"
+plugins: {
+  CapacitorUpdater: {
+    updateUrl: 'https://capgo.example.com/plugin/updates',
+    statsUrl: 'https://capgo.example.com/plugin/stats',
+    channelUrl: 'https://capgo.example.com/plugin/channel_self',
+  },
+},
+```
+
+The change reaches devices with the next native release of your app.
+
+### The CLI
+
+The [Capgo CLI](/docs/cli/) talks to Capgo Cloud unless you give it your server. The API is at `<public URL>/api` and the files API at the public URL itself. Use one of:
+
+- the options on each command: `--api-host https://capgo.example.com/api --files-host https://capgo.example.com`;
+- environment variables, for example in CI: `CAPGO_API_HOST=https://capgo.example.com/api` and `CAPGO_FILES_HOST=https://capgo.example.com`;
+- your Capacitor config, read by the CLI only: `localApi: 'https://capgo.example.com/api'` and `localApiFiles: 'https://capgo.example.com'` under `plugins.CapacitorUpdater`.
+
+The options win over the environment variables, which win over the Capacitor config. The CLI accepts only `https://` hosts (plain `http://` only for `localhost`).
+
+Create an API key in the console and save it with `login`. Then upload bundles with `--tus`: the storage server is internal, so uploads must go through the files API.
+
+```bash
+npx @capgo/cli@latest login <API key> \
+  --api-host https://capgo.example.com/api --files-host https://capgo.example.com
+npx @capgo/cli@latest bundle upload --tus \
+  --api-host https://capgo.example.com/api --files-host https://capgo.example.com
+```
+
+## Upgrade
+
+<Steps>
+
+1. Back up (see [Backup and restore](#backup-and-restore)).
+
+2. Read the [release notes](https://github.com/Cap-go/capgo.app/releases) between your version and the new one.
+
+3. Check out the new release and compare the settings:
+
+   ```bash
+   cd ..                       # the repository root
+   git fetch --tags
+   git diff HEAD capgo-<new version> -- selfhost/.env.example
+   git checkout capgo-<new version>
+   cd selfhost
+   ```
+
+   Add any new variable from the diff to your `.env`.
+
+4. Rebuild and restart:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   The setup jobs apply only the new migrations.
+
+</Steps>
+
+Migrations only go forward. To go back to an older release, restore the backup you took before the upgrade.
+
+## Operations
+
+### Volumes
+
+| Volume | Holds |
+| --- | --- |
+| `db-data` | The Postgres database: accounts, organizations, apps, channels, devices, statistics. |
+| `storage-data` | The S3 buckets: bundles and attachments. |
+| `workers-data` | The Workers' Durable Object, KV, queue and cron state. |
+| `proxy-data` | Caddy's TLS certificates and ACME account. |
+| `proxy-config` | Caddy's saved configuration. |
+
+Compose names them after the project, `capgo`: for example `capgo_db-data`.
+
+### Backup and restore
+
+{/* TODO(#125): tested backup and restore commands */}
+
+### Logs
+
+```bash
+docker compose logs -f workers           # one service, following
+docker compose logs setup-db setup       # why a setup job failed
+```
+
+### Change a password
+
+To change the password of GoTrue's database role, set a new `GOTRUE_DB_PASSWORD` in `.env` (letters and digits only) and run:
+
+```bash
+docker compose up -d
+```
+
+`setup-db` gives the role the new password, then `auth` restarts with it.
+
+### Behind another proxy or load balancer
+
+The proxy takes the client address from the TCP connection. If a load balancer, CDN or other proxy sits in front of it, every request seems to come from that one address: one rate-limit bucket for everyone and no client addresses in the logs, unless you add Caddy's `trusted_proxies` option to `selfhost/capgo-proxy/Caddyfile`.
+
+Change `CAPGO_HTTP_PORT` and `CAPGO_HTTPS_PORT` (the proxy's host ports) only when something in front of the server still serves `CAPGO_PUBLIC_URL` on ports 443 and 80: Let's Encrypt needs those ports too.
+
+## Troubleshooting
+
+**The certificate is not issued.** Check that the DNS record of `DOMAIN` points at this server and that ports 80 and 443 are reachable from the internet. Then look at `docker compose logs proxy`.
+
+**`localhost` as `DOMAIN` does not work.** The Workers call `CAPGO_PUBLIC_URL` from inside their container, where `localhost` is the container itself. An IPv4 address as `DOMAIN` serves plain HTTP on port 80, for tests only: the CLI refuses `http://` hosts other than `localhost`, and passkeys need a real domain.
+
+**Emails are not sent.** Check that `SMTP_HOST` is set. With port 465 use `SMTP_TLS=true`. STARTTLS (port 587) is not supported; `SMTP_TLS=false` sends without any encryption and is only for a mail server on the same private network. Look at `docker compose logs workers`.
+
+**A setup job failed.** `docker compose ps -a` shows a non-zero exit code. Read its log (`docker compose logs setup`), fix the cause (often a `CHANGE_ME` left in `.env`), and run `docker compose up -d` again: the jobs are safe to run more than once.
