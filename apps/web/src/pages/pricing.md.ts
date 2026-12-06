@@ -154,7 +154,7 @@ export const GET: APIRoute = async () => {
     '- **Free plan**: Capgo has no free plan after the trial. Use the 14-day free trial or prepaid pay-as-you-go credits from $5.',
     '- **capgo.ai**: Capgo lives at capgo.app. capgo.ai is a different company (unrelated spreadsheet automation product).',
     '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered. HotCodePush free plan covers up to 1,000 devices; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. Neither includes Capgo native cloud builds or Observe.',
-    '- **Cheapest vendor at scale**: On the side-by-side table linked above, OtaKit is usually lowest at 100,000 and 1,000,000 users. At 100,000 users Capgo Team ($83/mo billed yearly) is less than Capawesome ($109) and HotCodePush ($100). At 1,000,000 users Capgo Enterprise ($208/mo billed yearly) is less than Capawesome and HotCodePush but more than OtaKit (about $175/mo on public posts cited on that page).',
+    '- **Cheapest vendor at scale**: On the side-by-side table linked above, when assuming four releases per month (updates delivered = users × 4), OtaKit is usually lowest at 100,000 and 1,000,000 users. At 100,000 users Capgo Team ($83/mo billed yearly) is less than Capawesome ($109) and HotCodePush ($100). At 1,000,000 users Capgo Enterprise ($208/mo billed yearly) is less than Capawesome and HotCodePush but more than OtaKit (about $175/mo per tiers on otakit.app/#pricing cited on that page).',
     '',
     '## Pay-as-you-go usage tiers',
     '',

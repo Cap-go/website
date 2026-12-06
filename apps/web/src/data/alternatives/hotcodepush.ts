@@ -115,7 +115,7 @@ export const hotcodepush: AlternativeCompetitor = {
     {
       question: 'Is HotCodePush cheaper than Capgo?',
       answer:
-        'For updates only at small scale, often yes: 1,000 devices are free and 10,000 devices list at about $10/month on hotcodepush.com. At 100,000 devices HotCodePush lists about $100/month versus Capgo Team $83/month billed yearly; OtaKit can be lower when billed by updates at the same user counts. Capgo never bills bandwidth and includes native builds. See Capacitor live update pricing compared in Related links.',
+        'For updates only at small scale, often yes: 1,000 devices are free and 10,000 devices list at about $10/month on hotcodepush.com. At 100,000 devices HotCodePush lists about $100/month versus Capgo Team $83/month billed yearly; OtaKit can be lower at the same user counts when assuming four releases per month (updates delivered = users × 4). Capgo never bills bandwidth and includes native builds. See Capacitor live update pricing compared in Related links.',
     },
     {
       question: 'Does HotCodePush build iOS and Android apps?',

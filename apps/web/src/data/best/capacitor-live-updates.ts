@@ -28,7 +28,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
   keyTakeaways: [
     'Capgo is the best pick for most production teams. It combines live updates, progressive rollouts, automatic rollback, and native cloud builds from $12 per month billed yearly.',
     'Capawesome Cloud is the closest alternative. It fits teams that already rely on Capawesome plugins and want builds started from a git branch or tag.',
-    'OtaKit and HotCodePush are often lowest at 1,000 and 10,000 users on the pricing table. At 100,000 users, OtaKit Pro ($25/mo billed yearly) is lowest; Capgo Team ($83/mo billed yearly) costs less than Capawesome Standard ($109) and HotCodePush ($100). At 1,000,000 users, OtaKit is about $175/mo versus Capgo Enterprise ($208/mo billed yearly); Capgo still costs less than Capawesome ($1,009) and HotCodePush ($1,000). Capgo never bills bandwidth and includes native builds on paid plans. See Capacitor live update pricing compared in Related links below.',
+    'OtaKit and HotCodePush are often lowest at 1,000 and 10,000 users on the pricing table. At 100,000 users, when assuming four releases per month (updates delivered = users × 4), OtaKit Pro ($25/mo billed yearly) is lowest; Capgo Team ($83/mo billed yearly) costs less than Capawesome Standard ($109) and HotCodePush ($100). At 1,000,000 users with the same release assumption, OtaKit is about $175/mo versus Capgo Enterprise ($208/mo billed yearly); Capgo still costs less than Capawesome ($1,009) and HotCodePush ($1,000). Capgo never bills bandwidth and includes native builds on paid plans. See Capacitor live update pricing compared in Related links below.',
     'Ionic Appflow is no longer an option for new apps. It stopped accepting new customers on February 11, 2025, and access for existing customers ends on December 31, 2027.',
     'Self-hosting is possible but costs engineering time. The open-source Capgo updater plugin can point at your own server, which means you own uptime, storage, signing, and security.',
   ],
@@ -116,7 +116,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       paragraphs: [
         'HotCodePush is Capawesome\'s device-metered OTA service. The free plan covers up to 1,000 monthly active devices. Paid plans charge $1 per 1,000 devices (every device counts) with a $5 minimum invoice and a spending cap you control. The vendor slider lists about $10/month at 10,000 devices.',
         'It supports React Native, Expo, Capacitor, and Cordova with rollouts, auto-pause, signing, delta updates, and preview channels. The site documents analytics for downloads, installs, rollbacks, and crashes. It does not sell native builds.',
-        'At 10,000 devices the public list price is about $10/month. At 100,000 devices HotCodePush lists about $100/month on the slider versus Capgo Team $83/month billed yearly; OtaKit can cost less when billed by update volume at the same user counts. Capgo bundles native builds, store publishing, and Observe.',
+        'At 10,000 devices the public list price is about $10/month. At 100,000 devices HotCodePush lists about $100/month on the slider versus Capgo Team $83/month billed yearly; OtaKit can cost less at the same user counts when assuming four releases per month (updates delivered = users × 4). Capgo bundles native builds, store publishing, and Observe.',
       ],
       facts: [
         { label: 'Price', value: 'Free for 1K devices; about $10/month for 10K' },
