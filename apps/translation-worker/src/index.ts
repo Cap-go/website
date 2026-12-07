@@ -3208,6 +3208,49 @@ function resolveSingleTextFallback(
   throw new Error(`Single-text translation failed for ${targetLanguage}: ${errorText || 'unknown error'}`)
 }
 
+async function runSingleTextAttempt(
+  env: Env,
+  model: string,
+  targetLanguage: string,
+  text: string,
+  pagePath: string,
+  protectedText: ReturnType<typeof protectTranslationTokens>,
+  context: string | undefined,
+  wordCountCandidates: string[],
+  options: { enforceWordCount: boolean; retryWordCount: boolean; retryUnexpectedScript: boolean; attempt: number; maxAttempts: number },
+): Promise<{ accepted?: string; error: Error; unexpectedScript?: boolean; payload: unknown }> {
+  let payload: unknown = ''
+  try {
+    const maxTokens = Math.min(2048, Math.max(256, text.length * 3 + 128))
+    const messages = buildSingleTextMessages(targetLanguage, protectedText.text, pagePath, context, {
+      retryUnexpectedScript: options.retryUnexpectedScript,
+      retryWordCount: options.retryWordCount,
+    })
+    await consumeDailyAiBudget(env, estimateAiCallTokens(messages, maxTokens))
+    const result = await env.AI.run(model, {
+      ...aiRequestOptions(model),
+      temperature: 0,
+      max_tokens: maxTokens,
+      messages,
+    })
+    payload = extractAiPayload(result)
+    const outcome = evaluateSingleTextCandidate(text, plainTranslationFromUnknown(payload), targetLanguage, protectedText, wordCountCandidates, {
+      enforceWordCount: options.enforceWordCount,
+      attempt: options.attempt,
+      maxAttempts: options.maxAttempts,
+    })
+    return {
+      accepted: outcome.accepted,
+      error: outcome.error ?? new Error(`Translation model returned empty text for ${targetLanguage}`),
+      unexpectedScript: outcome.unexpectedScript,
+      payload,
+    }
+  } catch (error) {
+    if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
+    return { error: error instanceof Error ? error : new Error(errorMessage(error)), payload }
+  }
+}
+
 async function translateSingleText(
   env: Env,
   targetLanguage: string,
@@ -3235,42 +3278,24 @@ async function translateSingleText(
   }
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    let payload: unknown = ''
-    try {
-      const maxTokens = Math.min(2048, Math.max(256, text.length * 3 + 128))
-      const retryWordCount = enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && Boolean(lastError?.message.startsWith('Translation word count'))))
-      const messages = buildSingleTextMessages(targetLanguage, protectedText.text, pagePath, context, {
-        retryUnexpectedScript: rejectedForUnexpectedScript,
-        retryWordCount,
-      })
-      await consumeDailyAiBudget(env, estimateAiCallTokens(messages, maxTokens))
-      const result = await env.AI.run(model, {
-        ...aiRequestOptions(model),
-        temperature: 0,
-        max_tokens: maxTokens,
-        messages,
-      })
-
-      payload = extractAiPayload(result)
-      const outcome = evaluateSingleTextCandidate(text, plainTranslationFromUnknown(payload), targetLanguage, protectedText, wordCountCandidates, {
-        enforceWordCount,
-        attempt,
-        maxAttempts,
-      })
-      if (outcome.accepted !== undefined) return outcome.accepted
-      if (outcome.unexpectedScript) rejectedForUnexpectedScript = true
-      lastError = outcome.error ?? new Error(`Translation model returned empty text for ${targetLanguage}`)
-    } catch (error) {
-      if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
-      lastError = error instanceof Error ? error : new Error(errorMessage(error))
-    }
+    const retryWordCount = enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && Boolean(lastError?.message.startsWith('Translation word count'))))
+    const outcome = await runSingleTextAttempt(env, model, targetLanguage, text, pagePath, protectedText, context, wordCountCandidates, {
+      enforceWordCount,
+      retryWordCount,
+      retryUnexpectedScript: rejectedForUnexpectedScript,
+      attempt,
+      maxAttempts,
+    })
+    if (outcome.accepted !== undefined) return outcome.accepted
+    if (outcome.unexpectedScript) rejectedForUnexpectedScript = true
+    lastError = outcome.error
 
     console.warn('Single-text translation response rejected', {
       targetLanguage,
       attempt,
       maxAttempts,
       error: lastError.message,
-      outputPreview: aiPayloadPreview(payload),
+      outputPreview: aiPayloadPreview(outcome.payload),
     })
   }
 
