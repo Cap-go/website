@@ -250,8 +250,8 @@ const TRANSLATION_JOB_LEASE_MS = 20 * 60 * 1000
 // need a bump: stored segments stay, only new or edited copy uses the new model.
 const TRANSLATION_MEMORY_VERSION = '2026-10-25-style-guides-v4'
 // Changes the source hash, preserving old pages while a queued refresh rebuilds
-// metadata from memory. Only previously unseen schema text needs new AI calls.
-const TRANSLATION_RENDER_VERSION = '2026-11-11-localized-seo-v1'
+// from memory. Only segments invalidated by placeholder/script guards need new AI calls.
+const TRANSLATION_RENDER_VERSION = '2026-12-07-translation-guards-v1'
 const TRANSLATION_CHECKED_AT_HEADER = 'X-Capgo-Translation-Checked-At'
 const TRANSLATION_MEMORY_ISOLATE_ENTRIES = 5_000
 // A segment whose output is a fallback (English kept, unreviewed draft) gets a miss record
@@ -301,9 +301,33 @@ const TRANSLATION_SINGLE_TEXT_ATTEMPTS = 2
 const TRANSLATION_QUEUE_RETRY_DELAY_SECONDS = 60
 const AI_OUTPUT_PREVIEW_CHARS = 240
 const TRANSLATION_TEST_ROUTE_PREFIX = '/__translation-test__'
-// A placeholder left after restore belongs to another segment and must never reach the page.
+// A placeholder left after restore belongs to another segment or was corrupted by the model
+// (e.g. "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "__CAPGO__", "__KEEP_0__", "＿＿CAPGO_KEEP_0＿＿")
+// and must never reach the page or translation memory.
 const STRAY_PLACEHOLDER_PATTERN = /__CAPGO_KEEP_\d+__/
 const STRAY_PLACEHOLDER_GLOBAL_PATTERN = /__CAPGO_KEEP_\d+__/g
+// Matches intact, stripped-underscore, padded, fullwidth, truncated, or mutated placeholder forms
+// without matching normal English prose ("Capgo keep live updates") or JS identifiers ("__capgoGet...").
+const CORRUPTED_PLACEHOLDER_PATTERN =
+  /(?:[_＿]*CAPGO[_＿]+KEEP(?:[_＿]*\d+)?[_＿]*|\bCAPGO[\s-]+KEEP[\s-]*\d+\b|[_＿]{2,}CAPGO(?![A-Za-z0-9])[_＿]*|(?<![A-Za-z0-9])[_＿]*CAPGO[_＿]{2,}|(?<![A-Za-z0-9])[_＿]CAPGO[_＿](?![A-Za-z0-9])|[_＿]+KEEP[_＿]*\d+[_＿]*|\bKEEP_\d+\b|\bCAPGO_\d+\b)/i
+const SCRIPT_PATTERNS = {
+  han: /\p{Script=Han}/u,
+  hiragana: /\p{Script=Hiragana}/u,
+  katakana: /\p{Script=Katakana}/u,
+  hangul: /\p{Script=Hangul}/u,
+  cyrillic: /\p{Script=Cyrillic}/u,
+} as const
+type DisallowedScript = keyof typeof SCRIPT_PATTERNS
+const DISALLOWED_SCRIPTS_BY_LOCALE: Record<Locale, readonly DisallowedScript[]> = {
+  de: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  es: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  fr: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  id: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  it: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  ko: ['han', 'hiragana', 'katakana', 'cyrillic'],
+  ja: ['hangul', 'cyrillic'],
+  zh: ['hiragana', 'katakana', 'hangul', 'cyrillic'],
+}
 const PROTECTED_TRANSLATION_TOKENS = ['Live Update', 'Cloudflare', 'Capacitor', 'GitHub', 'Capgo', 'code', 'API', 'SDK', 'CLI', 'npm', 'bun'] as const
 // Product names matched with exact case: "Native Build" is the product, "native build" is generic copy.
 const CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS = ['Native Build'] as const
@@ -2162,6 +2186,36 @@ function protectedTokenAt(value: string, index: number): string | null {
   return null
 }
 
+function hasStrayPlaceholder(source: string, candidate: string): boolean {
+  if (!CORRUPTED_PLACEHOLDER_PATTERN.test(candidate)) return false
+  return !CORRUPTED_PLACEHOLDER_PATTERN.test(source)
+}
+
+function localeForTargetLanguage(targetLanguage: string): Locale | null {
+  if (isSupportedLocale(targetLanguage)) return targetLanguage
+  for (const locale of SUPPORTED_LOCALES) {
+    if (LANGUAGE_NAMES[locale] === targetLanguage) return locale
+  }
+  return null
+}
+
+function hasUnexpectedScript(source: string, translated: string, targetLanguage: string): boolean {
+  const locale = localeForTargetLanguage(targetLanguage)
+  if (!locale) return false
+  for (const script of DISALLOWED_SCRIPTS_BY_LOCALE[locale]) {
+    const pattern = SCRIPT_PATTERNS[script]
+    if (pattern.test(translated) && !pattern.test(source)) return true
+  }
+  return false
+}
+
+function isUsableTranslatedSegment(source: string, translated: string, locale: Locale): boolean {
+  if (!translated.trim()) return false
+  if (hasStrayPlaceholder(source, translated)) return false
+  if (hasUnexpectedScript(source, translated, locale)) return false
+  return true
+}
+
 function protectTranslationTokens(value: string): {
   text: string
   restore(translated: string): string
@@ -2184,11 +2238,18 @@ function protectTranslationTokens(value: string): {
     index += token.length
   }
 
-  // Models sometimes pad a placeholder with extra underscores ("/____CAPGO_KEEP_1__"),
-  // which would leave "__" next to the restored token. Trim them unless the source
-  // itself has underscores touching a placeholder.
-  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text)
-  const normalizePlaceholders = (translated: string) => (sourceHasPaddedPlaceholder ? translated : translated.replace(/_{2,}CAPGO_KEEP_(\d+)_{2,}/g, '__CAPGO_KEEP_$1__'))
+  // Models sometimes pad, strip, or convert underscores around placeholders
+  // ("/____CAPGO_KEEP_1__", "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "＿＿CAPGO_KEEP_0＿＿").
+  // Normalize valid indices back to __CAPGO_KEEP_N__ unless the source itself already
+  // contained a placeholder-like token or has underscores touching a placeholder.
+  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text) || CORRUPTED_PLACEHOLDER_PATTERN.test(value)
+  const normalizePlaceholders = (translated: string) => {
+    if (sourceHasPaddedPlaceholder || replacements.length === 0) return translated
+    return translated.replace(/(?<![A-Za-z0-9_＿])[_＿]*CAPGO[_＿]+KEEP[_＿]*(\d+)[_＿]*(?![A-Za-z0-9_＿])/gi, (match, indexText: string) => {
+      const index = Number.parseInt(indexText, 10)
+      return index >= 0 && index < replacements.length ? `__CAPGO_KEEP_${index}__` : match
+    })
+  }
 
   return {
     text,
@@ -2198,7 +2259,9 @@ function protectTranslationTokens(value: string): {
         if (!restored.includes(placeholder)) throw new Error(`Translation dropped protected token: ${token}`)
         restored = restored.split(placeholder).join(token)
       }
-      if (STRAY_PLACEHOLDER_PATTERN.test(restored)) throw new Error('Translation dropped protected token: stray placeholder')
+      if (STRAY_PLACEHOLDER_PATTERN.test(restored) || hasStrayPlaceholder(value, restored)) {
+        throw new Error('Translation dropped protected token: stray placeholder')
+      }
       return restored
     },
     restoreOrSource(translated: string): { text: string; missingTokens: string[] } {
@@ -2211,7 +2274,7 @@ function protectTranslationTokens(value: string): {
         }
         restored = restored.split(placeholder).join(token)
       }
-      if (STRAY_PLACEHOLDER_PATTERN.test(restored)) missingTokens.push('stray placeholder')
+      if (STRAY_PLACEHOLDER_PATTERN.test(restored) || hasStrayPlaceholder(value, restored)) missingTokens.push('stray placeholder')
       return missingTokens.length > 0 ? { text: value, missingTokens } : { text: restored, missingTokens }
     },
   }
@@ -2431,10 +2494,13 @@ async function reviewTranslatedBatch(env: Env, targetLanguage: string, items: Re
   }
 }
 
-// True when the translation has exactly the source's placeholders, none dropped, repeated or invented.
+// True when the translation has exactly the source's placeholders, none dropped, repeated, corrupted, or invented.
 function keepsTranslationPlaceholders(source: string, translated: string): boolean {
   const placeholders = (value: string) => (value.match(STRAY_PLACEHOLDER_GLOBAL_PATTERN) ?? []).sort().join()
-  return placeholders(source) === placeholders(translated)
+  if (placeholders(source) !== placeholders(translated)) return false
+  const strippedSource = source.replace(STRAY_PLACEHOLDER_GLOBAL_PATTERN, ' ')
+  const strippedTranslated = translated.replace(STRAY_PLACEHOLDER_GLOBAL_PATTERN, ' ')
+  return !hasStrayPlaceholder(strippedSource, strippedTranslated)
 }
 
 type ReviewItem = { id: string; text: string; context?: string }
@@ -2471,8 +2537,10 @@ async function reviewTranslatedBatchWithModel(env: Env, reviewModel: string, tar
   const payload = extractAiPayload(result)
   const reviewed = keyedTranslationsFromUnknown(typeof payload === 'string' ? parseJsonValue(stripJsonFence(payload)) : payload, items.length)
   if (!reviewed) throw new Error('Review model returned invalid JSON')
-  // A reviewed item that drops or invents a placeholder keeps its draft instead of falling back to English.
-  return reviewed.map((text, index) => (text.trim() && keepsTranslationPlaceholders(items[index].text, text) ? text : drafts[index]))
+  // A reviewed item that drops/corrupts a placeholder or introduces a foreign script keeps its draft instead of falling back to English.
+  return reviewed.map((text, index) =>
+    text.trim() && keepsTranslationPlaceholders(items[index].text, text) && !hasUnexpectedScript(items[index].text, text, targetLanguage) ? text : drafts[index],
+  )
 }
 
 // notRemembered collects the sources whose output is a fallback (English source, unreviewed
@@ -2564,10 +2632,20 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
         for (let index = 0; index < guarded.length; index += 1) {
           const source = uniqueBatch[index]
           if (guarded[index] !== restored[index]) fallbackSources.add(source)
+          if (fallbackSources.has(source)) continue
+          if (hasUnexpectedScript(source, guarded[index], targetLanguage)) {
+            console.warn('Translation contained unexpected script; retrying single segment', {
+              targetLanguage,
+              index,
+              sourcePreview: aiPayloadPreview(source),
+              outputPreview: aiPayloadPreview(guarded[index]),
+            })
+            guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, undefined, fallbackSources)
+            continue
+          }
           // Only re-run a single-text call when the batch translation actually violated the short-copy
           // word-count window. Unchanged proper nouns/names and already-flagged fallbacks must not
           // burn extra ~850-token single-string AI calls.
-          if (fallbackSources.has(source)) continue
           if (!translationWordCountViolation(source, guarded[index], targetLanguage)) continue
           guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, guarded[index], fallbackSources)
         }
@@ -2840,22 +2918,22 @@ async function resolveUniqueSegmentsFromMemory(
 
   const results = await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry): Promise<ResolvedPageSegmentEntry> => {
     const remembered = pageMemory?.get(pageMemoryName(entry.key))
-    if (remembered !== undefined) {
+    if (remembered !== undefined && isUsableTranslatedSegment(entry.text, remembered, locale)) {
       pageMemory?.set(pageMemoryName(entry.key), remembered)
       return { ...entry, translated: remembered, dueMiss: null }
     }
     const pageMiss = pageMemoryMiss(pageMemory, entry.key)
-    if (pageMiss) {
+    if (pageMiss && isUsableTranslatedSegment(entry.text, pageMiss.text || entry.text, locale)) {
       keepPageMiss(pageMemory, entry.key, pageMiss, pageMiss.checkedAt)
       return { ...entry, translated: pageMiss.text || entry.text, dueMiss: null }
     }
     const stored = await readTranslationMemoryEntry(env, entry.key)
-    if (stored !== null) {
+    if (stored !== null && isUsableTranslatedSegment(entry.text, stored, locale)) {
       pageMemory?.set(pageMemoryName(entry.key), stored)
       return { ...entry, translated: stored, dueMiss: null }
     }
     const miss = await readTranslationMiss(env, entry.key)
-    if (miss && !shouldRetryTranslationMiss(miss)) {
+    if (miss && !shouldRetryTranslationMiss(miss) && isUsableTranslatedSegment(entry.text, miss.text || entry.text, locale)) {
       keepPageMiss(pageMemory, entry.key, miss)
       return { ...entry, translated: miss.text || entry.text, dueMiss: null }
     }
@@ -2910,14 +2988,10 @@ async function translateMissingSegmentEntries(
   await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry, index) => {
     const source = entry.text
     const text = translated[index]
-    const finalValue = text ?? source
+    const usable = text !== undefined && isUsableTranslatedSegment(source, text, locale)
+    const finalValue = usable ? text : source
     output.set(entry.key, finalValue)
-    const remember =
-      text !== undefined &&
-      text.trim() &&
-      !STRAY_PLACEHOLDER_PATTERN.test(text) &&
-      !notRemembered.has(source) &&
-      (normalizedTranslationValue(text) !== normalizedTranslationValue(source) || isOnlyProtectedNames(source))
+    const remember = usable && !notRemembered.has(source) && (normalizedTranslationValue(text) !== normalizedTranslationValue(source) || isOnlyProtectedNames(source))
     if (remember) {
       await writeTranslationMemoryEntry(env, entry.key, text)
       pageMemory?.set(pageMemoryName(entry.key), text)
@@ -2926,7 +3000,7 @@ async function translateMissingSegmentEntries(
       if (claimed.has(entry.key)) await deleteTranslationMiss(env, entry.key)
     } else {
       const miss: TranslationMissRecord = {
-        text: text && !STRAY_PLACEHOLDER_PATTERN.test(text) ? text : source,
+        text: usable ? text : source,
         // A claimed retry already counted its attempt.
         attempts: claimed.get(entry.key)?.attempts ?? 1,
         lastAt: Date.now(),
@@ -3012,6 +3086,9 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
             'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
             'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
             'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
+            attempt > 1 && lastError?.message.startsWith('Translation contained unexpected script')
+              ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
+              : '',
             enforceWordCount && (attempt > 1 || Boolean(seedCandidate))
               ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
               : '',
@@ -3044,7 +3121,9 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
       const translated = plainTranslationFromUnknown(payload)
       if (translated) {
         const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
-        if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
+        if (hasUnexpectedScript(text, restored, targetLanguage)) {
+          lastError = new Error(`Translation contained unexpected script for ${targetLanguage}`)
+        } else if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
           lastError = new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`)
         } else if (rememberWordCountCandidate(wordCountCandidates, text, restored, targetLanguage)) {
           return restored
@@ -3098,6 +3177,16 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
 
   if (lastError?.message.startsWith('Translation dropped protected token: ')) {
     console.warn('Single-text translation kept source after protected token drop', {
+      targetLanguage,
+      error: lastError.message,
+      sourcePreview: aiPayloadPreview(text),
+    })
+    notRemembered?.add(text)
+    return text
+  }
+
+  if (lastError?.message.startsWith('Translation contained unexpected script')) {
+    console.warn('Single-text translation kept source after unexpected script leak', {
       targetLanguage,
       error: lastError.message,
       sourcePreview: aiPayloadPreview(text),
@@ -3584,9 +3673,10 @@ function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string,
     if (name !== 'href' && name !== 'action') continue
     if (name === 'href' && isAlternateLink) continue
 
+    const decodedValue = decodeHtmlEntities(attribute.value)
     const localized =
-      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(attribute.value, locale, requestUrl)
-    if (localized === attribute.value) continue
+      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(decodedValue, locale, requestUrl)
+    if (localized === decodedValue) continue
 
     rewritten += tag.slice(lastIndex, attribute.valueStart)
     rewritten += escapeHtmlAttribute(localized, attribute.quote)
@@ -5235,6 +5325,9 @@ export const __translationWorkerTest = {
   isSpeedBrainRulesPath,
   withResponseHeaders,
   keepsTranslationPlaceholders,
+  hasStrayPlaceholder,
+  hasUnexpectedScript,
+  isUsableTranslatedSegment,
   translationMemoryKey,
   seedSitemapPathsForTest,
   untranslatablePageReason,

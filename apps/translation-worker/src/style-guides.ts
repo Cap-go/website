@@ -9,6 +9,8 @@ const GENERIC_STYLE_GUIDE = [
   'Keep the English developer terms that native developers really use (build, bundle, webhook, dashboard, token, prompt, logs, pipeline, framework, onboarding) instead of inventing local equivalents.',
   'Never translate names: Capgo, Capacitor, Capgo Live Updates, Native Build, Observe, Capgo CLI, MCP, Ionic, Ionic Enterprise, Appflow, App Store, Play Store, Xcode, plugin names (Identity Vault, Native Audio, Privacy Screen, Social Login...), third-party product names (Firebase Analytics, Bitbucket Pipelines, Google Login...), package names and commands.',
   'upload and download are different actions: never translate upload with the local word for download.',
+  'Write strictly in the target language script (plus kept English developer terms and proper names): never slip Chinese characters into Korean, Indonesian, or European languages, and never slip Korean Hangul or Japanese kana into other languages.',
+  'Copy every __CAPGO_KEEP_N__ placeholder verbatim with its exact double underscores; never strip underscores, shorten, or invent tokens like __CAPGO__ or CAPGO_KEEP_0.',
 ].join('\n')
 
 const FRENCH_STYLE_GUIDE = `French (France) style guide:
