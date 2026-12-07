@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-12-07T10:16:00.798Z
-updated_at: 2026-12-07T10:16:03.219Z
+updated_at: 2026-12-07T10:18:54.000Z
 head_image: 'https://cdnimg.co/c504846a-b33a-4018-bc93-5bfa9be0f3af/d5219129-c7f5-413c-aea0-65f56189e803/update-the-plugin-software-update.jpg'
 head_image_alt: How to Update the Plugin in Capacitor Apps Safely
 keywords: 'update the plugin, Capacitor plugin, Capgo live updates, plugin migration, mobile release testing'
