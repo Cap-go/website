@@ -30,16 +30,37 @@ export function downloadFile(file: DownloadableFile): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
-export async function postJson<TResponse>(url: string, body: Record<string, unknown>): Promise<TResponse> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+const TOOL_REQUEST_TIMEOUT_MS = 30_000
+const TIMEOUT_ERROR_MESSAGE = 'The request timed out. Please try again.'
 
-  const payload = await response.json().catch(() => null)
+function isTimeoutError(error: unknown): boolean {
+  return error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')
+}
+
+export async function postJson<TResponse>(url: string, body: Record<string, unknown>, timeoutMs = TOOL_REQUEST_TIMEOUT_MS): Promise<TResponse> {
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+  } catch (error) {
+    if (isTimeoutError(error)) {
+      throw new Error(TIMEOUT_ERROR_MESSAGE)
+    }
+    throw error
+  }
+
+  const payload = await response.json().catch((error) => {
+    if (isTimeoutError(error)) {
+      throw new Error(TIMEOUT_ERROR_MESSAGE)
+    }
+    return null
+  })
 
   if (!response.ok) {
     const message = payload && typeof payload.error === 'string' ? payload.error : 'The request failed. Please review your values and try again.'
