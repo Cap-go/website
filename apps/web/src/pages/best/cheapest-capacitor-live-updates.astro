@@ -9,11 +9,13 @@ import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createWeb
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
 import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import { cheapestIncludedBlocks } from '@/data/comparison/cheapestIncluded'
+import { INCLUDED_IN_PRICE_CHECKED_ON } from '@/data/comparison/includedInPriceTypes'
 
 const locale = Astro.locals.locale
 const config = Astro.locals.runtimeConfig.public
 const pageUrl = new URL(Astro.url.pathname, config.baseUrl).href
-const checkedOn = '2026-12-05'
+const publishedOn = '2026-12-05'
+const checkedOn = INCLUDED_IN_PRICE_CHECKED_ON
 const title = `Capacitor live update pricing compared (2026): Capgo, Capawesome, HotCodePush, OtaKit | ${config.brand}`
 const description =
   'Honest monthly cost table at 1K, 10K, 100K, and 1M users for Capacitor live updates. Capgo, Capawesome Cloud, HotCodePush, and OtaKit prices with sources and formulas.'
@@ -49,7 +51,7 @@ const content = {
       name: heading,
       description,
       url: pageUrl,
-      datePublished: `${checkedOn}T00:00:00Z`,
+      datePublished: `${publishedOn}T00:00:00Z`,
       dateModified: `${checkedOn}T00:00:00Z`,
       inLanguage: locale,
     }),
