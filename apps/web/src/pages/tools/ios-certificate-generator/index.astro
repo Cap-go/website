@@ -1045,7 +1045,7 @@ const benefits = [
   import { exposeConversionExperiment, REG_EXP_TOOLS_CTA } from '@/lib/conversionExperiments'
 
   const cards = document.querySelectorAll<HTMLElement>('[data-ios-tool-exp-card]')
-  if (cards.length > 0 && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
+  if (cards.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
     cards.forEach((card) => {
       card.hidden = false
     })

@@ -433,6 +433,7 @@ test('register treatment prefills email/plan context and generates a visible com
     setAttribute() {},
     focus: () => {
       focused = true
+      passwordFocus?.()
     },
   }
   const emailEl = { value: '' }
@@ -494,12 +495,10 @@ test('register treatment prefills email/plan context and generates a visible com
 
   expect(emailEl.value).toBe('hero-dev@example.com')
   expect(focused).toBe(true)
+  expect(passwordRequirements.hidden).toBe(false)
   expect(selectedPlanPill.hidden).toBe(false)
   expect(selectedPlanPill.textContent).toBe('Selected: Solo (yearly) · $0 due today')
   expect(generateBtn.hidden).toBe(false)
-
-  passwordFocus?.()
-  expect(passwordRequirements.hidden).toBe(false)
 
   generateClick?.()
   expect(passwordEl.value).toBe('Abcdef123456!@#$')
@@ -507,4 +506,46 @@ test('register treatment prefills email/plan context and generates a visible com
   expect(generatedHint.hidden).toBe(false)
   expect(passwordRequirements.hidden).toBe(true)
   expect(captures).toContain('website_signup_password_generated')
+})
+
+test('register suppresses selected-plan trial badge for direct-offer visitors', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  const selectedPlanPill = { hidden: true, textContent: '', dataset: { template: 'Selected: __PLAN__ (__BILLING__) · $0 due today' } }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
+    email: { value: '' },
+    password: { value: '', type: 'password', addEventListener() {}, removeAttribute() {}, setAttribute() {}, focus() {} },
+    'register-selected-plan-pill': selectedPlanPill,
+  }
+  const sessionStore = new Map<string, string>([['capgo_selected_plan', JSON.stringify({ plan: 'Solo', billing: 'yearly' })]])
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
+    exposeConversionExperiment: () => 'treatment',
+    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
+    PREFILL_EMAIL_SESSION_KEY: 'capgo_prefill_email',
+    SELECTED_PLAN_SESSION_KEY: 'capgo_selected_plan',
+    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({ length: false, lowercase: false, uppercase: false, number: false, special: false }),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({ offer: 'direct' }),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({}),
+    RegisterApiError: Error,
+    window: {
+      location: { search: '' },
+      sessionStorage: {
+        getItem: (k: string) => sessionStore.get(k) ?? null,
+        removeItem: (k: string) => sessionStore.delete(k),
+      },
+    },
+    navigator: {},
+    URLSearchParams,
+    setTimeout: (cb: () => void) => cb(),
+  })
+
+  expect(selectedPlanPill.hidden).toBe(true)
+  expect(selectedPlanPill.textContent).toBe('')
+  expect(sessionStore.has('capgo_selected_plan')).toBe(false)
 })

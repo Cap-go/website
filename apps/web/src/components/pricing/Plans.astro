@@ -612,7 +612,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
   import { exposeConversionExperiment, REG_EXP_HERO_PRICING, saveSelectedPlanForRegister } from '@/lib/conversionExperiments'
 
   const planButtons = document.querySelectorAll<HTMLElement>('[data-plan-cta][data-plan-name]')
-  if (planButtons.length > 0 && exposeConversionExperiment(REG_EXP_HERO_PRICING) === 'treatment') {
+  if (planButtons.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_HERO_PRICING) === 'treatment') {
     planButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const plan = btn.dataset.planName || ''

@@ -67,7 +67,7 @@ const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
   import { exposeConversionExperiment, REG_EXP_TOOLS_CTA } from '@/lib/conversionExperiments'
 
   const expButtons = document.querySelectorAll<HTMLElement>('[data-tool-native-exp-cta]')
-  if (expButtons.length > 0 && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
+  if (expButtons.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
     expButtons.forEach((btn) => {
       btn.hidden = false
       btn.addEventListener('click', () => {
