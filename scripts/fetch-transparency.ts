@@ -78,26 +78,34 @@ export async function getJson<T>(url: string, fetchImpl: typeof fetch = fetch): 
   return { data: (await response.json()) as T, next }
 }
 
-export async function countPublishedAdvisories(repo: string, fetchImpl: typeof fetch = fetch, maxPages = MAX_ADVISORY_PAGES) {
-  const severities: Record<string, number> = {}
-  let total = 0
-  let url: string | null = `https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`
-  const visited = new Set<string>()
-  let pages = 0
-  while (url) {
-    if (visited.has(url)) throw new Error(`Cyclic pagination detected while fetching advisories for ${repo}: ${url}`)
-    if (pages >= maxPages) throw new Error(`Exceeded advisory pagination limit (${maxPages}) for ${repo}`)
-    visited.add(url)
-    pages += 1
-    const page: { data: Array<{ severity: string | null }>; next: string | null } = await getJson(url, fetchImpl)
-    for (const advisory of page.data) {
-      total += 1
-      const severity = advisory.severity ?? 'unknown'
-      severities[severity] = (severities[severity] ?? 0) + 1
-    }
-    url = page.next
+async function collectAdvisoryPages(
+  repo: string,
+  url: string,
+  visited: Set<string>,
+  pages: number,
+  maxPages: number,
+  fetchImpl: typeof fetch,
+  acc: { total: number; severities: Record<string, number> },
+): Promise<void> {
+  if (visited.has(url)) throw new Error(`Cyclic pagination detected while fetching advisories for ${repo}: ${url}`)
+  if (pages >= maxPages) throw new Error(`Exceeded advisory pagination limit (${maxPages}) for ${repo}`)
+  visited.add(url)
+  const page: { data: Array<{ severity: string | null }>; next: string | null } = await getJson(url, fetchImpl)
+  for (const advisory of page.data) {
+    acc.total += 1
+    const severity = advisory.severity ?? 'unknown'
+    acc.severities[severity] = (acc.severities[severity] ?? 0) + 1
   }
-  return { total, severities }
+  if (page.next) {
+    await collectAdvisoryPages(repo, page.next, visited, pages + 1, maxPages, fetchImpl, acc)
+  }
+}
+
+export async function countPublishedAdvisories(repo: string, fetchImpl: typeof fetch = fetch, maxPages = MAX_ADVISORY_PAGES) {
+  const acc = { total: 0, severities: {} as Record<string, number> }
+  const startUrl = `https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`
+  await collectAdvisoryPages(repo, startUrl, new Set<string>(), 0, maxPages, fetchImpl, acc)
+  return acc
 }
 
 export function resolveReleases(fetched: Release[], previousReleases?: Release[]): Release[] {

@@ -80,7 +80,8 @@ if (import.meta.main) {
 
   const { urls: all, failures } = await collectUrls(SITEMAP_INDEX)
   if (all.length === 0) {
-    throw new Error(`No sitemap URLs collected from ${SITEMAP_INDEX}${failures.length ? ` (${failures.length} child sitemap failures)` : ''}`)
+    const failureNote = failures.length ? ` (${failures.length} child sitemap failures)` : ''
+    throw new Error(`No sitemap URLs collected from ${SITEMAP_INDEX}${failureNote}`)
   }
   const urls = [
     ...new Set(all.filter((u) => u.loc?.startsWith(`https://${HOST}/`) && (since === undefined || (u.lastmod !== undefined && u.lastmod.getTime() >= since))).map((u) => u.loc)),
