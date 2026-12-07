@@ -230,35 +230,36 @@ Compose names them after the project, `capgo`: for example `capgo_db-data`.
 A backup is a copy of `.env` and of the five volumes. The stack is stopped while the volumes are copied, so the database files are consistent: Capgo is down for the time it takes to copy them.
 
 ```bash
-backup="backup-$(date +%Y%m%d-%H%M%S)"
+backup_root="$HOME/capgo-backups"
+backup="$backup_root/backup-$(date +%Y%m%d-%H%M%S)"
 (
-  docker compose stop && mkdir "$backup" && cp .env "$backup/" || exit 1
+  docker compose stop && mkdir -p "$backup_root" && mkdir "$backup" && cp .env "$backup/" || exit 1
   for volume in db-data storage-data workers-data proxy-data proxy-config; do
-    docker run --rm -v "capgo_$volume:/volume:ro" -v "$PWD/$backup:/backup" alpine \
+    docker run --rm -v "capgo_$volume:/volume:ro" -v "$backup:/backup" alpine \
       tar -czf "/backup/$volume.tar.gz" -C /volume . || exit 1
   done
 ) && echo "Backup complete: $backup" || echo "BACKUP FAILED: $backup is incomplete"
 docker compose up -d
 ```
 
-Each backup goes to a new folder, so older backups stay until you delete them.
+Each backup goes to a new folder under `$HOME/capgo-backups`. This keeps the archives outside the checkout and out of Docker builds. Older backups stay until you delete them.
 
 <Aside type="caution">
 The backup's `.env` holds every password and secret of your installation. Store the backup away from the server and keep it as private as the server itself.
 </Aside>
 
-To restore, check out the same release as the backup (step 1 of [Install](#install)) and put the backup folder in `selfhost`. Set `backup` to its name and run:
+To restore, check out the same release as the backup (step 1 of [Install](#install)). From `selfhost`, set `backup` to the absolute path of the backup folder and run:
 
 ```bash
-backup=backup-20261206-180000
+backup="$HOME/capgo-backups/backup-20261206-180000"
 (
   for volume in db-data storage-data workers-data proxy-data proxy-config; do
-    docker run --rm -v "$PWD/$backup:/backup:ro" alpine \
+    docker run --rm -v "$backup:/backup:ro" alpine \
       tar -tzf "/backup/$volume.tar.gz" > /dev/null || exit 1
   done
   cp "$backup/.env" .env && docker compose down && docker compose create --build || exit 1
   for volume in db-data storage-data workers-data proxy-data proxy-config; do
-    docker run --rm -v "capgo_$volume:/volume" -v "$PWD/$backup:/backup:ro" alpine \
+    docker run --rm -v "capgo_$volume:/volume" -v "$backup:/backup:ro" alpine \
       sh -c "find /volume -mindepth 1 -delete && tar -xzf /backup/$volume.tar.gz -C /volume" || exit 1
   done
 ) && docker compose up -d || echo "RESTORE FAILED: see the error above"
