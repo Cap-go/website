@@ -42,22 +42,26 @@ export async function cachedJsonResponse(
   const freshKey = new Request(new URL(path, request.url), { method: 'GET' })
   const staleKey = new Request(new URL(`${path}?stale`, request.url), { method: 'GET' })
   const cached = cache ? await cache.match(freshKey) : undefined
-  if (cached)
-    return cached
+  if (cached) return cached
 
   const stale = cache ? await cache.match(staleKey) : undefined
   const staleBody = stale ? await stale.text() : null
 
   const refresh = () => {
     const existing = inFlightRefreshes.get(path)
-    if (existing)
-      return existing
+    if (existing) return existing
     const promise = (async () => {
       const body = JSON.stringify(await load())
-      await Promise.all([
-        cache?.put(freshKey, jsonResponse(body, ttlSeconds)),
-        cache?.put(staleKey, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${STALE_TTL_SECONDS}` } })),
-      ])
+      if (typeof body !== 'string') throw new Error(`Cache loader for ${path} returned an unserializable value`)
+      if (cache) {
+        const results = await Promise.allSettled([
+          cache.put(freshKey, jsonResponse(body, ttlSeconds)),
+          cache.put(staleKey, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${STALE_TTL_SECONDS}` } })),
+        ])
+        for (const result of results) {
+          if (result.status === 'rejected') console.warn(`Cache write failed for ${path}`, result.reason)
+        }
+      }
       return body
     })().finally(() => inFlightRefreshes.delete(path))
     inFlightRefreshes.set(path, promise)
@@ -71,11 +75,9 @@ export async function cachedJsonResponse(
 
   try {
     return jsonResponse(await refresh(), ttlSeconds)
-  }
-  catch (error) {
+  } catch (error) {
     console.error(unavailableMessage, error)
-    if (staleBody !== null)
-      return jsonResponse(staleBody, STALE_CLIENT_TTL_SECONDS)
+    if (staleBody !== null) return jsonResponse(staleBody, STALE_CLIENT_TTL_SECONDS)
     return unavailableJson(unavailableMessage)
   }
 }

@@ -2,15 +2,64 @@ import { defineTool } from '@nekuda/webmcp-sdk'
 
 export const SIGNUP_PREFILL_KEY = 'capgo:webmcp:signup-prefill'
 
-const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'how', 'what', 'does', 'can', 'you', 'your', 'are', 'capgo', 'use', 'from', 'that', 'this', 'into', 'about'])
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'how',
+  'what',
+  'does',
+  'can',
+  'you',
+  'your',
+  'are',
+  'capgo',
+  'use',
+  'from',
+  'that',
+  'this',
+  'into',
+  'about',
+  'is',
+  'to',
+  'of',
+  'in',
+  'on',
+  'do',
+  'it',
+  'an',
+  'be',
+  'my',
+  'or',
+  'by',
+])
+const WEBMCP_FETCH_TIMEOUT_MS = 10_000
 
 type Section = { title: string; text: string }
 type SignupPrefill = { email?: string }
 
 let docsPromise: Promise<Section[]> | undefined
 
+export function parseSignupPrefill(raw: string): SignupPrefill | null {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const candidate = parsed as Record<string, unknown>
+    return typeof candidate.email === 'string' && candidate.email.trim() ? { email: candidate.email.trim() } : {}
+  } catch {
+    return null
+  }
+}
+
+export function extractQueryTerms(query: string): string[] {
+  const rawTerms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}+#.-]{2,}/gu) ?? [])]
+  const filtered = rawTerms.filter((term) => !STOP_WORDS.has(term))
+  return filtered.length > 0 ? filtered : rawTerms
+}
+
 function terms(query: string): string[] {
-  return [...new Set(query.toLowerCase().match(/[\p{L}\p{N}+#.-]{2,}/gu) ?? [])].filter((term) => !STOP_WORDS.has(term))
+  return extractQueryTerms(query)
 }
 
 function score(text: string, queryTerms: string[]): number {
@@ -52,14 +101,30 @@ function splitSections(markdown: string): Section[] {
   return sections
 }
 
+export function resetDocsCache(): void {
+  docsPromise = undefined
+}
+
 function loadDocs(): Promise<Section[]> {
-  docsPromise ??= Promise.all(
+  docsPromise ??= Promise.allSettled(
     ['/llms.txt', '/llms-full.txt'].map(async (path) => {
-      const response = await fetch(path, { headers: { accept: 'text/plain' } })
+      const response = await fetch(path, {
+        headers: { accept: 'text/plain' },
+        signal: AbortSignal.timeout(WEBMCP_FETCH_TIMEOUT_MS),
+      })
       if (!response.ok) throw new Error(`Failed to load ${path}: HTTP ${response.status}`)
       return splitSections(await response.text())
     }),
-  ).then((parts) => parts.flat())
+  ).then((results) => {
+    const sections: Section[] = []
+    const errors: unknown[] = []
+    for (const result of results) {
+      if (result.status === 'fulfilled') sections.push(...result.value)
+      else errors.push(result.reason)
+    }
+    if (sections.length === 0 && errors.length > 0) throw errors[0]
+    return sections
+  })
   docsPromise.catch(() => (docsPromise = undefined))
   return docsPromise
 }
@@ -134,7 +199,7 @@ export const searchPlugins = defineTool<{ query: string; limit?: number }>({
   },
   annotations: { readOnlyHint: true },
   async execute({ query, limit }) {
-    const response = await fetch('/plugins.json')
+    const response = await fetch('/plugins.json', { signal: AbortSignal.timeout(WEBMCP_FETCH_TIMEOUT_MS) })
     if (!response.ok) throw new Error(`Failed to load plugin directory: HTTP ${response.status}`)
     const directory = (await response.json()) as {
       plugins: {
@@ -181,9 +246,15 @@ export const startSignup = defineTool<SignupPrefill>({
     if (document.getElementById('registerForm')) {
       return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill(prefill), nextStep }
     }
-    sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify(prefill))
+    let prefilled: string[] = []
+    try {
+      sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify(prefill))
+      prefilled = Object.keys(prefill)
+    } catch {
+      // Storage can be blocked in private/sandboxed contexts; still navigate to signup.
+    }
     location.assign(url)
-    return { status: 'navigating', url: url.toString(), prefilled: Object.keys(prefill), nextStep }
+    return { status: 'navigating', url: url.toString(), prefilled, nextStep }
   },
 })
 

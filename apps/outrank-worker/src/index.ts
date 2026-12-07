@@ -29,6 +29,8 @@ interface OutrankPayload {
 
 const DEFAULT_GITHUB_EVENT_TYPE = 'outrank_publish_articles'
 const MAX_REPOSITORY_DISPATCH_BYTES = 65_000
+const MAX_WEBHOOK_REQUEST_BYTES = 1_000_000
+const GITHUB_DISPATCH_TIMEOUT_MS = 15_000
 const SUPPORTED_OUTRANK_EVENT_TYPES = new Set(['publish_articles', 'update_article'])
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -105,13 +107,57 @@ function normalizePayload(payload: OutrankPayload): OutrankPayload {
   }
 }
 
-async function parsePayload(request: Request): Promise<OutrankPayload | undefined> {
+async function readBoundedText(request: Request, maxBytes: number): Promise<{ status: 'ok'; text: string } | { status: 'too_large' } | { status: 'invalid' }> {
+  const contentLengthHeader = request.headers.get('content-length')
+  if (contentLengthHeader) {
+    const declaredLength = Number(contentLengthHeader)
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return { status: 'too_large' }
+  }
+  if (!request.body) {
+    try {
+      const text = await request.text()
+      if (new TextEncoder().encode(text).byteLength > maxBytes) return { status: 'too_large' }
+      return { status: 'ok', text }
+    } catch {
+      return { status: 'invalid' }
+    }
+  }
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
   try {
-    const payload = await request.json()
-    if (!validatePayload(payload)) return undefined
-    return normalizePayload(payload)
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      totalBytes += value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return { status: 'too_large' }
+      }
+      chunks.push(value)
+    }
   } catch {
-    return undefined
+    return { status: 'invalid' }
+  }
+  const merged = new Uint8Array(totalBytes)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return { status: 'ok', text: new TextDecoder().decode(merged) }
+}
+
+async function parsePayload(request: Request): Promise<{ status: 'ok'; payload: OutrankPayload } | { status: 'too_large' } | { status: 'invalid' }> {
+  const raw = await readBoundedText(request, MAX_WEBHOOK_REQUEST_BYTES)
+  if (raw.status !== 'ok') return raw
+  try {
+    const payload = JSON.parse(raw.text)
+    if (!validatePayload(payload)) return { status: 'invalid' }
+    return { status: 'ok', payload: normalizePayload(payload) }
+  } catch {
+    return { status: 'invalid' }
   }
 }
 
@@ -138,6 +184,7 @@ async function dispatchToGithub(env: Env, payload: OutrankPayload): Promise<Resp
         'x-github-api-version': '2022-11-28',
       },
       body: dispatchBody,
+      signal: AbortSignal.timeout(GITHUB_DISPATCH_TIMEOUT_MS),
     })
 
     if (response.ok) return jsonResponse({ message: 'Outrank payload dispatched' }, 202)
@@ -179,9 +226,10 @@ export default {
     const tokenIsValid = await secureEqual(bearerToken(request), env.OUTRANK_ACCESS_TOKEN)
     if (!tokenIsValid) return jsonResponse({ error: 'invalid_access_token' }, 401)
 
-    const payload = await parsePayload(request)
-    if (!payload) return jsonResponse({ error: 'invalid_outrank_payload' }, 400)
+    const parsed = await parsePayload(request)
+    if (parsed.status === 'too_large') return jsonResponse({ error: 'payload_too_large' }, 413)
+    if (parsed.status !== 'ok') return jsonResponse({ error: 'invalid_outrank_payload' }, 400)
 
-    return dispatchToGithub(env, payload)
+    return dispatchToGithub(env, parsed.payload)
   },
 }

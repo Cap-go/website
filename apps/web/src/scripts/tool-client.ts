@@ -30,14 +30,25 @@ export function downloadFile(file: DownloadableFile): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
-export async function postJson<TResponse>(url: string, body: Record<string, unknown>): Promise<TResponse> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+const TOOL_REQUEST_TIMEOUT_MS = 30_000
+
+export async function postJson<TResponse>(url: string, body: Record<string, unknown>, timeoutMs = TOOL_REQUEST_TIMEOUT_MS): Promise<TResponse> {
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+      throw new Error('The request timed out. Please try again.')
+    }
+    throw error
+  }
 
   const payload = await response.json().catch(() => null)
 
