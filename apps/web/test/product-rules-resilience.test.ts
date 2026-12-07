@@ -189,6 +189,17 @@ describe('tool-client postJson timeout', () => {
     await expect(postJson('/api/tools/test', { ok: true }, 50)).rejects.toThrow('The request timed out. Please try again.')
     expect(seenSignal).toBeInstanceOf(AbortSignal)
   })
+
+  test('reports timeout instead of invalid JSON when response.json() times out', async () => {
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => {
+        throw new DOMException('The operation timed out.', 'TimeoutError')
+      },
+    })) as unknown as typeof fetch
+
+    await expect(postJson('/api/tools/test', { ok: true }, 50)).rejects.toThrow('The request timed out. Please try again.')
+  })
 })
 
 describe('fetch-transparency & indexnow script guardrails', () => {
