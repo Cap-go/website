@@ -1,0 +1,136 @@
+---
+slug: rocket-new-shutting-down-migrate-to-capgo
+title: "Rocket.new Is Shutting Down: Move Your App to GitHub, Cloudflare and Capgo"
+description: "Rocket.new closes on December 31, 2026. Sync your project to GitHub, host it on Cloudflare, and build and update your iOS and Android app with Capgo."
+author: Martin Donadieu
+author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
+author_url: https://github.com/riderx
+created_at: 2026-12-07T11:00:00.000Z
+updated_at: 2026-12-07T11:00:00.000Z
+head_image: /capacitor-guide.webp
+head_image_alt: "Moving a Rocket.new app to GitHub, Cloudflare and Capgo"
+keywords: rocket.new shutting down, rocket new shutdown, rocket.new alternative, export rocket.new project, rocket.new github, rocket.new app to app store, host rocket app on cloudflare
+tag: Migration, Tutorial, Mobile
+published: true
+locale: en
+origin: human
+next_blog: ''
+takeaways:
+  - "Rocket.new closes on December 31, 2026. Building with credits stopped on December 6, but project downloads and GitHub sync stay open until the platform closes."
+  - "Push your project to GitHub from the Code view, or download the zip on a paid plan."
+  - "Host the Next.js web app and its API on Cloudflare, then build iOS and Android apps with Capgo Build and update them with Capgo live updates."
+  - "Rocket mobile projects are Flutter. Capgo builds Capacitor apps, so start from your Next.js web app."
+faq:
+  - question: "When does Rocket.new shut down?"
+    answer: "Rocket.new told users in a November 28, 2026 email that the platform closes on December 31, 2026. Building and other credit features stopped on December 6. Project downloads, GitHub sync and APK downloads stay available until the close, as reported by YourStory and Moneycontrol."
+  - question: "How do I get my code out of Rocket.new?"
+    answer: "Open the project, switch to the Code view and use the GitHub button to push it to a repository. On a Pro plan or above, the Download button in the web browser exports a zip with source files, configuration and environment variable templates."
+  - question: "What happens to my Rocket.new website?"
+    answer: "Sites hosted on Rocket.new, including those on custom domains, go offline after the shutdown. Move the site to a new host and point your domain at it before December 31."
+  - question: "Can Capgo build my Rocket Flutter app?"
+    answer: "No. Rocket mobile apps are Flutter, and Capgo builds Capacitor apps from a web app. Use your Rocket Next.js web app as the starting point."
+cta:
+  title: "Leaving Rocket.new?"
+  text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
+  href: "https://capgo.app/register/"
+  label: "Start with Capgo"
+---
+
+Rocket.new is closing. The company told users in a November 28, 2026 email that the platform closes on **December 31, 2026**, as reported by [YourStory](https://yourstory.com/2026/11/ai-app-builder-rocketnew-to-shut-down-december-31) and [Moneycontrol](https://www.moneycontrol.com/news/business/startup/ai-vibe-coding-startup-rocket-new-informs-users-it-is-shutting-down-by-end-of-year-14091142.html). Building with credits stopped on December 6. Downloads, GitHub sync and APK downloads stay open until the close, and hosted sites go offline after it.
+
+This guide moves your Rocket app to GitHub, Cloudflare and Capgo. For the general version, see the [hub guide for closing AI app builders](/blog/migrate-off-shutting-down-ai-app-builder/).
+
+## Why move now
+
+| Date | What happens on Rocket.new |
+|---|---|
+| November 28, 2026 | Shutdown email. New sign-ups, subscriptions and renewals stopped. |
+| December 5, 2026 | Last day to spend credits. |
+| December 6, 2026 | Building and credit features disabled. Downloads, publishing, custom domains, GitHub sync and APK downloads remain. |
+| December 31, 2026 | Platform closes. Accounts, projects and data become inaccessible. Hosted sites go offline. |
+
+Sources: [YourStory](https://yourstory.com/2026/11/ai-app-builder-rocketnew-to-shut-down-december-31), [Moneycontrol](https://www.moneycontrol.com/news/business/startup/ai-vibe-coding-startup-rocket-new-informs-users-it-is-shutting-down-by-end-of-year-14091142.html).
+
+You can no longer change the app in Rocket, so every fix from now on happens in your own repository.
+
+## Step 1: Get your code out of Rocket.new
+
+From Rocket's [Code view docs](https://docs.rocket.new/build/editor/code/):
+
+- **GitHub (recommended):** open the project, click **Code**, then the **GitHub** button to push the project to a repository.
+- **Download:** click the **Download** icon in the Code view toolbar. It exports a zip with source files, configuration and environment variable templates. This needs a Pro plan or above and works in the web browser only, not in the mobile app.
+
+Rocket's export includes environment templates with placeholder values (`.env` for web apps, `env.json` for mobile apps). Copy your real keys from the services they belong to and keep them out of git. Rocket also has its own [migration walkthrough](https://docs.rocket.new/help/migrate-to-vercel/code-download/).
+
+## Step 2: Check the repository on GitHub
+
+1. Make the repository **private**.
+2. Confirm `.env` and `env.json` with real values are not committed. Add them to `.gitignore`.
+3. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
+
+## Step 3: Host the web app and API on Cloudflare
+
+1. Create a Worker connected to the repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
+2. Deploy the Next.js app with Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
+3. Add the values from your environment template as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
+5. Point your custom domain at Cloudflare and test it before December 31.
+
+The mobile app needs the API at a full URL (for example `https://api.yourapp.com`). Next.js API routes do not run inside a Capacitor app, so keep them in the Cloudflare deployment and call them from the app.
+
+## Step 4: Open the project in the Capgo cloud terminal
+
+The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat.
+
+1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
+2. In the Capgo console, save the GitHub repository and a fine-grained personal access token under **Builds > Credentials**. Never paste the token into the chat.
+3. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
+4. Ask:
+
+```text
+Start a Capgo cloud terminal for my app and pull my GitHub repository.
+This is a Next.js app exported from Rocket.new. Set output to export for the
+mobile build, call the API at https://api.yourapp.com, add Capacitor and the
+Capgo updater, check mobile readiness, then push the changes to GitHub.
+```
+
+The terminal reaches npm, GitHub and Capgo only and deletes its files when the session ends, so the assistant pushes to GitHub before stopping. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
+
+**About Rocket Flutter apps.** Rocket's docs list Flutter for mobile apps. Capgo builds Capacitor apps from a web app, so a Flutter project is not covered here. Start from the Next.js web app.
+
+## Step 5: Build and ship iOS and Android with Capgo Build
+
+[Capgo Build](/docs/builder/) builds on hosted Mac mini M4 machines and uploads signed apps to App Store Connect and Google Play. No Mac is needed.
+
+1. Use your Apple Developer and Google Play developer accounts.
+2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
+3. Ask the assistant to request the builds, or run:
+
+```bash
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+```
+
+Apple rejects apps that are only a website in a frame (guideline 4.2). See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
+
+## Step 6: Push fixes with Capgo live updates
+
+```bash
+npm run build
+npx @capgo/cli@latest bundle upload
+```
+
+The Capgo SDK downloads the new bundle and loads it on the next restart. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+
+## Rocket.new migration checklist
+
+- [ ] Project pushed to GitHub or downloaded before December 31
+- [ ] Real keys collected and kept out of git
+- [ ] Next.js app and API live on Cloudflare
+- [ ] Custom domain moved and tested
+- [ ] iOS and Android built with Capgo Build
+- [ ] Live updates connected
+
+Moving from another builder? See the [hub guide](/blog/migrate-off-shutting-down-ai-app-builder/) and the [Anything guide](/blog/anything-shutting-down-migrate-to-capgo/).
+
+**Capgo builds your web app into iOS and Android apps and updates them live. [Create your account](https://capgo.app/register/).**

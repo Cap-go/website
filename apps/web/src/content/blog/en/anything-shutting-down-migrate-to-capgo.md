@@ -1,0 +1,151 @@
+---
+slug: anything-shutting-down-migrate-to-capgo
+title: "Anything Is Shutting Down: Move Your App to GitHub, Cloudflare and Capgo"
+description: "Anything turns off its editor on December 11, 2026 and hosting on January 4, 2027. Export your project, host it on Cloudflare and ship iOS and Android with Capgo."
+author: Martin Donadieu
+author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
+author_url: https://github.com/riderx
+created_at: 2026-12-07T10:00:00.000Z
+updated_at: 2026-12-07T10:00:00.000Z
+head_image: /capacitor-guide.webp
+head_image_alt: "Moving an Anything app to GitHub, Cloudflare and Capgo"
+keywords: anything shutting down, anything app builder shutdown, anything.com migrate, anything alternative, export anything app, create.xyz alternative, anything app to app store, host anything app on cloudflare
+tag: Migration, Tutorial, Mobile
+published: true
+locale: en
+origin: human
+next_blog: ''
+takeaways:
+  - "Anything's editor turns off on December 11, 2026, hosting ends on January 4, 2027, and unexported projects are deleted on March 4, 2027."
+  - "Use anything.com/migrate and choose Export to get one zip with your code, database, assets and secrets."
+  - "Push the code to GitHub, host the web app and API on Cloudflare, then build iOS and Android apps with Capgo Build and update them with Capgo live updates."
+  - "Anything mobile apps are Expo (React Native). Capgo builds Capacitor apps, so start from your web app."
+faq:
+  - question: "When does Anything shut down?"
+    answer: "According to Anything's closure page, new signups are closed, the editor turns off on December 11, 2026, hosting turns off on January 4, 2027 and apps go offline, and projects, databases, assets and secrets that were not exported are deleted on March 4, 2027."
+  - question: "How do I export my Anything project?"
+    answer: "Log in, go to anything.com/migrate, choose Export, select your projects and click Export selected. Anything emails a link to one zip with your code, database, assets and secrets. For one project's code only, open its Code tab and click Download Project."
+  - question: "Can I keep my Anything mobile app?"
+    answer: "Anything generates Expo (React Native) code for mobile apps. Capgo builds Capacitor apps from a web app, so the Capgo path starts from your Anything web app. Your mobile and web apps already share the same database in Anything."
+  - question: "Do I have to move to Replit?"
+    answer: "No. Replit is the option Anything recommends, but you can export your files and host them anywhere. This guide uses GitHub, Cloudflare and Capgo so you own every piece."
+cta:
+  title: "Leaving Anything?"
+  text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
+  href: "https://capgo.app/register/"
+  label: "Start with Capgo"
+---
+
+Anything is closing its AI app builder. Its [closure page](https://www.anything.com/docs/closure) says new signups are closed, the editor turns off on **December 11, 2026**, hosting turns off on **January 4, 2027**, and anything not exported is deleted on **March 4, 2027**. [TechCrunch reported](https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/) that users got the news by email on the weekend of December 6.
+
+Anything recommends moving to Replit. If you would rather own the whole stack, this guide moves your app to GitHub, Cloudflare and Capgo. For the general version, see the [hub guide for closing AI app builders](/blog/migrate-off-shutting-down-ai-app-builder/).
+
+## Why move now
+
+| Date | What happens on Anything |
+|---|---|
+| Now until December 11, 2026 | Everything works. You can export as often as you like. |
+| December 11, 2026 | Editor off. No changes to existing apps, no new projects. Published apps stay live. |
+| January 4, 2027 | Hosting off. Apps go offline. Your `.created.app` address can stop working. |
+| March 4, 2027 | Projects, databases, assets and secrets not exported are deleted. |
+
+Source: [Anything closure page](https://www.anything.com/docs/closure).
+
+After December 11 you cannot fix bugs in Anything, so plan to have the new version live before January 4.
+
+## Step 1: Export your Anything project
+
+From the [closure page](https://www.anything.com/docs/closure):
+
+1. Log in and go to **anything.com/migrate**.
+2. Select **Export** and click **Continue to export**.
+3. Pick your projects, or click **Select all**. If you have more than one organization, choose it from the dropdown.
+4. Click **Export selected**. Anything emails you a link to one zip file with your **code, database, assets and secrets**.
+
+To grab a single project's code only, open its **Code** tab and click **Download Project** ([export docs](https://www.anything.com/docs/share/export)).
+
+Also on the closure page:
+
+- **Domain bought through Anything:** transfer it out (start by December 28) or ask for a free move to your own name.com account (ask by December 11).
+- **Payments:** if your app takes payments, release your Stripe account from the migrate page only after the new app is live.
+
+## Step 2: Put the code on GitHub
+
+Anything's GitHub sync is listed as coming soon in its [export docs](https://www.anything.com/docs/share/export), so push the export yourself:
+
+1. Create a **private** GitHub repository.
+2. Unzip the export and push the project files.
+3. Keep the secrets file out of git. Add a `.gitignore` for `.env` files and `node_modules`.
+4. Store the database export and assets outside the repository.
+
+Open `package.json` to see which framework your web app uses. You need it for the next steps.
+
+## Step 3: Host the web app and the backend on Cloudflare
+
+1. Create a Worker connected to your repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
+2. Serve the front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). If the web app is Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
+3. Move backend functions (sign-up emails, integrations, AI calls) into Worker routes. Add the secrets from your export in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+4. Restore the database. To keep Postgres, load the export into a Postgres host you control and connect the Worker through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/). To stay fully on Cloudflare, import into [D1](https://developers.cloudflare.com/d1/), which needs schema changes.
+5. Upload your assets to storage you control and update the URLs.
+6. Point your domain at Cloudflare before January 4, and share the new address with your users.
+
+## Step 4: Open the project in the Capgo cloud terminal
+
+The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat. You do not need Xcode or a local setup.
+
+1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
+2. In the Capgo console, save the GitHub repository and a fine-grained personal access token under **Builds > Credentials**. Never paste the token into the chat.
+3. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
+4. Ask:
+
+```text
+Start a Capgo cloud terminal for my app and pull my GitHub repository.
+This is a web app exported from Anything. Make it build as a static web app,
+call the API at https://api.yourapp.com, add Capacitor and the Capgo updater,
+check mobile readiness, then push the changes to GitHub.
+```
+
+The terminal reaches npm, GitHub and Capgo only, and deletes its files when the session ends, so the assistant pushes to GitHub before it stops. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
+
+**About the Anything mobile app.** Anything's [mobile docs](https://www.anything.com/docs/apps/mobile) say it generates Expo (React Native) code. Capgo builds Capacitor apps, which run your web app in a native shell, so the Expo project in the export is not used here. Start from the web app, and ask the assistant to apply the mobile checklist (safe areas, back button, offline states) so it feels native.
+
+## Step 5: Build and ship iOS and Android with Capgo Build
+
+[Capgo Build](/docs/builder/) builds on hosted Mac mini M4 machines, so no Mac is needed, and uploads signed apps to App Store Connect and Google Play.
+
+1. Keep your Apple Developer account. Create a Google Play developer account if you do not have one.
+2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
+3. Ask the assistant to request the builds, or run:
+
+```bash
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+```
+
+If your Anything app is already in the App Store, check whether you can publish under the same Apple account and bundle ID so existing users get the update. Apple rejects apps that are only a website in a frame (guideline 4.2), so keep native features in the app. See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
+
+## Step 6: Push fixes with Capgo live updates
+
+Once the app is live, web changes ship without a new review:
+
+```bash
+npm run build
+npx @capgo/cli@latest bundle upload
+```
+
+The Capgo SDK downloads the bundle and loads it on the next app restart. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+
+## Anything migration checklist
+
+- [ ] Export from anything.com/migrate (code, database, assets, secrets) before December 11
+- [ ] Domain transfer started by December 28, or name.com move requested by December 11
+- [ ] Code in a private GitHub repository
+- [ ] Web app and backend live on Cloudflare, database restored
+- [ ] Domain pointed at Cloudflare before January 4
+- [ ] Stripe released from Anything only after the new app takes payments
+- [ ] iOS and Android built with Capgo Build
+- [ ] Live updates connected
+
+Moving from another builder? See the [hub guide](/blog/migrate-off-shutting-down-ai-app-builder/) and the [Rocket.new guide](/blog/rocket-new-shutting-down-migrate-to-capgo/).
+
+**Capgo builds your web app into iOS and Android apps and updates them live. [Create your account](https://capgo.app/register/).**
