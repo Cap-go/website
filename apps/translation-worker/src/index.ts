@@ -308,8 +308,21 @@ const STRAY_PLACEHOLDER_PATTERN = /__CAPGO_KEEP_\d+__/
 const STRAY_PLACEHOLDER_GLOBAL_PATTERN = /__CAPGO_KEEP_\d+__/g
 // Matches intact, stripped-underscore, padded, fullwidth, truncated, or mutated placeholder forms
 // without matching normal English prose ("Capgo keep live updates") or JS identifiers ("__capgoGet...").
-const CORRUPTED_PLACEHOLDER_PATTERN =
-  /(?:[_＿]*CAPGO[_＿]+KEEP(?:[_＿]*\d+)?[_＿]*|\bCAPGO[\s-]+KEEP[\s-]*\d+\b|[_＿]{2,}CAPGO(?![A-Za-z0-9])[_＿]*|(?<![A-Za-z0-9])[_＿]*CAPGO[_＿]{2,}|(?<![A-Za-z0-9])[_＿]CAPGO[_＿](?![A-Za-z0-9])|[_＿]+KEEP[_＿]*\d+[_＿]*|\bKEEP_\d+\b|\bCAPGO_\d+\b)/i
+// Split into small linear-time patterns (after normalizing fullwidth "＿" to "_") to avoid regex backtracking.
+const CORRUPTED_PLACEHOLDER_PATTERNS = [
+  /CAPGO_+KEEP(?:_*\d+)?/i,
+  /\bCAPGO[\s-]+KEEP[\s-]*\d+\b/i,
+  /__CAPGO(?![a-z0-9])/i,
+  /(?<![a-z0-9])CAPGO__/i,
+  /(?<![a-z0-9])_CAPGO_(?![a-z0-9])/i,
+  /_KEEP_*\d+/i,
+  /\b(?:KEEP|CAPGO)_\d+\b/i,
+] as const
+
+function matchesCorruptedPlaceholder(value: string): boolean {
+  const normalized = value.replaceAll('＿', '_')
+  return CORRUPTED_PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(normalized))
+}
 const SCRIPT_PATTERNS = {
   han: /\p{Script=Han}/u,
   hiragana: /\p{Script=Hiragana}/u,
@@ -2187,8 +2200,8 @@ function protectedTokenAt(value: string, index: number): string | null {
 }
 
 function hasStrayPlaceholder(source: string, candidate: string): boolean {
-  if (!CORRUPTED_PLACEHOLDER_PATTERN.test(candidate)) return false
-  return !CORRUPTED_PLACEHOLDER_PATTERN.test(source)
+  if (!matchesCorruptedPlaceholder(candidate)) return false
+  return !matchesCorruptedPlaceholder(source)
 }
 
 function localeForTargetLanguage(targetLanguage: string): Locale | null {
@@ -2242,10 +2255,10 @@ function protectTranslationTokens(value: string): {
   // ("/____CAPGO_KEEP_1__", "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "＿＿CAPGO_KEEP_0＿＿").
   // Normalize valid indices back to __CAPGO_KEEP_N__ unless the source itself already
   // contained a placeholder-like token or has underscores touching a placeholder.
-  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text) || CORRUPTED_PLACEHOLDER_PATTERN.test(value)
+  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text) || matchesCorruptedPlaceholder(value)
   const normalizePlaceholders = (translated: string) => {
     if (sourceHasPaddedPlaceholder || replacements.length === 0) return translated
-    return translated.replace(/(?<![A-Za-z0-9_＿])[_＿]*CAPGO[_＿]+KEEP[_＿]*(\d+)[_＿]*(?![A-Za-z0-9_＿])/gi, (match, indexText: string) => {
+    return translated.replace(/(?<![a-z0-9_＿])[_＿]{0,8}CAPGO[_＿]{1,4}KEEP[_＿]{1,4}(\d{1,4})[_＿]{0,8}(?![a-z0-9_＿])/gi, (match, indexText: string) => {
       const index = Number.parseInt(indexText, 10)
       return index >= 0 && index < replacements.length ? `__CAPGO_KEEP_${index}__` : match
     })
@@ -2629,6 +2642,7 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
         })
         assertTranslatedBatch(targetLanguage, uniqueBatch, restored)
         const guarded = guardTranslatedBatchLengths(uniqueBatch, restored, targetLanguage)
+        const retryEntries: Array<{ index: number; source: string; seedCandidate?: string }> = []
         for (let index = 0; index < guarded.length; index += 1) {
           const source = uniqueBatch[index]
           if (guarded[index] !== restored[index]) fallbackSources.add(source)
@@ -2640,15 +2654,18 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
               sourcePreview: aiPayloadPreview(source),
               outputPreview: aiPayloadPreview(guarded[index]),
             })
-            guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, undefined, fallbackSources)
+            retryEntries.push({ index, source })
             continue
           }
           // Only re-run a single-text call when the batch translation actually violated the short-copy
           // word-count window. Unchanged proper nouns/names and already-flagged fallbacks must not
           // burn extra ~850-token single-string AI calls.
           if (!translationWordCountViolation(source, guarded[index], targetLanguage)) continue
-          guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, guarded[index], fallbackSources)
+          retryEntries.push({ index, source, seedCandidate: guarded[index] })
         }
+        await mapWithConcurrency(retryEntries, 4, async ({ index, source, seedCandidate }) => {
+          guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, seedCandidate, fallbackSources)
+        })
         for (const source of fallbackSources) notRemembered?.add(source)
         return expandDedupedBatchTranslations(guarded, expandIndexes)
       }
