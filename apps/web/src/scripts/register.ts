@@ -107,7 +107,9 @@ if (passwordAssistVariant === 'treatment') {
     if (passwordGeneratedHint) {
       passwordGeneratedHint.hidden = false
     }
-    ;(window as any).posthog?.capture('website_signup_password_generated')
+    try {
+      ;(window as any).posthog?.capture('website_signup_password_generated')
+    } catch {}
   })
 }
 
@@ -135,8 +137,10 @@ try {
   } else if (rawPlan && selectedPlanPill) {
     const parsedPlan = JSON.parse(rawPlan) as { plan?: string; billing?: string }
     if (parsedPlan?.plan) {
-      const tpl = selectedPlanPill.dataset?.template || 'Selected: __PLAN__ (__BILLING__) · $0 due today'
-      selectedPlanPill.textContent = tpl.replace('__PLAN__', parsedPlan.plan).replace('__BILLING__', parsedPlan.billing || 'yearly')
+      const rawBilling = parsedPlan.billing === 'monthly' ? 'monthly' : 'yearly'
+      const billingLabel = rawBilling === 'monthly' ? pageText('registerBillingMonthly') || 'monthly' : pageText('registerBillingYearly') || 'yearly'
+      const tpl = pageText('registerSelectedPlanTemplate') || selectedPlanPill.dataset?.template || 'Selected: __PLAN__ (__BILLING__) · $0 due today'
+      selectedPlanPill.textContent = tpl.replace('__PLAN__', parsedPlan.plan).replace('__BILLING__', billingLabel)
       selectedPlanPill.hidden = false
     }
   }

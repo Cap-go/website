@@ -3944,6 +3944,8 @@ export const messageContexts = {
   real_time_analytics: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `real_time_analytics` (Real Time Analytics).',
   real_time_statistics: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `real_time_statistics` (Real Time Statistics).',
   register: 'Authentication button/link: create a Capgo account. Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `register` (Register).',
+  register_billing_monthly: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `register_billing_monthly` (Register Billing Monthly).',
+  register_billing_yearly: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `register_billing_yearly` (Register Billing Yearly).',
   register_captcha_blocked: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_blocked` (Register Captcha Blocked).',
   register_captcha_required: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_required` (Register Captcha Required).',
   register_captcha_retrying: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_retrying` (Register Captcha Retrying).',

@@ -16,12 +16,32 @@ describe('conversionExperiments', () => {
     expect(fnv1aFraction(`${REG_EXP_TOOLS_CTA}:${vid}`)).toBe(fnv1aFraction(`${REG_EXP_TOOLS_CTA}:${vid}`))
     expect(fnv1aFraction(`${REG_EXP_TOOLS_CTA}:${vid}`)).not.toBe(fnv1aFraction(`${REG_EXP_HERO_PRICING}:${vid}`))
 
-    let treatments = 0
+    const marginal = { r1: 0, r2: 0, r3: 0 }
+    const joint = new Map<string, number>()
     for (let i = 0; i < 1000; i++) {
-      if (computeExperimentVariant(`visitor-${i}`, REG_EXP_PASSWORD_ASSIST) === 'treatment') treatments++
+      const v = `visitor-${i}`
+      const a1 = computeExperimentVariant(v, REG_EXP_TOOLS_CTA)
+      const a2 = computeExperimentVariant(v, REG_EXP_HERO_PRICING)
+      const a3 = computeExperimentVariant(v, REG_EXP_PASSWORD_ASSIST)
+      expect(computeExperimentVariant(v, REG_EXP_TOOLS_CTA)).toBe(a1)
+      expect(computeExperimentVariant(v, REG_EXP_HERO_PRICING)).toBe(a2)
+      expect(computeExperimentVariant(v, REG_EXP_PASSWORD_ASSIST)).toBe(a3)
+      if (a1 === 'treatment') marginal.r1++
+      if (a2 === 'treatment') marginal.r2++
+      if (a3 === 'treatment') marginal.r3++
+      const bucket = `${a1[0]}${a2[0]}${a3[0]}`
+      joint.set(bucket, (joint.get(bucket) ?? 0) + 1)
     }
-    expect(treatments).toBeGreaterThan(430)
-    expect(treatments).toBeLessThan(570)
+
+    for (const count of [marginal.r1, marginal.r2, marginal.r3]) {
+      expect(count).toBeGreaterThan(430)
+      expect(count).toBeLessThan(570)
+    }
+    expect(joint.size).toBe(8)
+    for (const count of joint.values()) {
+      expect(count).toBeGreaterThan(85)
+      expect(count).toBeLessThan(165)
+    }
   })
 
   test('buildExposedExperimentsUtmTerm formats only exposed experiments in canonical order', () => {

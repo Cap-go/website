@@ -445,7 +445,7 @@ test('register treatment prefills email/plan context and generates a visible com
   }
   const generatedHint = { hidden: true }
   const passwordRequirements = { hidden: true }
-  const selectedPlanPill = { hidden: true, textContent: '', dataset: { template: 'Selected: __PLAN__ (__BILLING__) · $0 due today' } }
+  const selectedPlanPill = { hidden: true, textContent: '' }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
     email: emailEl,
@@ -454,6 +454,9 @@ test('register treatment prefills email/plan context and generates a visible com
     'password-generated-hint': generatedHint,
     'password-requirements': passwordRequirements,
     'register-selected-plan-pill': selectedPlanPill,
+    registerSelectedPlanTemplate: { textContent: 'Sélectionné : __PLAN__ (__BILLING__) · 0 $ dû aujourd’hui' },
+    registerBillingYearly: { textContent: 'annuel' },
+    registerBillingMonthly: { textContent: 'mensuel' },
   }
   const sessionStore = new Map<string, string>([
     ['capgo_prefill_email', 'hero-dev@example.com'],
@@ -497,7 +500,7 @@ test('register treatment prefills email/plan context and generates a visible com
   expect(focused).toBe(true)
   expect(passwordRequirements.hidden).toBe(false)
   expect(selectedPlanPill.hidden).toBe(false)
-  expect(selectedPlanPill.textContent).toBe('Selected: Solo (yearly) · $0 due today')
+  expect(selectedPlanPill.textContent).toBe('Sélectionné : Solo (annuel) · 0 $ dû aujourd’hui')
   expect(generateBtn.hidden).toBe(false)
 
   generateClick?.()

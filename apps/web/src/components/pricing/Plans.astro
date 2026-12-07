@@ -620,7 +620,9 @@ function buildTimeDisplay(buildTimeSeconds: number) {
         const billing = monthlyRadio?.checked ? 'monthly' : 'yearly'
         if (plan) {
           saveSelectedPlanForRegister({ plan, billing })
-          ;(window as any).posthog?.capture('pricing_plan_cta_selected', { plan, billing })
+          try {
+            ;(window as any).posthog?.capture('pricing_plan_cta_selected', { plan, billing })
+          } catch {}
         }
       })
     })

@@ -7891,6 +7891,8 @@ const messages = {
   cplus_sec_platform_desc: 'Stay on supported Capacitor builds with Capgo security review and public audit notes.',
   hero_email_placeholder: 'Work email (optional)',
   register_selected_plan_badge: 'Selected: {plan} ({billing}) · $0 due today',
+  register_billing_yearly: 'yearly',
+  register_billing_monthly: 'monthly',
   register_suggest_password: 'Generate strong password',
   register_password_generated_hint: 'Strong password generated — save it in your password manager.',
   tool_cloud_build_next_kicker: 'Next step · No Mac needed',

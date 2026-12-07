@@ -71,7 +71,9 @@ const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
     expButtons.forEach((btn) => {
       btn.hidden = false
       btn.addEventListener('click', () => {
-        ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', { location: 'bottom_banner' })
+        try {
+          ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', { location: 'bottom_banner' })
+        } catch {}
       })
     })
   }

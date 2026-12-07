@@ -121,7 +121,9 @@ const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_requ
         event.preventDefault()
         const rawEmail = emailInput?.value.trim() ?? ''
         if (rawEmail) savePrefillEmailForRegister(rawEmail)
-        ;(window as any).posthog?.capture('hero_fast_start_submit', { has_email: Boolean(rawEmail) })
+        try {
+          ;(window as any).posthog?.capture('hero_fast_start_submit', { has_email: Boolean(rawEmail) })
+        } catch {}
         const actionHref = fastForm.getAttribute('action') || '/register/'
         window.location.href = actionHref
       })

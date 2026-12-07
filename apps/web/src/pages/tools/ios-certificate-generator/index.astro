@@ -1051,9 +1051,11 @@ const benefits = [
     })
     document.querySelectorAll<HTMLElement>('[data-ios-tool-exp-link]').forEach((link) => {
       link.addEventListener('click', () => {
-        ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', {
-          location: link.dataset.iosToolExpLink || 'result_card',
-        })
+        try {
+          ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', {
+            location: link.dataset.iosToolExpLink || 'result_card',
+          })
+        } catch {}
       })
     })
   }
