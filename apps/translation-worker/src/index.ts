@@ -3083,6 +3083,131 @@ async function translateBatch(env: Env, targetLanguage: string, batch: string[],
   return await translateBatchIndividually(env, targetLanguage, batch, pagePath, notRemembered)
 }
 
+function buildSingleTextMessages(
+  targetLanguage: string,
+  protectedText: string,
+  pagePath: string,
+  context: string | undefined,
+  hints: { retryUnexpectedScript: boolean; retryWordCount: boolean },
+): AiMessage[] {
+  return [
+    {
+      role: 'system',
+      content: [
+        'You translate one Capgo website string for the target locale.',
+        translationBriefSystemHint(targetLanguage),
+        'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
+        translationContextSystemHint(),
+        translationGrammarSystemHint(),
+        translationLengthSystemHint(),
+        'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
+        'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
+        'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
+        hints.retryUnexpectedScript
+          ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
+          : '',
+        hints.retryWordCount
+          ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
+          : '',
+        translationStyleGuide(targetLanguage),
+        'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({
+        targetLanguage,
+        pagePath: pagePath || undefined,
+        protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
+        text: protectedText,
+        context: context || undefined,
+      }),
+    },
+  ]
+}
+
+function evaluateSingleTextCandidate(
+  text: string,
+  translated: string | null,
+  targetLanguage: string,
+  protectedText: ReturnType<typeof protectTranslationTokens>,
+  wordCountCandidates: string[],
+  options: { enforceWordCount: boolean; attempt: number; maxAttempts: number },
+): { accepted?: string; error?: Error; unexpectedScript?: boolean } {
+  if (!translated) return { error: new Error(`Translation model returned empty text for ${targetLanguage}`) }
+  const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
+  if (hasUnexpectedScript(text, restored, targetLanguage)) {
+    return { error: new Error(`Translation contained unexpected script for ${targetLanguage}`), unexpectedScript: true }
+  }
+  if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
+    return { error: new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`) }
+  }
+  if (rememberWordCountCandidate(wordCountCandidates, text, restored, targetLanguage)) {
+    return { accepted: restored }
+  }
+  const sourceWords = translationWordCount(text)
+  const translatedWords = translationWordCount(restored)
+  if (options.enforceWordCount && options.attempt < options.maxAttempts) {
+    console.warn('Word count out of bounds; retrying translation', {
+      targetLanguage,
+      attempt: options.attempt,
+      maxAttempts: options.maxAttempts,
+      sourceWords,
+      translatedWords,
+      sourcePreview: aiPayloadPreview(text),
+      outputPreview: aiPayloadPreview(restored),
+    })
+  }
+  return { error: new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`) }
+}
+
+function singleTextFallbackReason(errorText: string, rejectedForUnexpectedScript: boolean): string | null {
+  if (errorText.startsWith('Translation dropped protected token: ')) return 'protected token drop'
+  if (rejectedForUnexpectedScript || errorText.startsWith('Translation contained unexpected script')) return 'unexpected script leak'
+  if (errorText.includes('length out of bounds')) return 'length bound violation'
+  return null
+}
+
+function resolveSingleTextFallback(
+  text: string,
+  targetLanguage: string,
+  lastError: Error | null,
+  rejectedForUnexpectedScript: boolean,
+  enforceWordCount: boolean,
+  wordCountCandidates: string[],
+  notRemembered?: Set<string>,
+): string {
+  if (enforceWordCount && wordCountCandidates.length > 0) {
+    const shortest = pickShortestWordCountCandidate(text, wordCountCandidates)
+    console.warn('Word count out of bounds after retries; using shortest candidate', {
+      targetLanguage,
+      sourceWords: translationWordCount(text),
+      candidateCount: wordCountCandidates.length,
+      selectedWords: translationWordCount(shortest),
+      sourcePreview: aiPayloadPreview(text),
+      selectedPreview: aiPayloadPreview(shortest),
+    })
+    return shortest
+  }
+
+  const errorText = lastError?.message ?? ''
+  const fallbackReason = singleTextFallbackReason(errorText, rejectedForUnexpectedScript)
+
+  if (fallbackReason) {
+    console.warn(`Single-text translation kept source after ${fallbackReason}`, {
+      targetLanguage,
+      error: errorText || `Translation failed: ${fallbackReason}`,
+      sourcePreview: aiPayloadPreview(text),
+    })
+    notRemembered?.add(text)
+    return text
+  }
+
+  throw new Error(`Single-text translation failed for ${targetLanguage}: ${errorText || 'unknown error'}`)
+}
+
 async function translateSingleText(
   env: Env,
   targetLanguage: string,
@@ -3113,42 +3238,11 @@ async function translateSingleText(
     let payload: unknown = ''
     try {
       const maxTokens = Math.min(2048, Math.max(256, text.length * 3 + 128))
-      const messages: AiMessage[] = [
-        {
-          role: 'system',
-          content: [
-            'You translate one Capgo website string for the target locale.',
-            translationBriefSystemHint(targetLanguage),
-            'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
-            translationContextSystemHint(),
-            translationGrammarSystemHint(),
-            translationLengthSystemHint(),
-            'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
-            'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
-            'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
-            rejectedForUnexpectedScript
-              ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
-              : '',
-            enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && lastError?.message.startsWith('Translation word count')))
-              ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
-              : '',
-            translationStyleGuide(targetLanguage),
-            'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
-          ]
-            .filter(Boolean)
-            .join(' '),
-        },
-        {
-          role: 'user',
-          content: JSON.stringify({
-            targetLanguage,
-            pagePath: pagePath || undefined,
-            protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
-            text: protectedText.text,
-            context: context || undefined,
-          }),
-        },
-      ]
+      const retryWordCount = enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && Boolean(lastError?.message.startsWith('Translation word count'))))
+      const messages = buildSingleTextMessages(targetLanguage, protectedText.text, pagePath, context, {
+        retryUnexpectedScript: rejectedForUnexpectedScript,
+        retryWordCount,
+      })
       await consumeDailyAiBudget(env, estimateAiCallTokens(messages, maxTokens))
       const result = await env.AI.run(model, {
         ...aiRequestOptions(model),
@@ -3158,37 +3252,14 @@ async function translateSingleText(
       })
 
       payload = extractAiPayload(result)
-      const translated = plainTranslationFromUnknown(payload)
-      if (translated) {
-        const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
-        if (hasUnexpectedScript(text, restored, targetLanguage)) {
-          rejectedForUnexpectedScript = true
-          lastError = new Error(`Translation contained unexpected script for ${targetLanguage}`)
-        } else if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
-          lastError = new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`)
-        } else if (rememberWordCountCandidate(wordCountCandidates, text, restored, targetLanguage)) {
-          return restored
-        } else if (enforceWordCount && attempt < maxAttempts) {
-          const sourceWords = translationWordCount(text)
-          const translatedWords = translationWordCount(restored)
-          lastError = new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`)
-          console.warn('Word count out of bounds; retrying translation', {
-            targetLanguage,
-            attempt,
-            maxAttempts,
-            sourceWords,
-            translatedWords,
-            sourcePreview: aiPayloadPreview(text),
-            outputPreview: aiPayloadPreview(restored),
-          })
-        } else {
-          const sourceWords = translationWordCount(text)
-          const translatedWords = translationWordCount(restored)
-          lastError = new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`)
-        }
-      } else {
-        lastError = new Error(`Translation model returned empty text for ${targetLanguage}`)
-      }
+      const outcome = evaluateSingleTextCandidate(text, plainTranslationFromUnknown(payload), targetLanguage, protectedText, wordCountCandidates, {
+        enforceWordCount,
+        attempt,
+        maxAttempts,
+      })
+      if (outcome.accepted !== undefined) return outcome.accepted
+      if (outcome.unexpectedScript) rejectedForUnexpectedScript = true
+      lastError = outcome.error ?? new Error(`Translation model returned empty text for ${targetLanguage}`)
     } catch (error) {
       if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
       lastError = error instanceof Error ? error : new Error(errorMessage(error))
@@ -3203,50 +3274,7 @@ async function translateSingleText(
     })
   }
 
-  if (enforceWordCount && wordCountCandidates.length > 0) {
-    const shortest = pickShortestWordCountCandidate(text, wordCountCandidates)
-    console.warn('Word count out of bounds after retries; using shortest candidate', {
-      targetLanguage,
-      sourceWords: translationWordCount(text),
-      candidateCount: wordCountCandidates.length,
-      selectedWords: translationWordCount(shortest),
-      sourcePreview: aiPayloadPreview(text),
-      selectedPreview: aiPayloadPreview(shortest),
-    })
-    return shortest
-  }
-
-  if (lastError?.message.startsWith('Translation dropped protected token: ')) {
-    console.warn('Single-text translation kept source after protected token drop', {
-      targetLanguage,
-      error: lastError.message,
-      sourcePreview: aiPayloadPreview(text),
-    })
-    notRemembered?.add(text)
-    return text
-  }
-
-  if (rejectedForUnexpectedScript || lastError?.message.startsWith('Translation contained unexpected script')) {
-    console.warn('Single-text translation kept source after unexpected script leak', {
-      targetLanguage,
-      error: lastError?.message ?? 'Translation contained unexpected script',
-      sourcePreview: aiPayloadPreview(text),
-    })
-    notRemembered?.add(text)
-    return text
-  }
-
-  if (lastError?.message.includes('length out of bounds')) {
-    console.warn('Single-text translation kept source after length bound violation', {
-      targetLanguage,
-      error: lastError.message,
-      sourcePreview: aiPayloadPreview(text),
-    })
-    notRemembered?.add(text)
-    return text
-  }
-
-  throw new Error(`Single-text translation failed for ${targetLanguage}: ${lastError?.message ?? 'unknown error'}`)
+  return resolveSingleTextFallback(text, targetLanguage, lastError, rejectedForUnexpectedScript, enforceWordCount, wordCountCandidates, notRemembered)
 }
 
 async function translateBatchIndividually(env: Env, targetLanguage: string, batch: string[], pagePath = '', notRemembered?: Set<string>): Promise<string[]> {
