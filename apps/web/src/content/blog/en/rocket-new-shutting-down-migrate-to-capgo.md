@@ -65,8 +65,9 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 ## Step 2: Check the repository on GitHub
 
 1. Make the repository **private**.
-2. Confirm `.env` and `env.json` with real values are not committed. Add them to `.gitignore`.
-3. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
+2. If Rocket already pushed files, clone locally and confirm `.env` and `env.json` with real values are not in the latest commit. If they are, rotate those keys and remove the files from history before you continue.
+3. Add `.env` and `env.json` to `.gitignore` before any new commits.
+4. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
 
 ## Step 3: Host the web app and API on Cloudflare
 
@@ -83,15 +84,18 @@ The mobile app needs the API at a full URL (for example `https://api.yourapp.com
 The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat.
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
-2. In the Capgo console, save the GitHub repository and a fine-grained personal access token under **Builds > Credentials**. Never paste the token into the chat.
-3. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
-4. Ask:
+2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
+3. Under that app's **Builds > Credentials**, save the GitHub repository and a fine-grained personal access token. Never paste the token into the chat.
+4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
+5. Ask:
 
 ```text
 Start a Capgo cloud terminal for my app and pull my GitHub repository.
-This is a Next.js app exported from Rocket.new. Set output to export for the
-mobile build, call the API at https://api.yourapp.com, add Capacitor and the
-Capgo updater, check mobile readiness, then push the changes to GitHub.
+This is a Next.js app exported from Rocket.new. Keep the Cloudflare deployment on
+the server build with API routes. For the Capacitor mobile build only, use a
+static export path or build step so you do not add output: export to the shared
+config. Call the API at https://api.yourapp.com, add Capacitor and the Capgo
+updater, check mobile readiness, then push the changes to GitHub.
 ```
 
 The terminal reaches npm, GitHub and Capgo only and deletes its files when the session ends, so the assistant pushes to GitHub before stopping. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
@@ -117,7 +121,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ```bash
 npm run build
-npx @capgo/cli@latest bundle upload
+npx @capgo/cli@latest bundle upload --channel production
 ```
 
 The Capgo SDK downloads the new bundle and loads it on the next restart. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).

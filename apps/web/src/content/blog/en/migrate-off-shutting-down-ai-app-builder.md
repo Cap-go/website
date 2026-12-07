@@ -71,9 +71,10 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 ## Step 2: Put the code on GitHub
 
 1. Create a new **private** repository on GitHub.
-2. Unzip the export and push the files (not the zip) to the repository.
-3. Add a `.gitignore` that excludes `.env` files and `node_modules`.
-4. Keep secrets out of the repository. You add them to Cloudflare and Capgo later.
+2. Unzip the export locally (not inside the repository).
+3. Add a `.gitignore` that excludes `.env` files, `node_modules`, and any secrets file from the export.
+4. Remove secret files from the folder you will commit. Keep database dumps and large assets outside git when they do not belong in the repo.
+5. Make the first commit and push only the sanitized project files (not the zip). You add secrets to Cloudflare and Capgo later.
 
 ## Step 3: Host the front end and the API on Cloudflare
 
@@ -83,16 +84,17 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 4. For the database, keep your existing Postgres and connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare.
 5. Point your domain at Cloudflare and check the site before the old host goes offline.
 
-The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path, so allow that origin in your CORS settings.
+The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version.
 
 ## Step 4: Open the project in the Capgo cloud terminal
 
 The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat.
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
-2. In the Capgo console, save your GitHub repository and a fine-grained personal access token under **Builds > Credentials**. Never paste the token into the chat.
-3. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
-4. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, make it build as a static web app, add Capacitor and the Capgo updater, and push the changes back."
+2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
+3. Under that app's **Builds > Credentials**, save your GitHub repository and a fine-grained personal access token. Never paste the token into the chat.
+4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
+5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, make it build as a static web app, add Capacitor and the Capgo updater, and push the changes back."
 
 The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_terminal_git_push`. Files in the terminal are deleted when the session ends, so it pushes to GitHub before stopping. The terminal can reach npm, GitHub and Capgo only, which is why the Cloudflare deploy runs from GitHub and not from the terminal. The [web app to mobile app guide](/docs/ai/webapp-to-mobile/) lists every step the assistant follows.
 
@@ -117,7 +119,7 @@ After the first store release, web changes do not need a new review. Build the w
 
 ```bash
 npm run build
-npx @capgo/cli@latest bundle upload
+npx @capgo/cli@latest bundle upload --channel production
 ```
 
 The Capgo SDK in the app downloads the new bundle and loads it on the next restart. Use channels for staging and production. Native changes, such as adding a plugin, still need a new store build. See [live updates](/docs/live-updates/).

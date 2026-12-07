@@ -74,9 +74,10 @@ Also on the closure page:
 Anything's GitHub sync is listed as coming soon in its [export docs](https://www.anything.com/docs/share/export), so push the export yourself:
 
 1. Create a **private** GitHub repository.
-2. Unzip the export and push the project files.
-3. Keep the secrets file out of git. Add a `.gitignore` for `.env` files and `node_modules`.
-4. Store the database export and assets outside the repository.
+2. Unzip the export locally.
+3. Add a `.gitignore` for `.env` files, `node_modules`, and secret files from the export before the first commit.
+4. Remove secret files from the folder you will commit. Store the database export and assets outside the repository.
+5. Push the sanitized project files only.
 
 Open `package.json` to see which framework your web app uses. You need it for the next steps.
 
@@ -94,9 +95,10 @@ Open `package.json` to see which framework your web app uses. You need it for th
 The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat. You do not need Xcode or a local setup.
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
-2. In the Capgo console, save the GitHub repository and a fine-grained personal access token under **Builds > Credentials**. Never paste the token into the chat.
-3. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
-4. Ask:
+2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
+3. Under that app's **Builds > Credentials**, save the GitHub repository and a fine-grained personal access token. Never paste the token into the chat.
+4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
+5. Ask:
 
 ```text
 Start a Capgo cloud terminal for my app and pull my GitHub repository.
@@ -130,7 +132,7 @@ Once the app is live, web changes ship without a new review:
 
 ```bash
 npm run build
-npx @capgo/cli@latest bundle upload
+npx @capgo/cli@latest bundle upload --channel production
 ```
 
 The Capgo SDK downloads the bundle and loads it on the next app restart. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
