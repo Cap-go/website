@@ -8,6 +8,21 @@ interface Props {
 }
 
 const { block, checkedOn = INCLUDED_IN_PRICE_CHECKED_ON } = Astro.props
+
+const captionCompetitorSourceLabel = (() => {
+  switch (block.competitorName) {
+    case 'Capawesome Cloud':
+      return 'Capawesome pricing page'
+    case 'HotCodePush':
+      return 'HotCodePush pricing page'
+    case 'Expo (EAS)':
+      return 'Expo pricing page'
+    case 'OtaKit':
+      return 'Otakit pricing page'
+    default:
+      return block.competitorPricingLabel
+  }
+})()
 ---
 
 <section class="section cmp-included" id={`included-${block.competitorName.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -28,7 +43,7 @@ const { block, checkedOn = INCLUDED_IN_PRICE_CHECKED_ON } = Astro.props
           Capgo cells come from{' '}
           <a href={block.capgoPricingUrl}>the Capgo pricing page</a> and linked docs.{' '}
           {block.competitorName} cells come from{' '}
-          <a href={block.competitorPricingUrl}>{block.competitorPricingLabel}</a> unless noted.
+          <a href={block.competitorPricingUrl}>{captionCompetitorSourceLabel}</a> unless noted.
         </caption>
         <thead>
           <tr>

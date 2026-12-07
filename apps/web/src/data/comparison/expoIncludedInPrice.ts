@@ -4,7 +4,7 @@ import { CAPGO_INCLUDED_FEATURES as F, CAPGO_INCLUDED_VALUES as V, capgoVs } fro
 
 export const expoIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'Expo (EAS)',
-  competitorPricingLabel: 'the Expo pricing page',
+  competitorPricingLabel: 'expo.dev/pricing',
   competitorPricingUrl: 'https://expo.dev/pricing',
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [
