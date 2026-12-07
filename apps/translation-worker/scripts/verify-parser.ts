@@ -2499,7 +2499,7 @@ console.log('Cost optimization and circuit breaker checks passed')
   const singleTextSystemPrompts: string[] = []
   const selfHealEnv = {
     AI: {
-      run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+      run: (_model: string, input: { messages: Array<{ content: string }> }) => {
         calls += 1
         const payload = JSON.parse(input.messages[1].content) as { items?: Array<{ id: string; text: string }>; text?: string }
         if (payload.items) {
@@ -2510,23 +2510,25 @@ console.log('Cost optimization and circuit breaker checks passed')
                 ? nextScriptOutput
                 : item.text.replace('Deploy with', 'Distribuisci con')
           }
-          return { response: JSON.stringify({ translations }) }
+          return Promise.resolve({ response: JSON.stringify({ translations }) })
         }
         singleTextSystemPrompts.push(input.messages[0].content)
         const response = singleTextResponses && singleTextResponses.length > 0 ? (singleTextResponses.shift() ?? '') : nextScriptOutput
-        return { response }
+        return Promise.resolve({ response })
       },
     },
     TRANSLATION_STORE: {
-      get: async (key: string) => {
+      get: (key: string) => {
         const value = store.get(key)
-        return value === undefined ? null : { text: async () => value }
+        return Promise.resolve(value === undefined ? null : { text: () => Promise.resolve(value) })
       },
-      put: async (key: string, value: string) => {
+      put: (key: string, value: string) => {
         store.set(key, value)
+        return Promise.resolve()
       },
-      delete: async (key: string) => {
+      delete: (key: string) => {
         store.delete(key)
+        return Promise.resolve()
       },
     },
   } as unknown as Parameters<typeof __translationWorkerTest.translateBatchWithMemory>[0]
