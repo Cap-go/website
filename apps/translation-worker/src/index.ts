@@ -2255,7 +2255,7 @@ function protectTranslationTokens(value: string): {
   // ("/____CAPGO_KEEP_1__", "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "＿＿CAPGO_KEEP_0＿＿").
   // Normalize valid indices back to __CAPGO_KEEP_N__ unless the source itself already
   // contained a placeholder-like token or has underscores touching a placeholder.
-  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text) || matchesCorruptedPlaceholder(value)
+  const sourceHasPaddedPlaceholder = /___CAPGO_KEEP_|CAPGO_KEEP_\d+___/.test(text) || matchesCorruptedPlaceholder(value)
   const normalizePlaceholders = (translated: string) => {
     if (sourceHasPaddedPlaceholder || replacements.length === 0) return translated
     return translated.replace(/(?<![a-z0-9_＿])[_＿]{0,8}CAPGO[_＿]{1,4}KEEP[_＿]{1,4}(\d{1,4})[_＿]{0,8}(?![a-z0-9_＿])/gi, (match, indexText: string) => {
