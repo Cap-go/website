@@ -2212,12 +2212,21 @@ function localeForTargetLanguage(targetLanguage: string): Locale | null {
   return null
 }
 
+function decodeNumericCharacterReferences(value: string): string {
+  return value.replace(/&#(?:(\d{1,7})|x([0-9a-f]{1,6}));/gi, (match, decimal?: string, hex?: string) => {
+    const codePoint = decimal !== undefined ? Number.parseInt(decimal, 10) : Number.parseInt(hex ?? '', 16)
+    return Number.isFinite(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : match
+  })
+}
+
 function hasUnexpectedScript(source: string, translated: string, targetLanguage: string): boolean {
   const locale = localeForTargetLanguage(targetLanguage)
   if (!locale) return false
+  const decodedSource = decodeNumericCharacterReferences(source)
+  const decodedTranslated = decodeNumericCharacterReferences(translated)
   for (const script of DISALLOWED_SCRIPTS_BY_LOCALE[locale]) {
     const pattern = SCRIPT_PATTERNS[script]
-    if (pattern.test(translated) && !pattern.test(source)) return true
+    if (pattern.test(decodedTranslated) && !pattern.test(decodedSource)) return true
   }
   return false
 }
@@ -2256,12 +2265,17 @@ function protectTranslationTokens(value: string): {
   // Normalize valid indices back to __CAPGO_KEEP_N__ unless the source itself already
   // contained a placeholder-like token or has underscores touching a placeholder.
   const sourceHasPaddedPlaceholder = /___CAPGO_KEEP_|CAPGO_KEEP_\d+___/.test(text) || matchesCorruptedPlaceholder(value)
+  const normalizePlaceholderIndex = (match: string, indexText: string): string => {
+    const index = Number.parseInt(indexText, 10)
+    return index >= 0 && index < replacements.length ? `__CAPGO_KEEP_${index}__` : match
+  }
   const normalizePlaceholders = (translated: string) => {
     if (sourceHasPaddedPlaceholder || replacements.length === 0) return translated
-    return translated.replace(/(?<![a-z0-9_＿])[_＿]{0,8}CAPGO[_＿]{1,4}KEEP[_＿]{1,4}(\d{1,4})[_＿]{0,8}(?![a-z0-9_＿])/gi, (match, indexText: string) => {
-      const index = Number.parseInt(indexText, 10)
-      return index >= 0 && index < replacements.length ? `__CAPGO_KEEP_${index}__` : match
-    })
+    // First normalize padded canonical placeholders even when directly followed by a target-language
+    // suffix (e.g. "____CAPGO_KEEP_0__s Funktionen"), then normalize boundary-delimited stripped/fullwidth forms.
+    return translated
+      .replace(/[_＿]{2,8}CAPGO_KEEP_(\d{1,4})[_＿]{2,8}/g, normalizePlaceholderIndex)
+      .replace(/(?<![a-z0-9_＿])[_＿]{0,8}CAPGO[_＿]{1,4}KEEP[_＿]{1,4}(\d{1,4})[_＿]{0,8}(?![a-z0-9_＿])/gi, normalizePlaceholderIndex)
   }
 
   return {
@@ -2642,7 +2656,7 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
         })
         assertTranslatedBatch(targetLanguage, uniqueBatch, restored)
         const guarded = guardTranslatedBatchLengths(uniqueBatch, restored, targetLanguage)
-        const retryEntries: Array<{ index: number; source: string; seedCandidate?: string }> = []
+        const retryEntries: Array<{ index: number; source: string; seedCandidate?: string; retryUnexpectedScript?: boolean }> = []
         for (let index = 0; index < guarded.length; index += 1) {
           const source = uniqueBatch[index]
           if (guarded[index] !== restored[index]) fallbackSources.add(source)
@@ -2654,7 +2668,7 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
               sourcePreview: aiPayloadPreview(source),
               outputPreview: aiPayloadPreview(guarded[index]),
             })
-            retryEntries.push({ index, source })
+            retryEntries.push({ index, source, retryUnexpectedScript: true })
             continue
           }
           // Only re-run a single-text call when the batch translation actually violated the short-copy
@@ -2663,8 +2677,8 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
           if (!translationWordCountViolation(source, guarded[index], targetLanguage)) continue
           retryEntries.push({ index, source, seedCandidate: guarded[index] })
         }
-        await mapWithConcurrency(retryEntries, 4, async ({ index, source, seedCandidate }) => {
-          guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, seedCandidate, fallbackSources)
+        await mapWithConcurrency(retryEntries, 4, async ({ index, source, seedCandidate, retryUnexpectedScript }) => {
+          guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, seedCandidate, fallbackSources, retryUnexpectedScript)
         })
         for (const source of fallbackSources) notRemembered?.add(source)
         return expandDedupedBatchTranslations(guarded, expandIndexes)
@@ -3069,9 +3083,18 @@ async function translateBatch(env: Env, targetLanguage: string, batch: string[],
   return await translateBatchIndividually(env, targetLanguage, batch, pagePath, notRemembered)
 }
 
-async function translateSingleText(env: Env, targetLanguage: string, text: string, pagePath = '', seedCandidate?: string, notRemembered?: Set<string>): Promise<string> {
+async function translateSingleText(
+  env: Env,
+  targetLanguage: string,
+  text: string,
+  pagePath = '',
+  seedCandidate?: string,
+  notRemembered?: Set<string>,
+  retryUnexpectedScript = false,
+): Promise<string> {
   const model = env.TRANSLATION_MODEL || DEFAULT_MODEL
   let lastError: Error | null = null
+  let rejectedForUnexpectedScript = retryUnexpectedScript
   const protectedText = protectTranslationTokens(text)
   const context = resolveTranslationContexts([text])[0]
   const enforceWordCount = shouldEnforceTranslationWordCount(text)
@@ -3103,10 +3126,10 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
             'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
             'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
             'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
-            attempt > 1 && lastError?.message.startsWith('Translation contained unexpected script')
+            rejectedForUnexpectedScript
               ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
               : '',
-            enforceWordCount && (attempt > 1 || Boolean(seedCandidate))
+            enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && lastError?.message.startsWith('Translation word count')))
               ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
               : '',
             translationStyleGuide(targetLanguage),
@@ -3139,6 +3162,7 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
       if (translated) {
         const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
         if (hasUnexpectedScript(text, restored, targetLanguage)) {
+          rejectedForUnexpectedScript = true
           lastError = new Error(`Translation contained unexpected script for ${targetLanguage}`)
         } else if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
           lastError = new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`)
@@ -3202,10 +3226,10 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
     return text
   }
 
-  if (lastError?.message.startsWith('Translation contained unexpected script')) {
+  if (rejectedForUnexpectedScript || lastError?.message.startsWith('Translation contained unexpected script')) {
     console.warn('Single-text translation kept source after unexpected script leak', {
       targetLanguage,
-      error: lastError.message,
+      error: lastError?.message ?? 'Translation contained unexpected script',
       sourcePreview: aiPayloadPreview(text),
     })
     notRemembered?.add(text)

@@ -2434,12 +2434,17 @@ console.log('Cost optimization and circuit breaker checks passed')
     assert(res.text === 'Home' && res.missingTokens.includes('stray placeholder'), `Corrupted placeholder was not rejected: ${corrupted}`)
   }
 
-  // Stripped or fullwidth underscores on a valid placeholder index are safely normalized and restored.
+  // Stripped, padded (including next to a suffix), or fullwidth underscores on a valid placeholder index are safely normalized and restored.
   const capgoHome = __translationWorkerTest.protectTranslationTokens('Capgo Home')
   assert(capgoHome.restoreOrSource('Beranda CAPGO_KEEP_0').text === 'Beranda Capgo', 'Stripped-underscore valid placeholder was not restored')
   assert(capgoHome.restoreOrSource('Beranda _CAPGO_KEEP_0_').text === 'Beranda Capgo', 'Single-underscore valid placeholder was not restored')
   assert(capgoHome.restoreOrSource('＿＿CAPGO_KEEP_0＿＿ ホーム').text === 'Capgo ホーム', 'Fullwidth-underscore valid placeholder was not restored')
   assert(capgoHome.restoreOrSource('Beranda CAPGO_KEEP_9').text === 'Capgo Home', 'Out-of-range stripped placeholder was accepted instead of rejected')
+  const capgoPossessive = __translationWorkerTest.protectTranslationTokens("Capgo's features")
+  assert(
+    capgoPossessive.restoreOrSource('____CAPGO_KEEP_0__s Funktionen').text === 'Capgos Funktionen',
+    'Padded canonical placeholder followed by a suffix was not normalized cleanly',
+  )
 
   // Normal English prose and JS identifiers must not trip the stray placeholder guard.
   assert(
@@ -2473,6 +2478,14 @@ console.log('Cost optimization and circuit breaker checks passed')
     'Chinese characters present in English source were falsely flagged in German',
   )
   assert(
+    !__translationWorkerTest.hasUnexpectedScript('ICP filing (&#22791;&#26696;)', 'ICP-Anmeldung (备案)', 'de'),
+    'Decimal numeric character references in source were not decoded before script check',
+  )
+  assert(
+    !__translationWorkerTest.hasUnexpectedScript('ICP filing (&#x5907;&#x6848;)', 'ICP-Anmeldung (备案)', 'de'),
+    'Hex numeric character references in source were not decoded before script check',
+  )
+  assert(
     !__translationWorkerTest.hasUnexpectedScript('Download Снежная Королева on Play Store', 'Télécharger Снежная Королева sur le Play Store', 'fr'),
     'Cyrillic app name present in English source was falsely flagged in French',
   )
@@ -2482,6 +2495,8 @@ console.log('Cost optimization and circuit breaker checks passed')
   const store = new Map<string, string>()
   let calls = 0
   let nextScriptOutput = 'Solo는 구매력 평가(PPP)에 따라 국가별로 가격이 책정됩니다'
+  let singleTextResponses: string[] | null = null
+  const singleTextSystemPrompts: string[] = []
   const selfHealEnv = {
     AI: {
       run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
@@ -2490,11 +2505,16 @@ console.log('Cost optimization and circuit breaker checks passed')
         if (payload.items) {
           const translations: Record<string, string> = {}
           for (const item of payload.items) {
-            translations[item.id] = item.text.includes('PPP') ? nextScriptOutput : item.text.replace('Deploy with', 'Distribuisci con')
+            translations[item.id] =
+              item.text.includes('PPP') || item.text.includes('updates in minutes') || item.text.includes('empty retry')
+                ? nextScriptOutput
+                : item.text.replace('Deploy with', 'Distribuisci con')
           }
           return { response: JSON.stringify({ translations }) }
         }
-        return { response: nextScriptOutput }
+        singleTextSystemPrompts.push(input.messages[0].content)
+        const response = singleTextResponses && singleTextResponses.length > 0 ? (singleTextResponses.shift() ?? '') : nextScriptOutput
+        return { response }
       },
     },
     TRANSLATION_STORE: {
@@ -2531,12 +2551,33 @@ console.log('Cost optimization and circuit breaker checks passed')
   )
   assert(calls === 2, `Expected exactly 2 healing AI calls, got ${calls}`)
 
-  // Persistent unexpected script leak falls back to English source and is never saved to R2 memory.
+  // Persistent unexpected script leak triggers single-text retry with corrective prompt on the first retry,
+  // then falls back to English source and is never saved to R2 memory.
   const alwaysLeaksSource = 'Secure your app updates in minutes'
   const alwaysLeaksKey = await __translationWorkerTest.translationMemoryKey('ko', alwaysLeaksSource, '')
   nextScriptOutput = '몇 분 만에 앱 업데이트를 保护하세요'
+  singleTextSystemPrompts.length = 0
   const leakedFallback = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'ko', [alwaysLeaksSource])
+  assert(
+    singleTextSystemPrompts.length >= 1 && singleTextSystemPrompts[0].includes('mixed in characters from another script/language'),
+    'First single-text retry after batch unexpected-script leak did not include corrective script instruction',
+  )
   assert(leakedFallback[0] === alwaysLeaksSource && !store.has(alwaysLeaksKey), 'Unexpected script leak was served or stored in translation memory')
+
+  // If the first single-text retry leaks an unexpected script and the next retry returns empty text,
+  // preserve the script rejection and fall back to English source instead of throwing.
+  const leakThenEmptySource = 'Handle empty retry after script leak'
+  const leakThenEmptyKey = await __translationWorkerTest.translationMemoryKey('ko', leakThenEmptySource, '')
+  nextScriptOutput = '스크립트 유출 保护 후 재시도'
+  singleTextResponses = ['스크립트 유출 保护 후 재시도', '']
+  singleTextSystemPrompts.length = 0
+  const leakThenEmptyFallback = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'ko', [leakThenEmptySource])
+  assert(singleTextSystemPrompts.length === 2, `Expected 2 single-text retry attempts, got ${singleTextSystemPrompts.length}`)
+  assert(
+    leakThenEmptyFallback[0] === leakThenEmptySource && !store.has(leakThenEmptyKey),
+    'Empty retry after unexpected-script rejection did not fall back cleanly to English source',
+  )
+  singleTextResponses = null
 
   // Localized URL attributes with HTML-escaped query strings must not double-escape &amp; into &amp;amp;.
   const registerHtml = '<html lang="en"><head><title>Register</title></head><body><a href="/pricing/?billing=monthly&amp;offer=direct">Pricing</a></body></html>'
