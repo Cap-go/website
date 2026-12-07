@@ -47,10 +47,6 @@ Live updates (bundles, channels, devices, statistics), the console, API keys and
 - Git and OpenSSL.
 - Optional: an SMTP server, for password reset and invitation emails.
 
-<Aside type="caution">
-Choose the domain carefully. Passkeys are bound to it: once users have registered passkeys, changing `DOMAIN` makes all of them unusable.
-</Aside>
-
 ## Install
 
 <Steps>
@@ -114,7 +110,7 @@ Choose the domain carefully. Passkeys are bound to it: once users have registere
    - `CAPGO_PUBLIC_URL` is `https://` followed by `DOMAIN`, without a port.
    - Without `SMTP_HOST`, password reset and invitation emails are not sent. `SMTP_TLS=true` means TLS from the first byte (port 465). STARTTLS (port 587) is not supported.
 
-   `.env` lists every other setting with a comment: Turnstile captcha, passkeys, host ports, image versions.
+   `.env` lists every other setting with a comment: Turnstile captcha, host ports, image versions.
 
 5. **Build and start the stack.**
 
@@ -297,7 +293,7 @@ Change `CAPGO_HTTP_PORT` and `CAPGO_HTTPS_PORT` (the proxy's host ports) only wh
 
 **The certificate is not issued.** Check that the DNS record of `DOMAIN` points at this server and that ports 80 and 443 are reachable from the internet. Then look at `docker compose logs proxy`.
 
-**`localhost` as `DOMAIN` does not work.** The Workers call `CAPGO_PUBLIC_URL` from inside their container, where `localhost` is the container itself. An IPv4 address as `DOMAIN` serves plain HTTP on port 80, for tests only: the CLI refuses `http://` hosts other than `localhost`, and passkeys need a real domain.
+**`localhost` as `DOMAIN` does not work.** The Workers call `CAPGO_PUBLIC_URL` from inside their container, where `localhost` is the container itself. An IPv4 address as `DOMAIN` serves plain HTTP on port 80, for tests only: the CLI refuses `http://` hosts other than `localhost`.
 
 **Emails are not sent.** Check that `SMTP_HOST` is set. With port 465 use `SMTP_TLS=true`. STARTTLS (port 587) is not supported; `SMTP_TLS=false` sends without any encryption and is only for a mail server on the same private network. Look at `docker compose logs workers`.
 
