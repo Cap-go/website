@@ -128,7 +128,9 @@ if (passwordAssistVariant === 'treatment') {
       passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
     }
     syncPasswordRules()
-    if (passwordGeneratedHint) passwordGeneratedHint.hidden = false
+    if (passwordGeneratedHint) {
+      passwordGeneratedHint.hidden = false
+    }
     ;(window as any).posthog?.capture('website_signup_password_generated')
   })
 }

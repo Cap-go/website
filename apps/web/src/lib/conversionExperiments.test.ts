@@ -36,7 +36,7 @@ describe('conversionExperiments', () => {
         for (let i = 0; i < buf.length; i++) buf[i] = (seed * 31 + i * 17) & 0xff
         return buf
       })
-      expect(pwd.length).toBe(16)
+      expect(pwd).toHaveLength(16)
       expect(getPasswordRequirementErrors(pwd)).toEqual([])
     }
   })

@@ -6,7 +6,11 @@ export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA | typeof REG_EXP_
 
 export type ConversionExperimentVariant = 'control' | 'treatment'
 
-const SHORT_CODES: Record<ConversionExperimentKey, 'r1' | 'r2' | 'r3'> = {
+export type ExperimentShortCode = 'r1' | 'r2' | 'r3'
+export type ExperimentShortFlag = 'T' | 'C'
+export type ExposedExperimentsMap = Partial<Record<ExperimentShortCode, ExperimentShortFlag>>
+
+const SHORT_CODES: Record<ConversionExperimentKey, ExperimentShortCode> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
   [REG_EXP_HERO_PRICING]: 'r2',
   [REG_EXP_PASSWORD_ASSIST]: 'r3',
@@ -20,7 +24,7 @@ const SAFE_VID = /^[\w-]{8,64}$/
 export function fnv1aFraction(seed: string): number {
   let hash = 2166136261
   for (let i = 0; i < seed.length; i++) {
-    hash ^= seed.charCodeAt(i)
+    hash ^= seed.codePointAt(i) ?? 0
     hash = Math.imul(hash, 16777619)
   }
   return (hash >>> 0) / 4294967296
@@ -62,13 +66,23 @@ export function getOrCreateExperimentVisitorId(): string {
     }
   } catch {}
 
-  const created =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `vid_${Math.random().toString(36).slice(2, 12)}_${Date.now().toString(36)}`
+  const created = createVisitorId()
   try {
     window.localStorage?.setItem(EXP_VISITOR_STORAGE_KEY, created)
   } catch {}
   persistVisitorCookie(created)
   return created
+}
+
+function createVisitorId(): string {
+  if (typeof crypto !== 'undefined') {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+    if (typeof crypto.getRandomValues === 'function') {
+      const bytes = crypto.getRandomValues(new Uint8Array(16))
+      return `vid_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`
+    }
+  }
+  return `vid_${Date.now().toString(36)}_fallback`
 }
 
 function persistVisitorCookie(visitorId: string): void {
@@ -79,14 +93,16 @@ function persistVisitorCookie(visitorId: string): void {
   } catch {}
 }
 
-export function readExposedExperimentsMap(): Partial<Record<'r1' | 'r2' | 'r3', 'T' | 'C'>> {
+const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1', 'r2', 'r3']
+
+export function readExposedExperimentsMap(): ExposedExperimentsMap {
   if (typeof window === 'undefined') return {}
   try {
     const raw = window.localStorage?.getItem(EXP_EXPOSED_STORAGE_KEY)
     if (!raw) return {}
     const parsed = JSON.parse(raw) as Record<string, unknown>
-    const result: Partial<Record<'r1' | 'r2' | 'r3', 'T' | 'C'>> = {}
-    for (const code of ['r1', 'r2', 'r3'] as const) {
+    const result: ExposedExperimentsMap = {}
+    for (const code of ORDERED_SHORT_CODES) {
       if (parsed[code] === 'T' || parsed[code] === 'C') result[code] = parsed[code]
     }
     return result
@@ -95,9 +111,9 @@ export function readExposedExperimentsMap(): Partial<Record<'r1' | 'r2' | 'r3', 
   }
 }
 
-export function buildExposedExperimentsUtmTerm(exposed: Partial<Record<'r1' | 'r2' | 'r3', 'T' | 'C'>> = readExposedExperimentsMap()): string | undefined {
+export function buildExposedExperimentsUtmTerm(exposed: ExposedExperimentsMap = readExposedExperimentsMap()): string | undefined {
   const parts: string[] = []
-  for (const code of ['r1', 'r2', 'r3'] as const) {
+  for (const code of ORDERED_SHORT_CODES) {
     const val = exposed[code]
     if (val === 'T' || val === 'C') parts.push(`${code}=${val}`)
   }
@@ -174,9 +190,11 @@ export function generateCompliantStrongPassword(fillRandomBytes: (buf: Uint8Arra
 export const PREFILL_EMAIL_SESSION_KEY = 'capgo_prefill_email'
 export const SELECTED_PLAN_SESSION_KEY = 'capgo_selected_plan'
 
+export type PlanBillingInterval = 'yearly' | 'monthly'
+
 export interface SelectedPlanContext {
   plan: string
-  billing: 'yearly' | 'monthly'
+  billing: PlanBillingInterval
 }
 
 export function savePrefillEmailForRegister(email: string): void {

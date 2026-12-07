@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(source)
   for (const captchaEnabled of [true, false]) {
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
@@ -52,7 +52,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
 })
 
 test('a submit before the invisible CAPTCHA finishes waits for its token instead of failing', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const requests: any[] = []
@@ -101,7 +101,7 @@ test('a submit before the invisible CAPTCHA finishes waits for its token instead
 })
 
 test('registration without profile names preserves referral attribution and the console handoff', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const values: Record<string, unknown> = {
@@ -184,7 +184,7 @@ test('registration without profile names preserves referral attribution and the 
 })
 
 test('a failed API request restores signup for retry without reporting success', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const captures: string[] = []
@@ -228,7 +228,7 @@ test('a failed API request restores signup for retry without reporting success',
 })
 
 function runRegisterWithApiError(error: unknown) {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const toasts: string[] = []
   const alert = { hidden: true }
@@ -291,7 +291,7 @@ test('an API password rejection shows the server reason', async () => {
 })
 
 test('the password rules stay hidden until the password is wrong', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
   const password = {
@@ -336,7 +336,7 @@ test('the password rules stay hidden until the password is wrong', async () => {
 })
 
 test('a full-length password that misses a rule shows the rules while typing', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
   const password = { value: '', addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
@@ -358,7 +358,7 @@ test('a full-length password that misses a rule shows the rules while typing', a
 })
 
 test('a tracker that throws after signup still sends the new account to the console', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button: Record<string, unknown> = { disabled: false, textContent: 'Create free account', setAttribute() {}, removeAttribute() {} }
   const labels: string[] = []
@@ -418,7 +418,7 @@ test('a tracker that throws after signup still sends the new account to the cons
 })
 
 test('register treatment prefills email/plan context and generates a visible compliant strong password', () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let generateClick: (() => void) | undefined
   let passwordFocus: (() => void) | undefined
   let focused = false
