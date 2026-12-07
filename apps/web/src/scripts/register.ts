@@ -1,4 +1,11 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
+import {
+  exposeConversionExperiment,
+  generateCompliantStrongPassword,
+  PREFILL_EMAIL_SESSION_KEY,
+  REG_EXP_PASSWORD_ASSIST,
+  SELECTED_PLAN_SESSION_KEY,
+} from '@/lib/conversionExperiments'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
@@ -70,6 +77,61 @@ password?.addEventListener?.('blur', () => {
 })
 
 const passwordToggle = document.getElementById('password-toggle') as HTMLButtonElement | null
+const passwordGenerateBtn = document.getElementById('password-generate-btn') as HTMLButtonElement | null
+const passwordGeneratedHint = document.getElementById('password-generated-hint') as HTMLElement | null
+const selectedPlanPill = document.getElementById('register-selected-plan-pill') as HTMLElement | null
+
+// Exp R2 handoff: prefill email from ?email= or hero sessionStorage, and display selected plan badge from /pricing/
+try {
+  const urlEmail = new URLSearchParams(window.location?.search || '').get('email')?.trim() || ''
+  let storedEmail = ''
+  try {
+    const key = typeof PREFILL_EMAIL_SESSION_KEY === 'string' ? PREFILL_EMAIL_SESSION_KEY : 'capgo_prefill_email'
+    storedEmail = window.sessionStorage?.getItem(key)?.trim() || ''
+    if (storedEmail) window.sessionStorage?.removeItem(key)
+  } catch {}
+  const prefillEmail = urlEmail || storedEmail
+  if (prefillEmail && email && !email.value) {
+    email.value = prefillEmail
+    password?.focus?.()
+  }
+  const planKey = typeof SELECTED_PLAN_SESSION_KEY === 'string' ? SELECTED_PLAN_SESSION_KEY : 'capgo_selected_plan'
+  const rawPlan = window.sessionStorage?.getItem(planKey)
+  if (rawPlan && selectedPlanPill) {
+    const parsedPlan = JSON.parse(rawPlan) as { plan?: string; billing?: string }
+    if (parsedPlan?.plan) {
+      const tpl = selectedPlanPill.dataset?.template || 'Selected: __PLAN__ (__BILLING__) · $0 due today'
+      selectedPlanPill.textContent = tpl.replace('__PLAN__', parsedPlan.plan).replace('__BILLING__', parsedPlan.billing || 'yearly')
+      selectedPlanPill.hidden = false
+    }
+  }
+} catch {}
+
+// Exp R3: upfront password rule pills on focus + 1-click strong password generator
+const passwordAssistVariant =
+  typeof exposeConversionExperiment === 'function' && typeof REG_EXP_PASSWORD_ASSIST === 'string' ? exposeConversionExperiment(REG_EXP_PASSWORD_ASSIST) : 'control'
+
+if (passwordAssistVariant === 'treatment') {
+  if (passwordGenerateBtn) passwordGenerateBtn.hidden = false
+  password?.addEventListener?.('focus', () => {
+    if (!passwordRulesMet()) revealPasswordRules()
+  })
+  passwordGenerateBtn?.addEventListener?.('click', () => {
+    if (!password || typeof generateCompliantStrongPassword !== 'function') return
+    password.value = generateCompliantStrongPassword()
+    password.removeAttribute?.('aria-invalid')
+    if (password.type === 'password') {
+      password.type = 'text'
+      passwordToggle?.setAttribute?.('aria-pressed', 'true')
+      passwordToggle?.setAttribute?.('aria-label', passwordToggle?.dataset?.labelHide ?? '')
+      passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.add('hidden')
+      passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
+    }
+    syncPasswordRules()
+    if (passwordGeneratedHint) passwordGeneratedHint.hidden = false
+    ;(window as any).posthog?.capture('website_signup_password_generated')
+  })
+}
 passwordToggle?.addEventListener('click', () => {
   const show = password.type === 'password'
   password.type = show ? 'text' : 'password'

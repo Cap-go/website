@@ -3,6 +3,11 @@ import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import HeroWorldMap from '@/components/HeroWorldMap.astro'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const registerUrl = getRelativeLocaleUrl(locale, 'register')
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
 ---
 
 <section>
@@ -19,7 +24,31 @@ import HeroWorldMap from '@/components/HeroWorldMap.astro'
         <p class="font-inter mx-auto mt-6 max-w-3xl text-lg leading-8 text-balance text-gray-400 sm:text-xl xl:mt-8 xl:max-w-4xl xl:text-[clamp(1.25rem,2.2svh,1.625rem)] xl:leading-relaxed">
           {m.hero_subtitle_v2({}, { locale: Astro.locals.locale })}
         </p>
-        <SignupCta id="hero-signup-cta" class="mt-10 xl:mt-12" />
+        <div data-hero-default-cta>
+          <SignupCta id="hero-signup-cta" class="mt-10 xl:mt-12" />
+        </div>
+        <div data-hero-fast-start hidden class="mx-auto mt-10 flex w-full max-w-xl flex-col items-center gap-3 xl:mt-12">
+          <form data-hero-fast-form action={registerUrl} method="get" class="flex w-full flex-col gap-2.5 sm:flex-row">
+            <label for="hero-work-email" class="sr-only">
+              {m.email_label({}, { locale })}
+            </label>
+            <input
+              id="hero-work-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder={m.hero_email_placeholder({}, { locale })}
+              class="min-h-13 flex-1 rounded-xl border border-white/15 bg-slate-950/90 px-4 py-3 text-base text-white placeholder-slate-400 shadow-inner focus:border-[#44BCFF] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="font-pj inline-flex min-h-13 shrink-0 items-center justify-center rounded-xl bg-blue-600 px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 focus-visible:outline-none"
+            >
+              {m.hero_cta_try_free({}, { locale })}
+            </button>
+          </form>
+          <p class="font-inter m-0 text-sm leading-6 text-gray-300">{trialNote}</p>
+        </div>
       </div>
       <!-- Map status line floats over the map, outside the copy flow. -->
       <div class="map-hud-slot" aria-hidden="true">
@@ -73,3 +102,29 @@ import HeroWorldMap from '@/components/HeroWorldMap.astro'
     }
   }
 </style>
+
+<script>
+  import { exposeConversionExperiment, REG_EXP_HERO_PRICING, savePrefillEmailForRegister } from '@/lib/conversionExperiments'
+
+  const defaultWrap = document.querySelector<HTMLElement>('[data-hero-default-cta]')
+  const fastWrap = document.querySelector<HTMLElement>('[data-hero-fast-start]')
+  const fastForm = document.querySelector<HTMLFormElement>('[data-hero-fast-form]')
+  const emailInput = document.getElementById('hero-work-email') as HTMLInputElement | null
+  const isDirectOffer = document.documentElement.dataset.offer === 'direct'
+
+  if (defaultWrap && fastWrap && !isDirectOffer) {
+    const variant = exposeConversionExperiment(REG_EXP_HERO_PRICING)
+    if (variant === 'treatment') {
+      defaultWrap.hidden = true
+      fastWrap.hidden = false
+      fastForm?.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const rawEmail = emailInput?.value.trim() ?? ''
+        if (rawEmail) savePrefillEmailForRegister(rawEmail)
+        ;(window as any).posthog?.capture('hero_fast_start_submit', { has_email: Boolean(rawEmail) })
+        const actionHref = fastForm.getAttribute('action') || '/register/'
+        window.location.href = actionHref
+      })
+    }
+  }
+</script>

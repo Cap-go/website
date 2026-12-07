@@ -1,4 +1,5 @@
 ---
+import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 interface Props {
@@ -14,8 +15,7 @@ const { accent = 'cyan', description = defaultDescription } = Astro.props as Pro
 
 const borderClass =
   accent === 'emerald' ? 'border-emerald-400/25 bg-emerald-400/5' : accent === 'fuchsia' ? 'border-fuchsia-400/25 bg-fuchsia-400/5' : 'border-cyan-400/25 bg-cyan-400/5'
-const labelClass =
-  accent === 'emerald' ? 'text-emerald-300' : accent === 'fuchsia' ? 'text-fuchsia-300' : 'text-cyan-300'
+const labelClass = accent === 'emerald' ? 'text-emerald-300' : accent === 'fuchsia' ? 'text-fuchsia-300' : 'text-cyan-300'
 const linkClass =
   accent === 'emerald'
     ? 'text-emerald-200 underline decoration-emerald-300/40 underline-offset-4 hover:text-emerald-100'
@@ -30,6 +30,7 @@ const buttonClass =
       : 'border-cyan-300/40 hover:border-cyan-300/60 focus-visible:ring-cyan-300'
 
 const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build')
+const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
 ---
 
 <section class="border-y border-white/10 bg-slate-950 py-12 sm:py-16" aria-labelledby="tool-native-build-cta-heading">
@@ -37,15 +38,41 @@ const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build'
     <div class={`rounded-3xl border p-8 sm:p-10 ${borderClass}`}>
       <p class={`text-sm font-semibold tracking-[0.25em] uppercase ${labelClass}`}>Capgo Native Build</p>
       <h2 id="tool-native-build-cta-heading" class="mt-3 text-2xl font-bold text-white sm:text-3xl">
-        <a class={linkClass} href={nativeBuildHref}>Build and sign iOS and Android apps in the cloud with Capgo</a>
+        <a class={linkClass} href={nativeBuildHref}>
+          Build and sign iOS and Android apps in the cloud with Capgo
+        </a>
       </h2>
       <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{description}</p>
-      <a
-        href={nativeBuildHref}
-        class={`mt-6 inline-flex items-center justify-center rounded-2xl border px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none ${buttonClass}`}
-      >
-        Explore Native Build
-      </a>
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <a
+          href={registerHref}
+          data-tool-native-exp-cta
+          hidden
+          class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+        >
+          {m.tool_cloud_build_next_cta({}, { locale: Astro.locals.locale })}
+        </a>
+        <a
+          href={nativeBuildHref}
+          class={`inline-flex items-center justify-center rounded-2xl border px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none ${buttonClass}`}
+        >
+          Explore Native Build
+        </a>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { exposeConversionExperiment, REG_EXP_TOOLS_CTA } from '@/lib/conversionExperiments'
+
+  const expButtons = document.querySelectorAll<HTMLElement>('[data-tool-native-exp-cta]')
+  if (expButtons.length > 0 && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
+    expButtons.forEach((btn) => {
+      btn.hidden = false
+      btn.addEventListener('click', () => {
+        ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', { location: 'bottom_banner' })
+      })
+    })
+  }
+</script>

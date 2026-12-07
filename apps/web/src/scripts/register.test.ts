@@ -416,3 +416,95 @@ test('a tracker that throws after signup still sends the new account to the cons
   expect((values.registerStatus as { textContent: string }).textContent).toBe('Account created. Opening Capgo…')
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })
+
+test('register treatment prefills email/plan context and generates a visible compliant strong password', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  let generateClick: (() => void) | undefined
+  let passwordFocus: (() => void) | undefined
+  let focused = false
+  const captures: string[] = []
+  const passwordEl = {
+    value: '',
+    type: 'password',
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'focus') passwordFocus = fn
+    },
+    removeAttribute() {},
+    setAttribute() {},
+    focus: () => {
+      focused = true
+    },
+  }
+  const emailEl = { value: '' }
+  const generateBtn = {
+    hidden: true,
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'click') generateClick = fn
+    },
+  }
+  const generatedHint = { hidden: true }
+  const passwordRequirements = { hidden: true }
+  const selectedPlanPill = { hidden: true, textContent: '', dataset: { template: 'Selected: __PLAN__ (__BILLING__) · $0 due today' } }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
+    email: emailEl,
+    password: passwordEl,
+    'password-generate-btn': generateBtn,
+    'password-generated-hint': generatedHint,
+    'password-requirements': passwordRequirements,
+    'register-selected-plan-pill': selectedPlanPill,
+  }
+  const sessionStore = new Map<string, string>([
+    ['capgo_prefill_email', 'hero-dev@example.com'],
+    ['capgo_selected_plan', JSON.stringify({ plan: 'Solo', billing: 'yearly' })],
+  ])
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
+    exposeConversionExperiment: () => 'treatment',
+    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
+    PREFILL_EMAIL_SESSION_KEY: 'capgo_prefill_email',
+    SELECTED_PLAN_SESSION_KEY: 'capgo_selected_plan',
+    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: (val: string) => ({
+      length: val.length >= 6,
+      lowercase: /[a-z]/.test(val),
+      uppercase: /[A-Z]/.test(val),
+      number: /\d/.test(val),
+      special: /[!@#$]/.test(val),
+    }),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({}),
+    RegisterApiError: Error,
+    window: {
+      location: { search: '' },
+      sessionStorage: {
+        getItem: (k: string) => sessionStore.get(k) ?? null,
+        removeItem: (k: string) => sessionStore.delete(k),
+      },
+      posthog: { capture: (ev: string) => captures.push(ev) },
+    },
+    navigator: {},
+    URLSearchParams,
+    setTimeout: (cb: () => void) => cb(),
+  })
+
+  expect(emailEl.value).toBe('hero-dev@example.com')
+  expect(focused).toBe(true)
+  expect(selectedPlanPill.hidden).toBe(false)
+  expect(selectedPlanPill.textContent).toBe('Selected: Solo (yearly) · $0 due today')
+  expect(generateBtn.hidden).toBe(false)
+
+  passwordFocus?.()
+  expect(passwordRequirements.hidden).toBe(false)
+
+  generateClick?.()
+  expect(passwordEl.value).toBe('Abcdef123456!@#$')
+  expect(passwordEl.type).toBe('text')
+  expect(generatedHint.hidden).toBe(false)
+  expect(passwordRequirements.hidden).toBe(true)
+  expect(captures).toContain('website_signup_password_generated')
+})

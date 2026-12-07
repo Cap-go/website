@@ -835,7 +835,8 @@ const messages = {
   built_for_devs_feature_rollback: 'Recover from bad web releases',
   built_for_devs_feature_rollback_desc: 'Pin a known-good version or roll back instantly when a release misbehaves.',
   built_for_devs_feature_soc2: 'SOC 2 and ISO 27001',
-  built_for_devs_feature_soc2_desc_part1: 'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026, alongside SOC 3. View the security reports in our',
+  built_for_devs_feature_soc2_desc_part1:
+    'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026, alongside SOC 3. View the security reports in our',
   built_for_devs_feature_soc2_trust: 'security trust center',
   built_for_devs_feature_support: 'Lightning Fast Support',
   built_for_devs_feature_support_desc: 'Email or Discord support. Enterprise plan users get dedicated Slack shared channel access.',
@@ -928,8 +929,7 @@ const messages = {
   compare_capawesome_not_for_1:
     "You want Capawesome's slower, more stable release rhythm and accept waiting longer for security patches, bug fixes, and Capacitor compatibility updates on npm.",
   compare_capawesome_not_for_2: 'You want a free plan after the trial; Capgo has a 14-day trial but no free plan.',
-  compare_capawesome_company:
-    'Capawesome (Genz IT Solutions GmbH), based in Germany. HotCodePush is a second brand from the same company. Live updates launched in 2024.',
+  compare_capawesome_company: 'Capawesome (Genz IT Solutions GmbH), based in Germany. HotCodePush is a second brand from the same company. Live updates launched in 2024.',
   compare_capawesome_eyebrow: 'Capawesome Cloud alternative',
   compare_capawesome_frameworks: 'Capacitor, Ionic, and Cordova.',
   compare_capawesome_faq_a1:
@@ -1024,7 +1024,8 @@ const messages = {
   compare_capawesome_support: 'Community chat on every plan. Email support on Standard and Advanced. Premium support on Enterprise.',
   compare_capawesome_verdict:
     'Capgo prioritizes fast evolution: security fixes, bug fixes, and new Capacitor and OS support reach npm on a frequent cadence (48 updater releases on 23 publish days from August 1 through November 4, 2026, per npm). The tradeoff is more change to track in your stack. Capawesome prioritizes slower, more careful releases and stability (13 live-update npm releases on 8 publish days in the same window, latest October 19, 2026). The tradeoff is waiting longer for those fixes and compatibility updates. Choose Capgo if you value speed and fast evolution, or Capawesome if you value more stability.',
-  compare_capgo_company: 'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',
+  compare_capgo_company:
+    'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',
   compare_capgo_frameworks:
     'Capacitor apps built with React, Vue, Angular, Svelte, Ionic, or any web framework. Live updates also work for Cordova and Electron. Not for React Native.',
   compare_capgo_native_builds:
@@ -1137,8 +1138,7 @@ const messages = {
   compare_appflow_coverage_lead:
     'Appflow is often described as updates only in third-party lists. Capgo ships all three on one plan, with public list prices checked on the vendor sites below.',
   compare_appflow_coverage_caption: 'Side-by-side coverage for teams replacing Appflow',
-  compare_appflow_end_date:
-    'Ionic Appflow access for existing customers ends December 31, 2027. Ionic stopped new Appflow sales on February 11, 2025.',
+  compare_appflow_end_date: 'Ionic Appflow access for existing customers ends December 31, 2027. Ionic stopped new Appflow sales on February 11, 2025.',
   compare_appflow_coverage_col_feature: 'Feature',
   compare_appflow_coverage_col_capgo: 'Capgo',
   compare_appflow_coverage_col_appflow: 'Ionic Appflow',
@@ -2126,7 +2126,8 @@ const messages = {
   enterprise_before_after_portfolio_after: 'Organizations, apps, channels, members, device logs, and audit logs live in one release workflow.',
   enterprise_before_after_security_area: 'Security review',
   enterprise_before_after_security_before: 'InfoSec gets speed claims but still has to chase evidence for signing, access, uptime, encryption, and data handling.',
-  enterprise_before_after_security_after: 'Second-year SOC 2 (2026) and ISO 27001 (2026) controls, signed updates, E2E encrypted updates, SSO, audit logs, and DPAs are part of the enterprise package.',
+  enterprise_before_after_security_after:
+    'Second-year SOC 2 (2026) and ISO 27001 (2026) controls, signed updates, E2E encrypted updates, SSO, audit logs, and DPAs are part of the enterprise package.',
   enterprise_before_after_vendor_area: 'Vendor risk',
   enterprise_before_after_vendor_before: 'A proprietary roadmap, shutdown, or price change can put your mobile release path back into emergency migration mode.',
   enterprise_before_after_vendor_after: 'Capgo gives teams an open-source platform, hosted enterprise support, and a self-hosting path when control matters more.',
@@ -2149,7 +2150,8 @@ const messages = {
   enterprise_procurement_contracts_title: 'MSAs, DPAs, POs, and annual invoicing',
   enterprise_procurement_contracts_desc: 'procurement-friendly terms ready before the review starts.',
   enterprise_procurement_security_title: 'Security review packet',
-  enterprise_procurement_security_desc: '2026 second-year SOC 2 report, 2026 ISO 27001 certificate, DPA template, architecture notes, signing, encryption, and access-control answers.',
+  enterprise_procurement_security_desc:
+    '2026 second-year SOC 2 report, 2026 ISO 27001 certificate, DPA template, architecture notes, signing, encryption, and access-control answers.',
   enterprise_procurement_billing_title: 'Custom billing terms',
   enterprise_procurement_billing_desc: 'PO-based, multi-year, annual, or fiscal-year aligned payment workflows.',
   enterprise_procurement_onboarding_title: 'Tailored onboarding and training',
@@ -3516,8 +3518,7 @@ const messages = {
   practicing_what_we_preach: 'Practicing What We Preach',
   premium_plugin_suite: 'Premium Plugin Suite',
   pricing: 'Pricing',
-  pricing_description:
-    'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees and unlimited bandwidth: scale by MAU and storage.',
+  pricing_description: 'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees and unlimited bandwidth: scale by MAU and storage.',
   pricing_seo_tagline: 'Capacitor live update plans',
   pricing_teaser_link: 'Compare all plans and usage pricing',
   pricing_teaser_per_month: '/mo, billed yearly',
@@ -3526,8 +3527,7 @@ const messages = {
   pricing_proof_risk_title: 'Start by release risk',
   pricing_proof_upgrade_text: 'Move up when you need higher limits, more native build time, enterprise support, or a stronger compliance path.',
   pricing_proof_upgrade_title: 'Upgrade when process requires it',
-  pricing_proof_usage_text:
-    'Usage-based MAU, storage, and build credits with unlimited bandwidth make the buying conversation concrete for finance and engineering.',
+  pricing_proof_usage_text: 'Usage-based MAU, storage, and build credits with unlimited bandwidth make the buying conversation concrete for finance and engineering.',
   pricing_proof_usage_title: 'Scale by real usage',
   priority_bug_fixes_on_our_plugins: 'Priority bug fixes on our plugins',
   priority_plus_plan: 'Priority Plus',
@@ -5211,7 +5211,8 @@ const messages = {
   solutions_fintech_badge_e2e: 'Encrypted and signed bundles',
   solutions_fintech_badge_gdpr: 'EU data location option',
   solutions_fintech_badge_soc2: 'SOC 2 second year 2026 and ISO 27001 2026 (Enterprise)',
-  solutions_fintech_cert1_desc: 'The Enterprise plan comes with a second year of SOC 2 Type II in 2026, ISO 27001 in 2026, a DPA, SSO, and a published sub-processor list for your vendor review.',
+  solutions_fintech_cert1_desc:
+    'The Enterprise plan comes with a second year of SOC 2 Type II in 2026, ISO 27001 in 2026, a DPA, SSO, and a published sub-processor list for your vendor review.',
   solutions_fintech_cert1_title: 'SOC 2 second year and ISO 27001, both in 2026',
   solutions_fintech_cert2_desc: 'Point the updater plugin at the EU endpoints so update checks, statistics, and channel data stay in Europe. A DPA is available for review.',
   solutions_fintech_cert2_title: 'GDPR support and EU data location',
@@ -5311,13 +5312,15 @@ const messages = {
   solutions_healthcare_badge_soc2: 'SOC 2 second year 2026 and ISO 27001 2026 (Enterprise)',
   solutions_healthcare_cert1_desc: 'Use EU endpoints, disable or self-host updater statistics, or move to licensed self-hosting. Your compliance owner decides which setup fits.',
   solutions_healthcare_cert1_title: 'BAA and HIPAA review options',
-  solutions_healthcare_cert2_desc: 'A second year of SOC 2 Type II in 2026, ISO 27001 in 2026, and SSO are included on the Enterprise plan. The DPA and sub-processor list are public for your vendor review.',
+  solutions_healthcare_cert2_desc:
+    'A second year of SOC 2 Type II in 2026, ISO 27001 in 2026, and SSO are included on the Enterprise plan. The DPA and sub-processor list are public for your vendor review.',
   solutions_healthcare_cert2_title: 'SOC 2 second year and ISO 27001, both in 2026',
   solutions_healthcare_cert3_desc: 'The updater plugin and the Capgo backend are open source on GitHub. Your team can read the code that runs on patient devices.',
   solutions_healthcare_cert3_title: 'Open source you can audit',
   solutions_healthcare_commit_desc: 'Add a comment and a link to each bundle at upload time with --comment and --link, so you can trace a deployed bundle back to its source.',
   solutions_healthcare_commit_title: 'Link bundles to commits',
-  solutions_healthcare_cta_note: '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
+  solutions_healthcare_cta_note:
+    '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
   solutions_healthcare_cta_subtitle: 'Set up a staging channel, encrypted bundles, and the updater config your review needs on your own app during the trial.',
   solutions_healthcare_cta_title: 'Give patient app fixes a faster path',
   solutions_healthcare_description:
@@ -6541,7 +6544,8 @@ const messages = {
   trust_foundation_platform_title: 'Platform & infrastructure',
   trust_foundation_title: 'Layered safeguards across every release',
   trust_hero_badge: 'Built for secure release workflows',
-  trust_hero_description: 'In 2026 Capgo completed its second year of SOC 2 Type II and earned ISO 27001. Independent security audits, hardened infrastructure, and controlled processes keep releases safe to ship.',
+  trust_hero_description:
+    'In 2026 Capgo completed its second year of SOC 2 Type II and earned ISO 27001. Independent security audits, hardened infrastructure, and controlled processes keep releases safe to ship.',
   trust_hero_point_four: 'Founder-led security program with dedicated incident response playbooks.',
   trust_hero_point_one: 'Second year of SOC 2 Type II in 2026, and ISO 27001 in 2026. Security reports live in the security trust portal.',
   trust_hero_point_three: 'Encryption in transit and at rest backed by granular access controls.',
@@ -6551,7 +6555,8 @@ const messages = {
   trust_hero_title: 'Security & Trust without compromise',
   trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while Supabase storage keeps releases locked down at rest.',
   trust_highlight_data_residency_title: 'Data protection everywhere',
-  trust_highlight_soc2_description: 'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
+  trust_highlight_soc2_description:
+    'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
   trust_highlight_soc2_title: 'SOC 2 and ISO 27001',
   trust_highlight_transparency_description: 'Public status page, incident updates, and historical uptime keep customers informed.',
   trust_highlight_transparency_title: 'Operational transparency',
@@ -6666,13 +6671,11 @@ const messages = {
   why_capgo_build_compare_html:
     'Expo Application Services targets React Native, while Capgo Build is built for Capacitor apps with signed iOS and Android binaries and store uploads on the same plan as live updates. Ionic Appflow is winding down, and Codemagic is a general mobile CI platform you configure with YAML. For honest side-by-side notes, see our <a href="{appflowUrl}">Ionic Appflow alternative page</a>, <a href="{expoUrl}">Expo EAS alternative page</a>, and <a href="{codemagicUrl}">Codemagic alternative page</a>.',
   why_capgo_build_compare_title: 'How this compares to Appflow, EAS, and Codemagic',
-  why_capgo_build_description:
-    'Five reasons Capacitor teams compile signed iOS and Android apps with Capgo Build in the cloud and publish to App Store Connect and Google Play.',
+  why_capgo_build_description: 'Five reasons Capacitor teams compile signed iOS and Android apps with Capgo Build in the cloud and publish to App Store Connect and Google Play.',
   why_capgo_build_hero_answer:
     'Capgo Build compiles signed iOS and Android Capacitor binaries in the cloud and can upload them to App Store Connect and Google Play, so your team ships store releases without local Xcode on every machine.',
   why_capgo_build_h1: '5 reasons to build your iOS and Android apps with Capgo Build',
-  why_capgo_build_keywords:
-    'Capgo Build, Capacitor native build, cloud iOS build, Android build, App Store Connect, Google Play, build without Mac',
+  why_capgo_build_keywords: 'Capgo Build, Capacitor native build, cloud iOS build, Android build, App Store Connect, Google Play, build without Mac',
   why_capgo_build_reason1_body:
     'Capgo Build runs iOS compiles on cloud Mac infrastructure, so developers on Windows, Linux, or macOS can trigger the same signed binary from the Capgo CLI. The Capgo CLI build command documents that no local Mac or Xcode is required for production iOS and Android Capacitor releases.',
   why_capgo_build_reason1_title: 'Ship iOS builds without buying a Mac for every developer',
@@ -6692,13 +6695,11 @@ const messages = {
   why_live_updates_commercial: 'From $14/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
-  why_live_updates_description:
-    'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
+  why_live_updates_description: 'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
   why_live_updates_hero_answer:
     'Capgo delivers web bundles to production Capacitor apps through channels. Devices verify checksums before activation, and RSA signed checksum verification applies when you configure publicKey in the updater. Optional end-to-end encryption applies when enabled, so your team can fix users without a new store build.',
   why_live_updates_h1: '5 reasons to ship your Capacitor updates live with Capgo',
-  why_live_updates_keywords:
-    'Capacitor live updates, OTA updates, Capgo, app store review, rollback, release channels',
+  why_live_updates_keywords: 'Capacitor live updates, OTA updates, Capgo, app store review, rollback, release channels',
   why_live_updates_reason1_body:
     'Production bugs in your web layer do not have to wait on Apple or Google review. Capgo ships those bundles over the air while your native binary stays the same. OTA updates change the Capacitor web layer (JavaScript, HTML, CSS, and assets) without submitting a new native binary.',
   why_live_updates_reason1_title: 'Fix production without waiting on store review',
@@ -6719,13 +6720,11 @@ const messages = {
   why_plugins_compare_html:
     'Capacitor community plugins and Capawesome packages are solid choices when they already match your stack. Ionic still sells enterprise plugins for some teams, often with proprietary terms. Capgo focuses on open source MPL\u20112.0 Capacitor packages maintained alongside live updates. For honest notes, see our <a href="{capawesomeUrl}">Capawesome alternative page</a> and <a href="{ionicPluginsUrl}">Ionic enterprise plugins migration page</a>.',
   why_plugins_compare_title: 'How this compares to community plugins, Ionic, and Capawesome',
-  why_plugins_description:
-    'Five reasons Capacitor teams pick Capgo plugins: maintained native APIs, open docs, MPL\u20112.0 licenses, and live update platform.',
+  why_plugins_description: 'Five reasons Capacitor teams pick Capgo plugins: maintained native APIs, open docs, MPL\u20112.0 licenses, and live update platform.',
   why_plugins_hero_answer:
     'Capgo maintains {pluginCountLabel} open source Capacitor plugins on capgo.app/plugins, each with npm and GitHub links in the public registry. They ship under MPL\u20112.0 and follow Capacitor major versions so your dependencies stay aligned as you upgrade.',
   why_plugins_h1: '5 reasons to use Capgo plugins',
-  why_plugins_keywords:
-    'Capgo plugins, Capacitor plugins, open source, MPL\u20112.0, native APIs, plugin documentation',
+  why_plugins_keywords: 'Capgo plugins, Capacitor plugins, open source, MPL\u20112.0, native APIs, plugin documentation',
   why_plugins_reason1_body:
     'The plugin directory lists {pluginCountLabel} Capgo packages across {categoryCount} categories, including auth, commerce, media, location, and updates. Each card links to its GitHub repository and npm package name so you can inspect source before you install.',
   why_plugins_reason1_title: 'One maintained catalog across native features',
@@ -6951,22 +6950,27 @@ const messages = {
   native_build_v2_trust_iso_s: 'Fresh VM · per build',
   native_build_v2_custody_eyebrow: 'Key custody · Beta',
   native_build_v2_custody_title: 'Ship without a shell. Keep control of your keys.',
-  native_build_v2_custody_lead: 'Store your signing keys once from the console or the CLI, then build and publish from anywhere, including through an AI agent. Every key is encrypted, scoped to one app, and every change is audited.',
+  native_build_v2_custody_lead:
+    'Store your signing keys once from the console or the CLI, then build and publish from anywhere, including through an AI agent. Every key is encrypted, scoped to one app, and every change is audited.',
   native_build_v2_custody_native_lbl: 'Native signing',
   native_build_v2_custody_native_h: 'Upload signing files from the browser.',
-  native_build_v2_custody_native_p: 'Add your .p12, provisioning profile, Android keystore and store keys on the Builds page, no terminal needed. They are encrypted at rest with AES-256-GCM, bound to the app and platform, and only app admins can change or build with them.',
+  native_build_v2_custody_native_p:
+    'Add your .p12, provisioning profile, Android keystore and store keys on the Builds page, no terminal needed. They are encrypted at rest with AES-256-GCM, bound to the app and platform, and only app admins can change or build with them.',
   native_build_v2_custody_native_s: 'Encrypted at rest · admins only',
   native_build_v2_custody_vault_lbl: 'OTA key vault',
   native_build_v2_custody_vault_h: 'End-to-end encrypted. Pushed from the CLI, Capgo cannot read it.',
-  native_build_v2_custody_vault_p: 'With key vault push, your live update private key is encrypted on your device with a vault secret that never reaches Capgo, and we store ciphertext only. The console can encrypt it in your browser too, but that path trusts the page code Capgo serves.',
+  native_build_v2_custody_vault_p:
+    'With key vault push, your live update private key is encrypted on your device with a vault secret that never reaches Capgo, and we store ciphertext only. The console can encrypt it in your browser too, but that path trusts the page code Capgo serves.',
   native_build_v2_custody_vault_s: 'AES-256-GCM · PBKDF2 600k',
   native_build_v2_custody_reuse_lbl: 'Reuse anywhere',
   native_build_v2_custody_reuse_h: 'CLI, CI, MCP and the console.',
-  native_build_v2_custody_reuse_p: 'Any machine with an API key and your vault secret decrypts the key in memory and signs the bundle with bundle upload --key-vault. It is checked against your app public key before every use.',
+  native_build_v2_custody_reuse_p:
+    'Any machine with an API key and your vault secret decrypts the key in memory and signs the bundle with bundle upload --key-vault. It is checked against your app public key before every use.',
   native_build_v2_custody_reuse_s: 'In memory · never on disk',
   native_build_v2_custody_audit_lbl: 'Audit and control',
   native_build_v2_custody_audit_h: 'Every change is logged. The secret never is.',
-  native_build_v2_custody_audit_p: 'Revision checks stop silent overwrites, console changes require MFA when it is enabled, and audit logs record who changed which key by fingerprint only. Delete a stored key at any time.',
+  native_build_v2_custody_audit_p:
+    'Revision checks stop silent overwrites, console changes require MFA when it is enabled, and audit logs record who changed which key by fingerprint only. Delete a stored key at any time.',
   native_build_v2_custody_audit_s: 'Audited · fingerprint only',
   native_build_v2_custody_docs: 'Read the security model',
 
@@ -6988,7 +6992,8 @@ const messages = {
   native_build_v2_comp_source_capa: 'Required. Clones your full repo from Git hosting on every build.',
   native_build_v2_comp_cred_l: 'Credential storage',
   native_build_v2_comp_cred_capgo_hook: 'Local by default. Encrypted storage only if you opt in.',
-  native_build_v2_comp_cred_capgo: 'By default, credentials stay on your machine. Build copies reach only the active build env and are deleted within 24 hours, even after failed builds. Optional stored credentials are encrypted at rest and removable at any time.',
+  native_build_v2_comp_cred_capgo:
+    'By default, credentials stay on your machine. Build copies reach only the active build env and are deleted within 24 hours, even after failed builds. Optional stored credentials are encrypted at rest and removable at any time.',
   native_build_v2_comp_cred_diy: "Stored in your CI provider's secret store (GitHub Secrets, GitLab CI Variables). One more vault to audit.",
   native_build_v2_comp_cred_capa: "Stored on the vendor's servers, encrypted at rest. You trust their key management.",
   native_build_v2_comp_logs_l: 'Build log storage',
@@ -7884,6 +7889,14 @@ const messages = {
   cplus_sec_nav_label: 'Capacitor+ security',
   cplus_sec_nav_tagline: 'Patched Capacitor fork and advisories',
   cplus_sec_platform_desc: 'Stay on supported Capacitor builds with Capgo security review and public audit notes.',
+  hero_email_placeholder: 'Work email (optional)',
+  register_selected_plan_badge: 'Selected: {plan} ({billing}) · $0 due today',
+  register_suggest_password: 'Generate strong password',
+  register_password_generated_hint: 'Strong password generated — save it in your password manager.',
+  tool_cloud_build_next_kicker: 'Next step · No Mac needed',
+  tool_cloud_build_next_title: 'Sign and build your iOS app in the cloud',
+  tool_cloud_build_next_desc: 'Upload this certificate once and ship signed TestFlight and App Store builds from Windows, Linux, or CI.',
+  tool_cloud_build_next_cta: 'Start 15-day free trial',
 } as const
 
 export function formatMessage(value: string, values: MessageValues = {}): string {
