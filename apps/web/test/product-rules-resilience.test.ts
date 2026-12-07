@@ -52,8 +52,20 @@ describe('cached-json resilience', () => {
   })
 })
 
-async function assertWebhookWorkerResilience(worker: { fetch: (request: Request, env: Record<string, string>) => Promise<Response> }, url: string, tokenEnvKey: string) {
-  const env = {
+type WebhookWorkerEnv = {
+  GITHUB_OWNER: string
+  GITHUB_REPO: string
+  PERSONAL_ACCESS_TOKEN?: string
+  DISTRIB_ACCESS_TOKEN?: string
+  OUTRANK_ACCESS_TOKEN?: string
+}
+
+async function assertWebhookWorkerResilience(
+  worker: { fetch: (request: Request, env: WebhookWorkerEnv) => Promise<Response> },
+  url: string,
+  tokenEnvKey: 'DISTRIB_ACCESS_TOKEN' | 'OUTRANK_ACCESS_TOKEN',
+) {
+  const env: WebhookWorkerEnv = {
     [tokenEnvKey]: 'secret-token',
     PERSONAL_ACCESS_TOKEN: 'gh-token',
     GITHUB_OWNER: 'Cap-go',
