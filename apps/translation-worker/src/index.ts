@@ -3208,40 +3208,45 @@ function resolveSingleTextFallback(
   throw new Error(`Single-text translation failed for ${targetLanguage}: ${errorText || 'unknown error'}`)
 }
 
-async function runSingleTextAttempt(
-  env: Env,
-  model: string,
-  targetLanguage: string,
-  text: string,
-  pagePath: string,
-  protectedText: ReturnType<typeof protectTranslationTokens>,
-  context: string | undefined,
-  wordCountCandidates: string[],
-  options: { enforceWordCount: boolean; retryWordCount: boolean; retryUnexpectedScript: boolean; attempt: number; maxAttempts: number },
-): Promise<{ accepted?: string; error: Error; unexpectedScript?: boolean; payload: unknown }> {
+type SingleTextAttemptParams = {
+  model: string
+  targetLanguage: string
+  text: string
+  pagePath: string
+  protectedText: ReturnType<typeof protectTranslationTokens>
+  context: string | undefined
+  wordCountCandidates: string[]
+  enforceWordCount: boolean
+  retryWordCount: boolean
+  retryUnexpectedScript: boolean
+  attempt: number
+  maxAttempts: number
+}
+
+async function runSingleTextAttempt(env: Env, params: SingleTextAttemptParams): Promise<{ accepted?: string; error: Error; unexpectedScript?: boolean; payload: unknown }> {
   let payload: unknown = ''
   try {
-    const maxTokens = Math.min(2048, Math.max(256, text.length * 3 + 128))
-    const messages = buildSingleTextMessages(targetLanguage, protectedText.text, pagePath, context, {
-      retryUnexpectedScript: options.retryUnexpectedScript,
-      retryWordCount: options.retryWordCount,
+    const maxTokens = Math.min(2048, Math.max(256, params.text.length * 3 + 128))
+    const messages = buildSingleTextMessages(params.targetLanguage, params.protectedText.text, params.pagePath, params.context, {
+      retryUnexpectedScript: params.retryUnexpectedScript,
+      retryWordCount: params.retryWordCount,
     })
     await consumeDailyAiBudget(env, estimateAiCallTokens(messages, maxTokens))
-    const result = await env.AI.run(model, {
-      ...aiRequestOptions(model),
+    const result = await env.AI.run(params.model, {
+      ...aiRequestOptions(params.model),
       temperature: 0,
       max_tokens: maxTokens,
       messages,
     })
     payload = extractAiPayload(result)
-    const outcome = evaluateSingleTextCandidate(text, plainTranslationFromUnknown(payload), targetLanguage, protectedText, wordCountCandidates, {
-      enforceWordCount: options.enforceWordCount,
-      attempt: options.attempt,
-      maxAttempts: options.maxAttempts,
+    const outcome = evaluateSingleTextCandidate(params.text, plainTranslationFromUnknown(payload), params.targetLanguage, params.protectedText, params.wordCountCandidates, {
+      enforceWordCount: params.enforceWordCount,
+      attempt: params.attempt,
+      maxAttempts: params.maxAttempts,
     })
     return {
       accepted: outcome.accepted,
-      error: outcome.error ?? new Error(`Translation model returned empty text for ${targetLanguage}`),
+      error: outcome.error ?? new Error(`Translation model returned empty text for ${params.targetLanguage}`),
       unexpectedScript: outcome.unexpectedScript,
       payload,
     }
@@ -3279,7 +3284,14 @@ async function translateSingleText(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const retryWordCount = enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && Boolean(lastError?.message.startsWith('Translation word count'))))
-    const outcome = await runSingleTextAttempt(env, model, targetLanguage, text, pagePath, protectedText, context, wordCountCandidates, {
+    const outcome = await runSingleTextAttempt(env, {
+      model,
+      targetLanguage,
+      text,
+      pagePath,
+      protectedText,
+      context,
+      wordCountCandidates,
       enforceWordCount,
       retryWordCount,
       retryUnexpectedScript: rejectedForUnexpectedScript,
