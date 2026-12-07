@@ -233,7 +233,7 @@ A backup is a copy of `.env` and of the five volumes. The stack is stopped while
 backup_root="$HOME/capgo-backups"
 backup="$backup_root/backup-$(date +%Y%m%d-%H%M%S)"
 (
-  docker compose stop && mkdir -p "$backup_root" && mkdir "$backup" && cp .env "$backup/" || exit 1
+  docker compose stop && mkdir -p "$backup_root" && mkdir -m 700 "$backup" && cp .env "$backup/" || exit 1
   for volume in db-data storage-data workers-data proxy-data proxy-config; do
     docker run --rm -v "capgo_$volume:/volume:ro" -v "$backup:/backup" alpine \
       tar -czf "/backup/$volume.tar.gz" -C /volume . || exit 1
