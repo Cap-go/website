@@ -18,7 +18,7 @@ const {
   url = Astro.url,
   image = `${Astro.locals.runtimeConfig?.public?.baseUrl || Astro.url.origin}/capgo_social.png`,
   canonical = Astro.url,
-  author = `Martin DONADIEU`,
+  author = `Martin Donadieu`,
   keywords = m.website_keywords({}, { locale: messageLocale }),
   audio = null,
   // Autoplaying og:video preview; defaults to the product loop configured for this page in config/ogVideos.ts.
@@ -220,5 +220,5 @@ const titleFix = titleString || (imageUrl.split('/').pop() || '.').split('.')[0]
 
 <!-- @ts-ignore -->
 {toLdJsonBlocks(ldJSON).map((block) => (
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(block)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(block)}></script>
 ))}

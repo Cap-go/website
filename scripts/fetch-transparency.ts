@@ -9,6 +9,8 @@ const GITHUB_TOKEN = process.env.PERSONAL_ACCESS_TOKEN ?? process.env.GITHUB_TOK
 const ADVISORY_REPOS = ['Cap-go/capgo', 'Cap-go/capacitor-updater', 'Cap-go/CLI']
 const RELEASE_REPOS = ['Cap-go/capgo.app', 'Cap-go/capacitor-updater']
 const RELEASE_LIMIT = 5
+const GITHUB_FETCH_TIMEOUT_MS = 30_000
+const MAX_ADVISORY_PAGES = 50
 const METRICS_ORIGIN = process.env.METRICS_ORIGIN ?? 'https://capgo.app'
 
 const headers: Record<string, string> = {
@@ -46,16 +48,14 @@ async function fetchMetricsSnapshot(previous: MetricsSnapshot | undefined): Prom
           first_try_rate: rate(live.first_try_rate),
           rollback_rate: rate(live.rollback_rate),
           updated_at: live.updated_at as string,
-          daily: (Array.isArray(live.daily) ? live.daily : [])
-            .map((day: { success_rate?: unknown }) => rate(day?.success_rate))
-            .filter((value): value is number => value !== null),
+          daily: (Array.isArray(live.daily) ? live.daily : []).map((day: { success_rate?: unknown }) => rate(day?.success_rate)).filter((value): value is number => value !== null),
         }
       : (previous?.live ?? null),
     builder: builder ? { success_rate: rate(builder.success_rate) as number, updated_at: builder.updated_at as string } : (previous?.builder ?? null),
   }
 }
 
-function readPrevious(): { metrics?: MetricsSnapshot } | null {
+function readPrevious(): { metrics?: MetricsSnapshot; releases?: Release[] } | null {
   if (!existsSync(OUTPUT_PATH)) return null
   try {
     return JSON.parse(readFileSync(OUTPUT_PATH, 'utf8'))
@@ -71,27 +71,50 @@ function writeOutput(output: unknown) {
   renameSync(tmpPath, OUTPUT_PATH)
 }
 
-async function getJson<T>(url: string): Promise<{ data: T; next: string | null }> {
-  const response = await fetch(url, { headers })
+export async function getJson<T>(url: string, fetchImpl: typeof fetch = fetch): Promise<{ data: T; next: string | null }> {
+  const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS) })
   if (!response.ok) throw new Error(`${response.status} ${url}`)
   const next = response.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null
   return { data: (await response.json()) as T, next }
 }
 
-async function countPublishedAdvisories(repo: string) {
-  const severities: Record<string, number> = {}
-  let total = 0
-  let url: string | null = `https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`
-  while (url) {
-    const page: { data: Array<{ severity: string | null }>; next: string | null } = await getJson(url)
-    for (const advisory of page.data) {
-      total += 1
-      const severity = advisory.severity ?? 'unknown'
-      severities[severity] = (severities[severity] ?? 0) + 1
-    }
-    url = page.next
+async function collectAdvisoryPages(
+  repo: string,
+  url: string,
+  visited: Set<string>,
+  pages: number,
+  maxPages: number,
+  fetchImpl: typeof fetch,
+  acc: { total: number; severities: Record<string, number> },
+): Promise<void> {
+  if (visited.has(url)) throw new Error(`Cyclic pagination detected while fetching advisories for ${repo}: ${url}`)
+  if (pages >= maxPages) throw new Error(`Exceeded advisory pagination limit (${maxPages}) for ${repo}`)
+  visited.add(url)
+  const page: { data: Array<{ severity: string | null }>; next: string | null } = await getJson(url, fetchImpl)
+  for (const advisory of page.data) {
+    acc.total += 1
+    const severity = advisory.severity ?? 'unknown'
+    acc.severities[severity] = (acc.severities[severity] ?? 0) + 1
   }
-  return { total, severities }
+  if (page.next) {
+    await collectAdvisoryPages(repo, page.next, visited, pages + 1, maxPages, fetchImpl, acc)
+  }
+}
+
+export async function countPublishedAdvisories(repo: string, fetchImpl: typeof fetch = fetch, maxPages = MAX_ADVISORY_PAGES) {
+  const acc = { total: 0, severities: {} as Record<string, number> }
+  const startUrl = `https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`
+  await collectAdvisoryPages(repo, startUrl, new Set<string>(), 0, maxPages, fetchImpl, acc)
+  return acc
+}
+
+export function resolveReleases(fetched: Release[], previousReleases?: Release[]): Release[] {
+  if (fetched.length > 0) return fetched
+  if (previousReleases && previousReleases.length > 0) {
+    console.warn('GitHub returned 0 stable releases; keeping previously cached releases.')
+    return previousReleases
+  }
+  throw new Error('GitHub returned 0 stable releases and no previous releases are cached')
 }
 
 async function latestReleases(repo: string): Promise<Release[]> {
@@ -108,10 +131,11 @@ async function main() {
   const metrics = await fetchMetricsSnapshot(previous?.metrics)
   try {
     const advisories = await Promise.all(ADVISORY_REPOS.map(async (repo) => ({ repo, ...(await countPublishedAdvisories(repo)) })))
-    const releases = (await Promise.all(RELEASE_REPOS.map(latestReleases)))
+    const fetchedReleases = (await Promise.all(RELEASE_REPOS.map(latestReleases)))
       .flat()
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .slice(0, RELEASE_LIMIT)
+    const releases = resolveReleases(fetchedReleases, previous?.releases)
 
     const severities: Record<string, number> = {}
     for (const repo of advisories) {
@@ -136,4 +160,6 @@ async function main() {
   }
 }
 
-await main()
+if (import.meta.main) {
+  await main()
+}

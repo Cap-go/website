@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Company enrollment blocked by a terminated account link">
+  <title>Company enrollment blocked by a terminated account link</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="32" y="56" width="112" height="88" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="48" y="82" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">company</text>
+  <rect x="48" y="92" width="80" height="8" rx="4" fill="#374151"/>
+  <rect x="48" y="108" width="64" height="8" rx="4" fill="#374151" opacity="0.6"/>
+  <rect x="176" y="56" width="112" height="88" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <path d="M200 88 L232 120 M232 88 L200 120" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+  <text x="188" y="82" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">terminated</text>
+  <path d="M144 100 H176" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="160" cy="100" r="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="155" y="104" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="8">?</text>
+  <rect x="40" y="152" width="240" height="32" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="52" y="172" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8">enrollment refused, months</text>
+</svg>
