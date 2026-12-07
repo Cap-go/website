@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(source)
   for (const captchaEnabled of [true, false]) {
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
@@ -52,7 +52,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
 })
 
 test('a submit before the invisible CAPTCHA finishes waits for its token instead of failing', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const requests: any[] = []
@@ -101,7 +101,7 @@ test('a submit before the invisible CAPTCHA finishes waits for its token instead
 })
 
 test('registration without profile names preserves referral attribution and the console handoff', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const values: Record<string, unknown> = {
@@ -184,7 +184,7 @@ test('registration without profile names preserves referral attribution and the 
 })
 
 test('a failed API request restores signup for retry without reporting success', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button = { disabled: false }
   const captures: string[] = []
@@ -228,7 +228,7 @@ test('a failed API request restores signup for retry without reporting success',
 })
 
 function runRegisterWithApiError(error: unknown) {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const toasts: string[] = []
   const alert = { hidden: true }
@@ -291,7 +291,7 @@ test('an API password rejection shows the server reason', async () => {
 })
 
 test('the password rules stay hidden until the password is wrong', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
   const password = {
@@ -336,7 +336,7 @@ test('the password rules stay hidden until the password is wrong', async () => {
 })
 
 test('a full-length password that misses a rule shows the rules while typing', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
   const password = { value: '', addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
@@ -358,7 +358,7 @@ test('a full-length password that misses a rule shows the rules while typing', a
 })
 
 test('a tracker that throws after signup still sends the new account to the console', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
   const button: Record<string, unknown> = { disabled: false, textContent: 'Create free account', setAttribute() {}, removeAttribute() {} }
   const labels: string[] = []
@@ -417,8 +417,144 @@ test('a tracker that throws after signup still sends the new account to the cons
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })
 
+test('register treatment prefills email/plan context and generates a visible compliant strong password', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let generateClick: (() => void) | undefined
+  let passwordFocus: (() => void) | undefined
+  let focused = false
+  const captures: string[] = []
+  const passwordEl = {
+    value: '',
+    type: 'password',
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'focus') passwordFocus = fn
+    },
+    removeAttribute() {},
+    setAttribute() {},
+    focus: () => {
+      focused = true
+      passwordFocus?.()
+    },
+  }
+  const emailEl = { value: '' }
+  const generateBtn = {
+    hidden: true,
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'click') generateClick = fn
+    },
+  }
+  const generatedHint = { hidden: true }
+  const passwordRequirements = { hidden: true }
+  const selectedPlanPill = { hidden: true, textContent: '' }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
+    email: emailEl,
+    password: passwordEl,
+    'password-generate-btn': generateBtn,
+    'password-generated-hint': generatedHint,
+    'password-requirements': passwordRequirements,
+    'register-selected-plan-pill': selectedPlanPill,
+    registerSelectedPlanTemplate: { textContent: 'Sélectionné : __PLAN__ (__BILLING__) · 0 $ dû aujourd’hui' },
+    registerBillingYearly: { textContent: 'annuel' },
+    registerBillingMonthly: { textContent: 'mensuel' },
+  }
+  const sessionStore = new Map<string, string>([
+    ['capgo_prefill_email', 'hero-dev@example.com'],
+    ['capgo_selected_plan', JSON.stringify({ plan: 'Solo', billing: 'yearly' })],
+  ])
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
+    exposeConversionExperiment: () => 'treatment',
+    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
+    PREFILL_EMAIL_SESSION_KEY: 'capgo_prefill_email',
+    SELECTED_PLAN_SESSION_KEY: 'capgo_selected_plan',
+    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: (val: string) => ({
+      length: val.length >= 6,
+      lowercase: /[a-z]/.test(val),
+      uppercase: /[A-Z]/.test(val),
+      number: /\d/.test(val),
+      special: /[!@#$]/.test(val),
+    }),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({}),
+    RegisterApiError: Error,
+    window: {
+      location: { search: '' },
+      sessionStorage: {
+        getItem: (k: string) => sessionStore.get(k) ?? null,
+        removeItem: (k: string) => sessionStore.delete(k),
+      },
+      posthog: { capture: (ev: string) => captures.push(ev) },
+    },
+    navigator: {},
+    URLSearchParams,
+    setTimeout: (cb: () => void) => cb(),
+  })
+
+  expect(emailEl.value).toBe('hero-dev@example.com')
+  expect(focused).toBe(true)
+  expect(passwordRequirements.hidden).toBe(false)
+  expect(selectedPlanPill.hidden).toBe(false)
+  expect(selectedPlanPill.textContent).toBe('Sélectionné : Solo (annuel) · 0 $ dû aujourd’hui')
+  expect(generateBtn.hidden).toBe(false)
+
+  generateClick?.()
+  expect(passwordEl.value).toBe('Abcdef123456!@#$')
+  expect(passwordEl.type).toBe('text')
+  expect(generatedHint.hidden).toBe(false)
+  expect(passwordRequirements.hidden).toBe(true)
+  expect(captures).toContain('website_signup_password_generated')
+})
+
+test('register suppresses selected-plan trial badge for direct-offer visitors', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  const selectedPlanPill = { hidden: true, textContent: '', dataset: { template: 'Selected: __PLAN__ (__BILLING__) · $0 due today' } }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
+    email: { value: '' },
+    password: { value: '', type: 'password', addEventListener() {}, removeAttribute() {}, setAttribute() {}, focus() {} },
+    'register-selected-plan-pill': selectedPlanPill,
+  }
+  const sessionStore = new Map<string, string>([['capgo_selected_plan', JSON.stringify({ plan: 'Solo', billing: 'yearly' })]])
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
+    exposeConversionExperiment: () => 'treatment',
+    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
+    PREFILL_EMAIL_SESSION_KEY: 'capgo_prefill_email',
+    SELECTED_PLAN_SESSION_KEY: 'capgo_selected_plan',
+    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({ length: false, lowercase: false, uppercase: false, number: false, special: false }),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({ offer: 'direct' }),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({}),
+    RegisterApiError: Error,
+    window: {
+      location: { search: '' },
+      sessionStorage: {
+        getItem: (k: string) => sessionStore.get(k) ?? null,
+        removeItem: (k: string) => sessionStore.delete(k),
+      },
+    },
+    navigator: {},
+    URLSearchParams,
+    setTimeout: (cb: () => void) => cb(),
+  })
+
+  expect(selectedPlanPill.hidden).toBe(true)
+  expect(selectedPlanPill.textContent).toBe('')
+  expect(sessionStore.has('capgo_selected_plan')).toBe(false)
+})
+
 test('a Turnstile timeout loop is reported once and points at the checkbox instead of resetting', () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let onTurnstile: (event: { detail: { kind: string } }) => void = () => {}
   const captures: any[] = []
   let resets = 0
