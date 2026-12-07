@@ -106,7 +106,7 @@ export function resetDocsCache(): void {
 }
 
 function loadDocs(): Promise<Section[]> {
-  docsPromise ??= Promise.allSettled(
+  const promise = (docsPromise ??= Promise.allSettled(
     ['/llms.txt', '/llms-full.txt'].map(async (path) => {
       const response = await fetch(path, {
         headers: { accept: 'text/plain' },
@@ -122,11 +122,14 @@ function loadDocs(): Promise<Section[]> {
       if (result.status === 'fulfilled') sections.push(...result.value)
       else errors.push(result.reason)
     }
+    if (errors.length > 0 && docsPromise === promise) docsPromise = undefined
     if (sections.length === 0 && errors.length > 0) throw errors[0]
     return sections
+  }))
+  promise.catch(() => {
+    if (docsPromise === promise) docsPromise = undefined
   })
-  docsPromise.catch(() => (docsPromise = undefined))
-  return docsPromise
+  return promise
 }
 
 function localePath(path: string): string {

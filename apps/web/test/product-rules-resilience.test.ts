@@ -52,93 +52,51 @@ describe('cached-json resilience', () => {
   })
 })
 
+async function assertWebhookWorkerResilience(worker: { fetch: (request: Request, env: Record<string, string>) => Promise<Response> }, url: string, tokenEnvKey: string) {
+  const env = {
+    [tokenEnvKey]: 'secret-token',
+    PERSONAL_ACCESS_TOKEN: 'gh-token',
+    GITHUB_OWNER: 'Cap-go',
+    GITHUB_REPO: 'website',
+  }
+  const oversizedReq = new Request(url, {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer secret-token',
+      'content-type': 'application/json',
+    },
+    body: 'x'.repeat(1_000_005),
+  })
+  expect((await worker.fetch(oversizedReq, env)).status).toBe(413)
+
+  let receivedSignal: AbortSignal | null | undefined
+  globalThis.fetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    receivedSignal = init?.signal
+    return new Response(null, { status: 204 })
+  }) as unknown as typeof fetch
+
+  const validReq = new Request(url, {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer secret-token',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      event_type: 'publish_articles',
+      data: { articles: [{ title: 'Hello', content_markdown: 'Body text' }] },
+    }),
+  })
+  expect((await worker.fetch(validReq, env)).status).toBe(202)
+  expect(receivedSignal).toBeInstanceOf(AbortSignal)
+}
+
 describe('webhook workers resilience', () => {
   test('distrib-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    const oversizedReq = new Request('https://distrib.example/webhook', {
-      method: 'POST',
-      headers: {
-        authorization: 'Bearer secret-token',
-        'content-type': 'application/json',
-      },
-      body: 'x'.repeat(1_000_005),
-    })
-    const oversizedRes = await distribWorker.fetch(oversizedReq, {
-      DISTRIB_ACCESS_TOKEN: 'secret-token',
-      PERSONAL_ACCESS_TOKEN: 'gh-token',
-      GITHUB_OWNER: 'Cap-go',
-      GITHUB_REPO: 'website',
-    })
-    expect(oversizedRes.status).toBe(413)
-
-    let receivedSignal: AbortSignal | null | undefined
-    globalThis.fetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
-      receivedSignal = init?.signal
-      return new Response(null, { status: 204 })
-    }) as unknown as typeof fetch
-
-    const validReq = new Request('https://distrib.example/webhook', {
-      method: 'POST',
-      headers: {
-        authorization: 'Bearer secret-token',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        event_type: 'publish_articles',
-        data: { articles: [{ title: 'Hello', content_markdown: 'Body text' }] },
-      }),
-    })
-    const validRes = await distribWorker.fetch(validReq, {
-      DISTRIB_ACCESS_TOKEN: 'secret-token',
-      PERSONAL_ACCESS_TOKEN: 'gh-token',
-      GITHUB_OWNER: 'Cap-go',
-      GITHUB_REPO: 'website',
-    })
-    expect(validRes.status).toBe(202)
-    expect(receivedSignal).toBeInstanceOf(AbortSignal)
+    await assertWebhookWorkerResilience(distribWorker, 'https://distrib.example/webhook', 'DISTRIB_ACCESS_TOKEN')
   })
 
   test('outrank-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    const oversizedReq = new Request('https://outrank.example/webhook', {
-      method: 'POST',
-      headers: {
-        authorization: 'Bearer secret-token',
-        'content-type': 'application/json',
-      },
-      body: 'x'.repeat(1_000_005),
-    })
-    const oversizedRes = await outrankWorker.fetch(oversizedReq, {
-      OUTRANK_ACCESS_TOKEN: 'secret-token',
-      PERSONAL_ACCESS_TOKEN: 'gh-token',
-      GITHUB_OWNER: 'Cap-go',
-      GITHUB_REPO: 'website',
-    })
-    expect(oversizedRes.status).toBe(413)
-
-    let receivedSignal: AbortSignal | null | undefined
-    globalThis.fetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
-      receivedSignal = init?.signal
-      return new Response(null, { status: 204 })
-    }) as unknown as typeof fetch
-
-    const validReq = new Request('https://outrank.example/webhook', {
-      method: 'POST',
-      headers: {
-        authorization: 'Bearer secret-token',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        event_type: 'publish_articles',
-        data: { articles: [{ title: 'Hello', content_markdown: 'Body text' }] },
-      }),
-    })
-    const validRes = await outrankWorker.fetch(validReq, {
-      OUTRANK_ACCESS_TOKEN: 'secret-token',
-      PERSONAL_ACCESS_TOKEN: 'gh-token',
-      GITHUB_OWNER: 'Cap-go',
-      GITHUB_REPO: 'website',
-    })
-    expect(validRes.status).toBe(202)
-    expect(receivedSignal).toBeInstanceOf(AbortSignal)
+    await assertWebhookWorkerResilience(outrankWorker, 'https://outrank.example/webhook', 'OUTRANK_ACCESS_TOKEN')
   })
 })
 
@@ -156,21 +114,28 @@ describe('webmcp tools resilience', () => {
     expect(parseSignupPrefill(JSON.stringify({ email: '  dev@example.com  ' }))).toEqual({ email: 'dev@example.com' })
   })
 
-  test('ask_capgo degrades gracefully if /llms-full.txt fails while /llms.txt succeeds, and attaches timeout signals', async () => {
+  test('ask_capgo degrades gracefully on partial failure and retries both sources on the next call', async () => {
     const signals: Array<AbortSignal | null | undefined> = []
+    let fullTextAttempts = 0
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       signals.push(init?.signal)
       const url = typeof input === 'string' ? input : input.toString()
       if (url === '/llms.txt') {
         return new Response('# Capgo\nCapgo ships live updates for Capacitor apps.\n', { status: 200 })
       }
-      return new Response('Upstream error', { status: 503 })
+      fullTextAttempts += 1
+      if (fullTextAttempts === 1) return new Response('Upstream error', { status: 503 })
+      return new Response('# Rollbacks\nRoll back a live update with capgo bundle rollback.\n', { status: 200 })
     }) as unknown as typeof fetch
     ;(globalThis as unknown as { location?: { origin: string } }).location = { origin: 'https://capgo.app' }
 
-    const result = (await askCapgo.execute({ question: 'What is Capgo?' })) as { matches: Array<{ title: string }> }
-    expect(result.matches.length).toBeGreaterThan(0)
+    const first = (await askCapgo.execute({ question: 'What is Capgo?' })) as { matches: Array<{ title: string }> }
+    expect(first.matches.length).toBeGreaterThan(0)
     expect(signals.every((signal) => signal instanceof AbortSignal)).toBe(true)
+
+    const second = (await askCapgo.execute({ question: 'How do I rollback?' })) as { matches: Array<{ title: string }> }
+    expect(fullTextAttempts).toBe(2)
+    expect(second.matches.some((match) => match.title === 'Rollbacks')).toBe(true)
   })
 
   test('search_capacitor_plugins attaches timeout signal and matches stop-word-only queries like capgo', async () => {
