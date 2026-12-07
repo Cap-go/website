@@ -4,7 +4,7 @@ import { CAPGO_INCLUDED_FEATURES as F, CAPGO_INCLUDED_VALUES as V, capgoVs } fro
 
 export const capawesomeIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'Capawesome Cloud',
-  competitorPricingLabel: 'capawesome.io/pricing',
+  competitorPricingLabel: 'the Capawesome pricing page',
   competitorPricingUrl: 'https://capawesome.io/pricing/',
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [

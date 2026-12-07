@@ -11,7 +11,7 @@ const HOTCODEPUSH_ANALYTICS =
 
 export const hotcodepushIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'HotCodePush',
-  competitorPricingLabel: 'hotcodepush.com/pricing',
+  competitorPricingLabel: 'the HotCodePush pricing page',
   competitorPricingUrl: 'https://hotcodepush.com/pricing',
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [

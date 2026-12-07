@@ -4,7 +4,7 @@ import { CAPGO_INCLUDED_FEATURES as F, CAPGO_INCLUDED_VALUES as V, capgoVs } fro
 
 export const otakitIncludedInPrice: IncludedInPriceBlock = {
   competitorName: 'OtaKit',
-  competitorPricingLabel: 'otakit.app pricing',
+  competitorPricingLabel: 'the Otakit pricing page',
   competitorPricingUrl: 'https://otakit.app/#pricing',
   capgoPricingUrl: CAPGO_PRICING_URL,
   rows: [
