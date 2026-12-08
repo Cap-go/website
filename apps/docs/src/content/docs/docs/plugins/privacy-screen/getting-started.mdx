@@ -40,7 +40,7 @@ If you prefer Manual Setup, install the plugin by running the following commands
 
 The plugin enables privacy protection automatically when the native implementation loads.
 
-- On Android, secure mode blocks screenshots, screen recording capture, and the recent apps preview.
+- On Android, secure mode blocks screenshots, screen recording capture, and supported recent apps snapshot previews. Some launchers, such as Pixel, can still show the live app window during the Recents gesture. The `hideContentOnFocusLoss` overlay that covers that window is off by default.
 - On iOS, the plugin hides your app during app switcher snapshot generation.
 - On Web, the plugin keeps an in-memory enabled flag only for API parity.
 
