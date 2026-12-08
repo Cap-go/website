@@ -394,7 +394,7 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
     }
 
     const observeArticleTitles = () => {
-      const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6')
+      const headings = document.querySelectorAll(':is(h1,h2,h3,h4,h5,h6):not(dialog *)')
       let activeHeading = null
 
       for (let i = 0; i < headings.length; i++) {

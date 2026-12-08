@@ -8,7 +8,7 @@ function recorder(captchaOk = true, bentoStatus = 200) {
   const fetcher = async (url: string, init: RequestInit) => {
     calls.push({ url, init })
     if (url.includes('turnstile')) return Response.json({ success: captchaOk })
-    return new Response('{}', { status: bentoStatus })
+    return Response.json({ results: bentoStatus === 200 ? 1 : 0, failed: 0 }, { status: bentoStatus })
   }
   return { calls, fetcher }
 }
@@ -43,6 +43,8 @@ describe('handleNewsletterSubscribe', () => {
     expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), {}, recorder().fetcher)).status).toBe(503)
     expect((await handleNewsletterSubscribe(new Request('https://capgo.app/api/newsletter'), env, recorder().fetcher)).status).toBe(405)
     expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), env, recorder(true, 500).fetcher)).status).toBe(502)
+    const rejected = async (url: string) => (url.includes('turnstile') ? Response.json({ success: true }) : Response.json({ results: 0, failed: 1 }))
+    expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), env, rejected)).status).toBe(502)
   })
 
   test('isValidEmail', () => {

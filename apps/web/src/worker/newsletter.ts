@@ -37,11 +37,17 @@ export async function handleNewsletterSubscribe(request: Request, env: Newslette
 
   const bento = await fetcher(`https://app.bentonow.com/api/v1/batch/subscribers?site_uuid=${encodeURIComponent(site)}`, {
     method: 'POST',
-    headers: { Authorization: `Basic ${btoa(`${pk}:${sk}`)}`, 'Content-Type': 'application/json', 'User-Agent': 'Capgo' },
+    headers: { Authorization: 'Basic ' + btoa(`${pk}:${sk}`), 'Content-Type': 'application/json', 'User-Agent': 'Capgo' },
     body: JSON.stringify({ subscribers: [{ email, tags: NEWSLETTER_BENTO_TAGS }] }),
   })
   if (!bento.ok) {
     console.error('newsletter: bento subscribe failed', bento.status)
+    return json({ error: 'upstream_failed' }, 502)
+  }
+  // Bento answers 2xx with { results: 0, failed: 1 } when it rejects the record.
+  const imported = (await bento.json().catch(() => null)) as { results?: unknown } | null
+  if (typeof imported?.results !== 'number' || imported.results < 1) {
+    console.error('newsletter: bento did not accept subscriber', bento.status)
     return json({ error: 'upstream_failed' }, 502)
   }
   return json({ ok: true }, 200)
