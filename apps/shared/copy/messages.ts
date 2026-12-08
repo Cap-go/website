@@ -1558,7 +1558,7 @@ const messages = {
   pricing_explainer_seats: 'Unlimited members and apps',
   pricing_explainer_title: 'No seats. No surprise bills.',
   pricing_explainer_trial: '14-day trial of all features, no credit card',
-  trial_builder_minutes_note: 'Build time follows the Solo plan limits during the trial.',
+  trial_builder_minutes_note: "Build time follows your chosen plan's limits during the trial.",
   pricing_explainer_trial_direct: '14-day money-back guarantee',
   pricing_pay_as_you_go: 'Pay as you go',
   pricing_payment_options: 'Prepaid credits for light usage. Monthly or yearly plans as you grow.',
@@ -2532,7 +2532,7 @@ const messages = {
   free_consultation: 'Free Consultation',
   free_initial_consultation: 'Free initial consultation',
   free_trial_explanation:
-    "If you're unsure about the number of active users you have and worried about reaching your plan limit, take advantage of Capgo's free trial. It's a great way to test our service, find the right plan, avoid unexpected charges, and ensure everything works smoothly. The trial covers all features. Build time follows the Solo plan limits during the trial.",
+    "If you're unsure about the number of active users you have and worried about reaching your plan limit, take advantage of Capgo's free trial. It's a great way to test our service, find the right plan, avoid unexpected charges, and ensure everything works smoothly. The trial covers all features. Build time follows your chosen plan's limits during the trial.",
   free_trial_explanation_direct:
     "If you're unsure about the number of active users you have and worried about reaching your plan limit, pick the plan that matches your best estimate. Every plan comes with a 14-day money-back guarantee, so you can test Capgo on your app, check your real usage, and switch plans or get a refund if it is not the right fit.",
   from_95_percent_users: 'From 95% of users',
