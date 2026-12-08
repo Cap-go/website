@@ -53,7 +53,14 @@ await PrivacyScreen.disable();
 
 // Run a flow where screenshots or previews are temporarily allowed.
 
-await PrivacyScreen.enable();
+// Re-enable with the same options you use elsewhere. If you use
+// android.hideContentOnFocusLoss, pass it again: a bare enable() turns it off,
+// even when it is set in the Capacitor config.
+await PrivacyScreen.enable({
+  android: {
+    hideContentOnFocusLoss: true,
+  },
+});
 
 const { enabled } = await PrivacyScreen.isEnabled();
 console.log('Privacy screen enabled:', enabled);
@@ -73,7 +80,7 @@ Use `disable()` only when the current screen should remain visible in system pre
 - payment or identity-provider flows that need a visible app switcher preview
 - controlled debugging sessions on trusted devices
 
-Restore protection immediately afterward with `enable()`.
+Restore protection immediately afterward with `enable()`, passing the same options as before. On Android, a bare `enable()` turns off `hideContentOnFocusLoss`.
 
 ## Keep going from Getting Started
 
