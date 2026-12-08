@@ -1,5 +1,6 @@
 ---
 import Blog from '@/components/Blog.astro'
+import BlogCommunityModal from '@/components/BlogCommunityModal.astro'
 import BlogAuthorByline from '@/components/BlogAuthorByline.astro'
 import BlogEditorialByline from '@/components/BlogEditorialByline.astro'
 import BlogProductCta from '@/components/BlogProductCta.astro'
@@ -92,7 +93,13 @@ const alternateVersions = locales.map((locale) => {
 const { Content, headings } = await render(entry)
 // Takeaways: frontmatter first, else the post's own "Quick answer" paragraph, else hidden.
 const quickAnswer = entry.body?.match(/(?:^|\n)\*\*Quick answer:\*\*[ \t]*([\s\S]+?)(?=\r?\n[ \t]*\r?\n|$)/)?.[1]
-const quickAnswerText = quickAnswer ? striptags(quickAnswer).replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim() : ''
+const quickAnswerText = quickAnswer
+  ? striptags(quickAnswer)
+      .replace(/\*\*|`/g, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+  : ''
 // Answer first: keep only the first sentence of the quick answer so the box stays short.
 const quickAnswerLead = quickAnswerText.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? quickAnswerText
 const takeaways = entry.data.takeaways?.length ? entry.data.takeaways : quickAnswerLead && quickAnswerLead.length <= 400 ? [quickAnswerLead] : []
@@ -198,7 +205,10 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
               {breadcrumbs.slice(0, -1).map((crumb, index) => (
                 <li class="flex items-center gap-x-2">
                   {index > 0 && <span aria-hidden="true">/</span>}
-                  <a href={new URL(crumb.url).pathname} class="rounded-sm hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <a
+                    href={new URL(crumb.url).pathname}
+                    class="rounded-sm hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
                     {crumb.name}
                   </a>
                 </li>
@@ -335,6 +345,7 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
       </div>
     </div>
   </div>
+  <BlogCommunityModal />
 </Layout>
 
 <script>
