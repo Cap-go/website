@@ -45,11 +45,13 @@ await PrivacyScreen.enable({
 
 The same option can be set in the Capacitor config so it applies when the plugin loads with `enabled: true`.
 
+Each `enable()` call reads its options from that call only. A call without `hideContentOnFocusLoss: true`, such as the no-argument `enable()` after `disable()` above, turns the overlay off and leaves the Recents live tile unprotected. This is true even if you set the option in the Capacitor config. Pass `android: { hideContentOnFocusLoss: true }` on every `enable()` call, including each re-enable after `disable()`.
+
 ## hideContentOnFocusLoss
 
 `android.hideContentOnFocusLoss` is an opt-in Android option. The default is `false`, so existing apps are unchanged.
 
-When `true`, the plugin shows an opaque overlay as soon as the activity window loses focus, which is the earliest signal before `onPause`. The overlay uses the theme `android:windowBackground` with an opaque black fallback, and it is hidden when focus returns.
+When `true`, the plugin shows an opaque overlay as soon as the activity window loses focus. Focus loss usually arrives early when the app leaves the foreground, but Android does not guarantee its order relative to `onPause`, so do not rely on the overlay being visible before your own pause handling runs. The overlay uses the theme `android:windowBackground` with an opaque black fallback, and it is hidden when focus returns.
 
 Tradeoffs:
 
