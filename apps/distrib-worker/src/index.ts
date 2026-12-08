@@ -1,3 +1,5 @@
+import { readBoundedText } from '../../shared/readBoundedText'
+
 interface Env {
   DISTRIB_ACCESS_TOKEN?: string
   PERSONAL_ACCESS_TOKEN?: string
@@ -32,6 +34,8 @@ interface DistribPayload {
 
 const DEFAULT_GITHUB_EVENT_TYPE = 'distrib_publish_articles'
 const MAX_REPOSITORY_DISPATCH_BYTES = 65_000
+const MAX_WEBHOOK_REQUEST_BYTES = 1_000_000
+const GITHUB_DISPATCH_TIMEOUT_MS = 15_000
 const SUPPORTED_DISTRIB_EVENT_TYPES = new Set(['publish_articles', 'update_articles'])
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -60,10 +64,7 @@ function requestAccessToken(request: Request): string {
 
 async function secureEqual(left: string, right: string): Promise<boolean> {
   const encoder = new TextEncoder()
-  const [leftHash, rightHash] = await Promise.all([
-    crypto.subtle.digest('SHA-256', encoder.encode(left)),
-    crypto.subtle.digest('SHA-256', encoder.encode(right)),
-  ])
+  const [leftHash, rightHash] = await Promise.all([crypto.subtle.digest('SHA-256', encoder.encode(left)), crypto.subtle.digest('SHA-256', encoder.encode(right))])
   const leftBytes = new Uint8Array(leftHash)
   const rightBytes = new Uint8Array(rightHash)
   let difference = 0
@@ -95,10 +96,7 @@ function validatePayload(payload: unknown): payload is DistribPayload {
 
   return articles.every(
     (article) =>
-      typeof article?.title === 'string' &&
-      article.title.trim().length > 0 &&
-      typeof article?.content_markdown === 'string' &&
-      article.content_markdown.trim().length > 0,
+      typeof article?.title === 'string' && article.title.trim().length > 0 && typeof article?.content_markdown === 'string' && article.content_markdown.trim().length > 0,
   )
 }
 
@@ -126,13 +124,15 @@ function normalizePayload(payload: DistribPayload): DistribPayload {
   }
 }
 
-async function parsePayload(request: Request): Promise<DistribPayload | undefined> {
+async function parsePayload(request: Request): Promise<{ status: 'ok'; payload: DistribPayload } | { status: 'too_large' } | { status: 'invalid' }> {
+  const raw = await readBoundedText(request, MAX_WEBHOOK_REQUEST_BYTES)
+  if (raw.status !== 'ok') return raw
   try {
-    const payload = await request.json()
-    if (!validatePayload(payload)) return undefined
-    return normalizePayload(payload)
+    const payload = JSON.parse(raw.text)
+    if (!validatePayload(payload)) return { status: 'invalid' }
+    return { status: 'ok', payload: normalizePayload(payload) }
   } catch {
-    return undefined
+    return { status: 'invalid' }
   }
 }
 
@@ -159,6 +159,7 @@ async function dispatchToGithub(env: Env, payload: DistribPayload): Promise<Resp
         'x-github-api-version': '2022-11-28',
       },
       body: dispatchBody,
+      signal: AbortSignal.timeout(GITHUB_DISPATCH_TIMEOUT_MS),
     })
 
     if (response.ok) return jsonResponse({ message: 'Distrib payload dispatched' }, 202)
@@ -200,9 +201,10 @@ export default {
     const tokenIsValid = await secureEqual(requestAccessToken(request), env.DISTRIB_ACCESS_TOKEN)
     if (!tokenIsValid) return jsonResponse({ error: 'invalid_access_token' }, 401)
 
-    const payload = await parsePayload(request)
-    if (!payload) return jsonResponse({ error: 'invalid_distrib_payload' }, 400)
+    const parsed = await parsePayload(request)
+    if (parsed.status === 'too_large') return jsonResponse({ error: 'payload_too_large' }, 413)
+    if (parsed.status !== 'ok') return jsonResponse({ error: 'invalid_distrib_payload' }, 400)
 
-    return dispatchToGithub(env, payload)
+    return dispatchToGithub(env, parsed.payload)
   },
 }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Individual to organization account change waiting 48 days">
+  <title>Individual to organization account change waiting 48 days</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="40" y="48" width="88" height="104" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <circle cx="84" cy="88" r="20" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <text x="58" y="132" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="7">individual</text>
+  <path d="M136 100 H184" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M172 92 L184 100 L172 108" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
+  <rect x="192" y="40" width="88" height="112" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <rect x="208" y="60" width="56" height="40" rx="6" fill="#374151"/>
+  <rect x="208" y="108" width="48" height="8" rx="4" fill="#6B7280"/>
+  <text x="202" y="134" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7">organization</text>
+  <circle cx="160" cy="168" r="36" fill="none" stroke="#374151" stroke-width="3"/>
+  <path d="M160 132 V168 L182 182" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+  <text x="124" y="192" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="18" font-weight="700">48d</text>
+  <rect x="208" y="156" width="72" height="28" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="218" y="174" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">1 reply</text>
+</svg>

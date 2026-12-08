@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Demo credentials in App Store Connect failed at login for 2.1">
+  <title>Demo credentials in App Store Connect failed at login for 2.1</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="40" width="112" height="120" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="36" y="58" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="7" font-weight="600">App Store Connect</text>
+  <rect x="36" y="68" width="88" height="24" rx="6" fill="#1F2937" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="44" y="84" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">demo user</text>
+  <rect x="36" y="100" width="88" height="24" rx="6" fill="#1F2937" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="44" y="116" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">demo pass</text>
+  <path d="M124 100 H148" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M140 92 L148 100 L140 108" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <rect x="156" y="48" width="104" height="112" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="168" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8">Sign in</text>
+  <rect x="168" y="78" width="80" height="14" rx="4" fill="#374151"/>
+  <rect x="168" y="98" width="80" height="14" rx="4" fill="#374151"/>
+  <rect x="168" y="118" width="80" height="22" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="184" y="133" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7">invalid</text>
+  <circle cx="248" cy="72" r="14" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="243" y="77" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="10" font-weight="700">2.1</text>
+  <rect x="40" y="168" width="240" height="24" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="52" y="184" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="7">reviewer stuck at login</text>
+</svg>

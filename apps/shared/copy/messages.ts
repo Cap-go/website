@@ -247,9 +247,18 @@ const messages = {
   alternatives_sum_appflow_live: 'Capacitor and Cordova',
   alternatives_sum_appflow_price: 'From $499/month (no new customers)',
   alternatives_sum_appflow_status: 'Winding down, access ends Dec 31, 2027',
-  alternatives_sum_capawesome_builds: 'Yes, on Platform plans',
+  alternatives_sum_capawesome_builds: 'Yes, included on Standard',
   alternatives_sum_capawesome_live: 'Capacitor, Ionic, and Cordova',
-  alternatives_sum_capawesome_price: 'From $9/month (live updates only)',
+  alternatives_sum_capawesome_price: 'From $19/month (10K MAU, builds included)',
+  alternatives_sum_hotcodepush_builds: 'No (updates only)',
+  alternatives_sum_hotcodepush_live: 'Capacitor, Cordova, React Native, Expo',
+  alternatives_sum_hotcodepush_price: 'Free to 1K devices. Paid: $5/mo min invoice, $1 per 1K devices (all count)',
+  alternatives_sum_hotcodepush_status: 'Active',
+  alternatives_sum_otakit_builds: 'No (updates only)',
+  alternatives_sum_otakit_live: 'Capacitor',
+  alternatives_sum_otakit_price: 'Free 5K updates/mo; from $10/mo Starter',
+  alternatives_sum_otakit_status: 'Active',
+  capgo_product_one_liner: 'Capgo is live updates, native cloud builds, and store publishing for Capacitor apps.',
   alternatives_sum_capawesome_status: 'Active',
   alternatives_sum_capgo_builds: 'Yes, Capacitor, CLI + MCP',
   alternatives_sum_capgo_live: 'Capacitor, Cordova, and Electron',
@@ -826,7 +835,8 @@ const messages = {
   built_for_devs_feature_rollback: 'Recover from bad web releases',
   built_for_devs_feature_rollback_desc: 'Pin a known-good version or roll back instantly when a release misbehaves.',
   built_for_devs_feature_soc2: 'SOC 2 and ISO 27001',
-  built_for_devs_feature_soc2_desc_part1: 'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026, alongside SOC 3. View the security reports in our',
+  built_for_devs_feature_soc2_desc_part1:
+    'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026, alongside SOC 3. View the security reports in our',
   built_for_devs_feature_soc2_trust: 'security trust center',
   built_for_devs_feature_support: 'Lightning Fast Support',
   built_for_devs_feature_support_desc: 'Email or Discord support. Enterprise plan users get dedicated Slack shared channel access.',
@@ -919,24 +929,25 @@ const messages = {
   compare_capawesome_not_for_1:
     "You want Capawesome's slower, more stable release rhythm and accept waiting longer for security patches, bug fixes, and Capacitor compatibility updates on npm.",
   compare_capawesome_not_for_2: 'You want a free plan after the trial; Capgo has a 14-day trial but no free plan.',
-  compare_capawesome_company: 'Capawesome (Genz IT Solutions GmbH), based in Germany. Live updates launched in 2024.',
+  compare_capawesome_company: 'Capawesome (Genz IT Solutions GmbH), based in Germany. HotCodePush is a second brand from the same company. Live updates launched in 2024.',
   compare_capawesome_eyebrow: 'Capawesome Cloud alternative',
   compare_capawesome_frameworks: 'Capacitor, Ionic, and Cordova.',
   compare_capawesome_faq_a1:
     'Capawesome is a mobile DevOps platform from Genz IT Solutions in Germany: 100+ open source Capacitor SDKs, a CLI, and Capawesome Cloud for OTA live updates, cloud native builds, and app store publishing.',
   compare_capawesome_faq_a2:
-    'Live Updates plans start at $9/month for 1K MAU ($29 at 10K, $79 at 50K, $249 at 250K). Platform plans with native builds start at $19/month ($49, $149, $499). Yearly billing includes two months free. Paid plans include a 14-day free trial.',
+    'Standard plan is $19/month and includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Yearly billing includes two months free. Paid plans include a 14-day free trial.',
   compare_capawesome_faq_a3:
     'Capawesome Cloud plans are paid after the 14-day trial, except for qualifying open source projects accepted into its free program. Open source Capacitor SDKs and the CLI are free to use.',
   compare_capawesome_faq_a4:
-    'Both deliver Capacitor live updates with channels, signing, and rollback. Capawesome Cloud sells separate Live Updates, Platform, and SDK plans. Capgo bundles live updates, native builds, Observe, and push on one plan, with device-reported release health and rollouts that auto-pause when failure rates spike.',
+    'Both deliver Capacitor live updates with channels, signing, and rollback. Capawesome Cloud Standard bundles live updates, native builds, and app store publishing on one plan. Capgo bundles live updates, native builds, Observe, and push on one plan, with device-reported release health and rollouts that auto-pause when failure rates spike.',
   compare_capawesome_faq_q1: 'What is Capawesome?',
   compare_capawesome_faq_q2: 'How much does Capawesome cost?',
   compare_capawesome_faq_q3: 'Is Capawesome free?',
   compare_capawesome_faq_q4: 'How does Capawesome Cloud compare to Capgo?',
   compare_capawesome_lead:
     'Both ship Capacitor live updates with channels and rollback. Capgo bundles release health, native builds, and push on one plan. Updater release cadence on npm differs: 48 @capgo/capacitor-updater publishes from August 1 through November 4, 2026, versus 13 for @capawesome/capacitor-live-update in the same period (npm publish dates).',
-  compare_capawesome_native_builds: 'Cloud iOS and Android builds on Platform plans, from 200 to 5,000 build minutes per month, plus store publishing.',
+  compare_capawesome_native_builds:
+    'Cloud iOS and Android builds and store publishing are included on Standard and above. Standard includes 200 build minutes per month; extra minutes are $0.08.',
   compare_capawesome_obs_eyebrow: 'After you ship',
   compare_capawesome_obs_title: 'See what every release does on real devices',
   compare_capawesome_obs_lead:
@@ -947,7 +958,7 @@ const messages = {
   compare_capawesome_delta_live_capgo: 'Installs, failed attempts, adoption, and success rate for the release that is live, in 5-minute buckets.',
   compare_capawesome_delta_live_them: 'Active devices and adoption, inferred from update-check requests.',
   compare_capawesome_delta_price_them:
-    '$19, $49, $149, or $499 a month billed monthly (about $16, $41, $124, or $416 billed yearly) for 1K, 10K, 50K, or 250K users on Platform plans.',
+    '$19/month Standard for 10,000 MAU and 200 build minutes, then $1 per extra 1,000 MAU and $0.08 per extra build minute up to your spend limit.',
   compare_capawesome_delta_price_capgo:
     '$14, $39, $99, or $249 a month billed monthly ($12, $33, $83, or $208 billed yearly) for 2K, 10K, 100K, or 1M users. Build minutes are always included.',
   compare_capawesome_delta_price_label: 'Live updates + native builds',
@@ -972,13 +983,13 @@ const messages = {
   compare_capawesome_delta_compat_them: 'Native version ranges you set on each upload or channel.',
   compare_capawesome_delta_audit_label: 'Audit logs',
   compare_capawesome_delta_audit_capgo: 'Included on every plan.',
-  compare_capawesome_delta_audit_them: 'Business plan and above, from $249/month.',
+  compare_capawesome_delta_audit_them: 'Advanced plan and above, from $199/month.',
   compare_capawesome_delta_push_label: 'Push notifications',
   compare_capawesome_delta_push_capgo: 'Hosted push for iOS and Android in the same plan, plus silent update checks that speed up rollouts.',
   compare_capawesome_delta_push_them: 'Not part of Capawesome Cloud.',
   compare_capawesome_delta_plan_label: 'What one plan includes',
   compare_capawesome_delta_plan_capgo: 'Live updates, native builds, Observe, and push notifications. One plan, sized by monthly active users.',
-  compare_capawesome_delta_plan_them: 'Separate Live Updates, Platform, and SDK plans.',
+  compare_capawesome_delta_plan_them: 'Standard plan bundles live updates, builds, and publishing; Advanced adds scale.',
   compare_capawesome_delta_ai_label: 'AI agents',
   compare_capawesome_delta_ai_capgo: 'Hosted MCP server, agent skills, setup guides for 12 coding agents, and plain-text pricing and docs for agents.',
   compare_capawesome_delta_ai_them: 'MCP server and agent skills.',
@@ -999,7 +1010,7 @@ const messages = {
     'Live Update plugin and CLI are open source under MIT. The cloud service is hosted by Capawesome; bundles can be served from your own servers or CDN while metadata stays in Capawesome Cloud.',
   compare_capawesome_ota: 'Live updates with channels, gradual rollouts, RSA bundle signing, and automatic rollback.',
   compare_capawesome_pricing:
-    'Live Updates plans from $9/month (1K MAU) to $249/month (250K MAU). Platform plans with native builds from $19/month to $499/month. 14-day free trial.',
+    'Standard plan $19/month includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing. Extra MAU $1 per 1,000, extra build minutes $0.08. Advanced $199/month. Hard spend limit from $0. 14-day free trial.',
   compare_capawesome_rollback: 'Channels for dev, staging, production, and customer tracks. Rollouts at 10%, 25%, 50%, or 100%, and automatic rollback to the last healthy bundle.',
   compare_capawesome_source_about: 'Capawesome: About',
   compare_capawesome_source_cloud: 'Capawesome Cloud overview',
@@ -1010,10 +1021,11 @@ const messages = {
   compare_capawesome_step2_text:
     'Set <code>CapacitorUpdater</code> options in <code>capacitor.config.ts</code> and call <code>notifyAppReady()</code> on launch. Channels live in the Capgo dashboard or API.',
   compare_capawesome_step3_text: 'Replace the Capawesome deploy step in CI with <code>npx @capgo/cli@latest bundle upload</code>.',
-  compare_capawesome_support: 'Community chat on every plan. Email support from Professional (Live Updates) or Starter (Platform), and priority support on Business.',
+  compare_capawesome_support: 'Community chat on every plan. Email support on Standard and Advanced. Premium support on Enterprise.',
   compare_capawesome_verdict:
     'Capgo prioritizes fast evolution: security fixes, bug fixes, and new Capacitor and OS support reach npm on a frequent cadence (48 updater releases on 23 publish days from August 1 through November 4, 2026, per npm). The tradeoff is more change to track in your stack. Capawesome prioritizes slower, more careful releases and stability (13 live-update npm releases on 8 publish days in the same window, latest October 19, 2026). The tradeoff is waiting longer for those fixes and compatibility updates. Choose Capgo if you value speed and fast evolution, or Capawesome if you value more stability.',
-  compare_capgo_company: 'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',
+  compare_capgo_company:
+    'Independent and bootstrapped, founded in 2021. 9,400+ teams, 5.7K+ apps, and 90M+ devices. Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan.',
   compare_capgo_frameworks:
     'Capacitor apps built with React, Vue, Angular, Svelte, Ionic, or any web framework. Live updates also work for Cordova and Electron. Not for React Native.',
   compare_capgo_native_builds:
@@ -1115,6 +1127,35 @@ const messages = {
   compare_expo_map_workflows_link: 'Open Capacitor CI/CD',
   compare_expo_map_workflows_text: 'Keep GitHub Actions or GitLab CI. Call Capgo Build on each commit for signed native binaries instead of adopting Expo-only workflow YAML.',
   compare_expo_map_workflows_title: 'CI/CD with Capgo Build',
+  compare_expo_webapp_title: 'Expo or Capacitor to turn a web app into a mobile app',
+  compare_expo_webapp_lead:
+    'This is the question teams ask when they already ship a web product and want App Store and Google Play builds without rewriting the UI in React Native.',
+  compare_expo_webapp_p1:
+    'Capacitor wraps your existing web app in a native shell, reuses your React, Vue, Angular, or Svelte codebase, and reaches iOS and Android plugins through Capacitor. Expo targets React Native for native-rendered UI, though Expo also documents React DOM reuse through use dom components in native apps. Vue, Angular, and Svelte still need Capacitor or a WebView route.',
+  compare_expo_webapp_p2:
+    'If the goal is maximum code sharing with the browser, pick Capacitor. Capgo then adds live updates, signed native iOS and Android builds in the cloud, and store publishing on top of that Capacitor route.',
+  compare_appflow_coverage_title: 'Live updates, builds, store publishing, and price',
+  compare_appflow_coverage_lead:
+    'Appflow is often described as updates only in third-party lists. Capgo ships all three on one plan, with public list prices checked on the vendor sites below.',
+  compare_appflow_coverage_caption: 'Side-by-side coverage for teams replacing Appflow',
+  compare_appflow_end_date: 'Ionic Appflow access for existing customers ends December 31, 2027. Ionic stopped new Appflow sales on February 11, 2025.',
+  compare_appflow_coverage_col_feature: 'Feature',
+  compare_appflow_coverage_col_capgo: 'Capgo',
+  compare_appflow_coverage_col_appflow: 'Ionic Appflow',
+  compare_appflow_coverage_row_live: 'Live updates (OTA)',
+  compare_appflow_coverage_row_builds: 'Native iOS and Android builds',
+  compare_appflow_coverage_row_store: 'App Store and Google Play publishing',
+  compare_appflow_coverage_row_price: 'Starting public list price',
+  compare_appflow_coverage_capgo_live: 'Yes, channels and rollback',
+  compare_appflow_coverage_capgo_builds: 'Yes, Capgo Build in every paid plan',
+  compare_appflow_coverage_capgo_store: 'Yes',
+  compare_appflow_coverage_capgo_price: '$12/month billed yearly ($14 monthly) with builds included',
+  compare_appflow_coverage_appflow_live: 'Yes, until end of 2027',
+  compare_appflow_coverage_appflow_builds: 'Yes, until end of 2027',
+  compare_appflow_coverage_appflow_store: 'Yes',
+  compare_appflow_coverage_appflow_price: 'Was from $499/month for Live Updates (closed to new customers)',
+  best_appflow_alternative_body_p1:
+    'Map Appflow features you use today: live updates, native builds, and store publishing. Pick a stack that still sells all three after Appflow access ends on December 31, 2027.',
   compare_expo_meta_description:
     'Compare Expo Application Services (EAS Build, Submit, Workflows, Update) with Capgo for Capacitor. An Expo alternative if you already have a web app.',
   compare_expo_meta_title: 'Expo EAS vs Capgo for Capacitor | Expo Alternative',
@@ -2085,7 +2126,8 @@ const messages = {
   enterprise_before_after_portfolio_after: 'Organizations, apps, channels, members, device logs, and audit logs live in one release workflow.',
   enterprise_before_after_security_area: 'Security review',
   enterprise_before_after_security_before: 'InfoSec gets speed claims but still has to chase evidence for signing, access, uptime, encryption, and data handling.',
-  enterprise_before_after_security_after: 'Second-year SOC 2 (2026) and ISO 27001 (2026) controls, signed updates, E2E encrypted updates, SSO, audit logs, and DPAs are part of the enterprise package.',
+  enterprise_before_after_security_after:
+    'Second-year SOC 2 (2026) and ISO 27001 (2026) controls, signed updates, E2E encrypted updates, SSO, audit logs, and DPAs are part of the enterprise package.',
   enterprise_before_after_vendor_area: 'Vendor risk',
   enterprise_before_after_vendor_before: 'A proprietary roadmap, shutdown, or price change can put your mobile release path back into emergency migration mode.',
   enterprise_before_after_vendor_after: 'Capgo gives teams an open-source platform, hosted enterprise support, and a self-hosting path when control matters more.',
@@ -2108,7 +2150,8 @@ const messages = {
   enterprise_procurement_contracts_title: 'MSAs, DPAs, POs, and annual invoicing',
   enterprise_procurement_contracts_desc: 'procurement-friendly terms ready before the review starts.',
   enterprise_procurement_security_title: 'Security review packet',
-  enterprise_procurement_security_desc: '2026 second-year SOC 2 report, 2026 ISO 27001 certificate, DPA template, architecture notes, signing, encryption, and access-control answers.',
+  enterprise_procurement_security_desc:
+    '2026 second-year SOC 2 report, 2026 ISO 27001 certificate, DPA template, architecture notes, signing, encryption, and access-control answers.',
   enterprise_procurement_billing_title: 'Custom billing terms',
   enterprise_procurement_billing_desc: 'PO-based, multi-year, annual, or fiscal-year aligned payment workflows.',
   enterprise_procurement_onboarding_title: 'Tailored onboarding and training',
@@ -3475,8 +3518,7 @@ const messages = {
   practicing_what_we_preach: 'Practicing What We Preach',
   premium_plugin_suite: 'Premium Plugin Suite',
   pricing: 'Pricing',
-  pricing_description:
-    'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees and unlimited bandwidth: scale by MAU and storage.',
+  pricing_description: 'Compare Capgo pricing for live updates, native builds, notifications, and Observe. No per-seat fees and unlimited bandwidth: scale by MAU and storage.',
   pricing_seo_tagline: 'Capacitor live update plans',
   pricing_teaser_link: 'Compare all plans and usage pricing',
   pricing_teaser_per_month: '/mo, billed yearly',
@@ -3485,8 +3527,7 @@ const messages = {
   pricing_proof_risk_title: 'Start by release risk',
   pricing_proof_upgrade_text: 'Move up when you need higher limits, more native build time, enterprise support, or a stronger compliance path.',
   pricing_proof_upgrade_title: 'Upgrade when process requires it',
-  pricing_proof_usage_text:
-    'Usage-based MAU, storage, and build credits with unlimited bandwidth make the buying conversation concrete for finance and engineering.',
+  pricing_proof_usage_text: 'Usage-based MAU, storage, and build credits with unlimited bandwidth make the buying conversation concrete for finance and engineering.',
   pricing_proof_usage_title: 'Scale by real usage',
   priority_bug_fixes_on_our_plugins: 'Priority bug fixes on our plugins',
   priority_plus_plan: 'Priority Plus',
@@ -5170,7 +5211,8 @@ const messages = {
   solutions_fintech_badge_e2e: 'Encrypted and signed bundles',
   solutions_fintech_badge_gdpr: 'EU data location option',
   solutions_fintech_badge_soc2: 'SOC 2 second year 2026 and ISO 27001 2026 (Enterprise)',
-  solutions_fintech_cert1_desc: 'The Enterprise plan comes with a second year of SOC 2 Type II in 2026, ISO 27001 in 2026, a DPA, SSO, and a published sub-processor list for your vendor review.',
+  solutions_fintech_cert1_desc:
+    'The Enterprise plan comes with a second year of SOC 2 Type II in 2026, ISO 27001 in 2026, a DPA, SSO, and a published sub-processor list for your vendor review.',
   solutions_fintech_cert1_title: 'SOC 2 second year and ISO 27001, both in 2026',
   solutions_fintech_cert2_desc: 'Point the updater plugin at the EU endpoints so update checks, statistics, and channel data stay in Europe. A DPA is available for review.',
   solutions_fintech_cert2_title: 'GDPR support and EU data location',
@@ -5270,13 +5312,15 @@ const messages = {
   solutions_healthcare_badge_soc2: 'SOC 2 second year 2026 and ISO 27001 2026 (Enterprise)',
   solutions_healthcare_cert1_desc: 'Use EU endpoints, disable or self-host updater statistics, or move to licensed self-hosting. Your compliance owner decides which setup fits.',
   solutions_healthcare_cert1_title: 'BAA and HIPAA review options',
-  solutions_healthcare_cert2_desc: 'A second year of SOC 2 Type II in 2026, ISO 27001 in 2026, and SSO are included on the Enterprise plan. The DPA and sub-processor list are public for your vendor review.',
+  solutions_healthcare_cert2_desc:
+    'A second year of SOC 2 Type II in 2026, ISO 27001 in 2026, and SSO are included on the Enterprise plan. The DPA and sub-processor list are public for your vendor review.',
   solutions_healthcare_cert2_title: 'SOC 2 second year and ISO 27001, both in 2026',
   solutions_healthcare_cert3_desc: 'The updater plugin and the Capgo backend are open source on GitHub. Your team can read the code that runs on patient devices.',
   solutions_healthcare_cert3_title: 'Open source you can audit',
   solutions_healthcare_commit_desc: 'Add a comment and a link to each bundle at upload time with --comment and --link, so you can trace a deployed bundle back to its source.',
   solutions_healthcare_commit_title: 'Link bundles to commits',
-  solutions_healthcare_cta_note: '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
+  solutions_healthcare_cta_note:
+    '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
   solutions_healthcare_cta_subtitle: 'Set up a staging channel, encrypted bundles, and the updater config your review needs on your own app during the trial.',
   solutions_healthcare_cta_title: 'Give patient app fixes a faster path',
   solutions_healthcare_description:
@@ -6500,7 +6544,8 @@ const messages = {
   trust_foundation_platform_title: 'Platform & infrastructure',
   trust_foundation_title: 'Layered safeguards across every release',
   trust_hero_badge: 'Built for secure release workflows',
-  trust_hero_description: 'In 2026 Capgo completed its second year of SOC 2 Type II and earned ISO 27001. Independent security audits, hardened infrastructure, and controlled processes keep releases safe to ship.',
+  trust_hero_description:
+    'In 2026 Capgo completed its second year of SOC 2 Type II and earned ISO 27001. Independent security audits, hardened infrastructure, and controlled processes keep releases safe to ship.',
   trust_hero_point_four: 'Founder-led security program with dedicated incident response playbooks.',
   trust_hero_point_one: 'Second year of SOC 2 Type II in 2026, and ISO 27001 in 2026. Security reports live in the security trust portal.',
   trust_hero_point_three: 'Encryption in transit and at rest backed by granular access controls.',
@@ -6510,7 +6555,8 @@ const messages = {
   trust_hero_title: 'Security & Trust without compromise',
   trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while Supabase storage keeps releases locked down at rest.',
   trust_highlight_data_residency_title: 'Data protection everywhere',
-  trust_highlight_soc2_description: 'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
+  trust_highlight_soc2_description:
+    'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
   trust_highlight_soc2_title: 'SOC 2 and ISO 27001',
   trust_highlight_transparency_description: 'Public status page, incident updates, and historical uptime keep customers informed.',
   trust_highlight_transparency_title: 'Operational transparency',
@@ -6625,13 +6671,11 @@ const messages = {
   why_capgo_build_compare_html:
     'Expo Application Services targets React Native, while Capgo Build is built for Capacitor apps with signed iOS and Android binaries and store uploads on the same plan as live updates. Ionic Appflow is winding down, and Codemagic is a general mobile CI platform you configure with YAML. For honest side-by-side notes, see our <a href="{appflowUrl}">Ionic Appflow alternative page</a>, <a href="{expoUrl}">Expo EAS alternative page</a>, and <a href="{codemagicUrl}">Codemagic alternative page</a>.',
   why_capgo_build_compare_title: 'How this compares to Appflow, EAS, and Codemagic',
-  why_capgo_build_description:
-    'Five reasons Capacitor teams compile signed iOS and Android apps with Capgo Build in the cloud and publish to App Store Connect and Google Play.',
+  why_capgo_build_description: 'Five reasons Capacitor teams compile signed iOS and Android apps with Capgo Build in the cloud and publish to App Store Connect and Google Play.',
   why_capgo_build_hero_answer:
     'Capgo Build compiles signed iOS and Android Capacitor binaries in the cloud and can upload them to App Store Connect and Google Play, so your team ships store releases without local Xcode on every machine.',
   why_capgo_build_h1: '5 reasons to build your iOS and Android apps with Capgo Build',
-  why_capgo_build_keywords:
-    'Capgo Build, Capacitor native build, cloud iOS build, Android build, App Store Connect, Google Play, build without Mac',
+  why_capgo_build_keywords: 'Capgo Build, Capacitor native build, cloud iOS build, Android build, App Store Connect, Google Play, build without Mac',
   why_capgo_build_reason1_body:
     'Capgo Build runs iOS compiles on cloud Mac infrastructure, so developers on Windows, Linux, or macOS can trigger the same signed binary from the Capgo CLI. The Capgo CLI build command documents that no local Mac or Xcode is required for production iOS and Android Capacitor releases.',
   why_capgo_build_reason1_title: 'Ship iOS builds without buying a Mac for every developer',
@@ -6651,13 +6695,11 @@ const messages = {
   why_live_updates_commercial: 'From $14/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
-  why_live_updates_description:
-    'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
+  why_live_updates_description: 'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
   why_live_updates_hero_answer:
     'Capgo delivers web bundles to production Capacitor apps through channels. Devices verify checksums before activation, and RSA signed checksum verification applies when you configure publicKey in the updater. Optional end-to-end encryption applies when enabled, so your team can fix users without a new store build.',
   why_live_updates_h1: '5 reasons to ship your Capacitor updates live with Capgo',
-  why_live_updates_keywords:
-    'Capacitor live updates, OTA updates, Capgo, app store review, rollback, release channels',
+  why_live_updates_keywords: 'Capacitor live updates, OTA updates, Capgo, app store review, rollback, release channels',
   why_live_updates_reason1_body:
     'Production bugs in your web layer do not have to wait on Apple or Google review. Capgo ships those bundles over the air while your native binary stays the same. OTA updates change the Capacitor web layer (JavaScript, HTML, CSS, and assets) without submitting a new native binary.',
   why_live_updates_reason1_title: 'Fix production without waiting on store review',
@@ -6678,13 +6720,11 @@ const messages = {
   why_plugins_compare_html:
     'Capacitor community plugins and Capawesome packages are solid choices when they already match your stack. Ionic still sells enterprise plugins for some teams, often with proprietary terms. Capgo focuses on open source MPL\u20112.0 Capacitor packages maintained alongside live updates. For honest notes, see our <a href="{capawesomeUrl}">Capawesome alternative page</a> and <a href="{ionicPluginsUrl}">Ionic enterprise plugins migration page</a>.',
   why_plugins_compare_title: 'How this compares to community plugins, Ionic, and Capawesome',
-  why_plugins_description:
-    'Five reasons Capacitor teams pick Capgo plugins: maintained native APIs, open docs, MPL\u20112.0 licenses, and live update platform.',
+  why_plugins_description: 'Five reasons Capacitor teams pick Capgo plugins: maintained native APIs, open docs, MPL\u20112.0 licenses, and live update platform.',
   why_plugins_hero_answer:
     'Capgo maintains {pluginCountLabel} open source Capacitor plugins on capgo.app/plugins, each with npm and GitHub links in the public registry. They ship under MPL\u20112.0 and follow Capacitor major versions so your dependencies stay aligned as you upgrade.',
   why_plugins_h1: '5 reasons to use Capgo plugins',
-  why_plugins_keywords:
-    'Capgo plugins, Capacitor plugins, open source, MPL\u20112.0, native APIs, plugin documentation',
+  why_plugins_keywords: 'Capgo plugins, Capacitor plugins, open source, MPL\u20112.0, native APIs, plugin documentation',
   why_plugins_reason1_body:
     'The plugin directory lists {pluginCountLabel} Capgo packages across {categoryCount} categories, including auth, commerce, media, location, and updates. Each card links to its GitHub repository and npm package name so you can inspect source before you install.',
   why_plugins_reason1_title: 'One maintained catalog across native features',
@@ -6910,22 +6950,27 @@ const messages = {
   native_build_v2_trust_iso_s: 'Fresh VM · per build',
   native_build_v2_custody_eyebrow: 'Key custody · Beta',
   native_build_v2_custody_title: 'Ship without a shell. Keep control of your keys.',
-  native_build_v2_custody_lead: 'Store your signing keys once from the console or the CLI, then build and publish from anywhere, including through an AI agent. Every key is encrypted, scoped to one app, and every change is audited.',
+  native_build_v2_custody_lead:
+    'Store your signing keys once from the console or the CLI, then build and publish from anywhere, including through an AI agent. Every key is encrypted, scoped to one app, and every change is audited.',
   native_build_v2_custody_native_lbl: 'Native signing',
   native_build_v2_custody_native_h: 'Upload signing files from the browser.',
-  native_build_v2_custody_native_p: 'Add your .p12, provisioning profile, Android keystore and store keys on the Builds page, no terminal needed. They are encrypted at rest with AES-256-GCM, bound to the app and platform, and only app admins can change or build with them.',
+  native_build_v2_custody_native_p:
+    'Add your .p12, provisioning profile, Android keystore and store keys on the Builds page, no terminal needed. They are encrypted at rest with AES-256-GCM, bound to the app and platform, and only app admins can change or build with them.',
   native_build_v2_custody_native_s: 'Encrypted at rest · admins only',
   native_build_v2_custody_vault_lbl: 'OTA key vault',
   native_build_v2_custody_vault_h: 'End-to-end encrypted. Pushed from the CLI, Capgo cannot read it.',
-  native_build_v2_custody_vault_p: 'With key vault push, your live update private key is encrypted on your device with a vault secret that never reaches Capgo, and we store ciphertext only. The console can encrypt it in your browser too, but that path trusts the page code Capgo serves.',
+  native_build_v2_custody_vault_p:
+    'With key vault push, your live update private key is encrypted on your device with a vault secret that never reaches Capgo, and we store ciphertext only. The console can encrypt it in your browser too, but that path trusts the page code Capgo serves.',
   native_build_v2_custody_vault_s: 'AES-256-GCM · PBKDF2 600k',
   native_build_v2_custody_reuse_lbl: 'Reuse anywhere',
   native_build_v2_custody_reuse_h: 'CLI, CI, MCP and the console.',
-  native_build_v2_custody_reuse_p: 'Any machine with an API key and your vault secret decrypts the key in memory and signs the bundle with bundle upload --key-vault. It is checked against your app public key before every use.',
+  native_build_v2_custody_reuse_p:
+    'Any machine with an API key and your vault secret decrypts the key in memory and signs the bundle with bundle upload --key-vault. It is checked against your app public key before every use.',
   native_build_v2_custody_reuse_s: 'In memory · never on disk',
   native_build_v2_custody_audit_lbl: 'Audit and control',
   native_build_v2_custody_audit_h: 'Every change is logged. The secret never is.',
-  native_build_v2_custody_audit_p: 'Revision checks stop silent overwrites, console changes require MFA when it is enabled, and audit logs record who changed which key by fingerprint only. Delete a stored key at any time.',
+  native_build_v2_custody_audit_p:
+    'Revision checks stop silent overwrites, console changes require MFA when it is enabled, and audit logs record who changed which key by fingerprint only. Delete a stored key at any time.',
   native_build_v2_custody_audit_s: 'Audited · fingerprint only',
   native_build_v2_custody_docs: 'Read the security model',
 
@@ -6947,7 +6992,8 @@ const messages = {
   native_build_v2_comp_source_capa: 'Required. Clones your full repo from Git hosting on every build.',
   native_build_v2_comp_cred_l: 'Credential storage',
   native_build_v2_comp_cred_capgo_hook: 'Local by default. Encrypted storage only if you opt in.',
-  native_build_v2_comp_cred_capgo: 'By default, credentials stay on your machine. Build copies reach only the active build env and are deleted within 24 hours, even after failed builds. Optional stored credentials are encrypted at rest and removable at any time.',
+  native_build_v2_comp_cred_capgo:
+    'By default, credentials stay on your machine. Build copies reach only the active build env and are deleted within 24 hours, even after failed builds. Optional stored credentials are encrypted at rest and removable at any time.',
   native_build_v2_comp_cred_diy: "Stored in your CI provider's secret store (GitHub Secrets, GitLab CI Variables). One more vault to audit.",
   native_build_v2_comp_cred_capa: "Stored on the vendor's servers, encrypted at rest. You trust their key management.",
   native_build_v2_comp_logs_l: 'Build log storage',
@@ -7420,8 +7466,6 @@ const messages = {
   best_appflow_alternative_hero_title: 'Best Appflow alternative for Ionic teams',
   best_appflow_alternative_hero_subtitle: 'Replace Appflow live updates and cloud builds without giving up Capacitor or your git-based CI.',
   best_appflow_alternative_body_title: 'Evaluation checklist',
-  best_appflow_alternative_body_p1:
-    'Map Appflow features you use today — live updates, native builds, store deploy — to a stack that will still be maintained after Appflow access ends.',
   best_appflow_alternative_body_li1: 'Live update channels and rollback',
   best_appflow_alternative_body_li2: 'Native iOS and Android builds',
   best_appflow_alternative_body_li3: 'Documented migration from Appflow',
@@ -7492,7 +7536,7 @@ const messages = {
     'A hosted service from Capawesome (Genz IT Solutions GmbH, Germany) for Capacitor live updates, launched in 2024. Platform plans add cloud iOS and Android builds and store publishing.',
   review_capawesome_faq_q2: 'How much does Capawesome Cloud cost?',
   review_capawesome_faq_a2:
-    'Live Updates plans run from $9/month (1K MAU) to $249/month (250K MAU). Platform plans with native builds run from $19/month to $499/month. Capgo starts at $12/month billed yearly, with native build time included.',
+    'Standard plan is $19/month for 10,000 MAU with live updates, native builds, and store publishing on one plan ($199/month Advanced). Capgo starts at $12/month billed yearly, with native build time included.',
   review_capawesome_faq_q3: 'Is Capawesome Cloud open source?',
   review_capawesome_faq_a3:
     'The Live Update plugin and CLI are open source under MIT, but the cloud service is hosted by Capawesome and bundle metadata stays there. The Capgo updater is MPL-2.0 and its backend is AGPL-3.0, so you can run the whole stack yourself.',
@@ -7845,6 +7889,16 @@ const messages = {
   cplus_sec_nav_label: 'Capacitor+ security',
   cplus_sec_nav_tagline: 'Patched Capacitor fork and advisories',
   cplus_sec_platform_desc: 'Stay on supported Capacitor builds with Capgo security review and public audit notes.',
+  hero_email_placeholder: 'Work email (optional)',
+  register_selected_plan_badge: 'Selected: {plan} ({billing}) · $0 due today',
+  register_billing_yearly: 'yearly',
+  register_billing_monthly: 'monthly',
+  register_suggest_password: 'Generate strong password',
+  register_password_generated_hint: 'Strong password generated — save it in your password manager.',
+  tool_cloud_build_next_kicker: 'Next step · No Mac needed',
+  tool_cloud_build_next_title: 'Sign and build your iOS app in the cloud',
+  tool_cloud_build_next_desc: 'Upload this certificate once and ship signed TestFlight and App Store builds from Windows, Linux, or CI.',
+  tool_cloud_build_next_cta: 'Start 14-day free trial',
 } as const
 
 export function formatMessage(value: string, values: MessageValues = {}): string {

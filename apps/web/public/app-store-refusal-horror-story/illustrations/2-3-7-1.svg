@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Localized screenshot with gratis flagged under 2.3.7">
+  <title>Localized screenshot with gratis flagged under 2.3.7</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="36" width="64" height="112" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <rect x="36" y="52" width="40" height="8" rx="4" fill="#6B7280"/>
+  <text x="32" y="148" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">EN</text>
+  <rect x="96" y="28" width="72" height="128" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <rect x="108" y="44" width="48" height="64" rx="6" fill="#374151"/>
+  <text x="112" y="72" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="9" font-weight="700">gratis</text>
+  <text x="100" y="148" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">locale</text>
+  <rect x="176" y="36" width="64" height="112" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="188" y="148" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">DE</text>
+  <rect x="248" y="36" width="48" height="112" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="256" y="148" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">ES</text>
+  <rect x="48" y="162" width="224" height="28" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="72" y="180" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="8">2.3.7 price in screenshot</text>
+</svg>

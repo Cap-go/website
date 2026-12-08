@@ -1,4 +1,5 @@
 import { splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
+import { buildExposedExperimentsUtmTerm } from './conversionExperiments'
 
 export type FirstTouchType = 'blog' | 'docs' | 'plugin' | 'pricing' | 'home' | 'solutions' | 'console' | 'cli' | 'other'
 
@@ -435,6 +436,12 @@ export function captureFirstTouchFromLocation(): CapgoAttribution | null {
   return merged
 }
 
+function applyExperimentsFallbackUtmTerm(metadata: Record<string, string>): void {
+  if (metadata.utm_term) return
+  const expTerm = buildExposedExperimentsUtmTerm()
+  if (expTerm) metadata.utm_term = expTerm
+}
+
 export function getSignupUserMetadataForRegistration(): Record<string, string> {
   if (typeof window === 'undefined') return {}
   const incoming = buildFirstTouchAttribution(window.location.search, window.location.pathname)
@@ -451,6 +458,7 @@ export function getSignupUserMetadataForRegistration(): Record<string, string> {
   if (props.first_utm_campaign) metadata.utm_campaign = props.first_utm_campaign
   if (props.first_utm_content) metadata.utm_content = props.first_utm_content
   if (props.first_utm_term) metadata.utm_term = props.first_utm_term
+  applyExperimentsFallbackUtmTerm(metadata)
   if (merged.oppref) metadata.oppref = merged.oppref
   if (merged.offer) metadata.offer = merged.offer
   return metadata
@@ -478,6 +486,8 @@ export function getSignupAttributionForEvents(): Record<string, string> {
   for (const key of ['first_utm_source', 'first_utm_medium', 'first_utm_campaign', 'first_utm_content', 'first_utm_term']) {
     if (props[key]) events[key] = props[key]
   }
+  const expTerm = buildExposedExperimentsUtmTerm()
+  if (expTerm) events.exp_variants = expTerm
   return events
 }
 

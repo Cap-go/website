@@ -1,12 +1,4 @@
-import {
-  BASE_CURRENCY,
-  CURRENCY_STORAGE_KEY,
-  formatPrice,
-  stripeAmountToMajorUnits,
-  type PlanPriceAmounts,
-  type PlanPricesResponse,
-  type PriceFormat,
-} from '@/lib/currency'
+import { BASE_CURRENCY, CURRENCY_STORAGE_KEY, formatPrice, stripeAmountToMajorUnits, type PlanPriceAmounts, type PlanPricesResponse, type PriceFormat } from '@/lib/currency'
 
 // Shows every `[data-price-amount]` element in the visitor's currency. Markup keeps the USD amount so the
 // server-rendered HTML (and crawlers) stay in USD:
@@ -161,12 +153,17 @@ export function onCurrencyChange(listener: (currency: string) => void) {
   document.addEventListener(CURRENCY_CHANGE_EVENT, (event) => listener((event as CustomEvent<{ currency: string }>).detail.currency))
 }
 
+const CURRENCY_FETCH_TIMEOUT_MS = 10_000
+
 export function initCurrency(): Promise<void> {
   loading ??= (async () => {
     try {
       const url = document.querySelector<HTMLElement>('[data-plan-prices-url]')?.dataset.planPricesUrl
       if (!url) throw new Error('No plan prices URL on the page')
-      const response = await fetch(url, { headers: { Accept: 'application/json' } })
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(CURRENCY_FETCH_TIMEOUT_MS),
+      })
       if (!response.ok) throw new Error(`Plan prices request failed: ${response.status}`)
       const data = (await response.json()) as PlanPricesResponse
       // A partial catalog could show a plan in a currency it is not sold in: keep the USD page.
