@@ -138,7 +138,7 @@ export const mcpFeatures: McpFeature[] = [
     body: 'Start real cloud iOS and Android simulators from Builds > Simulators, saved PR builds, the CLI, or MCP. Each session gets its own browser URL, and iOS sessions expose an MCP endpoint so your agent can look at the screen and tap through flows.',
     points: [
       'Launch from Builds > Simulators in the console, from saved build history, or with bunx @capgo/cli@latest simulator start.',
-      'iOS simulator sessions expose Streamable HTTP MCP at /s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools.',
+      'iOS simulator sessions expose Streamable HTTP MCP at https://ios-emulator.capgo.app/s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools.',
       'Uses one native builder slot and standard build minutes, stopping automatically when idle.',
       'Test iOS builds visually from Windows, Linux, or your phone—no Mac or Xcode needed.',
     ],
@@ -153,7 +153,7 @@ export const mcpFeatures: McpFeature[] = [
     body: 'The agent builds the app in the cloud terminal and Capgo Cloud Build compiles it. You install it from a link on your iPhone or Android phone. No computer, no TestFlight, no Expo Go.',
     points: [
       'capgo_terminal_git_push explicitly pushes code to the GitHub repo saved in Builds > Credentials (#code-sync), and capgo_terminal_git_pull restores it in a new session. The token is AES-256-GCM encrypted and passed only to root git in the sandbox.',
-      'capgo_get_ios_device_registration_link issues a 7-day Safari link (up to 100 iPhones per app). Then capgo_setup_ios_signing (ad_hoc or app_store) creates the certificate and profiles from the Admin App Store Connect key in Builds > Credentials.',
+      'capgo_get_ios_device_registration_link issues a 7-day Safari link (within Apple’s yearly limit of 100 iPhones per developer account, shared across apps). Then capgo_setup_ios_signing (ad_hoc or app_store) creates the certificate and profiles from the Admin App Store Connect key in Builds > Credentials.',
       'capgo_setup_android_signing generates an RSA 2048 PKCS#12 keystore server-side (kept untouched on re-run) and returns its SHA-256 fingerprint.',
       'capgo_get_build_install_link returns a signed install link: an over-the-air itms-services Install button on iPhone, or a direct APK download on Android.',
     ],

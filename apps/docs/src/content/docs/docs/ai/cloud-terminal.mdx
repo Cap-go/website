@@ -30,7 +30,7 @@ You do not need a computer, a terminal, Node.js or Xcode. A chat app such as Cla
 | Billing        | Whole minutes per session (rounded down, at least 1), from start until it ends. Counted against the plan, then credits. |
 | Access         | `app.build_native` on the app, the same permission as native builds and the cloud simulator.                         |
 
-Each session belongs to one app. Anyone in the organization with build access to that app can use it.
+Each session belongs to one app. Anyone in the organization with build access (`app.build_native`) to that app can start a session, while only the user who created an active session can run commands in it, sync git, or stop it.
 
 ## Plans and pricing
 

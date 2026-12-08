@@ -78,7 +78,7 @@ const platforms = [
   {
     name: 'iPhone',
     points: [
-      'capgo_get_ios_device_registration_link issues a 7-day link (up to 100 iPhones per app). Open it in Safari and install the registration profile in Settings.',
+      'capgo_get_ios_device_registration_link issues a 7-day link (within Apple’s yearly limit of 100 iPhones per developer account, shared across apps). Open it in Safari and install the registration profile in Settings.',
       'capgo_setup_ios_signing (ad_hoc) creates the distribution certificate and Ad Hoc profile and reports failed_devices; switch to app_store when you are ready for TestFlight and the App Store.',
       'capgo_get_build_install_link serves an itms-services page with a one-tap Install button in Safari.',
       'iOS 16 and later ask you once to turn on Developer Mode in Settings > Privacy & Security, on the phone.',
@@ -138,7 +138,7 @@ const faqs = [
   {
     question: 'How many iPhones can I add?',
     answer:
-      'Up to 100 iPhones per app (matching Apple’s yearly limit of 100 iPhones per developer account). Each iPhone registers from the 7-day link in Safari, and you can inspect or remove devices with capgo_list_ios_devices and capgo_remove_ios_device. Android phones need no registration.',
+      'Up to 100 iPhones per Apple Developer account per year (Apple’s account-wide allowance, shared across apps using that account). Each iPhone registers from the 7-day link in Safari, and you can inspect or remove devices with capgo_list_ios_devices and capgo_remove_ios_device. Android phones need no registration.',
   },
   {
     question: 'What happens to my code when the sandbox ends?',
@@ -167,7 +167,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
     'Explicit GitHub code sync (capgo_terminal_git_push / capgo_terminal_git_pull) with AES-256-GCM encrypted token',
     'Server-side iOS Ad Hoc and App Store signing from an Admin App Store Connect API key',
     'Server-side RSA 2048 PKCS#12 Android keystore with SHA-256 fingerprint',
-    '7-day iPhone registration link (up to 100 iPhones per app) opened in Safari',
+    '7-day iPhone registration link (up to 100 iPhones per Apple Developer account per year, shared across apps) opened in Safari',
     'Over-the-air itms-services Install button on iPhone and direct APK download on Android',
     'Live updates to the installed app without a rebuild',
   ],

@@ -1,6 +1,8 @@
 ---
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
+import OfferText from '@/components/OfferText.astro'
+import m from '@/copy/messages'
 import Layout from '@/layouts/Layout.astro'
 import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -59,7 +61,7 @@ const features = [
   },
   {
     title: 'AI agent control over MCP',
-    body: 'iOS simulator sessions expose a Streamable HTTP MCP server at /s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools for automated visual checks.',
+    body: 'iOS simulator sessions expose a Streamable HTTP MCP server at https://ios-emulator.capgo.app/s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools for automated visual checks.',
   },
   {
     title: 'iOS, tuned for fast startup',
@@ -231,7 +233,7 @@ const relatedLinks = [
             <a class="font-mono text-emerald-300 underline underline-offset-4 [@media(hover:hover)]:hover:text-emerald-200" href="/simulator.md">
               /simulator.md
             </a>{' '}
-            to connect directly to <code class="font-mono text-slate-100">/s/&lt;session-id&gt;/mcp</code>. Full device API reference lives at{' '}
+            to connect directly to <code class="font-mono text-slate-100">https://ios-emulator.capgo.app/s/&lt;session-id&gt;/mcp</code>. Full device API reference lives at{' '}
             <a class="text-emerald-300 underline underline-offset-4 [@media(hover:hover)]:hover:text-emerald-200" href={deviceApiDocsUrl}>
               ios-emulator.capgo.app/docs
             </a>
@@ -310,7 +312,7 @@ const relatedLinks = [
           href={registerUrl}
           class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:bg-emerald-400"
         >
-          Start a free trial
+          <OfferText direct={m.direct_offer_cta_start_shipping({}, { locale })}>Start a free trial</OfferText>
         </a>
         <a
           href={pricingUrl}

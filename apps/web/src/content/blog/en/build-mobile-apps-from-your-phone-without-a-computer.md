@@ -81,7 +81,7 @@ Ephemeral workspaces should not mean throwaway code. You can now connect a **Git
 Managing `.p12` certificates, provisioning profiles, and Android keystores used to be the hardest reason you needed a laptop. Now Capgo stores your **signing and build credentials per app** under **Builds > Credentials**.
 
 - **Manage everything from the console**: view stored credentials per platform, spot provisioning profile expiry warnings, add or update keys, and delete them anytime from the Capgo console.
-- **Used automatically by default**: both [Capgo Cloud Build](/native-build/) and the [Capgo CLI](/capgo-cli/) automatically pick up your Capgo-stored credentials when no flag or environment variable overrides them — no more copying secret files between machines or CI jobs.
+- **Used automatically by default**: both [Capgo Cloud Build](/native-build/) and the [Capgo CLI](/capgo-cli/) automatically pick up your Capgo-stored credentials whenever no CLI flag or environment variable overrides them (`CLI flags > environment variables > Capgo-stored credentials > local saved file`; pass `--use-stored-credentials` to require the stored set or `--use-local-credentials` to opt out) — no more copying secret files between machines or CI jobs.
 - **Server-side iOS & Android signing**: for iOS, save an Admin App Store Connect API key once in **Builds > Credentials** and `capgo_setup_ios_signing` generates the distribution certificate and Ad Hoc or App Store provisioning profiles on the server. For Android, `capgo_setup_android_signing` creates an RSA 2048 PKCS#12 keystore server-side and returns its SHA-256 fingerprint for Firebase, Google Sign-In, or App Links.
 - **Encrypted OTA Key Vault (beta)**: store your end-to-end Live Update signing key encrypted per app as well, keeping key custody clean across teams and automation.
 
@@ -97,9 +97,9 @@ Before you install a build on your phone — or when you want to test an iOS bui
 
 Once your native build finishes, [Capgo Phone Install](/phone-install/) puts the **real native app** straight onto your phone from a single link — with your own app name, icon, bundle ID, and native Capacitor plugins.
 
-- **On iPhone**: `capgo_get_ios_device_registration_link` creates a 7-day Safari registration link (supporting up to 100 iPhones per app). Tap to enroll your iPhone, let Capgo sign an Ad Hoc build, then open the signed link from `capgo_get_build_install_link` in Safari and tap **Install** (`itms-services` over-the-air install). When you are ready for the public, switch `distribution` to `app_store` for TestFlight and App Store submission.
+- **On iPhone**: `capgo_get_ios_device_registration_link` creates a 7-day Safari registration link (supporting up to 100 iPhones per Apple Developer account per year, shared across apps using that account). Tap to enroll your iPhone, let Capgo sign an Ad Hoc build, then open the signed link from `capgo_get_build_install_link` in Safari and tap **Install** (`itms-services` over-the-air install). When you are ready for the public, switch `distribution` to `app_store` for TestFlight and App Store submission.
 - **On Android**: build an APK with `outputUploadEnabled: true`, open the link from `capgo_get_build_install_link`, and tap **Download**. No device registration and no device limit.
-- **Instant updates after install**: once the native shell is on your phone, ask your assistant for UI or feature tweaks and ship them in seconds with [Capgo Live Updates](/live-update/) — no rebuild and no reinstall unless you add a new native plugin.
+- **Instant updates after install**: once the native shell is on your phone, ask your assistant for web-code changes (HTML, CSS, JavaScript, and web assets) and ship them in seconds with [Capgo Live Updates](/live-update/) — no rebuild and no reinstall. Adding or removing a native plugin, or changing native project configuration, still requires a new native binary.
 
 ## The entire phone-only loop in 60 seconds
 

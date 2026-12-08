@@ -166,10 +166,10 @@ const ionicRows = [
 ---
 
 <div
-  class="mega grid w-[50rem] grid-cols-[17rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-slate-600/60 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl"
+  class="mega grid max-h-[calc(100dvh-6rem)] w-[50rem] grid-cols-[17rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-slate-600/60 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl"
   data-mega-menu
 >
-  <ul class="border-r border-white/10 p-1.5">
+  <ul class="min-h-0 overflow-y-auto border-r border-white/10 p-1.5">
     {products.map((product, index) => (
       <li class:list={[{ 'mt-1 border-t border-white/10 pt-1': product.groupStart }]}>
         <a
@@ -194,7 +194,7 @@ const ionicRows = [
     ))}
   </ul>
 
-  <div class="relative overflow-hidden bg-[#0b1120]">
+  <div class="relative min-h-0 overflow-hidden bg-[#0b1120]">
     <div class="mega-backdrop pointer-events-none absolute inset-0" aria-hidden="true"></div>
     {products.map((product, index) => (
       <div class:list={['mega-preview absolute inset-0 flex flex-col', { 'is-active': index === 0 }]} data-mega-preview={index} aria-hidden={index === 0 ? undefined : 'true'}>
