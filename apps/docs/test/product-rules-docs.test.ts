@@ -498,31 +498,62 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
 })
 
 describe('docs interactive components lifecycle and accessibility guards', () => {
-  it('MermaidGraph saves source before rendering, serializes theme re-renders, and handles already-loaded DOM', () => {
-    const source = readFileSync(new URL('../src/components/MermaidGraph.astro', import.meta.url), 'utf8')
-    expect(source).toContain('saveOriginalContent()')
-    expect(source).toContain('renderGeneration')
-    expect(source).toContain('renderChain')
-    expect(source).toContain('startOnLoad: false')
-    expect(source).toContain("document.readyState === 'loading'")
-    expect(source).toContain('catch (error)')
+  it('enforces readyState initialization, accessibility attributes, and serialized Mermaid rendering', () => {
+    const expectations: Array<{ file: string; snippets: string[] }> = [
+      {
+        file: '../src/components/MermaidGraph.astro',
+        snippets: ['saveOriginalContent()', 'renderGeneration', 'renderChain', 'startOnLoad: false', "document.readyState === 'loading'", 'catch (error)'],
+      },
+      {
+        file: '../src/components/FrameworkSelector.astro',
+        snippets: ['type="button"', 'aria-pressed="false"', "btn.setAttribute('aria-pressed', 'false')", "clickedButton.setAttribute('aria-pressed', 'true')", "document.readyState === 'loading'"],
+      },
+      {
+        file: '../src/components/BuildCredentialsQuestionnaire.astro',
+        snippets: ["button.type = 'button'", "button.setAttribute('aria-pressed', 'false')", "button.setAttribute('aria-pressed', 'true')", "document.readyState === 'loading'", 'bcqInitialized'],
+      },
+    ]
+
+    for (const { file, snippets } of expectations) {
+      const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+      for (const snippet of snippets) {
+        expect(source).toContain(snippet)
+      }
+    }
   })
 
-  it('FrameworkSelector uses button type, aria-pressed, and initializes when DOM is already ready', () => {
-    const source = readFileSync(new URL('../src/components/FrameworkSelector.astro', import.meta.url), 'utf8')
-    expect(source).toContain('type="button"')
-    expect(source).toContain('aria-pressed="false"')
-    expect(source).toContain("btn.setAttribute('aria-pressed', 'false')")
-    expect(source).toContain("clickedButton.setAttribute('aria-pressed', 'true')")
-    expect(source).toContain("document.readyState === 'loading'")
-  })
+  it('FrameworkSelector binds click handlers and toggles aria-pressed when DOM is already complete', async () => {
+    const scriptSource = transpiler.transformSync(extractLastScript('src/components/FrameworkSelector.astro'))
+    const reactBtn = new FakeNode('button')
+    reactBtn.setAttribute('data-framework', 'react')
+    reactBtn.setAttribute('aria-pressed', 'false')
+    const vueBtn = new FakeNode('button')
+    vueBtn.setAttribute('data-framework', 'vue')
+    vueBtn.setAttribute('aria-pressed', 'false')
 
-  it('BuildCredentialsQuestionnaire initializes when DOM is already ready and sets button type + aria-pressed', () => {
-    const source = readFileSync(new URL('../src/components/BuildCredentialsQuestionnaire.astro', import.meta.url), 'utf8')
-    expect(source).toContain("button.type = 'button'")
-    expect(source).toContain("button.setAttribute('aria-pressed', 'false')")
-    expect(source).toContain("button.setAttribute('aria-pressed', 'true')")
-    expect(source).toContain("document.readyState === 'loading'")
-    expect(source).toContain('bcqInitialized')
+    const dispatched: Array<{ type: string; detail: unknown }> = []
+    const fakeDocument = {
+      readyState: 'complete',
+      querySelectorAll: (selector: string) => (selector === '.framework-button' ? [reactBtn, vueBtn] : []),
+      addEventListener: () => {},
+      dispatchEvent: (event: { type: string; detail: unknown }) => {
+        dispatched.push(event)
+        return true
+      },
+    }
+    class FakeCustomEvent {
+      type: string
+      detail: unknown
+      constructor(type: string, init?: { detail?: unknown }) {
+        this.type = type
+        this.detail = init?.detail
+      }
+    }
+
+    new Function('document', 'CustomEvent', scriptSource)(fakeDocument, FakeCustomEvent)
+    await vueBtn.dispatch('click', { currentTarget: vueBtn })
+    expect(vueBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(reactBtn.getAttribute('aria-pressed')).toBe('false')
+    expect(dispatched).toEqual([{ type: 'frameworkSelected', detail: { framework: 'vue' } }])
   })
 })

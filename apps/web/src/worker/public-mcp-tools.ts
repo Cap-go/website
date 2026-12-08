@@ -73,13 +73,15 @@ function plainText(value: string): string {
   return value.replaceAll(/&(?:amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity)
 }
 
-async function readCachedDocs(cache: Cache | undefined, key: Request): Promise<unknown | null> {
+async function readCachedDocs(cache: Cache | undefined, key: Request): Promise<{ results: unknown[] } | null> {
   if (!cache) return null
   try {
     const cached = await cache.match(key)
     if (!cached) return null
     const parsed = await cached.json()
-    return parsed && typeof parsed === 'object' && Array.isArray((parsed as { results?: unknown }).results) ? parsed : null
+    return parsed && typeof parsed === 'object' && Array.isArray((parsed as { results?: unknown }).results)
+      ? (parsed as { results: unknown[] })
+      : null
   } catch {
     return null
   }
