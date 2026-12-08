@@ -42,7 +42,7 @@ Think of a bundle as the set of web assets that make up a release. With Capgo, y
 
 That distinction helps avoid a common release mix-up. A small text fix in a checkout flow may fit into a web bundle. A change that adds a new device permission may need an updated native app. I’d write down that boundary before setting up your pipeline, so reviewers know which release path applies.
 
-Capgo plans include a 14-day free trial of all features with no credit card required. The monthly Solo plan is $14. Treat the service as a subscription for your organization, then check the plan details against your expected app activity before you commit.
+Capgo plans include a 14-day unlimited free trial with no credit card required. The monthly Solo plan is $14. Treat the service as a subscription for your organization, then check the plan details against your expected app activity before you commit.
 
 Capgo also describes differential updates, which send changed parts of a bundle instead of making every device fetch the full bundle. That can reduce the amount of data an update needs. The difference matters when users are on slow mobile connections or when a release needs to reach many devices without a large download.
 
@@ -170,7 +170,7 @@ No. Capgo is for Ionic and Capacitor apps, not Expo apps. Capgo’s comparison g
 
 ### How much does Capgo cost?
 
-Capgo’s Solo plan is $14 per month, and the service includes a 14-day free trial of all features with no credit card required. The product is priced as an organization subscription. Review Capgo’s current plan options and usage terms before selecting a plan for your team.
+Capgo’s Solo plan is $14 per month, and the service includes a 14-day unlimited free trial with no credit card required. The product is priced as an organization subscription. Review Capgo’s current plan options and usage terms before selecting a plan for your team.
 
 ## Conclusion
 
