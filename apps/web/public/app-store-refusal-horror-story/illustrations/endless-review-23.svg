@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Three weeks waiting for review then hours on phone to escalate">
+  <title>Three weeks waiting for review then hours on phone to escalate</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="32" y="44" width="120" height="72" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <text x="44" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="7" font-weight="600">Waiting for Review</text>
+  <rect x="44" y="76" width="96" height="8" rx="4" fill="#374151"/>
+  <rect x="44" y="90" width="72" height="8" rx="4" fill="#374151" opacity="0.5"/>
+  <text x="44" y="108" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="14" font-weight="700">21d</text>
+  <rect x="168" y="40" width="56" height="88" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <rect x="178" y="52" width="36" height="52" rx="6" fill="#1F2937"/>
+  <circle cx="196" cy="112" r="6" fill="#44BCFF"/>
+  <path d="M184 128 Q196 138 208 128" stroke="#44BCFF" stroke-width="2" fill="none"/>
+  <text x="172" y="148" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5">on hold 1h+</text>
+  <rect x="236" y="48" width="56" height="80" rx="10" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <path d="M252 72 C252 64 260 58 268 64 C276 70 276 82 268 88 C260 94 252 88 252 80" stroke="#A3E635" stroke-width="2" fill="none"/>
+  <rect x="258" y="88" width="20" height="28" rx="4" fill="#374151"/>
+  <text x="242" y="140" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">escalate</text>
+  <rect x="48" y="132" width="224" height="52" rx="12" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="60" y="152" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">expedite + email</text>
+  <text x="60" y="168" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">no reply</text>
+  <text x="168" y="168" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6">2.5h phone total</text>
+</svg>
