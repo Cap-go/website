@@ -7,7 +7,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2026-12-08T13:00:00.000Z
-updated_at: 2026-12-08T13:00:00.000Z
+updated_at: 2026-12-08T13:51:28.000Z
 head_image: /capgo_social.png
 head_image_alt: "Build, test, sign, and install native iOS and Android apps from your phone with Capgo Cloud Terminal, Simulators, MCP, and direct install links"
 keywords: build mobile app from phone without computer, Capgo Cloud Terminal, direct install link iOS Android, Capgo MCP OpenAI ChatGPT, GitHub code sync cloud terminal, per-app signing credentials Capgo, cloud iOS Android simulator, Capacitor AI app builder
