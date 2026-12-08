@@ -1,0 +1,194 @@
+---
+import m from '@/copy/messages'
+import { SECURITY_ADVISORY_TURNSTILE_SITE_KEY } from '@/config/securityAdvisorySubscribe'
+
+const locale = Astro.locals.locale
+---
+
+<dialog
+  id="blog-community-modal"
+  data-sitekey={SECURITY_ADVISORY_TURNSTILE_SITE_KEY}
+  class="fixed inset-0 z-[100] m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 backdrop:bg-gray-950/60 open:flex open:items-end open:justify-center sm:open:items-center sm:open:p-4"
+  aria-labelledby="blog-community-modal-title"
+>
+  <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
+  <span id="blog-community-msg-success" hidden>
+    {m.blog_community_modal_success({}, { locale })}
+  </span>
+  <span id="blog-community-msg-error" hidden>
+    {m.blog_community_modal_error({}, { locale })}
+  </span>
+  <span id="blog-community-msg-invalid" hidden>
+    {m.cplus_sec_subscribe_invalid_email({}, { locale })}
+  </span>
+  <span id="blog-community-msg-captcha" hidden>
+    {m.cplus_sec_subscribe_captcha_required({}, { locale })}
+  </span>
+  <span id="blog-community-msg-loading" hidden>
+    {m.cplus_sec_subscribe_loading({}, { locale })}
+  </span>
+  <div class="relative max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#111214] p-6 text-white shadow-2xl shadow-black/60 sm:rounded-3xl sm:p-8">
+    <form method="dialog" class="absolute top-4 right-4">
+      <button
+        class="rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        aria-label={m.blog_community_modal_close({}, { locale })}
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </form>
+    <h2 id="blog-community-modal-title" class="font-display pr-8 text-2xl font-medium">
+      {m.blog_community_modal_title({}, { locale })}
+    </h2>
+    <p class="mt-2 text-sm leading-6 text-gray-400">{m.blog_community_modal_lead({}, { locale })}</p>
+
+    <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="font-semibold">{m.blog_community_modal_discord_title({}, { locale })}</p>
+      <p class="mt-1 text-sm text-gray-400">{m.blog_community_modal_discord_body({}, { locale })}</p>
+      <a
+        id="blog-community-discord"
+        href="https://discord.capgo.app"
+        target="_blank"
+        rel="noopener"
+        class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#5865F2] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4752C4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        {m.blog_community_modal_discord_cta({}, { locale })}
+      </a>
+    </div>
+
+    <form id="blog-community-form" novalidate class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="font-semibold">{m.blog_community_modal_newsletter_title({}, { locale })}</p>
+      <p class="mt-1 text-sm text-gray-400">{m.blog_community_modal_newsletter_body({}, { locale })}</p>
+      <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+        <label for="blog-community-email" class="sr-only">
+          {m.email_label({}, { locale })}
+        </label>
+        <input
+          id="blog-community-email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder={m.cplus_sec_subscribe_placeholder({}, { locale })}
+          class="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-[15px] text-white placeholder-slate-500 focus:border-sky-400/60 focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none disabled:cursor-wait disabled:opacity-70"
+        >
+          {m.blog_community_modal_subscribe({}, { locale })}
+        </button>
+      </div>
+      <div id="blog-community-turnstile" class="mt-2"></div>
+      <p
+        id="blog-community-status"
+        class="mt-2 min-h-5 text-sm text-slate-300 data-[tone=error]:text-red-300 data-[tone=success]:text-green-300"
+        role="status"
+        aria-live="polite"
+      ></p>
+      <p class="text-xs leading-5 text-slate-500">{m.blog_community_modal_no_spam({}, { locale })}</p>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  // Opens once the reader is halfway through the article. Dismissed: hidden for 30 days. Subscribed: never again.
+  const STORAGE_KEY = 'capgo_blog_community_modal'
+  const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
+  const dialog = document.getElementById('blog-community-modal') as HTMLDialogElement | null
+  const article = document.querySelector('article.prose')
+  const form = document.getElementById('blog-community-form') as HTMLFormElement | null
+  const input = document.getElementById('blog-community-email') as HTMLInputElement | null
+  const status = document.getElementById('blog-community-status')
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]')
+  const msg = (id: string) => document.getElementById(`blog-community-msg-${id}`)?.textContent?.trim() ?? ''
+  const track = (action: string, props: Record<string, unknown> = {}) => (window as any).posthog?.capture('blog_community_modal', { action, ...props })
+  const store = (value: string) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, value)
+    } catch {}
+  }
+  const setStatus = (text: string, tone = 'neutral') => {
+    if (!status) return
+    status.textContent = text
+    status.dataset.tone = tone
+  }
+
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(STORAGE_KEY)
+  } catch {}
+  const snoozed = saved === 'subscribed' || Date.now() - Number(saved) < SNOOZE_MS
+
+  let widgetId: string | undefined
+  const turnstile = () => (window as any).turnstile
+  function renderTurnstile() {
+    const container = document.getElementById('blog-community-turnstile')
+    if (!container || widgetId !== undefined || !turnstile()) return
+    widgetId = turnstile().render(container, { sitekey: dialog?.dataset.sitekey, theme: 'dark', size: 'flexible', appearance: 'interaction-only' })
+  }
+  function loadTurnstile() {
+    if (turnstile()) return renderTurnstile()
+    ;(window as any).capgoBlogCommunityTurnstileLoaded = renderTurnstile
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=capgoBlogCommunityTurnstileLoaded'
+    script.async = true
+    document.head.appendChild(script)
+  }
+
+  function onScroll() {
+    if (!dialog || !article || document.querySelector('dialog[open]')) return
+    const rect = article.getBoundingClientRect()
+    if (-rect.top < rect.height * 0.5) return
+    window.removeEventListener('scroll', onScroll)
+    dialog.showModal()
+    loadTurnstile()
+    track('shown')
+  }
+
+  if (dialog && article && !snoozed) {
+    window.addEventListener('scroll', onScroll, { passive: true })
+    dialog.addEventListener('close', () => {
+      if (dialog.dataset.subscribed) return
+      store(String(Date.now()))
+      track('dismissed')
+    })
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+    document.getElementById('blog-community-discord')?.addEventListener('click', () => track('discord_click'))
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!input || !submit || submit.disabled) return
+    const email = input.value.trim()
+    if (!input.checkValidity() || !email) return setStatus(msg('invalid'), 'error')
+    const token: string = widgetId !== undefined ? (turnstile()?.getResponse(widgetId) ?? '') : ''
+    if (!token) return setStatus(msg('captcha'), 'error')
+
+    submit.disabled = true
+    setStatus(msg('loading'))
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Turnstile-Token': token },
+        body: JSON.stringify({ email }),
+      })
+      track('subscribe', { ok: res.ok, status: res.status })
+      if (res.ok) {
+        store('subscribed')
+        if (dialog) dialog.dataset.subscribed = '1'
+        form.reset()
+        setStatus(msg('success'), 'success')
+        return
+      }
+      setStatus(res.status === 400 ? msg('invalid') : msg('error'), 'error')
+    } catch {
+      setStatus(msg('error'), 'error')
+    } finally {
+      submit.disabled = false
+      turnstile()?.reset(widgetId)
+    }
+  })
+</script>
