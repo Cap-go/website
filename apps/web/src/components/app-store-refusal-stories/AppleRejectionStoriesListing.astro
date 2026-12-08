@@ -125,13 +125,14 @@ const storiesAfterMidCta = appleRejectionStories.slice(3)
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  function initRejectionStoriesListing() {
     const filterButtons = Array.from(document.querySelectorAll('[data-story-filter]')) as HTMLButtonElement[]
     const tagSelect = document.getElementById('story-tag-select') as HTMLSelectElement | null
     const cards = Array.from(document.querySelectorAll('.rejection-story-card')) as HTMLElement[]
     const status = document.getElementById('story-filter-status')
     const activeCategoryClasses = ['bg-blue-500/15', 'text-white']
     const inactiveCategoryClasses = ['text-gray-300', 'hover:bg-gray-900/80', 'hover:text-white']
+    const validTags = new Set(filterButtons.map((button) => button.dataset.storyFilter).filter((tag): tag is string => Boolean(tag)))
 
     function setButtonState(button: HTMLButtonElement, isActive: boolean) {
       button.setAttribute('aria-pressed', String(isActive))
@@ -139,7 +140,8 @@ const storiesAfterMidCta = appleRejectionStories.slice(3)
       inactiveCategoryClasses.forEach((className) => button.classList.toggle(className, !isActive))
     }
 
-    function applyFilter(tag: string) {
+    function applyFilter(rawTag: string) {
+      const tag = rawTag && (validTags.size === 0 || validTags.has(rawTag)) ? rawTag : 'all'
       let visible = 0
       cards.forEach((card) => {
         const tags = (card.dataset.storyTags ?? '').split(' ').filter(Boolean)
@@ -175,5 +177,11 @@ const storiesAfterMidCta = appleRejectionStories.slice(3)
     tagSelect?.addEventListener('change', () => {
       applyFilter(tagSelect.value || 'all')
     })
-  })
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRejectionStoriesListing, { once: true })
+  } else {
+    initRejectionStoriesListing()
+  }
 </script>

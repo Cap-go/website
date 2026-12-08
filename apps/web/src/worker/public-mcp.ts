@@ -37,8 +37,8 @@ function error(code: number, message: string, status = 400) {
   return response({ jsonrpc: '2.0', id: null, error: { code, message } }, status)
 }
 
-async function readBody(request: Request): Promise<string | null> {
-  if (!request.body) return ''
+async function readBody(request: Request): Promise<{ ok: true; text: string } | { ok: false; reason: 'too_large' | 'read_error' }> {
+  if (!request.body) return { ok: true, text: '' }
   const reader = request.body.getReader()
   const chunks: Uint8Array[] = []
   let size = 0
@@ -46,10 +46,13 @@ async function readBody(request: Request): Promise<string | null> {
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
+      if (!value) continue
       size += value.byteLength
-      if (size > MAX_BODY_BYTES) return null
+      if (size > MAX_BODY_BYTES) return { ok: false, reason: 'too_large' }
       chunks.push(value)
     }
+  } catch {
+    return { ok: false, reason: 'read_error' }
   } finally {
     await reader.cancel().catch(() => {})
   }
@@ -59,7 +62,7 @@ async function readBody(request: Request): Promise<string | null> {
     body.set(chunk, offset)
     offset += chunk.byteLength
   }
-  return new TextDecoder().decode(body)
+  return { ok: true, text: new TextDecoder().decode(body) }
 }
 
 async function checkRateLimit(request: Request, env: PublicMcpEnv): Promise<Response | null> {
@@ -83,11 +86,15 @@ export async function handlePublicMcp(request: Request, env: PublicMcpEnv, fetch
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return error(-32600, 'Content-Type must be application/json', 415)
   const version = request.headers.get('MCP-Protocol-Version')
   if (version && !protocolVersions.includes(version)) return error(-32600, 'Unsupported MCP protocol version')
-  const raw = await readBody(request)
-  if (raw === null) return error(-32600, 'Request body too large', 413)
+  const bodyRead = await readBody(request)
+  if (!bodyRead.ok) {
+    return bodyRead.reason === 'too_large'
+      ? error(-32600, 'Request body too large', 413)
+      : error(-32600, 'Unable to read request body', 400)
+  }
   let payload: unknown
   try {
-    payload = JSON.parse(raw)
+    payload = JSON.parse(bodyRead.text)
   } catch {
     return error(-32700, 'Parse error')
   }
@@ -116,7 +123,11 @@ export async function handlePublicMcp(request: Request, env: PublicMcpEnv, fetch
         })),
       })
     case 'tools/call':
-      return result(await callPublicTool({ ...params, arguments: params.arguments ?? {} }, request.url, fetchImpl, cache, env.ASSETS))
+      try {
+        return result(await callPublicTool({ ...params, arguments: params.arguments ?? {} }, request.url, fetchImpl, cache, env.ASSETS))
+      } catch {
+        return response({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal error' } }, 500)
+      }
     default:
       return response({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } })
   }

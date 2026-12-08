@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { extractLastScript as extractAstroScript, FakeClassList } from '../../shared/test/fakeDom'
 
@@ -493,5 +494,35 @@ describe('LanguageSelect.astro outside click, Escape, aria-expanded, and live ha
     fakeWindow.location.hash = '#step-3'
     await items.get('de')!.dispatch('click', { preventDefault() {} })
     expect(fakeWindow.location.href).toBe('/de/docs/webapp/setup/?tab=npm#step-3')
+  })
+})
+
+describe('docs interactive components lifecycle and accessibility guards', () => {
+  it('MermaidGraph saves source before rendering, serializes theme re-renders, and handles already-loaded DOM', () => {
+    const source = readFileSync(new URL('../src/components/MermaidGraph.astro', import.meta.url), 'utf8')
+    expect(source).toContain('saveOriginalContent()')
+    expect(source).toContain('renderGeneration')
+    expect(source).toContain('renderChain')
+    expect(source).toContain('startOnLoad: false')
+    expect(source).toContain("document.readyState === 'loading'")
+    expect(source).toContain('catch (error)')
+  })
+
+  it('FrameworkSelector uses button type, aria-pressed, and initializes when DOM is already ready', () => {
+    const source = readFileSync(new URL('../src/components/FrameworkSelector.astro', import.meta.url), 'utf8')
+    expect(source).toContain('type="button"')
+    expect(source).toContain('aria-pressed="false"')
+    expect(source).toContain("btn.setAttribute('aria-pressed', 'false')")
+    expect(source).toContain("clickedButton.setAttribute('aria-pressed', 'true')")
+    expect(source).toContain("document.readyState === 'loading'")
+  })
+
+  it('BuildCredentialsQuestionnaire initializes when DOM is already ready and sets button type + aria-pressed', () => {
+    const source = readFileSync(new URL('../src/components/BuildCredentialsQuestionnaire.astro', import.meta.url), 'utf8')
+    expect(source).toContain("button.type = 'button'")
+    expect(source).toContain("button.setAttribute('aria-pressed', 'false')")
+    expect(source).toContain("button.setAttribute('aria-pressed', 'true')")
+    expect(source).toContain("document.readyState === 'loading'")
+    expect(source).toContain('bcqInitialized')
   })
 })

@@ -24,6 +24,48 @@ const UDID_CALLBACK_PATH = '/api/tools/ios-udid-finder/callback'
 const HEAVY_TOOL_RATE_LIMIT = 10
 const HEAVY_TOOL_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 const HEAVY_TOOL_RATE_LIMIT_MAX_ENTRIES = 2048
+const MAX_SIGNING_BODY_BYTES = 64 * 1024
+const MAX_UDID_CALLBACK_BYTES = 256 * 1024
+
+class PayloadTooLargeError extends Error {
+  constructor(message = 'Request payload is too large.') {
+    super(message)
+    this.name = 'PayloadTooLargeError'
+  }
+}
+
+async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uint8Array> {
+  if (!request.body) return new Uint8Array(0)
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  let tooLarge = false
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      if (total + value.byteLength > maxBytes) {
+        tooLarge = true
+        break
+      }
+      chunks.push(value)
+      total += value.byteLength
+    }
+  } finally {
+    await reader.cancel().catch(() => {})
+  }
+  if (tooLarge) {
+    throw new PayloadTooLargeError()
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
+}
 
 type RequestGuard = (request: Request) => Response | null
 
@@ -197,7 +239,9 @@ function getUdidResultPath(routeLocale: string | null): string {
 }
 
 async function parseJsonBody(request: Request): Promise<Record<string, unknown>> {
-  const body = await request.json()
+  const bytes = await readBoundedBytes(request, MAX_SIGNING_BODY_BYTES)
+  const text = new TextDecoder().decode(bytes)
+  const body = JSON.parse(text)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new SyntaxError('Invalid body')
   }
@@ -218,6 +262,10 @@ async function handleSigningRequest<TInput, TResponse>(
     const payload = await create(input)
     return webJson(payload)
   } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return webJson({ error: error.message }, 413)
+    }
+
     if (error instanceof SyntaxError) {
       return webJson({ error: validationMessage }, 400)
     }
@@ -279,7 +327,15 @@ async function handleUdidCallback(request: Request): Promise<Response> {
     return redirect(routeLocale && routeLocale !== defaultLocale ? `/${routeLocale}/tools/ios-udid-finder/` : '/tools/ios-udid-finder/')
   }
 
-  const rawBytes = new Uint8Array(await request.arrayBuffer())
+  let rawBytes: Uint8Array
+  try {
+    rawBytes = await readBoundedBytes(request, MAX_UDID_CALLBACK_BYTES)
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return webJson({ error: 'The device response payload is too large.' }, 413)
+    }
+    return webJson({ error: 'Unable to read the device response payload.' }, 400)
+  }
   const plistXml = extractPlistXmlFromDeviceBody(rawBytes)
   if (!plistXml) {
     console.warn('udid_callback_reject', {
@@ -300,6 +356,13 @@ async function handleUdidCallback(request: Request): Promise<Response> {
       hasPayloadChallenge: Boolean(payload.challenge),
     })
     return webJson({ error: 'The device response challenge did not match the active UDID session.' }, 400)
+  }
+
+  if (!payload.udid.trim()) {
+    console.warn('udid_callback_reject', {
+      reason: 'missing_udid',
+    })
+    return webJson({ error: 'The device response did not include a UDID.' }, 400)
   }
 
   const encodedPayload = encodePayload(payload)
@@ -323,8 +386,8 @@ async function handleUdidResult(request: Request): Promise<Response> {
   return webJson({ payload: decodePayload(getCookie(request, UDID_RESULT_COOKIE)) }, 200, headers)
 }
 
-function methodNotAllowed(): Response {
-  return webJson({ error: 'Method not allowed.' }, 405)
+function methodNotAllowed(methods: readonly string[]): Response {
+  return webJson({ error: 'Method not allowed.' }, 405, { Allow: methods.join(', ') })
 }
 
 type RouteHandler = (request: Request, env: ToolApiEnv) => Promise<Response>
@@ -411,6 +474,6 @@ const toolRouteDefinitions: Record<string, RouteDefinition> = {
 export async function handleToolApiRequest(request: Request, env: ToolApiEnv, pathname = new URL(request.url).pathname): Promise<Response | null> {
   const route = toolRouteDefinitions[pathname]
   if (!route) return null
-  if (!route.methods.includes(request.method)) return methodNotAllowed()
+  if (!route.methods.includes(request.method)) return methodNotAllowed(route.methods)
   return await route.handle(request, env)
 }
