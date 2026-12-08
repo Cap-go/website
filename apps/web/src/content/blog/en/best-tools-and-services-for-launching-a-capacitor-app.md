@@ -88,7 +88,7 @@ Security belongs in the release checklist, not as a last-minute review. Check th
 
 Live updates have a firm limit. They replace the web layer, not the native app package. Don’t use an OTA release to add a native plugin or to change what permissions the app requests. Build and submit a new version for those changes.
 
-If you’re evaluating subscription cost, Capgo’s pricing is per organization. Plans start at $14 per month when billed monthly, or $12 per month when billed annually. The 14-day unlimited free trial does not require a credit card, so you can test the release path before putting it into production.
+If you’re evaluating subscription cost, Capgo’s pricing is per organization. Plans start at $14 per month when billed monthly, or $12 per month when billed annually. The 14-day free trial of all features does not require a credit card, so you can test the release path before putting it into production.
 
 **Key Takeaway:** Treat OTA as a web-bundle release path, with native changes handled through a new build.
 
@@ -168,7 +168,7 @@ Channels let you send a bundle to a defined group before widening its reach. Rol
 
 ### Does Capgo have a free trial?
 
-Yes. Capgo has a 14-day unlimited free trial, and no credit card is required to start. Its plans are subscription-based per organization. You can use the trial to test how your web bundle moves through upload, channel delivery, and release monitoring before deciding how it fits your workflow.
+Yes. Capgo has a 14-day free trial of all features, and no credit card is required to start. Its plans are subscription-based per organization. You can use the trial to test how your web bundle moves through upload, channel delivery, and release monitoring before deciding how it fits your workflow.
 
 ## Conclusion
 

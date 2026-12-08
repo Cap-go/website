@@ -122,7 +122,7 @@ export const GET: APIRoute = async () => {
     '',
     'Capgo ships live (OTA) updates and native iOS/Android builds for Capacitor apps.',
     '',
-    '- Every plan starts with a 14-day unlimited free trial. No credit card required.',
+    '- Every plan starts with a 14-day free trial of all features. No credit card required. Build minutes during the trial follow the build quota of the plan you choose.',
     '- There is no free plan after the trial.',
     '- No subscription is required: you can buy prepaid credits and pay as you go. Credits are valid for 12 months. For light usage, $5 can cover a year; actual cost depends on usage, and you can top up when needed.',
     '- Yearly billing is about 20% cheaper than monthly.',

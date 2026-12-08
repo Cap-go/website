@@ -61,7 +61,7 @@ Despia| Web apps wrapped in a native runtime| Realtime App Updates and CI/CD tec
   
 Three of these options have rollout controls: [Capgo](<https://capgo.app>) and OtaKit use channels, while Capawesome Cloud supports gradual rollouts. Capgo lists logs, Capawesome Cloud has audit logs, and OtaKit provides analytics. Microsoft CodePush is noted for analytics and diagnostics support, so compare the signal each team needs to act on.
 
-Capgo’s subscription starts at $14 USD per org per month and includes a 14-day unlimited free trial. Check the current plan terms against your release volume before you commit.
+Capgo’s subscription starts at $14 USD per org per month and includes a 14-day free trial of all features. Check the current plan terms against your release volume before you commit.
 
 For a closer look at channel workflows, [channel-based rollout tools for Ionic apps](<https://capgo.app/blog/best-channel-based-app-rollout-tool>) can help you decide how to split QA and production traffic.
 
@@ -129,7 +129,7 @@ For a larger migration, add specialist help only where the code or platform chan
 
 Use an upgrade log that records what changed, which app version it affects, and how to reverse it. That record helps when an older device reports a problem weeks after a rollout. It also gives the next engineer a clear handoff instead of a puzzle.
 
-Capgo can fit the release side of this process when your app uses Capacitor or Ionic and needs live web updates. The service’s overview describes a 14-day unlimited free trial and a $14 USD per month subscription per org. Review the Capgo overview for the current service and plan details.
+Capgo can fit the release side of this process when your app uses Capacitor or Ionic and needs live web updates. The service’s overview describes a 14-day free trial of all features and a $14 USD per month subscription per org. Review the Capgo overview for the current service and plan details.
 
 By now, each modernization change should have a test, an owner, and a way back. Ship the next slice only after the last one has a clean result.
 

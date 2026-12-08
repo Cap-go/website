@@ -80,7 +80,7 @@ The table is about who owns the work. With self-hosting, the team owns the deliv
 
 For Ionic and Capacitor teams comparing channel controls with monitoring and recovery, include [analytics signals](<https://capgo.app/blog/best-real-time-app-update-analytics>) in your evaluation.
 
-Cost matters too. Capgo plans are subscriptions per organization, and the service has a 14-day unlimited free trial with no credit card required. Its pricing page lists monthly plans, including Solo at $14 per month. Check the current plan details against your expected update volume and build needs before you commit.
+Cost matters too. Capgo plans are subscriptions per organization, and the service has a 14-day free trial of all features with no credit card required. Its pricing page lists monthly plans, including Solo at $14 per month. Check the current plan details against your expected update volume and build needs before you commit.
 
 Capgo’s [live-update platform](<https://capgo.app/>) describes channel delivery, auto-pause thresholds, and version-level update tracking. Use those documented controls to decide whether the workflow fits your team’s release policy.
 
@@ -190,4 +190,4 @@ Run tests and build the bundle in your CI pipeline, then use a controlled deploy
 
 ## Conclusion
 
-Choose a rollout tool that fits your Ionic and Capacitor workflow, then test its pause and recovery path before production depends on it. Capgo is built for channel-based live updates, with staged delivery, release tracking, and a 14-day unlimited free trial. Start the trial and run one beta update through your full CI/CD path.
+Choose a rollout tool that fits your Ionic and Capacitor workflow, then test its pause and recovery path before production depends on it. Capgo is built for channel-based live updates, with staged delivery, release tracking, and a 14-day free trial of all features. Start the trial and run one beta update through your full CI/CD path.

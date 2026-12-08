@@ -219,7 +219,7 @@ Rather than spending a month perfecting architecture diagrams, prove the full pi
 2. **Scaffold the project and verify it in a browser or local host.** Run `npm run dev` with Vite, start Metro, or boot Electron locally until hot reload works cleanly.
 3. **Wire up one real native capability on physical hardware.** Add a single plugin (such as camera, share sheet, or local storage), install the debug build on an actual phone, and inspect logs over USB DevTools.
 4. **Generate signed release binaries.** Produce signed iOS and Android builds for TestFlight and Play Console internal testing. If you develop on Windows or Linux without a local Mac, Capgo Native Build creates signed iOS and Android builds in the cloud and handles store submission with no Mac needed.
-5. **Connect live updates with guardrails.** Configure staged delivery to a small initial cohort and document your automatic pause and rollback rules before inviting external testers. Capgo works with Capacitor, Ionic, Cordova, Electron, iOS, and Android, and every plan includes a 14-day unlimited free trial with no credit card required.
+5. **Connect live updates with guardrails.** Configure staged delivery to a small initial cohort and document your automatic pause and rollback rules before inviting external testers. Capgo works with Capacitor, Ionic, Cordova, Electron, iOS, and Android, and every plan includes a 14-day free trial of all features with no credit card required.
 6. **Run your release gates on the candidate build.** Generate the SBOM, check long tasks and bundle evaluation on a mid-range phone, and walk through the core user journey with VoiceOver and TalkBack enabled.
 
 The walkthrough below shows how a complete JavaScript-to-mobile pipeline looks from local code through native packaging and live updates.
@@ -230,4 +230,4 @@ Pick one small, real user-facing change this week, push the initial binary throu
 
 ---
 
-Capgo brings live web-code updates, cloud-based signed iOS and Android builds, staged rollouts, automatic rollback, and release monitoring into one workflow for Capacitor, Ionic, Cordova, and Electron teams. Start a 14-day unlimited free trial with no credit card required and ship your next JavaScript app update in minutes at [Capgo](https://capgo.app).
+Capgo brings live web-code updates, cloud-based signed iOS and Android builds, staged rollouts, automatic rollback, and release monitoring into one workflow for Capacitor, Ionic, Cordova, and Electron teams. Start a 14-day free trial of all features with no credit card required and ship your next JavaScript app update in minutes at [Capgo](https://capgo.app).
