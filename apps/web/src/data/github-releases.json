@@ -1,6 +1,70 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.123.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.2",
+    "pubDate": "2026-12-07T03:12:47.000Z",
+    "description": "🆕 Changelog Added Self-Hosting : Introduce Docker Compose stack and end-to-end checks for self-hosted deployments. Read Replicas : Implement fast upgrade reconnect with zero-spill ID-range repair and support for the flag. MCP : Add support for OAuth refresh tokens and snake case tool argument aliases. Console : Enable listing and deletion of stored build credentials. Fixed Database : Resolve transient Postgres connection errors by implementing retry logic for PgBouncer server login failures ..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.27.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.27.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.27.0",
+    "pubDate": "2026-12-07T20:00:15.000Z",
+    "description": "🆕 Changelog Fixed Improved onboarding experience by adding an explanation for why a short company name keeps the Continue option disabled. Restored the previous timeout behavior for QueueConsumer data fetching in the queue dispatcher to resolve potential reliability issues. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.26.1...capgo-24.26.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.26.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.2",
+    "pubDate": "2026-12-07T14:35:44.000Z",
+    "description": "🆕 Changelog Fixed Clarified onboarding behavior for short company names: Added explanatory messaging to indicate why a short company name results in the \"Continue\" button being disabled, improving user understanding of form validation requirements. Restored queue dispatcher stability: Reverted the queue consumer data fetch timeout to its previous configuration and documented the rationale to prevent unexpected timeouts during message processing. --- 🔗 Full Changelog : https://github.com/Cap..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.26.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.1",
+    "pubDate": "2026-12-07T12:56:25.000Z",
+    "description": "🆕 Changelog Fixed Resolved product rules conflicts across multiple data types : Corrected an issue where product rules were incorrectly applied or failed to sync properly across tables, devices, notifications, and device overrides. This ensures that rule definitions are consistently enforced regardless of where they are accessed or modified within the console or backend. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.26.0...capgo-24.26.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.26.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.26.0",
+    "pubDate": "2026-12-07T11:19:01.000Z",
+    "description": "🆕 Changelog Added Snippets : Automatically forward all legacy CLI private API calls to Workers, ensuring backward compatibility for existing integrations without requiring manual updates. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.25.6...capgo-24.26.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.25.6",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.6",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.6",
+    "pubDate": "2026-12-07T10:25:27.000Z",
+    "description": "🆕 Changelog Fixed Moved the extension out of the schema to prevent potential namespace conflicts and improve schema organization. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.25.5...capgo-24.25.6"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.25.5",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.5",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.5",
+    "pubDate": "2026-12-07T05:39:49.000Z",
+    "description": "🆕 Changelog Fixed Handle schedule-managed subscriptions correctly during cancellation and resumption to prevent unexpected billing state changes. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.123.2...capgo-24.25.5"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-24.25.4",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.4",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.4",
+    "pubDate": "2026-12-07T03:14:55.000Z",
+    "description": "🆕 Changelog Fixed Unique version for Performance Advisor migration : Resolved an issue where the database migration for the Performance Advisor lacked a unique version identifier, ensuring reliable migration execution. Supabase Performance Advisor linting : Addressed linting errors in the Supabase Performance Advisor to maintain code quality and stability. Changed MCP Skills synchronization : Updated the module to the latest synced version for improved integration and functionality. --- 🔗 F..."
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-24.25.3",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.3",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.3",
@@ -254,70 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.3",
     "pubDate": "2026-12-05T11:52:41.000Z",
     "description": "🆕 Changelog Changed Improved performance by deduplicating concurrent writes to the Analytics Engine, reducing redundant data processing overhead. Added sampling to disableAutoUpdateMetadata to optimize metadata update behavior and improve system efficiency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.17.2...capgo-24.17.3"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.17.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.2",
-    "pubDate": "2026-12-05T11:29:23.000Z",
-    "description": "🆕 Changelog Changed Optimized database performance by eliminating temporary file spills during the prune operation, reducing disk I/O overhead and memory usage. Accelerated garbage collection by batching delta GIN index checks, significantly improving the efficiency of the cleanup process. Reduced database load during manifest synchronization by halving the number of required queries, leading to faster sync operations and lower resource consumption. --- 🔗 Full Changelog : https://github.com..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.17.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.1",
-    "pubDate": "2026-12-05T11:04:03.000Z",
-    "description": "🆕 Changelog Fixed Surface the bundle ID during the onboarding process to improve clarity and accuracy for new users. Correct an issue where deleted applications were incorrectly displayed as active in the interface. Changed Simplify the channel setup workflow to reduce configuration steps and improve ease of use. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.17.0...capgo-24.17.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.17.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.17.0",
-    "pubDate": "2026-12-05T10:54:10.000Z",
-    "description": "🆕 Changelog Added Builds : Moved build credentials to a dedicated \"Builds\" sub-tab to improve navigation and organization within the console. Fixed Rules Engine : Resolved issues where third-product rules were not correctly passing across authentication, organization settings, observability, and locks modules, ensuring consistent behavior for multi-product setups. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.16.1...capgo-24.17.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.122.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.122.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.122.0",
-    "pubDate": "2026-12-04T04:15:34.000Z",
-    "description": "🆕 Changelog Added Console : Added warnings for organizations still using the legacy channel override mechanism to facilitate migration to the modern system. Fixed Backend : Improved reliability of and Drizzle error handling by retrying operations when PostgreSQL clients are detected as dead, reducing transient 500 errors. Device : Hardened channel override writes to better handle transient database errors and dead PostgreSQL clients, preventing failed update operations. Database : Optimized ..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.121.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.1",
-    "pubDate": "2026-12-04T03:46:18.000Z",
-    "description": "🆕 Changelog Fixed Preserve internal relative symbolic links in native build archives to ensure build integrity and prevent link resolution failures. Changed Update Supabase schema and generated types to align with the latest backend database structure. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.121.0...cli-8.121.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.121.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.121.0",
-    "pubDate": "2026-12-04T03:19:52.000Z",
-    "description": "🆕 Changelog Added CLI : Support Capacitor 9 as the default major version. CLI : Send V4 checksums to versions 5-8 from x.55.0. Terminal : Implement cloud terminal worker and session billing. Self-Host : Add image featuring Caddy, single-domain support, and console + Worker routes. Self-Host : Add image for running Workers on self-hosted . Self-Host : Introduce in two phases around GoTrue on . Auth : Accept passkeys from the pre-production console. Auth : Run the custom GoTrue fork (Cap-go/au..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.9.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.9.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.9.0",
-    "pubDate": "2026-12-04T02:47:41.000Z",
-    "description": "🆕 Changelog Added Cloud Terminal Support : Introduced cloud terminal worker infrastructure and session-based billing for terminal sessions. Edge-Based Channel Stats : Enabled requests to be resolved at the edge using Logpush stats replay, reducing latency for channel management operations. Stateless File Uploads : Implemented stateless single-part TUS uploads to improve reliability and scalability for file transfers. Changed Delta File Management : Pruned expired delta files and removed the ..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.8.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.8.3",
-    "pubDate": "2026-12-04T01:39:03.000Z",
-    "description": "🆕 Changelog Added Added support for signed alert webhook fan-out, allowing alerts to be distributed securely across multiple endpoints. Fixed Resolved issues causing 500 errors in the production environment. Quieted expected 503 console events to reduce alert noise and improve the developer experience. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.8.2...capgo-24.8.3"
   },
   {
     "category": "release",
@@ -1153,11 +1153,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-screen-recorder 9.3.0",
-    "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.0",
-    "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.0",
-    "pubDate": "2026-12-06T23:20:45.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-recorder/compare/9.3.0...9.3.0"
+    "title": "capacitor-screen-recorder 9.3.1",
+    "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.1",
+    "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.1",
+    "pubDate": "2026-12-07T10:34:05.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-recorder/compare/9.3.1...9.3.1"
   },
   {
     "category": "release",

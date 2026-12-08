@@ -1,12 +1,12 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17421,
-  "releaseCount": 8777,
-  "closedIssueCount": 1843,
-  "mergedPullRequestCount": 11036,
-  "resolvedItemCount": 12879,
-  "totalStars": 3258,
+  "versionCount": 17430,
+  "releaseCount": 8786,
+  "closedIssueCount": 1844,
+  "mergedPullRequestCount": 11045,
+  "resolvedItemCount": 12889,
+  "totalStars": 3260,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -19,7 +19,7 @@
     },
     "Cap-go/capacitor-native-navigation": {
       "url": "https://github.com/Cap-go/capacitor-native-navigation",
-      "stars": 46,
+      "stars": 47,
       "contributors": 5,
       "versionTags": 83,
       "releases": 79,
@@ -147,10 +147,10 @@
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6161,
-      "releases": 1907,
+      "versionTags": 6169,
+      "releases": 1915,
       "closedIssues": 424,
-      "mergedPullRequests": 3139
+      "mergedPullRequests": 3146
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -201,10 +201,10 @@
       "url": "https://github.com/Cap-go/capacitor-screen-recorder",
       "stars": 29,
       "contributors": 6,
-      "versionTags": 181,
-      "releases": 99,
+      "versionTags": 182,
+      "releases": 100,
       "closedIssues": 16,
-      "mergedPullRequests": 202
+      "mergedPullRequests": 203
     },
     "Cap-go/capacitor-crisp": {
       "url": "https://github.com/Cap-go/capacitor-crisp",
@@ -267,7 +267,7 @@
       "versionTags": 564,
       "releases": 213,
       "closedIssues": 229,
-      "mergedPullRequests": 472
+      "mergedPullRequests": 473
     },
     "Cap-go/capacitor-mqtt": {
       "url": "https://github.com/Cap-go/capacitor-mqtt",
@@ -856,7 +856,7 @@
     },
     "Cap-go/capacitor-nfc": {
       "url": "https://github.com/Cap-go/capacitor-nfc",
-      "stars": 28,
+      "stars": 29,
       "contributors": 4,
       "versionTags": 76,
       "releases": 69,
@@ -995,7 +995,7 @@
       "contributors": 4,
       "versionTags": 79,
       "releases": 76,
-      "closedIssues": 6,
+      "closedIssues": 7,
       "mergedPullRequests": 43
     },
     "Cap-go/capacitor-realtimekit": {

@@ -1,6 +1,6 @@
 {
   "https://github.com/Cap-go/capacitor-native-market/": 18,
-  "https://github.com/Cap-go/capacitor-native-navigation/": 46,
+  "https://github.com/Cap-go/capacitor-native-navigation/": 47,
   "https://github.com/Cap-go/capacitor-native-map/": 2,
   "https://github.com/Cap-go/capacitor-native-loader/": 3,
   "https://github.com/Cap-go/capacitor-asset-cache/": 4,
@@ -94,7 +94,7 @@
   "https://github.com/Cap-go/capacitor-youtube-player/": 11,
   "https://github.com/Cap-go/capacitor-wechat/": 15,
   "https://github.com/Cap-go/capacitor-ibeacon/": 13,
-  "https://github.com/Cap-go/capacitor-nfc/": 28,
+  "https://github.com/Cap-go/capacitor-nfc/": 29,
   "https://github.com/Cap-go/capacitor-age-range/": 4,
   "https://github.com/Cap-go/capacitor-persona/": 3,
   "https://github.com/Cap-go/capacitor-intune/": 2,
