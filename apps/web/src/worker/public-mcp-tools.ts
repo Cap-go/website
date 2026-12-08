@@ -73,22 +73,32 @@ function plainText(value: string): string {
   return value.replaceAll(/&(?:amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity)
 }
 
+async function readCachedDocs(cache: Cache | undefined, key: Request): Promise<unknown | null> {
+  if (!cache) return null
+  try {
+    const cached = await cache.match(key)
+    if (!cached) return null
+    const parsed = await cached.json()
+    return parsed && typeof parsed === 'object' && Array.isArray((parsed as { results?: unknown }).results) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+async function writeCachedDocs(cache: Cache | undefined, key: Request, payload: unknown): Promise<void> {
+  if (!cache) return
+  try {
+    await cache.put(key, new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } }))
+  } catch {
+    // Cache write errors must not discard a successful search response.
+  }
+}
+
 async function searchDocs(query: string, limit: number, requestUrl: string, fetchImpl: typeof fetch, cache?: Cache) {
   const normalizedQuery = query.trim().replaceAll(/\s+/g, ' ')
   const key = new Request(new URL(`/mcp/public/cache/docs?${new URLSearchParams({ query: normalizedQuery.toLowerCase(), limit: String(limit) })}`, requestUrl))
-  if (cache) {
-    try {
-      const cached = await cache.match(key)
-      if (cached) {
-        const parsed = await cached.json()
-        if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { results?: unknown }).results)) {
-          return parsed
-        }
-      }
-    } catch {
-      // Cache read failure or corrupt entry: fall through to upstream search.
-    }
-  }
+  const cached = await readCachedDocs(cache, key)
+  if (cached) return cached
 
   // This is the same public search-only key used by the documentation search box.
   const response = await fetchImpl('https://R0TIQUJRSN-dsn.algolia.net/1/indexes/capgo/query', {
@@ -120,13 +130,7 @@ async function searchDocs(query: string, limit: number, requestUrl: string, fetc
     if (results.length >= limit) break
   }
   const payload = { results }
-  if (cache) {
-    try {
-      await cache.put(key, new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } }))
-    } catch {
-      // Cache write errors must not discard a successful search response.
-    }
-  }
+  await writeCachedDocs(cache, key, payload)
   return payload
 }
 

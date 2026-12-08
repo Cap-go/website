@@ -1,3 +1,4 @@
+import { readBoundedBytes, readBoundedText } from '../../../../shared/readBoundedText'
 import { defaultLocale, locales } from '../../services/locale'
 import { ToolInputError, createAndroidKeystoreBundle, createIosCertificateBundle, normalizeAndroidKeystoreInput, normalizeIosCertificateInput } from './signing'
 import { createUdidMobileconfig, decodePayload, encodePayload, extractPlistXmlFromDeviceBody, parseUdidDevicePayload, signMobileconfig } from './udid'
@@ -32,39 +33,6 @@ class PayloadTooLargeError extends Error {
     super(message)
     this.name = 'PayloadTooLargeError'
   }
-}
-
-async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uint8Array> {
-  if (!request.body) return new Uint8Array(0)
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  let tooLarge = false
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (!value) continue
-      if (total + value.byteLength > maxBytes) {
-        tooLarge = true
-        break
-      }
-      chunks.push(value)
-      total += value.byteLength
-    }
-  } finally {
-    await reader.cancel().catch(() => {})
-  }
-  if (tooLarge) {
-    throw new PayloadTooLargeError()
-  }
-  const bytes = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return bytes
 }
 
 type RequestGuard = (request: Request) => Response | null
@@ -239,9 +207,14 @@ function getUdidResultPath(routeLocale: string | null): string {
 }
 
 async function parseJsonBody(request: Request): Promise<Record<string, unknown>> {
-  const bytes = await readBoundedBytes(request, MAX_SIGNING_BODY_BYTES)
-  const text = new TextDecoder().decode(bytes)
-  const body = JSON.parse(text)
+  const result = await readBoundedText(request, MAX_SIGNING_BODY_BYTES)
+  if (result.status === 'too_large') {
+    throw new PayloadTooLargeError()
+  }
+  if (result.status !== 'ok') {
+    throw new SyntaxError('Invalid body')
+  }
+  const body = JSON.parse(result.text)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new SyntaxError('Invalid body')
   }
@@ -327,15 +300,14 @@ async function handleUdidCallback(request: Request): Promise<Response> {
     return redirect(routeLocale && routeLocale !== defaultLocale ? `/${routeLocale}/tools/ios-udid-finder/` : '/tools/ios-udid-finder/')
   }
 
-  let rawBytes: Uint8Array
-  try {
-    rawBytes = await readBoundedBytes(request, MAX_UDID_CALLBACK_BYTES)
-  } catch (error) {
-    if (error instanceof PayloadTooLargeError) {
-      return webJson({ error: 'The device response payload is too large.' }, 413)
-    }
+  const readResult = await readBoundedBytes(request, MAX_UDID_CALLBACK_BYTES)
+  if (readResult.status === 'too_large') {
+    return webJson({ error: 'The device response payload is too large.' }, 413)
+  }
+  if (readResult.status !== 'ok') {
     return webJson({ error: 'Unable to read the device response payload.' }, 400)
   }
+  const rawBytes = readResult.bytes
   const plistXml = extractPlistXmlFromDeviceBody(rawBytes)
   if (!plistXml) {
     console.warn('udid_callback_reject', {

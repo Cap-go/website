@@ -1,3 +1,4 @@
+export type BoundedBytesResult = { status: 'ok'; bytes: Uint8Array } | { status: 'too_large' } | { status: 'invalid' }
 export type BoundedTextResult = { status: 'ok'; text: string } | { status: 'too_large' } | { status: 'invalid' }
 
 function concatChunks(chunks: Uint8Array[], totalBytes: number): Uint8Array {
@@ -10,7 +11,7 @@ function concatChunks(chunks: Uint8Array[], totalBytes: number): Uint8Array {
   return merged
 }
 
-async function readStreamBounded(body: ReadableStream<Uint8Array>, maxBytes: number): Promise<BoundedTextResult> {
+async function readStreamBoundedBytes(body: ReadableStream<Uint8Array>, maxBytes: number): Promise<BoundedBytesResult> {
   const reader = body.getReader()
   const chunks: Uint8Array[] = []
   let totalBytes = 0
@@ -29,21 +30,27 @@ async function readStreamBounded(body: ReadableStream<Uint8Array>, maxBytes: num
   } catch {
     return { status: 'invalid' }
   }
-  return { status: 'ok', text: new TextDecoder().decode(concatChunks(chunks, totalBytes)) }
+  return { status: 'ok', bytes: concatChunks(chunks, totalBytes) }
 }
 
-export async function readBoundedText(request: Request, maxBytes: number): Promise<BoundedTextResult> {
+export async function readBoundedBytes(request: Request, maxBytes: number): Promise<BoundedBytesResult> {
   const contentLengthHeader = request.headers.get('content-length')
   if (contentLengthHeader) {
     const declaredLength = Number(contentLengthHeader)
     if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return { status: 'too_large' }
   }
-  if (request.body) return readStreamBounded(request.body, maxBytes)
+  if (request.body) return readStreamBoundedBytes(request.body, maxBytes)
   try {
-    const text = await request.text()
-    if (new TextEncoder().encode(text).byteLength > maxBytes) return { status: 'too_large' }
-    return { status: 'ok', text }
+    const bytes = new Uint8Array(await request.arrayBuffer())
+    if (bytes.byteLength > maxBytes) return { status: 'too_large' }
+    return { status: 'ok', bytes }
   } catch {
     return { status: 'invalid' }
   }
+}
+
+export async function readBoundedText(request: Request, maxBytes: number): Promise<BoundedTextResult> {
+  const result = await readBoundedBytes(request, maxBytes)
+  if (result.status !== 'ok') return result
+  return { status: 'ok', text: new TextDecoder().decode(result.bytes) }
 }
