@@ -1569,7 +1569,8 @@ const messages = {
   pricing_explainer_mau_title: 'What counts as a monthly active user?',
   pricing_explainer_seats: 'Unlimited members and apps',
   pricing_explainer_title: 'No seats. No surprise bills.',
-  pricing_explainer_trial: '14-day trial, no credit card',
+  pricing_explainer_trial: '14-day free trial, no credit card',
+  trial_builder_minutes_note: "Build time follows your chosen plan's limits during the trial.",
   pricing_explainer_trial_direct: '14-day money-back guarantee',
   pricing_pay_as_you_go: 'Pay as you go',
   pricing_payment_options: 'Prepaid credits for light usage. Monthly or yearly plans as you grow.',
@@ -1865,7 +1866,7 @@ const messages = {
   data_processing: 'Data processing',
   data_processing_agreement: 'Data Processing Agreement',
   data_storage: 'Data storage',
-  days_free_trial: '14-day unlimited free trial',
+  days_free_trial: '14-day free trial',
   // Action label for plan buttons: says what the click does, unlike the days_free_trial note.
   pricing_start_trial_cta: 'Start 14-day free trial',
   plugins_search_no_results: 'No plugins match. Try fewer words or pick All plugins.',
@@ -2543,7 +2544,7 @@ const messages = {
   free_consultation: 'Free Consultation',
   free_initial_consultation: 'Free initial consultation',
   free_trial_explanation:
-    "If you're unsure about the number of active users you have and worried about reaching your plan limit, take advantage of Capgo's free trial. It's a great way to test our service, find the right plan, avoid unexpected charges, and ensure everything works smoothly.",
+    "If you're unsure about the number of active users you have and worried about reaching your plan limit, take advantage of Capgo's free trial. It's a great way to test our service, find the right plan, avoid unexpected charges, and ensure everything works smoothly. Build time follows your chosen plan's limits during the trial.",
   free_trial_explanation_direct:
     "If you're unsure about the number of active users you have and worried about reaching your plan limit, pick the plan that matches your best estimate. Every plan comes with a 14-day money-back guarantee, so you can test Capgo on your app, check your real usage, and switch plans or get a refund if it is not the right fit.",
   from_95_percent_users: 'From 95% of users',
