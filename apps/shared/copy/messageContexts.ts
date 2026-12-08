@@ -1620,7 +1620,7 @@ export const messageContexts = {
   data_processing: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page imprint.astro. Message key `data_processing` (Data Processing).',
   data_processing_agreement: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page dpa.astro. Message key `data_processing_agreement` (Data Processing Agreement).',
   data_storage: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page imprint.astro. Message key `data_storage` (Data Storage).',
-  days_free_trial: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: component doc/SignupCta.astro, component AgentOnboardingSection.astro, component BlogTopCta.astro. Message key `days_free_trial` (Days Free Trial).',
+  days_free_trial: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: component doc/SignupCta.astro, component AgentOnboardingSection.astro, component BlogTopCta.astro. Message key `days_free_trial` (Days Free Trial).',
   dedicated_channels: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `dedicated_channels` (Dedicated Channels).',
   dedicated_support_channels_sla: 'Page/area: Capgo marketing website. Role: Website copy sentence. Message key `dedicated_support_channels_sla` (Dedicated Support Channels SLA).',
   definitions: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page return.astro. Message key `definitions` (Definitions).',
