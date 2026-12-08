@@ -102,4 +102,74 @@ describe('unifiedRss', () => {
     expect(counts.changelog).toBeGreaterThan(0)
     expect(counts.release).toBeGreaterThan(0)
   })
+
+  test('ignores invalid pubDate entries before deduplicating so valid duplicates survive', () => {
+    const guid = 'https://capgo.app/blog/dedupe-test/'
+    const merged = mergeUnifiedRssItems([
+      {
+        category: 'blog',
+        title: 'Broken first entry',
+        link: guid,
+        guid,
+        pubDate: new Date('not-a-valid-date'),
+        description: 'Invalid date',
+      },
+      {
+        category: 'blog',
+        title: 'Valid second entry',
+        link: guid,
+        guid,
+        pubDate: new Date('2026-03-01T00:00:00.000Z'),
+        description: 'Valid date',
+      },
+    ])
+
+    expect(merged).toHaveLength(1)
+    expect(merged[0].title).toBe('Valid second entry')
+  })
+
+  test('degrades gracefully without crashing when plugin release fetch hits the deadline budget', async () => {
+    const realDateNow = Date.now
+    let calls = 0
+    let fakeNow = 1_700_000_000_000
+    Date.now = () => fakeNow
+    try {
+      const fetchImpl = (async (input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input.toString()
+        if (url.includes('Cap-go/capgo.app/releases')) {
+          return new Response(
+            JSON.stringify([
+              {
+                tag_name: 'capgo-1.0.0',
+                html_url: 'https://github.com/Cap-go/capgo.app/releases/tag/capgo-1.0.0',
+                published_at: '2026-02-01T12:00:00Z',
+                body: 'Platform release',
+              },
+            ]),
+            { status: 200 },
+          )
+        }
+        calls += 1
+        // Jump past the 90s plugin fetch budget after the first plugin repo so remaining slots are unvisited.
+        if (calls >= 1) fakeNow += 120_000
+        return new Response(
+          JSON.stringify([
+            {
+              tag_name: '2.0.0',
+              html_url: `https://github.com/Cap-go/example-${calls}/releases/tag/2.0.0`,
+              published_at: '2026-02-02T12:00:00Z',
+              body: 'Plugin release',
+            },
+          ]),
+          { status: 200 },
+        )
+      }) as typeof fetch
+
+      const items = await collectGithubReleaseRssItems(fetchImpl)
+      expect(items.length).toBeGreaterThan(0)
+      expect(items.some((item) => item.category === 'changelog')).toBe(true)
+    } finally {
+      Date.now = realDateNow
+    }
+  })
 })

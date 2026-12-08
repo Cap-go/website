@@ -576,9 +576,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             </h3>
             <p class="sub">{copy('native_build_v2_tile_sec_sub')}</p>
             <div class="more">
-              By default, credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>. Build copies are sent only to ephemeral build envs over
-              HTTPS and wiped when the build ends. You can opt in to storing them on Capgo, encrypted at rest and removable at any time. Logs stream to your terminal and are
-              never written to Capgo disk.
+              Store signing credentials per app in <strong>Builds &gt; Credentials</strong>—encrypted at rest, viewable with profile expiry warnings, and deletable anytime—and both
+              Capgo Cloud Build and the Capgo CLI use them automatically by default. Prefer local-only keys? Keep <code class="mono">~/.capgo-credentials/credentials.json</code> or
+              pass flags/env vars. Build copies are sent only to ephemeral build envs over HTTPS and wiped when the build ends.
             </div>
           </div>
 
@@ -1201,9 +1201,17 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         </div>
 
         <div class="share-foot">
-          <a class="share-docs" href={docsKeyCustodyUrl}>
-            {copy('native_build_v2_custody_docs')} →
-          </a>
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <a class="share-docs" href={docsKeyCustodyUrl}>
+              {copy('native_build_v2_custody_docs')} →
+            </a>
+            <a class="share-docs" href={getRelativeLocaleUrl(locale, 'simulator')}>
+              Cloud iOS &amp; Android Simulators →
+            </a>
+            <a class="share-docs" href={getRelativeLocaleUrl(locale, 'phone-install')}>
+              Direct Phone Install from chat →
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -5639,6 +5647,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
 
   <script>
     import { readBuilderVariants } from '@/lib/builderVariants'
+    import { copyTextToClipboard } from '../../../shared/clipboard.client'
 
     // ----------------------------------------------------------------
     // XCODE VARIANTS — live list from the builder (cached a day by the worker)
@@ -5693,21 +5702,51 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     // COPY BUTTONS — MCP "ask AI" section (config + prompt)
     // ----------------------------------------------------------------
     ;(function mcpCopyButtons() {
-      document.querySelectorAll('.mcp-copy').forEach((btn) => {
+      document.querySelectorAll<HTMLButtonElement>('.mcp-copy').forEach((btn) => {
+        const isIcon = btn.classList.contains('mcp-copy--icon')
+        const originalText = btn.textContent || ''
+        const originalAriaLabel = btn.getAttribute('aria-label')
+        let resetTimer: number | undefined
+
         btn.addEventListener('click', async () => {
           const text = btn.getAttribute('data-copy') || ''
+          let copied = false
           try {
-            await navigator.clipboard.writeText(text)
-          } catch (e) {
-            /* clipboard blocked — ignore */
+            await copyTextToClipboard(text)
+            copied = true
+          } catch {
+            copied = false
           }
-          const isIcon = btn.classList.contains('mcp-copy--icon')
-          const prev = btn.textContent
-          btn.classList.add('copied')
-          if (!isIcon) btn.textContent = btn.getAttribute('data-copied') || 'Copied'
-          setTimeout(() => {
+
+          if (resetTimer !== undefined) {
+            window.clearTimeout(resetTimer)
+          }
+
+          if (copied) {
+            btn.classList.add('copied')
+            if (isIcon) {
+              btn.textContent = originalText
+              btn.setAttribute('aria-label', btn.getAttribute('data-copied') || 'Copied')
+            } else {
+              btn.textContent = btn.getAttribute('data-copied') || 'Copied'
+            }
+          } else {
             btn.classList.remove('copied')
-            if (!isIcon) btn.textContent = prev
+            if (isIcon) {
+              btn.setAttribute('aria-label', 'Copy failed')
+              btn.textContent = 'Copy failed'
+            } else {
+              btn.textContent = 'Copy failed'
+            }
+          }
+
+          resetTimer = window.setTimeout(() => {
+            btn.classList.remove('copied')
+            btn.textContent = originalText
+            if (isIcon && originalAriaLabel !== null) {
+              btn.setAttribute('aria-label', originalAriaLabel)
+            }
+            resetTimer = undefined
           }, 1400)
         })
       })

@@ -2418,3 +2418,175 @@ console.log('Sitemap gate checks passed')
   }
 }
 console.log('Cost optimization and circuit breaker checks passed')
+
+{
+  // Corrupted/mangled placeholder normalization and rejection (including live-observed "__CAPGO__" and "CAPGO_KEEP_0")
+  const flutterflowSource = 'No. Capgo live updates work for Capacitor, Cordova, and Electron apps. Flutter teams can look at Shorebird for code push.'
+  const flutterflowProtected = __translationWorkerTest.protectTranslationTokens(flutterflowSource)
+  const inventedDunder = flutterflowProtected.restoreOrSource(
+    'No. Le __CAPGO_KEEP_0__ live updates di __CAPGO__ funzionano per app __CAPGO_KEEP_1__, Cordova ed Electron. I team Flutter possono provare Shorebird per __CAPGO_KEEP_2__ push.',
+  )
+  assert(inventedDunder.text === flutterflowSource && inventedDunder.missingTokens.includes('stray placeholder'), 'Invented __CAPGO__ placeholder leaked past restoreOrSource')
+
+  const homeNoToken = __translationWorkerTest.protectTranslationTokens('Home')
+  for (const corrupted of ['rumah CAPGO_KEEP_0', 'rumah _CAPGO_KEEP_0_', 'rumah __CAPGO__', 'rumah _CAPGO_', 'rumah __KEEP_0__', 'rumah KEEP_0', 'rumah CAPGO_0']) {
+    const res = homeNoToken.restoreOrSource(corrupted)
+    assert(res.text === 'Home' && res.missingTokens.includes('stray placeholder'), `Corrupted placeholder was not rejected: ${corrupted}`)
+  }
+
+  // Stripped, padded (including next to a suffix), or fullwidth underscores on a valid placeholder index are safely normalized and restored.
+  const capgoHome = __translationWorkerTest.protectTranslationTokens('Capgo Home')
+  assert(capgoHome.restoreOrSource('Beranda CAPGO_KEEP_0').text === 'Beranda Capgo', 'Stripped-underscore valid placeholder was not restored')
+  assert(capgoHome.restoreOrSource('Beranda _CAPGO_KEEP_0_').text === 'Beranda Capgo', 'Single-underscore valid placeholder was not restored')
+  assert(capgoHome.restoreOrSource('＿＿CAPGO_KEEP_0＿＿ ホーム').text === 'Capgo ホーム', 'Fullwidth-underscore valid placeholder was not restored')
+  assert(capgoHome.restoreOrSource('Beranda CAPGO_KEEP_9').text === 'Capgo Home', 'Out-of-range stripped placeholder was accepted instead of rejected')
+  const capgoPossessive = __translationWorkerTest.protectTranslationTokens("Capgo's features")
+  assert(
+    capgoPossessive.restoreOrSource('____CAPGO_KEEP_0__s Funktionen').text === 'Capgos Funktionen',
+    'Padded canonical placeholder followed by a suffix was not normalized cleanly',
+  )
+
+  // Normal English prose and JS identifiers must not trip the stray placeholder guard.
+  assert(
+    !__translationWorkerTest.hasStrayPlaceholder('How does Capgo keep live updates secure?', 'Comment Capgo garde les mises à jour sécurisées ?'),
+    'Normal English phrase "Capgo keep" tripped stray placeholder check',
+  )
+  assert(!__translationWorkerTest.hasStrayPlaceholder('app-capgo-keepawake', 'app-capgo-keepawake'), 'Slug "capgo-keepawake" tripped stray placeholder check')
+  assert(
+    !__translationWorkerTest.hasStrayPlaceholder('Use __capgoGetAttributionPostHogProps()', 'Utiliser __capgoGetAttributionPostHogProps()'),
+    'JS identifier prefix tripped stray placeholder check',
+  )
+  assert(
+    !__translationWorkerTest.keepsTranslationPlaceholders('No. __CAPGO_KEEP_0__ live updates', 'No. Le __CAPGO_KEEP_0__ live updates di __CAPGO__'),
+    'keepsTranslationPlaceholders accepted an invented __CAPGO__ token',
+  )
+
+  // Cross-script leakage guard (DeepSeek Chinese/Korean/Japanese leakage)
+  assert(__translationWorkerTest.hasUnexpectedScript('Designed around Expo and React Native', 'dirancang围绕 Expo dan React Native', 'id'), 'Chinese leak in Indonesian was missed')
+  assert(
+    __translationWorkerTest.hasUnexpectedScript('Pricing options to fit different needs', 'opciones de precios para满足不同 necesidades', 'es'),
+    'Chinese leak in Spanish was missed',
+  )
+  assert(
+    __translationWorkerTest.hasUnexpectedScript('Solo is priced by country using PPP', 'Solo는 구매력平价(PPP)에 따라 국가별로 가격이 책정됩니다', 'ko'),
+    'Chinese leak in Korean was missed',
+  )
+  assert(__translationWorkerTest.hasUnexpectedScript('Part of Studio App Center suite', 'Studio App Center スイートの 일부로', 'ko'), 'Japanese kana leak in Korean was missed')
+  assert(__translationWorkerTest.hasUnexpectedScript('Capacitor smartphone app', 'Capacitor 製のス마트フォンアプリ', 'ja'), 'Korean Hangul leak in Japanese was missed')
+  assert(
+    !__translationWorkerTest.hasUnexpectedScript('ICP filing (备案) like 京ICP备XXXXXXXX号', 'ICP-Registrierung (备案) wie 京ICP备XXXXXXXX号', 'de'),
+    'Chinese characters present in English source were falsely flagged in German',
+  )
+  assert(
+    !__translationWorkerTest.hasUnexpectedScript('ICP filing (&#22791;&#26696;)', 'ICP-Anmeldung (备案)', 'de'),
+    'Decimal numeric character references in source were not decoded before script check',
+  )
+  assert(
+    !__translationWorkerTest.hasUnexpectedScript('ICP filing (&#x5907;&#x6848;)', 'ICP-Anmeldung (备案)', 'de'),
+    'Hex numeric character references in source were not decoded before script check',
+  )
+  assert(
+    !__translationWorkerTest.hasUnexpectedScript('Download Снежная Королева on Play Store', 'Télécharger Снежная Королева sur le Play Store', 'fr'),
+    'Cyrillic app name present in English source was falsely flagged in French',
+  )
+
+  // Self-healing memory read: poisoned R2 memory entries (corrupted placeholder or unexpected script) are ignored and retranslated.
+  __translationWorkerTest.clearIsolateTranslationMemory()
+  const store = new Map<string, string>()
+  let calls = 0
+  let nextScriptOutput = 'Solo는 구매력 평가(PPP)에 따라 국가별로 가격이 책정됩니다'
+  let singleTextResponses: string[] | null = null
+  const singleTextSystemPrompts: string[] = []
+  const selfHealEnv = {
+    AI: {
+      run: (_model: string, input: { messages: Array<{ content: string }> }) => {
+        calls += 1
+        const payload = JSON.parse(input.messages[1].content) as { items?: Array<{ id: string; text: string }>; text?: string }
+        if (payload.items) {
+          const translations: Record<string, string> = {}
+          for (const item of payload.items) {
+            translations[item.id] =
+              item.text.includes('PPP') || item.text.includes('updates in minutes') || item.text.includes('empty retry')
+                ? nextScriptOutput
+                : item.text.replace('Deploy with', 'Distribuisci con')
+          }
+          return Promise.resolve({ response: JSON.stringify({ translations }) })
+        }
+        singleTextSystemPrompts.push(input.messages[0].content)
+        const response = singleTextResponses && singleTextResponses.length > 0 ? (singleTextResponses.shift() ?? '') : nextScriptOutput
+        return Promise.resolve({ response })
+      },
+    },
+    TRANSLATION_STORE: {
+      get: (key: string) => {
+        const value = store.get(key)
+        return Promise.resolve(value === undefined ? null : { text: () => Promise.resolve(value) })
+      },
+      put: (key: string, value: string) => {
+        store.set(key, value)
+        return Promise.resolve()
+      },
+      delete: (key: string) => {
+        store.delete(key)
+        return Promise.resolve()
+      },
+    },
+  } as unknown as Parameters<typeof __translationWorkerTest.translateBatchWithMemory>[0]
+
+  const poisonedPlaceholderSource = 'Deploy with Capgo today'
+  const poisonedPlaceholderKey = await __translationWorkerTest.translationMemoryKey('it', poisonedPlaceholderSource, '')
+  store.set(poisonedPlaceholderKey, 'Distribuisci con __CAPGO__ oggi')
+  const healedPlaceholder = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'it', [poisonedPlaceholderSource])
+  assert(
+    healedPlaceholder[0] === 'Distribuisci con Capgo today' && store.get(poisonedPlaceholderKey) === 'Distribuisci con Capgo today',
+    'Poisoned __CAPGO__ memory entry was not self-healed',
+  )
+
+  const poisonedScriptSource = 'Solo is priced by country using PPP'
+  const poisonedScriptKey = await __translationWorkerTest.translationMemoryKey('ko', poisonedScriptSource, '')
+  store.set(poisonedScriptKey, 'Solo는 구매력平价(PPP)에 따라 국가별로 가격이 책정됩니다')
+  const pageMem = new Map([[__translationWorkerTest.pageMemoryName(poisonedScriptKey), 'Solo는 구매력平价(PPP)에 따라 국가별로 가격이 책정됩니다']])
+  const healedScript = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'ko', [poisonedScriptSource], '', pageMem)
+  assert(
+    healedScript[0] === 'Solo는 구매력 평가(PPP)에 따라 국가별로 가격이 책정됩니다' && store.get(poisonedScriptKey) === 'Solo는 구매력 평가(PPP)에 따라 국가별로 가격이 책정됩니다',
+    'Poisoned Chinese-in-Korean page/R2 memory entry was not self-healed',
+  )
+  assert(calls === 2, `Expected exactly 2 healing AI calls, got ${calls}`)
+
+  // Persistent unexpected script leak triggers single-text retry with corrective prompt on the first retry,
+  // then falls back to English source and is never saved to R2 memory.
+  const alwaysLeaksSource = 'Secure your app updates in minutes'
+  const alwaysLeaksKey = await __translationWorkerTest.translationMemoryKey('ko', alwaysLeaksSource, '')
+  nextScriptOutput = '몇 분 만에 앱 업데이트를 保护하세요'
+  singleTextSystemPrompts.length = 0
+  const leakedFallback = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'ko', [alwaysLeaksSource])
+  assert(
+    singleTextSystemPrompts.length >= 1 && singleTextSystemPrompts[0].includes('mixed in characters from another script/language'),
+    'First single-text retry after batch unexpected-script leak did not include corrective script instruction',
+  )
+  assert(leakedFallback[0] === alwaysLeaksSource && !store.has(alwaysLeaksKey), 'Unexpected script leak was served or stored in translation memory')
+
+  // If the first single-text retry leaks an unexpected script and the next retry returns empty text,
+  // preserve the script rejection and fall back to English source instead of throwing.
+  const leakThenEmptySource = 'Handle empty retry after script leak'
+  const leakThenEmptyKey = await __translationWorkerTest.translationMemoryKey('ko', leakThenEmptySource, '')
+  nextScriptOutput = '스크립트 유출 保护 후 재시도'
+  singleTextResponses = ['스크립트 유출 保护 후 재시도', '']
+  singleTextSystemPrompts.length = 0
+  const leakThenEmptyFallback = await __translationWorkerTest.translateBatchWithMemory(selfHealEnv, 'ko', [leakThenEmptySource])
+  assert(singleTextSystemPrompts.length === 2, `Expected 2 single-text retry attempts, got ${singleTextSystemPrompts.length}`)
+  assert(
+    leakThenEmptyFallback[0] === leakThenEmptySource && !store.has(leakThenEmptyKey),
+    'Empty retry after unexpected-script rejection did not fall back cleanly to English source',
+  )
+  singleTextResponses = null
+
+  // Localized URL attributes with HTML-escaped query strings must not double-escape &amp; into &amp;amp;.
+  const registerHtml = '<html lang="en"><head><title>Register</title></head><body><a href="/pricing/?billing=monthly&amp;offer=direct">Pricing</a></body></html>'
+  const localizedRegister = __translationWorkerTest.rewriteMetadataAndLinks(registerHtml, new URL('https://capgo.app/de/register/'), 'de')
+  assert(
+    localizedRegister.includes('href="/de/pricing/?billing=monthly&amp;offer=direct"') && !localizedRegister.includes('&amp;amp;'),
+    `Localized URL double-escaped query ampersand: ${localizedRegister}`,
+  )
+  console.log('Placeholder, cross-script, self-healing memory, and URL entity checks passed')
+}

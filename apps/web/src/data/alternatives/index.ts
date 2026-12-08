@@ -18,7 +18,6 @@ import { mobiloud } from './mobiloud'
 import { nativeDevelopment } from './native-development'
 import { natively } from './natively'
 import { nativescript } from './nativescript'
-import { otakit } from './otakit'
 import { pushy } from './pushy'
 import { pwabuilder } from './pwabuilder'
 import { reactNative } from './react-native'
@@ -30,7 +29,6 @@ import { webtonative } from './webtonative'
 
 export const alternativeCompetitors: AlternativeCompetitor[] = [
   // Live updates
-  otakit,
   revopush,
   hotUpdater,
   shorebird,

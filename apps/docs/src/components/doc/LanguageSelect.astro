@@ -22,6 +22,9 @@ const getLocalizedPath = (locale) => {
   <button
     id="language-menu-button"
     type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="language-menu"
     class="inline-flex w-full flex-row items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-1 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus-visible:outline-blue-400"
   >
     {m.language_label({}, { locale: currentLocale })}
@@ -35,20 +38,18 @@ const getLocalizedPath = (locale) => {
     class="absolute z-50 hidden w-56 origin-top-right rounded-md border border-gray-400 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
     style="top: 100%; right: 0;"
   >
-    {
-      locales.map((j) => (
-        <a
-          id={`language_${j}`}
-          href={getLocalizedPath(j)}
-          data-language={j}
-          class="block cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus-visible:bg-gray-100 focus-visible:text-gray-900 focus-visible:outline-none dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-gray-100 dark:focus-visible:bg-gray-700 dark:focus-visible:text-gray-100"
-          role="menuitem"
-          tabindex="0"
-        >
-          {j.toUpperCase()}
-        </a>
-      ))
-    }
+    {locales.map((j) => (
+      <a
+        id={`language_${j}`}
+        href={getLocalizedPath(j)}
+        data-language={j}
+        class="block cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus-visible:bg-gray-100 focus-visible:text-gray-900 focus-visible:outline-none dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-gray-100 dark:focus-visible:bg-gray-700 dark:focus-visible:text-gray-100"
+        role="menuitem"
+        tabindex="0"
+      >
+        {j.toUpperCase()}
+      </a>
+    ))}
   </div>
 </div>
 
@@ -56,6 +57,23 @@ const getLocalizedPath = (locale) => {
   const languageMenu = document.getElementById('language-menu')
   const button = document.getElementById('language-menu-button')
   if (languageMenu && button) {
+    const stripLocale = (pathname) => {
+      const segments = pathname.split('/')
+      if (!locales.includes(segments[1])) return pathname || '/'
+      const stripped = '/' + segments.slice(2).join('/')
+      return stripped || '/'
+    }
+    const localizedPath = (targetLocale) => {
+      const basePath = stripLocale(window.location.pathname)
+      return targetLocale === defaultLocale ? basePath : '/' + targetLocale + (basePath === '/' ? '/' : basePath)
+    }
+    const getTargetUrl = (targetLocale) => localizedPath(targetLocale) + window.location.search + window.location.hash
+    const syncMenuLinks = () => {
+      locales.forEach((j) => {
+        const item = document.getElementById(`language_${j}`)
+        if (item) item.setAttribute('href', getTargetUrl(j))
+      })
+    }
     const adjustMenuPosition = () => {
       if (languageMenu.classList.contains('hidden')) return
       const rect = button.getBoundingClientRect()
@@ -69,38 +87,55 @@ const getLocalizedPath = (locale) => {
         languageMenu.style.bottom = 'auto'
       }
     }
-    // window.addEventListener('resize', adjustMenuPosition)
+    const closeMenu = (restoreFocus = false) => {
+      if (languageMenu.classList.contains('hidden')) return
+      languageMenu.classList.add('hidden')
+      button.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) button.focus()
+    }
+    const openMenu = () => {
+      syncMenuLinks()
+      languageMenu.classList.remove('hidden')
+      button.setAttribute('aria-expanded', 'true')
+      adjustMenuPosition()
+    }
+
+    button.setAttribute('aria-expanded', 'false')
     button.onclick = () => {
-      const willShow = languageMenu.classList.contains('hidden')
-      languageMenu.classList.toggle('hidden')
-      if (willShow) adjustMenuPosition()
+      if (languageMenu.classList.contains('hidden')) {
+        openMenu()
+      } else {
+        closeMenu()
+      }
     }
-    const stripLocale = (pathname) => {
-      const segments = pathname.split('/')
-      if (!locales.includes(segments[1])) return pathname || '/'
-      const stripped = '/' + segments.slice(2).join('/')
-      return stripped || '/'
-    }
-    const localizedPath = (targetLocale) => {
-      const basePath = stripLocale(window.location.pathname)
-      return targetLocale === defaultLocale ? basePath : '/' + targetLocale + (basePath === '/' ? '/' : basePath)
-    }
-    const activateLanguage = (target) => {
-      window.location.href = target
+
+    document.addEventListener('click', (event) => {
+      const target = event.target
+      if (target instanceof Node && (button.contains(target) || languageMenu.contains(target))) return
+      closeMenu()
+    }, true)
+
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.key !== 'Escape' || languageMenu.classList.contains('hidden')) return
+      event.preventDefault()
+      closeMenu(true)
+    })
+
+    const activateLanguage = (targetLocale) => {
+      window.location.href = getTargetUrl(targetLocale)
     }
     locales.forEach((j) => {
       const item = document.getElementById(`language_${j}`)
       if (!item) return
-      const target = localizedPath(j) + window.location.search + window.location.hash
-      item.setAttribute('href', target)
+      item.setAttribute('href', getTargetUrl(j))
       item.addEventListener('click', (event) => {
         event.preventDefault()
-        activateLanguage(target)
+        activateLanguage(j)
       })
       item.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
-        activateLanguage(target)
+        activateLanguage(j)
       })
     })
   }

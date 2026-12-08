@@ -205,9 +205,9 @@ Set up the project so an AI agent can use Capgo's MCP release tools through inst
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid gap-12 lg:grid-cols-[1fr_0.95fr] lg:items-center">
           <div class="min-w-0">
-        <div class="mb-6 flex justify-start sm:justify-center">
-          <PageBreadcrumbs items={breadcrumbCrumbs} />
-        </div>
+            <div class="mb-6 flex justify-start sm:justify-center">
+              <PageBreadcrumbs items={breadcrumbCrumbs} />
+            </div>
 
             <p class="inline-flex min-h-11 items-center rounded-lg border border-pink-400/30 bg-pink-500/10 px-4 text-sm font-semibold text-pink-100">
               {copy('solutions_builder_to_mobile_badge')}
@@ -390,24 +390,47 @@ Set up the project so an AI agent can use Capgo's MCP release tools through inst
 </Layout>
 
 <script>
+  import { copyTextToClipboard } from '../../../../shared/clipboard.client'
+
+  const resetTimers = new WeakMap<HTMLButtonElement, number>()
+
   async function copyPrompt(button: HTMLButtonElement): Promise<void> {
     const value = button.dataset.copyPrompt
-    if (!value || !navigator.clipboard?.writeText) return
+    if (!value) return
 
-    const original = button.textContent || 'Copy prompt'
+    if (!button.dataset.originalLabel) {
+      button.dataset.originalLabel = button.textContent || 'Copy prompt'
+    }
+    const original = button.dataset.originalLabel
+
+    const pendingTimer = resetTimers.get(button)
+    if (pendingTimer !== undefined) {
+      window.clearTimeout(pendingTimer)
+      resetTimers.delete(button)
+    }
 
     try {
-      await navigator.clipboard.writeText(value)
+      await copyTextToClipboard(value)
       button.textContent = 'Copied'
-      window.setTimeout(() => {
-        button.textContent = original
-      }, 1800)
     } catch {
-      button.textContent = original
+      button.textContent = 'Copy failed'
     }
+
+    const latestTimer = resetTimers.get(button)
+    if (latestTimer !== undefined) {
+      window.clearTimeout(latestTimer)
+    }
+    const timer = window.setTimeout(() => {
+      button.textContent = original
+      resetTimers.delete(button)
+    }, 1800)
+    resetTimers.set(button, timer)
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((button) => {
-    button.addEventListener('click', () => copyPrompt(button))
+    button.dataset.originalLabel = button.textContent || 'Copy prompt'
+    button.addEventListener('click', () => {
+      void copyPrompt(button)
+    })
   })
 </script>

@@ -1,0 +1,112 @@
+---
+title: Detect screen capture
+description: "Know when the OS is recording or mirroring the device screen with getCaptureState() and the captureStateChanged event."
+sidebar:
+  order: 3
+---
+
+## When to use it
+
+Requires `@capgo/capacitor-screen-recorder` **9.2.0** or newer from [capacitor-screen-recorder #268](https://github.com/Cap-go/capacitor-screen-recorder/pull/268/).
+
+Use capture detection when your app shows something that should not end up in a screen recording, like a one-time code, a payment card or private messages. You can blur the screen, show a warning, or log the event. This does not block the recording; it only tells your app that capture is happening.
+
+## Platform behavior
+
+| Platform | Source | What `isCaptured: true` means |
+| --- | --- | --- |
+| iOS | `UIScreen.isCaptured` and `UIScreen.capturedDidChangeNotification` | The screen is being recorded by ReplayKit or the system recorder, or mirrored with AirPlay. |
+| Android 15+ (API 35) | `WindowManager.addScreenRecordingCallback` | One of your app's windows is visible in a screen recording that the OS detects. Mirroring tools such as scrcpy may not be reported. |
+| Android 14 and older | None | Always `false`. The OS gives apps no supported signal. |
+| Web | None | `getCaptureState()` rejects. Guard with `Capacitor.getPlatform()`. |
+
+On Android the plugin declares the normal `DETECT_SCREEN_RECORDING` permission for you. It is granted at install, so there is no prompt.
+
+Treat this signal as a best effort. It helps you hide content during common recordings, but it is not a guarantee, so do not use it as the only protection for highly sensitive data.
+
+## Example
+
+Add a CSS rule that hides the sensitive parts of the page, then toggle it from the plugin. Register the listener before reading the current state, so a change during the first read is not missed. Keep the listener while the screen is shown, and remove it only when the screen unmounts. If several screens watch at once, the class stays set until the last one unmounts.
+
+```css
+body.hide-sensitive .sensitive {
+  visibility: hidden;
+}
+```
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { ScreenRecorder } from '@capgo/capacitor-screen-recorder';
+
+function setSensitiveContentHidden(hidden: boolean) {
+  document.body.classList.toggle('hide-sensitive', hidden);
+}
+
+// Capture state is global to the device, so every mounted screen applies the same value.
+// The body class is cleared only when the last watching screen unmounts.
+let mountedWatchers = 0;
+// Bumped by every capture event in any watcher, so an initial read never overwrites a newer event.
+let captureEventCount = 0;
+
+// Call when the screen mounts. Returns a cleanup function to call when it unmounts.
+function watchScreenCapture(): () => Promise<void> {
+  if (Capacitor.getPlatform() === 'web') {
+    return async () => {};
+  }
+
+  mountedWatchers += 1;
+  let disposed = false;
+  let eventCountAtRead = 0;
+  const apply = (hidden: boolean) => {
+    // A late event or read from an unmounted screen must not touch the shared class.
+    if (!disposed) {
+      setSensitiveContentHidden(hidden);
+    }
+  };
+
+  // Register the listener before the first read so a change during the read is not missed.
+  const ready = ScreenRecorder.addListener('captureStateChanged', ({ isCaptured }) => {
+    captureEventCount += 1;
+    apply(isCaptured);
+  });
+  void ready
+    .then(() => {
+      eventCountAtRead = captureEventCount;
+      return ScreenRecorder.getCaptureState();
+    })
+    .then(({ isCaptured }) => {
+      // Skip the read if any watcher received an event after it started; that event is newer.
+      if (captureEventCount === eventCountAtRead) {
+        apply(isCaptured);
+      }
+    })
+    .catch(() => {
+      // Keep the listener; the next change event updates the class.
+    });
+
+  return async () => {
+    if (disposed) {
+      return;
+    }
+    // Mark disposed and release the shared class before awaiting anything.
+    disposed = true;
+    mountedWatchers -= 1;
+    if (mountedWatchers === 0) {
+      setSensitiveContentHidden(false);
+    }
+    try {
+      const handle = await ready;
+      await handle.remove();
+    } catch {
+      // The listener was never registered, so there is nothing to remove.
+    }
+  };
+}
+
+// Usage: const stopWatching = watchScreenCapture(); later, when the screen unmounts: await stopWatching();
+```
+
+## Notes
+
+- `captureStateChanged` fires on changes only. Also call `getCaptureState()` so an app opened during a recording starts in the right state.
+- Screenshots are not screen capture and do not trigger the event.

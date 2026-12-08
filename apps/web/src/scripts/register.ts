@@ -1,4 +1,11 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
+import {
+  exposeConversionExperiment,
+  generateCompliantStrongPassword,
+  PREFILL_EMAIL_SESSION_KEY,
+  REG_EXP_PASSWORD_ASSIST,
+  SELECTED_PLAN_SESSION_KEY,
+} from '@/lib/conversionExperiments'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
@@ -70,6 +77,74 @@ password?.addEventListener?.('blur', () => {
 })
 
 const passwordToggle = document.getElementById('password-toggle') as HTMLButtonElement | null
+const passwordGenerateBtn = document.getElementById('password-generate-btn') as HTMLButtonElement | null
+const passwordGeneratedHint = document.getElementById('password-generated-hint') as HTMLElement | null
+const selectedPlanPill = document.getElementById('register-selected-plan-pill') as HTMLElement | null
+
+// Exp R3: upfront password rule pills on focus + 1-click strong password generator
+// Registered before email prefill so initial password focus reveals requirements immediately.
+const passwordAssistVariant =
+  typeof exposeConversionExperiment === 'function' && typeof REG_EXP_PASSWORD_ASSIST === 'string' ? exposeConversionExperiment(REG_EXP_PASSWORD_ASSIST) : 'control'
+
+if (passwordAssistVariant === 'treatment') {
+  if (passwordGenerateBtn) passwordGenerateBtn.hidden = false
+  password?.addEventListener?.('focus', () => {
+    if (!passwordRulesMet()) revealPasswordRules()
+  })
+  if (document?.activeElement === password && !passwordRulesMet()) revealPasswordRules()
+  passwordGenerateBtn?.addEventListener?.('click', () => {
+    if (!password || typeof generateCompliantStrongPassword !== 'function') return
+    password.value = generateCompliantStrongPassword()
+    password.removeAttribute?.('aria-invalid')
+    if (password.type === 'password') {
+      password.type = 'text'
+      passwordToggle?.setAttribute?.('aria-pressed', 'true')
+      passwordToggle?.setAttribute?.('aria-label', passwordToggle?.dataset?.labelHide ?? '')
+      passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.add('hidden')
+      passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
+    }
+    syncPasswordRules()
+    if (passwordGeneratedHint) {
+      passwordGeneratedHint.hidden = false
+    }
+    try {
+      ;(window as any).posthog?.capture('website_signup_password_generated')
+    } catch {}
+  })
+}
+
+// Exp R2 handoff: prefill email from ?email= or hero sessionStorage, and display selected plan badge from /pricing/
+try {
+  const urlEmail = new URLSearchParams(window.location?.search || '').get('email')?.trim() || ''
+  let storedEmail = ''
+  try {
+    const key = typeof PREFILL_EMAIL_SESSION_KEY === 'string' ? PREFILL_EMAIL_SESSION_KEY : 'capgo_prefill_email'
+    storedEmail = window.sessionStorage?.getItem(key)?.trim() || ''
+    if (storedEmail) window.sessionStorage?.removeItem(key)
+  } catch {}
+  const prefillEmail = urlEmail || storedEmail
+  if (prefillEmail && email && !email.value) {
+    email.value = prefillEmail
+    password?.focus?.()
+  }
+  const planKey = typeof SELECTED_PLAN_SESSION_KEY === 'string' ? SELECTED_PLAN_SESSION_KEY : 'capgo_selected_plan'
+  const rawPlan = window.sessionStorage?.getItem(planKey)
+  const isDirectOffer =
+    document?.documentElement?.dataset?.offer === 'direct' ||
+    (typeof getSignupAttributionForEvents === 'function' && getSignupAttributionForEvents()?.offer === 'direct')
+  if (isDirectOffer) {
+    window.sessionStorage?.removeItem(planKey)
+  } else if (rawPlan && selectedPlanPill) {
+    const parsedPlan = JSON.parse(rawPlan) as { plan?: string; billing?: string }
+    if (parsedPlan?.plan) {
+      const rawBilling = parsedPlan.billing === 'monthly' ? 'monthly' : 'yearly'
+      const billingLabel = rawBilling === 'monthly' ? pageText('registerBillingMonthly') || 'monthly' : pageText('registerBillingYearly') || 'yearly'
+      const tpl = pageText('registerSelectedPlanTemplate') || selectedPlanPill.dataset?.template || 'Selected: __PLAN__ (__BILLING__) · $0 due today'
+      selectedPlanPill.textContent = tpl.replace('__PLAN__', parsedPlan.plan).replace('__BILLING__', billingLabel)
+      selectedPlanPill.hidden = false
+    }
+  }
+} catch {}
 passwordToggle?.addEventListener('click', () => {
   const show = password.type === 'password'
   password.type = show ? 'text' : 'password'
@@ -84,6 +159,7 @@ passwordToggle?.addEventListener('click', () => {
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
+let captchaTimeoutReported = false
 
 function setCaptchaStatus(text: string | undefined) {
   if (!captchaStatus) return
@@ -95,6 +171,7 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
+    captchaTimeoutReported = false
     setCaptchaStatus(undefined)
     return
   }
@@ -102,8 +179,20 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     turnstile?.reset?.()
     return
   }
+  // A timeout means the interactive "Verify you are human" box was shown but not ticked in time. Turnstile
+  // (refresh-timeout=auto) already swaps in a fresh box and fires this again on every refresh while the tab stays
+  // open: report it once, point at the box, and do not reset (that only restarts the countdown).
+  if (kind === 'timeout') {
+    if (!captchaTimeoutReported) (window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: 'turnstile_timeout' })
+    captchaTimeoutReported = true
+    setCaptchaStatus((form as HTMLElement | null)?.dataset?.captchaRequired || CAPTCHA_REQUIRED_FALLBACK)
+    return
+  }
   captchaFailures++
-  ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  // Turnstile also retries errors on its own: stop reporting once the visitor is told what to change.
+  if (captchaFailures <= CAPTCHA_AUTO_RETRIES + 1) {
+    ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  }
   if (captchaFailures <= CAPTCHA_AUTO_RETRIES) {
     setCaptchaStatus(captchaStatus?.dataset.retrying)
     window.setTimeout(() => turnstile?.reset?.(), 1500)

@@ -3,8 +3,8 @@ import Layout from '@/layouts/Layout.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const content = {
-  title: 'iOS UDID Finder Result',
-  description: 'Review the UDID, model, serial number, and other identifiers captured from the device profile response.',
+  title: 'Your iPhone UDID',
+  description: 'Copy the UDID, model, serial number, and other identifiers your iPhone or iPad shared through the Capgo UDID finder profile.',
   keywords: 'ios udid result, iphone udid response, ipad device identifier result, ios profile service result, tester device registration',
   robots: 'noindex, nofollow',
   ldJSON: [],
@@ -12,193 +12,202 @@ const content = {
 
 const toolHref = getRelativeLocaleUrl(Astro.locals.locale, 'tools/ios-udid-finder')
 const signingDocsHref = getRelativeLocaleUrl(Astro.locals.locale, 'docs/builder/ios/')
+const secondaryButtonClass =
+  'inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/15 px-5 py-3 text-base font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-sm'
 ---
 
 <Layout content={content} disableThirdPartyScripts>
-  <section class="py-16 sm:py-20">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-      <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
-        <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Device response</p>
-        <h1 class="mt-3 text-4xl font-bold text-white">iOS UDID Finder result</h1>
-        <p id="copy-status" class="sr-only" aria-live="polite"></p>
-        <p id="result-description" class="mt-4 text-sm leading-7 text-slate-300" aria-live="polite">
-          Waiting for a device response. If you just installed the profile, this page will populate automatically after the redirect completes.
-        </p>
-        <div id="result-rows" class="mt-8 space-y-4"></div>
-        <div id="result-empty" class="mt-8 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-6 text-sm leading-7 text-amber-100">
-          No device response was available for this session. Open this page through the profile-service redirect after installing the UDID profile on the device.
+  <section class="py-10 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <p id="copy-status" class="sr-only" aria-live="polite"></p>
+
+      <div id="result-loading">
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Reading your device details</h1>
+        <p class="mt-4 text-base leading-7 text-slate-300">This takes a second after the profile install sends you back to Safari.</p>
+      </div>
+
+      <div id="result-ready" hidden>
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your UDID is ready</h1>
+        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">Copy it and send it to the person who builds the app. They add it in Apple Developer and send you a new build.</p>
+
+        <div class="mt-8 rounded-3xl border border-fuchsia-400/30 bg-fuchsia-400/5 p-5 sm:p-8">
+          <p class="text-sm font-semibold text-fuchsia-200">UDID</p>
+          <p id="udid-value" class="mt-2 font-mono text-lg break-all text-white tabular-nums select-all sm:text-xl"></p>
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              id="copy-udid"
+              class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-fuchsia-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300"
+            >
+              Copy UDID
+            </button>
+            <button type="button" id="share-details" class={secondaryButtonClass}>Send to developer</button>
+            <button type="button" id="copy-all" class={secondaryButtonClass}>Copy all details</button>
+          </div>
+          <p class="mt-4 text-sm text-slate-400">
+            No share option on this device?
+            <a id="email-details" href="mailto:" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">Email the details instead</a>.
+          </p>
         </div>
 
-        <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-          <a
-            id="result-email"
-            class="hidden items-center justify-center rounded-2xl border border-fuchsia-300/40 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
-          >
-            Email these details
-          </a>
-          <a
-            href={toolHref}
-            class="inline-flex items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-300"
-          >
-            Back to the UDID finder
-          </a>
-          <a
-            href={signingDocsHref}
-            class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
-          >
-            Continue to iOS signing docs
-          </a>
-        </div>
-        <p class="mt-8 text-xs leading-6 text-slate-400">
-          The profile only collects these identifiers. If it appears in Settings, General, VPN &amp; Device Management, you can remove it there at any time.
+        <h2 class="mt-12 text-xl font-semibold text-white">Other device details</h2>
+        <dl id="result-rows" class="mt-4 divide-y divide-white/10 border-y border-white/10"></dl>
+
+        <p class="mt-8 text-sm leading-6 text-slate-400">
+          These details stay in this tab only, and are removed when you close it or tap
+          <button type="button" id="clear-details" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">
+            Clear now
+          </button>. The profile only collects these identifiers. If it appears in Settings, General, VPN &amp; Device Management, you can remove it there.
         </p>
       </div>
+
+      <div id="result-empty" hidden>
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">No device details here yet</h1>
+        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
+          This page fills in after you install the UDID profile from Safari on the iPhone or iPad. If you opened it another way, or more than five minutes have passed, start
+          again.
+        </p>
+        <a
+          href={toolHref}
+          class="mt-8 inline-flex min-h-12 items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-fuchsia-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300"
+        >
+          Start again in Safari
+        </a>
+        <div id="clear-warning" hidden class="mt-8 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-5" role="alert">
+          <p id="clear-warning-text" class="text-base leading-7 text-amber-50">
+            The details could not be fully deleted. Try again, or close this tab. The server backup expires on its own within five minutes of the profile install.
+          </p>
+          <button
+            type="button"
+            id="retry-clear"
+            class="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200/40 px-4 text-sm font-semibold text-amber-50 transition hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+
+      <nav class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm" aria-label="Next steps">
+        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={toolHref}>Back to the UDID finder</a>
+        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={signingDocsHref}>For developers: iOS signing and ad hoc builds</a>
+      </nav>
     </div>
   </section>
 </Layout>
 
 <script>
   const UDID_RESULT_ENDPOINT = '/api/tools/ios-udid-finder/result'
+  const RESULT_LOOKUP_TIMEOUT_MS = 4000
+  const SESSION_KEY = 'capgo-udid-result'
   const fields = [
     ['UDID', 'udid'],
     ['Device name', 'deviceName'],
-    ['Product', 'product'],
-    ['iOS version', 'version'],
+    ['Model identifier', 'product'],
+    ['iOS build', 'version'],
     ['Serial number', 'serial'],
     ['IMEI', 'imei'],
     ['MEID', 'meid'],
-  ]
+  ] as const
+
+  type Payload = Record<(typeof fields)[number][1], string>
+
+  /** A new attempt that arrived without a UDID must not fall back to an older saved result. */
+  type LoadResult = { payload: Payload | null; freshAttemptFailed: boolean }
+
+  let current: Payload | null = null
+  // False when storage refused a write, so the saved entry may belong to an older device. Memory survives a back-forward
+  // cache restore, so pageshow can refuse to trust storage even if it becomes readable again.
+  let sessionTrusted = true
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
-  const description = document.querySelector<HTMLElement>('#result-description')
+  const loading = document.querySelector<HTMLElement>('#result-loading')
+  const ready = document.querySelector<HTMLElement>('#result-ready')
+  const empty = document.querySelector<HTMLElement>('#result-empty')
+  const udidValue = document.querySelector<HTMLElement>('#udid-value')
   const rowsRoot = document.querySelector<HTMLElement>('#result-rows')
-  const emptyState = document.querySelector<HTMLElement>('#result-empty')
-  const emailLink = document.querySelector<HTMLAnchorElement>('#result-email')
 
-  function updateEmailLink(rows: ReadonlyArray<readonly [string, string]>): void {
-    if (!emailLink) return
-    const body = rows.map(([label, value]) => `${label}: ${value}`).join('\n')
-    emailLink.href = `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(body)}`
-    emailLink.classList.remove('hidden')
-    emailLink.classList.add('inline-flex')
+  function announce(message: string): void {
+    if (statusRegion) statusRegion.textContent = message
   }
 
-  function announceCopyStatus(message: string): void {
-    if (statusRegion) {
-      statusRegion.textContent = message
+  function normalizePayload(value: unknown): Payload | null {
+    if (!value || typeof value !== 'object') return null
+    const record = value as Record<string, unknown>
+    if (typeof record.udid !== 'string' || !record.udid) return null
+    return Object.fromEntries(fields.map(([, key]) => [key, String(record[key] ?? '')])) as Payload
+  }
+
+  function readSession(): Payload | null {
+    try {
+      const stored = window.sessionStorage.getItem(SESSION_KEY)
+      return stored ? normalizePayload(JSON.parse(stored)) : null
+    } catch {
+      return null
     }
   }
 
-  function buildRow(label: string, value: string): HTMLDivElement {
-    const card = document.createElement('div')
-    card.className = 'rounded-2xl border border-white/10 bg-slate-950/70 p-5'
-
-    const wrapper = document.createElement('div')
-    wrapper.className = 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'
-
-    const text = document.createElement('div')
-    const labelElement = document.createElement('p')
-    labelElement.className = 'text-xs tracking-[0.25em] text-fuchsia-300 uppercase'
-    labelElement.textContent = label
-
-    const valueElement = document.createElement('p')
-    valueElement.className = 'mt-2 font-mono text-sm break-all text-white'
-    valueElement.textContent = value
-
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className =
-      'inline-flex items-center justify-center rounded-2xl border border-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5'
-    button.dataset.copyValue = value
-    button.textContent = 'Copy'
-
-    text.append(labelElement, valueElement)
-    wrapper.append(text, button)
-    card.append(wrapper)
-
-    return card
-  }
-
-  function renderPayload(payload: Record<string, string> | null): void {
-    if (!rowsRoot || !emptyState || !description) return
-
-    rowsRoot.replaceChildren()
-
-    const rows = fields.map(([label, key]) => [label, payload?.[key] ?? ''] as const).filter(([, value]) => Boolean(value))
-
-    if (payload?.udid && rows.length > 0) {
-      document.title = 'iOS UDID Finder Result | Device Identifier Received'
-      description.textContent = 'The backend received the device payload successfully. Copy the values you need for Apple Developer or your tester registry below.'
-      emptyState.classList.add('hidden')
-      rows.forEach(([label, value]) => rowsRoot.append(buildRow(label, value)))
-      updateEmailLink(rows)
-      bindCopyButtons()
-      return
+  /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
+  function writeSession(payload: Payload | null): boolean {
+    try {
+      if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload))
+      else window.sessionStorage.removeItem(SESSION_KEY)
+      return true
+    } catch {
+      return false
     }
-
-    document.title = 'iOS UDID Finder Result'
-    description.textContent = 'Waiting for a device response. If you just installed the profile, this page will populate automatically after the redirect completes.'
-    emptyState.classList.remove('hidden')
   }
 
-  function payloadFromQuery(): Record<string, string> | null {
-    const value = new URLSearchParams(window.location.search).get('p')
-    if (!value) return null
+  /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
+  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), RESULT_LOOKUP_TIMEOUT_MS)
+    try {
+      const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal })
+      if (!response.ok) return { ok: false, payload: null }
+      const data = (await response.json()) as { payload?: unknown } | null
+      return { ok: true, payload: data?.payload ?? null }
+    } catch {
+      return { ok: false, payload: null }
+    } finally {
+      window.clearTimeout(timer)
+    }
+  }
 
+  function decodeQueryPayload(value: string): Payload | null {
     try {
       const bytes = Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0))
-      const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>
-      if (!parsed || typeof parsed !== 'object' || typeof parsed.udid !== 'string' || !parsed.udid) {
-        return null
-      }
-
-      const url = new URL(window.location.href)
-      if (url.searchParams.has('p')) {
-        url.searchParams.delete('p')
-        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-      }
-
-      return {
-        udid: String(parsed.udid ?? ''),
-        deviceName: String(parsed.deviceName ?? ''),
-        product: String(parsed.product ?? ''),
-        version: String(parsed.version ?? ''),
-        serial: String(parsed.serial ?? ''),
-        imei: String(parsed.imei ?? ''),
-        meid: String(parsed.meid ?? ''),
-      }
+      return normalizePayload(JSON.parse(new TextDecoder().decode(bytes)))
     } catch {
       return null
     }
   }
 
-  async function loadPayload(): Promise<Record<string, string> | null> {
-    const fromQuery = payloadFromQuery()
-    if (fromQuery) {
+  async function loadPayload(): Promise<LoadResult> {
+    const url = new URL(window.location.href)
+    const queryValue = url.searchParams.get('p')
+
+    if (queryValue !== null) {
+      url.searchParams.delete('p')
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
       // The result endpoint clears the backup cookie, so call it even when the link carried the data.
-      void fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => undefined)
-      return fromQuery
+      void fetchResultEndpoint()
+      const payload = decodeQueryPayload(queryValue)
+      return { payload, freshAttemptFailed: !payload }
     }
 
-    try {
-      const response = await fetch(UDID_RESULT_ENDPOINT, {
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-        },
-      })
-      if (!response.ok) return null
-      const data = await response.json()
-      if (!data || typeof data !== 'object' || !('payload' in data)) return null
-      const payload = data.payload
-      return payload && typeof payload === 'object' ? (payload as Record<string, string>) : null
-    } catch {
-      return null
+    const fromEndpoint = await fetchResultEndpoint()
+    if (fromEndpoint.payload) {
+      const payload = normalizePayload(fromEndpoint.payload)
+      return { payload, freshAttemptFailed: !payload }
     }
+    return { payload: readSession(), freshAttemptFailed: false }
   }
 
   async function copyText(value: string): Promise<void> {
-    const fallbackCopy = (): void => {
+    try {
+      await navigator.clipboard.writeText(value)
+      return
+    } catch {
       const helper = document.createElement('textarea')
       helper.value = value
       helper.setAttribute('readonly', 'true')
@@ -206,56 +215,182 @@ const signingDocsHref = getRelativeLocaleUrl(Astro.locals.locale, 'docs/builder/
       helper.style.opacity = '0'
       document.body.append(helper)
       helper.select()
-
       const legacyCopy = Reflect.get(document, 'execCommand')
       const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
-
       helper.remove()
-      if (!copied) {
-        throw new Error('Copy failed')
-      }
-    }
-
-    if (!navigator.clipboard?.writeText) {
-      fallbackCopy()
-      return
-    }
-
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
-      fallbackCopy()
+      if (!copied) throw new Error('Copy failed')
     }
   }
 
-  function bindCopyButtons(): void {
-    document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((button) => {
-      const original = button.textContent?.trim() || 'Copy'
-      let resetTimer: number | undefined
+  function flash(button: HTMLButtonElement, label: string, done: string): void {
+    const original = button.dataset.label ?? button.textContent?.trim() ?? ''
+    button.dataset.label = original
+    button.textContent = done
+    window.setTimeout(() => {
+      button.textContent = original
+    }, 1600)
+    announce(label)
+  }
 
-      button.addEventListener('click', async () => {
-        const value = button.dataset.copyValue
-        if (!value) return
-
-        try {
-          await copyText(value)
-          button.textContent = 'Copied'
-          announceCopyStatus('Value copied to clipboard.')
-        } catch {
-          button.textContent = 'Copy failed'
-          announceCopyStatus('Copy to clipboard failed.')
-        }
-
-        if (resetTimer) window.clearTimeout(resetTimer)
-        resetTimer = window.setTimeout(() => {
-          button.textContent = original
-          announceCopyStatus('')
-        }, 1600)
-      })
+  function bindCopy(button: HTMLButtonElement, getValue: () => string | null, name: string): void {
+    button.addEventListener('click', async () => {
+      const value = getValue()
+      if (!value) return
+      try {
+        await copyText(value)
+        flash(button, `${name} copied to clipboard.`, 'Copied')
+      } catch {
+        flash(button, `Could not copy ${name}. Select the text and copy it manually.`, 'Copy failed')
+      }
     })
   }
 
-  void loadPayload().then((payload) => {
-    renderPayload(payload)
+  function detailsText(payload: Payload): string {
+    return fields
+      .filter(([, key]) => payload[key])
+      .map(([label, key]) => `${label}: ${payload[key]}`)
+      .join('\n')
+  }
+
+  function buildRow(label: string, value: string): HTMLDivElement {
+    const row = document.createElement('div')
+    row.className = 'flex items-center justify-between gap-4 py-4'
+
+    const text = document.createElement('div')
+    text.className = 'min-w-0'
+    const term = document.createElement('dt')
+    term.className = 'text-sm text-slate-400'
+    term.textContent = label
+    const detail = document.createElement('dd')
+    detail.className = 'mt-1 font-mono text-base break-all text-white'
+    detail.textContent = value
+    text.append(term, detail)
+
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className =
+      'inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 px-4 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300'
+    button.textContent = 'Copy'
+    button.setAttribute('aria-label', `Copy ${label}`)
+    bindCopy(button, () => value, label)
+
+    row.append(text, button)
+    return row
+  }
+
+  function render(payload: Payload | null): void {
+    current = payload
+    if (loading) loading.hidden = true
+
+    if (!payload) {
+      if (ready) ready.hidden = true
+      if (empty) empty.hidden = false
+      if (udidValue) udidValue.textContent = ''
+      rowsRoot?.replaceChildren()
+      document.title = 'No device details yet | iOS UDID Finder'
+      return
+    }
+
+    document.title = 'Your UDID is ready | iOS UDID Finder'
+    document.querySelector<HTMLElement>('#clear-warning')?.setAttribute('hidden', '')
+    if (empty) empty.hidden = true
+    if (ready) ready.hidden = false
+    if (udidValue) udidValue.textContent = payload.udid
+    rowsRoot?.replaceChildren(...fields.filter(([, key]) => key !== 'udid' && payload[key]).map(([label, key]) => buildRow(label, payload[key])))
+    const emailLink = document.querySelector<HTMLAnchorElement>('#email-details')
+    if (emailLink) emailLink.href = mailtoHref(detailsText(payload))
+  }
+
+  function mailtoHref(text: string): string {
+    return `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
+  }
+
+  function openEmail(text: string): void {
+    window.location.href = mailtoHref(text)
+    announce('Opening your email app.')
+  }
+
+  const copyUdidButton = document.querySelector<HTMLButtonElement>('#copy-udid')
+  if (copyUdidButton) bindCopy(copyUdidButton, () => current?.udid ?? null, 'UDID')
+
+  const copyAllButton = document.querySelector<HTMLButtonElement>('#copy-all')
+  if (copyAllButton) bindCopy(copyAllButton, () => (current ? detailsText(current) : null), 'All details')
+
+  document.querySelector<HTMLButtonElement>('#share-details')?.addEventListener('click', async () => {
+    if (!current) return
+    const shareData = { title: 'My iOS device UDID', text: detailsText(current) }
+    // canShare only validates the data. The Web Share API cannot tell a cancel from a missing share target (both are AbortError),
+    // so an AbortError does nothing here and the visible "Email the details instead" link covers the no-target case.
+    const canShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
+    if (!canShare) {
+      openEmail(shareData.text)
+      return
+    }
+    try {
+      await navigator.share(shareData)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      openEmail(shareData.text)
+    }
+  })
+
+  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
+
+  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
+
+  /**
+   * Deletes both copies: the tab's saved entry and the five-minute backup cookie (the result endpoint expires it).
+   * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
+   */
+  async function clearAllDetails(): Promise<void> {
+    const tabCleared = writeSession(null)
+    if (!tabCleared) sessionTrusted = false
+    render(null)
+    const serverCleared = (await fetchResultEndpoint()).ok
+
+    let message = 'Device details cleared.'
+    if (!tabCleared && !serverCleared) {
+      message = 'This tab could not delete its saved copy, and the server could not be reached. Close this tab. The server backup expires within five minutes.'
+    } else if (!tabCleared) {
+      message = 'This tab could not delete its saved copy. Close this tab to remove it.'
+    } else if (!serverCleared) {
+      message = 'Removed from this tab, but the server could not be reached to delete the short backup copy. It expires on its own within five minutes of the profile install.'
+    }
+
+    if (clearWarningText && message !== 'Device details cleared.') clearWarningText.textContent = message
+    if (clearWarning) clearWarning.hidden = tabCleared && serverCleared
+    announce(message)
+  }
+
+  document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
+  document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
+
+  // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
+  // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) return
+    current = null
+    if (udidValue) udidValue.textContent = ''
+    rowsRoot?.replaceChildren()
+    document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
+    if (ready) ready.hidden = true
+    if (loading) loading.hidden = false
+  })
+
+  // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) render(sessionTrusted ? readSession() : null)
+  })
+
+  void loadPayload().then(({ payload, freshAttemptFailed }) => {
+    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
+    if (payload && !writeSession(payload)) {
+      writeSession(null)
+      sessionTrusted = false
+    } else if (!payload && freshAttemptFailed && !writeSession(null)) {
+      sessionTrusted = false
+    }
+    render(payload)
+    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
   })
 </script>

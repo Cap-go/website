@@ -6,11 +6,13 @@
     "@nekuda/webmcp-sdk": "0.7.1",
     "astro-icon": "1.2.0",
     "http-message-sig": "^0.3.0",
+    "qrcode": "1.5.4",
     "sharp": "^0.35.4",
     "web-bot-auth": "0.2.0"
   },
   "devDependencies": {
     "@iconify-json/heroicons": "1.2.3",
+    "@types/qrcode": "^1.5.6",
     "esbuild": "0.28.2"
   },
   "scripts": {

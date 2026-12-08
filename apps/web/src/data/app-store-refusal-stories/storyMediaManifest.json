@@ -449,5 +449,24 @@
     "alt": "App Review message citing Guideline 5.6 Developer Code of Conduct, saying the app contains features that appear to have been intentionally hidden during the review process",
     "width": 2048,
     "height": 604
-  }
+  },
+  "ai-content-app-1-2-safeguards-questionnaire-and-3-2-f-termination-after-nine-years": {
+    "src": "/app-store-refusal-horror-story/screenshots/ai-content-app-1-2-safeguards-questionnaire-and-3-2-f-termination-after-nine-years.webp",
+    "alt": "App Review Board message asking for Guideline 1.2 safeguards: compliance answers on content filtering, a document listing templates and blocked prompts, and a demo video, due within two business days",
+    "width": 910,
+    "height": 1373
+  },
+  "4-3-design-spam-resolved-after-new-features-and-proof-of-android-version-but-new-build-required": {
+    "src": "/app-store-refusal-horror-story/screenshots/4-3-design-spam-resolved-after-new-features-and-proof-of-android-version-but-new-build-required.webp",
+    "alt": "App Review message saying the 4.3 rejection has been resolved, but the app status is Prepare for Submission and a new build must be submitted for review",
+    "width": 1600,
+    "height": 314
+  },
+  "company-linked-to-someone-elses-terminated-account-enrollment-blocked-for-months": null,
+  "localized-screenshot-said-gratis-update-rejected-2-3-7": null,
+  "switch-to-organization-account-48-days-one-human-reply-apps-cannot-launch": null,
+  "internal-app-for-100-employees-rejected-under-3-2-unlisted-request-13-days-no-answer": null,
+  "ipad-crash-rejection-after-13-days-no-crash-logs-new-build-13-more-days-in-review": null,
+  "demo-credentials-in-app-store-connect-did-not-sign-in-2-1-reviewer-stuck-at-login": null,
+  "update-three-weeks-waiting-for-review-expedite-and-email-silent-phone-escalation-after-hours": null
 }

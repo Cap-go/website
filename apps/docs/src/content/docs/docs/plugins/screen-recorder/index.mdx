@@ -38,6 +38,7 @@ Start with `start()` and the other core methods listed below.
 
 - `start` - Start recording the device screen.
 - `stop` - Stop the current screen recording.
+- `getCaptureState` and `captureStateChanged` - Know when the OS records or mirrors the screen, to hide sensitive content. See [Detect screen capture](/docs/plugins/screen-recorder/capture-state/).
 
 ## Public API
 
@@ -45,6 +46,8 @@ Start with `start()` and the other core methods listed below.
 | --- | --- |
 | `start` | Start recording the device screen. |
 | `stop` | Stop the current screen recording. |
+| `getCaptureState` | Read whether the OS is capturing the screen (iOS, Android 15+). |
+| `addListener('captureStateChanged')` | Get notified when OS screen capture starts or stops. |
 | `getPluginVersion` | Get the native Capacitor plugin version. |
 
 ## Source Of Truth

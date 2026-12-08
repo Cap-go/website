@@ -9,7 +9,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2026-10-08T09:40:00.000Z
-updated_at: 2026-10-08T13:30:13.000Z
+updated_at: 2026-12-05T22:12:59.000Z
 head_image: /build_list.webp
 head_image_alt: "Testing an iOS app without a Mac from Windows or Linux Capgo blog illustration"
 keywords: test iOS app without Mac, iOS Simulator Windows, TestFlight from Windows, TestFlight from Linux, ad hoc IPA, Capacitor iOS testing, Capgo Build
@@ -97,7 +97,7 @@ bunx @capgo/cli@latest build request com.example.app \
 
 The CLI returns a time-limited download link and a QR code for the IPA. Retention is configurable from 1 hour to 7 days with `--output-retention`. Ad hoc profiles need no App Store Connect API key, only the certificate and the profile.
 
-To collect a tester's UDID from Windows or Linux, ask them to open Settings, General, About on the iPhone and read the field, or use a UDID web helper. Add the device in the Apple portal and regenerate the profile.
+To collect a tester's UDID from Windows or Linux, send them the [iOS UDID finder](/tools/ios-udid-finder/) link to open in Safari on the phone. Apple does not show the UDID in Settings. Add the device in the Apple portal and regenerate the profile.
 
 ## Iterate without a new build: Live Updates
 

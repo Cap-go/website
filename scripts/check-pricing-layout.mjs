@@ -64,6 +64,10 @@ function priceCatalog(scenario) {
   }
 }
 
+// CTA positions per width and interval without a discount, so the regional discount can be checked
+// to fill its reserved line instead of pushing the plan CTAs down when prices arrive.
+const ctaTopsWithoutDiscount = new Map()
+
 try {
   for (const scenario of scenarios) {
     const context = await browser.newContext()
@@ -98,6 +102,16 @@ try {
           }),
         )
         assert.equal(cards.length, 4, label)
+        const ctaKey = `${width}-${interval}`
+        if (scenario.name === 'EUR')
+          ctaTopsWithoutDiscount.set(
+            ctaKey,
+            cards.map((card) => card.buttonTop),
+          )
+        if (scenario.discounted) {
+          const expected = ctaTopsWithoutDiscount.get(ctaKey)
+          cards.forEach((card, index) => assert.ok(Math.abs(card.buttonTop - expected[index]) <= 1, `${label}: the regional discount moved the ${card.name} CTA`))
+        }
         assert.ok(!cards.some((card) => card.name === 'Pay as you go'), `${label}: Pay as you go must sit outside the plans grid`)
         const firstRow = Math.min(...cards.map((card) => card.row))
         const columns = cards.filter((card) => card.row === firstRow).length

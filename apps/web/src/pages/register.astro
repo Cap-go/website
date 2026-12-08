@@ -92,7 +92,7 @@ const content = {
               </span>
               <span class="whitespace-nowrap">{m.no_credit_card_required({}, { locale: Astro.locals.locale })}</span>
             </span>
-            <span data-direct-copy>
+            <span data-direct-copy data-nosnippet>
               <span class="whitespace-nowrap">{m.direct_offer_guarantee({}, { locale: Astro.locals.locale })}</span>
               <span class="text-slate-500" aria-hidden="true">
                 {' · '}
@@ -101,9 +101,17 @@ const content = {
             </span>
           </p>
 
-          <div data-direct-copy class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
+          <div data-direct-copy data-nosnippet class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
             <DirectOfferDetails />
           </div>
+
+          <p
+            id="register-selected-plan-pill"
+            data-trial-copy
+            hidden
+            data-nosnippet
+            class="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200"
+          />
 
           <form
             id="registerForm"
@@ -112,9 +120,24 @@ const content = {
             data-network-error={m.register_network_error({}, { locale: Astro.locals.locale })}
           >
             <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
-            <span id="registerInvalidEmail" hidden>{m.register_invalid_email({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerSubmitting" hidden>{m.register_submitting({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerRedirecting" hidden>{m.register_redirecting({}, { locale: Astro.locals.locale })}</span>
+            <span id="registerInvalidEmail" hidden>
+              {m.register_invalid_email({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerSubmitting" hidden>
+              {m.register_submitting({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerRedirecting" hidden>
+              {m.register_redirecting({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerSelectedPlanTemplate" hidden>
+              {m.register_selected_plan_badge({ plan: '__PLAN__', billing: '__BILLING__' }, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerBillingYearly" hidden>
+              {m.register_billing_yearly({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerBillingMonthly" hidden>
+              {m.register_billing_monthly({}, { locale: Astro.locals.locale })}
+            </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
@@ -125,14 +148,24 @@ const content = {
                 type="email"
                 autocomplete="email"
                 required
-                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                 placeholder={m.email_placeholder({}, { locale: Astro.locals.locale })}
               />
             </div>
             <div>
-              <label for="password" class="block text-sm font-medium text-slate-300">
-                {m.password_label({}, { locale: Astro.locals.locale })}
-              </label>
+              <div class="flex items-center justify-between gap-2">
+                <label for="password" class="block text-sm font-medium text-slate-300">
+                  {m.password_label({}, { locale: Astro.locals.locale })}
+                </label>
+                <button
+                  type="button"
+                  id="password-generate-btn"
+                  hidden
+                  class="text-xs font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
+                >
+                  {m.register_suggest_password({}, { locale: Astro.locals.locale })}
+                </button>
+              </div>
               <div class="relative mt-1.5">
                 <input
                   id="password"
@@ -141,7 +174,7 @@ const content = {
                   passwordrules="minlength: 6; required: lower; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
                   aria-describedby="password-requirements"
                   required
-                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                   placeholder={m.password_placeholder({}, { locale: Astro.locals.locale })}
                 />
                 <button
@@ -187,6 +220,9 @@ const content = {
                   </li>
                 ))}
               </ul>
+              <p id="password-generated-hint" hidden class="mt-1.5 text-xs text-emerald-300">
+                {m.register_password_generated_hint({}, { locale: Astro.locals.locale })}
+              </p>
             </div>
             {enableCaptcha && (
               <div>
@@ -227,7 +263,7 @@ const content = {
               {m.sign_up_button({}, { locale: Astro.locals.locale })}
             </button>
             <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
-              {m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}
+              <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
             </p>
             <div class="space-y-1 text-center text-xs leading-5 text-slate-500">
               <p class="text-sm leading-6 text-slate-400">

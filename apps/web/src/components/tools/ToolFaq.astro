@@ -24,9 +24,14 @@ const { title = 'Frequently asked questions', intro = '', items } = Astro.props 
     <div class="space-y-4">
       {
         items.map((item) => (
-          <details class="rounded-2xl border border-white/10 bg-slate-900/80 p-6">
-            <summary class="cursor-pointer list-none text-lg font-semibold text-white marker:hidden">{item.question}</summary>
-            <p class="mt-4 text-sm leading-7 text-slate-300">{item.answer}</p>
+          <details class="group rounded-2xl border border-white/10 bg-slate-900/80">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-6 text-lg font-semibold text-white marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&::-webkit-details-marker]:hidden">
+              <span>{item.question}</span>
+              <svg class="size-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+              </svg>
+            </summary>
+            <p class="-mt-2 px-6 pb-6 text-base leading-7 text-slate-300 sm:text-sm">{item.answer}</p>
           </details>
         ))
       }
