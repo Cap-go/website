@@ -63,6 +63,26 @@ const result = await FirebaseAuthentication.confirmVerificationCode({
 // The result holds sensitive values: use it without logging it.
 ```
 
+## Google Sign-In with App Check (iOS)
+
+If App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console, Google Sign-In on iOS must send an App Check token. Set `useAppCheckForGoogleSignIn` to `true` in your Capacitor configuration and the plugin configures the Google Sign-In SDK on startup to send an App Check token with every sign-in request.
+
+```json
+{
+  "plugins": {
+    "FirebaseAuthentication": {
+      "providers": ["google.com"],
+      "useAppCheckForGoogleSignIn": true
+    }
+  }
+}
+```
+
+- The option defaults to `false` and only has an effect on iOS, and only if `google.com` is part of `providers`.
+- Set up App Check first (see the [Firebase App Check plugin](/docs/plugins/firebase-app-check/)) and register your app and provider in the Firebase console.
+- The `GIDClientID` key must be present in your app's `Info.plist`. If it is missing, or the Google Sign-In SDK rejects the App Check configuration, the plugin logs a `[FirebaseAuthentication]` message in the native console.
+- Available since plugin version 8.7.0.
+
 ## Common pitfalls
 
 - **Listeners**: remove handles when screens unmount.
