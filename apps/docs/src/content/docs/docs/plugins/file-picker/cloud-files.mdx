@@ -36,16 +36,16 @@ Each entry in `failures` has:
 | Field | Description |
 | --- | --- |
 | `index` | Zero-based index in the user's selection order |
-| `name` | Display name when known |
+| `name` | Optional. Display name when known. Missing or an empty string when the name could not be determined, for example for an Android item that timed out before its name was read |
 | `reason` | `gone`, `denied`, `transient` or `timeout` |
 | `message` | Human-readable detail |
 
 ```typescript
 for (const failure of failures) {
   if (failure.reason === 'transient' || failure.reason === 'timeout') {
-    console.warn(`Retry ${failure.name ?? 'item ' + failure.index}: ${failure.message}`);
+    console.warn(`Retry ${failure.name || 'item ' + failure.index}: ${failure.message}`);
   } else {
-    console.warn(`Skipped ${failure.name ?? 'item ' + failure.index}: ${failure.reason}`);
+    console.warn(`Skipped ${failure.name || 'item ' + failure.index}: ${failure.reason}`);
   }
 }
 ```
