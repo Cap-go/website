@@ -6836,7 +6836,7 @@ const messages = {
   native_build_v2_tile_hw_sub: 'M4 Mac runners for iOS and Android. Fast, consistent builds.',
   native_build_v2_tile_hw_xcode_label: 'Xcode available now:',
   native_build_v2_tile_sec_title: 'Zero-trust security',
-  native_build_v2_tile_sec_sub: 'Local by default, or an encrypted per-app vault. Wiped from every build env.',
+  native_build_v2_tile_sec_sub: 'Encrypted per-app vault by default, or local files. Wiped from every build env.',
   native_build_v2_tile_asc_title: 'Stores when you want',
   native_build_v2_tile_asc_sub: 'Upload to TestFlight and Play — or skip and share a Capgo QR instead.',
   native_build_v2_tile_logs_title: 'QR share + live logs',

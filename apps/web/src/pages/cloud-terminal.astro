@@ -58,39 +58,39 @@ const transcript = [
 
 const features = [
   {
-    title: 'A real Linux workspace',
-    body: 'Node.js 24, npm, npx, git and curl in /workspace/project. Commands run with sh, like on a laptop.',
+    title: 'A dedicated Linux VM',
+    body: 'Each session runs on its own ephemeral Linux VM with Node.js 24, npm, npx, git and curl in /workspace/project. Commands run as an unprivileged user (no sudo, no Docker).',
   },
   {
-    title: 'No keys in the sandbox',
-    body: 'Your Capgo key never enters the container. Uploads use one-time signed URLs that the hosted MCP hands out.',
+    title: 'GitHub Code Sync built in',
+    body: 'Save your GitHub repository and fine-grained token once in Builds > Credentials (#code-sync). Capgo encrypts it with AES-256-GCM and exposes it only to root git for capgo_terminal_git_push and capgo_terminal_git_pull.',
   },
   {
-    title: 'Closed network',
-    body: 'The sandbox reaches npm, GitHub and the Capgo upload hosts. Every other address is blocked.',
+    title: 'Creator-locked with your Capgo key',
+    body: 'Only the caller who created the session can run commands or sync git. Your Capgo API key is injected as CAPGO_TOKEN so npx @capgo/cli works with your exact RBAC permissions, and is dropped first at teardown.',
   },
   {
     title: 'Ends on its own',
-    body: `After 10 idle minutes or at the longest session of your plan (${terminalSummary.sessionLengthRange}). Then the container and its files are destroyed.`,
+    body: `After 10 idle minutes or at the longest session of your plan (${terminalSummary.sessionLengthRange}). Then the VM and all unsaved files are destroyed.`,
   },
   {
     title: 'Minutes included in every plan',
     body: `From ${smallestPlan.minutes.toLocaleString('en-US')} minutes a month on ${smallestPlan.name} to ${largestPlan.minutes.toLocaleString('en-US')} on ${largestPlan.name}. Past that, $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} a minute from credits. Stopping the terminal stops the meter.`,
   },
   {
-    title: 'Same permissions as the API',
-    body: 'It needs build access on the app. Audit logs and rate limits are the same as any Capgo API call.',
+    title: 'Per-app stored keys & audit logs',
+    body: 'Requires build access on the app, uses per-app stored signing credentials for Cloud Builds automatically, and logs every call with standard Capgo RBAC and rate limits.',
   },
 ]
 
 const limits = [
-  ['System', 'Debian Linux, Node.js 24, npm, git, curl. 1/4 vCPU, 1 GiB memory'],
+  ['System', 'Dedicated ephemeral Linux VM, Node.js 24, npm, npx, git, curl (unprivileged capgo user, no sudo or Docker)'],
   ['Session', `10 minutes idle, ${terminalSummary.sessionLengthRange} at most depending on the plan`],
   ['One command', '120 seconds, 256 KiB of output'],
   ['One file write', '1 MiB of text'],
-  ['Network', 'npm registry, GitHub, signed Capgo upload URLs'],
+  ['GitHub sync', 'AES-256-GCM encrypted token passed only to root git (capgo_terminal_git_push / capgo_terminal_git_pull)'],
   ['Running sessions', `${terminalSummary.sessionCountRange} per organization depending on the plan`],
-  ['Access', 'Build permission on the app, and a plan, a trial or credits on the organization'],
+  ['Access', 'Build permission on the app, creator-locked session, and a plan, trial or credits on the organization'],
 ]
 
 const faqs = [
@@ -131,10 +131,10 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'Cloud development environment for AI agents',
   featureList: [
-    'Linux workspace with Node.js, npm, git and curl',
-    'Driven from chat through the hosted Capgo MCP',
-    'Ships live updates and native builds through signed upload URLs',
-    'Network allowlist and no API keys in the sandbox',
+    'Dedicated ephemeral Linux VM with Node.js 24, npm, npx, git and curl',
+    'Driven from chat through the hosted Capgo MCP (available in OpenAI / ChatGPT and any remote MCP client)',
+    'Built-in GitHub code sync with AES-256-GCM encrypted token passed only to root git',
+    'Creator-locked session with your Capgo key injected for npx @capgo/cli',
     'Minutes included in every plan, then $0.01 per minute from credits',
   ],
 })
@@ -194,10 +194,10 @@ const relatedLinks = [
               Read the docs
             </a>
           </div>
-          <p class="hero-cta-note">Works in Claude, ChatGPT, Cursor, VS Code and any client with remote MCP.</p>
+          <p class="hero-cta-note">Available in OpenAI (ChatGPT) — coming soon to more marketplaces — plus Claude, Cursor, VS Code, and any remote MCP client.</p>
         </div>
         <div class="hero-meta">
-          {['Nothing to install', 'No API key in the sandbox', 'Minutes included in every plan'].map((item) => (
+          {['Nothing to install', 'GitHub code sync built in', 'Minutes included in every plan'].map((item) => (
             <span>
               <span class="check">✓</span>
               {item}
