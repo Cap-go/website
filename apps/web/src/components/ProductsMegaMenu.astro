@@ -5,7 +5,8 @@ import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 
-type Scene = 'live-update' | 'native-build' | 'observe' | 'notifications' | 'cli' | 'mcp' | 'skills' | 'app' | 'plugins' | 'ionic'
+type Scene =
+  'live-update' | 'native-build' | 'phone-install' | 'simulator' | 'observe' | 'notifications' | 'cli' | 'mcp' | 'cloud-terminal' | 'skills' | 'app' | 'plugins' | 'ionic'
 
 interface Product {
   href: string
@@ -36,6 +37,24 @@ const products: Product[] = [
     tagline: m.menu_native_build_tagline({}, { locale }),
     desc: m.platform_native_build_desc({}, { locale }),
     extra: { href: 'builder-data', label: m.nav_native_build_data({}, { locale }) },
+  },
+  {
+    href: 'phone-install',
+    icon: 'device-phone-mobile',
+    scene: 'phone-install',
+    name: 'Phone install',
+    tagline: 'From chat to phone, no laptop',
+    desc: 'Build a real native iOS or Android app from chat and install it directly from a link—no computer, no TestFlight, no Expo Go.',
+    extra: { href: 'docs/ai/phone-install', label: 'Guide' },
+  },
+  {
+    href: 'simulator',
+    icon: 'cpu-chip',
+    scene: 'simulator',
+    name: 'Cloud simulators',
+    tagline: 'iOS & Android in your browser',
+    desc: 'Start cloud iOS and Android simulators from Builds > Simulators, PR builds, CLI, or MCP—one URL per device.',
+    extra: { href: 'simulator.md', label: 'Agent MCP' },
   },
   {
     href: 'observe',
@@ -72,6 +91,15 @@ const products: Product[] = [
     tagline: m.menu_mcp_tagline({}, { locale }),
     desc: m.platform_mcp_desc({}, { locale }),
     extra: { href: 'docs/ai/mcp', label: 'Setup' },
+  },
+  {
+    href: 'cloud-terminal',
+    icon: 'command-line',
+    scene: 'cloud-terminal',
+    name: 'Cloud terminal',
+    tagline: 'Linux VM + GitHub sync for AI',
+    desc: 'Dedicated ephemeral Linux VM with GitHub code sync your AI assistant drives from chat—build and ship without a computer.',
+    extra: { href: 'docs/ai/cloud-terminal', label: 'Docs' },
   },
   {
     href: 'skills',
@@ -210,7 +238,32 @@ const ionicRows = [
                   <span class="mm-chip mm-chip-blue mm-slot-5">{store}</span>
                 </div>
               ))}
-              <p class="mm-slot-1 text-center font-mono text-[11px] text-slate-400">Cloud Mac · signing vault · no Xcode</p>
+              <p class="mm-slot-1 text-center font-mono text-[11px] text-slate-400">Cloud Mac · per-app signing keys · no Xcode</p>
+            </div>
+          )}
+
+          {product.scene === 'phone-install' && (
+            <div class="w-full max-w-[21rem] space-y-2 text-xs">
+              <p class="mm-bubble mm-slot-1">Build a habit tracker and install it on my iPhone</p>
+              {['Cloud Terminal + GitHub push', 'Server-side signing & cloud build', 'Direct Safari Install link ready'].map((step, i) => (
+                <p class:list={['mm-step', `mm-slot-${i + 2}`]}>
+                  <span class="text-emerald-400">✔</span> {step}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {product.scene === 'simulator' && (
+            <div class="w-full max-w-[21rem] space-y-2 text-xs">
+              <div class="mm-card flex items-center justify-between px-3 py-2.5">
+                <span class="font-semibold text-white">iOS 18 · Cloud Simulator</span>
+                <span class="mm-chip">Live URL</span>
+              </div>
+              {['Booted from Builds > Simulators', 'MCP /s/<id>/mcp · screenshot & tap', 'Auto-stops when idle'].map((step, i) => (
+                <p class:list={['mm-step', `mm-slot-${i + 2}`]}>
+                  <span class="text-emerald-400">✔</span> {step}
+                </p>
+              ))}
             </div>
           )}
 
@@ -274,11 +327,22 @@ const ionicRows = [
           {product.scene === 'mcp' && (
             <div class="w-full max-w-[21rem] space-y-2 text-xs">
               <p class="mm-bubble mm-slot-1">Pause the production rollout at 20%</p>
-              {['Channel production', 'Rollout set to 20%', 'Auto-pause armed'].map((step, i) => (
+              {['OpenAI (ChatGPT) · Claude · Cursor', 'Rollout set to 20%', 'Auto-pause armed'].map((step, i) => (
                 <p class:list={['mm-step', `mm-slot-${i + 2}`]}>
                   <span class="text-emerald-400">✔</span> {step}
                 </p>
               ))}
+            </div>
+          )}
+
+          {product.scene === 'cloud-terminal' && (
+            <div class="mm-term mm-term-lg">
+              <p>
+                <span class="text-emerald-400">$</span> npm run build &amp;&amp; npx cap sync
+              </p>
+              <p class="mm-slot-2 text-slate-400">↳ dedicated Linux VM · Node 24</p>
+              <p class="mm-slot-3 text-emerald-400">✔ pushed to GitHub (AES-256-GCM)</p>
+              <p class="mm-slot-4 text-emerald-400">✔ shipped via Capgo CLI</p>
             </div>
           )}
 

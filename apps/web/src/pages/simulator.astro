@@ -1,54 +1,328 @@
 ---
+import '@/styles/cli-product.css'
+import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
-import SignupCta from '@/components/SignupCta.astro'
+import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
-const title = `${brand} Simulator | iOS and Android devices in the cloud`
-const description = 'Start an iOS or Android simulator from the Capgo console or CLI. Each session has its own URL. A running simulator uses one builder slot and build minutes.'
-const content = { title, description }
+const title = `${brand} Cloud Simulators | iOS and Android devices in your browser`
+const description =
+  'Start real iOS and Android simulators in the cloud from the Capgo console, PR builds, CLI, or MCP. Each session gets its own URL—no Mac, Xcode, or Android Studio required.'
+
 const consoleUrl = 'https://console.capgo.app/'
-const docsUrl = 'https://ios-emulator.capgo.app/docs/'
+const deviceApiDocsUrl = 'https://ios-emulator.capgo.app/docs/'
+const nativeBuildUrl = getRelativeLocaleUrl(locale, 'native-build')
+const phoneInstallUrl = getRelativeLocaleUrl(locale, 'phone-install')
+const cloudTerminalUrl = getRelativeLocaleUrl(locale, 'cloud-terminal')
+const mcpUrl = getRelativeLocaleUrl(locale, 'mcp')
+const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
+const registerUrl = getRelativeLocaleUrl(locale, 'register')
+
+const highlights = ['Real iOS & Android devices', 'One URL per session', 'MCP screen & tap control', 'No Mac or Xcode needed']
+
+const steps = [
+  {
+    title: 'Build in the cloud (or from your phone)',
+    body: 'Compile a Capacitor app with Capgo Cloud Build—from your laptop, CI pull requests, or straight from chat using Capgo Cloud Terminal.',
+  },
+  {
+    title: 'Launch from Builds > Simulators, CLI, or MCP',
+    body: 'Open your app’s Builds > Simulators tab in the Capgo console, boot directly from a saved build, or run bunx @capgo/cli@latest simulator start.',
+  },
+  {
+    title: 'Test visually in the browser or with an AI agent',
+    body: 'Every running simulator gets its own shareable URL. iOS sessions also expose a dedicated MCP endpoint so your AI agent can take screenshots, open apps, and tap through flows.',
+  },
+  {
+    title: 'Install on your real phone when ready',
+    body: 'Once it looks right in the simulator, send a signed direct install link with Phone Install or push live updates straight to installed devices.',
+  },
+]
+
+const workflowSnippet = [
+  { who: 'cli', text: 'bunx @capgo/cli@latest simulator start com.example.app --platform ios --json' },
+  { who: 'out', text: 'session ready → https://ios-emulator.capgo.app/s/<session-id>/' },
+  { who: 'mcp', text: 'POST https://ios-emulator.capgo.app/s/<session-id>/mcp → screenshot · tap · open_app' },
+  { who: 'cli', text: 'bunx @capgo/cli@latest simulator stop <session-id> com.example.app' },
+]
+
+const features = [
+  {
+    title: 'One URL per device',
+    body: 'Every simulator session runs on its own isolated URL. Open it in your browser, share it with a teammate or reviewer, or hand it to an AI agent. Stopping it ends the device.',
+  },
+  {
+    title: 'Launch from Builds > Simulators & PR builds',
+    body: 'Manage active and recent simulator sessions right inside your app’s Builds > Simulators sub-tab, or boot a saved iOS build directly from build history and pull request builds.',
+  },
+  {
+    title: 'AI agent control over MCP',
+    body: 'iOS simulator sessions expose a Streamable HTTP MCP server at /s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools for automated visual checks.',
+  },
+  {
+    title: 'iOS, tuned for fast startup',
+    body: 'Real Apple iOS Simulator running on Capgo Macs with background noise disabled—Siri, Spotlight, Photos, News, and iCloud stay off so sessions boot fast and stay responsive.',
+  },
+  {
+    title: 'Android, lean and predictable',
+    body: 'Cloud Android emulator configured with 1536 MB RAM, 2 cores, no audio, no snapshot bloat, and no boot animation so apps launch quickly.',
+  },
+  {
+    title: 'Same builder slots and minutes',
+    body: 'A running simulator uses one native builder slot and standard Capgo build minutes. Sessions stop automatically after inactivity so you never pay for forgotten devices.',
+  },
+]
+
+const faqs = [
+  {
+    question: 'Do I need a Mac to run an iOS simulator?',
+    answer:
+      'No. Capgo Cloud Simulators run real iOS Simulators on Capgo cloud Macs and stream them to a browser URL. You can test iOS builds from Windows, Linux, or even your phone.',
+  },
+  {
+    question: 'Can my AI agent see and tap the simulator screen?',
+    answer:
+      'Yes. Every cloud iOS simulator session exposes a Streamable HTTP MCP endpoint at https://ios-emulator.capgo.app/s/<session-id>/mcp authenticated with that session’s token. Agents can call screenshot, tap, open_app, home, lock, and snapshot. Read /simulator.md for the exact agent instructions.',
+  },
+  {
+    question: 'How do Cloud Simulators fit with Phone Install and Cloud Terminal?',
+    answer:
+      'They complete the zero-computer mobile loop. Your AI assistant builds the app in Cloud Terminal, pushes commits to GitHub, compiles it on Capgo Cloud Build using your per-app stored credentials, verifies it on a Cloud Simulator, and then sends you a direct Phone Install link for your iPhone or Android device.',
+  },
+  {
+    question: 'Can I boot a simulator from a pull request build?',
+    answer:
+      'Yes. Capgo can keep iOS pull request builds for the simulator so reviewers can open a saved build from Build History or Builds > Simulators without checking out the branch or running Xcode.',
+  },
+  {
+    question: 'How are simulator sessions billed?',
+    answer:
+      'A running simulator uses one builder slot and standard Capgo build minutes—the same pool included with your plan for native cloud builds. Stopping the session immediately frees the slot and stops billing; idle sessions also time out automatically.',
+  },
+]
+
+const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo Cloud Simulators',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  applicationSubCategory: 'Cloud iOS and Android device simulators for mobile apps and AI agents',
+  featureList: [
+    'Cloud iOS and Android simulators accessible from any browser URL',
+    'Launch from Builds > Simulators, saved PR builds, Capgo CLI, or hosted MCP',
+    'Per-session iOS MCP server for AI agent screenshots, taps, and app launches',
+    'Tuned fast-boot iOS and Android cloud environments with no Mac or Xcode needed',
+    'Uses existing Capgo builder slots and build minutes with automatic idle timeout',
+  ],
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqs,
+})
+
+const content = {
+  title,
+  description,
+  keywords: 'cloud iOS simulator, cloud Android emulator, test iOS app without Mac, Capacitor simulator cloud, AI agent iOS simulator MCP, PR build iOS simulator, Capgo Simulator',
+  image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png`,
+  ldJSON: createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareLdJson, {
+    includeOrganization: true,
+    additionalEntities: [faqLdJson],
+  }),
+}
+
+const relatedLinks = [
+  { label: 'Native cloud builds', href: nativeBuildUrl },
+  { label: 'Install on your phone from chat', href: phoneInstallUrl },
+  { label: 'Cloud terminal', href: cloudTerminalUrl },
+  { label: 'Capgo MCP', href: mcpUrl },
+  { label: 'Device API docs', href: deviceApiDocsUrl },
+  { label: 'Instructions for AI agents (/simulator.md)', href: '/simulator.md' },
+]
 ---
 
 <Layout content={content}>
-  <main class="bg-gray-950 text-white">
-    <section class="mx-auto max-w-5xl px-4 pt-20 pb-16 sm:px-6 lg:px-8">
-      <p class="text-sm font-semibold tracking-wide text-blue-300 uppercase">Simulator</p>
-      <h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">A device for every session.</h1>
-      <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-300">
-        Start iOS and Android simulators from Capgo. Each one has its own URL, so you can run many at once.
-        A running simulator takes one builder slot and uses build minutes, the same way a native build does.
-      </p>
-      <div class="flex flex-wrap gap-3 mt-8">
-        <a class="rounded-full bg-white px-5 py-3 text-sm font-semibold text-gray-950" href={consoleUrl}>Open the console</a>
-        <a class="rounded-full border border-white/20 px-5 py-3 text-sm font-semibold" href={getRelativeLocaleUrl(locale, 'native-build')}>Native builds</a>
+  <div class="cli bg-ad">
+    <section class="section hero bg-grid grain" id="top">
+      <div class="shell">
+        <div class="beta-badge">
+          <span class="dot"></span>
+          Cloud Simulators · iOS &amp; Android
+        </div>
+        <h1 class="hero-banner" aria-label="Real iOS and Android simulators in the cloud">
+          <span class="hbv-underlined">
+            <span class="hbv-u-name">A cloud device for every build</span>
+            <span class="hbv-u-rule"></span>
+          </span>
+        </h1>
+        <p class="lead hero-lead">
+          Boot real iOS and Android simulators straight from the Capgo console, saved PR builds, the CLI, or MCP. Every session gets its own browser URL—no Mac, no Xcode, no
+          Android Studio.
+        </p>
+        <div class="hero-ctas">
+          <div class="hero-cta-buttons">
+            <a class="btn btn-lg btn-primary" href={consoleUrl}>
+              Open Builds &gt; Simulators
+            </a>
+            <a class="btn btn-lg btn-ghost" href={nativeBuildUrl}>
+              Explore Native Builds
+            </a>
+          </div>
+          <p class="hero-cta-note">Uses your existing Capgo builder slots and build minutes. Auto-stops when idle.</p>
+        </div>
+        <div class="hero-meta">
+          {highlights.map((item) => (
+            <span>
+              <span class="check">✓</span>
+              {item}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
-    <section class="mx-auto grid max-w-5xl gap-4 px-4 pb-20 sm:grid-cols-3 sm:px-6 lg:px-8">
-      <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <h2 class="text-lg font-semibold">One URL per device</h2>
-        <p class="mt-2 text-sm leading-6 text-gray-300">Open, share, or hand the session to an agent. Stopping it ends the device.</p>
-      </article>
-      <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <h2 class="text-lg font-semibold">iOS, kept small</h2>
-        <p class="mt-2 text-sm leading-6 text-gray-300">Background work stays off: Siri, Spotlight, photos, News, and iCloud do not start.</p>
-      </article>
-      <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <h2 class="text-lg font-semibold">Android, kept smaller</h2>
-        <p class="mt-2 text-sm leading-6 text-gray-300">1536 MB RAM, 2 cores, no audio, no snapshot, and no boot animation.</p>
-      </article>
-    </section>
-    <section class="mx-auto max-w-5xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 class="text-2xl font-semibold">Start one from the CLI</h2>
-      <pre class="mt-4 overflow-x-auto rounded-2xl bg-black p-4 text-sm text-gray-100"><code>bunx @capgo/cli@latest simulator start com.example.app --platform ios
-bunx @capgo/cli@latest simulator stop &lt;session-id&gt; com.example.app</code></pre>
-      <p class="mt-4 text-sm text-gray-400">
-        The session page shows a Simulator badge. API details live at <a class="underline" href={docsUrl}>{docsUrl}</a>
-        Agents should read <a class="underline" href="/simulator.md">/simulator.md</a> and connect MCP to <code>/s/&lt;session-id&gt;/mcp</code>.
-      </p>
-      <SignupCta />
-    </section>
-  </main>
+  </div>
+
+  <section class="bg-[#1a1a1a] py-16 sm:py-20" aria-labelledby="sim-how-title">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div>
+        <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">How it works</p>
+        <h2 id="sim-how-title" class="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+          Test every build without a Mac or test fleet
+        </h2>
+        <ol class="mt-8 grid gap-3">
+          {steps.map((step, index) => (
+            <li class="rounded-lg border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
+              <span class="font-semibold text-white">
+                {index + 1}. {step.title}.
+              </span>{' '}
+              {step.body}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="flex min-w-0 flex-col gap-4">
+        <figure class="min-w-0 rounded-lg border border-white/10 bg-slate-950 p-4 sm:p-5" aria-label="Start and control a simulator from CLI and MCP">
+          <figcaption class="font-mono text-xs font-semibold tracking-wide text-slate-400 uppercase">CLI &amp; MCP session</figcaption>
+          <ul class="mt-4 grid gap-2.5">
+            {workflowSnippet.map((line) => (
+              <li class="flex items-start gap-3">
+                <span
+                  class:list={[
+                    'mt-0.5 w-11 shrink-0 rounded-md border px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold',
+                    line.who === 'cli' && 'border-emerald-300/20 bg-emerald-400/10 text-emerald-200',
+                    line.who === 'out' && 'border-white/10 bg-white/5 text-slate-300',
+                    line.who === 'mcp' && 'border-sky-300/20 bg-sky-400/10 text-sky-200',
+                  ]}
+                >
+                  {line.who}
+                </span>
+                <span class="min-w-0 font-mono text-sm leading-6 break-words text-slate-200">{line.text}</span>
+              </li>
+            ))}
+          </ul>
+        </figure>
+        <div class="rounded-lg border border-white/10 bg-white/[0.04] p-5 text-sm leading-6 text-slate-300">
+          <p class="font-mono text-xs font-semibold tracking-wide text-emerald-300 uppercase">For AI agents</p>
+          <p class="mt-2">
+            Point any MCP-capable agent at{' '}
+            <a class="font-mono text-emerald-300 underline underline-offset-4 [@media(hover:hover)]:hover:text-emerald-200" href="/simulator.md">
+              /simulator.md
+            </a>{' '}
+            to connect directly to <code class="font-mono text-slate-100">/s/&lt;session-id&gt;/mcp</code>. Full device API reference lives at{' '}
+            <a class="text-emerald-300 underline underline-offset-4 [@media(hover:hover)]:hover:text-emerald-200" href={deviceApiDocsUrl}>
+              ios-emulator.capgo.app/docs
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="sim-features-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Built for teams &amp; agents</p>
+      <h2 id="sim-features-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+        Fast cloud devices, wired into your build pipeline
+      </h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <article class="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+            <h3 class="text-lg font-semibold text-white">{feature.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">{feature.body}</p>
+          </article>
+        ))}
+      </div>
+      <div class="mt-8 rounded-lg border border-emerald-400/25 bg-emerald-500/[0.06] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <p class="font-mono text-xs font-semibold tracking-wide text-emerald-300 uppercase">Build everything from your phone</p>
+          <p class="mt-1 text-sm leading-6 text-slate-200">
+            Pair Cloud Simulators with Cloud Terminal, GitHub sync, per-app stored keys, and Phone Install to write, test, sign, and install native apps with zero computer.
+          </p>
+        </div>
+        <a
+          href={phoneInstallUrl}
+          class="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-300/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:mt-0 [@media(hover:hover)]:hover:bg-emerald-500/25"
+        >
+          See phone install →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#1a1a1a] py-16 sm:py-20" aria-labelledby="sim-faq-title">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h2 id="sim-faq-title" class="text-3xl font-semibold tracking-tight text-white">
+        Questions
+      </h2>
+      <div class="mt-8 divide-y divide-white/10 border-y border-white/10">
+        {faqs.map((faq) => (
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none text-base font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [&::-webkit-details-marker]:hidden">
+              <span class="flex items-start justify-between gap-4">
+                {faq.question}
+                <span class="font-mono text-emerald-300 group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </span>
+            </summary>
+            <p class="mt-3 text-sm leading-6 text-slate-300">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
+      <div>
+        <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Start</p>
+        <h2 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">Launch an iOS or Android simulator in seconds.</h2>
+        <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+          Open Builds &gt; Simulators in the Capgo console or connect the hosted MCP server to test builds without a Mac.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+        <a
+          href={registerUrl}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:bg-emerald-400"
+        >
+          Start a free trial
+        </a>
+        <a
+          href={pricingUrl}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [@media(hover:hover)]:hover:bg-white/10"
+        >
+          See plans
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-4xl px-6 pb-20">
+    <ConversionRelatedLinks title="Related" links={relatedLinks} />
+  </div>
 </Layout>

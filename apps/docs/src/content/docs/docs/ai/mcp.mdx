@@ -14,9 +14,9 @@ Capgo runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (M
 https://api.capgo.app/mcp
 ```
 
-- **Nothing to install.** Paste the URL into your MCP client.
-- **Streamable HTTP, stateless.** It works with any client that supports remote MCP servers.
-- **OAuth 2.1 sign-in.** Clients that support MCP authorization open the Capgo console so you can approve access. Clients without OAuth can send a Capgo API key instead.
+- **Available in OpenAI (ChatGPT) — and more marketplaces soon.** Connect Capgo directly in ChatGPT, or paste `https://api.capgo.app/mcp` into any client that supports remote MCP.
+- **Nothing to install.** Streamable HTTP, stateless, with the full [Capgo Skills](/skills/) library published through MCP.
+- **OAuth 2.1 with refresh tokens.** Clients that support MCP authorization open the Capgo console so you can approve access and stay connected automatically. Clients without OAuth can send a Capgo API key instead.
 
 <Aside type="note" title="Hosted or local?">
   The hosted server cannot read files on your computer. To package local files or run `doctor` and `probe`, use the [local CLI MCP server](/docs/cli/reference/mcp/) (`npx
@@ -46,6 +46,10 @@ Then run `/mcp` inside Claude Code and pick `capgo` to sign in.
 
 </TabItem>
 <TabItem label="ChatGPT">
+
+Capgo MCP is available directly in **OpenAI (ChatGPT)** (with additional AI marketplaces coming soon). Connect Capgo from ChatGPT Apps &amp; Connectors and sign in with OAuth when prompted.
+
+To add the server manually instead:
 
 1. In ChatGPT settings, open **Apps & Connectors** and turn on **Developer mode** under the advanced settings.
 2. Create a new connector, name it `Capgo`, and paste `https://api.capgo.app/mcp` as the server URL.
@@ -155,8 +159,9 @@ The hosted server exposes account tools in these areas:
 | MCP Events                | Subscribe to build, bundle, and updater failure spike events via signed HTTPS webhooks ([MCP Events](/docs/ai/mcp-events/)) |
 | Push notifications        | Notification settings, providers, campaigns, sending notifications, stats                                             |
 | Web app to mobile app     | Capacitor plan, plugin picks, design and store-review checklist, readiness check ([guide](/docs/ai/webapp-to-mobile/)) |
-| Cloud terminal            | Start a Linux workspace, run commands, read and write files, stop it ([guide](/docs/ai/cloud-terminal/))               |
-| Install on your phone     | GitHub code sync, iPhone registration, iOS signing, Android keystore, install links ([guide](/docs/ai/phone-install/)) |
+| Cloud terminal            | Start a dedicated Linux VM, run commands, read/write files, push/pull GitHub, stop it ([guide](/docs/ai/cloud-terminal/)) |
+| Cloud simulators          | Launch cloud iOS &amp; Android simulators with shareable URLs and per-session MCP screen control ([page](/simulator/))    |
+| Install on your phone     | GitHub code sync, iPhone registration, iOS signing, Android keystore, direct install links ([guide](/docs/ai/phone-install/)) |
 
 Each tool calls the [Capgo public API](/docs/public-api/) with the key from your session. Permissions (RBAC), rate limits, and audit logs behave exactly as they do for REST API calls with that key.
 

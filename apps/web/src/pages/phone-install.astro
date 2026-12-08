@@ -193,6 +193,7 @@ const content = {
 const relatedLinks = [
   { label: 'Install on your phone: docs', href: docsUrl },
   { label: 'Cloud terminal', href: terminalUrl },
+  { label: 'Cloud simulators', href: getRelativeLocaleUrl(locale, 'simulator') },
   { label: 'Hosted MCP server', href: mcpDocsUrl },
   { label: 'Native builds', href: getRelativeLocaleUrl(locale, 'native-build') },
   { label: 'Live updates', href: getRelativeLocaleUrl(locale, 'live-update') },
@@ -228,7 +229,7 @@ const relatedLinks = [
               Read the step-by-step guide
             </a>
           </div>
-          <p class="hero-cta-note">Works in Claude, ChatGPT and any client with remote MCP.</p>
+          <p class="hero-cta-note">Available in OpenAI (ChatGPT) — more marketplaces soon — plus Claude and any client with remote MCP.</p>
         </div>
         <div class="hero-meta">
           {needs.map((item) => (

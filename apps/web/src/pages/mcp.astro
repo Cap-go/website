@@ -16,6 +16,10 @@ const description = m.mcp_page_meta_description({}, { locale })
 
 const faqs = [
   {
+    question: 'Is Capgo MCP available in OpenAI (ChatGPT) and other marketplaces?',
+    answer: `Yes. Capgo MCP is available in OpenAI (ChatGPT) and is coming soon to other AI marketplaces. You can also connect ${HOSTED_MCP_URL} directly in Claude, Cursor, VS Code, Lovable, or any remote MCP client with OAuth 2.1 sign-in and automatic token refresh.`,
+  },
+  {
     question: 'Which URL do I paste into Claude, ChatGPT, or Cursor?',
     answer: `Paste ${HOSTED_MCP_URL} for account tools. Sign in with OAuth, or send Authorization: Bearer and a Capgo API key. https://capgo.app/mcp/ is this guide. https://capgo.app/mcp/public is the public docs server and cannot see your account.`,
   },
@@ -27,7 +31,7 @@ const faqs = [
   {
     question: 'Can the agent build an app if I have no computer?',
     answer:
-      'Yes, with the cloud terminal. capgo_start_terminal gives the agent a Linux workspace with Node.js, npm, git and curl. It builds the app there and uploads the bundle or native build input through the signed URLs the hosted server returns. Every plan includes terminal minutes, the trial includes 60, and extra minutes cost $0.01 each from usage credits. Sessions end after 10 idle minutes or at the plan session limit.',
+      'Yes, with the cloud terminal. capgo_start_terminal gives the agent an isolated Linux VM with Node.js 24, npm, git and curl, plus explicit GitHub code sync (capgo_terminal_git_push / capgo_terminal_git_pull). Every plan includes terminal minutes, the trial includes 60, and extra minutes cost $0.01 each from usage credits. Sessions end after 10 idle minutes or at the plan session limit.',
   },
   {
     question: 'Can I install the app on my phone without a computer?',
@@ -66,13 +70,15 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'Model Context Protocol servers for Capgo',
   featureList: [
-    'Hosted MCP server at api.capgo.app/mcp with OAuth or API key auth',
+    'Hosted MCP server at api.capgo.app/mcp, available in OpenAI (ChatGPT) and coming soon to other AI marketplaces',
+    'OAuth 2.1 with PKCE and rotating refresh tokens, or API key auth',
+    'Full Capgo Skills library published through MCP',
     'Local CLI MCP for bundle uploads, doctor, probe, and native builds',
     'Public docs MCP with no account access',
     'Observe, rollout, webhook, and MCP event tools',
-    'Read-only web-app-to-mobile planning tools',
-    'Cloud terminal: a Linux workspace agents drive from chat to build and ship apps',
-    'Install the native build on an iPhone or Android phone from a link, with no computer',
+    'Cloud iOS and Android simulator sessions and per-session MCP screen control',
+    'Cloud terminal: dedicated Linux VM with GitHub code sync driven from chat to build and ship apps',
+    'Install the native build on an iPhone or Android phone from a direct link, with no computer',
   ],
 })
 
@@ -94,12 +100,13 @@ const content = {
 
 const hostedMcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
 const cliUrl = getRelativeLocaleUrl(locale, 'capgo-cli')
-const heroMeta = ['OAuth or API key', 'Local server for project files', 'Same permissions as the API key']
+const heroMeta = ['Available in OpenAI · More marketplaces soon', 'OAuth 2.1 + refresh tokens', 'Full Capgo Skills included']
 
 const relatedLinks = [
   { label: m.mcp_page_links_hosted({}, { locale }), href: hostedMcpDocsUrl },
   { label: 'Phone install from chat', href: getRelativeLocaleUrl(locale, 'phone-install') },
   { label: 'Cloud terminal', href: getRelativeLocaleUrl(locale, 'cloud-terminal') },
+  { label: 'Cloud simulators', href: getRelativeLocaleUrl(locale, 'simulator') },
   { label: m.mcp_page_links_manifest({}, { locale }), href: '/.well-known/mcp.json' },
   { label: m.mcp_page_links_docs({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/cli/reference/mcp') },
   { label: m.mcp_page_links_skills({}, { locale }), href: getRelativeLocaleUrl(locale, 'skills') },
