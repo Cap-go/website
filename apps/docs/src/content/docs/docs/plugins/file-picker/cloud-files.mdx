@@ -12,11 +12,13 @@ sidebar:
 - **Readable local paths**: every returned `path` is a local copy your app can read right away, on iOS and Android.
 - **No frozen UI**: Android copies picked items on a background thread, so large cloud downloads never block the main thread.
 - **Partial results on iOS and Android**: if one item cannot be loaded, the other items still come back in `files`. The failed item is listed in `failures`. On web, `pickFiles({ readData: true })` rejects the whole call if the browser cannot read one of the files.
-- **Selection order kept**: `files` follow the order the user picked them in.
+- **Picker order kept**: `files` follow the order the picker returned the items in. A result is never reordered by how fast its copy finishes. On iOS media picks, that order is the order the user tapped the items only when you pass `ordered: true` (iOS 15+); without it the order is whatever the system picker returns.
 
 ## Set a copy timeout
 
-`copyTimeoutMs` is the maximum time each picked item may take to download and copy on native platforms. The default is `180000` (3 minutes) and the maximum is `600000` (10 minutes). Items that take longer are reported in `failures` with reason `timeout`. Web does not enforce this timeout.
+`copyTimeoutMs` is the maximum time each picked item may take to download and copy on native platforms. The default is `180000` (3 minutes) and the maximum is `600000` (10 minutes). Items that take longer are reported in `failures` with reason `timeout`. On iOS document picks, the time the system picker spends downloading a cloud item before it returns a local copy does not count toward this timeout. Web does not enforce this timeout.
+
+> `copyTimeoutMs` and `failures` are not in `@capgo/capacitor-file-picker` 9.0.1 or earlier. They require the first release after 9.0.1 that includes the cloud file changes, so upgrade to that release before using the examples below.
 
 ```typescript
 import { CapgoFilePicker } from '@capgo/capacitor-file-picker';
@@ -35,7 +37,7 @@ Each entry in `failures` has:
 
 | Field | Description |
 | --- | --- |
-| `index` | Zero-based index in the user's selection order |
+| `index` | Zero-based index of the item in the picker's returned order (the user's tap order on iOS media picks only when `ordered: true`) |
 | `name` | Optional. Display name when known. Missing or an empty string when the name could not be determined, for example for an Android item that timed out before its name was read |
 | `reason` | `gone`, `denied`, `transient` or `timeout` |
 | `message` | Human-readable detail |
