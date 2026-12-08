@@ -25,6 +25,7 @@ import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
 import { handleMtaStsRequest } from './mta-sts'
+import { handleNewsletterSubscribe, NEWSLETTER_PATH, type NewsletterEnv } from './newsletter'
 import { handleAuthorizationServerMetadataRequest, OAUTH_AUTHORIZATION_SERVER_PATH } from './oauth-discovery'
 import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mcp'
 import { handleReadmeBanner } from './readme-banner'
@@ -32,7 +33,7 @@ import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv, AffonsoEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -508,6 +509,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   const mtaStsResponse = handleMtaStsRequest(request)
   if (mtaStsResponse) return mtaStsResponse
   const pathname = new URL(request.url).pathname
+  if (pathname === NEWSLETTER_PATH) return handleNewsletterSubscribe(request, env)
   const agentSurface = await agentSurfaceResponse(request, env, pathname, ctx)
   if (agentSurface) return trackAICrawler(request, agentSurface, ctx)
   if (isGonePath(pathname)) {

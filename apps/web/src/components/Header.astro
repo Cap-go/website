@@ -44,6 +44,18 @@ const mobileProducts = [
         name: m.platform_native_build_name({}, { locale: Astro.locals.locale }),
         tagline: m.menu_native_build_tagline({}, { locale: Astro.locals.locale }),
       },
+      {
+        href: 'phone-install',
+        icon: 'device-phone-mobile',
+        name: 'Phone install',
+        tagline: 'From chat to phone, no laptop',
+      },
+      {
+        href: 'simulator',
+        icon: 'cpu-chip',
+        name: 'Cloud simulators',
+        tagline: 'iOS & Android in your browser',
+      },
     ],
   },
   {
@@ -68,6 +80,7 @@ const mobileProducts = [
     items: [
       { href: 'capgo-cli', icon: 'command-line', name: m.nav_capgo_cli({}, { locale: Astro.locals.locale }), tagline: m.menu_cli_tagline({}, { locale: Astro.locals.locale }) },
       { href: 'mcp', icon: 'arrows-right-left', name: m.nav_capgo_mcp({}, { locale: Astro.locals.locale }), tagline: m.menu_mcp_tagline({}, { locale: Astro.locals.locale }) },
+      { href: 'cloud-terminal', icon: 'command-line', name: 'Cloud terminal', tagline: 'Linux VM + GitHub sync for AI' },
       { href: 'skills', icon: 'sparkles', name: m.platform_skills_name({}, { locale: Astro.locals.locale }), tagline: m.menu_skills_tagline({}, { locale: Astro.locals.locale }) },
       { href: 'agents', icon: 'cpu-chip', name: m.nav_ai_agents({}, { locale: Astro.locals.locale }), tagline: m.menu_agents_tagline({}, { locale: Astro.locals.locale }) },
       {
