@@ -53,14 +53,13 @@ await PrivacyScreen.disable();
 
 // Run a flow where screenshots or previews are temporarily allowed.
 
-// Re-enable with the same options you use elsewhere. If you use
-// android.hideContentOnFocusLoss, pass it again: a bare enable() turns it off,
-// even when it is set in the Capacitor config.
-await PrivacyScreen.enable({
-  android: {
-    hideContentOnFocusLoss: true,
-  },
-});
+// Re-enable protection.
+await PrivacyScreen.enable();
+
+// Optional, only if you opted in to the Android Recents overlay elsewhere:
+// pass it again, because a bare enable() turns it off, even when it is set
+// in the Capacitor config.
+// await PrivacyScreen.enable({ android: { hideContentOnFocusLoss: true } });
 
 const { enabled } = await PrivacyScreen.isEnabled();
 console.log('Privacy screen enabled:', enabled);
