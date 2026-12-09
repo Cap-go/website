@@ -85,7 +85,7 @@ Capgo does **not** install or execute native code after review. See [Native Comp
 - New permissions, entitlements, or OS capabilities
 - A different product positioning than your listing describes
 
-Use [channels](/docs/live-updates/channels/) and [progressive rollouts](/docs/live-updates/progressive-rollouts/) to stage web bundles. Use `bundle upload --fail-on-incompatible` in CI when you want uploads to stop on native drift ([compatibility](/docs/live-updates/compatibility/)).
+Use [channels](/docs/live-updates/channels/) and [progressive rollouts](/docs/live-updates/progressive-rollouts/) to stage web bundles. After the channel has a recorded native baseline, use `bundle upload --fail-on-incompatible` in CI to stop uploads when native packages drift ([compatibility](/docs/live-updates/compatibility/)).
 
 ## What Capgo provides in the app
 
