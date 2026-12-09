@@ -104,12 +104,16 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with N
 
 ```text
 Start a Capgo cloud terminal for my app and pull my GitHub repository.
-This is a web app exported from Anything. Make it build as a static web app,
-call the API at https://api.yourapp.com, add Capacitor and the Capgo updater,
+This is a web app exported from Anything. Keep the Cloudflare build as it is.
+If the app has server routes, add a separate static build for the Capacitor
+mobile app only and point webDir at its output. Call the API at
+https://api.yourapp.com, add Capacitor and the Capgo updater,
 check mobile readiness, then push the changes to GitHub.
 ```
 
 The terminal reaches npm, GitHub and Capgo only, and deletes its files when the session ends, so the assistant pushes to GitHub before it stops. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
+
+Keep the Cloudflare deployment on its current build. If the app has server routes, the separate static build is for the Capacitor app only: use it wherever this guide says `npm run build` for the mobile app.
 
 **About the Anything mobile app.** Anything's [mobile docs](https://www.anything.com/docs/apps/mobile) say it generates Expo (React Native) code. Capgo builds Capacitor apps, which run your web app in a native shell, so the Expo project in the export is not used here. Start from the web app, and ask the assistant to apply the mobile checklist (safe areas, back button, offline states) so it feels native.
 
@@ -135,6 +139,8 @@ Once the app is live, web changes ship without a new review:
 
 ```bash
 npm run build
+# once, before the first upload: create the production channel and make it the default
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 

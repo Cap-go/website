@@ -66,7 +66,7 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 
 1. If you used the zip download, create a new **private** GitHub repository. Extract the zip locally, add `.env` and `env.json` to `.gitignore`, make sure no file holds real keys, then push the extracted files (not the zip).
 2. If you used GitHub sync, make the repository **private**.
-3. If Rocket already pushed files, clone locally and confirm `.env` and `env.json` with real values are not in the latest commit. If they are, rotate those keys and remove the files from history before you continue.
+3. If Rocket already pushed files, clone locally and check the full Git history, not just the latest commit, for `.env`, `env.json` or other files with real values (for example `git log --all -- .env env.json`). If any real key was ever committed, rotate it and remove the files from history before you continue.
 4. Add `.env` and `env.json` to `.gitignore` before any new commits.
 5. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
 
@@ -127,6 +127,8 @@ Your Cloudflare deployment keeps the server build, so a plain `npm run build` do
 ```bash
 # 1. Run the mobile static build from Step 4 (it writes the webDir folder)
 # 2. Upload that folder to the production channel
+# once, before the first upload: create the production channel and make it the default
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 

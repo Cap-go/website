@@ -94,7 +94,9 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux work
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
 3. Under that app's **Builds > Credentials**, save your GitHub repository and a fine-grained personal access token. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
-5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, make it build as a static web app, add Capacitor and the Capgo updater, and push the changes back."
+5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output, add Capacitor and the Capgo updater, and push the changes back."
+
+If the assistant adds a separate mobile static build, use it wherever this guide says `npm run build` for the mobile app. The Cloudflare deployment keeps its own build.
 
 The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_terminal_git_push`. Files in the terminal are deleted when the session ends, so it pushes to GitHub before stopping. The terminal can reach npm, GitHub and Capgo only, which is why the Cloudflare deploy runs from GitHub and not from the terminal. The [web app to mobile app guide](/docs/ai/webapp-to-mobile/) lists every step the assistant follows.
 
@@ -120,6 +122,8 @@ After the first store release, web changes do not need a new review. Build the w
 
 ```bash
 npm run build
+# once, before the first upload: create the production channel and make it the default
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
