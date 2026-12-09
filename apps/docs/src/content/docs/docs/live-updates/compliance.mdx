@@ -134,7 +134,7 @@ The native executable boundary is what Capgo enforces mechanically. Editorial ru
 | Same primary purpose; no storefront for other apps | Apple 3.3.1(B)(a) and (c) | Capgo channels route updates to **your** app IDs. They do not publish unrelated apps inside your binary. | Scope each release to the product you listed in the stores. |
 | No bypass of signing, sandbox, or documented APIs | Apple 3.3.1(A) and (B)(b) | Optional [bundle encryption](/docs/live-updates/encryption/) and checksum verification reject tampered archives. The updater does not bypass iOS or Android code signing for the native binary. | JavaScript you ship after OTA must still use public APIs only. |
 | No hidden or undisclosed major functionality | Apple 2.3.1(a) and 2.5.19; Google interpreted-code sentence | [Native compatibility](/docs/live-updates/compatibility/) checks warn when native dependencies change between bundles. Channels and rollouts support staged testing. | Ship material features through store review when policies require disclosure. |
-| Native changes through the store | Both platforms in practice | `resetWhenUpdate` can clear downloaded bundles when users install a new native build from the store. The CLI compatibility command fails CI when native packages drift. | Upload a new binary after `npx cap sync` or native plugin changes. |
+| Native changes through the store | Both platforms in practice | `resetWhenUpdate` can clear downloaded bundles when users install a new native build from the store. The CLI compatibility command fails CI when native packages drift. | Upload a new binary after `bunx cap sync` or native plugin changes. |
 
 ## What Capgo does to stay compliant
 
@@ -159,10 +159,40 @@ Capgo helps teams ship web-layer fixes quickly while keeping native releases on 
 
 Store policy is only one compliance lane. Capgo also documents:
 
-- **Data minimization and endpoints**: what `/updates`, `/channel_self`, and `/stats` store, in [HIPAA Compliance](/docs/live-updates/hipaa-compliance/) and [Data Location](/docs/live-updates/data-location/).
+- **Data minimization and endpoints**: see [Endpoint storage detail](#endpoint-storage-detail) below, [HIPAA Compliance](/docs/live-updates/hipaa-compliance/), and [Data Location](/docs/live-updates/data-location/).
 - **Encryption and signing**: [Encryption](/docs/live-updates/encryption/).
 - **Organizational controls**: [Organization Security](/docs/webapp/organization-security/).
 - **Trust artifacts**: [capgo.app/trust](https://capgo.app/trust/) and the [sub-processor list](https://capgo.app/subprocessors/).
+
+### Endpoint storage detail
+
+The updater uses up to three endpoints:
+
+- `updateUrl` (`/updates`) checks which bundle the device should receive. Required for Capgo Cloud live updates.
+- `channelUrl` (`/channel_self`) reads and updates device channel assignment.
+- `statsUrl` (`/stats`) sends update lifecycle and failure events. Set `statsUrl` to an empty string to disable those reports, or point it to a self-hosted endpoint. See [self-hosted statistics](/docs/plugins/updater/self-hosted/handling-stats/).
+
+Disabling `statsUrl` does not stop `/updates` or `/channel_self`. Those paths still need a stable app-scoped `device_id` for update routing and monthly active device billing.
+
+When `statsUrl` is enabled, Capgo can store:
+
+| Record | Stored fields |
+| ------ | ------------- |
+| Billing MAU | `device_id`, `app_id`, `org_id`, `timestamp` |
+| Device inventory | `device_id`, `app_id`, `updated_at`, `platform`, `plugin_version`, `os_version`, `version_build`, `version_name`, `is_prod`, `is_emulator`, `default_channel`, `key_id`, optional `custom_id`, optional request country code |
+| Stats event | `device_id`, `app_id`, `action`, `version_name`, `created_at` |
+
+When `statsUrl` is disabled but `updateUrl` remains enabled, Capgo can still store:
+
+| Record | Stored fields |
+| ------ | ------------- |
+| Billing MAU | `device_id`, `app_id`, `org_id`, `timestamp` |
+| Device inventory | `device_id`, `app_id`, `updated_at`, `platform`, `plugin_version`, `os_version`, `version_build`, `version_name`, `is_prod`, `is_emulator`, `default_channel`, `key_id`, optional `custom_id`, optional request country code |
+| Update-decision event | `device_id`, `app_id`, `action`, `version_name`, `created_at`; actions can include `get`, `noNew`, `missingBundle`, `cannotGetBundle`, platform/version blocking actions, and plan or channel errors |
+
+<Aside type="caution">
+For HIPAA-minimum deployments, do not send `custom_id`, disable `allow_device_custom_id` for the app, and do not send stats `metadata`. If you disable `statsUrl`, `/updates` still stores the billing and update-decision data listed above.
+</Aside>
 
 ## Official sources (retrieved 2026-12-09)
 
