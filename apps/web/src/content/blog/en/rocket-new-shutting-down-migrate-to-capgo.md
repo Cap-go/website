@@ -119,10 +119,15 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ## Step 6: Push fixes with Capgo live updates
 
+Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
+
 ```bash
-npm run build
+# 1. Run the mobile static build from Step 4 (it writes the webDir folder)
+# 2. Upload that folder to the production channel
 npx @capgo/cli@latest bundle upload --channel production
 ```
+
+If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production`.
 
 The Capgo SDK downloads the new bundle and loads it on the next restart. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
 
