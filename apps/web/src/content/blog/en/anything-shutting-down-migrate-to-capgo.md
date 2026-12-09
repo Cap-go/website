@@ -139,7 +139,7 @@ If your Anything app is already in the App Store, check whether you can publish 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
 
 Once the app is live, web changes ship without a new review:
 
