@@ -13,6 +13,8 @@ This page quotes the policies that matter for live updates, lists practical do a
 
 For quick answers, see the [FAQ](/docs/faq/#how-does-this-relate-to-the-appplay-store-review-process-or-policies). For telemetry, retention, and regulatory setup, see [HIPAA Compliance](/docs/live-updates/hipaa-compliance/), [Data Location](/docs/live-updates/data-location/), and [capgo.app/privacy](https://capgo.app/privacy/).
 
+<span id="apple-remote-code-execution-and-capgo"></span>
+
 ## Apple App Store
 
 Two Apple texts work together. The [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) (ADPLA) is the contract you accept. The [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) are what App Review applies at submission time.
@@ -134,7 +136,7 @@ The native executable boundary is what Capgo enforces mechanically. Editorial ru
 | Same primary purpose; no storefront for other apps | Apple 3.3.1(B)(a) and (c) | Capgo channels route updates to **your** app IDs. They do not publish unrelated apps inside your binary. | Scope each release to the product you listed in the stores. |
 | No bypass of signing, sandbox, or documented APIs | Apple 3.3.1(A) and (B)(b) | Optional [bundle encryption](/docs/live-updates/encryption/) and checksum verification reject tampered archives. The updater does not bypass iOS or Android code signing for the native binary. | JavaScript you ship after OTA must still use public APIs only. |
 | No hidden or undisclosed major functionality | Apple 2.3.1(a) and 2.5.19; Google interpreted-code sentence | [Native compatibility](/docs/live-updates/compatibility/) checks warn when native dependencies change between bundles. Channels and rollouts support staged testing. | Ship material features through store review when policies require disclosure. |
-| Native changes through the store | Both platforms in practice | `resetWhenUpdate` can clear downloaded bundles when users install a new native build from the store. The CLI compatibility command fails CI when native packages drift. | Upload a new binary after `bunx cap sync` or native plugin changes. |
+| Native changes through the store | Both platforms in practice | `resetWhenUpdate` can clear downloaded bundles when users install a new native build from the store. The compatibility check warns when native packages drift. Add `--fail-on-incompatible` to `bundle upload` to fail CI on drift. | Upload a new binary after `bunx cap sync` or native plugin changes. |
 
 ## What Capgo does to stay compliant
 
