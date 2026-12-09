@@ -40,7 +40,7 @@ Start with `pickFiles()` and the other core methods listed below.
 - `pickImages` - Pick one or more images from the gallery. Android/iOS only.
 - `pickVideos` - Pick one or more videos from the gallery. Android/iOS only.
 - `pickMedia` - Pick one or more images or videos from the gallery. Android/iOS only.
-- Cloud files - On iOS and Android, iCloud Drive, OneDrive, Google Drive and Google Photos items are copied to a readable local path, and items that fail are returned in `failures` with a `reason`. On web, `pickFiles({ readData: true })` rejects the whole call if a file cannot be read. See [Cloud files and partial failures](/docs/plugins/file-picker/cloud-files/).
+- Cloud files - On iOS and Android, iCloud Drive, OneDrive, Google Drive and Google Photos items are copied to a readable local path, and items that fail are returned in `failures` with a `reason`. On web, `pickFiles({ readData: true })` rejects the whole call if a file cannot be read. `failures` and `copyTimeoutMs` are not in 9.0.1 or earlier and require the first release after 9.0.1 that includes the cloud file changes. See [Cloud files and partial failures](/docs/plugins/file-picker/cloud-files/).
 
 ## Public API
 

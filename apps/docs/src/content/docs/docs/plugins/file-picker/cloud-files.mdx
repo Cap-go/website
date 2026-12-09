@@ -16,7 +16,14 @@ sidebar:
 
 ## Set a copy timeout
 
-`copyTimeoutMs` is the maximum time each picked item may take to download and copy on native platforms. The default is `180000` (3 minutes) and the maximum is `600000` (10 minutes). Items that take longer are reported in `failures` with reason `timeout`. On iOS document picks, the time the system picker spends downloading a cloud item before it returns a local copy does not count toward this timeout. Web does not enforce this timeout.
+`copyTimeoutMs` is the maximum time each picked item may take to download and copy on native platforms. The default is `180000` (3 minutes) and the maximum is `600000` (10 minutes). Items that take longer are reported in `failures` with reason `timeout`. Web does not enforce this timeout.
+
+On iOS, the timeout does not cover every step:
+
+- **Document picks (`pickFiles`)**: the system document picker imports each item, including any iCloud Drive or other cloud download from the Files app, before it hands the plugin a local copy. That import happens outside `copyTimeoutMs`, so a slow cloud download is not stopped or reported as `timeout`. The timer for each item starts once the picker returns, and covers reading the local copy and, when `readData` is true, encoding it as base64.
+- **Media picks (`pickImages`, `pickVideos`, `pickMedia`)**: the timer for each item starts when the plugin starts loading it from the photo picker, and covers the download, the local copy and, when `readData` is true, the base64 read.
+- **Video metadata**: duration, width and height are read after the file is loaded. That step is not interrupted, and the item is reported as `timeout` only if the budget has run out once it finishes.
+- When an item times out, the plugin stops waiting for it and reports it in `failures`, but a read that was already running may still finish in the background. Its result is discarded.
 
 > `copyTimeoutMs` and `failures` are not in `@capgo/capacitor-file-picker` 9.0.1 or earlier. They require the first release after 9.0.1 that includes the cloud file changes, so upgrade to that release before using the examples below.
 
