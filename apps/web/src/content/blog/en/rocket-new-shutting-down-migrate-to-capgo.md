@@ -113,6 +113,7 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
 ```bash
+npx @capgo/cli@latest login
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
@@ -126,10 +127,10 @@ Your Cloudflare deployment keeps the server build, so a plain `npm run build` do
 ```bash
 # 1. Run the mobile static build from Step 4 (it writes the webDir folder)
 # 2. Upload that folder to the production channel
-npx @capgo/cli@latest bundle upload --channel production
+npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
-If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production`.
+If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production --auto-bump`.
 
 The Capgo SDK downloads the new bundle and loads it on the next restart. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
 

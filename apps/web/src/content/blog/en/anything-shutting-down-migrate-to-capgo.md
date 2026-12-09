@@ -122,6 +122,7 @@ The terminal reaches npm, GitHub and Capgo only, and deletes its files when the 
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in the same cloud terminal session, then request the builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
+npx @capgo/cli@latest login
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
@@ -134,7 +135,7 @@ Once the app is live, web changes ship without a new review:
 
 ```bash
 npm run build
-npx @capgo/cli@latest bundle upload --channel production
+npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
 The Capgo SDK downloads the bundle and loads it on the next app restart. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).

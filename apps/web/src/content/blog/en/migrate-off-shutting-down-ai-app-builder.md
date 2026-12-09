@@ -107,6 +107,7 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in the same cloud terminal session, then request iOS and Android builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
+npx @capgo/cli@latest login
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
@@ -119,7 +120,7 @@ After the first store release, web changes do not need a new review. Build the w
 
 ```bash
 npm run build
-npx @capgo/cli@latest bundle upload --channel production
+npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
 The Capgo SDK in the app downloads the new bundle and loads it on the next restart. Use channels for staging and production. Native changes, such as adding a plugin, still need a new store build. See [live updates](/docs/live-updates/).
