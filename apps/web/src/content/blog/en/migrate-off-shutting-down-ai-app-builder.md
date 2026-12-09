@@ -84,7 +84,7 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 4. For the database, keep your existing Postgres and connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare.
 5. Point your domain at Cloudflare and check the site before the old host goes offline.
 
-The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version.
+The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version. Respond to OPTIONS preflight for those origins so the app can read API responses.
 
 ## Step 4: Open the project in the Capgo cloud terminal
 
@@ -104,11 +104,11 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
-3. Ask the assistant to request an iOS and an Android build from the cloud terminal, or run from your computer:
+3. Ask the assistant to request an iOS and an Android build from the cloud terminal, or run from your computer. Pull the latest GitHub changes into the converted project directory first:
 
 ```bash
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
 
 Apple rejects apps that are only a website in a frame (guideline 4.2), so add native value such as push notifications, biometrics or offline support. The [App Store guide](/blog/how-to-put-a-web-app-on-the-app-store/) covers the review rules.

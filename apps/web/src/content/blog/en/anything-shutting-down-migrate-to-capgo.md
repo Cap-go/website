@@ -90,6 +90,8 @@ Open `package.json` to see which framework your web app uses. You need it for th
 5. Upload your assets to storage you control and update the URLs.
 6. Point your domain at Cloudflare before January 4, and share the new address with your users.
 
+The mobile app calls the API by its full URL, not a relative path. Capacitor sends its WebView origin on requests, not the API hostname. In your API CORS settings, allow `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if needed, and handle OPTIONS preflight for those origins.
+
 ## Step 4: Open the project in the Capgo cloud terminal
 
 The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat. You do not need Xcode or a local setup.
@@ -117,11 +119,11 @@ The terminal reaches npm, GitHub and Capgo only, and deletes its files when the 
 
 1. Keep your Apple Developer account. Create a Google Play developer account if you do not have one.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to request the builds, or run:
+3. Ask the assistant to request the builds, or pull the latest GitHub changes into the converted project directory and run:
 
 ```bash
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
 
 If your Anything app is already in the App Store, check whether you can publish under the same Apple account and bundle ID so existing users get the update. Apple rejects apps that are only a website in a frame (guideline 4.2), so keep native features in the app. See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).

@@ -77,7 +77,7 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
 5. Point your custom domain at Cloudflare and test it before December 31.
 
-The mobile app needs the API at a full URL (for example `https://api.yourapp.com`). Next.js API routes do not run inside a Capacitor app, so keep them in the Cloudflare deployment and call them from the app.
+The mobile app needs the API at a full URL (for example `https://api.yourapp.com`). Next.js API routes do not run inside a Capacitor app, so keep them in the Cloudflare deployment and call them from the app. Capacitor sends its WebView origin on API requests. Allow `capacitor://localhost` on iOS and `https://localhost` on Android in CORS, plus your public web origin if needed, and handle OPTIONS preflight for those origins.
 
 ## Step 4: Open the project in the Capgo cloud terminal
 
@@ -108,11 +108,12 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to request the builds, or run:
+3. Run the mobile static build from Step 4 and `npx cap sync` so `webDir` exists in the native projects before the first store build.
+4. Ask the assistant to request the builds, or pull the latest GitHub changes into the converted project directory and run:
 
 ```bash
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
 
 Apple rejects apps that are only a website in a frame (guideline 4.2). See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
