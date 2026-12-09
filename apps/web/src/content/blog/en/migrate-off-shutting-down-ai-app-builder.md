@@ -99,7 +99,7 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux work
 
 If the assistant adds a separate mobile static build, use it wherever this guide says `npm run build` for the mobile app. The Cloudflare deployment keeps its own build.
 
-The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_terminal_git_push`. Files in the terminal are deleted when the session ends, so it pushes to GitHub before stopping. The terminal can reach npm, GitHub and Capgo only, which is why the Cloudflare deploy runs from GitHub and not from the terminal. The [web app to mobile app guide](/docs/ai/webapp-to-mobile/) lists every step the assistant follows.
+The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_terminal_git_push`. Files in the terminal are deleted when the session ends, so it pushes to GitHub before stopping. Cloudflare deploys each push from GitHub through Workers Builds (Step 3), so the assistant only needs to push. The [web app to mobile app guide](/docs/ai/webapp-to-mobile/) lists every step the assistant follows.
 
 ## Step 5: Build and ship iOS and Android with Capgo Build
 
@@ -109,8 +109,12 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
+`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
+
 ```bash
 npx @capgo/cli@latest login
+# first build only: set up build credentials
+npx @capgo/cli@latest build init
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```

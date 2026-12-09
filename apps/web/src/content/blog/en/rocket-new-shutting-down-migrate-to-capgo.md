@@ -99,7 +99,7 @@ config, and point webDir in capacitor.config at its output folder. Call the API 
 updater, check mobile readiness, then push the changes to GitHub.
 ```
 
-The terminal reaches npm, GitHub and Capgo only and deletes its files when the session ends, so the assistant pushes to GitHub before stopping. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
+The terminal deletes its files when the session ends, so the assistant pushes to GitHub before stopping. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
 
 **About Rocket Flutter apps.** Rocket's docs list Flutter for mobile apps. Capgo builds Capacitor apps from a web app, so a Flutter project is not covered here. Start from the Next.js web app.
 
@@ -112,8 +112,12 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
+`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
+
 ```bash
 npx @capgo/cli@latest login
+# first build only: set up build credentials
+npx @capgo/cli@latest build init
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```

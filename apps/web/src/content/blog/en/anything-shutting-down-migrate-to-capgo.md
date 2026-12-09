@@ -111,7 +111,7 @@ https://api.yourapp.com, add Capacitor and the Capgo updater,
 check mobile readiness, then push the changes to GitHub.
 ```
 
-The terminal reaches npm, GitHub and Capgo only, and deletes its files when the session ends, so the assistant pushes to GitHub before it stops. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
+The terminal deletes its files when the session ends, so the assistant pushes to GitHub before it stops. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
 
 Keep the Cloudflare deployment on its current build. If the app has server routes, the separate static build is for the Capacitor app only: use it wherever this guide says `npm run build` for the mobile app.
 
@@ -125,8 +125,12 @@ Keep the Cloudflare deployment on its current build. If the app has server route
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
+`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
+
 ```bash
 npx @capgo/cli@latest login
+# first build only: set up build credentials
+npx @capgo/cli@latest build init
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
 ```
