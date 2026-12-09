@@ -94,7 +94,7 @@ Start a Capgo cloud terminal for my app and pull my GitHub repository.
 This is a Next.js app exported from Rocket.new. Keep the Cloudflare deployment on
 the server build with API routes. For the Capacitor mobile build only, use a
 static export path or build step so you do not add output: export to the shared
-config. Call the API at https://api.yourapp.com, add Capacitor and the Capgo
+config, and point webDir in capacitor.config at its output folder. Call the API at https://api.yourapp.com, add Capacitor and the Capgo
 updater, check mobile readiness, then push the changes to GitHub.
 ```
 
