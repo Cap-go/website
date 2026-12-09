@@ -1,11 +1,11 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17430,
-  "releaseCount": 8786,
+  "versionCount": 17444,
+  "releaseCount": 8800,
   "closedIssueCount": 1844,
-  "mergedPullRequestCount": 11045,
-  "resolvedItemCount": 12889,
+  "mergedPullRequestCount": 11063,
+  "resolvedItemCount": 12907,
   "totalStars": 3260,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -147,10 +147,10 @@
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6169,
-      "releases": 1915,
+      "versionTags": 6182,
+      "releases": 1928,
       "closedIssues": 424,
-      "mergedPullRequests": 3146
+      "mergedPullRequests": 3161
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -480,10 +480,10 @@
       "url": "https://github.com/Cap-go/capacitor-appinsights",
       "stars": 9,
       "contributors": 3,
-      "versionTags": 70,
-      "releases": 39,
+      "versionTags": 71,
+      "releases": 40,
       "closedIssues": 0,
-      "mergedPullRequests": 63
+      "mergedPullRequests": 64
     },
     "Cap-go/capacitor-app-attest": {
       "url": "https://github.com/Cap-go/capacitor-app-attest",
@@ -1122,7 +1122,7 @@
       "versionTags": 46,
       "releases": 44,
       "closedIssues": 8,
-      "mergedPullRequests": 30
+      "mergedPullRequests": 32
     },
     "Cap-go/capacitor-screen-orientation": {
       "url": "https://github.com/Cap-go/capacitor-screen-orientation",
