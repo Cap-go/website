@@ -56,9 +56,11 @@ await PrivacyScreen.disable();
 // Re-enable protection.
 await PrivacyScreen.enable();
 
-// Optional, only if you opted in to the Android Recents overlay elsewhere:
-// pass it again, because a bare enable() turns it off, even when it is set
-// in the Capacitor config.
+// Optional, only if you opted in to the Android Recents overlay:
+// each enable() reads its options from that call only, so an enable()
+// without android: { hideContentOnFocusLoss: true } turns the overlay off,
+// even when the option is set in the Capacitor config. Pass the option
+// again on every re-enable.
 // await PrivacyScreen.enable({ android: { hideContentOnFocusLoss: true } });
 
 const { enabled } = await PrivacyScreen.isEnabled();

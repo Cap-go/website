@@ -45,7 +45,7 @@ await PrivacyScreen.enable({
 
 The same option can be set in the Capacitor config so it applies when the plugin loads with `enabled: true`.
 
-Each `enable()` call reads its options from that call only. A call without `hideContentOnFocusLoss: true`, such as the no-argument `enable()` after `disable()` above, turns the overlay off and leaves the Recents live tile unprotected. This is true even if you set the option in the Capacitor config. Pass `android: { hideContentOnFocusLoss: true }` on every `enable()` call, including each re-enable after `disable()`.
+Each `enable()` call reads its options from that call only, so an `enable()` without `android: { hideContentOnFocusLoss: true }` turns the overlay off, even when the option is set in the Capacitor config. That includes the no-argument `enable()` after `disable()` above, which leaves the Recents live tile unprotected. Pass the option again on every re-enable.
 
 ## hideContentOnFocusLoss
 
