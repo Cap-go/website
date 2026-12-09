@@ -62,12 +62,13 @@ From Rocket's [Code view docs](https://docs.rocket.new/build/editor/code/):
 
 Rocket's export includes environment templates with placeholder values (`.env` for web apps, `env.json` for mobile apps). Copy your real keys from the services they belong to and keep them out of git. Rocket also has its own [migration walkthrough](https://docs.rocket.new/help/migrate-to-vercel/code-download/).
 
-## Step 2: Check the repository on GitHub
+## Step 2: Set up the repository on GitHub
 
-1. Make the repository **private**.
-2. If Rocket already pushed files, clone locally and confirm `.env` and `env.json` with real values are not in the latest commit. If they are, rotate those keys and remove the files from history before you continue.
-3. Add `.env` and `env.json` to `.gitignore` before any new commits.
-4. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
+1. If you used the zip download, create a new **private** GitHub repository. Extract the zip locally, add `.env` and `env.json` to `.gitignore`, make sure no file holds real keys, then push the extracted files (not the zip).
+2. If you used GitHub sync, make the repository **private**.
+3. If Rocket already pushed files, clone locally and confirm `.env` and `env.json` with real values are not in the latest commit. If they are, rotate those keys and remove the files from history before you continue.
+4. Add `.env` and `env.json` to `.gitignore` before any new commits.
+5. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
 
 ## Step 3: Host the web app and API on Cloudflare
 
@@ -108,8 +109,8 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Run the mobile static build from Step 4 and `npx cap sync` so `webDir` exists in the native projects before the first store build.
-4. Ask the assistant to request the builds, or pull the latest GitHub changes into the converted project directory and run:
+3. Ask the assistant to request the builds from the cloud terminal. To build from your computer instead, pull the latest GitHub changes into the converted project directory first.
+4. In that directory, run the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials

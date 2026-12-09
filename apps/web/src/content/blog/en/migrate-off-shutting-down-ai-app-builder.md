@@ -104,7 +104,7 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
-3. Ask the assistant to request an iOS and an Android build from the cloud terminal, or run from your computer. Pull the latest GitHub changes into the converted project directory first:
+3. Ask the assistant to request an iOS and an Android build from the cloud terminal. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm run build` and `npx cap sync` there so the native projects have the latest web files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
