@@ -74,7 +74,7 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 
 1. Create a Worker connected to the repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
 2. Deploy the Next.js app with Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
-3. Add the values from your environment template as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+3. Add the real keys you collected in Step 1 as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/), using the variable names from your environment template. The template values are placeholders.
 4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
 5. Point your custom domain at Cloudflare and test it before December 31.
 
@@ -109,7 +109,7 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in the same cloud terminal session, then request the builds. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
+3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
 ```bash

@@ -63,7 +63,7 @@ Export the full project, not only the code. You need:
 - Source code
 - Database export
 - Uploaded files and assets
-- Secrets and environment variables (API keys, OAuth client IDs, payment keys)
+- Secrets and environment variables (API keys, OAuth client IDs, payment keys). Rocket.new exports contain placeholder values only, so copy the real keys from each service.
 - Your custom domain, if you bought it through the builder
 
 Each builder's guide lists its exact export path. Keep the zip somewhere safe and do not commit secrets to git.
@@ -107,7 +107,7 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
-3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in the same cloud terminal session, then request iOS and Android builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
+3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest login
