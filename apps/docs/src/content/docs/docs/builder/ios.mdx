@@ -649,6 +649,10 @@ By default, Capgo builds iOS apps for App Store distribution (TestFlight + App S
 Ad-hoc distribution is **not** the same as Enterprise (In-House) distribution. Enterprise distribution requires a separate Apple Developer Enterprise account and uses different provisioning profiles. Capgo currently supports `app_store` and `ad_hoc` modes only.
 </Aside>
 
+<Aside type="tip" title="No computer?">
+From a chat app, the hosted Capgo MCP can register your iPhone from a 7-day Safari link, create the distribution certificate and Ad Hoc profile from your Admin App Store Connect API key (saved in **Builds > Credentials**), and send a one-tap install link. See [Install your app on your phone from chat](/docs/ai/phone-install/).
+</Aside>
+
 ### When to use ad-hoc mode
 
 - You want to distribute IPAs directly to registered devices (no TestFlight)
@@ -684,7 +688,7 @@ Follow the same steps as [Provisioning profile](#provisioning-profile), but in s
 2. Click the `+` button
 3. Select **Ad Hoc** and click Continue
 4. Select your app and distribution certificate
-5. Select the devices you want to register
+5. Select the devices you want to register (testers can send a UDID from the [iOS UDID finder](https://capgo.app/tools/ios-udid-finder/) in Safari on the device)
 6. Name and download the profile
 
 ### Saving ad-hoc credentials

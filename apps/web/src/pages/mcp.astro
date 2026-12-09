@@ -16,6 +16,10 @@ const description = m.mcp_page_meta_description({}, { locale })
 
 const faqs = [
   {
+    question: 'Is Capgo MCP available in OpenAI (ChatGPT) and other marketplaces?',
+    answer: `Yes. Capgo MCP is available in OpenAI (ChatGPT) and is coming soon to other AI marketplaces. You can also connect ${HOSTED_MCP_URL} directly in Claude, Cursor, VS Code, Lovable, or any remote MCP client with OAuth 2.1 sign-in and automatic token refresh.`,
+  },
+  {
     question: 'Which URL do I paste into Claude, ChatGPT, or Cursor?',
     answer: `Paste ${HOSTED_MCP_URL} for account tools. Sign in with OAuth, or send Authorization: Bearer and a Capgo API key. https://capgo.app/mcp/ is this guide. https://capgo.app/mcp/public is the public docs server and cannot see your account.`,
   },
@@ -23,6 +27,16 @@ const faqs = [
     question: 'When do I need the local CLI server?',
     answer:
       'When the agent must read the project folder: upload a bundle, run doctor or probe, check compatibility against local native packages, or request a native build from that checkout. Start it with npx @capgo/cli@latest mcp after npx @capgo/cli@latest login. You can connect the hosted server and the local server at the same time.',
+  },
+  {
+    question: 'Can the agent build an app if I have no computer?',
+    answer:
+      'Yes, with the cloud terminal. capgo_start_terminal gives the agent an isolated Linux VM with Node.js 24, npm, git and curl, plus explicit GitHub code sync (capgo_terminal_git_push / capgo_terminal_git_pull). Every plan includes terminal minutes, the trial includes 60, and extra minutes cost $0.01 each from usage credits. Sessions end after 10 idle minutes or at the plan session limit.',
+  },
+  {
+    question: 'Can I install the app on my phone without a computer?',
+    answer:
+      'Yes. The agent builds the app in the cloud terminal and pushes code to the GitHub repository saved in Builds > Credentials (#code-sync). For iOS, capgo_get_ios_device_registration_link registers your iPhone from a 7-day Safari link and capgo_setup_ios_signing creates the certificate and Ad Hoc (or App Store) profiles from your Admin App Store Connect key in Builds > Credentials. For Android, capgo_setup_android_signing creates an RSA 2048 keystore server-side. After building with outputUploadEnabled: true, capgo_get_build_install_link returns an install link: a one-tap Install button on iPhone, or a direct APK download on Android.',
   },
   {
     question: 'How do I disconnect an agent?',
@@ -56,11 +70,15 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'Model Context Protocol servers for Capgo',
   featureList: [
-    'Hosted MCP server at api.capgo.app/mcp with OAuth or API key auth',
+    'Hosted MCP server at api.capgo.app/mcp, available in OpenAI (ChatGPT) and coming soon to other AI marketplaces',
+    'OAuth 2.1 with PKCE and rotating refresh tokens, or API key auth',
+    'Full Capgo Skills library published through MCP',
     'Local CLI MCP for bundle uploads, doctor, probe, and native builds',
     'Public docs MCP with no account access',
     'Observe, rollout, webhook, and MCP event tools',
-    'Read-only web-app-to-mobile planning tools',
+    'Cloud iOS and Android simulator sessions, with per-session MCP screen control on iOS',
+    'Cloud terminal: dedicated Linux VM with GitHub code sync driven from chat to build and ship apps',
+    'Install the native build on an iPhone or Android phone from a direct link, with no computer',
   ],
 })
 
@@ -82,10 +100,13 @@ const content = {
 
 const hostedMcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
 const cliUrl = getRelativeLocaleUrl(locale, 'capgo-cli')
-const heroMeta = ['OAuth or API key', 'Local server for project files', 'Same permissions as the API key']
+const heroMeta = ['Available in OpenAI · More marketplaces soon', 'OAuth 2.1 + refresh tokens', 'Full Capgo Skills included']
 
 const relatedLinks = [
   { label: m.mcp_page_links_hosted({}, { locale }), href: hostedMcpDocsUrl },
+  { label: 'Phone install from chat', href: getRelativeLocaleUrl(locale, 'phone-install') },
+  { label: 'Cloud terminal', href: getRelativeLocaleUrl(locale, 'cloud-terminal') },
+  { label: 'Cloud simulators', href: getRelativeLocaleUrl(locale, 'simulator') },
   { label: m.mcp_page_links_manifest({}, { locale }), href: '/.well-known/mcp.json' },
   { label: m.mcp_page_links_docs({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/cli/reference/mcp') },
   { label: m.mcp_page_links_skills({}, { locale }), href: getRelativeLocaleUrl(locale, 'skills') },

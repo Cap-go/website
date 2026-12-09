@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Third app ten days in review, two Support contacts unanswered">
+  <title>Third app ten days in review, two Support contacts unanswered</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="28" y="44" width="52" height="36" rx="8" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="38" y="62" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">&lt;48h</text>
+  <text x="34" y="74" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">app 1</text>
+  <rect x="88" y="44" width="52" height="36" rx="8" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="98" y="62" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">&lt;48h</text>
+  <text x="94" y="74" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">app 2</text>
+  <rect x="148" y="40" width="64" height="44" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="158" y="62" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7" font-weight="600">app 3</text>
+  <text x="154" y="76" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7">10+ days</text>
+  <rect x="232" y="48" width="64" height="88" rx="12" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <circle cx="264" cy="72" r="12" fill="none" stroke="#374151" stroke-width="2"/>
+  <text x="248" y="76" fill="#6B7280" font-family="system-ui,sans-serif" font-size="8">?</text>
+  <rect x="244" y="92" width="40" height="8" rx="4" fill="#374151"/>
+  <rect x="244" y="106" width="32" height="8" rx="4" fill="#374151" opacity="0.5"/>
+  <text x="236" y="124" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">no reply</text>
+  <rect x="40" y="112" width="88" height="28" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="48" y="130" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">Support x2</text>
+  <path d="M128 126 H148" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M196 126 H232" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="24" y="156" width="272" height="32" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="40" y="176" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="8">In Review, no message</text>
+</svg>

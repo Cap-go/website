@@ -20,9 +20,9 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
   '/compare/capgo-vs-appflow': '/alternatives/ionic-appflow/',
   '/compare/capgo-vs-expo': '/alternatives/expo/',
   '/compare/capgo-vs-codepush': '/alternatives/codepush/',
+  '/login': '/register/',
   '/best-ionic-live-update-service': '/best/capacitor-live-updates/',
   '/blog/ai': '/articles/',
-  '/blog/ai/': '/articles/',
   '/blog/setup-ci-and-cd-gitlab': '/blog/setup-ci-and-cd-in-gitlab/',
   '/blog/open-source-licecing': '/blog/open-source-licence/',
   '/blog/release-of-a-brand-new-capacitor-social-login': '/blog/capacitor-social-login-release/',
@@ -430,9 +430,13 @@ function decodePathnameForLookup(pathname: string): string {
   }
 }
 
+const LEGACY_PATH_REDIRECTS_NORMALIZED: Record<string, string> = Object.fromEntries(
+  Object.entries(LEGACY_PATH_REDIRECTS).map(([source, target]) => [normalizeLegacyLookupPath(source).normalize('NFC').toLowerCase(), target]),
+)
+
 /** Returns a canonical target path when `pathname` is a known legacy alias. */
 export function resolveLegacyPathRedirect(pathname: string): string | null {
   // URL.pathname is percent-encoded; map keys use decoded Unicode / spaces.
-  const key = normalizeLegacyLookupPath(decodePathnameForLookup(pathname))
-  return LEGACY_PATH_REDIRECTS[key] ?? null
+  const decoded = normalizeLegacyLookupPath(decodePathnameForLookup(pathname))
+  return LEGACY_PATH_REDIRECTS[decoded] ?? LEGACY_PATH_REDIRECTS_NORMALIZED[decoded.normalize('NFC').toLowerCase()] ?? null
 }

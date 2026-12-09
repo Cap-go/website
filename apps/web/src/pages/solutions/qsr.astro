@@ -11,6 +11,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -130,7 +131,7 @@ const content = { title, description, ldJSON }
 <Layout content={content}>
   <div class="product-hero">
     <!-- Hero Section -->
-    <section class="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="absolute top-0 left-1/2 h-full w-full max-w-6xl -translate-x-1/2">
           <div class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl"></div>
@@ -156,9 +157,17 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-300">{m.solutions_qsr_hero_subtitle({}, { locale })}</p>
 
           <SignupCta lead={m.signup_cta_lead_qsr_hero({}, { locale: Astro.locals.locale })} enterprise class="mt-8" />
+          <HeroProof class="mt-6" />
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="qsr" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials.qsr}
+    />
 
     <!-- The QSR Reality -->
     <section class="bg-gray-800 py-20">
@@ -276,7 +285,7 @@ const content = { title, description, ldJSON }
 
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           <!-- Ordering & Delivery -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-orange-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -292,7 +301,7 @@ const content = { title, description, ldJSON }
           </div>
 
           <!-- Loyalty & Rewards -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-yellow-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -308,7 +317,7 @@ const content = { title, description, ldJSON }
           </div>
 
           <!-- Store Locator & Pickup -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-green-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
@@ -320,7 +329,7 @@ const content = { title, description, ldJSON }
           </div>
 
           <!-- Personalized Promotions -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-purple-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -336,7 +345,7 @@ const content = { title, description, ldJSON }
           </div>
 
           <!-- In-Store Kiosks -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -352,7 +361,7 @@ const content = { title, description, ldJSON }
           </div>
 
           <!-- Multi-Brand Apps -->
-          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition-all hover:border-orange-500/50">
+          <div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 transition hover:border-orange-500/50">
             <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-red-500/20">
               <svg aria-hidden="true" class="h-7 w-7 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -610,7 +619,7 @@ const content = { title, description, ldJSON }
           </div>
           <div class="flex flex-col-reverse text-center">
             <dt class="mt-2 text-gray-400">{m.solutions_qsr_stat4({}, { locale })}</dt>
-            <dd class="text-4xl font-bold text-orange-400 lg:text-5xl">4.7K+</dd>
+            <dd class="text-4xl font-bold text-orange-400 lg:text-5xl">5.7K+</dd>
           </div>
         </dl>
       </div>
@@ -626,12 +635,6 @@ const content = { title, description, ldJSON }
       class="bg-gray-900 border-t border-white/10"
     />
 
-    <SolutionAppExample solution="qsr" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials.qsr}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_qsr_faq_title({}, { locale })}

@@ -44,3 +44,40 @@ test('the auth.md agent_auth block from the API is served unchanged', async () =
   }
   expect(await loadAuthorizationServerMetadata(fakeFetch({ [METADATA_URL]: [withAgentAuth] }))).toEqual(withAgentAuth)
 })
+
+test('falls back to secondary URL when primary fetch throws network or timeout error', async () => {
+  const fetchWithPrimaryError = async (url) => {
+    if (url === METADATA_URL) {
+      throw new DOMException('Timed out', 'TimeoutError')
+    }
+    return new Response(JSON.stringify(upstream), { status: 200 })
+  }
+
+  expect(await loadAuthorizationServerMetadata(fetchWithPrimaryError)).toEqual(upstream)
+})
+
+test('falls back to secondary URL when primary returns invalid JSON or non-object payload', async () => {
+  const fetchWithHtmlPrimary = async (url) => {
+    if (url === METADATA_URL) {
+      return new Response('<html>502 Bad Gateway</html>', { status: 200 })
+    }
+    return new Response(JSON.stringify(upstream), { status: 200 })
+  }
+  expect(await loadAuthorizationServerMetadata(fetchWithHtmlPrimary)).toEqual(upstream)
+
+  const fetchWithArrayPrimary = async (url) => {
+    if (url === METADATA_URL) {
+      return new Response('[]', { status: 200 })
+    }
+    return new Response(JSON.stringify(upstream), { status: 200 })
+  }
+  expect(await loadAuthorizationServerMetadata(fetchWithArrayPrimary)).toEqual(upstream)
+
+  const fetchWithNullPrimary = async (url) => {
+    if (url === METADATA_URL) {
+      return new Response('null', { status: 200 })
+    }
+    return new Response(JSON.stringify(upstream), { status: 200 })
+  }
+  expect(await loadAuthorizationServerMetadata(fetchWithNullPrimary)).toEqual(upstream)
+})

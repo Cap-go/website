@@ -45,6 +45,8 @@ jobs:
               - 'apps/shared/**'
               - 'scripts/**'
               - 'configs.json'
+              - 'seo-checker.config.json'
+              - '.oxlintrc.json'
               - 'package.json'
               - 'bun.lock'
               - '.github/workflows/test.yml'
@@ -56,13 +58,16 @@ jobs:
               - 'apps/web/public/**'
               - 'apps/web/src/config/plugins.ts'
               - 'configs.json'
+              - '.oxlintrc.json'
               - 'package.json'
               - 'bun.lock'
               - '.github/workflows/test.yml'
               - '.github/workflows/deploy-docs.yml'
             translation:
               - 'apps/translation-worker/**'
-              - 'apps/shared/translationReadiness*'
+              - 'apps/shared/**'
+              - 'apps/web/src/services/locale.ts'
+              - '.oxlintrc.json'
               - 'package.json'
               - 'bun.lock'
               - '.github/workflows/test.yml'
@@ -96,7 +101,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Cache Astro build
         uses: actions/cache@v5
         with:
@@ -141,7 +146,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Cache Astro build
         uses: actions/cache@v5
         with:
@@ -174,7 +179,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run ci:verify:translation
 
@@ -191,7 +196,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run ci:verify:outrank
 
@@ -208,7 +213,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run ci:verify:distrib
 

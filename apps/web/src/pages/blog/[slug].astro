@@ -1,5 +1,6 @@
 ---
 import Blog from '@/components/Blog.astro'
+import BlogCommunityModal from '@/components/BlogCommunityModal.astro'
 import BlogAuthorByline from '@/components/BlogAuthorByline.astro'
 import BlogEditorialByline from '@/components/BlogEditorialByline.astro'
 import BlogProductCta from '@/components/BlogProductCta.astro'
@@ -92,7 +93,13 @@ const alternateVersions = locales.map((locale) => {
 const { Content, headings } = await render(entry)
 // Takeaways: frontmatter first, else the post's own "Quick answer" paragraph, else hidden.
 const quickAnswer = entry.body?.match(/(?:^|\n)\*\*Quick answer:\*\*[ \t]*([\s\S]+?)(?=\r?\n[ \t]*\r?\n|$)/)?.[1]
-const quickAnswerText = quickAnswer ? striptags(quickAnswer).replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim() : ''
+const quickAnswerText = quickAnswer
+  ? striptags(quickAnswer)
+      .replace(/\*\*|`/g, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+  : ''
 // Answer first: keep only the first sentence of the quick answer so the box stays short.
 const quickAnswerLead = quickAnswerText.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? quickAnswerText
 const takeaways = entry.data.takeaways?.length ? entry.data.takeaways : quickAnswerLead && quickAnswerLead.length <= 400 ? [quickAnswerLead] : []
@@ -121,7 +128,7 @@ if (entry.data.title) content['title'] = entry.data.title
 if (entry.data.description) content['description'] = entry.data.description
 if (entry.data.head_image) {
   if (entry.data.head_image.startsWith('http')) content['image'] = entry.data.head_image
-  else content['image'] = `${Astro.locals.runtimeConfig.public.baseUrl}${entry.data.head_image || '/capgo_banner.webp'}`
+  else content['image'] = `${Astro.locals.runtimeConfig.public.baseUrl}${entry.data.head_image || '/capgo_banner.png'}`
 }
 if (entry.data.author) content['author'] = entry.data.author || 'Capgo'
 if (entry.data.keywords) content['keywords'] = entry.data.keywords.split(',') || []
@@ -140,6 +147,12 @@ if (entry.data.tag) {
 // Create improved ldJSON using helper function
 const articleUrl = new URL(getRelativeLocaleUrl(Astro.locals.locale, `/blog/${entry.data.slug}/`), Astro.locals.runtimeConfig.public.baseUrl).href
 
+const rawArticleBody =
+  striptags(entry.rendered?.html || '').trim() ||
+  striptags((entry.body || '').replace(/^import\s.+$/gm, '').replace(/```[\s\S]*?```/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim()
+
 const articleLdJson = createNewsArticleLdJson(Astro.locals.runtimeConfig.public, {
   title: entry.data.title,
   description: entry.data.description || '',
@@ -152,7 +165,7 @@ const articleLdJson = createNewsArticleLdJson(Astro.locals.runtimeConfig.public,
   authorImage: entry.data.author_image_url,
   keywords: entry.data.keywords ? entry.data.keywords.split(',').map((k) => k.trim()) : undefined,
   articleSection: entry.data.tag ? entry.data.tag.split(',')[0]?.trim() : undefined,
-  articleBody: striptags(entry.rendered?.html || ''),
+  articleBody: rawArticleBody,
   locale: Astro.locals.locale,
 })
 const faqItems = entry.data.faq
@@ -192,7 +205,10 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
               {breadcrumbs.slice(0, -1).map((crumb, index) => (
                 <li class="flex items-center gap-x-2">
                   {index > 0 && <span aria-hidden="true">/</span>}
-                  <a href={new URL(crumb.url).pathname} class="rounded-sm hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <a
+                    href={new URL(crumb.url).pathname}
+                    class="rounded-sm hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
                     {crumb.name}
                   </a>
                 </li>
@@ -310,11 +326,11 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
       <div class="my-12 text-center">
         <a
           href={getRelativeLocaleUrl(Astro.locals.locale, 'blog')}
-          class="group inline-flex items-center text-sm font-semibold text-white transition-all duration-200 hover:text-gray-200 hover:underline"
+          class="group inline-flex items-center text-sm font-semibold text-white transition duration-150 hover:text-gray-200 hover:underline"
         >
           {m.see_all_from_our_blog({}, { locale: Astro.locals.locale })}
           <svg
-            class="ml-1 h-5 w-5 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            class="ml-1 h-5 w-5 transition duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             viewBox="0 0 24 24"
             stroke="currentColor"
             stroke-width="2.5"
@@ -329,6 +345,7 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
       </div>
     </div>
   </div>
+  <BlogCommunityModal />
 </Layout>
 
 <script>
@@ -377,7 +394,7 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
     }
 
     const observeArticleTitles = () => {
-      const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6')
+      const headings = document.querySelectorAll(':is(h1,h2,h3,h4,h5,h6):not(dialog *)')
       let activeHeading = null
 
       for (let i = 0; i < headings.length; i++) {

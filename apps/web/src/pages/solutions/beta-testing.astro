@@ -11,6 +11,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -143,20 +144,6 @@ const content = { title, description, ldJSON }
   <div class="product-hero">
     <!-- Hero Section -->
     <section class="relative py-16 sm:py-20 lg:py-28">
-      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {Array.from({ length: 15 }).map(() => (
-          <div
-            class="absolute h-2 w-2 animate-pulse rounded-full bg-amber-500 opacity-20"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          />
-        ))}
-      </div>
-
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
         <div class="mb-6 flex justify-start sm:justify-center">
@@ -178,16 +165,24 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-6 max-w-3xl text-xl leading-relaxed text-pretty text-gray-300">{m.solutions_beta_testing_hero_subtitle({}, { locale })}</p>
 
           <SignupCta lead={m.signup_cta_lead_beta_testing_hero({}, { locale: Astro.locals.locale })} class="mt-10" />
+          <HeroProof class="mt-6" />
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="beta-testing" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials['beta-testing']}
+    />
 
     <!-- Features Grid -->
     <section id="beta-features" class="bg-gray-800 py-16 sm:py-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
           {features.map((feature, index) => (
-            <div class="flex flex-col rounded-2xl border border-gray-700 bg-gray-900 p-8 transition-all duration-300 hover:border-amber-500/50">
+            <div class="flex flex-col rounded-2xl border border-gray-700 bg-gray-900 p-8 transition duration-150 hover:border-amber-500/50">
               <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/15 ring-1 ring-amber-300/40">
                 <svg class="h-7 w-7 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={featureIcons[index]} />
@@ -335,12 +330,6 @@ const content = { title, description, ldJSON }
       </div>
     </section>
 
-    <SolutionAppExample solution="beta-testing" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials['beta-testing']}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_beta_testing_faq_title({}, { locale })}

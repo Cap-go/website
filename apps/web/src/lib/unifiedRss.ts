@@ -54,30 +54,35 @@ function resolveRepoRoot(): string {
 
 let docsGitLastModifiedCache: Map<string, string> | null = null
 
+function isFullGitRepository(gitBinary: string, cwd: string): boolean {
+  const shallow = spawnSync(gitBinary, ['rev-parse', '--is-shallow-repository'], { cwd, encoding: 'utf8' })
+  return shallow.status === 0 && shallow.stdout.trim() === 'false'
+}
+
+function parseGitLastModifiedOutput(stdout: string, map: Map<string, string>): void {
+  let currentDate: string | null = null
+  for (const line of stdout.split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed) continue
+    if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+      currentDate = trimmed
+      continue
+    }
+    if (currentDate && !map.has(trimmed)) map.set(trimmed, currentDate)
+  }
+}
+
 function loadDocsGitLastModifiedMap(): Map<string, string> {
   if (docsGitLastModifiedCache) return docsGitLastModifiedCache
   const map = new Map<string, string>()
-  if (!GIT_BINARY) {
-    docsGitLastModifiedCache = map
-    return map
-  }
-  const result = spawnSync(GIT_BINARY, ['log', '--format=%cI', '--name-only', '--', 'apps/docs/src/content/docs/docs'], {
-    cwd: resolveRepoRoot(),
-    encoding: 'utf8',
-    env: { LANG: 'C.UTF-8' },
-  })
-  if (result.status === 0 && result.stdout) {
-    let currentDate: string | null = null
-    for (const line of result.stdout.split('\n')) {
-      const trimmed = line.trim()
-      if (!trimmed) continue
-      if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
-        currentDate = trimmed
-        continue
-      }
-      if (!currentDate || map.has(trimmed)) continue
-      map.set(trimmed, currentDate)
-    }
+  const cwd = resolveRepoRoot()
+  if (GIT_BINARY && isFullGitRepository(GIT_BINARY, cwd)) {
+    const result = spawnSync(GIT_BINARY, ['log', '--format=%cI', '--name-only', '--', 'apps/docs/src/content/docs/docs'], {
+      cwd,
+      encoding: 'utf8',
+      env: { LANG: 'C.UTF-8' },
+    })
+    if (result.status === 0 && result.stdout) parseGitLastModifiedOutput(result.stdout, map)
   }
   docsGitLastModifiedCache = map
   return map
@@ -100,8 +105,9 @@ function stripMarkdown(value: string): string {
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
     .replace(/!\[[^[\]]*]\([^()]*\)/g, ' ')
-    .replace(/\[[^[\]]*]\([^()]*\)/g, ' ')
-    .replace(/[#>*_~|-]/g, ' ')
+    .replace(/\[([^[\]]*)]\([^()]*\)/g, '$1')
+    .replace(/^[ \t]*[-*+]\s+/gm, ' ')
+    .replace(/[#>*_~|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -195,12 +201,7 @@ function parseGithubReleaseRows(data: unknown): GithubReleaseRow[] {
   return data.filter((row): row is GithubReleaseRow => typeof row === 'object' && row !== null && !Array.isArray(row))
 }
 
-async function fetchGithubReleases(
-  repo: string,
-  perPage: number,
-  fetchImpl: typeof fetch,
-  deadlineMs = Number.POSITIVE_INFINITY,
-): Promise<GithubReleaseRow[] | null> {
+async function fetchGithubReleases(repo: string, perPage: number, fetchImpl: typeof fetch, deadlineMs = Number.POSITIVE_INFINITY): Promise<GithubReleaseRow[] | null> {
   if (Date.now() >= deadlineMs) return null
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -229,13 +230,8 @@ function firstStableReleaseItem(repo: string, rows: GithubReleaseRow[] | null): 
   return []
 }
 
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  mapper: (item: T) => Promise<R>,
-  deadlineMs = Number.POSITIVE_INFINITY,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length)
+async function mapWithConcurrency<T, R>(items: T[], concurrency: number, mapper: (item: T) => Promise<R>, deadlineMs = Number.POSITIVE_INFINITY): Promise<R[]> {
+  const results: Array<R | undefined> = new Array(items.length)
   let nextIndex = 0
 
   async function worker() {
@@ -248,7 +244,7 @@ async function mapWithConcurrency<T, R>(
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()))
-  return results
+  return results.filter((entry): entry is R => entry !== undefined)
 }
 
 function githubReleaseToItem(category: UnifiedRssCategory, repo: string, release: GithubReleaseRow): UnifiedRssItem | null {
@@ -294,17 +290,16 @@ export async function collectGithubReleaseRssItems(fetchImpl: typeof fetch = fet
 export function mergeUnifiedRssItems(sources: UnifiedRssItem[], cap = UNIFIED_RSS_ITEM_CAP): UnifiedRssItem[] {
   const byGuid = new Map<string, UnifiedRssItem>()
   for (const item of sources) {
+    if (Number.isNaN(item.pubDate.getTime())) continue
     const existing = byGuid.get(item.guid)
     if (!existing || existing.pubDate < item.pubDate) byGuid.set(item.guid, item)
   }
-  return [...byGuid.values()]
-    .filter((item) => !Number.isNaN(item.pubDate.getTime()))
-    .sort((left, right) => right.pubDate.getTime() - left.pubDate.getTime())
-    .slice(0, cap)
+  return [...byGuid.values()].sort((left, right) => right.pubDate.getTime() - left.pubDate.getTime()).slice(0, cap)
 }
 
-export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN): string {
-  const channelLink = `${siteOrigin}${UNIFIED_RSS_FEED_PATH}`
+export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN, feedPath = UNIFIED_RSS_FEED_PATH): string {
+  const siteLink = `${siteOrigin}/`
+  const selfLink = `${siteOrigin}${feedPath}`
   const itemXml = items
     .map((item) => {
       return `    <item>
@@ -319,10 +314,11 @@ export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN): 
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Capgo</title>
-    <link>${escapeXml(channelLink)}</link>
+    <link>${escapeXml(siteLink)}</link>
+    <atom:link href="${escapeXml(selfLink)}" rel="self" type="application/rss+xml" />
     <description>Capgo blog posts, documentation updates, product changelog, and Cap-go plugin releases.</description>
     <language>en</language>
     <lastBuildDate>${escapeXml(formatRssPubDate(new Date()))}</lastBuildDate>

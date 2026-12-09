@@ -11,6 +11,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -145,7 +146,7 @@ const content = { title, description, ldJSON }
 <Layout content={content}>
   <div class="product-hero">
     <!-- Hero Section with Problem Statement -->
-    <section class="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="absolute top-0 left-1/2 h-full w-full max-w-6xl -translate-x-1/2">
           <div class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl"></div>
@@ -176,6 +177,7 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-300">{m.solutions_production_updates_hero_subtitle({}, { locale })}</p>
 
           <SignupCta enterprise class="mt-8" />
+          <HeroProof class="mt-6" />
 
           <!-- Trust Badges -->
           <div class="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
@@ -213,6 +215,13 @@ const content = { title, description, ldJSON }
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="production-updates" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials['production-updates']}
+    />
 
     <!-- The Problem: Detailed Pain Point Section -->
     <section class="bg-gray-800 py-20">
@@ -665,7 +674,7 @@ const content = { title, description, ldJSON }
           </div>
           <div class="flex flex-col-reverse rounded-xl border border-gray-700 bg-gray-900 p-6 text-center">
             <dt class="text-sm text-gray-400">{m.solutions_stat_apps({}, { locale })}</dt>
-            <dd class="mb-2 text-4xl font-bold text-purple-400">4.7K+</dd>
+            <dd class="mb-2 text-4xl font-bold text-purple-400">5.7K+</dd>
           </div>
           <div class="flex flex-col-reverse rounded-xl border border-gray-700 bg-gray-900 p-6 text-center">
             <dt class="text-sm text-gray-400">{m.solutions_infra_api({}, { locale })}</dt>
@@ -684,7 +693,7 @@ const content = { title, description, ldJSON }
         </div>
 
         <div class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <a href={getRelativeLocaleUrl(locale, 'enterprise')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'enterprise')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20">
               <svg aria-hidden="true" focusable="false" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -699,7 +708,7 @@ const content = { title, description, ldJSON }
             <p class="mt-1 text-sm text-gray-400">{m.solutions_enterprise_tagline({}, { locale })}</p>
           </a>
 
-          <a href={getRelativeLocaleUrl(locale, 'solutions/startups')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'solutions/startups')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -711,7 +720,7 @@ const content = { title, description, ldJSON }
 
           <a
             href={getRelativeLocaleUrl(locale, 'solutions/solo-developers')}
-            class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50"
+            class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50"
           >
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -722,7 +731,7 @@ const content = { title, description, ldJSON }
             <p class="mt-1 text-sm text-gray-400">{m.solutions_solo_tagline({}, { locale })}</p>
           </a>
 
-          <a href={getRelativeLocaleUrl(locale, 'solutions/agencies')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'solutions/agencies')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -740,12 +749,6 @@ const content = { title, description, ldJSON }
       </div>
     </section>
 
-    <SolutionAppExample solution="production-updates" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials['production-updates']}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_production_updates_faq_title({}, { locale })}

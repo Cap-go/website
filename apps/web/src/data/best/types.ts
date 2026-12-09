@@ -1,3 +1,5 @@
+import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
+
 // Shape of one "Best [product] in [year]: the buyer's shortlist" page (/best/<slug>/), rendered by src/pages/best/[slug].astro.
 // Every factual claim about a third-party product must be verifiable on that product's own site, docs, or repository.
 // Never invent prices, ratings, review counts, or dates. Refresh `updatedAt` every 30-90 days after re-checking facts.
@@ -52,6 +54,8 @@ export interface BestShortlistPage {
   intro: string
   /** Exactly 5 bullets, 2-3 sentences each. */
   keyTakeaways: string[]
+  /** Optional Capgo vs vendor included-in-price tables (shown after key takeaways). */
+  valueForMoney?: IncludedInPriceBlock[]
   /** 200-300 words under "What <category> actually is (and what it is not)". */
   definition: { is: string[]; isNot: string[] }
   /** At least 4 objective, measurable criteria. */
@@ -88,6 +92,8 @@ export interface BestShortlistPage {
   }
   /** Linked about 10% down the page. */
   leadMagnet: BestShortlistLink & { text: string }
+  /** PNG or JPEG for og:image and twitter:image (never WebP, see AGENTS.md). */
+  socialImage: string
   /** Image CTAs with a button: `early` about 15% down the page, `final` as the very last block. */
   imageCtas: Record<'early' | 'final', { image: string; width: number; height: number; alt: string; title: string; text: string; button: BestShortlistLink }>
   /** Embedded about 30% down the page. */

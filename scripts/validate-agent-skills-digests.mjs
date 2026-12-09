@@ -40,6 +40,13 @@ async function main() {
     return
   }
 
+  // An empty registry would "pass" without checking a single digest.
+  if (registry.skills.length === 0) {
+    console.error('Agent skills registry has no skills: nothing was validated.')
+    process.exitCode = 1
+    return
+  }
+
   for (const [index, skill] of registry.skills.entries()) {
     if (!skill || typeof skill !== 'object' || typeof skill.url !== 'string' || typeof skill.digest !== 'string') {
       console.error(`Invalid agent skill entry at index ${index}: expected object with string "url" and "digest".`)

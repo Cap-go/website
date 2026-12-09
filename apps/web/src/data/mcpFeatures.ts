@@ -1,3 +1,10 @@
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, cloudTerminalSummary } from '@/data/cloudTerminalPlans'
+import { getPlans } from '@/lib/siteData'
+
+const terminal = cloudTerminalSummary(getPlans())
+const terminalSmallest = terminal.paid[0]
+const terminalLargest = terminal.paid[terminal.paid.length - 1]
+
 export interface McpFeature {
   id: string
   eyebrow: string
@@ -28,7 +35,7 @@ export const mcpFeatures: McpFeature[] = [
     id: 'releases',
     eyebrow: 'Apps, bundles, channels',
     title: 'List apps, prepare an upload, move a channel',
-    body: 'Everyday release work stays in chat: create an app, see which bundle a channel serves, pause a rollout, promote it, or roll it back. Uploading bytes from a folder still needs the local server.',
+    body: 'Everyday release work stays in chat: create an app, see which bundle a channel serves, pause a rollout, promote it, or roll it back. Uploading bytes from a folder still needs the local server or the cloud terminal.',
     points: [
       'App tools list, create, update, and delete apps, including store metadata.',
       'capgo_prepare_bundle_upload can create a version and signed upload URLs. If version_exists_ok is set and the version exists, the tool returns skipped and no URLs. Stop there. Do not upload, and do not call the complete step.',
@@ -108,6 +115,51 @@ export const mcpFeatures: McpFeature[] = [
     prompt: 'Turn this web app into an iOS and Android app. Show the plan and the app id first.',
     docsPath: 'docs/ai/webapp-to-mobile',
     docsLabel: 'Web app to mobile guide',
+  },
+  {
+    id: 'terminal',
+    eyebrow: 'Cloud terminal',
+    title: 'Build the app when there is no computer',
+    body: 'capgo_start_terminal gives the agent a dedicated, ephemeral Linux VM with Node.js 24, npm, git and curl. It writes code, pushes to your GitHub repo, runs npx @capgo/cli with your key, and ships live updates or native builds—nothing runs on your machine.',
+    points: [
+      'capgo_terminal_run_command runs one shell command as an unprivileged user (up to 120 seconds, no sudo or Docker) and returns exit code and output. capgo_terminal_write_file and capgo_terminal_read_file edit text files.',
+      'Sessions are creator-locked and inject your Capgo API key as CAPGO_TOKEN (dropped first at teardown). Connect GitHub once in Builds > Credentials (#code-sync) for AES-256-GCM encrypted root-only git push and pull.',
+      `A session ends after 10 idle minutes or at the plan session limit (${terminal.sessionLengthRange}), and its VM is destroyed. capgo_stop_terminal ends it early and stops the meter.`,
+      `Every plan includes terminal minutes, from ${terminalSmallest.minutes.toLocaleString('en-US')} a month on ${terminalSmallest.name} to ${terminalLargest.minutes.toLocaleString('en-US')} on ${terminalLargest.name}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each from usage credits. It needs build access on the app.`,
+    ],
+    prompt: 'I have no laptop. Build a tip calculator in the Capgo cloud terminal, push it to GitHub, and upload it to production.',
+    docsPath: 'docs/ai/cloud-terminal',
+    docsLabel: 'Cloud terminal guide',
+  },
+  {
+    id: 'simulators',
+    eyebrow: 'Cloud simulators',
+    title: 'Test on cloud iOS and Android devices',
+    body: 'Start real cloud iOS and Android simulators from Builds > Simulators, saved PR builds, the CLI, or MCP. Each session gets its own browser URL, and iOS sessions expose an MCP endpoint so your agent can look at the screen and tap through flows.',
+    points: [
+      'Launch from Builds > Simulators in the console, from saved build history, or with bunx @capgo/cli@latest simulator start.',
+      'iOS simulator sessions expose Streamable HTTP MCP at https://ios-emulator.capgo.app/s/<session-id>/mcp with screenshot, tap, open_app, home, lock, and snapshot tools.',
+      'Uses one native builder slot and standard build minutes, stopping automatically when idle.',
+      'Test iOS builds visually from Windows, Linux, or your phone—no Mac or Xcode needed.',
+    ],
+    prompt: 'Start a cloud iOS simulator for the latest build, take a screenshot, and verify the onboarding flow.',
+    docsPath: 'simulator',
+    docsLabel: 'Cloud simulators',
+  },
+  {
+    id: 'phone-install',
+    eyebrow: 'Install on your phone',
+    title: 'From a chat to an app on the phone',
+    body: 'The agent builds the app in the cloud terminal and Capgo Cloud Build compiles it. You install it from a link on your iPhone or Android phone. No computer, no TestFlight, no Expo Go.',
+    points: [
+      'capgo_terminal_git_push explicitly pushes code to the GitHub repo saved in Builds > Credentials (#code-sync), and capgo_terminal_git_pull restores it in a new session. The token is AES-256-GCM encrypted and passed only to root git in the sandbox.',
+      'capgo_get_ios_device_registration_link issues a 7-day Safari link (within Apple’s yearly limit of 100 iPhones per developer account, shared across apps). Then capgo_setup_ios_signing (ad_hoc or app_store) creates the certificate and profiles from the Admin App Store Connect key in Builds > Credentials.',
+      'capgo_setup_android_signing generates an RSA 2048 PKCS#12 keystore server-side (kept untouched on re-run) and returns its SHA-256 fingerprint.',
+      'capgo_get_build_install_link returns a signed install link: an over-the-air itms-services Install button on iPhone, or a direct APK download on Android.',
+    ],
+    prompt: 'I only have my iPhone. Build me a habit tracker app and install it on my phone.',
+    docsPath: 'docs/ai/phone-install',
+    docsLabel: 'Install on your phone guide',
   },
   {
     id: 'local',

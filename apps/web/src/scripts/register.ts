@@ -1,18 +1,49 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
+import {
+  exposeConversionExperiment,
+  generateCompliantStrongPassword,
+  PREFILL_EMAIL_SESSION_KEY,
+  REG_EXP_PASSWORD_ASSIST,
+  SELECTED_PLAN_SESSION_KEY,
+} from '@/lib/conversionExperiments'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
 
-const form = document.getElementById('registerForm')
+const form = document.getElementById('registerForm') as HTMLFormElement | null
 const email = document.getElementById('email') as HTMLInputElement
 const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
 
 let isSubmitting = false
 
-const NETWORK_ERROR_FALLBACK = 'We could not reach Capgo. Check your connection or VPN and tap Sign up again. If it keeps failing, email support@capgo.app.'
+const NETWORK_ERROR_FALLBACK = 'We could not reach Capgo. Check your connection or VPN and try again. If it keeps failing, email support@capgo.app.'
 const PASSWORD_REVEAL_LENGTH = 6
-const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then tap Sign up again.'
+const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then try again.'
+const INVALID_EMAIL_FALLBACK = 'Enter a valid email address, for example name@company.com.'
+
+// Localized copy rendered as hidden text nodes in register.astro.
+function pageText(id: string): string | undefined {
+  return document.getElementById(id)?.textContent?.trim() || undefined
+}
+
+// The button label says what is happening during the captcha wait, the request and the redirect,
+// so a slow signup never looks frozen.
+const submitLabel = submitButton?.textContent ?? ''
+// The disabled button is not announced, so the same text also goes to a polite live region.
+const submitStatus = document.getElementById('registerStatus')
+function setSubmitLabel(text: string | undefined) {
+  if (!submitButton || !text) return
+  submitButton.textContent = text
+  submitButton.setAttribute?.('aria-busy', 'true')
+  if (submitStatus) submitStatus.textContent = text
+}
+function restoreSubmitLabel() {
+  if (!submitButton) return
+  if (submitLabel) submitButton.textContent = submitLabel
+  submitButton.removeAttribute?.('aria-busy')
+  if (submitStatus) submitStatus.textContent = ''
+}
 
 // The rule checklist stays out of the way until a password is wrong: leaving the field with missing rules,
 // typing a full-length password that still misses one, or submitting. Once shown it ticks rules live and
@@ -46,6 +77,74 @@ password?.addEventListener?.('blur', () => {
 })
 
 const passwordToggle = document.getElementById('password-toggle') as HTMLButtonElement | null
+const passwordGenerateBtn = document.getElementById('password-generate-btn') as HTMLButtonElement | null
+const passwordGeneratedHint = document.getElementById('password-generated-hint') as HTMLElement | null
+const selectedPlanPill = document.getElementById('register-selected-plan-pill') as HTMLElement | null
+
+// Exp R3: upfront password rule pills on focus + 1-click strong password generator
+// Registered before email prefill so initial password focus reveals requirements immediately.
+const passwordAssistVariant =
+  typeof exposeConversionExperiment === 'function' && typeof REG_EXP_PASSWORD_ASSIST === 'string' ? exposeConversionExperiment(REG_EXP_PASSWORD_ASSIST) : 'control'
+
+if (passwordAssistVariant === 'treatment') {
+  if (passwordGenerateBtn) passwordGenerateBtn.hidden = false
+  password?.addEventListener?.('focus', () => {
+    if (!passwordRulesMet()) revealPasswordRules()
+  })
+  if (document?.activeElement === password && !passwordRulesMet()) revealPasswordRules()
+  passwordGenerateBtn?.addEventListener?.('click', () => {
+    if (!password || typeof generateCompliantStrongPassword !== 'function') return
+    password.value = generateCompliantStrongPassword()
+    password.removeAttribute?.('aria-invalid')
+    if (password.type === 'password') {
+      password.type = 'text'
+      passwordToggle?.setAttribute?.('aria-pressed', 'true')
+      passwordToggle?.setAttribute?.('aria-label', passwordToggle?.dataset?.labelHide ?? '')
+      passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.add('hidden')
+      passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
+    }
+    syncPasswordRules()
+    if (passwordGeneratedHint) {
+      passwordGeneratedHint.hidden = false
+    }
+    try {
+      ;(window as any).posthog?.capture('website_signup_password_generated')
+    } catch {}
+  })
+}
+
+// Exp R2 handoff: prefill email from ?email= or hero sessionStorage, and display selected plan badge from /pricing/
+try {
+  const urlEmail = new URLSearchParams(window.location?.search || '').get('email')?.trim() || ''
+  let storedEmail = ''
+  try {
+    const key = typeof PREFILL_EMAIL_SESSION_KEY === 'string' ? PREFILL_EMAIL_SESSION_KEY : 'capgo_prefill_email'
+    storedEmail = window.sessionStorage?.getItem(key)?.trim() || ''
+    if (storedEmail) window.sessionStorage?.removeItem(key)
+  } catch {}
+  const prefillEmail = urlEmail || storedEmail
+  if (prefillEmail && email && !email.value) {
+    email.value = prefillEmail
+    password?.focus?.()
+  }
+  const planKey = typeof SELECTED_PLAN_SESSION_KEY === 'string' ? SELECTED_PLAN_SESSION_KEY : 'capgo_selected_plan'
+  const rawPlan = window.sessionStorage?.getItem(planKey)
+  const isDirectOffer =
+    document?.documentElement?.dataset?.offer === 'direct' ||
+    (typeof getSignupAttributionForEvents === 'function' && getSignupAttributionForEvents()?.offer === 'direct')
+  if (isDirectOffer) {
+    window.sessionStorage?.removeItem(planKey)
+  } else if (rawPlan && selectedPlanPill) {
+    const parsedPlan = JSON.parse(rawPlan) as { plan?: string; billing?: string }
+    if (parsedPlan?.plan) {
+      const rawBilling = parsedPlan.billing === 'monthly' ? 'monthly' : 'yearly'
+      const billingLabel = rawBilling === 'monthly' ? pageText('registerBillingMonthly') || 'monthly' : pageText('registerBillingYearly') || 'yearly'
+      const tpl = pageText('registerSelectedPlanTemplate') || selectedPlanPill.dataset?.template || 'Selected: __PLAN__ (__BILLING__) · $0 due today'
+      selectedPlanPill.textContent = tpl.replace('__PLAN__', parsedPlan.plan).replace('__BILLING__', billingLabel)
+      selectedPlanPill.hidden = false
+    }
+  }
+} catch {}
 passwordToggle?.addEventListener('click', () => {
   const show = password.type === 'password'
   password.type = show ? 'text' : 'password'
@@ -60,6 +159,7 @@ passwordToggle?.addEventListener('click', () => {
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
+let captchaTimeoutReported = false
 
 function setCaptchaStatus(text: string | undefined) {
   if (!captchaStatus) return
@@ -71,6 +171,7 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
+    captchaTimeoutReported = false
     setCaptchaStatus(undefined)
     return
   }
@@ -78,8 +179,20 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     turnstile?.reset?.()
     return
   }
+  // A timeout means the interactive "Verify you are human" box was shown but not ticked in time. Turnstile
+  // (refresh-timeout=auto) already swaps in a fresh box and fires this again on every refresh while the tab stays
+  // open: report it once, point at the box, and do not reset (that only restarts the countdown).
+  if (kind === 'timeout') {
+    if (!captchaTimeoutReported) (window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: 'turnstile_timeout' })
+    captchaTimeoutReported = true
+    setCaptchaStatus((form as HTMLElement | null)?.dataset?.captchaRequired || CAPTCHA_REQUIRED_FALLBACK)
+    return
+  }
   captchaFailures++
-  ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  // Turnstile also retries errors on its own: stop reporting once the visitor is told what to change.
+  if (captchaFailures <= CAPTCHA_AUTO_RETRIES + 1) {
+    ;(window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: `turnstile_${kind}`, turnstile_code: code, attempt: captchaFailures })
+  }
   if (captchaFailures <= CAPTCHA_AUTO_RETRIES) {
     setCaptchaStatus(captchaStatus?.dataset.retrying)
     window.setTimeout(() => turnstile?.reset?.(), 1500)
@@ -153,15 +266,19 @@ form?.addEventListener('submit', async (e) => {
   ;(window as any).posthog?.capture('website_signup_submit')
   if (emailExistsAlert) emailExistsAlert.hidden = true
 
-  // Validate email format
-  if (!isValidEmail(email.value.trim())) {
+  // Pasted addresses often carry spaces: use the trimmed value everywhere.
+  const trimmedEmail = email.value.trim()
+  if (!isValidEmail(trimmedEmail)) {
+    email.setAttribute?.('aria-invalid', 'true')
+    email.focus?.()
     return Toastify({
-      text: 'Please enter a valid email address',
+      text: pageText('registerInvalidEmail') || INVALID_EMAIL_FALLBACK,
       style: {
         background: '#e7000b',
       },
     }).showToast()
   }
+  email.removeAttribute?.('aria-invalid')
 
   const passwordErrors = getPasswordRequirementErrors(password.value)
   if (passwordErrors.length > 0) {
@@ -180,10 +297,12 @@ form?.addEventListener('submit', async (e) => {
 
   isSubmitting = true
   submitButton.disabled = true
+  setSubmitLabel(pageText('registerSubmitting'))
   const captchaWidget = document.querySelector('.cf-turnstile')
   if (captchaWidget && !(await waitForCaptchaId())) {
     isSubmitting = false
     submitButton.disabled = false
+    restoreSubmitLabel()
     // The usual cause is an unticked "Verify you are human" box: point at it instead of suggesting a refresh that wipes the form.
     ;(window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'captcha_missing' })
     ;(captchaWidget as HTMLElement).scrollIntoView?.({ block: 'center', behavior: 'smooth' })
@@ -198,7 +317,7 @@ form?.addEventListener('submit', async (e) => {
     // Bounded inside getRegistrationDevice: a slow or failed parser download never blocks the signup.
     const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
     user = await registerUser({
-      email: email.value,
+      email: trimmedEmail,
       password: password.value,
       captcha_token: getCaptchaId() || undefined,
       ...device,
@@ -207,6 +326,7 @@ form?.addEventListener('submit', async (e) => {
   } catch (error) {
     isSubmitting = false
     submitButton.disabled = false
+    restoreSubmitLabel()
     ;(window as any).turnstile?.reset?.()
     const code = error instanceof RegisterApiError ? error.code : 'transport'
     ;(window as any).posthog?.capture('website_signup_error', { stage: 'auth', code })
@@ -227,24 +347,24 @@ form?.addEventListener('submit', async (e) => {
       },
     }).showToast()
   }
-  // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
-  await (window as any).capgoThirdParty?.ready(1500)
-  await trackOpenAIRegistration((user as any)?.user?.id)
-  if ((window as any).datafast) {
-    ;(window as any).datafast('signup', { email: email.value })
-  }
-  if ((window as any).posthog) {
-    ;(window as any).posthog.capture('user_signed_up', {
-      signup_confirmation: 'client',
-      email: email.value,
-      ...getSignupAttributionForEvents(),
-    })
-  }
-  if ((window as any).Affonso?.signup) {
-    ;(window as any).Affonso.signup({
-      email: email.value,
-      externalUserId: user.user.id,
-    })
+  // The account exists from here on: confirm it, and never let a tracker error keep the visitor on this page.
+  setSubmitLabel(pageText('registerRedirecting'))
+  try {
+    // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
+    await (window as any).capgoThirdParty?.ready(1500)
+    await trackOpenAIRegistration((user as any)?.user?.id)
+    if ((window as any).datafast) {
+      ;(window as any).datafast('signup', { email: trimmedEmail })
+    }
+    if ((window as any).posthog) {
+      ;(window as any).posthog.capture('user_signed_up', {
+        signup_confirmation: 'client',
+        email: trimmedEmail,
+        ...getSignupAttributionForEvents(),
+      })
+    }
+  } catch (error) {
+    console.error('Signup tracking failed', error)
   }
   const consoleUrl = new URL('https://console.capgo.app/login/')
   consoleUrl.searchParams.set('access_token', user.session.access_token)
@@ -253,3 +373,5 @@ form?.addEventListener('submit', async (e) => {
   await new Promise((resolve) => setTimeout(resolve, 400))
   window.location.href = consoleUrl.toString()
 })
+
+if (form) form.noValidate = true

@@ -7,6 +7,7 @@ import SolutionHowItWorks from '@/components/solutions/SolutionHowItWorks.astro'
 import SolutionFaq from '@/components/solutions/SolutionFaq.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import OfferText from '@/components/OfferText.astro'
 import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -203,6 +204,7 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
             <h1 class="mt-6 max-w-4xl text-4xl font-semibold text-white sm:text-5xl lg:text-6xl">{copy('solutions_webapp_to_mobile_h1')}</h1>
             <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300 sm:text-xl">{copy('solutions_webapp_to_mobile_lead')}</p>
             <SignupCta align="start" class="mt-8" />
+            <HeroProof align="start" class="mt-6" />
             <a href="#ai-agent" class="mt-4 inline-flex min-h-11 items-center text-base font-semibold text-cyan-300 hover:text-white hover:underline sm:text-sm">
               {copy('solutions_webapp_to_mobile_hero_mcp')}
             </a>
@@ -248,6 +250,9 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="webapp-to-mobile" />
+    <ProductTestimonials eyebrow={copy('solutions_testimonials_eyebrow')} title={copy('solutions_testimonials_title')} testimonials={solutionTestimonials['webapp-to-mobile']} />
 
     <section id="problem" class="bg-gray-950 py-16 sm:py-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -378,13 +383,12 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
               </button>
             </div>
             <pre class="max-h-[32rem] overflow-auto p-5 text-sm leading-7 whitespace-pre-wrap text-slate-200"><code>{aiInstructions}</code></pre>
+            <p class="sr-only" aria-live="polite" data-copy-prompt-status></p>
           </div>
         </div>
       </div>
     </section>
 
-    <SolutionAppExample solution="webapp-to-mobile" />
-    <ProductTestimonials eyebrow={copy('solutions_testimonials_eyebrow')} title={copy('solutions_testimonials_title')} testimonials={solutionTestimonials['webapp-to-mobile']} />
     <SolutionFaq
       eyebrow={copy('solutions_faq_eyebrow')}
       title={copy('solutions_webapp_to_mobile_faq_title')}
@@ -405,24 +409,40 @@ If the Capgo MCP is not connected or you cannot run local tools, create a clean 
 </Layout>
 
 <script>
-  async function copyPrompt(button: HTMLButtonElement): Promise<void> {
-    const value = button.dataset.copyPrompt
-    if (!value || !navigator.clipboard?.writeText) return
+  const statusRegion = document.querySelector<HTMLElement>('[data-copy-prompt-status]')
+  let statusTimer: number | undefined
 
-    const original = button.textContent || 'Copy prompt'
-
-    try {
-      await navigator.clipboard.writeText(value)
-      button.textContent = 'Copied'
-      window.setTimeout(() => {
-        button.textContent = original
-      }, 1800)
-    } catch {
-      button.textContent = original
-    }
+  function announceCopyPromptStatus(message: string) {
+    if (!statusRegion) return
+    statusRegion.textContent = message
+    if (statusTimer) window.clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => {
+      statusRegion.textContent = ''
+    }, 1800)
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((button) => {
-    button.addEventListener('click', () => copyPrompt(button))
+    const original = button.textContent?.trim() || 'Copy prompt'
+    let resetTimer: number | undefined
+
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copyPrompt
+      if (!value) return
+
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+        await navigator.clipboard.writeText(value)
+        button.textContent = 'Copied'
+        announceCopyPromptStatus('Copied to clipboard.')
+      } catch {
+        button.textContent = 'Copy failed'
+        announceCopyPromptStatus('Copy to clipboard failed.')
+      }
+
+      if (resetTimer) window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        button.textContent = original
+      }, 1800)
+    })
   })
 </script>

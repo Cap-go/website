@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2022-03-23T00:00:00.000Z
-updated_at: 2026-08-27T16:41:24.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /github_actions.webp
 head_image_alt: "Automatic build and release app with Github actions Capgo blog illustration"
 keywords: Github actions, CI/CD, automatic build, automatic release, mobile app updates
@@ -19,6 +19,8 @@ origin: human
 next_blog: automatic-capacitor-ios-build-github-action
 ---
 This tutorial focuses on the GitHub hosting, but you can adapt it with little tweak to any other CI/CD platform.
+
+This guide uploads web bundles. To build signed iOS and Android binaries in the cloud, see [Capgo Build](/native-build/) and how it compares in the [best Capacitor cloud build services](/best/capacitor-cloud-build/).
 
 ## Preface 
 

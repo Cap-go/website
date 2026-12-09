@@ -1,0 +1,409 @@
+---
+import '@/styles/cli-product.css'
+import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
+import Layout from '@/layouts/Layout.astro'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalSummary } from '@/data/cloudTerminalPlans'
+import { getPlans } from '@/lib/siteData'
+import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
+import { getRelativeLocaleUrl } from '@/services/links'
+import { HOSTED_MCP_URL } from '../../../shared/agentDiscovery'
+
+const locale = Astro.locals.locale
+const brand = Astro.locals.runtimeConfig.public.brand
+const title = `${brand} Cloud Terminal | Build mobile apps from a chat, no computer needed`
+const description =
+  'A Linux workspace your AI assistant drives through the Capgo MCP. It writes the code, builds the app and ships it as a live update or a native build, from Claude, ChatGPT or Cursor.'
+
+const docsUrl = getRelativeLocaleUrl(locale, 'docs/ai/cloud-terminal')
+const mcpDocsUrl = getRelativeLocaleUrl(locale, 'docs/ai/mcp')
+const phoneInstallUrl = getRelativeLocaleUrl(locale, 'phone-install')
+const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
+const overagePrice = `$${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)}`
+// Paid rows come from the same plan rows as /pricing; the trial cap is fixed in terminal_org_limits.
+const terminalSummary = cloudTerminalSummary(getPlans())
+const paidTerminalPlans = terminalSummary.paid
+const terminalPlanRows = [{ name: 'Free trial', ...CLOUD_TERMINAL_TRIAL }, ...paidTerminalPlans]
+const smallestPlan = paidTerminalPlans[0]
+const largestPlan = paidTerminalPlans[paidTerminalPlans.length - 1]
+
+const steps = [
+  {
+    title: 'Connect Capgo to your chat',
+    body: `Add ${HOSTED_MCP_URL} to Claude, ChatGPT, Cursor or any client with remote MCP. Sign in with your Capgo account. Nothing to install.`,
+  },
+  {
+    title: 'Describe the app',
+    body: 'Say what you want in plain words. The assistant plans the Capacitor app and asks you to confirm the name and app ID.',
+  },
+  {
+    title: 'The assistant builds it',
+    body: 'It starts a cloud terminal, scaffolds the project, installs packages, writes the code and runs the build, one command at a time.',
+  },
+  {
+    title: 'It ships through Capgo',
+    body: 'It uploads the bundle as a live update, or sends the project to Capgo Cloud Build for an iOS or Android binary. Open it on a cloud simulator, or install it directly on your iPhone or Android phone from a link.',
+  },
+]
+
+const transcript = [
+  { who: 'you', text: 'I only have my phone. Build a tip calculator app and put it on the production channel of com.example.tips.' },
+  { who: 'tool', text: 'capgo_start_terminal → session 7f3c… ready, /workspace/project' },
+  { who: 'tool', text: 'capgo_terminal_run_command → npm create vite@latest web -- --template vanilla-ts' },
+  { who: 'tool', text: 'capgo_terminal_write_file → web/src/main.ts (tip, split and total)' },
+  { who: 'tool', text: 'capgo_terminal_run_command → cd web && npm install @capacitor/core @capgo/capacitor-updater && npm run build' },
+  { who: 'tool', text: 'capgo_terminal_run_command → cd web && npx @capgo/cli@latest bundle zip com.example.tips --path dist --for-upload --json' },
+  { who: 'tool', text: 'capgo_prepare_bundle_upload → signed URL · curl PUT from the terminal · capgo_complete_bundle_upload' },
+  { who: 'agent', text: 'Version 1.0.0 is live on production. I stopped the terminal, so billing ended after 6 minutes.' },
+]
+
+const features = [
+  {
+    title: 'A dedicated Linux VM',
+    body: 'Each session runs on its own ephemeral Linux VM with Node.js 24, npm, npx, git and curl in /workspace/project. Commands run as an unprivileged user (no sudo, no Docker).',
+  },
+  {
+    title: 'GitHub Code Sync built in',
+    body: 'Save your GitHub repository and fine-grained token once in Builds > Credentials (#code-sync). Capgo encrypts it with AES-256-GCM and exposes it only to root git for capgo_terminal_git_push and capgo_terminal_git_pull.',
+  },
+  {
+    title: 'Creator-locked with your Capgo key',
+    body: 'Only the caller who created the session can run commands or sync git. Your Capgo API key is injected as CAPGO_TOKEN so npx @capgo/cli works with your exact RBAC permissions, and is dropped first at teardown.',
+  },
+  {
+    title: 'Ends on its own',
+    body: `After 10 idle minutes or at the longest session of your plan (${terminalSummary.sessionLengthRange}). Then the VM and all unsaved files are destroyed.`,
+  },
+  {
+    title: 'Minutes included in every plan',
+    body: `From ${smallestPlan.minutes.toLocaleString('en-US')} minutes a month on ${smallestPlan.name} to ${largestPlan.minutes.toLocaleString('en-US')} on ${largestPlan.name}. Past that, $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} a minute from credits. Stopping the terminal stops the meter.`,
+  },
+  {
+    title: 'Per-app stored keys & audit logs',
+    body: 'Requires build access on the app, uses per-app stored signing credentials for Cloud Builds automatically, and logs every call with standard Capgo RBAC and rate limits.',
+  },
+]
+
+const limits = [
+  ['System', 'Dedicated ephemeral Linux VM, Node.js 24, npm, npx, git, curl (unprivileged capgo user, no sudo or Docker)'],
+  ['Session', `10 minutes idle, ${terminalSummary.sessionLengthRange} at most depending on the plan`],
+  ['One command', '120 seconds, 256 KiB of output'],
+  ['One file write', '1 MiB of text'],
+  ['GitHub sync', 'AES-256-GCM encrypted token passed only to root git (capgo_terminal_git_push / capgo_terminal_git_pull)'],
+  ['Running sessions', `${terminalSummary.sessionCountRange} per organization depending on the plan`],
+  ['Access', 'Build permission on the app, creator-locked session, and a plan, trial or credits on the organization'],
+]
+
+const faqs = [
+  {
+    question: 'Do I need a computer?',
+    answer: 'No. A chat app that supports remote MCP servers, such as Claude or ChatGPT, is enough. The assistant does the work in the cloud terminal and ships it through Capgo.',
+  },
+  {
+    question: 'Can it build iOS apps without a Mac?',
+    answer:
+      'Yes. The terminal packages the project and Capgo Cloud Build compiles it on Capgo Macs. Save an Admin App Store Connect API key once in Builds > Credentials (#signing-credentials), register your iPhone from a 7-day Safari link, and Capgo creates the signing files server-side. Then open the build on a Capgo cloud simulator or install it on your iPhone from a link.',
+  },
+  {
+    question: 'What happens to my files when the session ends?',
+    answer:
+      'Unsaved files are deleted with the container. Save a GitHub repository and token once in Builds > Credentials (#code-sync): capgo_terminal_git_push explicitly pushes changes before you end the session, and capgo_terminal_git_pull restores them in a new session. You can also ship the result as a bundle or a native build before the session ends.',
+  },
+  {
+    question: 'Which tools does the assistant use?',
+    answer:
+      'capgo_start_terminal, capgo_terminal_run_command, capgo_terminal_write_file, capgo_terminal_read_file and capgo_stop_terminal on the hosted Capgo MCP. The same actions are REST endpoints under /build/terminal on the Capgo API. capgo_terminal_git_push and capgo_terminal_git_pull sync the code with your GitHub repository.',
+  },
+  {
+    question: 'How much does it cost?',
+    answer: `Every plan includes terminal minutes each month: ${terminalSummary.minutesByPlan}. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes}. Extra minutes cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} each, paid from usage credits you buy in the console.`,
+  },
+  {
+    question: 'What happens when the included minutes run out?',
+    answer:
+      'With usage credits, the terminal keeps working and each extra minute is taken from the credits. Without credits, running sessions finish but no new session starts until the next billing cycle, an upgrade or a credit purchase.',
+  },
+]
+
+const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo Cloud Terminal',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  applicationSubCategory: 'Cloud development environment for AI agents',
+  featureList: [
+    'Dedicated ephemeral Linux VM with Node.js 24, npm, npx, git and curl',
+    'Driven from chat through the hosted Capgo MCP (available in OpenAI / ChatGPT and any remote MCP client)',
+    'Built-in GitHub code sync with AES-256-GCM encrypted token passed only to root git',
+    'Creator-locked session with your Capgo key injected for npx @capgo/cli',
+    'Minutes included in every plan, then $0.01 per minute from credits',
+  ],
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqs,
+})
+
+const content = {
+  title,
+  description,
+  keywords: 'cloud terminal, AI app builder, build mobile app from chat, Capgo MCP, Capacitor, no-code mobile app, Claude MCP, ChatGPT MCP',
+  image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png`,
+  ldJSON: createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareLdJson, {
+    includeOrganization: true,
+    additionalEntities: [faqLdJson],
+  }),
+}
+
+const relatedLinks = [
+  { label: 'Cloud terminal docs', href: docsUrl },
+  { label: 'Hosted MCP server', href: mcpDocsUrl },
+  { label: 'Capgo MCP', href: getRelativeLocaleUrl(locale, 'mcp') },
+  { label: 'Web app to mobile app with AI', href: getRelativeLocaleUrl(locale, 'docs/ai/webapp-to-mobile') },
+  { label: 'Install the app on your phone', href: getRelativeLocaleUrl(locale, 'phone-install') },
+  { label: 'Cloud simulator', href: getRelativeLocaleUrl(locale, 'simulator') },
+  { label: 'Native builds', href: getRelativeLocaleUrl(locale, 'native-build') },
+  { label: 'Instructions for agents', href: '/cloud-terminal.md' },
+]
+---
+
+<Layout content={content}>
+  <div class="cli bg-ad">
+    <section class="section hero bg-grid grain" id="top">
+      <div class="shell">
+        <div class="beta-badge">
+          <span class="dot"></span>
+          Cloud terminal · New
+        </div>
+        <h1 class="hero-banner" aria-label="Build mobile apps from a chat">
+          <span class="hbv-underlined">
+            <span class="hbv-u-name">Build mobile apps from a chat</span>
+            <span class="hbv-u-rule"></span>
+          </span>
+        </h1>
+        <p class="lead hero-lead">
+          No laptop, no Xcode, no terminal. Your AI assistant gets a Linux workspace through the Capgo MCP. It writes the app, builds it, and ships it as a live update or a native
+          build.
+        </p>
+        <div class="hero-ctas">
+          <div class="hero-cta-buttons">
+            <a class="btn btn-lg btn-primary" href={mcpDocsUrl}>
+              Connect the Capgo MCP
+            </a>
+            <a class="btn btn-lg btn-ghost" href={docsUrl}>
+              Read the docs
+            </a>
+          </div>
+          <p class="hero-cta-note">Available in OpenAI (ChatGPT) — coming soon to more marketplaces — plus Claude, Cursor, VS Code, and any remote MCP client.</p>
+        </div>
+        <div class="hero-meta">
+          {['Nothing to install', 'GitHub code sync built in', 'Minutes included in every plan'].map((item) => (
+            <span>
+              <span class="check">✓</span>
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="bg-[#1a1a1a] py-16 sm:py-20" aria-labelledby="ct-how-title">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div>
+        <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">How it works</p>
+        <h2 id="ct-how-title" class="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+          From a sentence to an app on a channel
+        </h2>
+        <ol class="mt-8 grid gap-3">
+          {steps.map((step, index) => (
+            <li class="rounded-lg border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
+              <span class="font-semibold text-white">
+                {index + 1}. {step.title}.
+              </span>{' '}
+              {step.body}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <figure class="min-w-0 rounded-lg border border-white/10 bg-slate-950 p-4 sm:p-5" aria-label="Example conversation">
+        <figcaption class="font-mono text-xs font-semibold tracking-wide text-slate-400 uppercase">Example session</figcaption>
+        <ul class="mt-4 grid gap-2">
+          {transcript.map((line) => (
+            <li class="flex items-start gap-3">
+              <span
+                class:list={[
+                  'mt-0.5 w-12 shrink-0 rounded-md border px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold',
+                  line.who === 'you' && 'border-emerald-300/20 bg-emerald-400/10 text-emerald-200',
+                  line.who === 'tool' && 'border-white/10 bg-white/5 text-slate-300',
+                  line.who === 'agent' && 'border-sky-300/20 bg-sky-400/10 text-sky-200',
+                ]}
+              >
+                {line.who}
+              </span>
+              <span class:list={['min-w-0 text-sm leading-6 break-words', line.who === 'tool' ? 'font-mono text-slate-300' : 'text-slate-100']}>{line.text}</span>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="ct-features-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">The workspace</p>
+      <h2 id="ct-features-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+        A real machine for the assistant, kept on a short leash
+      </h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <article class="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+            <h3 class="text-lg font-semibold text-white">{feature.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">{feature.body}</p>
+          </article>
+        ))}
+      </div>
+      <div class="mt-8 rounded-lg border border-emerald-400/25 bg-emerald-500/[0.06] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <p class="font-mono text-xs font-semibold tracking-wide text-emerald-300 uppercase">Zero-computer phone install</p>
+          <p class="mt-1 text-sm leading-6 text-slate-200">
+            Pair the cloud terminal with direct phone install: push code to GitHub, sign iOS &amp; Android on Capgo, and install the real native app from a link—no TestFlight, no
+            Expo Go.
+          </p>
+        </div>
+        <a
+          href={phoneInstallUrl}
+          class="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-300/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:mt-0 [@media(hover:hover)]:hover:bg-emerald-500/25"
+        >
+          See phone install →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#1a1a1a] py-16 sm:py-20" aria-labelledby="ct-limits-title">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:px-8">
+      <div>
+        <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Limits</p>
+        <h2 id="ct-limits-title" class="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+          What one session can do
+        </h2>
+        <p class="mt-5 text-base leading-7 text-slate-300">
+          Long installs and builds go in steps. Anything you want to keep leaves the terminal as a bundle, a native build, or a push to GitHub before the session ends.
+        </p>
+      </div>
+      <dl class="divide-y divide-white/10 border-y border-white/10">
+        {limits.map(([label, value]) => (
+          <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+            <dt class="text-sm font-semibold text-white">{label}</dt>
+            <dd class="text-sm leading-6 text-slate-300">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="ct-pricing-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Pricing</p>
+      <h2 id="ct-pricing-title" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+        Minutes come with your plan
+      </h2>
+      <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+        Each plan includes terminal minutes every month. Past them, each minute costs {overagePrice} from usage credits, so a long build day never stops the assistant.
+      </p>
+      <div class="mt-8 overflow-x-auto rounded-lg border border-white/10">
+        <table class="w-full min-w-[32rem] text-left text-sm">
+          <thead class="bg-white/[0.04] text-slate-300">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Plan
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Minutes each month
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Sessions at once
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                Longest session
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10 text-slate-200">
+            {terminalPlanRows.map((row) => (
+              <tr>
+                <th scope="row" class="px-4 py-3 font-semibold text-white">
+                  {row.name}
+                </th>
+                <td class="px-4 py-3">{row.minutes.toLocaleString('en-US')}</td>
+                <td class="px-4 py-3">{row.sessions}</td>
+                <td class="px-4 py-3">{row.maxSessionMinutes} minutes</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-slate-400">
+        Extra minutes: {overagePrice} each from{' '}
+        <a class="text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href={pricingUrl}>
+          usage credits
+        </a>
+        . Terminal minutes are separate from native build minutes.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="ct-faq-title">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h2 id="ct-faq-title" class="text-3xl font-semibold tracking-tight text-white">
+        Questions
+      </h2>
+      <div class="mt-8 divide-y divide-white/10 border-y border-white/10">
+        {faqs.map((faq) => (
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none text-base font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [&::-webkit-details-marker]:hidden">
+              <span class="flex items-start justify-between gap-4">
+                {faq.question}
+                <span class="font-mono text-emerald-300 group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </span>
+            </summary>
+            <p class="mt-3 text-sm leading-6 text-slate-300">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#1a1a1a] py-16 sm:py-20">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
+      <div>
+        <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Start</p>
+        <h2 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">Connect the Capgo MCP, then ask for the app.</h2>
+        <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+          The free trial includes {CLOUD_TERMINAL_TRIAL.minutes} terminal minutes. Create an account, connect the MCP, and ask your assistant to build.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+        <a
+          href={getRelativeLocaleUrl(locale, 'register')}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
+        >
+          Start a free trial
+        </a>
+        <a
+          href={pricingUrl}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          See plans
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-4xl px-6 pb-20">
+    <ConversionRelatedLinks title="Related" links={relatedLinks} />
+  </div>
+</Layout>

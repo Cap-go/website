@@ -8,6 +8,7 @@ import SolutionAppExample from '@/components/solutions/SolutionAppExample.astro'
 import SolutionHowItWorks from '@/components/solutions/SolutionHowItWorks.astro'
 import SolutionFaq from '@/components/solutions/SolutionFaq.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
 import HumanSupport from '@/components/HumanSupport.astro'
@@ -107,7 +108,7 @@ const content = {
   title,
   description,
   keywords: 'cordova to capacitor migration, migrate cordova to capacitor, capacitor plugins, capgo plugins, ai assisted migration, capacitor live updates',
-  image: '/capgo_banner.webp',
+  image: '/capgo_banner.png',
   ldJSON,
 }
 ---
@@ -149,7 +150,7 @@ const content = {
           <div class="mt-4 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <a
               href={getRelativeLocaleUrl(locale, 'solutions/cordova-to-capacitor')}
-              class="rounded-xl bg-sky-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-sky-500/20 transition-all duration-200 hover:bg-sky-700 focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+              class="rounded-xl bg-sky-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-sky-500/20 transition duration-150 hover:bg-sky-700 focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
             >
               {m.solutions_cordova_to_capacitor_ai_cta_all_inclusive({}, { locale })}
             </a>
@@ -157,20 +158,28 @@ const content = {
               href="https://book.capgo.app/convert-your-cordova-app-to-capacitor/"
               target="_blank"
               rel="noopener noreferrer"
-              class="rounded-xl border border-gray-600 px-8 py-4 text-base font-semibold text-gray-300 transition-all duration-200 hover:bg-gray-800 hover:text-white"
+              class="rounded-xl border border-gray-600 px-8 py-4 text-base font-semibold text-gray-300 transition duration-150 hover:bg-gray-800 hover:text-white"
             >
               {m.solutions_cordova_to_capacitor_ai_cta_talk({}, { locale })}
             </a>
             <a
               href={getRelativeLocaleUrl(locale, 'premium-support')}
-              class="rounded-xl border border-gray-600 px-8 py-4 text-base font-semibold text-gray-300 transition-all duration-200 hover:bg-gray-800 hover:text-white"
+              class="rounded-xl border border-gray-600 px-8 py-4 text-base font-semibold text-gray-300 transition duration-150 hover:bg-gray-800 hover:text-white"
             >
               {m.solutions_cordova_to_capacitor_ai_cta_premium_support({}, { locale })}
             </a>
           </div>
+          <HeroProof class="mt-8" />
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="cordova-to-capacitor-ai" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials['cordova-to-capacitor-ai']}
+    />
 
     <SolutionHowItWorks
       eyebrow={m.solutions_how_it_works_eyebrow({}, { locale })}
@@ -476,12 +485,6 @@ npx @capgo/cli@latest mcp</code></pre>
       </div>
     </section>
 
-    <SolutionAppExample solution="cordova-to-capacitor-ai" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials['cordova-to-capacitor-ai']}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_cordova_to_capacitor_ai_faq_title({}, { locale })}

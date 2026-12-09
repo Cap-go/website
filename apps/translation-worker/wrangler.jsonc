@@ -36,7 +36,9 @@
     },
   ],
   "vars": {
-    "TRANSLATION_MODEL": "@cf/qwen/qwen3.8-27b",
+    "TRANSLATION_MODEL": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    "TRANSLATION_DAILY_AI_CALL_LIMIT": "1500",
+    "TRANSLATION_DAILY_AI_TOKEN_LIMIT": "4000000",
   },
   "queues": {
     "producers": [
@@ -56,7 +58,7 @@
         "max_batch_timeout": 1,
         "max_retries": 3,
         "retry_delay": 15,
-        // Each job runs one page batch at a time with a single Qwen draft call.
+        // Each job runs one page batch at a time with a single DeepSeek V4.1 Flash call (thinking off).
         // TRANSLATION_REVIEW_MODEL is unset: the reasoning review pass was most of
         // the Workers AI bill, and translation memory already caches by content hash.
         "max_concurrency": 12,
@@ -83,7 +85,7 @@
   ],
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1,
+    "head_sampling_rate": 0.1,
   },
   "routes": [
     { "pattern": "capgo.app/de", "zone_name": "capgo.app" },
@@ -120,7 +122,9 @@
         "binding": "AI",
       },
       "vars": {
-        "TRANSLATION_MODEL": "@cf/qwen/qwen3.8-27b",
+        "TRANSLATION_MODEL": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        "TRANSLATION_DAILY_AI_CALL_LIMIT": "500",
+        "TRANSLATION_DAILY_AI_TOKEN_LIMIT": "1500000",
       },
       "r2_buckets": [
         {

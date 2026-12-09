@@ -399,5 +399,82 @@
   },
   "six-submissions-61-days-5-6-4-3-2-1-b-three-successful-appeals": null,
   "live-paywall-update-rejected-in-11-minutes-monthly-price-first-and-faded-plan-label": null,
-  "missing-terms-of-use-link-in-description-and-weekly-price-confirmation-fixed-in-four-minutes": null
+  "missing-terms-of-use-link-in-description-and-weekly-price-confirmation-fixed-in-four-minutes": null,
+  "random-anonymous-chat-rejected-1-2-identify-other-user-and-accept-first": null,
+  "fourteen-days-in-review-then-4-3-spam-overturned-on-a-call-with-app-review": null,
+  "app-shown-as-cfbundlename-on-english-devices-for-nine-days-2-3-8": null,
+  "audio-unit-host-app-2-1-information-needed-then-ten-days-until-expedite-approved-in-five-minutes": null,
+  "focus-app-stopped-by-automated-checks-missing-eula-link-and-family-controls-entitlement": {
+    "src": "/app-store-refusal-horror-story/screenshots/focus-app-stopped-by-automated-checks-missing-eula-link-and-family-controls-entitlement.webp",
+    "alt": "Two automated App Review messages, one about a missing Terms of Use link and one about the missing Family Controls entitlement, with product names hidden",
+    "width": 1008,
+    "height": 1340
+  },
+  "nutrition-finder-app-rejected-twice-under-4-3-after-a-one-minute-launch-in-review": null,
+  "mac-app-update-rejected-under-2-1-asking-for-a-new-full-walkthrough-video-for-bug-fixes": null,
+  "developer-account-terminated-under-3-2-f-appeal-denied-still-no-reason-nine-months-later": {
+    "src": "/app-store-refusal-horror-story/screenshots/developer-account-terminated-under-3-2-f-appeal-denied-still-no-reason-nine-months-later.webp",
+    "alt": "App Review Board letter declining a request to reinstate an Apple Developer Program membership, with the termination date hidden",
+    "width": 1068,
+    "height": 1016
+  },
+  "rejected-twice-under-4-3-a-review-board-overturned-it-then-stuck-in-review-after-two-months": null,
+  "third-app-stuck-in-review-ten-days-two-support-contacts-unanswered": null,
+  "first-rejection-apple-watch-icon-black-background-did-not-read-as-a-circle": null,
+  "new-app-rejected-2-1-a-disputed-with-clarification-approved-three-days-later": null,
+  "mac-app-month-of-back-and-forth-then-5-6-hidden-features-over-leftover-template-code": {
+    "src": "/app-store-refusal-horror-story/screenshots/mac-app-month-of-back-and-forth-then-5-6-hidden-features-over-leftover-template-code.webp",
+    "alt": "App Review message citing Guideline 5.6 Developer Code of Conduct for features that appear to have been intentionally hidden during review",
+    "width": 1880,
+    "height": 475
+  },
+  "paywall-showed-the-same-yearly-plan-twice-free-trial-toggle-rejected-3-1-2-c": null,
+  "chat-video-app-three-1-1-6-fake-chat-rejections-extended-review-warning-one-screen-removed": {
+    "src": "/app-store-refusal-horror-story/screenshots/chat-video-app-three-1-1-6-fake-chat-rejections-extended-review-warning-one-screen-removed.webp",
+    "alt": "App Review Extended Review warning saying repeated submissions with these issues will lead to extended review times and possible removal from the Apple Developer Program",
+    "width": 1200,
+    "height": 136
+  },
+  "google-sign-in-only-rejected-4-8-login-services-three-requirements": null,
+  "two-new-games-2-1-recording-and-how-to-play-notes-then-four-approvals-in-one-day": null,
+  "screen-time-pre-prompt-connect-and-turn-on-buttons-rejected-asked-for-continue": {
+    "src": "/app-store-refusal-horror-story/screenshots/screen-time-pre-prompt-connect-and-turn-on-buttons-rejected-asked-for-continue.webp",
+    "alt": "App Store Connect history for version 1.0 showing two Rejected entries and the build back in Waiting for Review, with dates redacted",
+    "width": 1659,
+    "height": 1077
+  },
+  "sports-recap-app-two-weeks-in-review-then-4-2-minimum-functionality-appeal": null,
+  "game-update-with-only-translations-and-screenshots-rejected-5-6-hidden-features-same-build-approved": {
+    "src": "/app-store-refusal-horror-story/screenshots/game-update-with-only-translations-and-screenshots-rejected-5-6-hidden-features-same-build-approved.webp",
+    "alt": "App Review message citing Guideline 5.6 Developer Code of Conduct, saying the app contains features that appear to have been intentionally hidden during the review process",
+    "width": 2048,
+    "height": 604
+  },
+  "ai-content-app-1-2-safeguards-questionnaire-and-3-2-f-termination-after-nine-years": {
+    "src": "/app-store-refusal-horror-story/screenshots/ai-content-app-1-2-safeguards-questionnaire-and-3-2-f-termination-after-nine-years.webp",
+    "alt": "App Review Board message asking for Guideline 1.2 safeguards: compliance answers on content filtering, a document listing templates and blocked prompts, and a demo video, due within two business days",
+    "width": 910,
+    "height": 1373
+  },
+  "4-3-design-spam-resolved-after-new-features-and-proof-of-android-version-but-new-build-required": {
+    "src": "/app-store-refusal-horror-story/screenshots/4-3-design-spam-resolved-after-new-features-and-proof-of-android-version-but-new-build-required.webp",
+    "alt": "App Review message saying the 4.3 rejection has been resolved, but the app status is Prepare for Submission and a new build must be submitted for review",
+    "width": 1600,
+    "height": 314
+  },
+  "company-linked-to-someone-elses-terminated-account-enrollment-blocked-for-months": null,
+  "localized-screenshot-said-gratis-update-rejected-2-3-7": null,
+  "switch-to-organization-account-48-days-one-human-reply-apps-cannot-launch": null,
+  "internal-app-for-100-employees-rejected-under-3-2-unlisted-request-13-days-no-answer": null,
+  "ipad-crash-rejection-after-13-days-no-crash-logs-new-build-13-more-days-in-review": null,
+  "demo-credentials-in-app-store-connect-did-not-sign-in-2-1-reviewer-stuck-at-login": null,
+  "update-three-weeks-waiting-for-review-expedite-and-email-silent-phone-escalation-after-hours": null,
+  "solo-safety-app-six-rejections-17-builds-two-months-ipad-crash-background-modes-eula-maybe-later-button": null,
+  "first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review.webp",
+    "alt": "App Store Connect app row with the app icon and name redacted, showing iOS 1.0 Waiting for Review",
+    "width": 666,
+    "height": 280
+  },
+  "eight-ai-built-apps-in-a-month-four-rejected-4-3-lack-of-differentiation-then-next-app-approved-in-two-hours": null
 }

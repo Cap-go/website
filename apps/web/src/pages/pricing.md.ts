@@ -1,4 +1,5 @@
 import { creditDisplayPrice } from '@/lib/creditDisplayPrice'
+import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
 import { storageGbHoursPerMonth } from '@/lib/storageGbHours'
 import { getCredits, getPlans } from '@/lib/siteData'
@@ -14,7 +15,6 @@ type Plan = Database['public']['Tables']['plans']['Row']
 
 const TIER_UNITS: Record<string, { title: string; unit: string; plural?: string; amount: (raw: number) => number; format: (value: number) => string }> = {
   mau: { title: 'Monthly active users (MAU)', unit: 'MAU', amount: (raw) => raw, format: (value) => value.toLocaleString('en-US') },
-  bandwidth: { title: 'Bandwidth', unit: 'GiB', amount: (raw) => raw / 1073741824, format: formatGb },
   storage: { title: 'Storage (billed in GB-hours, 1 GBh = 1 GiB stored for 1 hour; priced per GiB-month = 720 GBh)', unit: 'GiB-month', plural: 'GiB-months', amount: (raw) => raw / 1073741824, format: formatGb },
   build_time: { title: 'Native build time', unit: 'minute', plural: 'minutes', amount: (raw) => raw / 60, format: (value) => Math.round(value).toLocaleString('en-US') },
 }
@@ -43,6 +43,61 @@ function renderTiers(credits: CreditStep[], type: string): string {
   return [`### ${config.title}`, '', `| Usage above plan allowance | Price |`, '| --- | --- |', ...rows].join('\n')
 }
 
+function planByName(plans: Plan[], name: string): Plan | undefined {
+  return plans.find((plan) => plan.name === name)
+}
+
+function yearlyBilledMonthly(plan: Plan | undefined): string {
+  if (!plan?.price_y) return '—'
+  return `$${Math.round(plan.price_y / 12)}/month billed yearly`
+}
+
+function paygMauEstimate(credits: CreditStep[], users: number): string {
+  const step = credits
+    .filter((credit) => credit.type === 'mau')
+    .sort((a, b) => a.step_min - b.step_min)[0]
+  if (!step) return '—'
+  const cost = (creditDisplayPrice(step) * users) / 1000
+  const rounded = Number(cost.toFixed(cost < 10 ? 2 : 0))
+  return `about $${rounded.toLocaleString('en-US')}`
+}
+
+function renderCapgoCostScaleRows(plans: Plan[], credits: CreditStep[]): string[] {
+  const solo = planByName(plans, 'Solo')
+  const maker = planByName(plans, 'Maker')
+  const team = planByName(plans, 'Team')
+  const enterprise = planByName(plans, 'Enterprise')
+  const tiers = [
+    {
+      usersLabel: '1,000',
+      planLabel: `Solo (${(solo?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 1000)})`,
+      plan: solo,
+      builds: 'Yes on Solo; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '10,000',
+      planLabel: `Maker (${(maker?.mau ?? 0).toLocaleString('en-US')} MAU included) or pay as you go (${paygMauEstimate(credits, 10000)})`,
+      plan: maker,
+      builds: 'Yes on Maker; PAYG buys usage credits (build minutes billed below)',
+    },
+    {
+      usersLabel: '100,000',
+      planLabel: `Team (${(team?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: team,
+      builds: 'Yes',
+    },
+    {
+      usersLabel: '1,000,000',
+      planLabel: `Enterprise (${(enterprise?.mau ?? 0).toLocaleString('en-US')} MAU included)`,
+      plan: enterprise,
+      builds: 'Yes',
+    },
+  ]
+  return tiers.map(
+    (tier) => `| ${tier.usersLabel} | ${tier.planLabel} | ${yearlyBilledMonthly(tier.plan)} | ${tier.builds} |`,
+  )
+}
+
 export const GET: APIRoute = async () => {
   const config = useRuntimeConfig()
   const baseUrl = config.public.baseUrl.replace(/\/$/, '')
@@ -55,7 +110,9 @@ export const GET: APIRoute = async () => {
     const buildMinutes = plan.build_time_unit ? Math.round(plan.build_time_unit / 60).toLocaleString('en-US') : '—'
     const yearlyMonthly = plan.price_y ? `$${Math.round(plan.price_y / 12)}/month ($${plan.price_y.toLocaleString('en-US')}/year)` : '—'
     const observeEvents = observeEventsForPlan(plan).toLocaleString('en-US')
-    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | ${(plan.bandwidth ?? 0).toLocaleString('en-US')} GiB | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${observeEvents} |`
+    const terminal = cloudTerminalAllowance(plan)
+    const terminalMinutes = terminal ? `${terminal.minutes.toLocaleString('en-US')} min (${terminal.sessions} at once, ${terminal.maxSessionMinutes} min max)` : '—'
+    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${terminalMinutes} | ${observeEvents} |`
   })
 
   const markdown = [
@@ -65,26 +122,57 @@ export const GET: APIRoute = async () => {
     '',
     'Capgo ships live (OTA) updates and native iOS/Android builds for Capacitor apps.',
     '',
-    '- Every plan starts with a 14-day unlimited free trial. No credit card required.',
+    "- Every plan starts with a 14-day free trial. No credit card required. Build time follows your chosen plan's limits during the trial.",
     '- There is no free plan after the trial.',
     '- No subscription is required: you can buy prepaid credits and pay as you go. Credits are valid for 12 months. For light usage, $5 can cover a year; actual cost depends on usage, and you can top up when needed.',
     '- Yearly billing is about 20% cheaper than monthly.',
     '- Solo has purchasing power parity (PPP) pricing: 15%, 30%, 40%, or 50% off in 227 countries and territories, based on World Bank 2025 price levels, charged in local currency. The prices below are the full USD prices; the pricing page shows each visitor the price for their country. The discount needs a card and billing address from that country, so a VPN alone does not unlock it.',
     '- Maker, Team, and Enterprise are the same price in every country.',
+    '- Bandwidth is unlimited on every plan and with pay-as-you-go credits. Capgo measures it and shows it in the console, but never limits it, bills it, or charges it as overage or credits.',
     '- Usage above a plan allowance is billed with the pay-as-you-go tiers below, or you can move to a bigger plan.',
     `- Enterprise (SSO, SLA, SOC 2 Type II, ISO 27001, self-hosting options, custom limits): talk to the team at https://book.capgo.app/demo/ or see ${baseUrl}/enterprise/`,
     '',
     '## Plans',
     '',
-    '| Plan | Monthly billing | Yearly billing | Monthly active users | Bandwidth | Storage | Native build time | Observe events / month |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Plan | Monthly billing | Yearly billing | Monthly active users | Bandwidth | Storage | Native build time | Cloud terminal / month | Observe events / month |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...planRows,
+    '',
+    '## Cost at 1,000 / 10,000 / 100,000 / 1,000,000 monthly active users (Capgo only)',
+    '',
+    'Illustrative list prices from Capgo plans (yearly billing shown as monthly equivalent). Bandwidth is never billed.',
+    '',
+    '| Monthly active users | Typical Capgo plan | Monthly list price (yearly billing) | Native builds included |',
+    '| --- | --- | --- | --- |',
+    ...renderCapgoCostScaleRows(plans, credits),
+    '',
+    'For side-by-side prices with Capawesome Cloud, HotCodePush, and OtaKit, see the comparison table at ' + `${baseUrl}/best/cheapest-capacitor-live-updates/`,
+    '',
+    '## Included in the price (value for money)',
+    '',
+    'Capgo paid plans bundle live updates, native builds, App Store publishing, Capgo Observe events, and native notifications per ' + `${baseUrl}/pricing/` + ' (checked 2026-12-06).',
+    '',
+    '- **HotCodePush**: OTA delivery plus release analytics (hotcodepush.com/features/analytics) on every plan; no native builds or store publishing on hotcodepush.com/pricing. **OtaKit**: update delivery with real-time analytics and free push notifications listed on otakit.app/#pricing; no native builds or store publishing there. See **Included in the price** tables at ' + `${baseUrl}/best/cheapest-capacitor-live-updates/` + ' and the HotCodePush and OtaKit comparison pages.',
+    '- **Capawesome Cloud**: Standard includes live updates, builds, and publishing from $19/month per capawesome.io/pricing (checked 2026-12-06). Capgo adds Observe and notifications on every plan per capgo.app/pricing. Capawesome can be lower on raw MAU at 10K while Capgo bundles more products.',
+    '- **Cheaper for what you get**: use the sourced feature tables above; do not claim Capgo has the lowest list price at every user count.',
+    '',
+    '## Common misreadings',
+    '',
+    '- **Bandwidth**: unlimited on every plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it, bills it, or charges overage.',
+    '- **Free plan**: Capgo has no free plan after the trial. Use the 14-day free trial or prepaid pay-as-you-go credits from $5.',
+    '- **capgo.ai**: Capgo lives at capgo.app. capgo.ai is a different company (unrelated spreadsheet automation product).',
+    '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered and lists analytics and push on otakit.app/#pricing. HotCodePush free plan covers up to 1,000 devices; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. HotCodePush documents OTA analytics on hotcodepush.com/features/analytics. Neither vendor lists Capgo-style native cloud builds or App Store publishing on its pricing page.',
+    '- **Cheapest vendor at scale**: On the side-by-side table linked above, when assuming four releases per month (updates delivered = users × 4), OtaKit is usually lowest at 100,000 and 1,000,000 users. At 100,000 users Capgo Team ($83/mo billed yearly) is less than Capawesome ($109) and HotCodePush ($100). At 1,000,000 users Capgo Enterprise ($208/mo billed yearly) is less than Capawesome and HotCodePush but more than OtaKit (about $175/mo per tiers on otakit.app/#pricing cited on that page).',
     '',
     '## Pay-as-you-go usage tiers',
     '',
     'User rates are shown per 1,000 monthly active users. Charges are rounded up to the billing unit, which may be one user or a group of users.',
     '',
-    ...['mau', 'bandwidth', 'storage', 'build_time'].map((type) => renderTiers(credits, type)).filter(Boolean).flatMap((block) => [block, '']),
+    ...['mau', 'storage', 'build_time'].map((type) => renderTiers(credits, type)).filter(Boolean).flatMap((block) => [block, '']),
+    '### Cloud terminal',
+    '',
+    `Minutes above the plan allowance cost $${CLOUD_TERMINAL_OVERAGE_PER_MINUTE.toFixed(2)} per minute from usage credits. The free trial includes ${CLOUD_TERMINAL_TRIAL.minutes} minutes (${CLOUD_TERMINAL_TRIAL.sessions} session at once, ${CLOUD_TERMINAL_TRIAL.maxSessionMinutes} min max). Pay-as-you-go organizations without a plan get 1 session of up to 30 minutes, every minute paid from credits. Details: ${baseUrl}/cloud-terminal/`,
+    '',
     PRICING_AGENT_POLICY_MARKDOWN.trim(),
     '',
     '## Start',

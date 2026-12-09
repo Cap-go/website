@@ -6,6 +6,7 @@ const servers = [
     name: 'Hosted account',
     label: HOSTED_MCP_URL,
     copy: HOSTED_MCP_URL,
+    copyLabel: 'Copy URL',
     body: 'Paste this URL into Claude, ChatGPT, Cursor, VS Code, Lovable, or any remote MCP client. Sign in with OAuth, or send a Capgo API key. Nothing to install.',
     fit: 'Apps, channels, rollouts, devices, Observe, build status, webhooks, push, docs search.',
   },
@@ -13,6 +14,7 @@ const servers = [
     name: 'Local CLI',
     label: 'npx @capgo/cli@latest mcp',
     copy: 'npx @capgo/cli@latest mcp',
+    copyLabel: 'Copy command',
     body: 'Stdio server on your machine, after npx @capgo/cli@latest login. Desktop and terminal agents can start it. A chat app in the browser cannot.',
     fit: 'Upload a bundle from the project, request a native build, run doctor, probe, and compatibility checks.',
   },
@@ -20,6 +22,7 @@ const servers = [
     name: 'Public docs',
     label: PUBLIC_MCP_URL,
     copy: PUBLIC_MCP_URL,
+    copyLabel: 'Copy URL',
     body: 'No account and no API key. Search public docs, discover plugins, and find free browser tools. It cannot read or change a Capgo account.',
     fit: 'Use it when the agent only needs documentation.',
   },
@@ -48,26 +51,41 @@ const servers = [
             data-mcp-copy={server.copy}
             aria-label={`Copy ${server.name}`}
           >
-            Copy
+            {server.copyLabel}
           </button>
         </article>
       ))}
     </div>
+    <p class="sr-only" aria-live="polite" data-mcp-copy-status></p>
   </div>
 </section>
 
 <script>
+  const statusRegion = document.querySelector<HTMLElement>('[data-mcp-copy-status]')
+  let statusTimer: number | undefined
+
+  function announceCopyStatus(message: string) {
+    if (!statusRegion) return
+    statusRegion.textContent = message
+    if (statusTimer) window.clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => {
+      statusRegion.textContent = ''
+    }, 1800)
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-mcp-copy]').forEach((button) => {
+    const original = button.textContent?.trim() || 'Copy'
     let resetTimer: number | undefined
     button.addEventListener('click', async () => {
       const value = button.dataset.mcpCopy
       if (!value) return
-      const original = button.textContent || 'Copy'
       try {
         await navigator.clipboard.writeText(value)
         button.textContent = 'Copied'
+        announceCopyStatus('Copied to clipboard.')
       } catch {
         button.textContent = 'Copy failed'
+        announceCopyStatus('Copy to clipboard failed.')
       }
       if (resetTimer) window.clearTimeout(resetTimer)
       resetTimer = window.setTimeout(() => {

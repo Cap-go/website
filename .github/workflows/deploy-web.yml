@@ -17,7 +17,6 @@ on:
       - 'scripts/**'
       - 'configs.json'
       - 'seo-checker.config.json'
-      - 'seo-checker.exclusions.json'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/deploy-web.yml'
@@ -49,7 +48,7 @@ jobs:
       - if: steps.cert.outputs.renew == 'true'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Issue or renew UDID signing cert
         if: steps.cert.outputs.renew == 'true'
         env:
@@ -124,9 +123,11 @@ jobs:
       UV_THREADPOOL_SIZE: '32'
     steps:
       # actions/checkout v5
+      # Full history so getPageCommitDates() emits accurate <lastmod> in sitemap-0.xml.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           ref: ${{ matrix.target.ref }}
+          fetch-depth: 0
       # Typos run inside the build job: a separate job only added runner queue time before the build.
       # v1.44.0
       - uses: crate-ci/typos@631208b7aac2daa8b707f55e7331f9112b0e062d
@@ -136,7 +137,7 @@ jobs:
       # v2
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: Cache Astro build
         uses: actions/cache@v5
@@ -179,11 +180,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          AFFONSO_API_KEY: ${{ secrets.AFFONSO_API_KEY }}
         run: |
           bunx wrangler@4.126.0 secret delete SUPABASE_SERVICE_ROLE_KEY || true
           bunx wrangler@4.126.0 secret delete BUILDER_DATABASE_URL || true
           # Authenticated GitHub calls for /github-releases.json and sponsors; Cloudflare IPs are rate-limited without it.
           printf '%s' "$PERSONAL_ACCESS_TOKEN" | bunx wrangler@4.126.0 secret put PERSONAL_ACCESS_TOKEN
+          # Affiliate clicks are recorded server-side (src/worker/affonso.ts); without the key the Worker skips them.
+          if [ -n "$AFFONSO_API_KEY" ]; then printf '%s' "$AFFONSO_API_KEY" | bunx wrangler@4.126.0 secret put AFFONSO_API_KEY; fi
       - run: bun run deploy:web
         if: needs.plan.outputs.abtest != 'true'
         env:
@@ -226,7 +230,7 @@ jobs:
       # v2
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - uses: actions/download-artifact@v4
         with:
           pattern: version-*

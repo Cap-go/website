@@ -4,6 +4,7 @@ import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import Layout from '@/layouts/Layout.astro'
 import { productTestimonials } from '@/config/productTestimonials'
@@ -35,6 +36,20 @@ const comparisons = [
     status: m.alternatives_sum_capawesome_status({}, { locale }),
     text: m.compare_capawesome_verdict({}, { locale }),
     href: getRelativeLocaleUrl(locale, 'alternatives/capawesome'),
+  },
+  {
+    name: 'HotCodePush',
+    title: m.alternatives_index_card_title({ competitor: 'HotCodePush' }, { locale }),
+    status: m.alternatives_sum_hotcodepush_status({}, { locale }),
+    text: 'Free up to 1,000 monthly active devices. Paid usage has a $5/month minimum invoice and charges $1 per 1,000 devices (every device counts). Same company as Capawesome. Updates only.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/hotcodepush'),
+  },
+  {
+    name: 'OtaKit',
+    title: m.alternatives_index_card_title({ competitor: 'OtaKit' }, { locale }),
+    status: m.alternatives_sum_otakit_status({}, { locale }),
+    text: 'MIT-licensed Capacitor OTA with a free tier billed by updates delivered, not MAU.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/otakit'),
   },
   {
     name: 'Microsoft CodePush',
@@ -132,6 +147,20 @@ const summary: Array<{ name: string; us?: boolean; live: Cell; builds: Cell; pri
     status: cell(m.alternatives_sum_capawesome_status({}, { locale }), 4),
   },
   {
+    name: 'HotCodePush',
+    live: cell(m.alternatives_sum_hotcodepush_live({}, { locale })),
+    builds: cell(m.alternatives_sum_hotcodepush_builds({}, { locale })),
+    price: cell(m.alternatives_sum_hotcodepush_price({}, { locale })),
+    status: cell(m.alternatives_sum_hotcodepush_status({}, { locale })),
+  },
+  {
+    name: 'OtaKit',
+    live: cell(m.alternatives_sum_otakit_live({}, { locale })),
+    builds: cell(m.alternatives_sum_otakit_builds({}, { locale })),
+    price: cell(m.alternatives_sum_otakit_price({}, { locale })),
+    status: cell(m.alternatives_sum_otakit_status({}, { locale })),
+  },
+  {
     name: 'Microsoft CodePush',
     live: cell(m.alternatives_sum_codepush_live({}, { locale }), 6),
     builds: cell(m.alternatives_sum_codepush_builds({}, { locale }), 5),
@@ -191,6 +220,7 @@ const guides = [
     title: m.alternatives_hub_best_title({}, { locale }),
     links: [
       { label: m.best_capacitor_live_updates_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/capacitor-live-updates') },
+      { label: m.best_capacitor_cloud_build_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/capacitor-cloud-build') },
       { label: m.best_appflow_alternative_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/appflow-alternative') },
       { label: m.best_codepush_alternative_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/codepush-alternative') },
     ],
@@ -250,6 +280,7 @@ const content = {
         <p class="lead">{m.alternatives_hero_subtitle({}, { locale })}</p>
         <div class="hero-ctas">
           <SignupCta id="alternatives-hero-signup-cta" />
+          <HeroProof logos={false} class="mt-6" />
         </div>
         <ul class="cmp-meta">
           <li>{m.compare_meta_updates({}, { locale })}</li>
@@ -259,6 +290,16 @@ const content = {
       </div>
       <AppLogoStrip />
     </section>
+
+    <ProductTestimonials
+      variant="builder"
+      accent="blue"
+      eyebrow={m.compare_proof_eyebrow({}, { locale })}
+      title={m.compare_proof_title({}, { locale })}
+      description={m.compare_proof_lead({}, { locale })}
+      testimonials={productTestimonials.liveUpdate}
+      maxItems={3}
+    />
 
     <section class="section" id="comparisons">
       <div class="shell">
@@ -311,6 +352,13 @@ const content = {
           <div class="eyebrow eyebrow--blue">{m.compare_table_eyebrow({}, { locale })}</div>
           <h2 class="h2-section">{m.alternatives_summary_title({}, { locale })}</h2>
           <p class="lead">{m.alternatives_summary_lead({}, { locale })}</p>
+          <p class="cmp-note">
+            Capgo is not always the lowest list price. Paid Capgo plans include native builds, store publishing, Capgo Observe, and notifications per{' '}
+            <a href="https://capgo.app/pricing/">capgo.app/pricing</a>. Compare included-in-the-price tables on{' '}
+            <a href={getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates/')}>live update pricing</a>,{' '}
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush/')}>HotCodePush</a>, and{' '}
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/otakit/')}>OtaKit</a>.
+          </p>
         </div>
         <div class="comp-wrap cmp-wrap-scroll">
           <table class="cmp-simple cmp-summary">
@@ -379,16 +427,6 @@ const content = {
         </div>
       </div>
     </section>
-
-    <ProductTestimonials
-      variant="builder"
-      accent="blue"
-      eyebrow={m.compare_proof_eyebrow({}, { locale })}
-      title={m.compare_proof_title({}, { locale })}
-      description={m.compare_proof_lead({}, { locale })}
-      testimonials={productTestimonials.liveUpdate}
-      maxItems={3}
-    />
 
     <section class="section" id="guides">
       <div class="shell">

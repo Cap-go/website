@@ -9,7 +9,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2026-10-08T10:10:00.000Z
-updated_at: 2026-10-08T13:30:13.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /build_list.webp
 head_image_alt: "Capacitor iOS development without a Mac FAQ Capgo blog illustration"
 keywords: Capacitor iOS without Mac, build iOS app on Windows, build iOS app on Linux, iOS without Xcode, TestFlight without Mac, App Store without Mac, Capgo Build, cloud macOS build
@@ -125,6 +125,7 @@ None of these are weekly events for a typical Capacitor team. An hour of rented 
 - [Capacitor with WSL2 on Windows](/blog/capacitor-wsl2-windows-setup/)
 - [Live reload on Android from Windows and Linux](/blog/capacitor-live-reload-android-windows-linux/)
 - [Android release builds without Android Studio](/blog/android-release-build-without-android-studio/)
+- [Best Capacitor cloud build services compared](/best/capacitor-cloud-build/)
 
 ## Summary
 

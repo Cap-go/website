@@ -1,11 +1,23 @@
 import { trackAICrawlerResponse } from '@datafast/ai-crawl'
+import { withAffonsoClick, type AffonsoEnv } from '../../shared/affonso'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect'
 import { resolveTranslationContexts as lookupTranslationContexts } from '../../shared/copy/translationContextLookup'
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
 import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
-import { TRANSLATION_CACHE_VERSION, readyTranslationLocales, rewriteReadyAlternates, storedTranslationPageKey } from '../../shared/translationReadiness'
+import {
+  TRANSLATION_CACHE_VERSION,
+  invalidateIsolateTranslationReadiness,
+  isReadyTranslation,
+  readyTranslationLocales,
+  rewriteReadyAlternates,
+  storedTranslationPageKey,
+  translationReadinessCacheKey,
+  translationUrl,
+  updateTranslationReadinessManifest,
+  type TranslationStorePutOptions,
+} from '../../shared/translationReadiness'
 import { localeNames } from '../../web/src/services/locale'
 import { translationStyleGuide } from './style-guides'
 
@@ -47,6 +59,7 @@ type TranslationJob = {
   priority?: boolean
   jobId?: string
   attemptId?: string
+  deferUntil?: number
 }
 
 type QueueBinding<T> = {
@@ -89,17 +102,18 @@ type MessageBatch<T> = {
 
 type R2ObjectBody = {
   text(): Promise<string>
+  etag?: string
 }
 
 type R2BucketBinding = {
   get(key: string): Promise<R2ObjectBody | null>
-  put(key: string, value: string): Promise<unknown>
+  put(key: string, value: string, options?: TranslationStorePutOptions): Promise<unknown>
   delete(key: string): Promise<void>
 }
 
 type SourceHtmlResult = { type: 'response'; response: Response } | { type: 'html'; originResponse: Response; sourceHtml: string }
 
-interface Env {
+interface Env extends AffonsoEnv {
   AI: AiBinding
   WEB: WorkerService
   DOCS: WorkerService
@@ -110,6 +124,8 @@ interface Env {
   TRANSLATION_MODEL?: string
   TRANSLATION_REVIEW_MODEL?: string
   TRANSLATION_TEST_MODE?: string
+  TRANSLATION_DAILY_AI_CALL_LIMIT?: string
+  TRANSLATION_DAILY_AI_TOKEN_LIMIT?: string
 }
 
 declare global {
@@ -136,6 +152,8 @@ type PartialTranslationState = {
   batchCount: number
   translatedBatches: string[][]
   updatedAt: number
+  // Page memory collected by earlier jobs, so the final stored page keeps all of it.
+  memory?: Record<string, string>
 }
 type StoredTranslatedResponse = {
   cacheVersion: string
@@ -147,6 +165,9 @@ type StoredTranslatedResponse = {
   headers: [string, string][]
   bodyEncoding: 'text' | 'base64'
   body: string
+  // Translations this page used, keyed by memory entry name. A rebuild after a deploy that
+  // only changed markup reads them here in one R2 read instead of one read per segment.
+  memory?: Record<string, string>
 }
 type AttributeMatch = {
   name: string
@@ -167,6 +188,7 @@ type TranslationCoordinatorRecord = {
   attemptId?: string
   activeUntil?: number
   completed?: boolean
+  deferredUntil?: number
   sourceHash?: string
 }
 type WorkerExecutionContext = {
@@ -182,12 +204,26 @@ function trackAICrawler(request: Request, response: Response, ctx?: WorkerExecut
 }
 const DEFAULT_LOCALE = 'en'
 const ALL_LOCALES = [DEFAULT_LOCALE, ...SUPPORTED_LOCALES] as const
-// Qwen 3.8 27B (Workers AI catalog: created 2026-08-17, no planned deprecation) drafts
-// with thinking disabled. An optional TRANSLATION_REVIEW_MODEL can review the drafts
-// against the style guide; production leaves it unset to keep Workers AI cost down. It replaced Gemma 4
-// (created 2026-04-02) once that passed the 5-month model age limit in AGENTS.md.
+// DeepSeek V4.1 Flash (Workers AI catalog: created 2026-10-17, no planned deprecation) drafts
+// with reasoning_effort='none' (verified 0 thinking tokens). An optional TRANSLATION_REVIEW_MODEL
+// can review the drafts against the style guide; production leaves it unset to keep Workers AI cost down.
+// Replaced Qwen 3.8 27B (created 2026-08-17, >3 months old, $0.45/$3.20 per M tokens) with
+// DeepSeek V4.1 Flash ($0.30/M input, $0.006/M cached input, $1.20/M output).
 // Override with TRANSLATION_MODEL.
-const DEFAULT_MODEL = '@cf/qwen/qwen3.8-27b'
+const DEFAULT_MODEL = '@cf/deepseek-ai/deepseek-v4.1-flash-1017'
+// Hard daily Workers AI circuit breaker defaults so a deploy storm or bug can never
+// burn $10+/day. Override with TRANSLATION_DAILY_AI_CALL_LIMIT / TRANSLATION_DAILY_AI_TOKEN_LIMIT
+// (set to "0" to disable a limit).
+const DEFAULT_DAILY_AI_CALL_LIMIT = 1_500
+const DEFAULT_DAILY_AI_TOKEN_LIMIT = 4_000_000
+const DAILY_AI_BUDGET_COORDINATOR_NAME = '__daily_ai_budget__'
+// Immutable content-addressed translation memory entries can safely be cached at the POP edge.
+const MEMORY_EDGE_CACHE_SECONDS = 24 * 60 * 60
+const MISS_EDGE_CACHE_SECONDS = 10 * 60
+// Negative cache for R2 page misses prevents bot bursts from hammering R2 GETs while a job runs.
+const PAGE_R2_MISS_CACHE_SECONDS = 5 * 60
+const PARTIAL_STATE_CHECKPOINT_MS = 60 * 1000
+const MEMORY_LOOKUP_CONCURRENCY = 32
 // Hybrid reasoning models think before answering by default. Translation does not need
 // it (same benchmark score, a fraction of the latency); the optional review pass checks the draft without it.
 const THINKING_MODEL_PREFIXES = ['@cf/deepseek-ai/deepseek-v4', '@cf/google/gemma-4', '@cf/qwen/qwen3', '@cf/zai-org/glm-'] as const
@@ -195,9 +231,10 @@ const FRESH_MS = 24 * 60 * 60 * 1000
 const CACHE_KEEP_SECONDS = 7 * 24 * 60 * 60
 // caches.default is per datacenter while queue jobs run in whatever datacenter picks
 // them up, so a refreshed page only lands in R2 and that one datacenter's cache. Keep
-// edge copies short-lived so every datacenter picks up R2 refreshes quickly.
-const EDGE_CACHE_SECONDS = 10 * 60
-const TRANSLATION_SOURCE_CHECK_SECONDS = 5 * 60
+// edge copies at 1 hour so warm POPs avoid frequent R2 GETs while FRESH_MS (24h) and
+// TRANSLATION_SOURCE_CHECK_SECONDS (30m) still detect deploys promptly.
+const EDGE_CACHE_SECONDS = 60 * 60
+const TRANSLATION_SOURCE_CHECK_SECONDS = 30 * 60
 const TRANSLATION_PENDING_SECONDS = 10 * 60
 const TRANSLATION_RETRY_SECONDS = 5
 // Queue retention is 96 hours. Keep deduplication (and completed-job tombstones)
@@ -213,8 +250,8 @@ const TRANSLATION_JOB_LEASE_MS = 20 * 60 * 1000
 // need a bump: stored segments stay, only new or edited copy uses the new model.
 const TRANSLATION_MEMORY_VERSION = '2026-10-25-style-guides-v4'
 // Changes the source hash, preserving old pages while a queued refresh rebuilds
-// metadata from memory. Only previously unseen schema text needs new AI calls.
-const TRANSLATION_RENDER_VERSION = '2026-11-11-localized-seo-v1'
+// from memory. Only segments invalidated by placeholder/script guards need new AI calls.
+const TRANSLATION_RENDER_VERSION = '2026-12-07-translation-guards-v1'
 const TRANSLATION_CHECKED_AT_HEADER = 'X-Capgo-Translation-Checked-At'
 const TRANSLATION_MEMORY_ISOLATE_ENTRIES = 5_000
 // A segment whose output is a fallback (English kept, unreviewed draft) gets a miss record
@@ -222,7 +259,7 @@ const TRANSLATION_MEMORY_ISOLATE_ENTRIES = 5_000
 // retried after TRANSLATION_MISS_RETRY_MS, at most TRANSLATION_MISS_MAX_ATTEMPTS times, then
 // the fallback is served until TRANSLATION_MEMORY_VERSION is bumped or the record is deleted.
 const TRANSLATION_MISS_RETRY_MS = 7 * 24 * 60 * 60 * 1000
-const TRANSLATION_MISS_MAX_ATTEMPTS = 3
+const TRANSLATION_MISS_MAX_ATTEMPTS = 2
 const NAV_GUARD_PATHS = ['/pricing/', '/blog/', '/enterprise/'] as const
 const NAV_PATH_EXPECTED_SOURCES: Record<(typeof NAV_GUARD_PATHS)[number], ReadonlySet<string>> = {
   '/pricing/': new Set(['Pricing']),
@@ -235,7 +272,7 @@ const TRANSLATION_LENGTH_MAX_RATIO = 1.5
 const TRANSLATION_LENGTH_MIN_RATIO = 0.7
 const TRANSLATION_WORD_COUNT_MAX_DELTA = 3
 const TRANSLATION_WORD_COUNT_MAX_SOURCE_WORDS = 24
-const TRANSLATION_WORD_COUNT_RETRIES = 2
+const TRANSLATION_WORD_COUNT_RETRIES = 1
 const TRANSLATION_WORD_COUNT_ATTEMPTS = TRANSLATION_WORD_COUNT_RETRIES + 1
 const TRANSLATION_SOURCE_HASH_HEADER = 'X-Capgo-Translation-Source-Hash'
 const TRANSLATION_SCRIPTS_HEADER = 'X-Capgo-Translation-Scripts'
@@ -264,9 +301,46 @@ const TRANSLATION_SINGLE_TEXT_ATTEMPTS = 2
 const TRANSLATION_QUEUE_RETRY_DELAY_SECONDS = 60
 const AI_OUTPUT_PREVIEW_CHARS = 240
 const TRANSLATION_TEST_ROUTE_PREFIX = '/__translation-test__'
-// A placeholder left after restore belongs to another segment and must never reach the page.
+// A placeholder left after restore belongs to another segment or was corrupted by the model
+// (e.g. "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "__CAPGO__", "__KEEP_0__", "＿＿CAPGO_KEEP_0＿＿")
+// and must never reach the page or translation memory.
 const STRAY_PLACEHOLDER_PATTERN = /__CAPGO_KEEP_\d+__/
 const STRAY_PLACEHOLDER_GLOBAL_PATTERN = /__CAPGO_KEEP_\d+__/g
+// Matches intact, stripped-underscore, padded, fullwidth, truncated, or mutated placeholder forms
+// without matching normal English prose ("Capgo keep live updates") or JS identifiers ("__capgoGet...").
+// Split into small linear-time patterns (after normalizing fullwidth "＿" to "_") to avoid regex backtracking.
+const CORRUPTED_PLACEHOLDER_PATTERNS = [
+  /CAPGO_+KEEP(?:_*\d+)?/i,
+  /\bCAPGO[\s-]+KEEP[\s-]*\d+\b/i,
+  /__CAPGO(?![a-z0-9])/i,
+  /(?<![a-z0-9])CAPGO__/i,
+  /(?<![a-z0-9])_CAPGO_(?![a-z0-9])/i,
+  /_KEEP_*\d+/i,
+  /\b(?:KEEP|CAPGO)_\d+\b/i,
+] as const
+
+function matchesCorruptedPlaceholder(value: string): boolean {
+  const normalized = value.replaceAll('＿', '_')
+  return CORRUPTED_PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(normalized))
+}
+const SCRIPT_PATTERNS = {
+  han: /\p{Script=Han}/u,
+  hiragana: /\p{Script=Hiragana}/u,
+  katakana: /\p{Script=Katakana}/u,
+  hangul: /\p{Script=Hangul}/u,
+  cyrillic: /\p{Script=Cyrillic}/u,
+} as const
+type DisallowedScript = keyof typeof SCRIPT_PATTERNS
+const DISALLOWED_SCRIPTS_BY_LOCALE: Record<Locale, readonly DisallowedScript[]> = {
+  de: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  es: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  fr: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  id: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  it: ['han', 'hiragana', 'katakana', 'hangul', 'cyrillic'],
+  ko: ['han', 'hiragana', 'katakana', 'cyrillic'],
+  ja: ['hangul', 'cyrillic'],
+  zh: ['hiragana', 'katakana', 'hangul', 'cyrillic'],
+}
 const PROTECTED_TRANSLATION_TOKENS = ['Live Update', 'Cloudflare', 'Capacitor', 'GitHub', 'Capgo', 'code', 'API', 'SDK', 'CLI', 'npm', 'bun'] as const
 // Product names matched with exact case: "Native Build" is the product, "native build" is generic copy.
 const CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS = ['Native Build'] as const
@@ -454,11 +528,6 @@ function canonicalInternalPathParts(pathname: string): { path: string; hash: str
   return { path: withTrailingSlash(path), hash }
 }
 
-function canonicalInternalPathname(pathname: string): string {
-  const { path, hash } = canonicalInternalPathParts(pathname)
-  return `${path}${hash}`
-}
-
 function shouldBypassTranslation(pathname: string): boolean {
   const originPath = stripLocalePrefix(pathname)
   if (STATIC_PREFIXES.some((prefix) => originPath === prefix || originPath.startsWith(prefix))) return true
@@ -526,11 +595,24 @@ function createOriginRequest(request: Request, originUrl: URL): Request {
   })
 }
 
+function isDocsOriginPath(pathname: string): boolean {
+  return (
+    pathname === '/docs' ||
+    pathname.startsWith('/docs/') ||
+    pathname.startsWith('/_docs/') ||
+    pathname === '/llms.txt' ||
+    pathname === '/llms-full.txt' ||
+    pathname === '/llms-small.txt' ||
+    pathname.startsWith('/_llms-txt/') ||
+    pathname.startsWith('/sitemap-docs')
+  )
+}
+
 async function fetchEnglishOrigin(request: Request, env: Env, requestUrl: URL): Promise<Response> {
   const originUrl = new URL(requestUrl)
   originUrl.pathname = stripLocalePrefix(originUrl.pathname)
 
-  const service = originUrl.pathname === '/docs' || originUrl.pathname.startsWith('/docs/') || originUrl.pathname.startsWith('/_docs/') ? env.DOCS : env.WEB
+  const service = isDocsOriginPath(originUrl.pathname) ? env.DOCS : env.WEB
   return await service.fetch(createOriginRequest(request, originUrl))
 }
 
@@ -543,7 +625,7 @@ function isRedirect(response: Response): boolean {
 }
 
 function isStableTerminalResponse(response: Response): boolean {
-  return isRedirect(response) || response.ok || response.status === 404 || response.status === 410
+  return isRedirect(response) || response.ok
 }
 
 function localizeRedirect(response: Response, requestUrl: URL, locale: Locale): Response {
@@ -622,6 +704,22 @@ function pendingKeyFor(requestUrl: URL, locale: Locale): Request {
   applyNormalizedTranslationSearch(pendingUrl, requestUrl)
   pendingUrl.searchParams.set('__capgo_translation_pending', TRANSLATION_CACHE_VERSION)
   return new Request(pendingUrl.toString(), { method: 'GET' })
+}
+
+function defaultCache(): Cache | null {
+  return typeof caches !== 'undefined' && caches?.default ? caches.default : null
+}
+
+function pageR2MissKeyFor(requestUrl: URL, locale: Locale): Request {
+  const missUrl = new URL(requestUrl)
+  missUrl.pathname = localizedPath(missUrl.pathname, locale)
+  applyNormalizedTranslationSearch(missUrl, requestUrl)
+  missUrl.searchParams.set('__capgo_translation_r2_miss', TRANSLATION_CACHE_VERSION)
+  return new Request(missUrl.toString(), { method: 'GET' })
+}
+
+function memoryCacheKey(storeKey: string): Request {
+  return new Request(`https://translation-memory.capgo.internal/${storeKey}`, { method: 'GET' })
 }
 
 function sourceCheckKeyFor(requestUrl: URL, locale: Locale): Request {
@@ -773,45 +871,6 @@ async function temporaryEnglishCrawlerResponse(request: Request, env: Env, reque
     new Response(isHead ? null : localizedHtml, {
       status: 200,
       statusText: 'OK',
-      headers,
-    }),
-    'MISS',
-    locale,
-    isHead,
-  )
-}
-
-async function temporaryEnglishRetryResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, isHead = false): Promise<Response> {
-  const originResponse = await fetchEnglishOrigin(request, env, requestUrl)
-  if (isRedirect(originResponse)) return withResponseHeaders(localizeRedirect(originResponse, requestUrl, locale), 'BYPASS', locale, isHead)
-  if (isHtmlResponse(originResponse) && (originResponse.status === 404 || originResponse.status === 410)) {
-    const sourceHtml = await originResponse.text()
-    return withResponseHeaders(
-      createTranslatedHtmlResponse(
-        new Response(isHead ? null : sourceHtml, {
-          status: originResponse.status,
-          statusText: originResponse.statusText,
-          headers: originResponse.headers,
-        }),
-        sourceHtml,
-        requestUrl,
-        locale,
-      ),
-      'BYPASS',
-      locale,
-      isHead,
-    )
-  }
-  if (!originResponse.ok || !isHtmlResponse(originResponse)) return withResponseHeaders(originResponse, 'BYPASS', locale, isHead)
-
-  const headers = new Headers(originResponse.headers)
-  headers.set('Refresh', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('Retry-After', String(TRANSLATION_RETRY_SECONDS))
-  headers.set('X-Capgo-Translation-Fallback', 'temporary-english-retry')
-  return withResponseHeaders(
-    new Response(isHead ? null : originResponse.body, {
-      status: 503,
-      statusText: 'Translation pending',
       headers,
     }),
     'MISS',
@@ -1798,7 +1857,7 @@ async function stabilizeNavGuardTranslations(
     assertNavSegmentTranslationGuard(segments, translations)
     return { outcome: 'retranslated' }
   } catch (error) {
-    if (isRateLimitError(error)) throw error
+    if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
     // Covers both a guard failure and a translation call that rejects (for example after exhausted AI retries).
     for (const index of navGuardSegmentIndexes(segments)) {
       translations[index] = segments[index].text
@@ -2140,6 +2199,45 @@ function protectedTokenAt(value: string, index: number): string | null {
   return null
 }
 
+function hasStrayPlaceholder(source: string, candidate: string): boolean {
+  if (!matchesCorruptedPlaceholder(candidate)) return false
+  return !matchesCorruptedPlaceholder(source)
+}
+
+function localeForTargetLanguage(targetLanguage: string): Locale | null {
+  if (isSupportedLocale(targetLanguage)) return targetLanguage
+  for (const locale of SUPPORTED_LOCALES) {
+    if (LANGUAGE_NAMES[locale] === targetLanguage) return locale
+  }
+  return null
+}
+
+function decodeNumericCharacterReferences(value: string): string {
+  return value.replace(/&#(?:(\d{1,7})|x([0-9a-f]{1,6}));/gi, (match, decimal?: string, hex?: string) => {
+    const codePoint = decimal !== undefined ? Number.parseInt(decimal, 10) : Number.parseInt(hex ?? '', 16)
+    return Number.isFinite(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : match
+  })
+}
+
+function hasUnexpectedScript(source: string, translated: string, targetLanguage: string): boolean {
+  const locale = localeForTargetLanguage(targetLanguage)
+  if (!locale) return false
+  const decodedSource = decodeNumericCharacterReferences(source)
+  const decodedTranslated = decodeNumericCharacterReferences(translated)
+  for (const script of DISALLOWED_SCRIPTS_BY_LOCALE[locale]) {
+    const pattern = SCRIPT_PATTERNS[script]
+    if (pattern.test(decodedTranslated) && !pattern.test(decodedSource)) return true
+  }
+  return false
+}
+
+function isUsableTranslatedSegment(source: string, translated: string, locale: Locale): boolean {
+  if (!translated.trim()) return false
+  if (hasStrayPlaceholder(source, translated)) return false
+  if (hasUnexpectedScript(source, translated, locale)) return false
+  return true
+}
+
 function protectTranslationTokens(value: string): {
   text: string
   restore(translated: string): string
@@ -2162,11 +2260,23 @@ function protectTranslationTokens(value: string): {
     index += token.length
   }
 
-  // Models sometimes pad a placeholder with extra underscores ("/____CAPGO_KEEP_1__"),
-  // which would leave "__" next to the restored token. Trim them unless the source
-  // itself has underscores touching a placeholder.
-  const sourceHasPaddedPlaceholder = /_{3,}CAPGO_KEEP_|CAPGO_KEEP_\d+_{3,}/.test(text)
-  const normalizePlaceholders = (translated: string) => (sourceHasPaddedPlaceholder ? translated : translated.replace(/_{2,}CAPGO_KEEP_(\d+)_{2,}/g, '__CAPGO_KEEP_$1__'))
+  // Models sometimes pad, strip, or convert underscores around placeholders
+  // ("/____CAPGO_KEEP_1__", "CAPGO_KEEP_0", "_CAPGO_KEEP_0_", "＿＿CAPGO_KEEP_0＿＿").
+  // Normalize valid indices back to __CAPGO_KEEP_N__ unless the source itself already
+  // contained a placeholder-like token or has underscores touching a placeholder.
+  const sourceHasPaddedPlaceholder = /___CAPGO_KEEP_|CAPGO_KEEP_\d+___/.test(text) || matchesCorruptedPlaceholder(value)
+  const normalizePlaceholderIndex = (match: string, indexText: string): string => {
+    const index = Number.parseInt(indexText, 10)
+    return index >= 0 && index < replacements.length ? `__CAPGO_KEEP_${index}__` : match
+  }
+  const normalizePlaceholders = (translated: string) => {
+    if (sourceHasPaddedPlaceholder || replacements.length === 0) return translated
+    // First normalize padded canonical placeholders even when directly followed by a target-language
+    // suffix (e.g. "____CAPGO_KEEP_0__s Funktionen"), then normalize boundary-delimited stripped/fullwidth forms.
+    return translated
+      .replace(/[_＿]{2,8}CAPGO_KEEP_(\d{1,4})[_＿]{2,8}/g, normalizePlaceholderIndex)
+      .replace(/(?<![a-z0-9_＿])[_＿]{0,8}CAPGO[_＿]{1,4}KEEP[_＿]{1,4}(\d{1,4})[_＿]{0,8}(?![a-z0-9_＿])/gi, normalizePlaceholderIndex)
+  }
 
   return {
     text,
@@ -2176,7 +2286,9 @@ function protectTranslationTokens(value: string): {
         if (!restored.includes(placeholder)) throw new Error(`Translation dropped protected token: ${token}`)
         restored = restored.split(placeholder).join(token)
       }
-      if (STRAY_PLACEHOLDER_PATTERN.test(restored)) throw new Error('Translation dropped protected token: stray placeholder')
+      if (STRAY_PLACEHOLDER_PATTERN.test(restored) || hasStrayPlaceholder(value, restored)) {
+        throw new Error('Translation dropped protected token: stray placeholder')
+      }
       return restored
     },
     restoreOrSource(translated: string): { text: string; missingTokens: string[] } {
@@ -2189,7 +2301,7 @@ function protectTranslationTokens(value: string): {
         }
         restored = restored.split(placeholder).join(token)
       }
-      if (STRAY_PLACEHOLDER_PATTERN.test(restored)) missingTokens.push('stray placeholder')
+      if (STRAY_PLACEHOLDER_PATTERN.test(restored) || hasStrayPlaceholder(value, restored)) missingTokens.push('stray placeholder')
       return missingTokens.length > 0 ? { text: value, missingTokens } : { text: restored, missingTokens }
     },
   }
@@ -2278,6 +2390,122 @@ function polishTranslatedText(targetLanguage: string, text: string): string {
   return normalized
 }
 
+type DailyAiBudgetRecord = {
+  day: string
+  calls: number
+  tokens: number
+}
+
+type DailyAiBudgetResponse = {
+  allowed: boolean
+  day: string
+  calls: number
+  tokens: number
+  callLimit: number
+  tokenLimit: number
+  resetAt: number
+}
+
+class TranslationBudgetExceededError extends Error {
+  readonly day: string
+  readonly calls: number
+  readonly tokens: number
+  readonly callLimit: number
+  readonly tokenLimit: number
+  readonly resetAt: number
+
+  constructor(status: DailyAiBudgetResponse) {
+    super(`Daily Workers AI translation budget exceeded for ${status.day} (calls=${status.calls}/${status.callLimit}, tokens=${status.tokens}/${status.tokenLimit})`)
+    this.name = 'TranslationBudgetExceededError'
+    this.day = status.day
+    this.calls = status.calls
+    this.tokens = status.tokens
+    this.callLimit = status.callLimit
+    this.tokenLimit = status.tokenLimit
+    this.resetAt = status.resetAt
+  }
+}
+
+function isBudgetExceededError(error: unknown): error is TranslationBudgetExceededError {
+  return error instanceof TranslationBudgetExceededError
+}
+
+function utcDayKey(now = Date.now()): string {
+  return new Date(now).toISOString().slice(0, 10)
+}
+
+function nextUtcDayStartMs(now = Date.now()): number {
+  const date = new Date(now)
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1)
+}
+
+function parseBudgetLimit(raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === '') return fallback
+  const parsed = Number.parseInt(raw.trim(), 10)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback
+}
+
+function dailyAiBudgetLimits(env: Env): { callLimit: number; tokenLimit: number } {
+  return {
+    callLimit: parseBudgetLimit(env.TRANSLATION_DAILY_AI_CALL_LIMIT, DEFAULT_DAILY_AI_CALL_LIMIT),
+    tokenLimit: parseBudgetLimit(env.TRANSLATION_DAILY_AI_TOKEN_LIMIT, DEFAULT_DAILY_AI_TOKEN_LIMIT),
+  }
+}
+
+function estimateAiCallTokens(messages: readonly AiMessage[], maxTokens: number): number {
+  let totalChars = 0
+  let userChars = 0
+  for (const message of messages) {
+    totalChars += message.content.length
+    if (message.role === 'user') userChars += message.content.length
+  }
+  const inputTokens = Math.max(1, Math.ceil(totalChars / 3.5))
+  const estimatedOutputTokens = Math.min(maxTokens, Math.max(32, Math.ceil(userChars / 2.5) + 64))
+  return inputTokens + estimatedOutputTokens
+}
+
+const isolateDailyAiBudgetByEnv = new WeakMap<object, DailyAiBudgetRecord>()
+
+function consumeIsolateDailyAiBudget(env: Env, estimatedTokens: number, callLimit: number, tokenLimit: number, now = Date.now()): DailyAiBudgetResponse {
+  const day = utcDayKey(now)
+  const resetAt = nextUtcDayStartMs(now)
+  const existing = isolateDailyAiBudgetByEnv.get(env)
+  const current: DailyAiBudgetRecord = existing && existing.day === day ? existing : { day, calls: 0, tokens: 0 }
+  if ((callLimit > 0 && current.calls + 1 > callLimit) || (tokenLimit > 0 && current.tokens + estimatedTokens > tokenLimit)) {
+    return { allowed: false, day, calls: current.calls, tokens: current.tokens, callLimit, tokenLimit, resetAt }
+  }
+  const next: DailyAiBudgetRecord = { day, calls: current.calls + 1, tokens: current.tokens + estimatedTokens }
+  isolateDailyAiBudgetByEnv.set(env, next)
+  return { allowed: true, day, calls: next.calls, tokens: next.tokens, callLimit, tokenLimit, resetAt }
+}
+
+async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<void> {
+  const { callLimit, tokenLimit } = dailyAiBudgetLimits(env)
+  if (callLimit === 0 && tokenLimit === 0) return
+
+  let status: DailyAiBudgetResponse
+  if (env.TRANSLATION_COORDINATOR) {
+    try {
+      const id = env.TRANSLATION_COORDINATOR.idFromName(DAILY_AI_BUDGET_COORDINATOR_NAME)
+      const response = await env.TRANSLATION_COORDINATOR.get(id).fetch('https://translation-coordinator/budget/consume', {
+        method: 'POST',
+        body: JSON.stringify({ tokens: estimatedTokens, callLimit, tokenLimit }),
+      })
+      if (!response.ok) throw new Error(`Daily AI budget check failed: ${response.status}`)
+      status = (await response.json()) as DailyAiBudgetResponse
+    } catch (error) {
+      // Fail open on transient coordinator errors so a DO blip doesn't halt translations,
+      // while still guarding the local isolate with the isolate budget tracker.
+      console.warn('Daily AI budget coordinator unavailable; using isolate tracker', { error: errorMessage(error) })
+      status = consumeIsolateDailyAiBudget(env, estimatedTokens, callLimit, tokenLimit)
+    }
+  } else {
+    status = consumeIsolateDailyAiBudget(env, estimatedTokens, callLimit, tokenLimit)
+  }
+
+  if (!status.allowed) throw new TranslationBudgetExceededError(status)
+}
+
 // Optional second pass (TRANSLATION_REVIEW_MODEL): a reviewer model fixes the drafts
 // against the same style guide, with reasoning disabled for structured output. Any failure keeps the drafts,
 // flagged as unreviewed so they are not stored in translation memory.
@@ -2287,21 +2515,42 @@ async function reviewTranslatedBatch(env: Env, targetLanguage: string, items: Re
   try {
     return { translations: await reviewTranslatedBatchWithModel(env, reviewModel, targetLanguage, items, drafts), reviewed: true }
   } catch (error) {
-    if (isRateLimitError(error)) throw error
+    if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
     console.warn('Translation review failed; keeping drafts', { targetLanguage, reviewModel, error: errorMessage(error) })
     return { translations: drafts, reviewed: false }
   }
 }
 
-// True when the translation has exactly the source's placeholders, none dropped, repeated or invented.
+// True when the translation has exactly the source's placeholders, none dropped, repeated, corrupted, or invented.
 function keepsTranslationPlaceholders(source: string, translated: string): boolean {
   const placeholders = (value: string) => (value.match(STRAY_PLACEHOLDER_GLOBAL_PATTERN) ?? []).sort().join()
-  return placeholders(source) === placeholders(translated)
+  if (placeholders(source) !== placeholders(translated)) return false
+  const strippedSource = source.replace(STRAY_PLACEHOLDER_GLOBAL_PATTERN, ' ')
+  const strippedTranslated = translated.replace(STRAY_PLACEHOLDER_GLOBAL_PATTERN, ' ')
+  return !hasStrayPlaceholder(strippedSource, strippedTranslated)
 }
 
 type ReviewItem = { id: string; text: string; context?: string }
 
 async function reviewTranslatedBatchWithModel(env: Env, reviewModel: string, targetLanguage: string, items: ReviewItem[], drafts: string[]): Promise<string[]> {
+  const messages: AiMessage[] = [
+    {
+      role: 'system',
+      content: [
+        `You are a senior native ${targetLanguage} reviewer for Capgo website copy. Each item has the English text, optional context, and a draft ${targetLanguage} translation.`,
+        'Fix mistranslations, wrong terminology, literal or unnatural phrasing, grammar and agreement errors, English Title Case, untranslated English, and translated product names. Keep the draft when it is already correct and natural.',
+        translationLengthSystemHint(),
+        'Copy every placeholder like __CAPGO_KEEP_0__ exactly as written.',
+        translationStyleGuide(targetLanguage),
+        `Return a JSON object with exactly one key named "translations" mapping every item id to the final translation.`,
+      ].join(' '),
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({ targetLanguage, items: items.map((item, index) => ({ ...item, draft: drafts[index] })) }),
+    },
+  ]
+  await consumeDailyAiBudget(env, estimateAiCallTokens(messages, 16384))
   const result = await env.AI.run(reviewModel, {
     ...aiRequestOptions(reviewModel),
     temperature: 0,
@@ -2310,29 +2559,15 @@ async function reviewTranslatedBatchWithModel(env: Env, reviewModel: string, tar
       type: 'json_schema',
       json_schema: translationBatchJsonSchema(items.length),
     },
-    messages: [
-      {
-        role: 'system',
-        content: [
-          `You are a senior native ${targetLanguage} reviewer for Capgo website copy. Each item has the English text, optional context, and a draft ${targetLanguage} translation.`,
-          'Fix mistranslations, wrong terminology, literal or unnatural phrasing, grammar and agreement errors, English Title Case, untranslated English, and translated product names. Keep the draft when it is already correct and natural.',
-          translationLengthSystemHint(),
-          'Copy every placeholder like __CAPGO_KEEP_0__ exactly as written.',
-          translationStyleGuide(targetLanguage),
-          `Return a JSON object with exactly one key named "translations" mapping every item id to the final translation.`,
-        ].join(' '),
-      },
-      {
-        role: 'user',
-        content: JSON.stringify({ targetLanguage, items: items.map((item, index) => ({ ...item, draft: drafts[index] })) }),
-      },
-    ],
+    messages,
   })
   const payload = extractAiPayload(result)
   const reviewed = keyedTranslationsFromUnknown(typeof payload === 'string' ? parseJsonValue(stripJsonFence(payload)) : payload, items.length)
   if (!reviewed) throw new Error('Review model returned invalid JSON')
-  // A reviewed item that drops or invents a placeholder keeps its draft instead of falling back to English.
-  return reviewed.map((text, index) => (text.trim() && keepsTranslationPlaceholders(items[index].text, text) ? text : drafts[index]))
+  // A reviewed item that drops/corrupts a placeholder or introduces a foreign script keeps its draft instead of falling back to English.
+  return reviewed.map((text, index) =>
+    text.trim() && keepsTranslationPlaceholders(items[index].text, text) && !hasUnexpectedScript(items[index].text, text, targetLanguage) ? text : drafts[index],
+  )
 }
 
 // notRemembered collects the sources whose output is a fallback (English source, unreviewed
@@ -2352,6 +2587,38 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
         return context ? { id: translationItemId(index), text: item.text, context } : { id: translationItemId(index), text: item.text }
       })
 
+      const messages: AiMessage[] = [
+        {
+          role: 'system',
+          content: [
+            'You translate Capgo website copy for the target locale.',
+            translationBriefSystemHint(targetLanguage),
+            'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
+            'Translate every human-readable label, heading, sentence, and paragraph into the target language, including short navigation labels.',
+            translationContextSystemHint(),
+            translationGrammarSystemHint(),
+            translationLengthSystemHint(),
+            'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
+            'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
+            'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
+            translationStyleGuide(targetLanguage),
+            `Return a JSON object with exactly one key named "translations". Its value must be an object mapping every input item id (${translationItemId(0)} to ${translationItemId(uniqueBatch.length - 1)}) to the translated text of that item only. Do not return Markdown, comments, or explanations.`,
+            attempt > 1 ? 'Your previous response was rejected. Fix the format and return only the JSON object matching the schema.' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        },
+        {
+          role: 'user',
+          content: JSON.stringify({
+            targetLanguage,
+            pagePath: pagePath || undefined,
+            protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
+            items,
+          }),
+        },
+      ]
+      await consumeDailyAiBudget(env, estimateAiCallTokens(messages, 8192))
       const result = await env.AI.run(model, {
         ...aiRequestOptions(model),
         temperature: 0,
@@ -2360,37 +2627,7 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
           type: 'json_schema',
           json_schema: translationBatchJsonSchema(uniqueBatch.length),
         },
-        messages: [
-          {
-            role: 'system',
-            content: [
-              'You translate Capgo website copy for the target locale.',
-              translationBriefSystemHint(targetLanguage),
-              'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
-              'Translate every human-readable label, heading, sentence, and paragraph into the target language, including short navigation labels.',
-              translationContextSystemHint(),
-              translationGrammarSystemHint(),
-              translationLengthSystemHint(),
-              'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
-              'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
-              'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
-              translationStyleGuide(targetLanguage),
-              `Return a JSON object with exactly one key named "translations". Its value must be an object mapping every input item id (${translationItemId(0)} to ${translationItemId(uniqueBatch.length - 1)}) to the translated text of that item only. Do not return Markdown, comments, or explanations.`,
-              attempt > 1 ? 'Your previous response was rejected. Fix the format and return only the JSON object matching the schema.' : '',
-            ]
-              .filter(Boolean)
-              .join(' '),
-          },
-          {
-            role: 'user',
-            content: JSON.stringify({
-              targetLanguage,
-              pagePath: pagePath || undefined,
-              protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
-              items,
-            }),
-          },
-        ],
+        messages,
       })
 
       payload = extractAiPayload(result)
@@ -2419,16 +2656,35 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
         })
         assertTranslatedBatch(targetLanguage, uniqueBatch, restored)
         const guarded = guardTranslatedBatchLengths(uniqueBatch, restored, targetLanguage)
+        const retryEntries: Array<{ index: number; source: string; seedCandidate?: string; retryUnexpectedScript?: boolean }> = []
         for (let index = 0; index < guarded.length; index += 1) {
-          if (guarded[index] !== restored[index]) fallbackSources.add(uniqueBatch[index])
-          if (!shouldEnforceTranslationWordCount(uniqueBatch[index])) continue
-          guarded[index] = await translateSingleText(env, targetLanguage, uniqueBatch[index], pagePath, guarded[index], fallbackSources)
+          const source = uniqueBatch[index]
+          if (guarded[index] !== restored[index]) fallbackSources.add(source)
+          if (fallbackSources.has(source)) continue
+          if (hasUnexpectedScript(source, guarded[index], targetLanguage)) {
+            console.warn('Translation contained unexpected script; retrying single segment', {
+              targetLanguage,
+              index,
+              sourcePreview: aiPayloadPreview(source),
+              outputPreview: aiPayloadPreview(guarded[index]),
+            })
+            retryEntries.push({ index, source, retryUnexpectedScript: true })
+            continue
+          }
+          // Only re-run a single-text call when the batch translation actually violated the short-copy
+          // word-count window. Unchanged proper nouns/names and already-flagged fallbacks must not
+          // burn extra ~850-token single-string AI calls.
+          if (!translationWordCountViolation(source, guarded[index], targetLanguage)) continue
+          retryEntries.push({ index, source, seedCandidate: guarded[index] })
         }
+        await mapWithConcurrency(retryEntries, 4, async ({ index, source, seedCandidate, retryUnexpectedScript }) => {
+          guarded[index] = await translateSingleText(env, targetLanguage, source, pagePath, seedCandidate, fallbackSources, retryUnexpectedScript)
+        })
         for (const source of fallbackSources) notRemembered?.add(source)
         return expandDedupedBatchTranslations(guarded, expandIndexes)
       }
     } catch (error) {
-      if (isRateLimitError(error)) throw error
+      if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
       lastError = error instanceof Error ? error : new Error(errorMessage(error))
     }
 
@@ -2463,10 +2719,40 @@ async function translationMemoryKey(locale: Locale, text: string, context: strin
 async function readTranslationMemoryEntry(env: Env, key: string): Promise<string | null> {
   const cached = isolateTranslationMemory.get(key)
   if (cached !== undefined) return cached
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    try {
+      const edgeHit = await edgeCache.match(memoryCacheKey(key))
+      if (edgeHit) {
+        const translated = await edgeHit.text()
+        if (translated) {
+          rememberInIsolate(key, translated)
+          return translated
+        }
+      }
+    } catch {
+      // Cache API availability must not block R2 fallback.
+    }
+  }
   try {
     const object = await env.TRANSLATION_STORE.get(key)
     const translated = object ? await object.text() : null
-    if (translated) rememberInIsolate(key, translated)
+    if (translated) {
+      rememberInIsolate(key, translated)
+      if (edgeCache) {
+        await edgeCache
+          .put(
+            memoryCacheKey(key),
+            new Response(translated, {
+              headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': `public, max-age=${MEMORY_EDGE_CACHE_SECONDS}`,
+              },
+            }),
+          )
+          .catch(() => {})
+      }
+    }
     return translated || null
   } catch (error) {
     console.warn('Translation memory read failed', { key, error: errorMessage(error) })
@@ -2475,11 +2761,26 @@ async function readTranslationMemoryEntry(env: Env, key: string): Promise<string
 }
 
 async function writeTranslationMemoryEntry(env: Env, key: string, translated: string): Promise<void> {
+  if (isolateTranslationMemory.get(key) === translated) return
   rememberInIsolate(key, translated)
   try {
     await env.TRANSLATION_STORE.put(key, translated)
   } catch (error) {
     console.warn('Translation memory write failed', { key, error: errorMessage(error) })
+  }
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    await edgeCache
+      .put(
+        memoryCacheKey(key),
+        new Response(translated, {
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': `public, max-age=${MEMORY_EDGE_CACHE_SECONDS}`,
+          },
+        }),
+      )
+      .catch(() => {})
   }
 }
 
@@ -2495,13 +2796,73 @@ function translationMissKey(memoryKey: string): string {
   return memoryKey.replace(/\.txt$/, '.miss.json')
 }
 
-async function readTranslationMiss(env: Env, memoryKey: string): Promise<TranslationMissRecord | null> {
+function translationMissFrom(parsed: unknown): TranslationMissRecord | null {
+  const value = parsed as Partial<TranslationMissRecord> | null
+  if (!value || typeof value.text !== 'string' || typeof value.attempts !== 'number' || typeof value.lastAt !== 'number') return null
+  return { text: value.text, attempts: value.attempts, lastAt: value.lastAt }
+}
+
+// Fallbacks are kept in page memory under this prefix, so a rebuild skips their two R2
+// reads (memory entry and miss record). A kept fallback is trusted only for one retry
+// interval after it was last checked against R2, so a translation recovered by another
+// page, even after the last retry, still reaches this page.
+function pageMissName(memoryKey: string): string {
+  return `miss:${pageMemoryName(memoryKey)}`
+}
+
+type PageMissRecord = TranslationMissRecord & { checkedAt: number }
+
+function keepPageMiss(pageMemory: PageMemory | undefined, memoryKey: string, miss: TranslationMissRecord, checkedAt = Date.now()): void {
+  pageMemory?.set(pageMissName(memoryKey), JSON.stringify({ ...miss, checkedAt }))
+}
+
+function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string, now = Date.now()): PageMissRecord | null {
+  const stored = pageMemory?.get(pageMissName(memoryKey))
+  if (stored === undefined) return null
   try {
-    const object = await env.TRANSLATION_STORE.get(translationMissKey(memoryKey))
+    const parsed = JSON.parse(stored) as { checkedAt?: unknown }
+    const miss = translationMissFrom(parsed)
+    const checkedAt = typeof parsed.checkedAt === 'number' ? parsed.checkedAt : 0
+    if (!miss || shouldRetryTranslationMiss(miss, now) || now - checkedAt >= TRANSLATION_MISS_RETRY_MS) return null
+    return { ...miss, checkedAt }
+  } catch {
+    return null
+  }
+}
+
+async function readTranslationMiss(env: Env, memoryKey: string): Promise<TranslationMissRecord | null> {
+  const missStoreKey = translationMissKey(memoryKey)
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    try {
+      const edgeHit = await edgeCache.match(memoryCacheKey(missStoreKey))
+      if (edgeHit) {
+        const miss = translationMissFrom(parseStoredJson(await edgeHit.text()))
+        if (miss && !shouldRetryTranslationMiss(miss)) return miss
+      }
+    } catch {
+      // Fall through to R2 on cache error.
+    }
+  }
+  try {
+    const object = await env.TRANSLATION_STORE.get(missStoreKey)
     if (!object) return null
-    const value = parseStoredJson(await object.text()) as Partial<TranslationMissRecord> | null
-    if (!value || typeof value.text !== 'string' || typeof value.attempts !== 'number' || typeof value.lastAt !== 'number') return null
-    return { text: value.text, attempts: value.attempts, lastAt: value.lastAt }
+    const raw = await object.text()
+    const miss = translationMissFrom(parseStoredJson(raw))
+    if (miss && !shouldRetryTranslationMiss(miss) && edgeCache) {
+      await edgeCache
+        .put(
+          memoryCacheKey(missStoreKey),
+          new Response(raw, {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
+            },
+          }),
+        )
+        .catch(() => {})
+    }
+    return miss
   } catch (error) {
     console.warn('Translation miss read failed', { memoryKey, error: errorMessage(error) })
     return null
@@ -2509,99 +2870,205 @@ async function readTranslationMiss(env: Env, memoryKey: string): Promise<Transla
 }
 
 async function writeTranslationMiss(env: Env, memoryKey: string, record: TranslationMissRecord): Promise<void> {
+  const missStoreKey = translationMissKey(memoryKey)
+  const serialized = JSON.stringify(record)
   try {
-    await env.TRANSLATION_STORE.put(translationMissKey(memoryKey), JSON.stringify(record))
+    await env.TRANSLATION_STORE.put(missStoreKey, serialized)
   } catch (error) {
     console.warn('Translation miss write failed', { memoryKey, error: errorMessage(error) })
+  }
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    if (!shouldRetryTranslationMiss(record)) {
+      await edgeCache
+        .put(
+          memoryCacheKey(missStoreKey),
+          new Response(serialized, {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
+            },
+          }),
+        )
+        .catch(() => {})
+    } else {
+      await edgeCache.delete(memoryCacheKey(missStoreKey)).catch(() => {})
+    }
   }
 }
 
 async function deleteTranslationMiss(env: Env, memoryKey: string): Promise<void> {
+  const missStoreKey = translationMissKey(memoryKey)
   try {
-    await env.TRANSLATION_STORE.delete(translationMissKey(memoryKey))
+    await env.TRANSLATION_STORE.delete(missStoreKey)
   } catch (error) {
     console.warn('Translation miss delete failed', { memoryKey, error: errorMessage(error) })
+  }
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    await edgeCache.delete(memoryCacheKey(missStoreKey)).catch(() => {})
   }
 }
 
 function shouldRetryTranslationMiss(miss: TranslationMissRecord, now = Date.now()): boolean {
-  return miss.attempts < TRANSLATION_MISS_MAX_ATTEMPTS && now - miss.lastAt >= TRANSLATION_MISS_RETRY_MS
+  if (miss.attempts >= TRANSLATION_MISS_MAX_ATTEMPTS) return false
+  const retryInterval = TRANSLATION_MISS_RETRY_MS * 2 ** Math.max(0, miss.attempts - 1)
+  return now - miss.lastAt >= retryInterval
 }
 
-// Translates a batch of page segments, reusing every segment already in translation memory.
-async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[], pagePath = ''): Promise<string[]> {
-  const contexts = resolveTranslationContexts(batch)
-  const keys = await Promise.all(batch.map((text, index) => translationMemoryKey(locale, text, contexts[index] ?? '')))
-  const translations = await Promise.all(keys.map((key) => readTranslationMemoryEntry(env, key)))
-  const misses = new Map<number, TranslationMissRecord>()
-  const claimedFrom = new Map<number, TranslationMissRecord>()
-  await Promise.all(
-    translations.map(async (translated, index) => {
-      if (translated !== null) return
-      const miss = await readTranslationMiss(env, keys[index])
-      if (!miss) return
-      // Serve the stored fallback without calling Workers AI until a retry is due.
-      if (!shouldRetryTranslationMiss(miss)) {
-        translations[index] = miss.text || batch[index]
-        return
-      }
-      // Claim the retry before calling Workers AI so other page jobs see a fresh lastAt
-      // and keep serving the fallback instead of retrying the same segment in parallel.
-      const claimed = { text: miss.text, attempts: miss.attempts + 1, lastAt: Date.now() }
-      misses.set(index, claimed)
-      claimedFrom.set(index, miss)
-      await writeTranslationMiss(env, keys[index], claimed)
-    }),
-  )
-  const missingIndexes = translations.flatMap((translated, index) => (translated === null ? [index] : []))
-  if (missingIndexes.length === 0) return translations as string[]
+async function mapWithConcurrency<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results = Array.from<R>({ length: items.length })
+  let nextIndex = 0
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const current = nextIndex
+      nextIndex += 1
+      results[current] = await fn(items[current], current)
+    }
+  })
+  await Promise.all(workers)
+  return results
+}
 
-  const missingTexts = missingIndexes.map((index) => batch[index])
-  // Fallbacks (English kept after a dropped placeholder or length violation, drafts whose
-  // review failed) are served but not remembered, so the next refresh retries them.
+type ResolvedPageSegmentEntry = {
+  key: string
+  text: string
+  navGuard: boolean
+  translated: string | null
+  dueMiss: TranslationMissRecord | null
+}
+
+async function resolveUniqueSegmentsFromMemory(
+  env: Env,
+  locale: Locale,
+  entries: Array<{ key: string; text: string; navGuard: boolean }>,
+  pageMemory?: PageMemory,
+): Promise<{ resolved: Map<string, string>; missing: ResolvedPageSegmentEntry[] }> {
+  const resolved = new Map<string, string>()
+  const missing: ResolvedPageSegmentEntry[] = []
+
+  const results = await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry): Promise<ResolvedPageSegmentEntry> => {
+    const remembered = pageMemory?.get(pageMemoryName(entry.key))
+    if (remembered !== undefined && isUsableTranslatedSegment(entry.text, remembered, locale)) {
+      pageMemory?.set(pageMemoryName(entry.key), remembered)
+      return { ...entry, translated: remembered, dueMiss: null }
+    }
+    const pageMiss = pageMemoryMiss(pageMemory, entry.key)
+    if (pageMiss && isUsableTranslatedSegment(entry.text, pageMiss.text || entry.text, locale)) {
+      keepPageMiss(pageMemory, entry.key, pageMiss, pageMiss.checkedAt)
+      return { ...entry, translated: pageMiss.text || entry.text, dueMiss: null }
+    }
+    const stored = await readTranslationMemoryEntry(env, entry.key)
+    if (stored !== null && isUsableTranslatedSegment(entry.text, stored, locale)) {
+      pageMemory?.set(pageMemoryName(entry.key), stored)
+      return { ...entry, translated: stored, dueMiss: null }
+    }
+    const miss = await readTranslationMiss(env, entry.key)
+    if (miss && !shouldRetryTranslationMiss(miss) && isUsableTranslatedSegment(entry.text, miss.text || entry.text, locale)) {
+      keepPageMiss(pageMemory, entry.key, miss)
+      return { ...entry, translated: miss.text || entry.text, dueMiss: null }
+    }
+    return { ...entry, translated: null, dueMiss: miss }
+  })
+
+  for (const item of results) {
+    if (item.translated !== null) resolved.set(item.key, item.translated)
+    else missing.push(item)
+  }
+
+  return { resolved, missing }
+}
+
+async function translateMissingSegmentEntries(
+  env: Env,
+  locale: Locale,
+  entries: readonly ResolvedPageSegmentEntry[],
+  pagePath: string,
+  pageMemory?: PageMemory,
+): Promise<Map<string, string>> {
+  const output = new Map<string, string>()
+  if (entries.length === 0) return output
+
+  const claimed = new Map<string, TranslationMissRecord>()
+  const claimedFrom = new Map<string, TranslationMissRecord>()
+  await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry) => {
+    if (!entry.dueMiss) return
+    const nextClaim: TranslationMissRecord = { text: entry.dueMiss.text, attempts: entry.dueMiss.attempts + 1, lastAt: Date.now() }
+    claimed.set(entry.key, nextClaim)
+    claimedFrom.set(entry.key, entry.dueMiss)
+    await writeTranslationMiss(env, entry.key, nextClaim)
+  })
+
   const notRemembered = new Set<string>()
   let translated: string[]
   try {
-    translated = await translateBatch(env, LANGUAGE_NAMES[locale], missingTexts, pagePath, notRemembered)
+    translated = await translateBatch(
+      env,
+      LANGUAGE_NAMES[locale],
+      entries.map((entry) => entry.text),
+      pagePath,
+      notRemembered,
+    )
   } catch (error) {
-    // A thrown batch (rate limit, outage) made no real attempt: give the claimed retries back
-    // so the queue retry can try them again instead of burning an attempt and a week.
-    await Promise.all([...claimedFrom].map(([index, miss]) => writeTranslationMiss(env, keys[index], miss)))
+    // A thrown batch (rate limit, budget exceeded, outage) made no real attempt: give the claimed retries back
+    // so a later retry can try them again instead of burning an attempt and a week.
+    await Promise.all([...claimedFrom].map(([key, miss]) => writeTranslationMiss(env, key, miss)))
     throw error
   }
-  await Promise.all(
-    missingIndexes.map(async (batchIndex, translatedIndex) => {
-      const source = batch[batchIndex]
-      const text = translated[translatedIndex]
-      translations[batchIndex] = text ?? source
-      const remember =
-        text !== undefined &&
-        text.trim() &&
-        !STRAY_PLACEHOLDER_PATTERN.test(text) &&
-        !notRemembered.has(source) &&
-        (normalizedTranslationValue(text) !== normalizedTranslationValue(source) || isOnlyProtectedNames(source))
-      if (remember) {
-        await writeTranslationMemoryEntry(env, keys[batchIndex], text)
-        // A recovered segment drops its miss record, so deleting the memory entry later
-        // forces a real retranslation instead of serving the old fallback.
-        if (misses.has(batchIndex)) await deleteTranslationMiss(env, keys[batchIndex])
-      } else
-        await writeTranslationMiss(env, keys[batchIndex], {
-          text: text && !STRAY_PLACEHOLDER_PATTERN.test(text) ? text : source,
-          // A claimed retry already counted its attempt.
-          attempts: misses.get(batchIndex)?.attempts ?? 1,
-          lastAt: Date.now(),
-        })
-    }),
-  )
-  return translations as string[]
+
+  await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry, index) => {
+    const source = entry.text
+    const text = translated[index]
+    const usable = text !== undefined && isUsableTranslatedSegment(source, text, locale)
+    const finalValue = usable ? text : source
+    output.set(entry.key, finalValue)
+    const remember = usable && !notRemembered.has(source) && (normalizedTranslationValue(text) !== normalizedTranslationValue(source) || isOnlyProtectedNames(source))
+    if (remember) {
+      await writeTranslationMemoryEntry(env, entry.key, text)
+      pageMemory?.set(pageMemoryName(entry.key), text)
+      // A recovered segment drops its miss record, so deleting the memory entry later
+      // forces a real retranslation instead of serving the old fallback.
+      if (claimed.has(entry.key)) await deleteTranslationMiss(env, entry.key)
+    } else {
+      const miss: TranslationMissRecord = {
+        text: usable ? text : source,
+        // A claimed retry already counted its attempt.
+        attempts: claimed.get(entry.key)?.attempts ?? 1,
+        lastAt: Date.now(),
+      }
+      await writeTranslationMiss(env, entry.key, miss)
+      keepPageMiss(pageMemory, entry.key, miss)
+    }
+  })
+
+  return output
+}
+
+// Translates a batch of page segments, reusing every segment already in translation memory.
+// pageMemory holds the translations the stored page already used: they are read first, and
+// every remembered translation this batch uses is added to it for the next stored page.
+async function translateBatchWithMemory(env: Env, locale: Locale, batch: string[], pagePath = '', pageMemory?: PageMemory): Promise<string[]> {
+  const contexts = resolveTranslationContexts(batch)
+  const keys = await Promise.all(batch.map((text, index) => translationMemoryKey(locale, text, contexts[index] ?? '')))
+  const uniqueByKey = new Map<string, { key: string; text: string; navGuard: boolean }>()
+  for (let index = 0; index < batch.length; index += 1) {
+    if (!uniqueByKey.has(keys[index])) {
+      uniqueByKey.set(keys[index], { key: keys[index], text: batch[index], navGuard: false })
+    }
+  }
+  const { resolved, missing } = await resolveUniqueSegmentsFromMemory(env, locale, [...uniqueByKey.values()], pageMemory)
+  if (missing.length > 0) {
+    const newlyTranslated = await translateMissingSegmentEntries(env, locale, missing, pagePath, pageMemory)
+    for (const [key, value] of newlyTranslated) resolved.set(key, value)
+  }
+  return keys.map((key, index) => resolved.get(key) ?? batch[index])
 }
 
 async function translateBatch(env: Env, targetLanguage: string, batch: string[], pagePath = '', notRemembered?: Set<string>): Promise<string[]> {
   try {
     return await translateBatchWithJsonMode(env, targetLanguage, batch, pagePath, notRemembered)
   } catch (error) {
-    if (isRateLimitError(error)) throw error
+    if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
     const message = errorMessage(error)
     console.warn('Translation batch JSON failed; falling back to single-text translation', {
       targetLanguage,
@@ -2616,9 +3083,191 @@ async function translateBatch(env: Env, targetLanguage: string, batch: string[],
   return await translateBatchIndividually(env, targetLanguage, batch, pagePath, notRemembered)
 }
 
-async function translateSingleText(env: Env, targetLanguage: string, text: string, pagePath = '', seedCandidate?: string, notRemembered?: Set<string>): Promise<string> {
+function buildSingleTextMessages(
+  targetLanguage: string,
+  protectedText: string,
+  pagePath: string,
+  context: string | undefined,
+  hints: { retryUnexpectedScript: boolean; retryWordCount: boolean },
+): AiMessage[] {
+  return [
+    {
+      role: 'system',
+      content: [
+        'You translate one Capgo website string for the target locale.',
+        translationBriefSystemHint(targetLanguage),
+        'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
+        translationContextSystemHint(),
+        translationGrammarSystemHint(),
+        translationLengthSystemHint(),
+        'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
+        'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
+        'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
+        hints.retryUnexpectedScript
+          ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
+          : '',
+        hints.retryWordCount
+          ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
+          : '',
+        translationStyleGuide(targetLanguage),
+        'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({
+        targetLanguage,
+        pagePath: pagePath || undefined,
+        protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
+        text: protectedText,
+        context: context || undefined,
+      }),
+    },
+  ]
+}
+
+function evaluateSingleTextCandidate(
+  text: string,
+  translated: string | null,
+  targetLanguage: string,
+  protectedText: ReturnType<typeof protectTranslationTokens>,
+  wordCountCandidates: string[],
+  options: { enforceWordCount: boolean; attempt: number; maxAttempts: number },
+): { accepted?: string; error?: Error; unexpectedScript?: boolean } {
+  if (!translated) return { error: new Error(`Translation model returned empty text for ${targetLanguage}`) }
+  const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
+  if (hasUnexpectedScript(text, restored, targetLanguage)) {
+    return { error: new Error(`Translation contained unexpected script for ${targetLanguage}`), unexpectedScript: true }
+  }
+  if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
+    return { error: new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`) }
+  }
+  if (rememberWordCountCandidate(wordCountCandidates, text, restored, targetLanguage)) {
+    return { accepted: restored }
+  }
+  const sourceWords = translationWordCount(text)
+  const translatedWords = translationWordCount(restored)
+  if (options.enforceWordCount && options.attempt < options.maxAttempts) {
+    console.warn('Word count out of bounds; retrying translation', {
+      targetLanguage,
+      attempt: options.attempt,
+      maxAttempts: options.maxAttempts,
+      sourceWords,
+      translatedWords,
+      sourcePreview: aiPayloadPreview(text),
+      outputPreview: aiPayloadPreview(restored),
+    })
+  }
+  return { error: new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`) }
+}
+
+function singleTextFallbackReason(errorText: string, rejectedForUnexpectedScript: boolean): string | null {
+  if (errorText.startsWith('Translation dropped protected token: ')) return 'protected token drop'
+  if (rejectedForUnexpectedScript || errorText.startsWith('Translation contained unexpected script')) return 'unexpected script leak'
+  if (errorText.includes('length out of bounds')) return 'length bound violation'
+  return null
+}
+
+function resolveSingleTextFallback(
+  text: string,
+  targetLanguage: string,
+  lastError: Error | null,
+  rejectedForUnexpectedScript: boolean,
+  enforceWordCount: boolean,
+  wordCountCandidates: string[],
+  notRemembered?: Set<string>,
+): string {
+  if (enforceWordCount && wordCountCandidates.length > 0) {
+    const shortest = pickShortestWordCountCandidate(text, wordCountCandidates)
+    console.warn('Word count out of bounds after retries; using shortest candidate', {
+      targetLanguage,
+      sourceWords: translationWordCount(text),
+      candidateCount: wordCountCandidates.length,
+      selectedWords: translationWordCount(shortest),
+      sourcePreview: aiPayloadPreview(text),
+      selectedPreview: aiPayloadPreview(shortest),
+    })
+    return shortest
+  }
+
+  const errorText = lastError?.message ?? ''
+  const fallbackReason = singleTextFallbackReason(errorText, rejectedForUnexpectedScript)
+
+  if (fallbackReason) {
+    console.warn(`Single-text translation kept source after ${fallbackReason}`, {
+      targetLanguage,
+      error: errorText || `Translation failed: ${fallbackReason}`,
+      sourcePreview: aiPayloadPreview(text),
+    })
+    notRemembered?.add(text)
+    return text
+  }
+
+  throw new Error(`Single-text translation failed for ${targetLanguage}: ${errorText || 'unknown error'}`)
+}
+
+type SingleTextAttemptParams = {
+  model: string
+  targetLanguage: string
+  text: string
+  pagePath: string
+  protectedText: ReturnType<typeof protectTranslationTokens>
+  context: string | undefined
+  wordCountCandidates: string[]
+  enforceWordCount: boolean
+  retryWordCount: boolean
+  retryUnexpectedScript: boolean
+  attempt: number
+  maxAttempts: number
+}
+
+async function runSingleTextAttempt(env: Env, params: SingleTextAttemptParams): Promise<{ accepted?: string; error: Error; unexpectedScript?: boolean; payload: unknown }> {
+  let payload: unknown = ''
+  try {
+    const maxTokens = Math.min(2048, Math.max(256, params.text.length * 3 + 128))
+    const messages = buildSingleTextMessages(params.targetLanguage, params.protectedText.text, params.pagePath, params.context, {
+      retryUnexpectedScript: params.retryUnexpectedScript,
+      retryWordCount: params.retryWordCount,
+    })
+    await consumeDailyAiBudget(env, estimateAiCallTokens(messages, maxTokens))
+    const result = await env.AI.run(params.model, {
+      ...aiRequestOptions(params.model),
+      temperature: 0,
+      max_tokens: maxTokens,
+      messages,
+    })
+    payload = extractAiPayload(result)
+    const outcome = evaluateSingleTextCandidate(params.text, plainTranslationFromUnknown(payload), params.targetLanguage, params.protectedText, params.wordCountCandidates, {
+      enforceWordCount: params.enforceWordCount,
+      attempt: params.attempt,
+      maxAttempts: params.maxAttempts,
+    })
+    return {
+      accepted: outcome.accepted,
+      error: outcome.error ?? new Error(`Translation model returned empty text for ${params.targetLanguage}`),
+      unexpectedScript: outcome.unexpectedScript,
+      payload,
+    }
+  } catch (error) {
+    if (isRateLimitError(error) || isBudgetExceededError(error)) throw error
+    return { error: error instanceof Error ? error : new Error(errorMessage(error)), payload }
+  }
+}
+
+async function translateSingleText(
+  env: Env,
+  targetLanguage: string,
+  text: string,
+  pagePath = '',
+  seedCandidate?: string,
+  notRemembered?: Set<string>,
+  retryUnexpectedScript = false,
+): Promise<string> {
   const model = env.TRANSLATION_MODEL || DEFAULT_MODEL
   let lastError: Error | null = null
+  let rejectedForUnexpectedScript = retryUnexpectedScript
   const protectedText = protectTranslationTokens(text)
   const context = resolveTranslationContexts([text])[0]
   const enforceWordCount = shouldEnforceTranslationWordCount(text)
@@ -2634,124 +3283,35 @@ async function translateSingleText(env: Env, targetLanguage: string, text: strin
   }
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    let payload: unknown = ''
-    try {
-      const result = await env.AI.run(model, {
-        ...aiRequestOptions(model),
-        temperature: 0,
-        max_tokens: Math.min(2048, Math.max(256, text.length * 3 + 128)),
-        messages: [
-          {
-            role: 'system',
-            content: [
-              'You translate one Capgo website string for the target locale.',
-              translationBriefSystemHint(targetLanguage),
-              'Translate naturally for the user cultural context; adapt idioms, grammar, tone, and phrasing instead of translating word for word.',
-              translationContextSystemHint(),
-              translationGrammarSystemHint(),
-              translationLengthSystemHint(),
-              'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
-              'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
-              'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
-              enforceWordCount && attempt > 1
-                ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
-                : '',
-              translationStyleGuide(targetLanguage),
-              'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
-            ]
-              .filter(Boolean)
-              .join(' '),
-          },
-          {
-            role: 'user',
-            content: JSON.stringify({
-              targetLanguage,
-              pagePath: pagePath || undefined,
-              protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
-              text: protectedText.text,
-              context: context || undefined,
-            }),
-          },
-        ],
-      })
-
-      payload = extractAiPayload(result)
-      const translated = plainTranslationFromUnknown(payload)
-      if (translated) {
-        const restored = polishTranslatedText(targetLanguage, protectedText.restore(translated))
-        if (translationCharacterLengthViolation(text, restored, targetLanguage)) {
-          lastError = new Error(`Translation length out of bounds for ${targetLanguage}: ${restored.length} chars vs source ${text.length}`)
-        } else if (rememberWordCountCandidate(wordCountCandidates, text, restored, targetLanguage)) {
-          return restored
-        } else if (enforceWordCount && attempt < maxAttempts) {
-          const sourceWords = translationWordCount(text)
-          const translatedWords = translationWordCount(restored)
-          lastError = new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`)
-          console.warn('Word count out of bounds; retrying translation', {
-            targetLanguage,
-            attempt,
-            maxAttempts,
-            sourceWords,
-            translatedWords,
-            sourcePreview: aiPayloadPreview(text),
-            outputPreview: aiPayloadPreview(restored),
-          })
-        } else {
-          const sourceWords = translationWordCount(text)
-          const translatedWords = translationWordCount(restored)
-          lastError = new Error(`Translation word count out of bounds for ${targetLanguage}: ${translatedWords} words vs source ${sourceWords}`)
-        }
-      } else {
-        lastError = new Error(`Translation model returned empty text for ${targetLanguage}`)
-      }
-    } catch (error) {
-      if (isRateLimitError(error)) throw error
-      lastError = error instanceof Error ? error : new Error(errorMessage(error))
-    }
+    const retryWordCount = enforceWordCount && (Boolean(seedCandidate) || (attempt > 1 && Boolean(lastError?.message.startsWith('Translation word count'))))
+    const outcome = await runSingleTextAttempt(env, {
+      model,
+      targetLanguage,
+      text,
+      pagePath,
+      protectedText,
+      context,
+      wordCountCandidates,
+      enforceWordCount,
+      retryWordCount,
+      retryUnexpectedScript: rejectedForUnexpectedScript,
+      attempt,
+      maxAttempts,
+    })
+    if (outcome.accepted !== undefined) return outcome.accepted
+    if (outcome.unexpectedScript) rejectedForUnexpectedScript = true
+    lastError = outcome.error
 
     console.warn('Single-text translation response rejected', {
       targetLanguage,
       attempt,
       maxAttempts,
       error: lastError.message,
-      outputPreview: aiPayloadPreview(payload),
+      outputPreview: aiPayloadPreview(outcome.payload),
     })
   }
 
-  if (enforceWordCount && wordCountCandidates.length > 0) {
-    const shortest = pickShortestWordCountCandidate(text, wordCountCandidates)
-    console.warn('Word count out of bounds after retries; using shortest candidate', {
-      targetLanguage,
-      sourceWords: translationWordCount(text),
-      candidateCount: wordCountCandidates.length,
-      selectedWords: translationWordCount(shortest),
-      sourcePreview: aiPayloadPreview(text),
-      selectedPreview: aiPayloadPreview(shortest),
-    })
-    return shortest
-  }
-
-  if (lastError?.message.startsWith('Translation dropped protected token: ')) {
-    console.warn('Single-text translation kept source after protected token drop', {
-      targetLanguage,
-      error: lastError.message,
-      sourcePreview: aiPayloadPreview(text),
-    })
-    notRemembered?.add(text)
-    return text
-  }
-
-  if (lastError?.message.includes('length out of bounds')) {
-    console.warn('Single-text translation kept source after length bound violation', {
-      targetLanguage,
-      error: lastError.message,
-      sourcePreview: aiPayloadPreview(text),
-    })
-    notRemembered?.add(text)
-    return text
-  }
-
-  throw new Error(`Single-text translation failed for ${targetLanguage}: ${lastError?.message ?? 'unknown error'}`)
+  return resolveSingleTextFallback(text, targetLanguage, lastError, rejectedForUnexpectedScript, enforceWordCount, wordCountCandidates, notRemembered)
 }
 
 async function translateBatchIndividually(env: Env, targetLanguage: string, batch: string[], pagePath = '', notRemembered?: Set<string>): Promise<string[]> {
@@ -2803,20 +3363,21 @@ function parseStoredJson(value: string): Record<string, unknown> | null {
   }
 }
 
-function partialTranslationStateFrom(value: unknown, locale: Locale, sourceHash: string, batchCount: number): PartialTranslationState | null {
+function partialTranslationStateFrom(value: unknown, locale: Locale, sourceHash: string): PartialTranslationState | null {
   const record = recordOf(value)
   if (!record) return null
   if (record.cacheVersion !== TRANSLATION_CACHE_VERSION || record.locale !== locale || record.sourceHash !== sourceHash) return null
-  if (record.batchCount !== batchCount || !isStringArrayArray(record.translatedBatches)) return null
-  if (record.translatedBatches.length > batchCount) return null
   if (typeof record.updatedAt !== 'number' || Date.now() - record.updatedAt > CACHE_KEEP_SECONDS * 1000) return null
+  const translatedBatches = isStringArrayArray(record.translatedBatches) ? record.translatedBatches : []
+  const batchCount = typeof record.batchCount === 'number' ? record.batchCount : translatedBatches.length
   return {
     cacheVersion: TRANSLATION_CACHE_VERSION,
     locale,
     sourceHash,
     batchCount,
-    translatedBatches: record.translatedBatches,
+    translatedBatches,
     updatedAt: record.updatedAt,
+    memory: isStringRecord(record.memory) ? record.memory : undefined,
   }
 }
 
@@ -2837,7 +3398,27 @@ function storedTranslatedResponseFrom(value: unknown, locale: Locale): StoredTra
     headers: record.headers,
     bodyEncoding,
     body: record.body,
+    memory: isStringRecord(record.memory) ? record.memory : undefined,
   }
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  const record = recordOf(value)
+  return !!record && Object.values(record).every((item) => typeof item === 'string')
+}
+
+// Page memory is keyed by the memory entry name without its store prefix. It keeps the
+// memory version, locale and source text hash, so a version bump or edited text never matches.
+function pageMemoryName(memoryKey: string): string {
+  return memoryKey.replace(/^memory\//, '')
+}
+
+type PageMemory = { get(name: string): string | undefined; set(name: string, value: string): unknown }
+
+const storedPageMemory = new WeakMap<Response, Record<string, string>>()
+
+function storedPageMemoryOf(response: Response | null): Map<string, string> {
+  return new Map(Object.entries((response && storedPageMemory.get(response)) || {}))
 }
 
 function bytesToBase64(buffer: ArrayBuffer): string {
@@ -2873,11 +3454,11 @@ function isTextLikeContentType(value: string | null): boolean {
   )
 }
 
-async function readPartialTranslationState(env: Env, requestUrl: URL, locale: Locale, sourceHash: string, batchCount: number): Promise<PartialTranslationState | null> {
+async function readPartialTranslationState(env: Env, requestUrl: URL, locale: Locale, sourceHash: string): Promise<PartialTranslationState | null> {
   const key = await translationStoreKey('state', requestUrl, locale)
   const object = await env.TRANSLATION_STORE.get(key)
   if (!object) return null
-  return partialTranslationStateFrom(parseStoredJson(await object.text()), locale, sourceHash, batchCount)
+  return partialTranslationStateFrom(parseStoredJson(await object.text()), locale, sourceHash)
 }
 
 async function writePartialTranslationState(env: Env, requestUrl: URL, locale: Locale, state: PartialTranslationState): Promise<void> {
@@ -2911,11 +3492,13 @@ async function readStoredTranslatedResponse(env: Env, requestUrl: URL, locale: L
   if (stored.sourceHash) headers.set(TRANSLATION_SOURCE_HASH_HEADER, stored.sourceHash)
   headers.delete('Content-Length')
   const body = stored.bodyEncoding === 'base64' ? base64ToBytes(stored.body) : stored.body
-  return new Response(body, {
+  const response = new Response(body, {
     status: stored.status,
     statusText: stored.statusText,
     headers,
   })
+  if (stored.memory) storedPageMemory.set(response, stored.memory)
+  return response
 }
 
 async function readStoredTranslatedResponseSafely(env: Env, requestUrl: URL, locale: Locale): Promise<Response | null> {
@@ -2927,11 +3510,13 @@ async function readStoredTranslatedResponseSafely(env: Env, requestUrl: URL, loc
   }
 }
 
-async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response): Promise<void> {
+async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<StoredTranslatedResponse> {
   const key = await translationStoreKey('pages', requestUrl, locale)
   const headers: [string, string][] = []
   response.headers.forEach((value, name) => {
-    if (name.toLowerCase() !== 'content-length') headers.push([name, value])
+    // Shared record: never replay a visitor's cookie to other visitors.
+    const lower = name.toLowerCase()
+    if (lower !== 'content-length' && lower !== 'set-cookie') headers.push([name, value])
   })
   const sourceHash = readTranslationSourceHash(response)
   const stored: StoredTranslatedResponse = {
@@ -2944,20 +3529,93 @@ async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: 
     headers,
     bodyEncoding: isTextLikeContentType(response.headers.get('Content-Type')) ? 'text' : 'base64',
     body: '',
+    memory: pageMemory && pageMemory.size > 0 ? Object.fromEntries(pageMemory) : undefined,
   }
   stored.body = stored.bodyEncoding === 'text' ? await response.text() : bytesToBase64(await response.arrayBuffer())
   await env.TRANSLATION_STORE.put(key, JSON.stringify(stored))
+  return stored
 }
 
 function withEdgeCacheTtl(response: Response): Response {
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', `public, max-age=${EDGE_CACHE_SECONDS}`)
+  headers.delete('Set-Cookie')
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
-async function cacheTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, cacheKey: Request, response: Response): Promise<void> {
-  await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone())
+async function syncTranslationReadinessManifest(
+  env: Env,
+  requestUrl: URL,
+  locale: Locale,
+  ready: boolean,
+  options?: { invalidateEdgeCache?: boolean; createIfMissing?: boolean },
+): Promise<boolean> {
+  const invalidateEdgeCache = options?.invalidateEdgeCache ?? false
+  const localizedCanonical = translationUrl(requestUrl, locale)
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== localizedCanonical.toString()) {
+    if (invalidateEdgeCache) {
+      invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+      await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+    }
+    return false
+  }
+  const manifestChanged = await updateTranslationReadinessManifest(env.TRANSLATION_STORE, requestUrl, locale, ready, {
+    createIfMissing: options?.createIfMissing,
+  })
+  if (invalidateEdgeCache || manifestChanged) {
+    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+    await caches.default.delete(translationReadinessCacheKey(requestUrl)).catch(() => {})
+  }
+  return manifestChanged
+}
+
+async function isReadyTranslatedResponse(response: Response, requestUrl: URL, locale: Locale): Promise<boolean> {
+  if (response.status !== 200 || !isHtmlResponse(response)) return false
+  const headers: [string, string][] = []
+  response.headers.forEach((value, name) => headers.push([name, value]))
+  return isReadyTranslation(
+    {
+      cacheVersion: TRANSLATION_CACHE_VERSION,
+      locale,
+      status: response.status,
+      bodyEncoding: 'text',
+      headers,
+      body: await response.text(),
+    },
+    translationUrl(requestUrl, locale),
+    locale,
+  )
+}
+
+async function reconcileResponseReadinessManifest(env: Env, requestUrl: URL, locale: Locale, response: Response): Promise<void> {
+  if (canonicalTranslationStoreUrl(requestUrl, locale) !== translationUrl(requestUrl, locale).toString()) return
+  const ready = await isReadyTranslatedResponse(response, requestUrl, locale)
+  await syncTranslationReadinessManifest(env, requestUrl, locale, ready)
+}
+
+type CacheTranslatedResponseOptions = {
+  pageMemory?: Map<string, string>
+  hadExistingPage?: boolean
+  requireManifestSync?: boolean
+}
+
+async function cacheTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, cacheKey: Request, response: Response, options?: CacheTranslatedResponseOptions): Promise<void> {
+  const pageMemory = options?.pageMemory
+  const hadExistingPage = options?.hadExistingPage ?? true
+  const requireManifestSync = options?.requireManifestSync ?? true
+  const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
   await caches.default.put(cacheKey, withEdgeCacheTtl(response))
+  await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
+  const ready = isReadyTranslation(stored, translationUrl(requestUrl, locale), locale)
+  if (requireManifestSync) {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, { invalidateEdgeCache: !hadExistingPage })
+    return
+  }
+  try {
+    await syncTranslationReadinessManifest(env, requestUrl, locale, ready, { invalidateEdgeCache: !hadExistingPage })
+  } catch (error) {
+    console.error('Failed to update translation readiness manifest', { pathname: requestUrl.pathname, locale, ready, error: errorMessage(error) })
+  }
 }
 
 async function repopulateTranslatedPageCacheSafely(cacheKey: Request, response: Response, requestUrl: URL, locale: Locale): Promise<void> {
@@ -2966,23 +3624,6 @@ async function repopulateTranslatedPageCacheSafely(cacheKey: Request, response: 
   } catch (error) {
     console.error('Failed to repopulate translated page cache from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
   }
-}
-
-function nextMissingBatchIndex(translatedBatches: string[][], batchCount: number): number {
-  for (let index = 0; index < batchCount; index += 1) {
-    if (!Array.isArray(translatedBatches[index])) return index
-  }
-  return batchCount
-}
-
-function flattenTranslatedBatches(translatedBatches: string[][], batchCount: number): string[] {
-  const translations: string[] = []
-  for (let index = 0; index < batchCount; index += 1) {
-    const batch = translatedBatches[index]
-    if (!Array.isArray(batch)) throw new Error(`Missing translated batch ${index}`)
-    translations.push(...batch)
-  }
-  return translations
 }
 
 async function sha256Hex(value: string): Promise<string> {
@@ -3138,9 +3779,10 @@ function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string,
     if (name !== 'href' && name !== 'action') continue
     if (name === 'href' && isAlternateLink) continue
 
+    const decodedValue = decodeHtmlEntities(attribute.value)
     const localized =
-      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(attribute.value, locale, requestUrl)
-    if (localized === attribute.value) continue
+      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(decodedValue, locale, requestUrl)
+    if (localized === decodedValue) continue
 
     rewritten += tag.slice(lastIndex, attribute.valueStart)
     rewritten += escapeHtmlAttribute(localized, attribute.quote)
@@ -3181,6 +3823,28 @@ function removeTagsByAttribute(html: string, tagName: string, attrName: string, 
 
     rewritten += html.slice(cursor, nextTag.index)
     if (tagNameOf(nextTag.tag) === tagName && readAttributeValue(nextTag.tag, attrName)?.toLowerCase() === normalizedValue) {
+      cursor = nextTag.end
+      while (cursor < html.length && isWhitespace(html[cursor])) cursor += 1
+      continue
+    }
+
+    rewritten += nextTag.tag
+    cursor = nextTag.end
+  }
+
+  return `${rewritten}${html.slice(cursor)}`
+}
+
+function removeHreflangAlternateLinks(html: string): string {
+  let rewritten = ''
+  let cursor = 0
+
+  while (cursor < html.length) {
+    const nextTag = findNextHtmlTag(html, cursor)
+    if (!nextTag) break
+
+    rewritten += html.slice(cursor, nextTag.index)
+    if (tagNameOf(nextTag.tag) === 'link' && readAttributeValue(nextTag.tag, 'rel')?.toLowerCase() === 'alternate' && readAttributeValue(nextTag.tag, 'hreflang') !== null) {
       cursor = nextTag.end
       while (cursor < html.length && isWhitespace(html[cursor])) cursor += 1
       continue
@@ -3275,7 +3939,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   const englishUrl = localizedAbsoluteUrl(requestUrl, DEFAULT_LOCALE, basePath)
   let rewritten = updateHtmlLangAttribute(html, DEFAULT_LOCALE)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
+  rewritten = removeHreflangAlternateLinks(rewritten)
   rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(englishUrl)}" />`)
   rewritten = setMetaContent(rewritten, 'property', 'og:url', englishUrl)
   rewritten = setMetaContent(rewritten, 'property', 'twitter:url', englishUrl)
@@ -3284,7 +3948,7 @@ function rewriteMetadataForEnglishCanonical(html: string, requestUrl: URL): stri
   return rewritten
 }
 
-type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
+type LocalizedHtmlOptions = { preserveDocumentLanguage?: boolean; isErrorPage?: boolean; structuredDataLabels?: ReadonlyMap<string, string> }
 
 function normalizeStructuredDataLabel(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
@@ -3347,44 +4011,63 @@ function collectStructuredDataTexts(html: string): string[] {
 // trail at the localized paths so structured data agrees with the canonical URL of the translated page.
 // Site-wide identities (organization, website) keep their English URL on purpose.
 // Text fields reuse the same translations as visible text and metadata.
-function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
-  const pagePath = basePath.endsWith('/') ? basePath : `${basePath}/`
-  const isPageUrl = (value: string): boolean => {
-    try {
-      const url = new URL(value)
-      const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
-      return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
-    } catch {
-      return false
-    }
-  }
-  const isSiteEntity = (type: unknown): boolean => (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
-  const walk = (node: unknown, inBreadcrumb: boolean): unknown => {
-    if (Array.isArray(node)) return node.map((entry) => walk(entry, inBreadcrumb))
-    if (!node || typeof node !== 'object') return node
-    const record = node as Record<string, unknown>
-    // On the homepage the site entities share the page URL, so they are matched by type and left alone.
-    if (!inBreadcrumb && isSiteEntity(record['@type'])) return node
-    const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
-    const result: Record<string, unknown> = {}
-    let describesPage = false
-    for (const [key, value] of Object.entries(record)) {
-      if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || isPageUrl(value))) {
-        result[key] = localizeHref(value, locale, requestUrl)
-        if (key === 'url' && !breadcrumb) describesPage = true
-      } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
-        result[key] = labels?.get(normalizeStructuredDataLabel(value)) ?? value
-      } else {
-        result[key] = walk(value, breadcrumb)
-      }
-    }
-    if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = locale
-    return result
-  }
+function isStructuredDataSiteEntity(type: unknown): boolean {
+  return (Array.isArray(type) ? type : [type]).some((entry) => typeof entry === 'string' && STRUCTURED_DATA_SITE_TYPES.has(entry))
+}
 
+function isStructuredDataPageUrl(value: string, requestUrl: URL, pagePath: string): boolean {
+  try {
+    const url = new URL(value)
+    const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
+    return url.host === requestUrl.host && pathname === pagePath && !STRUCTURED_DATA_SITE_ID_HASHES.has(url.hash)
+  } catch {
+    return false
+  }
+}
+
+type StructuredDataWalkContext = {
+  requestUrl: URL
+  locale: Locale
+  pagePath: string
+  labels?: ReadonlyMap<string, string>
+}
+
+function localizeStructuredDataNode(node: unknown, ctx: StructuredDataWalkContext, inBreadcrumb: boolean, inItemList: boolean): unknown {
+  if (Array.isArray(node)) return node.map((entry) => localizeStructuredDataNode(entry, ctx, inBreadcrumb, inItemList))
+  if (!node || typeof node !== 'object') return node
+  const record = node as Record<string, unknown>
+  // On the homepage the site entities share the page URL, so they are matched by type and left alone.
+  if (!inBreadcrumb && isStructuredDataSiteEntity(record['@type'])) return node
+  const breadcrumb = inBreadcrumb || record['@type'] === 'BreadcrumbList'
+  const itemList = inItemList || record['@type'] === 'ItemList' || record['@type'] === 'ListItem'
+  const result: Record<string, unknown> = {}
+  let describesPage = false
+  for (const [key, value] of Object.entries(record)) {
+    // Avoid shipping untranslated English articleBody inside a localized NewsArticle claiming inLanguage: locale.
+    if (key === 'articleBody') continue
+    if (typeof value === 'string' && STRUCTURED_DATA_URL_KEYS.has(key) && (breadcrumb || itemList || isStructuredDataPageUrl(value, ctx.requestUrl, ctx.pagePath))) {
+      result[key] = localizeHref(value, ctx.locale, ctx.requestUrl)
+      if (key === 'url' && !breadcrumb && !itemList) describesPage = true
+    } else if (typeof value === 'string' && STRUCTURED_DATA_TEXT_KEYS.has(key)) {
+      result[key] = ctx.labels?.get(normalizeStructuredDataLabel(value)) ?? value
+    } else {
+      result[key] = localizeStructuredDataNode(value, ctx, breadcrumb, itemList)
+    }
+  }
+  if (describesPage || typeof result.inLanguage === 'string') result.inLanguage = ctx.locale
+  return result
+}
+
+function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, basePath: string, labels?: ReadonlyMap<string, string>): string {
+  const ctx: StructuredDataWalkContext = {
+    requestUrl,
+    locale,
+    pagePath: basePath.endsWith('/') ? basePath : `${basePath}/`,
+    labels,
+  }
   return html.replace(/(<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open: string, body: string, close: string) => {
     try {
-      return `${open}${JSON.stringify(walk(JSON.parse(body), false)).replace(/</g, '\\u003c')}${close}`
+      return `${open}${JSON.stringify(localizeStructuredDataNode(JSON.parse(body), ctx, false, false)).replaceAll('<', String.raw`\u003c`)}${close}`
     } catch {
       return match
     }
@@ -3394,27 +4077,34 @@ function localizeStructuredData(html: string, requestUrl: URL, locale: Locale, b
 function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): string {
   const basePath = stripLocalePrefix(requestUrl.pathname)
   const localizedUrl = localizedAbsoluteUrl(requestUrl, locale, basePath)
-  let rewritten = options?.preserveDocumentLanguage ? html : updateHtmlLang(html, locale)
+  const preserveLanguage = options?.preserveDocumentLanguage || options?.isErrorPage
+  let rewritten = preserveLanguage ? html : updateHtmlLang(html, locale)
 
-  rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'alternate')
-  rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
-  rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
-  rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
-  rewritten = insertBeforeClosingTag(
-    rewritten,
-    'head',
-    [
-      `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
-      ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
-    ].join('\n'),
-  )
-  rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
-  rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  rewritten = removeHreflangAlternateLinks(rewritten)
+  if (options?.isErrorPage) {
+    rewritten = removeTagsByAttribute(rewritten, 'link', 'rel', 'canonical')
+  } else {
+    rewritten = setLinkRel(rewritten, 'canonical', `<link rel="canonical" href="${escapeHtmlAttribute(localizedUrl)}" />`)
+    rewritten = insertAfterFirstTagByAttribute(rewritten, 'link', 'rel', 'canonical', alternateLinks(requestUrl, basePath))
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale')
+    rewritten = removeTagsByAttribute(rewritten, 'meta', 'property', 'og:locale:alternate')
+    rewritten = insertBeforeClosingTag(
+      rewritten,
+      'head',
+      [
+        `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`,
+        ...ALL_LOCALES.filter((other) => other !== locale).map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`),
+      ].join('\n'),
+    )
+    rewritten = setMetaContent(rewritten, 'property', 'og:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'property', 'twitter:url', localizedUrl)
+    rewritten = setMetaContent(rewritten, 'name', 'twitter:url', localizedUrl)
+  }
   rewritten = localizeUrlAttributes(rewritten, locale, basePath, requestUrl)
-  rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
-  rewritten = expandShortMetaDescriptions(rewritten, locale)
+  if (!options?.isErrorPage) {
+    rewritten = localizeStructuredData(rewritten, requestUrl, locale, basePath, options?.structuredDataLabels)
+    rewritten = expandShortMetaDescriptions(rewritten, locale)
+  }
   rewritten = updateFooterLanguageButton(rewritten, locale)
   if (!rewritten.includes('capgo-edge-language-selector-hash')) {
     rewritten = insertBeforeClosingTag(rewritten, 'body', languageSelectorHashScript())
@@ -3423,13 +4113,16 @@ function rewriteMetadataAndLinks(html: string, requestUrl: URL, locale: Locale, 
   return rewritten
 }
 
-async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale): Promise<void> {
+async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Locale, requireManifestSync = true): Promise<void> {
   const cacheKey = cacheKeyFor(requestUrl, locale)
   try {
     await caches.default.delete(cacheKey)
     await caches.default.delete(pendingKeyFor(requestUrl, locale))
+    await caches.default.delete(pageR2MissKeyFor(requestUrl, locale))
     await caches.default.delete(sourceCheckKeyFor(requestUrl, locale))
     await caches.default.delete(englishSourceHtmlKeyFor(requestUrl))
+    invalidateIsolateTranslationReadiness(env.TRANSLATION_STORE, requestUrl)
+    await caches.default.delete(translationReadinessCacheKey(requestUrl))
   } catch (error) {
     console.error('Failed to purge translated page edge cache', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
   }
@@ -3438,8 +4131,10 @@ async function purgeTranslatedPageCache(env: Env, requestUrl: URL, locale: Local
     const key = await translationStoreKey('pages', requestUrl, locale)
     await env.TRANSLATION_STORE.delete(key)
     await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    await syncTranslationReadinessManifest(env, requestUrl, locale, false, { invalidateEdgeCache: true })
   } catch (error) {
     console.error('Failed to purge translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+    if (requireManifestSync) throw error
   }
 }
 
@@ -3470,7 +4165,7 @@ async function fetchBrandedGoneShellHtml(request: Request, env: Env, requestUrl:
 }
 
 async function serveGonePathResponse(request: Request, env: Env, requestUrl: URL, locale: Locale, ctx: WorkerExecutionContext | undefined, isHead: boolean): Promise<Response> {
-  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale))
+  scheduleTranslationBackgroundTask(ctx, purgeTranslatedPageCache(env, requestUrl, locale, false))
 
   const shell = await fetchBrandedGoneShellHtml(request, env, requestUrl)
   if (shell) {
@@ -3527,9 +4222,11 @@ async function loadSourceHtml(request: Request, env: Env, requestUrl: URL, local
 }
 
 function createTranslatedHtmlResponse(originResponse: Response, translatedHtml: string, requestUrl: URL, locale: Locale, options?: LocalizedHtmlOptions): Response {
-  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, options)
+  const isErrorPage = options?.isErrorPage || originResponse.status === 404 || originResponse.status === 410
+  const localizedHtml = rewriteMetadataAndLinks(translatedHtml, requestUrl, locale, isErrorPage ? { ...options, isErrorPage: true, preserveDocumentLanguage: true } : options)
   const headers = new Headers(originResponse.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  if (isErrorPage) headers.set('X-Robots-Tag', 'noindex, follow')
   headers.delete('Content-Length')
   return new Response(localizedHtml, {
     status: originResponse.status,
@@ -3641,7 +4338,11 @@ function metaAttribute(tag: string, name: string): string | undefined {
 function hasNoindexRobots(html: string): boolean {
   for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
     const tag = match[0]
-    if (/^(?:robots|googlebot)$/i.test(metaAttribute(tag, 'name') ?? '') && (metaAttribute(tag, 'content') ?? '').split(',').some((directive) => /^(?:noindex|none)$/i.test(directive.trim()))) return true
+    if (
+      /^(?:robots|googlebot)$/i.test(metaAttribute(tag, 'name') ?? '') &&
+      (metaAttribute(tag, 'content') ?? '').split(',').some((directive) => /^(?:noindex|none)$/i.test(directive.trim()))
+    )
+      return true
   }
   return false
 }
@@ -3658,7 +4359,14 @@ async function untranslatablePageReason(env: Env, request: Request, requestUrl: 
 // skipped pages hash differently, so the existing freshness checks refresh a page whose
 // eligibility changed even when its English HTML did not. When the sitemap cannot be
 // read on the request path, the plain hash keeps serving what is stored.
-async function eligibilityAwareSourceHash(env: Env, request: Request, requestUrl: URL, locale: Locale, sourceHtml: string, strict = false): Promise<{ hash: string; skipReason: string | null }> {
+async function eligibilityAwareSourceHash(
+  env: Env,
+  request: Request,
+  requestUrl: URL,
+  locale: Locale,
+  sourceHtml: string,
+  strict = false,
+): Promise<{ hash: string; skipReason: string | null }> {
   let skipReason: string | null = null
   try {
     skipReason = await untranslatablePageReason(env, request, requestUrl, sourceHtml)
@@ -3676,6 +4384,37 @@ function englishPageRedirect(requestUrl: URL): Response {
   return new Response(null, { status: 302, headers: { Location: `${englishUrl.pathname}${englishUrl.search}` } })
 }
 
+function buildMissingSegmentBatches(entries: readonly ResolvedPageSegmentEntry[]): ResolvedPageSegmentEntry[][] {
+  const batches: ResolvedPageSegmentEntry[][] = []
+  let currentBatch: ResolvedPageSegmentEntry[] = []
+  let currentLength = 0
+
+  const flushCurrentBatch = (): void => {
+    if (currentBatch.length === 0) return
+    batches.push(currentBatch)
+    currentBatch = []
+    currentLength = 0
+  }
+
+  for (const entry of entries) {
+    if (entry.navGuard) {
+      flushCurrentBatch()
+      batches.push([entry])
+      continue
+    }
+
+    const nextLength = currentLength + entry.text.length
+    if (currentBatch.length > 0 && (nextLength > MAX_AI_BATCH_CHARS || currentBatch.length >= MAX_BATCH_ITEMS)) {
+      flushCurrentBatch()
+    }
+    currentBatch.push(entry)
+    currentLength += entry.text.length
+  }
+
+  flushCurrentBatch()
+  return batches
+}
+
 async function refreshCacheIncrementally(
   request: Request,
   env: Env,
@@ -3685,14 +4424,53 @@ async function refreshCacheIncrementally(
   expectedSourceHash?: string,
   priority = false,
   job?: TranslationJob,
+  storedPage?: Response | null,
+  attempt = 1,
 ): Promise<boolean> {
+  const shouldCheckPartialState = job?.reason === 'continue' || attempt > 1
+  let hadPartialState = false
+  let wrotePartialState = false
+  const cleanupPartialStateIfNeeded = async (): Promise<void> => {
+    if (hadPartialState || wrotePartialState || shouldCheckPartialState) {
+      await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    }
+  }
+
   const renderRequest = request.method === 'GET' ? request : new Request(request, { method: 'GET' })
   const source = await loadSourceHtml(renderRequest, env, requestUrl, locale)
   if (source.type === 'response') {
+    if (source.response.status === 404 || source.response.status === 410) {
+      // Purge any previously stored translation so removed pages stop serving stale 200s,
+      // while still avoiding caching 404/410 error responses in R2 or edge cache.
+      if (storedPage !== null) {
+        await purgeTranslatedPageCache(env, requestUrl, locale)
+      } else {
+        await cleanupPartialStateIfNeeded()
+        // Reconcile the readiness manifest even when the stored page is already absent (for example,
+        // after an earlier purge attempt deleted the page but failed during manifest sync). Only
+        // create a missing manifest on retries so random 404s do not allocate manifests.
+        await syncTranslationReadinessManifest(env, requestUrl, locale, false, {
+          invalidateEdgeCache: attempt > 1,
+          createIfMissing: attempt > 1,
+        })
+      }
+      return true
+    }
     if (isStableTerminalResponse(source.response)) {
+      const existingTerminal = storedPage !== undefined ? storedPage : null
+      const sameTerminal =
+        existingTerminal !== null &&
+        existingTerminal.status === source.response.status &&
+        (existingTerminal.headers.get('Location') ?? '') === (source.response.headers.get('Location') ?? '') &&
+        Date.now() - readTranslatedAt(existingTerminal) <= FRESH_MS
       const cachedResponse = toCachedResponse(source.response.clone())
-      await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse)
-      await deletePartialTranslationStateSafely(env, requestUrl, locale)
+      if (sameTerminal) {
+        await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+        await syncTranslationReadinessManifest(env, requestUrl, locale, false)
+      } else {
+        await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existingTerminal !== null })
+      }
+      await cleanupPartialStateIfNeeded()
       return true
     }
 
@@ -3703,68 +4481,112 @@ async function refreshCacheIncrementally(
   // gains noindex stops being served in this locale. Strict: an unreadable sitemap fails
   // the job so the queue retries.
   const { hash: sourceHash, skipReason } = await eligibilityAwareSourceHash(env, renderRequest, requestUrl, locale, source.sourceHtml, true)
+  // The queue job already read the stored page; reuse it instead of a second R2 read.
+  const existing = storedPage !== undefined ? storedPage : await readStoredTranslatedResponse(env, requestUrl, locale)
   if (skipReason) {
     // Not a real public page: send visitors to the English page and keep the redirect
     // stored, so bots and stale links never spend Workers AI calls on it.
     console.log('Translation skipped', { pathname: requestUrl.pathname, locale, reason: skipReason })
     const cachedResponse = toCachedResponse(englishPageRedirect(requestUrl), sourceHash)
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse)
-    await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    if (existing && readTranslationSourceHash(existing) === sourceHash) {
+      await caches.default.put(cacheKey, withEdgeCacheTtl(cachedResponse))
+      await syncTranslationReadinessManifest(env, requestUrl, locale, false)
+    } else {
+      await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existing !== null })
+    }
+    await cleanupPartialStateIfNeeded()
     return true
   }
-  const existing = await readStoredTranslatedResponse(env, requestUrl, locale)
   if (existing?.ok && isHtmlResponse(existing) && readTranslationSourceHash(existing) === sourceHash) {
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, toCachedResponse(existing, sourceHash))
-    await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    // Already current in R2: only refill the edge cache and reconcile the readiness manifest.
+    await caches.default.put(cacheKey, withEdgeCacheTtl(toCachedResponse(existing.clone(), sourceHash)))
+    await reconcileResponseReadinessManifest(env, requestUrl, locale, existing)
+    await cleanupPartialStateIfNeeded()
     return true
+  }
+  // Starts from the previous page's translations; only what this page uses is kept.
+  const previousPageMemory = storedPageMemoryOf(existing)
+  const pageMemory = new Map<string, string>()
+  const pageMemoryReader: PageMemory = {
+    get: (name) => pageMemory.get(name) ?? previousPageMemory.get(name),
+    set: (name, value) => pageMemory.set(name, value),
   }
   const { parts, segments } = collectSegments(source.sourceHtml)
   if (segments.length === 0) {
     const response = createTranslatedHtmlResponse(source.originResponse, source.sourceHtml, requestUrl, locale)
     const cachedResponse = toCachedResponse(response.clone(), sourceHash)
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse)
-    await deletePartialTranslationStateSafely(env, requestUrl, locale)
+    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { hadExistingPage: existing !== null })
+    await cleanupPartialStateIfNeeded()
     return true
   }
 
-  const batches = buildBatches(segments)
-  const state = await readPartialTranslationState(env, requestUrl, locale, sourceHash, batches.length)
   if (expectedSourceHash && expectedSourceHash !== sourceHash) {
     console.log('Translation source changed during continuation', { pathname: requestUrl.pathname, locale })
   }
-  const translatedBatches = state?.translatedBatches ?? []
+  const state = shouldCheckPartialState ? await readPartialTranslationState(env, requestUrl, locale, sourceHash) : null
+  if (state) {
+    hadPartialState = true
+    for (const [name, value] of Object.entries(state.memory ?? {})) pageMemory.set(name, value)
+  }
 
+  // Resolve every unique segment across the whole page against page memory, isolate/edge cache,
+  // and R2 before calling Workers AI. Only genuinely missing/due segments are batched for AI,
+  // avoiding one 850-token system-prompt call per batch for a single changed or missing string.
+  const contexts = resolveTranslationContexts(segments.map((segment) => segment.text))
+  const segmentKeys = await Promise.all(segments.map((segment, index) => translationMemoryKey(locale, segment.text, contexts[index] ?? '')))
+  const uniqueByKey = new Map<string, { key: string; text: string; navGuard: boolean }>()
+  for (let index = 0; index < segments.length; index += 1) {
+    const key = segmentKeys[index]
+    const navGuard = isNavGuardSegment(segments[index])
+    const entry = uniqueByKey.get(key)
+    if (!entry) {
+      uniqueByKey.set(key, { key, text: segments[index].text, navGuard })
+    } else if (navGuard && !entry.navGuard) {
+      entry.navGuard = true
+    }
+  }
+
+  const { resolved, missing } = await resolveUniqueSegmentsFromMemory(env, locale, [...uniqueByKey.values()], pageMemoryReader)
+  const missingBatches = buildMissingSegmentBatches(missing)
   const jobDeadline = Date.now() + 8 * 60 * 1000
+  let lastCheckpointAt = Date.now()
   let translatedInThisJob = 0
-  let batchIndex = nextMissingBatchIndex(translatedBatches, batches.length)
+  let batchIndex = 0
 
-  while (batchIndex < batches.length && translatedInThisJob < TRANSLATION_BATCHES_PER_QUEUE_JOB && Date.now() < jobDeadline) {
-    const translatedBatch = await translateBatchWithMemory(env, locale, batches[batchIndex], requestUrl.pathname)
-    translatedBatches[batchIndex] = translatedBatch
+  while (batchIndex < missingBatches.length && translatedInThisJob < TRANSLATION_BATCHES_PER_QUEUE_JOB && Date.now() < jobDeadline) {
+    const newlyTranslated = await translateMissingSegmentEntries(env, locale, missingBatches[batchIndex], requestUrl.pathname, pageMemoryReader)
+    for (const [key, value] of newlyTranslated) resolved.set(key, value)
     translatedInThisJob += 1
-    batchIndex = nextMissingBatchIndex(translatedBatches, batches.length)
+    batchIndex += 1
 
-    if (batchIndex < batches.length) {
+    // Only checkpoint partial state to R2 during long multi-minute AI jobs; fast/cached
+    // pages finish in one job with zero intermediate R2 PUTs.
+    if (batchIndex < missingBatches.length && Date.now() - lastCheckpointAt >= PARTIAL_STATE_CHECKPOINT_MS) {
       await writePartialTranslationState(env, requestUrl, locale, {
         cacheVersion: TRANSLATION_CACHE_VERSION,
         locale,
         sourceHash,
-        batchCount: batches.length,
-        translatedBatches,
+        batchCount: missingBatches.length,
+        translatedBatches: [],
         updatedAt: Date.now(),
+        memory: Object.fromEntries(pageMemory),
       })
+      wrotePartialState = true
+      lastCheckpointAt = Date.now()
     }
   }
 
-  if (batchIndex < batches.length) {
+  if (batchIndex < missingBatches.length) {
     await writePartialTranslationState(env, requestUrl, locale, {
       cacheVersion: TRANSLATION_CACHE_VERSION,
       locale,
       sourceHash,
-      batchCount: batches.length,
-      translatedBatches,
+      batchCount: missingBatches.length,
+      translatedBatches: [],
       updatedAt: Date.now(),
+      memory: Object.fromEntries(pageMemory),
     })
+    wrotePartialState = true
     await putTranslationPendingMarkerSafely(requestUrl, locale, 'continue', priority, sourceHash)
     await coordinatorAction(
       env,
@@ -3779,11 +4601,11 @@ async function refreshCacheIncrementally(
       },
       'continue',
     )
-    console.log('Translation queue job continued', { pathname: requestUrl.pathname, locale, batchIndex, batchCount: batches.length })
+    console.log('Translation queue job continued', { pathname: requestUrl.pathname, locale, batchIndex, batchCount: missingBatches.length })
     return false
   }
 
-  const translations = flattenTranslatedBatches(translatedBatches, batches.length)
+  const translations = segments.map((segment, index) => resolved.get(segmentKeys[index]) ?? segment.text)
   if (translations.length !== segments.length) {
     throw new Error(`Partial translation produced ${translations.length} strings for ${segments.length} HTML segments`)
   }
@@ -3820,9 +4642,9 @@ async function refreshCacheIncrementally(
   })
   if (response.ok && isHtmlResponse(response)) {
     const cachedResponse = toCachedResponse(response.clone(), sourceHash)
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse)
+    await cacheTranslatedResponse(env, requestUrl, locale, cacheKey, cachedResponse, { pageMemory, hadExistingPage: existing !== null })
   }
-  await deletePartialTranslationStateSafely(env, requestUrl, locale)
+  await cleanupPartialStateIfNeeded()
   return true
 }
 
@@ -3962,10 +4784,13 @@ function scheduleTranslatedSourceCheck(ctx: WorkerExecutionContext | undefined, 
   scheduleTranslationBackgroundTask(ctx, checkTranslatedSourceFreshnessSafely(env, new URL(requestUrl), locale, translatedResponse, priority))
 }
 
-function repairCachedSeoMetadata(html: string, locale: Locale): string {
+function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: readonly string[] = []): string {
   let repaired = removeTagsByAttribute(html, 'meta', 'property', 'og:locale')
   repaired = removeTagsByAttribute(repaired, 'meta', 'property', 'og:locale:alternate')
-  repaired = insertBeforeClosingTag(repaired, 'head', `<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`)
+  const ogAlternates = readyLocales
+    .filter((other): other is Locale => other !== locale && other in localeNames)
+    .map((other) => `<meta property="og:locale:alternate" content="${localeNames[other].replace('-', '_')}" />`)
+  repaired = insertBeforeClosingTag(repaired, 'head', [`<meta property="og:locale" content="${localeNames[locale].replace('-', '_')}" />`, ...ogAlternates].join('\n'))
   return repaired.replace(/<meta\b[^>]*>/gi, (tag) => {
     const name = readAttributeValue(tag, 'name') || readAttributeValue(tag, 'property')
     if (!name || !['description', 'og:description', 'twitter:description'].includes(name)) return tag
@@ -3987,8 +4812,10 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   const translatedAt = readTranslatedAt(translatedResponse)
   const knownSourceHash = readTranslationSourceHash(translatedResponse)
   const originalHtml = await translatedResponse.text()
-  const readyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
-  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale), requestUrl, readyLocales)
+  const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
+  // Always include the active served locale so the page never loses its self-referencing hreflang.
+  const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
+  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
 
   if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
     return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
@@ -4010,7 +4837,30 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
         // The source still matches exactly. Renew the stored page without rebuilding
         // batches, reading segment memory or calling AI.
         checked = toCachedResponse(checked, knownSourceHash ?? undefined)
-        await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone())
+        // The page may have come from the edge cache, so read its page memory back from R2
+        // instead of overwriting the stored record without it.
+        let storedPage: Response | null | undefined
+        try {
+          storedPage = await readStoredTranslatedResponse(env, requestUrl, locale)
+        } catch (error) {
+          console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+        }
+        if (
+          storedPage === undefined ||
+          (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash) ||
+          (storedPage && Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)
+        ) {
+          // R2 read failed, a newer page was stored, or another POP already renewed it:
+          // refill the edge cache only and skip a redundant R2 PUT.
+          await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
+        } else {
+          const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
+          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
+            pageMemory: keptMemory,
+            hadExistingPage: storedPage !== null,
+            requireManifestSync: false,
+          })
+        }
         cacheState = 'HIT'
       } else {
         await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
@@ -4028,20 +4878,22 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
 }
 
-async function processTranslationJob(job: TranslationJob, env: Env): Promise<void> {
+async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1): Promise<void> {
   if (job.cacheVersion !== TRANSLATION_CACHE_VERSION || !isSupportedLocale(job.locale)) return
 
   const requestUrl = new URL(job.url)
   requestUrl.pathname = localizedPath(requestUrl.pathname, job.locale)
   const cacheKey = cacheKeyFor(requestUrl, job.locale)
   const pendingKey = pendingKeyFor(requestUrl, job.locale)
+  const mayHavePartialState = job.reason === 'continue' || attempt > 1
   let completed = false
 
   try {
     const cachedResponse = await caches.default.match(cacheKey)
     if (cachedResponse) {
       if (isTranslatedResponseFreshForJob(cachedResponse, job)) {
-        await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, cachedResponse.clone())
+        if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return
       }
@@ -4051,7 +4903,8 @@ async function processTranslationJob(job: TranslationJob, env: Env): Promise<voi
     if (storedResponse) {
       if (isTranslatedResponseFreshForJob(storedResponse, job)) {
         await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, job.locale)
-        await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
+        await reconcileResponseReadinessManifest(env, requestUrl, job.locale, storedResponse.clone())
+        if (mayHavePartialState) await deletePartialTranslationStateSafely(env, requestUrl, job.locale)
         completed = true
         return
       }
@@ -4064,7 +4917,7 @@ async function processTranslationJob(job: TranslationJob, env: Env): Promise<voi
         'Accept-Language': job.locale,
       },
     })
-    completed = await refreshCacheIncrementally(renderRequest, env, requestUrl, job.locale, cacheKey, job.sourceHash, job.priority === true, job)
+    completed = await refreshCacheIncrementally(renderRequest, env, requestUrl, job.locale, cacheKey, job.sourceHash, job.priority === true, job, storedResponse, attempt)
   } finally {
     if (completed) {
       try {
@@ -4104,14 +4957,26 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
     return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead)
   }
 
-  const storedResponse = await readStoredTranslatedResponse(env, requestUrl, locale)
-  if (storedResponse) {
-    const translatedAt = readTranslatedAt(storedResponse)
-    const isStale = Date.now() - translatedAt > FRESH_MS
-    await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, locale)
-    if (isStale && !isHtmlResponse(storedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
-    else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, storedResponse, priority)
-    return await serveTranslatedCachedPage(env, requestUrl, locale, storedResponse, isStale ? 'STALE' : 'HIT', isHead)
+  const r2MissKey = pageR2MissKeyFor(requestUrl, locale)
+  const recentlyMissedR2 = await caches.default.match(r2MissKey).catch(() => undefined)
+  if (!recentlyMissedR2) {
+    const storedResponse = await readStoredTranslatedResponse(env, requestUrl, locale)
+    if (storedResponse) {
+      const translatedAt = readTranslatedAt(storedResponse)
+      const isStale = Date.now() - translatedAt > FRESH_MS
+      await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, locale)
+      if (isStale && !isHtmlResponse(storedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
+      else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, storedResponse, priority)
+      return await serveTranslatedCachedPage(env, requestUrl, locale, storedResponse, isStale ? 'STALE' : 'HIT', isHead)
+    }
+    await caches.default
+      .put(
+        r2MissKey,
+        new Response('miss', {
+          headers: { 'Cache-Control': `public, max-age=${PAGE_R2_MISS_CACHE_SECONDS}` },
+        }),
+      )
+      .catch(() => {})
   }
 
   const enqueued = await enqueueTranslationSafely(env, requestUrl, locale, 'miss', priority)
@@ -4377,6 +5242,7 @@ function translationJobFromUnknown(value: unknown): TranslationJob | null {
     priority: record.priority === true,
     jobId: typeof record.jobId === 'string' ? record.jobId : undefined,
     attemptId: typeof record.attemptId === 'string' ? record.attemptId : undefined,
+    deferUntil: typeof record.deferUntil === 'number' && Number.isFinite(record.deferUntil) ? record.deferUntil : undefined,
   }
 }
 
@@ -4396,9 +5262,66 @@ export class TranslationCoordinator {
     return result
   }
 
+  private async handleBudget(request: Request, action: string): Promise<Response> {
+    const now = Date.now()
+    const day = utcDayKey(now)
+    const resetAt = nextUtcDayStartMs(now)
+    const defaults = dailyAiBudgetLimits(this.env)
+    const body = recordOf(await request.json().catch(() => null))
+    const callLimit = typeof body?.callLimit === 'number' && body.callLimit >= 0 ? Math.floor(body.callLimit) : defaults.callLimit
+    const tokenLimit = typeof body?.tokenLimit === 'number' && body.tokenLimit >= 0 ? Math.floor(body.tokenLimit) : defaults.tokenLimit
+    const existing = await this.state.storage.get<DailyAiBudgetRecord>('dailyAiBudget')
+    const current: DailyAiBudgetRecord = existing && existing.day === day ? existing : { day, calls: 0, tokens: 0 }
+
+    if (action === '/budget/status') {
+      return jsonResponse({
+        allowed: (callLimit === 0 || current.calls < callLimit) && (tokenLimit === 0 || current.tokens < tokenLimit),
+        day,
+        calls: current.calls,
+        tokens: current.tokens,
+        callLimit,
+        tokenLimit,
+        resetAt,
+      })
+    }
+
+    const tokens = typeof body?.tokens === 'number' && Number.isFinite(body.tokens) && body.tokens > 0 ? Math.ceil(body.tokens) : 1
+    if ((callLimit > 0 && current.calls + 1 > callLimit) || (tokenLimit > 0 && current.tokens + tokens > tokenLimit)) {
+      return jsonResponse({
+        allowed: false,
+        day,
+        calls: current.calls,
+        tokens: current.tokens,
+        callLimit,
+        tokenLimit,
+        resetAt,
+      })
+    }
+
+    const next: DailyAiBudgetRecord = {
+      day,
+      calls: current.calls + 1,
+      tokens: current.tokens + tokens,
+    }
+    await this.state.storage.put('dailyAiBudget', next)
+    return jsonResponse({
+      allowed: true,
+      day,
+      calls: next.calls,
+      tokens: next.tokens,
+      callLimit,
+      tokenLimit,
+      resetAt,
+    })
+  }
+
   private async handle(request: Request): Promise<Response> {
-    if (request.method !== 'POST') return jsonResponse({ ok: false }, 405)
     const action = new URL(request.url).pathname
+    if (action === '/budget/status' && (request.method === 'GET' || request.method === 'POST')) {
+      return this.handleBudget(request, action)
+    }
+    if (request.method !== 'POST') return jsonResponse({ ok: false }, 405)
+    if (action === '/budget/consume') return this.handleBudget(request, action)
     const job = translationJobFromUnknown(await request.json().catch(() => null))
     if (!job) return jsonResponse({ ok: false, error: 'Invalid translation job' }, 400)
     const now = Date.now()
@@ -4414,7 +5337,7 @@ export class TranslationCoordinator {
         if (!live || !record.jobId) await this.enqueue(job, record)
         return jsonResponse({ claimed: false })
       }
-      if (!owns || record.completed) return jsonResponse({ claimed: false })
+      if (!owns || record.completed || (record.deferredUntil ?? 0) > now) return jsonResponse({ claimed: false })
       if ((record.activeUntil ?? 0) > now) return jsonResponse({ claimed: false, busy: true })
       await this.state.storage.put('pending', {
         ...record,
@@ -4424,12 +5347,27 @@ export class TranslationCoordinator {
       })
       return jsonResponse({ claimed: true })
     }
+    if (action === '/defer') {
+      if (leased) {
+        const deferUntil = Math.max(now + 60_000, job.deferUntil ?? nextUtcDayStartMs(now))
+        await this.state.storage.put('pending', {
+          ...record,
+          attemptId: undefined,
+          activeUntil: undefined,
+          completed: false,
+          deferredUntil: deferUntil,
+          pendingUntil: deferUntil,
+        })
+      }
+      return jsonResponse({ cleared: Boolean(leased) })
+    }
     if (action === '/complete' || action === '/release' || action === '/failed') {
       if (leased) {
         await this.state.storage.put('pending', {
           ...record,
           attemptId: undefined,
           activeUntil: undefined,
+          deferredUntil: undefined,
           completed: action !== '/release',
           pendingUntil: now + TRANSLATION_COORDINATOR_PENDING_MS,
         })
@@ -4441,6 +5379,7 @@ export class TranslationCoordinator {
       return this.enqueue(job, record)
     }
     if (action !== '/enqueue') return jsonResponse({ ok: false }, 404)
+    if ((record?.deferredUntil ?? 0) > now) return jsonResponse({ queued: false })
     if (live && !record.completed) {
       // Do not supersede an active writer. Requests can check the source again
       // after completion; queued work can be superseded or promoted immediately.
@@ -4452,10 +5391,11 @@ export class TranslationCoordinator {
   }
 
   private async enqueue(job: TranslationJob, previous?: TranslationCoordinatorRecord): Promise<Response> {
-    const nextJob = { ...job, jobId: crypto.randomUUID(), attemptId: undefined }
+    const nextJob = { ...job, jobId: crypto.randomUUID(), attemptId: undefined, deferUntil: undefined }
     const nextRecord: TranslationCoordinatorRecord = {
       ...nextJob,
       priority: job.priority === true,
+      deferredUntil: undefined,
       pendingUntil: Date.now() + 60_000,
     }
     // Reserve briefly before sending so a crash cannot strand an unsent job
@@ -4475,7 +5415,15 @@ export class TranslationCoordinator {
 }
 
 export const __translationWorkerTest = {
+  DEFAULT_MODEL,
+  DEFAULT_DAILY_AI_CALL_LIMIT,
+  DEFAULT_DAILY_AI_TOKEN_LIMIT,
+  isBudgetExceededError,
+  pageR2MissKeyFor,
+  memoryCacheKey,
   translateBatchWithMemory,
+  pageMemoryName,
+  clearIsolateTranslationMemory: () => isolateTranslationMemory.clear(),
   repairCachedSeoMetadata,
   translationRetryDelay,
   isRateLimitError,
@@ -4483,6 +5431,9 @@ export const __translationWorkerTest = {
   isSpeedBrainRulesPath,
   withResponseHeaders,
   keepsTranslationPlaceholders,
+  hasStrayPlaceholder,
+  hasUnexpectedScript,
+  isUsableTranslatedSegment,
   translationMemoryKey,
   seedSitemapPathsForTest,
   untranslatablePageReason,
@@ -4618,8 +5569,23 @@ const baseWorker = {
           continue
         }
         if (!claim.claimed) continue
-        await processTranslationJob(job, env)
+        await processTranslationJob(job, env, message.attempts ?? 1)
       } catch (error) {
+        if (isBudgetExceededError(error)) {
+          await coordinatorAction(env, { ...job, deferUntil: error.resetAt }, 'defer').catch(() => {})
+          console.warn('Daily Workers AI translation budget exceeded; deferring queue job until UTC reset', {
+            messageId: message.id,
+            pathname: logPathnameFromUrl(message.body.url),
+            locale: message.body.locale,
+            day: error.day,
+            calls: error.calls,
+            callLimit: error.callLimit,
+            tokens: error.tokens,
+            tokenLimit: error.tokenLimit,
+            resetAt: new Date(error.resetAt).toISOString(),
+          })
+          continue
+        }
         await coordinatorAction(env, job, (message.attempts ?? 1) >= 4 ? 'failed' : 'release').catch(() => {})
         const retryDelaySeconds = translationRetryDelay(error, message.attempts)
         console.error('Failed to process translated page queue job; retrying message', {
@@ -4646,6 +5612,7 @@ const baseWorker = {
 export default {
   ...baseWorker,
   async fetch(request: Request, env: Env, ctx?: WorkerExecutionContext): Promise<Response> {
-    return withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx))
+    // Localized landings (cache hits included) record affiliate clicks here; see apps/shared/affonso.ts.
+    return withAffonsoClick(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx)), env)
   },
 }

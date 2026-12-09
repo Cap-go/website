@@ -14,11 +14,11 @@ const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
   url: pageUrl,
 })
 
-const ldJson = createLdJsonGraph(Astro.locals.runtimeConfig.public, webPage, {
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, webPage, {
   includeOrganization: true,
 })
 
-const content = { title, description, keywords, ldJson }
+const content = { title, description, keywords, ldJSON }
 
 const repositories = [
   {

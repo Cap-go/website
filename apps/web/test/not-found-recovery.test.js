@@ -8,13 +8,17 @@ const CASES = [
   ['/it/blog/drizzle-orm-capacitor-sqlite/db/', '/it/blog/drizzle-orm-capacitor-sqlite/'],
   ['/plugins/capacitor-firebase-analytics/', '/docs/plugins/firebase-analytics/'],
   ['/id/plugins/capacitor-firebase-messaging', '/id/docs/plugins/firebase-messaging/'],
-  ['/fr/live-updates/', '/fr/docs/live-updates/'],
+  ['/fr/live-updates/', '/fr/live-update/'],
+  ['/cli/reference', '/docs/cli/commands/'],
+  ['/cli/reference/', '/docs/cli/commands/'],
   ['/fr/cli/reference/build/', '/fr/docs/cli/reference/build/'],
+  ['/blog/ai/foo.ts', '/articles/'],
 ]
 
 const NULL_CASES = [
   '/solutions',
   '/blog/category/foo/extra/',
+  '/blog/corporate-governance-code/foo.ts',
   '/capgo/message',
   '/pricing/-1/',
   '/fr/cli/overview/',

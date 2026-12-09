@@ -1,4 +1,5 @@
 import { trackAICrawlerResponse } from '@datafast/ai-crawl'
+import { withAffonsoClick, type AffonsoEnv } from '../../../shared/affonso'
 import {
   markdownNotFoundResponse,
   MCP_MANIFEST_PATHS,
@@ -24,6 +25,7 @@ import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
 import { handleMtaStsRequest } from './mta-sts'
+import { handleNewsletterSubscribe, NEWSLETTER_PATH, type NewsletterEnv } from './newsletter'
 import { handleAuthorizationServerMetadataRequest, OAUTH_AUTHORIZATION_SERVER_PATH } from './oauth-discovery'
 import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mcp'
 import { handleReadmeBanner } from './readme-banner'
@@ -31,7 +33,7 @@ import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -65,7 +67,7 @@ function webJson(body: unknown, status = 200, headers: HeadersInit = {}): Respon
   })
 }
 
-async function handleSponsors(env: Env): Promise<Response> {
+export async function handleSponsors(env: Env, fetchImpl?: typeof fetch): Promise<Response> {
   const token = env.PERSONAL_ACCESS_TOKEN?.trim()
   if (!token) {
     return webJson([], 500)
@@ -125,14 +127,20 @@ async function handleSponsors(env: Env): Promise<Response> {
   `
 
   try {
-    const response = await signedFetch(env, 'https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+    const response = await signedFetch(
+      env,
+      'https://api.github.com/graphql',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(15_000),
       },
-      body: JSON.stringify({ query }),
-    })
+      fetchImpl ? { fetchImpl } : undefined,
+    )
 
     if (!response.ok) {
       const body = await response.text()
@@ -148,7 +156,7 @@ async function handleSponsors(env: Env): Promise<Response> {
 
     const riderxNodes = data?.data?.riderx?.sponsorshipsAsMaintainer?.nodes || []
     const capgoNodes = data?.data?.capgo?.sponsorshipsAsMaintainer?.nodes || []
-    const allSponsors = [...riderxNodes, ...capgoNodes]
+    const allSponsors = [...riderxNodes, ...capgoNodes].filter((sponsorship) => Boolean(sponsorship?.sponsorEntity?.login))
     const calculateTier = (sponsorship: any) => {
       const tier = sponsorship?.tier?.monthlyPriceInDollars ?? 0
       if (tier >= 100) return 'platinum'
@@ -410,15 +418,20 @@ async function brandedErrorPageResponse(
 
   const isHead = request.method === 'HEAD'
   let body = isHead ? null : await asset.text()
-  if (!isHead && localePrefix && typeof body === 'string') {
-    body = body
-      .replaceAll('href="/"', `href="${localePrefix}/"`)
-      .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
-      .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+  if (!isHead && typeof body === 'string') {
+    // Error pages served for arbitrary URLs must not advertise /404/ or /410/ as canonical or hreflang targets.
+    body = body.replace(/<link\b[^>]*>/gi, (tag) => (/\brel\s*=\s*["']canonical["']/i.test(tag) || /\bhreflang\s*=/i.test(tag) ? '' : tag))
+    if (localePrefix) {
+      body = body
+        .replaceAll('href="/"', `href="${localePrefix}/"`)
+        .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
+        .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+    }
   }
 
   const headers = new Headers(asset.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.set('X-Robots-Tag', 'noindex, follow')
   headers.append('Vary', 'Accept')
   headers.delete('Content-Length')
   return new Response(body, {
@@ -447,18 +460,18 @@ async function notFoundLegacyRedirect(request: Request, env: Env, pathname: stri
   const pluginMatch = path.match(/^\/plugins\/([^/]+)\/?$/)
   if (pluginMatch) {
     const slug = pluginMatch[1]
-    const pluginTargets: string[] = []
+    const englishPluginTargets: string[] = []
     if (!slug.startsWith('capacitor-')) {
-      pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}/`)
+      englishPluginTargets.push(`/plugins/capacitor-${slug}/`)
       if (!slug.endsWith('-plugin')) {
-        pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}-plugin/`)
+        englishPluginTargets.push(`/plugins/capacitor-${slug}-plugin/`)
       }
     } else if (!slug.endsWith('-plugin')) {
-      pluginTargets.push(`${localePrefix}/plugins/${slug}-plugin/`)
+      englishPluginTargets.push(`/plugins/${slug}-plugin/`)
     }
-    for (const target of pluginTargets) {
-      if (await assetExists(env, request, target)) {
-        return redirectToPath(request, target)
+    for (const englishTarget of englishPluginTargets) {
+      if (await assetExists(env, request, englishTarget)) {
+        return redirectToPath(request, `${localePrefix}${englishTarget}`)
       }
     }
   }
@@ -496,14 +509,15 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   const mtaStsResponse = handleMtaStsRequest(request)
   if (mtaStsResponse) return mtaStsResponse
   const pathname = new URL(request.url).pathname
+  if (pathname === NEWSLETTER_PATH) return handleNewsletterSubscribe(request, env)
   const agentSurface = await agentSurfaceResponse(request, env, pathname, ctx)
   if (agentSurface) return trackAICrawler(request, agentSurface, ctx)
-  const staticRedirect = staticLegacyRedirect(request, pathname)
-  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
   if (isGonePath(pathname)) {
     const goneResponse = await brandedGoneResponse(request, env, pathname)
     if (goneResponse) return trackAICrawler(request, goneResponse, ctx)
   }
+  const staticRedirect = staticLegacyRedirect(request, pathname)
+  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
   const toolRouteResponse = await handleToolApiRequest(
     request,
     {
@@ -541,7 +555,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
 
 export default {
   async fetch(request: Request, env: Env, ctx?: BackgroundContext): Promise<Response> {
-    return withDevHostNoindex(
+    const response = withDevHostNoindex(
       request,
       await withTranslationReadiness(
         request,
@@ -550,5 +564,7 @@ export default {
         typeof caches === 'undefined' ? undefined : workerCache(),
       ),
     )
+    // Outermost so the per-visitor cookie never reaches the translation cache.
+    return withAffonsoClick(request, response, env)
   },
 }

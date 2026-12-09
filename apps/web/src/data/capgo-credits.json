@@ -1,126 +1,5 @@
 [
   {
-    "id": 31,
-    "step_min": 0,
-    "step_max": 1099511627776,
-    "price_per_unit": 0.06,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 32,
-    "step_min": 1099511627776,
-    "step_max": 2199023255552,
-    "price_per_unit": 0.05,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 33,
-    "step_min": 2199023255552,
-    "step_max": 6597069766656,
-    "price_per_unit": 0.0425,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 34,
-    "step_min": 6597069766656,
-    "step_max": 13194139533312,
-    "price_per_unit": 0.035,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 35,
-    "step_min": 13194139533312,
-    "step_max": 27487790694400,
-    "price_per_unit": 0.0275,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 36,
-    "step_min": 27487790694400,
-    "step_max": 69269232549888,
-    "price_per_unit": 0.02,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-06-19T11:14:12.563466+00:00",
-    "org_id": null
-  },
-  {
-    "id": 37,
-    "step_min": 69269232549888,
-    "step_max": 109951162777600,
-    "price_per_unit": 0.015,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-10-01T10:36:54.445206+00:00",
-    "org_id": null
-  },
-  {
-    "id": 38,
-    "step_min": 109951162777600,
-    "step_max": 274877906944000,
-    "price_per_unit": 0.008,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-06-19T10:01:11.27896+00:00",
-    "updated_at": "2026-10-01T10:36:54.445206+00:00",
-    "org_id": null
-  },
-  {
-    "id": 39,
-    "step_min": 274877906944000,
-    "step_max": 549755813888000,
-    "price_per_unit": 0.006,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-10-01T10:36:54.445206+00:00",
-    "updated_at": "2026-10-01T10:36:54.445206+00:00",
-    "org_id": null
-  },
-  {
-    "id": 40,
-    "step_min": 549755813888000,
-    "step_max": 1125899906842624,
-    "price_per_unit": 0.005,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-10-01T10:36:54.445206+00:00",
-    "updated_at": "2026-10-01T10:36:54.445206+00:00",
-    "org_id": null
-  },
-  {
-    "id": 41,
-    "step_min": 1125899906842624,
-    "step_max": 9223372036854776000,
-    "price_per_unit": 0.004,
-    "type": "bandwidth",
-    "unit_factor": 1073741824,
-    "created_at": "2026-10-01T10:36:54.445206+00:00",
-    "updated_at": "2026-10-01T10:36:54.445206+00:00",
-    "org_id": null
-  },
-  {
     "id": 25,
     "step_min": 0,
     "step_max": 6000,
@@ -349,6 +228,17 @@
     "unit_factor": 1073741824,
     "created_at": "2025-06-05T17:45:54.587569+00:00",
     "updated_at": "2025-06-05T17:45:54.587569+00:00",
+    "org_id": null
+  },
+  {
+    "id": 42,
+    "step_min": 0,
+    "step_max": 9223372036854776000,
+    "price_per_unit": 0.01,
+    "type": "terminal_time",
+    "unit_factor": 60,
+    "created_at": "2026-12-04T02:46:29.22171+00:00",
+    "updated_at": "2026-12-04T02:46:29.22171+00:00",
     "org_id": null
   }
 ]

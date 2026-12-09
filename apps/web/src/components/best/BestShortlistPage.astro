@@ -1,7 +1,10 @@
 ---
 // "Best [product] in [year]: the buyer's shortlist" article template. Section order and headings follow a fixed
 // AI-search listicle structure; content comes from src/data/best/*.ts.
+import '@/styles/lu-product.css'
+import '@/styles/compare-page.css'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
+import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import type { BestShortlistLink, BestShortlistPage } from '@/data/best/types'
 import { getRelativeLocaleUrl } from '@/services/links'
 
@@ -34,6 +37,7 @@ const top = page.products[0]
 
 const toc = [
   { id: 'key-takeaways', label: 'Key takeaways' },
+  ...(page.valueForMoney?.length ? [{ id: 'value-for-money', label: 'Included in the price' }] : []),
   { id: 'definition', label: `What a ${page.categorySingular} is` },
   { id: 'methodology', label: 'How we ranked them' },
   { id: 'shortlist', label: `The best ${page.category}` },
@@ -96,6 +100,23 @@ const toc = [
           ))}
         </ul>
       </section>
+
+      {page.valueForMoney && page.valueForMoney.length > 0 && (
+        <section id="value-for-money" aria-labelledby="value-for-money-title">
+          <h2 id="value-for-money-title">Included in the price (value for money)</h2>
+          <p>
+            List price is only part of the decision. Capgo paid plans bundle live updates, native builds, store publishing, Observe, and notifications per{' '}
+            <a href="https://capgo.app/pricing/">capgo.app/pricing</a>. Tables below cite each vendor&apos;s own pricing or product pages (checked 2026-12-06).
+          </p>
+          <div class="bsl-value-cmp-stack">
+            {page.valueForMoney.map((block) => (
+              <div class="lu bg-ad cmp">
+                <IncludedInPriceSection block={block} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <aside class="bsl-imgcta" aria-label={page.imageCtas.early.title}>
         <a href={resolveHref(page.imageCtas.early.button.href)} class="bsl-imgcta-media" tabindex="-1" aria-hidden="true">
@@ -386,6 +407,15 @@ const toc = [
     min-width: 0;
     font-size: 17px;
     line-height: 1.7;
+  }
+  .bsl-value-cmp-stack {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .bsl-value-cmp-stack :global(.cmp-included) {
+    padding-top: 48px;
+    padding-bottom: 48px;
   }
   .bsl-article :global(a:not(.bsl-btn)) {
     color: var(--bsl-blue-light);
@@ -726,17 +756,20 @@ const toc = [
     background: var(--bsl-blue);
     color: #fff;
   }
-  .bsl-btn-primary:hover {
-    background: #1d4ed8;
-    transform: translateY(-1px);
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-btn-primary:hover {
+      background: #1d4ed8;
+    }
   }
   .bsl-btn-ghost {
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.04);
   }
-  .bsl-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.1);
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
   .bsl-side {
     display: none;
@@ -763,8 +796,10 @@ const toc = [
   .bsl-toc a {
     color: var(--bsl-muted);
   }
-  .bsl-toc a:hover {
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .bsl-toc a:hover {
+      color: #fff;
+    }
   }
   .bsl-side-cta {
     display: grid;

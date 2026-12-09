@@ -15,11 +15,16 @@ const brandPageUrl = getRelativeLocaleUrl(locale, 'brand/')
 const isEnterprisePage = getRelativeLocaleUrl(locale, 'enterprise').replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '')
 // The sign-up page is where the CTA leads: a second sign-up button there only pulls people off the form.
 const isRegisterPage = getRelativeLocaleUrl(locale, 'register').replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '')
+const isWhyLandingPage = /(?:^|\/)why\/[^/]+\/?$/.test(Astro.url.pathname)
 const navCtaHref = isEnterprisePage ? 'https://book.capgo.app/enterprise-inquiry/' : getRelativeLocaleUrl(locale, 'register')
 // The sales booking page is external; the trial sign-up stays in the same tab so phones keep their back button.
 const navCtaTarget = isEnterprisePage ? '_blank' : undefined
 const navCtaRel = isEnterprisePage ? 'noopener noreferrer' : undefined
-const navCtaLabel = isEnterprisePage ? m.enterprise_talk_to_team({}, { locale }) : m.nav_cta_start_free({}, { locale })
+const navCtaLabel = isEnterprisePage
+  ? m.enterprise_talk_to_team({}, { locale })
+  : isWhyLandingPage
+    ? m.direct_offer_cta_start_shipping({}, { locale })
+    : m.nav_cta_start_free({}, { locale })
 const brandLogoSvgUrl = '/brand/capgo-lockup-white-transparent.svg'
 const brandLogoPngUrl = '/brand/capgo-lockup-white-transparent.png'
 
@@ -38,6 +43,18 @@ const mobileProducts = [
         icon: 'cube',
         name: m.platform_native_build_name({}, { locale: Astro.locals.locale }),
         tagline: m.menu_native_build_tagline({}, { locale: Astro.locals.locale }),
+      },
+      {
+        href: 'phone-install',
+        icon: 'device-phone-mobile',
+        name: 'Phone install',
+        tagline: 'From chat to phone, no laptop',
+      },
+      {
+        href: 'simulator',
+        icon: 'cpu-chip',
+        name: 'Cloud simulators',
+        tagline: 'iOS & Android in your browser',
       },
     ],
   },
@@ -63,6 +80,7 @@ const mobileProducts = [
     items: [
       { href: 'capgo-cli', icon: 'command-line', name: m.nav_capgo_cli({}, { locale: Astro.locals.locale }), tagline: m.menu_cli_tagline({}, { locale: Astro.locals.locale }) },
       { href: 'mcp', icon: 'arrows-right-left', name: m.nav_capgo_mcp({}, { locale: Astro.locals.locale }), tagline: m.menu_mcp_tagline({}, { locale: Astro.locals.locale }) },
+      { href: 'cloud-terminal', icon: 'command-line', name: 'Cloud terminal', tagline: 'Linux VM + GitHub sync for AI' },
       { href: 'skills', icon: 'sparkles', name: m.platform_skills_name({}, { locale: Astro.locals.locale }), tagline: m.menu_skills_tagline({}, { locale: Astro.locals.locale }) },
       { href: 'agents', icon: 'cpu-chip', name: m.nav_ai_agents({}, { locale: Astro.locals.locale }), tagline: m.menu_agents_tagline({}, { locale: Astro.locals.locale }) },
       {
@@ -567,16 +585,36 @@ const mobileLinks = [
     }
   }
 
+  function isMobileMenuOpen() {
+    return Boolean(mobileMenu && !mobileMenu.classList.contains('hidden'))
+  }
+
+  function closeMobileMenu({ restoreFocus = false } = {}) {
+    if (!isMobileMenuOpen()) return
+    mobileMenu?.classList.add('hidden')
+    menuToggle?.setAttribute('aria-expanded', 'false')
+    if (restoreFocus) menuToggle?.focus()
+  }
+
   menuToggle?.addEventListener('click', () => {
     const isOpen = !mobileMenu?.classList.toggle('hidden')
     menuToggle.setAttribute('aria-expanded', String(isOpen))
   })
 
+  // Escape closes the menu and returns focus to the toggle; a tap outside the header closes it too.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isMobileMenuOpen()) closeMobileMenu({ restoreFocus: true })
+  })
+  document.addEventListener('pointerdown', (event) => {
+    if (!isMobileMenuOpen()) return
+    const target = event.target
+    if (target instanceof Node && (mobileMenu?.contains(target) || menuToggle?.contains(target))) return
+    closeMobileMenu()
+  })
+
   const desktopNavQuery = window.matchMedia('(min-width: 768px)')
   function closeMobileMenuOnDesktop() {
-    if (!desktopNavQuery.matches) return
-    mobileMenu?.classList.add('hidden')
-    menuToggle?.setAttribute('aria-expanded', 'false')
+    if (desktopNavQuery.matches) closeMobileMenu()
   }
   desktopNavQuery.addEventListener('change', closeMobileMenuOnDesktop)
 
@@ -705,9 +743,13 @@ const mobileLinks = [
     transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  .capgo-logo-link:hover .capgo-logo-mark,
   .capgo-logo-link:focus-visible .capgo-logo-mark {
     transform: rotate(90deg) scale(1.06);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .capgo-logo-link:hover .capgo-logo-mark {
+      transform: rotate(90deg) scale(1.06);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -715,9 +757,13 @@ const mobileLinks = [
       transition: none;
     }
 
-    .capgo-logo-link:hover .capgo-logo-mark,
     .capgo-logo-link:focus-visible .capgo-logo-mark {
       transform: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .capgo-logo-link:hover .capgo-logo-mark {
+        transform: none;
+      }
     }
   }
 </style>

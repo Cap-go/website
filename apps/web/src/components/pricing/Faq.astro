@@ -16,19 +16,17 @@ const sections = getPricingFaqSections(Astro.locals.locale)
     {sections.map((section) => (
       <div class="mx-auto mt-16 max-w-3xl">
         <div class="mb-8 text-center">
-          <h3 class="mb-2 cursor-default text-2xl font-semibold text-white transition-colors duration-200 hover:text-blue-400">
-            {section.titleDirect ? <OfferText direct={section.titleDirect}>{section.title}</OfferText> : section.title}
-          </h3>
+          <h3 class="mb-2 text-2xl font-semibold text-white">{section.titleDirect ? <OfferText direct={section.titleDirect}>{section.title}</OfferText> : section.title}</h3>
           <p class="text-sm text-gray-200">{section.subtitleDirect ? <OfferText direct={section.subtitleDirect}>{section.subtitle}</OfferText> : section.subtitle}</p>
         </div>
 
         <div class="space-y-1 overflow-hidden rounded-2xl border border-gray-700 bg-gray-800 shadow-xl shadow-black/20">
           {section.items.map((item) => (
             <details class="group border-b border-gray-700 last:border-b-0 open:border-blue-500/40 open:bg-blue-950/40" id={item.id}>
-              <summary class="flex cursor-pointer items-center justify-between px-8 py-6 transition-all duration-200 group-open:bg-blue-900/40 hover:bg-gray-700/60">
+              <summary class="flex cursor-pointer items-center justify-between px-8 py-6 transition-colors duration-150 group-open:bg-blue-900/40 hover:bg-gray-700/60">
                 <span class="pr-4 text-lg font-medium text-white transition-colors duration-200 group-open:text-blue-400 group-hover:text-blue-400">{item.question}</span>
                 <svg
-                  class="h-5 w-5 shrink-0 text-gray-200 transition-all duration-300 group-open:rotate-180 group-open:text-blue-400"
+                  class="h-5 w-5 shrink-0 text-gray-200 transition-[rotate,color] duration-150 ease-out group-open:rotate-180 group-open:text-blue-400"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

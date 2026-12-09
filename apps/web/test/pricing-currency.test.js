@@ -30,7 +30,6 @@ test('displays credit rates per 1,000 users while preserving other billing units
   expect(creditDisplayPrice({ type: 'mau', price_per_unit: 0.003, unit_factor: 1 })).toBe(3)
   expect(creditDisplayPrice({ type: 'mau', price_per_unit: 0.00025, unit_factor: 1 })).toBe(0.25)
   expect(creditDisplayPrice({ type: 'mau', price_per_unit: 3, unit_factor: 1000 })).toBe(3)
-  expect(creditDisplayPrice({ type: 'bandwidth', price_per_unit: 0.06, unit_factor: 1073741824 })).toBe(0.06)
   expect(creditDisplayPrice({ type: 'storage', price_per_unit: 0.09, unit_factor: 1073741824 })).toBe(0.09)
   expect(creditDisplayPrice({ type: 'build_time', price_per_unit: 0.08, unit_factor: 60 })).toBe(0.08)
 })

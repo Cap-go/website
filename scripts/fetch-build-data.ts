@@ -57,7 +57,8 @@ async function fetchPlans() {
 async function fetchCredits() {
   const credits = await getJson<unknown[]>(`${BASE_API_URL}/private/credits`)
   if (!Array.isArray(credits) || credits.length === 0) throw new Error('credits response is empty')
-  return credits
+  // Bandwidth is unlimited on every plan: it is never billed, so its legacy credit tiers are not public pricing.
+  return credits.filter((credit) => (credit as { type?: string }).type !== 'bandwidth')
 }
 
 async function fetchStoreTop() {

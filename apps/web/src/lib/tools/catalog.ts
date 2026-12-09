@@ -18,8 +18,8 @@ export const toolCatalog: ToolCatalogItem[] = [
   },
   {
     slug: 'ios-udid-finder',
-    name: 'iOS UDID Finder',
-    summary: 'Find an iPhone or iPad UDID in seconds from Safari, without a Mac or iTunes, plus model, serial, and iOS version.',
+    name: 'UDID Finder',
+    summary: 'Free UDID lookup for iPhone and iPad in Safari. Get your UDID without a Mac or iTunes, plus model, serial, and iOS version.',
     href: 'tools/ios-udid-finder',
     eyebrow: 'Profile service',
   },

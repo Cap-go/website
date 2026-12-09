@@ -2,7 +2,7 @@
 // Copyable prompt that points AI assistants at the plain-text pricing in /pricing.md.
 const baseUrl = Astro.locals.runtimeConfig.public.baseUrl.replace(/\/$/, '')
 const pricingMdUrl = `${baseUrl}/pricing.md`
-const prompt = `Read ${pricingMdUrl} to check Capgo pricing, then tell me which plan fits my Capacitor app based on my monthly active users, bandwidth, storage and native builds.`
+const prompt = `Read ${pricingMdUrl} to check Capgo pricing, then tell me which plan fits my Capacitor app based on my monthly active users, storage and native builds.`
 ---
 
 <div class="ai-pricing-prompt mx-auto mt-12 w-full max-w-2xl text-center">
@@ -33,23 +33,30 @@ const prompt = `Read ${pricingMdUrl} to check Capgo pricing, then tell me which 
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-ai-pricing-copy]').forEach((button) => {
+    let resetTimer: number | undefined
     button.addEventListener('click', async () => {
       const root = button.closest('.ai-pricing-prompt')
       const status = root?.querySelector('[data-ai-pricing-status]')
       try {
         await navigator.clipboard.writeText(button.dataset.prompt ?? '')
-        button.querySelector('[data-icon-copy]')?.classList.add('hidden')
-        button.querySelector('[data-icon-check]')?.classList.remove('hidden')
-        if (status) status.textContent = 'Prompt copied'
-        ;(window as any).posthog?.capture('pricing_ai_prompt_copy')
-        setTimeout(() => {
-          button.querySelector('[data-icon-copy]')?.classList.remove('hidden')
-          button.querySelector('[data-icon-check]')?.classList.add('hidden')
-          if (status) status.textContent = ''
-        }, 2000)
       } catch {
         if (status) status.textContent = 'Copy failed'
+        return
       }
+      button.querySelector('[data-icon-copy]')?.classList.add('hidden')
+      button.querySelector('[data-icon-check]')?.classList.remove('hidden')
+      if (status) status.textContent = 'Prompt copied'
+      try {
+        ;(window as any).posthog?.capture('pricing_ai_prompt_copy')
+      } catch (error) {
+        console.error('Pricing prompt tracking failed', error)
+      }
+      if (resetTimer) window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        button.querySelector('[data-icon-copy]')?.classList.remove('hidden')
+        button.querySelector('[data-icon-check]')?.classList.add('hidden')
+        if (status) status.textContent = ''
+      }, 2000)
     })
   })
 </script>

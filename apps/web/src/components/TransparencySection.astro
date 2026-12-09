@@ -37,7 +37,7 @@ const metricRows = [
   { key: 'success_rate', source: 'builder', label: m.transparency_metrics_build_success({}, { locale }) },
 ].map((row) => {
   const source = (row.source === 'builder' ? snapshot.builder : snapshot.live) as Record<string, unknown> | null
-  return { ...row, value: formatMetricPercent(source?.[row.key] as number | null | undefined) }
+  return { ...row, value: formatMetricPercent(source?.[row.key] as number | null | undefined, locale) }
 })
 
 const smallCards = [
@@ -121,6 +121,7 @@ const smallCards = [
               </div>
             ))}
           </dl>
+          <p class="mt-1 text-xs leading-5 text-gray-400">{m.transparency_metrics_definition({}, { locale })}</p>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
             <span class="text-gray-400" data-metrics-status aria-live="polite">
               {m.transparency_metrics_loading({}, { locale })}
@@ -281,13 +282,19 @@ const smallCards = [
     return hours < 48 ? format.format(-hours, 'hour') : format.format(-Math.round(hours / 24), 'day')
   }
 
+  const pageLocale = document.documentElement.lang || 'en'
+
   function render(snapshot: Snapshot) {
+    // The homepage numbers block shows the same update success rate; keep it in step with this card.
+    document.querySelectorAll<HTMLElement>('[data-shared-update-success]').forEach((cell) => {
+      if (typeof snapshot.live?.success_rate === 'number') cell.textContent = formatMetricPercent(snapshot.live.success_rate, pageLocale)
+    })
     if (!section) return
     current = snapshot
     const { live, builder } = snapshot
     section.querySelectorAll<HTMLElement>('[data-metric]').forEach((cell) => {
       const source = cell.dataset.source === 'builder' ? builder : live
-      cell.textContent = formatMetricPercent(source?.[cell.dataset.metric as keyof Metrics] as number | null | undefined)
+      cell.textContent = formatMetricPercent(source?.[cell.dataset.metric as keyof Metrics] as number | null | undefined, pageLocale)
     })
     const paths = sparklinePaths(dailyRates(live))
     if (paths) {

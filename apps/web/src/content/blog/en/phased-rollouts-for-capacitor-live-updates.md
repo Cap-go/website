@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-11T03:53:42.225Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /blog-images/phased-rollouts-for-capacitor-live-updates.webp
 head_image_alt: "Phased Rollouts for Capacitor Live Updates Capgo blog illustration"
 keywords: phased rollouts, app updates, user segmentation, risk reduction, performance monitoring, CI/CD integration
@@ -18,6 +18,8 @@ next_blog: ''
 ---
 
 Phased rollouts let you update apps gradually, starting with a small group of users and expanding as stability is confirmed. This approach reduces risks, ensures app quality, and improves user experience. Tools like [Capgo](https://capgo.app/) make it easy to manage these updates while complying with app store rules.
+
+For current commands, rollout percentages, and auto-pause settings, follow our complete guide: [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
 
 ### Key Benefits:
 

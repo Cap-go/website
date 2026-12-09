@@ -19,9 +19,11 @@ on:
       - main
     paths:
       - 'apps/translation-worker/**'
-      - 'apps/shared/translationReadiness.ts'
+      - 'apps/shared/**'
+      - 'apps/web/src/services/locale.ts'
       - 'package.json'
       - 'bun.lock'
+      - '.github/workflows/deploy-translation.yml'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -37,7 +39,7 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Cache bun modules
         uses: actions/cache@v5
         with:
@@ -95,6 +97,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Sync Worker secrets
+        working-directory: apps/translation-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AFFONSO_API_KEY: ${{ secrets.AFFONSO_API_KEY }}
+        run: |
+          # Affiliate clicks on localized pages (apps/shared/affonso.ts); without the key the Worker skips them.
+          if [ -n "$AFFONSO_API_KEY" ]; then printf '%s' "$AFFONSO_API_KEY" | bunx wrangler@4.126.0 secret put AFFONSO_API_KEY; fi
       - run: bun run deploy:translation
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -8,7 +8,7 @@ import { planDescriptionToText } from '@/lib/planCopy'
 import { ENTERPRISE_MAU_STOPS, formatMau, type CreditStep } from '@/lib/enterpriseScale'
 import { DISCOUNT_TIERS, tierDiscountPercent } from '@/lib/currency'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
-import { storageGbHoursPerMonth } from '@/lib/storageGbHours'
+import { cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import PayAsYouGoPlan from './PayAsYouGoPlan.astro'
 
 interface Props {
@@ -44,37 +44,25 @@ function nativeBuildQueueTier(planName: string) {
   }
 }
 
-function planHighlights(plan: Database['public']['Tables']['plans']['Row']) {
-  const highlights = [
-    `${numberWithSpaces(plan.mau)}${plan.name === 'Enterprise' && !enterpriseScale ? '+' : ''} ${m.monthly_active_users({}, { locale: Astro.locals.locale })}`,
-    `${numberWithSpaces(plan.bandwidth)}${plan.name === 'Enterprise' ? '+' : ''} GiB/${m.month({}, { locale: Astro.locals.locale })} ${m.of_bandwidth({}, { locale: Astro.locals.locale })}`,
-    `${numberWithSpaces(plan.storage)}${plan.name === 'Enterprise' ? '+' : ''} GiB storage (${numberWithSpaces(storageGbHoursPerMonth(plan.storage))}${plan.name === 'Enterprise' ? '+' : ''} GBh/${m.month({}, { locale: Astro.locals.locale })})`,
-    `${numberWithSpaces(observeEventsForPlan(plan))} observe events/${m.month({}, { locale: Astro.locals.locale })}`,
-    'Native notifications',
-    'Capgo Observe',
-    ...(plan.name === 'Enterprise'
-      ? [
-          m.soc2_compliance_short({}, { locale: Astro.locals.locale }),
-          m.compliance_iso27001({}, { locale: Astro.locals.locale }),
-          m.enterprise_uptime_sla({}, { locale: Astro.locals.locale }),
-        ]
-      : [m.unlimited_live_updates({}, { locale: Astro.locals.locale }), m.mcp_server({}, { locale: Astro.locals.locale })]),
-  ]
+const check = 'm4.5 12.75 6 6 9-13.5'
 
-  if (plan.build_time_unit && plan.build_time_unit > 0) {
-    highlights.push(`${buildTimeDisplay(plan.build_time_unit)}${plan.name === 'Enterprise' ? '+' : ''}`)
-  }
-
+function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
+  const locale = Astro.locals.locale
+  const plus = plan.name === 'Enterprise' ? '+' : ''
   const queueTier = nativeBuildQueueTier(plan.name)
-  if (queueTier) {
-    highlights.push(m.pricing_native_build_queue_priority_line({ tier: queueTier }, { locale: Astro.locals.locale }))
+  return {
+    buildTime: plan.build_time_unit && plan.build_time_unit > 0 ? `${buildTimeDisplay(plan.build_time_unit)}${plus}` : null,
+    queue: queueTier ? `${m.pricing_native_build_queue_priority_label({}, { locale })}: ${queueTier}` : null,
+    terminal: cloudTerminalAllowance(plan),
+    observeEvents: m.pricing_plan_observe_events({ count: numberWithSpaces(observeEventsForPlan(plan)) }, { locale }),
+    extras: [
+      m.pricing_plan_native_notifications({}, { locale }),
+      m.mcp_server({}, { locale }),
+      ...(plan.name === 'Enterprise'
+        ? [m.soc2_compliance_short({}, { locale }), m.compliance_iso27001({}, { locale }), m.enterprise_uptime_sla({}, { locale }), m.security_questionnaires({}, { locale })]
+        : []),
+    ],
   }
-
-  if (plan.name === 'Enterprise') {
-    highlights.push(m.security_questionnaires({}, { locale: Astro.locals.locale }))
-  }
-
-  return highlights
 }
 
 function priceAmount(monthlyPrice: number, yearlyPrice: number) {
@@ -125,8 +113,23 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
         <div class="mt-6 lg:mt-8">
           <div class="flex items-end gap-1">
+            {plan.name !== 'Enterprise' && (
+              <span class="regional-strike pb-1 text-sm font-medium text-gray-500">
+                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
+                <s
+                  class="tabular-nums"
+                  data-price-toggle
+                  data-price-full
+                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
+                  data-price-plan={plan.stripe_id}
+                  data-price-interval={yearly ? 'year-monthly' : 'month'}
+                >
+                  ${priceAmount(plan.price_m, plan.price_y)}
+                </s>
+              </span>
+            )}
             <p
-              class="text-4xl font-semibold tracking-tight text-gray-950"
+              class="text-4xl font-semibold tracking-tight text-gray-950 tabular-nums"
               data-price
               data-price-toggle
               data-price-amount={priceAmount(plan.price_m, plan.price_y)}
@@ -140,39 +143,54 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             </p>
             <p class="pb-1 text-xs font-semibold tracking-wide text-gray-500 uppercase">/{m.month({}, { locale: Astro.locals.locale })}</p>
           </div>
-          {/* Regional (PPP) discount: the backend says which plans and tier apply to the visitor (Solo). */}
-          {plan.name !== 'Enterprise' && (
-            <div class="mt-2 space-y-1" data-regional-discount={plan.stripe_id} hidden>
-              <p class="flex flex-wrap items-center gap-2 text-sm">
-                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
-                <s
-                  class="text-gray-500"
-                  data-price-toggle
-                  data-price-full
-                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
-                  data-price-plan={plan.stripe_id}
-                  data-price-interval={yearly ? 'year-monthly' : 'month'}
-                >
-                  ${priceAmount(plan.price_m, plan.price_y)}
-                </s>
+          {/* Two reserved lines under the price: the regional (PPP) discount and the billing note. The backend
+              answers after first paint and says which plans and tier get a discount (Solo); it fills the first
+              line in place, so the CTAs below never move. The regular price shows struck through next to the price
+              and the longer note sits in a tooltip, so the line fits the narrowest (1024px, four-column) card. */}
+          <div class="mt-2 min-h-10 text-xs leading-5 font-medium text-gray-500">
+            {plan.name !== 'Enterprise' && (
+              <p class="flex flex-wrap items-center gap-x-1.5" data-regional-discount={plan.stripe_id} hidden>
                 {DISCOUNT_TIERS.map((tier) => (
-                  <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700" data-regional-discount-tier={tier} hidden>
+                  <span class="rounded-full bg-blue-100 px-2 text-xs leading-5 font-semibold whitespace-nowrap text-blue-700" data-regional-discount-tier={tier} hidden>
                     {m.pricing_regional_discount({ percent: String(tierDiscountPercent(tier)) }, { locale: Astro.locals.locale })}
                   </span>
                 ))}
+                <span class="relative inline-flex" data-regional-tip>
+                  <button
+                    type="button"
+                    class="relative inline-flex size-5 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 focus-visible:text-gray-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none before:absolute before:-inset-3 before:content-['']"
+                    aria-expanded="false"
+                    aria-describedby={`regional-note-${plan.stripe_id}`}
+                    aria-label={m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  >
+                    <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path
+                        fill-rule="evenodd"
+                        d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                  <span
+                    id={`regional-note-${plan.stripe_id}`}
+                    role="tooltip"
+                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg after:absolute after:inset-x-0 after:top-full after:h-2 after:content-['']"
+                  >
+                    {m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  </span>
+                </span>
               </p>
-              <p class="text-xs leading-5 text-gray-600">{m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}</p>
-            </div>
-          )}
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-yearly-price style={yearly ? '' : 'display: none'}>
-            {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
-            <span data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
-              ${numberWithSpaces(plan.price_y)}
-            </span>
-          </p>
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-monthly-price style={yearly ? 'display: none' : ''}>
-            {m.billed_monthly({}, { locale: Astro.locals.locale })}
-          </p>
+            )}
+            <p data-yearly-price style={yearly ? '' : 'display: none'}>
+              {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
+              <span class="tabular-nums" data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
+                ${numberWithSpaces(plan.price_y)}
+              </span>
+            </p>
+            <p data-monthly-price style={yearly ? 'display: none' : ''}>
+              {m.billed_monthly({}, { locale: Astro.locals.locale })}
+            </p>
+          </div>
         </div>
 
         <div class="flex min-w-0 flex-col">
@@ -180,15 +198,16 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             <a
               href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
               data-plan-cta
+              data-plan-name={plan.name}
               class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
               role="button"
             >
               <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
               <span data-trial-copy>
-                <span aria-hidden="true">{m.days_free_trial({}, { locale: Astro.locals.locale })}</span>
+                <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
                 <span class="sr-only">{`Start ${plan.name} free trial`}</span>
               </span>
-              <span data-direct-copy>
+              <span data-direct-copy data-nosnippet>
                 <span aria-hidden="true">{m.direct_offer_cta_get_started({}, { locale: Astro.locals.locale })}</span>
                 <span class="sr-only">{m.direct_offer_plan_cta_aria_label({ plan: plan.name }, { locale: Astro.locals.locale })}</span>
               </span>
@@ -238,62 +257,141 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             </div>
           )}
 
-          <div class="mt-10 lg:mt-12">
-            <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Includes:</p>
-            <ul class="mt-5 space-y-4 text-sm leading-6 text-gray-700">
-              {planHighlights(plan).map((highlight, index) => (
-                <li class="flex items-start gap-3">
-                  <svg
-                    class="mt-1 h-4 w-4 shrink-0 text-gray-500"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    aria-hidden="true"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
-                  {plan.name === 'Enterprise' && enterpriseScale && index === 0 ? (
+          {(() => {
+            const features = planFeatures(plan)
+            const locale = Astro.locals.locale
+            return (
+              <div class="mt-10 lg:mt-12">
+                <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Includes:</p>
+                <ul class="mt-5 space-y-4 text-sm leading-6 text-gray-700">
+                  <li class="flex items-start gap-3">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                    </svg>
                     <span>
-                      <span class="notranslate" translate="no" data-enterprise-mau-highlight>
-                        {numberWithSpaces(plan.mau)}
-                      </span>{' '}
-                      {m.monthly_active_users({}, { locale: Astro.locals.locale })}
+                      <span class="block text-base font-semibold text-gray-950">
+                        <span class="notranslate" translate="no" data-enterprise-mau-highlight={plan.name === 'Enterprise' && enterpriseScale ? '' : undefined}>
+                          {numberWithSpaces(plan.mau)}
+                        </span>
+                        {plan.name === 'Enterprise' && !enterpriseScale ? '+' : ''} {m.monthly_active_users({}, { locale })}
+                      </span>
+                      <span class="block text-gray-600">{m.unlimited_live_updates({}, { locale })}</span>
+                      <span class="block text-gray-600">{m.unlimited_bandwidth({}, { locale })}</span>
                     </span>
-                  ) : (
-                    <span>{highlight}</span>
+                  </li>
+                  {features.buildTime && (
+                    <li class="flex items-start gap-3">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                      </svg>
+                      <span>
+                        <span class="block text-base font-semibold text-gray-950">
+                          {features.buildTime} <span class="font-normal text-gray-700">{m.pricing_plan_native_build_hours({}, { locale })}</span>
+                        </span>
+                        {features.queue && <span class="block text-gray-600">{features.queue}</span>}
+                      </span>
+                    </li>
                   )}
-                </li>
-              ))}
-              <li class="flex items-start gap-3">
-                <svg
-                  class="mt-1 h-4 w-4 shrink-0 text-gray-500"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                </svg>
-                <span class="inline-flex items-center gap-1.5">
-                  {m.home_hero_human_support({}, { locale: Astro.locals.locale })}
-                  <img
-                    src="/avatars/martin-96.webp"
-                    alt=""
-                    width="20"
-                    height="20"
-                    class="h-5 w-5 rounded-full object-cover ring-1 ring-gray-200"
-                    loading="lazy"
-                    decoding="async"
-                    aria-hidden="true"
-                  />
-                </span>
-              </li>
-            </ul>
-          </div>
+                  {features.terminal && (
+                    <li class="flex items-start gap-3">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                      </svg>
+                      <span>
+                        <a href={getRelativeLocaleUrl(locale, 'cloud-terminal')} class="block text-base font-semibold text-gray-950 hover:underline">
+                          {m.pricing_plan_cloud_terminal_minutes({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                        </a>
+                        <span class="block text-gray-600">{m.pricing_plan_cloud_terminal_detail({ sessions: features.terminal.sessions }, { locale })}</span>
+                      </span>
+                    </li>
+                  )}
+                  <li class="flex items-start gap-3">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                    </svg>
+                    <span>
+                      <span class="block font-medium text-gray-900">Capgo Observe</span>
+                      <span class="block text-gray-600">{features.observeEvents}</span>
+                    </span>
+                  </li>
+                  {features.extras.map((extra) => (
+                    <li class="flex items-start gap-3">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                      </svg>
+                      <span>{extra}</span>
+                    </li>
+                  ))}
+                  <li class="flex items-start gap-3">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d={check} />
+                    </svg>
+                    <span class="inline-flex items-center gap-1.5">
+                      {m.home_hero_human_support({}, { locale })}
+                      <img
+                        src="/avatars/martin-96.webp"
+                        alt=""
+                        width="20"
+                        height="20"
+                        class="h-5 w-5 rounded-full object-cover ring-1 ring-gray-200"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            )
+          })()}
 
           <a
             href="#compare-plans"
@@ -477,4 +575,78 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEnterpriseScale)
   else initEnterpriseScale()
+
+  // The regional note opens on hover and focus (CSS), on tap via data-open, and closes on Escape.
+  function initRegionalTips() {
+    const tips = [...document.querySelectorAll<HTMLElement>('[data-regional-tip]')]
+    const setOpen = (tip: HTMLElement, open: boolean) => {
+      tip.toggleAttribute('data-open', open)
+      tip.querySelector('button')?.setAttribute('aria-expanded', String(open))
+    }
+    for (const tip of tips) {
+      const reopen = () => tip.removeAttribute('data-dismissed')
+      tip.addEventListener('pointerenter', reopen)
+      tip.addEventListener('focusin', reopen)
+      tip.querySelector('button')?.addEventListener('click', () => {
+        reopen()
+        setOpen(tip, !tip.hasAttribute('data-open'))
+      })
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return
+      for (const tip of tips) {
+        setOpen(tip, false)
+        tip.setAttribute('data-dismissed', '')
+      }
+    })
+    document.addEventListener('click', (event) => {
+      for (const tip of tips) if (!tip.contains(event.target as Node)) setOpen(tip, false)
+    })
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initRegionalTips)
+  else initRegionalTips()
 </script>
+
+<script>
+  import { exposeConversionExperiment, REG_EXP_HERO_PRICING, saveSelectedPlanForRegister } from '@/lib/conversionExperiments'
+
+  const planButtons = document.querySelectorAll<HTMLElement>('[data-plan-cta][data-plan-name]')
+  if (planButtons.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_HERO_PRICING) === 'treatment') {
+    planButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const plan = btn.dataset.planName || ''
+        const monthlyRadio = document.getElementById('monthly') as HTMLInputElement | null
+        const billing = monthlyRadio?.checked ? 'monthly' : 'yearly'
+        if (plan) {
+          saveSelectedPlanForRegister({ plan, billing })
+          try {
+            ;(window as any).posthog?.capture('pricing_plan_cta_selected', { plan, billing })
+          } catch {}
+        }
+      })
+    })
+  }
+</script>
+
+<style>
+  /* The struck-through regular price only shows while the card's regional discount does. */
+  .regional-strike {
+    display: none;
+  }
+
+  [data-plan]:has([data-regional-discount]:not([hidden])) .regional-strike {
+    display: inline;
+  }
+
+  /* Touch screens keep :hover after a tap, so there the note follows data-open only. */
+  [data-regional-tip]:is(:has(:focus-visible), [data-open]):not([data-dismissed]) [role='tooltip'] {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    [data-regional-tip]:hover:not([data-dismissed]) [role='tooltip'] {
+      display: block;
+    }
+  }
+</style>

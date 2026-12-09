@@ -32,11 +32,15 @@ const pricingUrl = getAbsoluteLocaleUrl(config.public.baseUrl, locale, '/pricing
 
 const homepageFeatureList = [
   'Capacitor skills for AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI)',
-  'Hosted and local MCP servers for Capacitor app management',
+  'Hosted and local MCP servers for Capacitor app management, available in OpenAI (ChatGPT) and coming soon to more marketplaces',
+  'Cloud Terminal: dedicated Linux VM workspaces with GitHub code sync driven by AI assistants from chat',
+  'Per-app stored signing and build credentials used automatically by Capgo Cloud Build and the CLI',
+  'Cloud iOS and Android simulators launched from Builds > Simulators, PR builds, CLI, or MCP',
   'Onboarding with your AI coding agent: one prompt sets up live updates or native builds through the Capgo MCP server',
   'Maintained Capacitor plugins for native features',
   'Migration to Capacitor and Capacitor major version upgrades',
   'Cloud native iOS and Android builds',
+  'Zero-computer phone install: build from chat and install Ad Hoc iOS and Android APK builds from a direct link',
   'App Store and Google Play publishing',
   'Live updates with channels, staged rollouts, and rollback',
   'Release health monitoring, device logs, and analytics',
@@ -53,9 +57,7 @@ let homepageOffers: HomepageLdJsonOffers = {
   ],
 }
 
-const paidPlans = getPlans().filter(
-  (plan) => plan.name !== 'Free' && Number.isFinite(plan.price_m) && Number.isFinite(plan.price_y),
-)
+const paidPlans = getPlans().filter((plan) => plan.name !== 'Free' && Number.isFinite(plan.price_m) && Number.isFinite(plan.price_y))
 if (paidPlans.length > 0) {
   const entryPlan = paidPlans.reduce((lowest, plan) => (planMonthlyPrice(plan) < planMonthlyPrice(lowest) ? plan : lowest), paidPlans[0])
   homepageOffers = {
@@ -104,81 +106,4 @@ const content = {
     <AgentOnboardingSection />
     <AskAiSection />
   </div>
-
-  <style is:global>
-    /* Minimum required CSS for animations */
-    .teleport-line-animation {
-      left: -100%;
-      background: rgba(56, 189, 248, 0.3);
-      animation: teleport-line 5s cubic-bezier(0.1, 0.9, 0.2, 1) infinite;
-    }
-
-    @keyframes teleport-line {
-      0% {
-        transform: translateX(0) scaleX(0.1);
-        opacity: 0;
-      }
-      10% {
-        opacity: 0.5;
-      }
-      100% {
-        transform: translateX(200%) scaleX(1);
-        opacity: 0;
-      }
-    }
-
-    /* Portal glow effect */
-    .portal-glow-animation {
-      background: rgba(56, 189, 248, 0.12);
-      filter: blur(20px);
-      animation: portal-pulse 8s ease-in-out infinite;
-    }
-
-    @keyframes portal-pulse {
-      0%,
-      100% {
-        opacity: 0.5;
-        transform: translateY(-50%) scale(1);
-      }
-      50% {
-        opacity: 0.7;
-        transform: translateY(-50%) scale(1.1);
-      }
-    }
-
-    /* Vertical data streams */
-    .data-stream-animation {
-      top: -100%;
-      background: rgba(56, 189, 248, 0.25);
-      animation: data-stream 8s linear infinite;
-    }
-
-    @keyframes data-stream {
-      0% {
-        transform: translateY(0);
-        opacity: 0;
-      }
-      10% {
-        opacity: 0.5;
-      }
-      100% {
-        transform: translateY(200%);
-        opacity: 0;
-      }
-    }
-
-    @keyframes teleport-button {
-      0% {
-        transform: translateX(0) skewX(-20deg);
-        opacity: 0;
-      }
-      10% {
-        opacity: 0.5;
-      }
-      100% {
-        transform: translateX(200%) skewX(-20deg);
-        opacity: 0;
-      }
-    }
-  </style>
 </Layout>
