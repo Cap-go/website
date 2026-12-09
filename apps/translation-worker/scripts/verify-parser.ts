@@ -2661,13 +2661,16 @@ console.log('Cost optimization and circuit breaker checks passed')
     coordPuts = 0
     coordDeletes = 0
     failSend = true
-    let rollbackThrew = false
+    let sendErrorThrew = false
     try {
       await coordinator.fetch(new Request('https://translation-coordinator/enqueue', { method: 'POST', body: JSON.stringify(coordJob) }))
     } catch {
-      rollbackThrew = true
+      sendErrorThrew = true
     }
-    assert(rollbackThrew && coordDeletes === 1 && !coordMap.has('pending'), 'Coordinator enqueue did not roll back pending record on send error')
+    assert(
+      sendErrorThrew && coordPuts === 0 && coordDeletes === 0 && !coordMap.has('pending'),
+      `Coordinator enqueue must not write pending record before queue dispatch succeeds (puts=${coordPuts}, deletes=${coordDeletes})`,
+    )
 
     // (1), (2), (3), (4), (7) End-to-end R2/AI/budget/prompt checks.
     const r2Store = new Map<string, string>()
@@ -2797,8 +2800,173 @@ console.log('Cost optimization and circuit breaker checks passed')
     const doomedMemoryPuts = stats.memoryPuts - beforeDoomed.memoryPuts
     assert(stats.aiCalls === 1, 'Doomed queue job invoked Workers AI after daily budget exhaustion')
     assert(doomedMemoryPuts === 0, `Doomed queue job wrote ${doomedMemoryPuts} due-miss R2 PUTs instead of 0`)
-    assert(doomedMemoryGets <= 8, `Budget-exhausted job probed ${doomedMemoryGets} memory R2 keys instead of aborting on first wave (<=8)`)
+    assert(doomedMemoryGets <= 2, `Budget-exhausted job probed ${doomedMemoryGets} memory R2 keys instead of aborting on first segment (<=2)`)
     assert(stats.budgetDoCalls === beforeDoomed.budgetDoCalls, 'Cached budget exhaustion still called budget DO')
+
+    // (1b) Test the due-miss preflight independently of the resolver's cached early exit:
+    // cold isolate + clean edge cache (no cached exhaustion), due miss in R2, exhausted /budget/status ->
+    // reaches /budget/status and performs 0 due-miss claim or rollback PUTs.
+    localEdge.clear()
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    let preflightStatusCalls = 0
+    const preflightEnv = {
+      ...fastFailEnv,
+      TRANSLATION_COORDINATOR: {
+        idFromName: (name: string) => name,
+        get: (_id: string) => ({
+          fetch: async (url: string, init?: RequestInit) => {
+            if (url.includes('/budget/status')) preflightStatusCalls += 1
+            if (url.includes('/budget/')) return budgetDo.fetch(new Request(url, init))
+            return new Response(JSON.stringify({ queued: true, claimed: true, cleared: true }))
+          },
+        }),
+      },
+    }
+    const preflightHtml = `<!doctype html><html lang="en"><head><title>${dueText}</title><link rel="canonical" href="https://capgo.app/due-miss-preflight/" /></head><body><p>${dueText}</p></body></html>`
+    activeHtml = preflightHtml
+    const memoryPutsBeforePreflight = stats.memoryPuts
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: {
+              url: 'https://capgo.app/fr/due-miss-preflight/',
+              locale: 'fr',
+              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+              reason: 'miss',
+            } as any,
+          },
+        ],
+      },
+      preflightEnv as any,
+    )
+    assert(preflightStatusCalls === 1, `Expected 1 /budget/status preflight check before due-miss claims, got ${preflightStatusCalls}`)
+    assert(stats.memoryPuts === memoryPutsBeforePreflight, 'Due-miss preflight still wrote claim/rollback R2 PUTs when /budget/status was exhausted')
+
+    // (1c) Request-specific token denial (calls < callLimit && tokens < tokenLimit) must NOT cache global exhaustion:
+    // a smaller request that fits must still reach the coordinator and succeed.
+    localEdge.clear()
+    __translationWorkerTest.clearIsolateTranslationMemory()
+    const tokenDoStorage = new Map<string, unknown>()
+    const tokenDo = new TranslationCoordinator(
+      {
+        storage: {
+          get: async (k: string) => tokenDoStorage.get(k),
+          put: async (k: string, v: unknown) => {
+            tokenDoStorage.set(k, v)
+          },
+          delete: async (k: string) => {
+            tokenDoStorage.delete(k)
+          },
+        },
+      } as any,
+      {
+        TRANSLATION_DAILY_AI_CALL_LIMIT: '10',
+        TRANSLATION_DAILY_AI_TOKEN_LIMIT: '2000',
+      } as any,
+    )
+    let tokenAiCalls = 0
+    const tokenEnv = {
+      ...fastFailEnv,
+      TRANSLATION_DAILY_AI_CALL_LIMIT: '10',
+      TRANSLATION_DAILY_AI_TOKEN_LIMIT: '2000',
+      TRANSLATION_COORDINATOR: {
+        idFromName: (name: string) => name,
+        get: (_id: string) => ({
+          fetch: async (url: string, init?: RequestInit) => tokenDo.fetch(new Request(url, init)),
+        }),
+      },
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ role: string; content: string }> }) => {
+          tokenAiCalls += 1
+          const payload = JSON.parse(input.messages[1].content) as { items: Array<{ id: string; text: string }> }
+          return { response: JSON.stringify({ translations: Object.fromEntries(payload.items.map((item) => [item.id, `FR ${item.text}`])) }) }
+        },
+      },
+    }
+    const oversizedBatchText = 'Long oversized segment text '.repeat(120)
+    let oversizedRejected = false
+    try {
+      await __translationWorkerTest.translateBatchWithMemory(tokenEnv as any, 'fr', [oversizedBatchText])
+    } catch (error) {
+      oversizedRejected = __translationWorkerTest.isBudgetExceededError(error)
+    }
+    assert(oversizedRejected && tokenAiCalls === 0, 'Oversized request did not trip token budget')
+    assert((await __translationWorkerTest.knownDailyAiBudgetExhaustion(tokenEnv as any)) === null, 'Request-specific token denial must not be cached as global daily exhaustion')
+    const smallFits = await __translationWorkerTest.translateBatchWithMemory(tokenEnv as any, 'fr', ['Small text fits'])
+    assert(smallFits[0] === 'FR Small text fits' && tokenAiCalls === 1, 'Smaller request after oversized token denial was wrongly blocked by exhaustion cache')
+
+    // (1d) Exhaustion marker preserves its original expiry when loaded from POP cache into a cold isolate.
+    localEdge.clear()
+    const realDateNow = Date.now
+    try {
+      const t0 = Date.UTC(2026, 11, 9, 12, 0, 0)
+      const markerExpiry = t0 + 30 * 60 * 1000
+      const resetAt = Date.UTC(2026, 11, 10, 0, 0, 0)
+      const markerKey = __translationWorkerTest.budgetExhaustedCacheKey('2026-12-09', 1, 4_000_000)
+      localEdge.set(
+        markerKey.url,
+        new Response(
+          JSON.stringify({
+            allowed: false,
+            day: '2026-12-09',
+            calls: 1,
+            tokens: 1000,
+            callLimit: 1,
+            tokenLimit: 4_000_000,
+            resetAt,
+            expiresAt: markerExpiry,
+          }),
+          { headers: { 'Content-Type': 'application/json; charset=utf-8' } },
+        ),
+      )
+      const expiryEnv = { ...fastFailEnv }
+      // Read 1 minute before original expiry -> populates isolate with markerExpiry (not +30m).
+      Date.now = () => markerExpiry - 60_000
+      assert((await __translationWorkerTest.knownDailyAiBudgetExhaustion(expiryEnv as any)) !== null, 'Marker should be active 1 minute before original expiry')
+      // 1 second after original expiry -> isolate cache must expire (not extended by +29m).
+      Date.now = () => markerExpiry + 1000
+      assert((await __translationWorkerTest.knownDailyAiBudgetExhaustion(expiryEnv as any)) === null, 'Isolate cache extended POP exhaustion marker past its original expiry')
+    } finally {
+      Date.now = realDateNow
+    }
+
+    // (1e) Transient coordinator error falling back to isolate counter must NOT publish shared POP exhaustion
+    // or suppress retrying the coordinator once it recovers.
+    localEdge.clear()
+    let coordFails = true
+    let recoveredCoordCalls = 0
+    const fallbackEnv = {
+      ...fastFailEnv,
+      TRANSLATION_DAILY_AI_CALL_LIMIT: '1',
+      TRANSLATION_COORDINATOR: {
+        idFromName: (name: string) => name,
+        get: (_id: string) => ({
+          fetch: async (_url: string) => {
+            if (coordFails) throw new Error('transient DO outage')
+            recoveredCoordCalls += 1
+            return new Response(
+              JSON.stringify({
+                allowed: true,
+                day: new Date().toISOString().slice(0, 10),
+                calls: 1,
+                tokens: 500,
+                callLimit: 10,
+                tokenLimit: 4_000_000,
+                resetAt: Date.now() + 6 * 60 * 60 * 1000,
+              }),
+            )
+          },
+        }),
+      },
+    }
+    await __translationWorkerTest.translateBatchWithMemory(fallbackEnv as any, 'fr', ['Fallback first call'])
+    const sharedMarkerKey = __translationWorkerTest.budgetExhaustedCacheKey(new Date().toISOString().slice(0, 10), 1, 4_000_000)
+    assert(!localEdge.has(sharedMarkerKey.url), 'Isolate fallback exhaustion leaked into shared POP cache')
+    assert((await __translationWorkerTest.knownDailyAiBudgetExhaustion(fallbackEnv as any)) === null, 'Isolate fallback cached exhaustion and would suppress coordinator recovery')
+    coordFails = false
+    await __translationWorkerTest.translateBatchWithMemory(fallbackEnv as any, 'fr', ['Fallback recovery call'])
+    assert(recoveredCoordCalls === 1, 'Next call after transient coordinator outage did not retry the recovered coordinator')
 
     // (2) Memory-only rebuild still succeeds even when budget is exhausted!
     const memOnlyText = 'Already cached segment for memory-only rebuild.'
@@ -2828,10 +2996,11 @@ console.log('Cost optimization and circuit breaker checks passed')
     )
     const memOnlyPageKey = await __translationWorkerTest.translationStoreKey('pages', new URL('https://capgo.app/fr/memory-only-page/'), 'fr')
     assert(r2Store.has(memOnlyPageKey), 'Memory-only page failed to rebuild while daily AI budget was exhausted')
-    assert(stats.aiCalls === 1, 'Memory-only page unexpectedly invoked Workers AI')
+    assert(stats.aiCalls === 3, 'Memory-only page unexpectedly invoked Workers AI')
 
     // (3) Untranslated miss during budget exhaustion skips DO/Queue enqueue (even from a cold POP
-    // that discovers exhaustion via /budget/status) and returns English canonical 200.
+    // that discovers exhaustion via /budget/status), returns English canonical 200, and caps
+    // the negative page-miss TTL strictly at remaining time until UTC reset.
     const queuesBeforeMiss = stats.queueSends
     const coldPopEnv = { ...fastFailEnv }
     localEdge.clear()
@@ -2842,54 +3011,86 @@ console.log('Cost optimization and circuit breaker checks passed')
     )
     assert(stats.queueSends === queuesBeforeMiss, 'Budget-exhausted miss still enqueued a doomed job to DO/Queue')
 
-    // (4) Negative cache for memory & miss 404s suppresses repeat R2 GETs during budget exhaustion,
-    // while active (non-exhausted) translation always checks R2 so cross-POP writes are never missed.
-    __translationWorkerTest.clearIsolateTranslationMemory()
-    const negText = 'Segment missing in R2 for negative cache test.'
-    const negKey = await __translationWorkerTest.translationMemoryKey('fr', negText, '')
-    activeHtml = `<!doctype html><html lang="en"><head><title>${negText}</title><link rel="canonical" href="https://capgo.app/neg-cache-test/" /></head><body><p>${negText}</p></body></html>`
-    const getsBeforeNeg1 = stats.memoryGets
-    await worker.queue(
-      {
-        messages: [
-          {
-            body: {
-              url: 'https://capgo.app/fr/neg-cache-test/',
-              locale: 'fr',
-              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
-              reason: 'miss',
-            } as any,
-          },
-        ],
-      },
-      coldPopEnv as any,
-    )
-    const getsAfterNeg1 = stats.memoryGets
-    assert(getsAfterNeg1 - getsBeforeNeg1 === 2, `Expected 2 R2 memory GETs (entry + miss) on first exhausted 404, got ${getsAfterNeg1 - getsBeforeNeg1}`)
-    // Second exhausted job for same segment in same POP must hit negative edge cache with 0 R2 GETs!
-    await worker.queue(
-      {
-        messages: [
-          {
-            body: {
-              url: 'https://capgo.app/fr/neg-cache-test/',
-              locale: 'fr',
-              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
-              reason: 'miss',
-            } as any,
-          },
-        ],
-      },
-      coldPopEnv as any,
-    )
-    assert(stats.memoryGets === getsAfterNeg1, 'Second budget-exhausted lookup of missing memory entry did not hit negative edge cache')
+    const nearResetRealNow = Date.now
+    try {
+      const nearResetNow = Date.UTC(2026, 11, 9, 23, 59, 0) // 60s before UTC reset
+      Date.now = () => nearResetNow
+      localEdge.clear()
+      const nearResetUrl = 'https://capgo.app/fr/near-reset-miss/'
+      const nearResetEnv = {
+        ...fastFailEnv,
+        TRANSLATION_COORDINATOR: {
+          idFromName: (name: string) => name,
+          get: (_id: string) => ({
+            fetch: async () =>
+              new Response(
+                JSON.stringify({
+                  allowed: false,
+                  day: '2026-12-09',
+                  calls: 1,
+                  tokens: 1000,
+                  callLimit: 1,
+                  tokenLimit: 4_000_000,
+                  resetAt: Date.UTC(2026, 11, 10, 0, 0, 0),
+                }),
+              ),
+          }),
+        },
+      }
+      await worker.fetch(new Request(nearResetUrl), nearResetEnv as any)
+      const nearResetMissEntry = localEdge.get(__translationWorkerTest.pageR2MissKeyFor(new URL(nearResetUrl), 'fr').url)
+      assert(
+        nearResetMissEntry?.headers.get('Cache-Control') === 'public, max-age=60',
+        `Exhausted page-miss TTL was not capped at UTC reset: ${nearResetMissEntry?.headers.get('Cache-Control')}`,
+      )
+    } finally {
+      Date.now = nearResetRealNow
+    }
 
-    // Once budget is available again, a cross-POP write to R2 is picked up immediately (negative cache ignored).
-    const negEnv = { ...fastFailEnv, TRANSLATION_DAILY_AI_CALL_LIMIT: '100', TRANSLATION_COORDINATOR: undefined }
-    r2Store.set(negKey, 'FR Segment missing in R2 for negative cache test.')
+    // (4) Exhausted-mode resolver probes fresh R2 (no stale negative memory marker), so a final
+    // in-flight translation written by another POP is immediately reused to complete the rebuild.
     __translationWorkerTest.clearIsolateTranslationMemory()
-    const pickedUp = await __translationWorkerTest.translateBatchWithMemory(negEnv as any, 'fr', [negText])
-    assert(pickedUp[0] === 'FR Segment missing in R2 for negative cache test.', 'Active translation did not pick up cross-POP R2 write past exhausted negative cache')
+    const lateWriteText = 'Segment written by another POP right as daily budget exhausted.'
+    const lateWriteKey = await __translationWorkerTest.translationMemoryKey('fr', lateWriteText, '')
+    activeHtml = `<!doctype html><html lang="en"><head><title>${lateWriteText}</title><link rel="canonical" href="https://capgo.app/late-write-test/" /></head><body><p>${lateWriteText}</p></body></html>`
+    const getsBeforeLate1 = stats.memoryGets
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: {
+              url: 'https://capgo.app/fr/late-write-test/',
+              locale: 'fr',
+              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+              reason: 'miss',
+            } as any,
+          },
+        ],
+      },
+      coldPopEnv as any,
+    )
+    assert(stats.memoryGets - getsBeforeLate1 === 2, `Expected 2 R2 memory GETs (entry + miss) on exhausted miss, got ${stats.memoryGets - getsBeforeLate1}`)
+    // Another POP finishes its final AI call and writes lateWriteKey to R2; the next queued page
+    // on this POP must pick it up immediately without being blocked by a stale negative marker.
+    r2Store.set(lateWriteKey, 'FR Segment written by another POP right as daily budget exhausted.')
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: {
+              url: 'https://capgo.app/fr/late-write-test/',
+              locale: 'fr',
+              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+              reason: 'miss',
+            } as any,
+          },
+        ],
+      },
+      coldPopEnv as any,
+    )
+    const lateWritePageKey = await __translationWorkerTest.translationStoreKey('pages', new URL('https://capgo.app/fr/late-write-test/'), 'fr')
+    assert(r2Store.has(lateWritePageKey), 'Budget-exhausted rebuild missed a late cross-POP R2 memory write')
+    const negEnv = { ...fastFailEnv, TRANSLATION_DAILY_AI_CALL_LIMIT: '100', TRANSLATION_COORDINATOR: undefined }
 
     // (5) Fresh R2 pickup on source-hash mismatch inside 6h edge cache TTL.
     const freshEdgeUrl = new URL('https://capgo.app/fr/cross-pop-fresh/')
@@ -2927,24 +3128,42 @@ console.log('Cost optimization and circuit breaker checks passed')
       'Changed sourceHash did not immediately pick up fresher R2 page inside 6h edge TTL',
     )
 
-    // HEAD HIT skips background source freshness check.
-    let headOriginCalls = 0
-    const headTasks: Promise<unknown>[] = []
-    await worker.fetch(
-      new Request(freshEdgeUrl, { method: 'HEAD' }),
-      {
-        ...negEnv,
-        WEB: {
-          fetch: async () => {
-            headOriginCalls += 1
-            return new Response(freshSourceHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-          },
+    // HEAD HIT skips background source freshness check: use a fresh unchecked cache hit
+    // with no source-check marker or cached English HTML, verify HEAD leaves marker absent,
+    // and verify GET against the same initial state creates the marker and fetches origin.
+    const headCheckUrl = new URL('https://capgo.app/fr/head-unchecked-hit/')
+    const headCheckSourceHtml = `<!doctype html><html lang="en"><head><title>Head Check</title><link rel="canonical" href="https://capgo.app/head-unchecked-hit/" /></head><body><p>Head check body</p></body></html>`
+    const headCheckHash = await __translationWorkerTest.translationSourceHash('fr', headCheckSourceHtml)
+    localEdge.set(
+      __translationWorkerTest.cacheKeyFor(headCheckUrl, 'fr').url,
+      new Response('<!doctype html><html lang="fr"><head><title>Head Check FR</title></head><body><p>Corps</p></body></html>', {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'X-Capgo-Translated-At': String(Date.now() - 60_000),
+          'X-Capgo-Translation-Source-Hash': headCheckHash,
         },
-      } as any,
-      { waitUntil: (t: Promise<unknown>) => headTasks.push(t) },
+      }),
     )
+    let headOriginCalls = 0
+    const headEnv = {
+      ...negEnv,
+      WEB: {
+        fetch: async () => {
+          headOriginCalls += 1
+          return new Response(headCheckSourceHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+        },
+      },
+    }
+    const headTasks: Promise<unknown>[] = []
+    await worker.fetch(new Request(headCheckUrl, { method: 'HEAD' }), headEnv as any, { waitUntil: (t: Promise<unknown>) => headTasks.push(t) })
     await Promise.all(headTasks)
-    assert(headOriginCalls === 0, 'HEAD HIT unexpectedly ran background source freshness check')
+    const headMarkerUrl = __translationWorkerTest.sourceCheckKeyFor(headCheckUrl, 'fr').url
+    assert(headOriginCalls === 0 && !localEdge.has(headMarkerUrl), 'HEAD HIT unexpectedly ran background source freshness check')
+
+    const getTasks: Promise<unknown>[] = []
+    await worker.fetch(new Request(headCheckUrl, { method: 'GET' }), headEnv as any, { waitUntil: (t: Promise<unknown>) => getTasks.push(t) })
+    await Promise.all(getTasks)
+    assert(headOriginCalls === 1 && localEdge.has(headMarkerUrl), 'GET HIT against the same unchecked cache entry did not run background source freshness check')
 
     console.log('Cost-halving optimization regressions passed')
   } finally {

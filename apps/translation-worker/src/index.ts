@@ -2482,26 +2482,29 @@ function budgetExhaustedCacheKey(day: string, callLimit: number, tokenLimit: num
   return new Request(`https://__capgo_translation_budget_exhausted/${day}/${callLimit}/${tokenLimit}`)
 }
 
-function isBudgetStatusExhausted(status: DailyAiBudgetResponse): boolean {
-  return !status.allowed || (status.callLimit > 0 && status.calls >= status.callLimit) || (status.tokenLimit > 0 && status.tokens >= status.tokenLimit)
+function isBudgetHardLimitReached(status: DailyAiBudgetResponse): boolean {
+  return (status.callLimit > 0 && status.calls >= status.callLimit) || (status.tokenLimit > 0 && status.tokens >= status.tokenLimit)
 }
 
-async function rememberDailyAiBudgetExhausted(env: Env, status: DailyAiBudgetResponse, now = Date.now()): Promise<void> {
+async function rememberDailyAiBudgetExhausted(env: Env, status: DailyAiBudgetResponse, now = Date.now(), options?: { shareEdgeCache?: boolean }): Promise<void> {
+  if (!isBudgetHardLimitReached(status)) return
   isolateDailyAiBudgetAvailableUntilByEnv.delete(env)
   const remainingSeconds = Math.floor((status.resetAt - now) / 1000)
   if (remainingSeconds <= 0) return
   const ttlSeconds = Math.min(BUDGET_EXHAUSTED_CACHE_SECONDS, remainingSeconds)
+  const expiresAt = Math.min(now + ttlSeconds * 1000, status.resetAt)
   const exhaustedStatus: DailyAiBudgetResponse = { ...status, allowed: false }
   isolateDailyAiBudgetExhaustedByEnv.set(env, {
     status: exhaustedStatus,
-    expiresAt: now + ttlSeconds * 1000,
+    expiresAt,
   })
+  if (options?.shareEdgeCache === false) return
   const edgeCache = defaultCache()
   if (edgeCache) {
     await edgeCache
       .put(
         budgetExhaustedCacheKey(status.day, status.callLimit, status.tokenLimit),
-        new Response(JSON.stringify(exhaustedStatus), {
+        new Response(JSON.stringify({ ...exhaustedStatus, expiresAt }), {
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': `public, max-age=${ttlSeconds}`,
@@ -2536,7 +2539,7 @@ async function knownDailyAiBudgetExhaustion(env: Env, now = Date.now()): Promise
   try {
     const edgeHit = await edgeCache.match(budgetExhaustedCacheKey(day, callLimit, tokenLimit))
     if (!edgeHit) return null
-    const parsed = parseStoredJson(await edgeHit.text()) as Partial<DailyAiBudgetResponse> | null
+    const parsed = parseStoredJson(await edgeHit.text()) as (Partial<DailyAiBudgetResponse> & { expiresAt?: unknown }) | null
     if (
       !parsed ||
       parsed.day !== day ||
@@ -2558,8 +2561,11 @@ async function knownDailyAiBudgetExhaustion(env: Env, now = Date.now()): Promise
       tokenLimit: parsed.tokenLimit,
       resetAt: parsed.resetAt,
     }
-    const ttlMs = Math.min(BUDGET_EXHAUSTED_CACHE_SECONDS * 1000, status.resetAt - now)
-    if (ttlMs > 0) isolateDailyAiBudgetExhaustedByEnv.set(env, { status, expiresAt: now + ttlMs })
+    if (!isBudgetHardLimitReached(status)) return null
+    const storedExpiry = typeof parsed.expiresAt === 'number' && Number.isFinite(parsed.expiresAt) ? parsed.expiresAt : now + BUDGET_EXHAUSTED_CACHE_SECONDS * 1000
+    const expiresAt = Math.min(storedExpiry, status.resetAt)
+    if (expiresAt <= now) return null
+    isolateDailyAiBudgetExhaustedByEnv.set(env, { status, expiresAt })
     return status
   } catch {
     return null
@@ -2584,7 +2590,7 @@ async function peekDailyAiBudgetStatus(env: Env, options?: { allowPositiveIsolat
     const current: DailyAiBudgetRecord = existing && existing.day === day ? existing : { day, calls: 0, tokens: 0 }
     const allowed = (callLimit === 0 || current.calls < callLimit) && (tokenLimit === 0 || current.tokens < tokenLimit)
     const status: DailyAiBudgetResponse = { allowed, day, calls: current.calls, tokens: current.tokens, callLimit, tokenLimit, resetAt: nextUtcDayStartMs(now) }
-    if (!allowed) await rememberDailyAiBudgetExhausted(env, status, now)
+    if (isBudgetHardLimitReached(status)) await rememberDailyAiBudgetExhausted(env, status, now, { shareEdgeCache: false })
     return status
   }
   try {
@@ -2595,8 +2601,8 @@ async function peekDailyAiBudgetStatus(env: Env, options?: { allowPositiveIsolat
     })
     if (!response.ok) return null
     const status = (await response.json()) as DailyAiBudgetResponse
-    if (!status.allowed) await rememberDailyAiBudgetExhausted(env, status, now)
-    else if (options?.allowPositiveIsolateCache) {
+    if (isBudgetHardLimitReached(status)) await rememberDailyAiBudgetExhausted(env, status, now)
+    else if (status.allowed && options?.allowPositiveIsolateCache) {
       isolateDailyAiBudgetAvailableUntilByEnv.set(env, {
         day,
         callLimit,
@@ -2631,6 +2637,7 @@ async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<
   if (cachedExhaustion) throw new TranslationBudgetExceededError(cachedExhaustion)
 
   let status: DailyAiBudgetResponse
+  let authoritative = false
   if (env.TRANSLATION_COORDINATOR) {
     try {
       const id = env.TRANSLATION_COORDINATOR.idFromName(DAILY_AI_BUDGET_COORDINATOR_NAME)
@@ -2640,9 +2647,12 @@ async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<
       })
       if (!response.ok) throw new Error(`Daily AI budget check failed: ${response.status}`)
       status = (await response.json()) as DailyAiBudgetResponse
+      authoritative = true
     } catch (error) {
       // Fail open on transient coordinator errors so a DO blip doesn't halt translations,
       // while still guarding the local isolate with the isolate budget tracker.
+      // Never publish fallback exhaustion to shared/isolate exhaustion caches so subsequent
+      // calls retry the coordinator once it recovers.
       console.warn('Daily AI budget coordinator unavailable; using isolate tracker', { error: errorMessage(error) })
       status = consumeIsolateDailyAiBudget(env, estimatedTokens, callLimit, tokenLimit)
     }
@@ -2650,8 +2660,12 @@ async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<
     status = consumeIsolateDailyAiBudget(env, estimatedTokens, callLimit, tokenLimit)
   }
 
-  if (isBudgetStatusExhausted(status)) {
-    await rememberDailyAiBudgetExhausted(env, status)
+  if (isBudgetHardLimitReached(status)) {
+    if (authoritative) {
+      await rememberDailyAiBudgetExhausted(env, status)
+    } else if (!env.TRANSLATION_COORDINATOR) {
+      await rememberDailyAiBudgetExhausted(env, status, Date.now(), { shareEdgeCache: false })
+    }
   }
   if (!status.allowed) throw new TranslationBudgetExceededError(status)
 }
@@ -2867,10 +2881,7 @@ async function translationMemoryKey(locale: Locale, text: string, context: strin
   return `memory/${TRANSLATION_MEMORY_VERSION}/${locale}/${await sha256Hex(JSON.stringify([text, context]))}.txt`
 }
 
-const MEMORY_NOT_FOUND_HEADER = 'X-Capgo-Memory-Not-Found'
-const MISS_NOT_FOUND_HEADER = 'X-Capgo-Miss-Not-Found'
-
-async function readTranslationMemoryEntry(env: Env, key: string, options?: { useNegativeCache?: boolean }): Promise<string | null> {
+async function readTranslationMemoryEntry(env: Env, key: string): Promise<string | null> {
   const cached = isolateTranslationMemory.get(key)
   if (cached !== undefined) return cached
   const edgeCache = defaultCache()
@@ -2878,14 +2889,10 @@ async function readTranslationMemoryEntry(env: Env, key: string, options?: { use
     try {
       const edgeHit = await edgeCache.match(memoryCacheKey(key))
       if (edgeHit) {
-        if (edgeHit.headers.get(MEMORY_NOT_FOUND_HEADER) === '1') {
-          if (options?.useNegativeCache) return null
-        } else {
-          const translated = await edgeHit.text()
-          if (translated) {
-            rememberInIsolate(key, translated)
-            return translated
-          }
+        const translated = await edgeHit.text()
+        if (translated) {
+          rememberInIsolate(key, translated)
+          return translated
         }
       }
     } catch {
@@ -2910,18 +2917,6 @@ async function readTranslationMemoryEntry(env: Env, key: string, options?: { use
           )
           .catch(() => {})
       }
-    } else if (!object && options?.useNegativeCache && edgeCache) {
-      await edgeCache
-        .put(
-          memoryCacheKey(key),
-          new Response('', {
-            headers: {
-              [MEMORY_NOT_FOUND_HEADER]: '1',
-              'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
-            },
-          }),
-        )
-        .catch(() => {})
     }
     return translated || null
   } catch (error) {
@@ -3000,19 +2995,15 @@ function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string, n
   }
 }
 
-async function readTranslationMiss(env: Env, memoryKey: string, options?: { useNegativeCache?: boolean }): Promise<TranslationMissRecord | null> {
+async function readTranslationMiss(env: Env, memoryKey: string): Promise<TranslationMissRecord | null> {
   const missStoreKey = translationMissKey(memoryKey)
   const edgeCache = defaultCache()
   if (edgeCache) {
     try {
       const edgeHit = await edgeCache.match(memoryCacheKey(missStoreKey))
       if (edgeHit) {
-        if (edgeHit.headers.get(MISS_NOT_FOUND_HEADER) === '1') {
-          if (options?.useNegativeCache) return null
-        } else {
-          const miss = translationMissFrom(parseStoredJson(await edgeHit.text()))
-          if (miss && !shouldRetryTranslationMiss(miss)) return miss
-        }
+        const miss = translationMissFrom(parseStoredJson(await edgeHit.text()))
+        if (miss && !shouldRetryTranslationMiss(miss)) return miss
       }
     } catch {
       // Fall through to R2 on cache error.
@@ -3020,22 +3011,7 @@ async function readTranslationMiss(env: Env, memoryKey: string, options?: { useN
   }
   try {
     const object = await env.TRANSLATION_STORE.get(missStoreKey)
-    if (!object) {
-      if (options?.useNegativeCache && edgeCache) {
-        await edgeCache
-          .put(
-            memoryCacheKey(missStoreKey),
-            new Response('', {
-              headers: {
-                [MISS_NOT_FOUND_HEADER]: '1',
-                'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
-              },
-            }),
-          )
-          .catch(() => {})
-      }
-      return null
-    }
+    if (!object) return null
     const raw = await object.text()
     const miss = translationMissFrom(parseStoredJson(raw))
     if (miss && !shouldRetryTranslationMiss(miss) && edgeCache) {
@@ -3163,13 +3139,13 @@ async function resolveUniqueSegmentsFromMemory(
 
   if (remoteEntries.length === 0) return { resolved, missing }
 
-  const resolveRemoteEntry = async (entry: { key: string; text: string; navGuard: boolean }, useNegativeCache: boolean): Promise<ResolvedPageSegmentEntry> => {
-    const stored = await readTranslationMemoryEntry(env, entry.key, { useNegativeCache })
+  const resolveRemoteEntry = async (entry: { key: string; text: string; navGuard: boolean }): Promise<ResolvedPageSegmentEntry> => {
+    const stored = await readTranslationMemoryEntry(env, entry.key)
     if (stored !== null && isUsableTranslatedSegment(entry.text, stored, locale)) {
       pageMemory?.set(pageMemoryName(entry.key), stored)
       return { ...entry, translated: stored, dueMiss: null }
     }
-    const miss = await readTranslationMiss(env, entry.key, { useNegativeCache })
+    const miss = await readTranslationMiss(env, entry.key)
     if (miss && !shouldRetryTranslationMiss(miss) && isUsableTranslatedSegment(entry.text, miss.text || entry.text, locale)) {
       keepPageMiss(pageMemory, entry.key, miss)
       return { ...entry, translated: miss.text || entry.text, dueMiss: null }
@@ -3177,16 +3153,19 @@ async function resolveUniqueSegmentsFromMemory(
     return { ...entry, translated: null, dueMiss: miss }
   }
 
-  // Phase 2: When the daily AI budget is already known exhausted, resolve in small waves (with
-  // negative edge caching enabled, since no POP can write new AI memory entries until UTC reset)
-  // and abort immediately on the first segment that would require Workers AI. Pages whose segments
-  // are 100% present in R2 memory still rebuild with 0 AI calls, while doomed pages stop after
-  // a handful of R2 GETs instead of probing hundreds of missing keys.
+  // Phase 2: When the daily AI budget is already known exhausted, probe the first remote segment
+  // alone (at most 2 R2 GETs) and then small bounded waves, aborting immediately on the first
+  // segment that would require Workers AI. Always reads fresh R2 on cache miss so a final in-flight
+  // write from another POP is never masked by a stale negative marker. Pages whose segments are
+  // 100% present in R2 memory still rebuild with 0 AI calls.
   const exhausted = options?.abortOnBudgetExhausted ? await knownDailyAiBudgetExhaustion(env) : null
   if (exhausted) {
-    for (let index = 0; index < remoteEntries.length; index += BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY) {
-      const wave = remoteEntries.slice(index, index + BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY)
-      const waveResults = await Promise.all(wave.map((entry) => resolveRemoteEntry(entry, true)))
+    let index = 0
+    while (index < remoteEntries.length) {
+      const waveSize = index === 0 ? 1 : BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY
+      const wave = remoteEntries.slice(index, index + waveSize)
+      index += wave.length
+      const waveResults = await Promise.all(wave.map((entry) => resolveRemoteEntry(entry)))
       for (const item of waveResults) {
         if (item.translated !== null) resolved.set(item.key, item.translated)
         else throw new TranslationBudgetExceededError(exhausted)
@@ -3195,7 +3174,7 @@ async function resolveUniqueSegmentsFromMemory(
     return { resolved, missing }
   }
 
-  const results = await mapWithConcurrency(remoteEntries, MEMORY_LOOKUP_CONCURRENCY, (entry) => resolveRemoteEntry(entry, false))
+  const results = await mapWithConcurrency(remoteEntries, MEMORY_LOOKUP_CONCURRENCY, resolveRemoteEntry)
 
   for (const item of results) {
     if (item.translated !== null) resolved.set(item.key, item.translated)
@@ -5226,16 +5205,18 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
     const budgetStatus = await peekDailyAiBudgetStatus(env, { allowPositiveIsolateCache: true })
     budgetExhausted = budgetStatus && !budgetStatus.allowed ? budgetStatus : null
     const missCacheSeconds = budgetExhausted
-      ? Math.max(PAGE_R2_MISS_CACHE_SECONDS, Math.min(BUDGET_EXHAUSTED_R2_MISS_CACHE_SECONDS, Math.ceil((budgetExhausted.resetAt - Date.now()) / 1000)))
+      ? Math.min(BUDGET_EXHAUSTED_R2_MISS_CACHE_SECONDS, Math.floor((budgetExhausted.resetAt - Date.now()) / 1000))
       : PAGE_R2_MISS_CACHE_SECONDS
-    await caches.default
-      .put(
-        r2MissKey,
-        new Response('miss', {
-          headers: { 'Cache-Control': `public, max-age=${missCacheSeconds}` },
-        }),
-      )
-      .catch(() => {})
+    if (missCacheSeconds > 0) {
+      await caches.default
+        .put(
+          r2MissKey,
+          new Response('miss', {
+            headers: { 'Cache-Control': `public, max-age=${missCacheSeconds}` },
+          }),
+        )
+        .catch(() => {})
+    }
   } else {
     const budgetStatus = await peekDailyAiBudgetStatus(env, { allowPositiveIsolateCache: true })
     budgetExhausted = budgetStatus && !budgetStatus.allowed ? budgetStatus : null
@@ -5602,7 +5583,7 @@ export class TranslationCoordinator {
       // Migrate legacy backlog entries to one coordinated job. A modern record,
       // including a completion tombstone, makes all older messages obsolete.
       if (!job.jobId) {
-        if (!live || !record.jobId) await this.enqueue(job, record)
+        if (!live || !record.jobId) await this.enqueue(job)
         return jsonResponse({ claimed: false })
       }
       if (!owns || record.completed || (record.deferredUntil ?? 0) > now) return jsonResponse({ claimed: false })
@@ -5644,7 +5625,7 @@ export class TranslationCoordinator {
     }
     if (action === '/continue') {
       if (!leased) return jsonResponse({ queued: false })
-      return this.enqueue(job, record)
+      return this.enqueue(job)
     }
     if (action !== '/enqueue') return jsonResponse({ ok: false }, 404)
     if ((record?.deferredUntil ?? 0) > now) return jsonResponse({ queued: false })
@@ -5655,10 +5636,10 @@ export class TranslationCoordinator {
         return jsonResponse({ queued: false })
       }
     }
-    return this.enqueue(job, record)
+    return this.enqueue(job)
   }
 
-  private async enqueue(job: TranslationJob, previous?: TranslationCoordinatorRecord): Promise<Response> {
+  private async enqueue(job: TranslationJob): Promise<Response> {
     const nextJob = { ...job, jobId: crypto.randomUUID(), attemptId: undefined, deferUntil: undefined }
     const nextRecord: TranslationCoordinatorRecord = {
       ...nextJob,
@@ -5666,16 +5647,14 @@ export class TranslationCoordinator {
       deferredUntil: undefined,
       pendingUntil: Date.now() + TRANSLATION_COORDINATOR_PENDING_MS,
     }
-    // Single storage write per enqueue (requests are serialized via `this.serial`), rolling back
-    // if queue dispatch throws. Cuts DO storage write units on enqueue by 50%.
+    // Dispatch before persisting (serialized via `this.serial`):
+    // - 1 DO storage write on success (50% fewer write units than reserve-then-promote).
+    // - 0 storage writes if queue dispatch fails or the DO terminates before send completes,
+    //   so an unconfirmed dispatch can never strand a page behind a 97-hour lock.
+    // - If the DO terminates after send and before put, the consumer's `/claim` sees `!owns`
+    //   and drops the orphan message cleanly.
+    await sendTranslationJob(this.env, nextJob)
     await this.state.storage.put('pending', nextRecord)
-    try {
-      await sendTranslationJob(this.env, nextJob)
-    } catch (error) {
-      if (previous) await this.state.storage.put('pending', previous)
-      else await this.state.storage.delete('pending')
-      throw error
-    }
     return jsonResponse({ queued: true })
   }
 }
