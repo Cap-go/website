@@ -108,18 +108,13 @@ The terminal deletes its files when the session ends, so the assistant pushes to
 [Capgo Build](/docs/builder/) builds on hosted Mac mini M4 machines and uploads signed apps to App Store Connect and Google Play. No Mac is needed.
 
 1. Use your Apple Developer and Google Play developer accounts.
-2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
+2. On your computer, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)).
 3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
-`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
-
 ```bash
-npx @capgo/cli@latest login
-# first build only: set up build credentials
-npx @capgo/cli@latest build init
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
 ```
 
 Apple rejects apps that are only a website in a frame (guideline 4.2). See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).

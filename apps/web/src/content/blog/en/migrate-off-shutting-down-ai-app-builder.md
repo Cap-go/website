@@ -81,7 +81,7 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 1. In the Cloudflare dashboard, create a Worker and connect it to your GitHub repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Every push to the main branch then deploys.
 2. Serve the built front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). For Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move the API routes or backend functions into a Worker. Add secrets in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
-4. For the database, if it lives on the builder's own servers, restore your export to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare.
+4. For the database, if it lives on the builder's own servers, restore your export to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export to restore, so no data written after the first export is lost.
 5. Upload exported files and assets to storage you control (for example [R2](https://developers.cloudflare.com/r2/)) and update their URLs in the app before the old host closes.
 6. Point your domain at Cloudflare and check the site before the old host goes offline.
 
@@ -106,17 +106,12 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 [Capgo Build](/docs/builder/) compiles the native app on hosted Mac mini M4 machines, so you do not need a Mac. Signed apps upload to App Store Connect and Google Play.
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
-2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
+2. On your computer, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Never put signing secrets in a chat.
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
-`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
-
 ```bash
-npx @capgo/cli@latest login
-# first build only: set up build credentials
-npx @capgo/cli@latest build init
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
 ```
 
 Apple rejects apps that are only a website in a frame (guideline 4.2), so add native value such as push notifications, biometrics or offline support. The [App Store guide](/blog/how-to-put-a-web-app-on-the-app-store/) covers the review rules.

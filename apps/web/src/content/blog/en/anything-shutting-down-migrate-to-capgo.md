@@ -86,7 +86,7 @@ Open `package.json` to see which framework your web app uses. You need it for th
 1. Create a Worker connected to your repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
 2. Serve the front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). If the web app is Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move backend functions (sign-up emails, integrations, AI calls) into Worker routes. Add the secrets from your export in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
-4. Restore the database. To keep Postgres, load the export into a Postgres host you control and connect the Worker through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/). To stay fully on Cloudflare, import into [D1](https://developers.cloudflare.com/d1/), which needs schema changes.
+4. Restore the database. To keep Postgres, load the export into a Postgres host you control and connect the Worker through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/). To stay fully on Cloudflare, import into [D1](https://developers.cloudflare.com/d1/), which needs schema changes. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export to restore, so no data written after the first export is lost.
 5. Upload your assets to storage you control and update the URLs.
 6. Point your domain at Cloudflare before January 4, and share the new address with your users.
 
@@ -122,17 +122,12 @@ Keep the Cloudflare deployment on its current build. If the app has server route
 [Capgo Build](/docs/builder/) builds on hosted Mac mini M4 machines, so no Mac is needed, and uploads signed apps to App Store Connect and Google Play.
 
 1. Keep your Apple Developer account. Create a Google Play developer account if you do not have one.
-2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
+2. On your computer, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)).
 3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
-`login` asks for your Capgo API key. Create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). Before the first build, run `build init` once to set up build credentials interactively ([CLI reference](/docs/cli/reference/build/#build-init)).
-
 ```bash
-npx @capgo/cli@latest login
-# first build only: set up build credentials
-npx @capgo/cli@latest build init
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android --use-stored-credentials
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
 ```
 
 If your Anything app is already in the App Store, check whether you can publish under the same Apple account and bundle ID so existing users get the update. Apple rejects apps that are only a website in a frame (guideline 4.2), so keep native features in the app. See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
