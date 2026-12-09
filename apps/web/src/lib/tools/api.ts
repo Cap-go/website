@@ -1,3 +1,4 @@
+import { readBoundedBytes, readBoundedText } from '../../../../shared/readBoundedText'
 import { defaultLocale, locales } from '../../services/locale'
 import { ToolInputError, createAndroidKeystoreBundle, createIosCertificateBundle, normalizeAndroidKeystoreInput, normalizeIosCertificateInput } from './signing'
 import { createUdidMobileconfig, decodePayload, encodePayload, extractPlistXmlFromDeviceBody, parseUdidDevicePayload, signMobileconfig } from './udid'
@@ -24,6 +25,15 @@ const UDID_CALLBACK_PATH = '/api/tools/ios-udid-finder/callback'
 const HEAVY_TOOL_RATE_LIMIT = 10
 const HEAVY_TOOL_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 const HEAVY_TOOL_RATE_LIMIT_MAX_ENTRIES = 2048
+const MAX_SIGNING_BODY_BYTES = 64 * 1024
+const MAX_UDID_CALLBACK_BYTES = 256 * 1024
+
+class PayloadTooLargeError extends Error {
+  constructor(message = 'Request payload is too large.') {
+    super(message)
+    this.name = 'PayloadTooLargeError'
+  }
+}
 
 type RequestGuard = (request: Request) => Response | null
 
@@ -197,7 +207,14 @@ function getUdidResultPath(routeLocale: string | null): string {
 }
 
 async function parseJsonBody(request: Request): Promise<Record<string, unknown>> {
-  const body = await request.json()
+  const result = await readBoundedText(request, MAX_SIGNING_BODY_BYTES)
+  if (result.status === 'too_large') {
+    throw new PayloadTooLargeError()
+  }
+  if (result.status !== 'ok') {
+    throw new SyntaxError('Invalid body')
+  }
+  const body = JSON.parse(result.text)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new SyntaxError('Invalid body')
   }
@@ -218,6 +235,10 @@ async function handleSigningRequest<TInput, TResponse>(
     const payload = await create(input)
     return webJson(payload)
   } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return webJson({ error: error.message }, 413)
+    }
+
     if (error instanceof SyntaxError) {
       return webJson({ error: validationMessage }, 400)
     }
@@ -279,7 +300,14 @@ async function handleUdidCallback(request: Request): Promise<Response> {
     return redirect(routeLocale && routeLocale !== defaultLocale ? `/${routeLocale}/tools/ios-udid-finder/` : '/tools/ios-udid-finder/')
   }
 
-  const rawBytes = new Uint8Array(await request.arrayBuffer())
+  const readResult = await readBoundedBytes(request, MAX_UDID_CALLBACK_BYTES)
+  if (readResult.status === 'too_large') {
+    return webJson({ error: 'The device response payload is too large.' }, 413)
+  }
+  if (readResult.status !== 'ok') {
+    return webJson({ error: 'Unable to read the device response payload.' }, 400)
+  }
+  const rawBytes = readResult.bytes
   const plistXml = extractPlistXmlFromDeviceBody(rawBytes)
   if (!plistXml) {
     console.warn('udid_callback_reject', {
@@ -300,6 +328,13 @@ async function handleUdidCallback(request: Request): Promise<Response> {
       hasPayloadChallenge: Boolean(payload.challenge),
     })
     return webJson({ error: 'The device response challenge did not match the active UDID session.' }, 400)
+  }
+
+  if (!payload.udid.trim()) {
+    console.warn('udid_callback_reject', {
+      reason: 'missing_udid',
+    })
+    return webJson({ error: 'The device response did not include a UDID.' }, 400)
   }
 
   const encodedPayload = encodePayload(payload)
@@ -323,8 +358,8 @@ async function handleUdidResult(request: Request): Promise<Response> {
   return webJson({ payload: decodePayload(getCookie(request, UDID_RESULT_COOKIE)) }, 200, headers)
 }
 
-function methodNotAllowed(): Response {
-  return webJson({ error: 'Method not allowed.' }, 405)
+function methodNotAllowed(methods: readonly string[]): Response {
+  return webJson({ error: 'Method not allowed.' }, 405, { Allow: methods.join(', ') })
 }
 
 type RouteHandler = (request: Request, env: ToolApiEnv) => Promise<Response>
@@ -411,6 +446,6 @@ const toolRouteDefinitions: Record<string, RouteDefinition> = {
 export async function handleToolApiRequest(request: Request, env: ToolApiEnv, pathname = new URL(request.url).pathname): Promise<Response | null> {
   const route = toolRouteDefinitions[pathname]
   if (!route) return null
-  if (!route.methods.includes(request.method)) return methodNotAllowed()
+  if (!route.methods.includes(request.method)) return methodNotAllowed(route.methods)
   return await route.handle(request, env)
 }

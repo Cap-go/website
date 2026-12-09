@@ -1,11 +1,17 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { countPublishedAdvisories, getJson, resolveReleases } from '../../../scripts/fetch-transparency'
 import { collectUrls, parseSinceTimestamp } from '../../../scripts/indexnow'
 import distribWorker from '../../distrib-worker/src/index'
 import outrankWorker from '../../outrank-worker/src/index'
+import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/publicGithubReleases'
+import { handleToolApiRequest } from '../src/lib/tools/api'
+import { decodePayload } from '../src/lib/tools/udid'
 import { postJson } from '../src/scripts/tool-client'
 import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
+import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
+import { handlePublicMcp } from '../src/worker/public-mcp'
 
 const originalFetch = globalThis.fetch
 const originalCaches = globalThis.caches
@@ -247,5 +253,181 @@ describe('fetch-transparency & indexnow script guardrails', () => {
     expect(seenSignal).toBeInstanceOf(AbortSignal)
     expect(result.urls).toEqual([])
     expect(result.failures).toHaveLength(1)
+  })
+})
+
+describe('round 5 worker, API, and script guardrails', () => {
+  test('agent-auth-proxy returns structured 502/504 JSON on upstream failure or timeout', async () => {
+    const req = new Request('https://capgo.app/agent/identity', { method: 'POST', body: '{}' })
+    const failed = await proxyAgentAuthRequest(req, '/agent/identity', {
+      fetch: async () => {
+        throw new Error('connection reset')
+      },
+    })
+    expect(failed.status).toBe(502)
+    expect(failed.headers.get('cache-control')).toBe('no-store')
+    expect(await failed.json()).toMatchObject({ error: 'temporarily_unavailable' })
+
+    const timedOut = await proxyAgentAuthRequest(
+      new Request('https://capgo.app/oauth2/token', { method: 'POST', body: '{}' }),
+      '/mcp/oauth/token',
+      undefined,
+      (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        expect(init?.signal).toBeInstanceOf(AbortSignal)
+        const err = new Error('timed out')
+        err.name = 'TimeoutError'
+        throw err
+      }) as unknown as typeof fetch,
+    )
+    expect(timedOut.status).toBe(504)
+    expect(await timedOut.json()).toMatchObject({ error: 'temporarily_unavailable' })
+  })
+
+  test('publicGithubReleases degrades gracefully on partial repo failure and sorts UTC timestamps', async () => {
+    const sorted = normalizeGithubReleases([
+      {
+        repo: 'Cap-go/capgo.app',
+        data: [
+          { tag_name: 'capgo-1.0.0', html_url: 'https://x/1', published_at: '2026-10-01T10:00:00+02:00' }, // 08:00Z
+          { tag_name: 'capgo-bad', html_url: 'https://x/bad', published_at: 'not-a-date' },
+          { tag_name: '   ', html_url: 'https://x/blank', published_at: '2026-10-02T00:00:00Z' },
+        ],
+      },
+      {
+        repo: 'Cap-go/capacitor-updater',
+        data: [{ tag_name: 'v8.0.0', html_url: 'https://x/2', published_at: '2026-10-01T09:00:00Z' }], // 09:00Z (newer than 08:00Z)
+      },
+    ])
+    expect(sorted.map((r) => r.tag)).toEqual(['v8.0.0', 'capgo-1.0.0'])
+
+    const partialFetch = (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('capacitor-updater')) return new Response('upstream error', { status: 503 })
+      return new Response(JSON.stringify([{ tag_name: 'capgo-2.0.0', html_url: 'https://x/2', published_at: '2026-10-05T00:00:00Z' }]), { status: 200 })
+    }) as unknown as typeof fetch
+
+    const partial = await getPublicGithubReleases({ fetch: partialFetch, now: new Date('2026-10-08T00:00:00Z') })
+    expect(partial.releases.map((r) => r.tag)).toEqual(['capgo-2.0.0'])
+  })
+
+  test('public MCP survives cache read/write errors and normalizes cache key casing/whitespace', async () => {
+    const env = { PUBLIC_MCP_RATE_LIMITER: { limit: async () => ({ success: true }) } }
+    let fetchCalls = 0
+    const fetchImpl = (async () => {
+      fetchCalls++
+      return Response.json({
+        hits: [{ url: 'https://capgo.app/docs/live-updates/', hierarchy: { lvl1: 'Live Updates' }, content: 'Deploy OTA' }],
+      })
+    }) as unknown as typeof fetch
+
+    const failingCache = {
+      match: async () => {
+        throw new Error('cache read failed')
+      },
+      put: async () => {
+        throw new Error('cache write failed')
+      },
+    } as unknown as Cache
+
+    const res = await handlePublicMcp(
+      new Request('https://capgo.app/mcp/public', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'capgo_search_docs', arguments: { query: '  Live   Updates  ' } } }),
+      }),
+      env,
+      fetchImpl,
+      failingCache,
+    )
+    expect(res.status).toBe(200)
+    const payload = await res.json()
+    expect(payload.result.isError).toBeUndefined()
+    expect(fetchCalls).toBe(1)
+
+    const cacheEntries = new Map<string, Response>()
+    const workingCache = {
+      match: async (key: Request) => cacheEntries.get(key.url)?.clone(),
+      put: async (key: Request, value: Response) => {
+        cacheEntries.set(key.url, value)
+      },
+    } as unknown as Cache
+
+    const callQuery = async (query: string) =>
+      handlePublicMcp(
+        new Request('https://capgo.app/mcp/public', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'capgo_search_docs', arguments: { query } } }),
+        }),
+        env,
+        fetchImpl,
+        workingCache,
+      )
+
+    await callQuery('Live   Updates')
+    await callQuery('live updates')
+    expect(fetchCalls).toBe(2)
+  })
+
+  test('tools API bounds body sizes, sends Allow on 405, and rejects empty UDID payloads', async () => {
+    const disallowed = await handleToolApiRequest(
+      new Request('https://capgo.app/api/tools/ios-certificate-generator', { method: 'GET' }),
+      {},
+      '/api/tools/ios-certificate-generator',
+    )
+    expect(disallowed?.status).toBe(405)
+    expect(disallowed?.headers.get('Allow')).toBe('POST')
+
+    const tooLargeSigning = await handleToolApiRequest(
+      new Request('https://capgo.app/api/tools/ios-certificate-generator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.80' },
+        body: JSON.stringify({ commonName: 'x'.repeat(70 * 1024) }),
+      }),
+      {},
+      '/api/tools/ios-certificate-generator',
+    )
+    expect(tooLargeSigning?.status).toBe(413)
+
+    const tooLargeCallback = await handleToolApiRequest(
+      new Request('https://capgo.app/api/tools/ios-udid-finder/callback?challenge=abc', {
+        method: 'POST',
+        body: 'x'.repeat(260 * 1024),
+      }),
+      {},
+      '/api/tools/ios-udid-finder/callback',
+    )
+    expect(tooLargeCallback?.status).toBe(413)
+
+    const emptyUdidPlist = `<plist version="1.0"><dict><key>UDID</key><string></string><key>CHALLENGE</key><string>abc</string></dict></plist>`
+    const missingUdid = await handleToolApiRequest(
+      new Request('https://capgo.app/api/tools/ios-udid-finder/callback?challenge=abc', {
+        method: 'POST',
+        body: emptyUdidPlist,
+      }),
+      {},
+      '/api/tools/ios-udid-finder/callback',
+    )
+    expect(missingUdid?.status).toBe(400)
+
+    expect(decodePayload(Buffer.from('{}', 'utf8').toString('base64url'))).toBeNull()
+    expect(decodePayload(Buffer.from('123', 'utf8').toString('base64url'))).toBeNull()
+  })
+
+  test('TransparencySection, security-scanner, and AppleRejectionStoriesListing guard hydration and copy races', () => {
+    const transparencySrc = readFileSync(new URL('../src/components/TransparencySection.astro', import.meta.url), 'utf8')
+    expect(transparencySrc).toContain('AbortSignal.timeout')
+    expect(transparencySrc).toContain('Number.isFinite(data.success_rate)')
+    expect(transparencySrc).toContain('Number.isFinite(Date.parse(data.updated_at))')
+    expect(transparencySrc).toContain("typeof IntersectionObserver === 'function'")
+
+    const scannerSrc = readFileSync(new URL('../src/pages/security-scanner.astro', import.meta.url), 'utf8')
+    expect(scannerSrc).toContain("import { copyTextToClipboard } from '../../../shared/clipboard.client'")
+    expect(scannerSrc).toContain('copyGeneration')
+    expect(scannerSrc).toContain("document.readyState === 'loading'")
+
+    const storiesSrc = readFileSync(new URL('../src/components/app-store-refusal-stories/AppleRejectionStoriesListing.astro', import.meta.url), 'utf8')
+    expect(storiesSrc).toContain("document.readyState === 'loading'")
+    expect(storiesSrc).toContain('validTags')
   })
 })

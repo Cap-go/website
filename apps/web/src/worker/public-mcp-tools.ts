@@ -73,16 +73,40 @@ function plainText(value: string): string {
   return value.replaceAll(/&(?:amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity)
 }
 
+async function readCachedDocs(cache: Cache | undefined, key: Request): Promise<{ results: unknown[] } | null> {
+  if (!cache) return null
+  try {
+    const cached = await cache.match(key)
+    if (!cached) return null
+    const parsed = await cached.json()
+    return parsed && typeof parsed === 'object' && Array.isArray((parsed as { results?: unknown }).results)
+      ? (parsed as { results: unknown[] })
+      : null
+  } catch {
+    return null
+  }
+}
+
+async function writeCachedDocs(cache: Cache | undefined, key: Request, payload: unknown): Promise<void> {
+  if (!cache) return
+  try {
+    await cache.put(key, new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } }))
+  } catch {
+    // Cache write errors must not discard a successful search response.
+  }
+}
+
 async function searchDocs(query: string, limit: number, requestUrl: string, fetchImpl: typeof fetch, cache?: Cache) {
-  const key = new Request(new URL(`/mcp/public/cache/docs?${new URLSearchParams({ query, limit: String(limit) })}`, requestUrl))
-  const cached = await cache?.match(key)
-  if (cached) return cached.json()
+  const normalizedQuery = query.trim().replaceAll(/\s+/g, ' ')
+  const key = new Request(new URL(`/mcp/public/cache/docs?${new URLSearchParams({ query: normalizedQuery.toLowerCase(), limit: String(limit) })}`, requestUrl))
+  const cached = await readCachedDocs(cache, key)
+  if (cached) return cached
 
   // This is the same public search-only key used by the documentation search box.
   const response = await fetchImpl('https://R0TIQUJRSN-dsn.algolia.net/1/indexes/capgo/query', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Algolia-Application-Id': 'R0TIQUJRSN', 'X-Algolia-API-Key': '039b8d50eaa068b9ff8726d912c6f388' },
-    body: JSON.stringify({ query, hitsPerPage: limit * 3, facetFilters: ['lang:en'], attributesToRetrieve: ['url', 'hierarchy', 'content'], attributesToHighlight: [] }),
+    body: JSON.stringify({ query: normalizedQuery, hitsPerPage: limit * 3, facetFilters: ['lang:en'], attributesToRetrieve: ['url', 'hierarchy', 'content'], attributesToHighlight: [] }),
     signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) throw new Error('Documentation search unavailable')
@@ -108,7 +132,7 @@ async function searchDocs(query: string, limit: number, requestUrl: string, fetc
     if (results.length >= limit) break
   }
   const payload = { results }
-  await cache?.put(key, new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } }))
+  await writeCachedDocs(cache, key, payload)
   return payload
 }
 
