@@ -212,29 +212,38 @@ const ALL_LOCALES = [DEFAULT_LOCALE, ...SUPPORTED_LOCALES] as const
 // Override with TRANSLATION_MODEL.
 const DEFAULT_MODEL = '@cf/deepseek-ai/deepseek-v4.1-flash-1017'
 // Hard daily Workers AI circuit breaker defaults so a deploy storm or bug can never
-// burn $10+/day. Override with TRANSLATION_DAILY_AI_CALL_LIMIT / TRANSLATION_DAILY_AI_TOKEN_LIMIT
-// (set to "0" to disable a limit).
-const DEFAULT_DAILY_AI_CALL_LIMIT = 1_500
+// burn $10+/day. Larger batches (60 items / 9k chars) preserve the same daily segment
+// throughput with fewer fixed-prompt calls. Override with TRANSLATION_DAILY_AI_CALL_LIMIT /
+// TRANSLATION_DAILY_AI_TOKEN_LIMIT (set to "0" to disable a limit).
+const DEFAULT_DAILY_AI_CALL_LIMIT = 1_000
 const DEFAULT_DAILY_AI_TOKEN_LIMIT = 4_000_000
 const DAILY_AI_BUDGET_COORDINATOR_NAME = '__daily_ai_budget__'
+// Cache known budget exhaustion in isolate + POP Cache API so doomed queue jobs and bot misses
+// short-circuit before hitting DO or probing hundreds of R2 segment keys. Bounded to 30 minutes
+// (and never past UTC reset, and keyed by day+limits) so raising limits takes effect immediately.
+const BUDGET_EXHAUSTED_CACHE_SECONDS = 30 * 60
+const BUDGET_AVAILABLE_ISOLATE_MS = 5 * 60 * 1000
 // Immutable content-addressed translation memory entries can safely be cached at the POP edge.
 const MEMORY_EDGE_CACHE_SECONDS = 24 * 60 * 60
 const MISS_EDGE_CACHE_SECONDS = 10 * 60
 // Negative cache for R2 page misses prevents bot bursts from hammering R2 GETs while a job runs.
 const PAGE_R2_MISS_CACHE_SECONDS = 5 * 60
+const BUDGET_EXHAUSTED_R2_MISS_CACHE_SECONDS = 15 * 60
 const PARTIAL_STATE_CHECKPOINT_MS = 60 * 1000
 const MEMORY_LOOKUP_CONCURRENCY = 32
+const BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY = 4
 // Hybrid reasoning models think before answering by default. Translation does not need
 // it (same benchmark score, a fraction of the latency); the optional review pass checks the draft without it.
 const THINKING_MODEL_PREFIXES = ['@cf/deepseek-ai/deepseek-v4', '@cf/google/gemma-4', '@cf/qwen/qwen3', '@cf/zai-org/glm-'] as const
-const FRESH_MS = 24 * 60 * 60 * 1000
+// Content changes are detected via sourceHash on every source freshness check; FRESH_MS only
+// controls periodic renewal of unchanged pages/redirects, so 7 days avoids daily R2 PUT churn.
+const FRESH_MS = 7 * 24 * 60 * 60 * 1000
 const CACHE_KEEP_SECONDS = 7 * 24 * 60 * 60
 // caches.default is per datacenter while queue jobs run in whatever datacenter picks
-// them up, so a refreshed page only lands in R2 and that one datacenter's cache. Keep
-// edge copies at 1 hour so warm POPs avoid frequent R2 GETs while FRESH_MS (24h) and
-// TRANSLATION_SOURCE_CHECK_SECONDS (30m) still detect deploys promptly.
-const EDGE_CACHE_SECONDS = 60 * 60
-const TRANSLATION_SOURCE_CHECK_SECONDS = 30 * 60
+// them up. Keep edge copies at 6 hours so warm POPs avoid frequent R2 GETs; when a source check
+// detects a changed sourceHash, serveTranslatedCachedPage checks R2 immediately for a fresher copy.
+const EDGE_CACHE_SECONDS = 6 * 60 * 60
+const TRANSLATION_SOURCE_CHECK_SECONDS = 2 * 60 * 60
 const TRANSLATION_PENDING_SECONDS = 10 * 60
 const TRANSLATION_RETRY_SECONDS = 5
 // Queue retention is 96 hours. Keep deduplication (and completed-job tombstones)
@@ -293,8 +302,8 @@ const MAX_HTML_BYTES = 1_500_000
 const MAX_BATCH_CHARS = 1_500
 // One Workers AI call carries up to this much text. Every call resends the full system
 // prompt and style guide (most of the input tokens), so fewer, larger calls cost less.
-const MAX_AI_BATCH_CHARS = 6_000
-const MAX_BATCH_ITEMS = 40
+const MAX_AI_BATCH_CHARS = 9_000
+const MAX_BATCH_ITEMS = 60
 const TRANSLATION_BATCHES_PER_QUEUE_JOB = 96
 const TRANSLATION_MODEL_ATTEMPTS = 3
 const TRANSLATION_SINGLE_TEXT_ATTEMPTS = 2
@@ -2465,6 +2474,141 @@ function estimateAiCallTokens(messages: readonly AiMessage[], maxTokens: number)
 }
 
 const isolateDailyAiBudgetByEnv = new WeakMap<object, DailyAiBudgetRecord>()
+type CachedBudgetExhaustion = { status: DailyAiBudgetResponse; expiresAt: number }
+const isolateDailyAiBudgetExhaustedByEnv = new WeakMap<object, CachedBudgetExhaustion>()
+const isolateDailyAiBudgetAvailableUntilByEnv = new WeakMap<object, { day: string; callLimit: number; tokenLimit: number; expiresAt: number }>()
+
+function budgetExhaustedCacheKey(day: string, callLimit: number, tokenLimit: number): Request {
+  return new Request(`https://__capgo_translation_budget_exhausted/${day}/${callLimit}/${tokenLimit}`)
+}
+
+function isBudgetStatusExhausted(status: DailyAiBudgetResponse): boolean {
+  return !status.allowed || (status.callLimit > 0 && status.calls >= status.callLimit) || (status.tokenLimit > 0 && status.tokens >= status.tokenLimit)
+}
+
+async function rememberDailyAiBudgetExhausted(env: Env, status: DailyAiBudgetResponse, now = Date.now()): Promise<void> {
+  isolateDailyAiBudgetAvailableUntilByEnv.delete(env)
+  const remainingSeconds = Math.floor((status.resetAt - now) / 1000)
+  if (remainingSeconds <= 0) return
+  const ttlSeconds = Math.min(BUDGET_EXHAUSTED_CACHE_SECONDS, remainingSeconds)
+  const exhaustedStatus: DailyAiBudgetResponse = { ...status, allowed: false }
+  isolateDailyAiBudgetExhaustedByEnv.set(env, {
+    status: exhaustedStatus,
+    expiresAt: now + ttlSeconds * 1000,
+  })
+  const edgeCache = defaultCache()
+  if (edgeCache) {
+    await edgeCache
+      .put(
+        budgetExhaustedCacheKey(status.day, status.callLimit, status.tokenLimit),
+        new Response(JSON.stringify(exhaustedStatus), {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': `public, max-age=${ttlSeconds}`,
+          },
+        }),
+      )
+      .catch(() => {})
+  }
+}
+
+async function knownDailyAiBudgetExhaustion(env: Env, now = Date.now()): Promise<DailyAiBudgetResponse | null> {
+  const { callLimit, tokenLimit } = dailyAiBudgetLimits(env)
+  if (callLimit === 0 && tokenLimit === 0) return null
+  const day = utcDayKey(now)
+
+  const isolateCached = isolateDailyAiBudgetExhaustedByEnv.get(env)
+  if (isolateCached) {
+    if (
+      isolateCached.expiresAt > now &&
+      isolateCached.status.day === day &&
+      isolateCached.status.callLimit === callLimit &&
+      isolateCached.status.tokenLimit === tokenLimit &&
+      isolateCached.status.resetAt > now
+    ) {
+      return isolateCached.status
+    }
+    isolateDailyAiBudgetExhaustedByEnv.delete(env)
+  }
+
+  const edgeCache = defaultCache()
+  if (!edgeCache) return null
+  try {
+    const edgeHit = await edgeCache.match(budgetExhaustedCacheKey(day, callLimit, tokenLimit))
+    if (!edgeHit) return null
+    const parsed = parseStoredJson(await edgeHit.text()) as Partial<DailyAiBudgetResponse> | null
+    if (
+      !parsed ||
+      parsed.day !== day ||
+      parsed.callLimit !== callLimit ||
+      parsed.tokenLimit !== tokenLimit ||
+      typeof parsed.resetAt !== 'number' ||
+      parsed.resetAt <= now ||
+      typeof parsed.calls !== 'number' ||
+      typeof parsed.tokens !== 'number'
+    ) {
+      return null
+    }
+    const status: DailyAiBudgetResponse = {
+      allowed: false,
+      day: parsed.day,
+      calls: parsed.calls,
+      tokens: parsed.tokens,
+      callLimit: parsed.callLimit,
+      tokenLimit: parsed.tokenLimit,
+      resetAt: parsed.resetAt,
+    }
+    const ttlMs = Math.min(BUDGET_EXHAUSTED_CACHE_SECONDS * 1000, status.resetAt - now)
+    if (ttlMs > 0) isolateDailyAiBudgetExhaustedByEnv.set(env, { status, expiresAt: now + ttlMs })
+    return status
+  } catch {
+    return null
+  }
+}
+
+async function peekDailyAiBudgetStatus(env: Env, options?: { allowPositiveIsolateCache?: boolean }): Promise<DailyAiBudgetResponse | null> {
+  const cachedExhaustion = await knownDailyAiBudgetExhaustion(env)
+  if (cachedExhaustion) return cachedExhaustion
+  const { callLimit, tokenLimit } = dailyAiBudgetLimits(env)
+  if (callLimit === 0 && tokenLimit === 0) return null
+  const now = Date.now()
+  const day = utcDayKey(now)
+  if (options?.allowPositiveIsolateCache) {
+    const avail = isolateDailyAiBudgetAvailableUntilByEnv.get(env)
+    if (avail && avail.expiresAt > now && avail.day === day && avail.callLimit === callLimit && avail.tokenLimit === tokenLimit) {
+      return null
+    }
+  }
+  if (!env.TRANSLATION_COORDINATOR) {
+    const existing = isolateDailyAiBudgetByEnv.get(env)
+    const current: DailyAiBudgetRecord = existing && existing.day === day ? existing : { day, calls: 0, tokens: 0 }
+    const allowed = (callLimit === 0 || current.calls < callLimit) && (tokenLimit === 0 || current.tokens < tokenLimit)
+    const status: DailyAiBudgetResponse = { allowed, day, calls: current.calls, tokens: current.tokens, callLimit, tokenLimit, resetAt: nextUtcDayStartMs(now) }
+    if (!allowed) await rememberDailyAiBudgetExhausted(env, status, now)
+    return status
+  }
+  try {
+    const id = env.TRANSLATION_COORDINATOR.idFromName(DAILY_AI_BUDGET_COORDINATOR_NAME)
+    const response = await env.TRANSLATION_COORDINATOR.get(id).fetch('https://translation-coordinator/budget/status', {
+      method: 'POST',
+      body: JSON.stringify({ callLimit, tokenLimit }),
+    })
+    if (!response.ok) return null
+    const status = (await response.json()) as DailyAiBudgetResponse
+    if (!status.allowed) await rememberDailyAiBudgetExhausted(env, status, now)
+    else if (options?.allowPositiveIsolateCache) {
+      isolateDailyAiBudgetAvailableUntilByEnv.set(env, {
+        day,
+        callLimit,
+        tokenLimit,
+        expiresAt: Math.min(now + BUDGET_AVAILABLE_ISOLATE_MS, status.resetAt),
+      })
+    }
+    return status
+  } catch {
+    return null
+  }
+}
 
 function consumeIsolateDailyAiBudget(env: Env, estimatedTokens: number, callLimit: number, tokenLimit: number, now = Date.now()): DailyAiBudgetResponse {
   const day = utcDayKey(now)
@@ -2482,6 +2626,9 @@ function consumeIsolateDailyAiBudget(env: Env, estimatedTokens: number, callLimi
 async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<void> {
   const { callLimit, tokenLimit } = dailyAiBudgetLimits(env)
   if (callLimit === 0 && tokenLimit === 0) return
+
+  const cachedExhaustion = await knownDailyAiBudgetExhaustion(env)
+  if (cachedExhaustion) throw new TranslationBudgetExceededError(cachedExhaustion)
 
   let status: DailyAiBudgetResponse
   if (env.TRANSLATION_COORDINATOR) {
@@ -2503,6 +2650,9 @@ async function consumeDailyAiBudget(env: Env, estimatedTokens: number): Promise<
     status = consumeIsolateDailyAiBudget(env, estimatedTokens, callLimit, tokenLimit)
   }
 
+  if (isBudgetStatusExhausted(status)) {
+    await rememberDailyAiBudgetExhausted(env, status)
+  }
   if (!status.allowed) throw new TranslationBudgetExceededError(status)
 }
 
@@ -2599,10 +2749,12 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
             translationGrammarSystemHint(),
             translationLengthSystemHint(),
             'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
-            'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
+            `Do not translate or transliterate literal tokens such as ${[...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS].join(', ')}, package names, command names, and framework names.`,
             'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
             translationStyleGuide(targetLanguage),
-            `Return a JSON object with exactly one key named "translations". Its value must be an object mapping every input item id (${translationItemId(0)} to ${translationItemId(uniqueBatch.length - 1)}) to the translated text of that item only. Do not return Markdown, comments, or explanations.`,
+            // Keep the entire system prompt static per locale (batch keys are enforced by response_format.json_schema)
+            // so Workers AI prefix caching serves it at the cached-input token rate.
+            `Return a JSON object with exactly one key named "translations". Its value must be an object mapping every input item id (${translationItemId(0)}, ${translationItemId(1)}, ...) to the translated text of that item only. Do not return Markdown, comments, or explanations.`,
             attempt > 1 ? 'Your previous response was rejected. Fix the format and return only the JSON object matching the schema.' : '',
           ]
             .filter(Boolean)
@@ -2613,7 +2765,6 @@ async function translateBatchWithJsonMode(env: Env, targetLanguage: string, batc
           content: JSON.stringify({
             targetLanguage,
             pagePath: pagePath || undefined,
-            protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
             items,
           }),
         },
@@ -2716,7 +2867,10 @@ async function translationMemoryKey(locale: Locale, text: string, context: strin
   return `memory/${TRANSLATION_MEMORY_VERSION}/${locale}/${await sha256Hex(JSON.stringify([text, context]))}.txt`
 }
 
-async function readTranslationMemoryEntry(env: Env, key: string): Promise<string | null> {
+const MEMORY_NOT_FOUND_HEADER = 'X-Capgo-Memory-Not-Found'
+const MISS_NOT_FOUND_HEADER = 'X-Capgo-Miss-Not-Found'
+
+async function readTranslationMemoryEntry(env: Env, key: string, options?: { useNegativeCache?: boolean }): Promise<string | null> {
   const cached = isolateTranslationMemory.get(key)
   if (cached !== undefined) return cached
   const edgeCache = defaultCache()
@@ -2724,10 +2878,14 @@ async function readTranslationMemoryEntry(env: Env, key: string): Promise<string
     try {
       const edgeHit = await edgeCache.match(memoryCacheKey(key))
       if (edgeHit) {
-        const translated = await edgeHit.text()
-        if (translated) {
-          rememberInIsolate(key, translated)
-          return translated
+        if (edgeHit.headers.get(MEMORY_NOT_FOUND_HEADER) === '1') {
+          if (options?.useNegativeCache) return null
+        } else {
+          const translated = await edgeHit.text()
+          if (translated) {
+            rememberInIsolate(key, translated)
+            return translated
+          }
         }
       }
     } catch {
@@ -2752,6 +2910,18 @@ async function readTranslationMemoryEntry(env: Env, key: string): Promise<string
           )
           .catch(() => {})
       }
+    } else if (!object && options?.useNegativeCache && edgeCache) {
+      await edgeCache
+        .put(
+          memoryCacheKey(key),
+          new Response('', {
+            headers: {
+              [MEMORY_NOT_FOUND_HEADER]: '1',
+              'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
+            },
+          }),
+        )
+        .catch(() => {})
     }
     return translated || null
   } catch (error) {
@@ -2830,15 +3000,19 @@ function pageMemoryMiss(pageMemory: PageMemory | undefined, memoryKey: string, n
   }
 }
 
-async function readTranslationMiss(env: Env, memoryKey: string): Promise<TranslationMissRecord | null> {
+async function readTranslationMiss(env: Env, memoryKey: string, options?: { useNegativeCache?: boolean }): Promise<TranslationMissRecord | null> {
   const missStoreKey = translationMissKey(memoryKey)
   const edgeCache = defaultCache()
   if (edgeCache) {
     try {
       const edgeHit = await edgeCache.match(memoryCacheKey(missStoreKey))
       if (edgeHit) {
-        const miss = translationMissFrom(parseStoredJson(await edgeHit.text()))
-        if (miss && !shouldRetryTranslationMiss(miss)) return miss
+        if (edgeHit.headers.get(MISS_NOT_FOUND_HEADER) === '1') {
+          if (options?.useNegativeCache) return null
+        } else {
+          const miss = translationMissFrom(parseStoredJson(await edgeHit.text()))
+          if (miss && !shouldRetryTranslationMiss(miss)) return miss
+        }
       }
     } catch {
       // Fall through to R2 on cache error.
@@ -2846,7 +3020,22 @@ async function readTranslationMiss(env: Env, memoryKey: string): Promise<Transla
   }
   try {
     const object = await env.TRANSLATION_STORE.get(missStoreKey)
-    if (!object) return null
+    if (!object) {
+      if (options?.useNegativeCache && edgeCache) {
+        await edgeCache
+          .put(
+            memoryCacheKey(missStoreKey),
+            new Response('', {
+              headers: {
+                [MISS_NOT_FOUND_HEADER]: '1',
+                'Cache-Control': `public, max-age=${MISS_EDGE_CACHE_SECONDS}`,
+              },
+            }),
+          )
+          .catch(() => {})
+      }
+      return null
+    }
     const raw = await object.text()
     const miss = translationMissFrom(parseStoredJson(raw))
     if (miss && !shouldRetryTranslationMiss(miss) && edgeCache) {
@@ -2943,33 +3132,70 @@ async function resolveUniqueSegmentsFromMemory(
   locale: Locale,
   entries: Array<{ key: string; text: string; navGuard: boolean }>,
   pageMemory?: PageMemory,
+  options?: { abortOnBudgetExhausted?: boolean },
 ): Promise<{ resolved: Map<string, string>; missing: ResolvedPageSegmentEntry[] }> {
   const resolved = new Map<string, string>()
   const missing: ResolvedPageSegmentEntry[] = []
+  const remoteEntries: Array<{ key: string; text: string; navGuard: boolean }> = []
 
-  const results = await mapWithConcurrency(entries, MEMORY_LOOKUP_CONCURRENCY, async (entry): Promise<ResolvedPageSegmentEntry> => {
+  // Phase 1: Pure in-memory lookup (0 R2 ops).
+  for (const entry of entries) {
     const remembered = pageMemory?.get(pageMemoryName(entry.key))
     if (remembered !== undefined && isUsableTranslatedSegment(entry.text, remembered, locale)) {
       pageMemory?.set(pageMemoryName(entry.key), remembered)
-      return { ...entry, translated: remembered, dueMiss: null }
+      resolved.set(entry.key, remembered)
+      continue
     }
     const pageMiss = pageMemoryMiss(pageMemory, entry.key)
     if (pageMiss && isUsableTranslatedSegment(entry.text, pageMiss.text || entry.text, locale)) {
       keepPageMiss(pageMemory, entry.key, pageMiss, pageMiss.checkedAt)
-      return { ...entry, translated: pageMiss.text || entry.text, dueMiss: null }
+      resolved.set(entry.key, pageMiss.text || entry.text)
+      continue
     }
-    const stored = await readTranslationMemoryEntry(env, entry.key)
+    const isolateHit = isolateTranslationMemory.get(entry.key)
+    if (isolateHit !== undefined && isUsableTranslatedSegment(entry.text, isolateHit, locale)) {
+      pageMemory?.set(pageMemoryName(entry.key), isolateHit)
+      resolved.set(entry.key, isolateHit)
+      continue
+    }
+    remoteEntries.push(entry)
+  }
+
+  if (remoteEntries.length === 0) return { resolved, missing }
+
+  const resolveRemoteEntry = async (entry: { key: string; text: string; navGuard: boolean }, useNegativeCache: boolean): Promise<ResolvedPageSegmentEntry> => {
+    const stored = await readTranslationMemoryEntry(env, entry.key, { useNegativeCache })
     if (stored !== null && isUsableTranslatedSegment(entry.text, stored, locale)) {
       pageMemory?.set(pageMemoryName(entry.key), stored)
       return { ...entry, translated: stored, dueMiss: null }
     }
-    const miss = await readTranslationMiss(env, entry.key)
+    const miss = await readTranslationMiss(env, entry.key, { useNegativeCache })
     if (miss && !shouldRetryTranslationMiss(miss) && isUsableTranslatedSegment(entry.text, miss.text || entry.text, locale)) {
       keepPageMiss(pageMemory, entry.key, miss)
       return { ...entry, translated: miss.text || entry.text, dueMiss: null }
     }
     return { ...entry, translated: null, dueMiss: miss }
-  })
+  }
+
+  // Phase 2: When the daily AI budget is already known exhausted, resolve in small waves (with
+  // negative edge caching enabled, since no POP can write new AI memory entries until UTC reset)
+  // and abort immediately on the first segment that would require Workers AI. Pages whose segments
+  // are 100% present in R2 memory still rebuild with 0 AI calls, while doomed pages stop after
+  // a handful of R2 GETs instead of probing hundreds of missing keys.
+  const exhausted = options?.abortOnBudgetExhausted ? await knownDailyAiBudgetExhaustion(env) : null
+  if (exhausted) {
+    for (let index = 0; index < remoteEntries.length; index += BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY) {
+      const wave = remoteEntries.slice(index, index + BUDGET_EXHAUSTED_MEMORY_LOOKUP_CONCURRENCY)
+      const waveResults = await Promise.all(wave.map((entry) => resolveRemoteEntry(entry, true)))
+      for (const item of waveResults) {
+        if (item.translated !== null) resolved.set(item.key, item.translated)
+        else throw new TranslationBudgetExceededError(exhausted)
+      }
+    }
+    return { resolved, missing }
+  }
+
+  const results = await mapWithConcurrency(remoteEntries, MEMORY_LOOKUP_CONCURRENCY, (entry) => resolveRemoteEntry(entry, false))
 
   for (const item of results) {
     if (item.translated !== null) resolved.set(item.key, item.translated)
@@ -2988,6 +3214,14 @@ async function translateMissingSegmentEntries(
 ): Promise<Map<string, string>> {
   const output = new Map<string, string>()
   if (entries.length === 0) return output
+
+  // Check daily AI budget BEFORE writing any due-miss retry claims to R2, so a budget-exhausted
+  // job never burns 2x R2 Class A PUTs (claim + immediate rollback) per due-miss segment.
+  const hasDueMisses = entries.some((entry) => entry.dueMiss !== null)
+  const budgetStatus = hasDueMisses ? await peekDailyAiBudgetStatus(env) : await knownDailyAiBudgetExhaustion(env)
+  if (budgetStatus && !budgetStatus.allowed) {
+    throw new TranslationBudgetExceededError(budgetStatus)
+  }
 
   const claimed = new Map<string, TranslationMissRecord>()
   const claimedFrom = new Map<string, TranslationMissRecord>()
@@ -3101,16 +3335,16 @@ function buildSingleTextMessages(
         translationGrammarSystemHint(),
         translationLengthSystemHint(),
         'Preserve brand names, product names, developer terms, URLs, code identifiers, file paths, package names, language codes, numbers, punctuation, and whitespace meaning.',
-        'Do not translate or transliterate literal tokens such as Capgo, Capacitor, Live Update, code, API, SDK, CLI, npm, bun, GitHub, Cloudflare, package names, command names, and framework names.',
+        `Do not translate or transliterate literal tokens such as ${[...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS].join(', ')}, package names, command names, and framework names.`,
         'Source text may include placeholders like __CAPGO_KEEP_0__. Copy every placeholder exactly as written; placeholders are restored after translation.',
+        translationStyleGuide(targetLanguage),
+        'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
         hints.retryUnexpectedScript
           ? `Your previous translation mixed in characters from another script/language. Write strictly in ${targetLanguage} (plus kept English developer terms and placeholders) with zero stray Chinese, Japanese, Korean, or Cyrillic characters from other languages.`
           : '',
         hints.retryWordCount
           ? 'Your previous translation used too many or too few words for this short UI string. Shorten or tighten the wording while keeping the same meaning.'
           : '',
-        translationStyleGuide(targetLanguage),
-        'Return only the translated text. Do not return JSON, Markdown, labels, explanations, quotes around the whole answer, or extra lines.',
       ]
         .filter(Boolean)
         .join(' '),
@@ -3120,7 +3354,6 @@ function buildSingleTextMessages(
       content: JSON.stringify({
         targetLanguage,
         pagePath: pagePath || undefined,
-        protectedTokens: [...PROTECTED_TRANSLATION_TOKENS, ...CASE_SENSITIVE_PROTECTED_TRANSLATION_TOKENS],
         text: protectedText,
         context: context || undefined,
       }),
@@ -4546,7 +4779,9 @@ async function refreshCacheIncrementally(
     }
   }
 
-  const { resolved, missing } = await resolveUniqueSegmentsFromMemory(env, locale, [...uniqueByKey.values()], pageMemoryReader)
+  const { resolved, missing } = await resolveUniqueSegmentsFromMemory(env, locale, [...uniqueByKey.values()], pageMemoryReader, {
+    abortOnBudgetExhausted: true,
+  })
   const missingBatches = buildMissingSegmentBatches(missing)
   const jobDeadline = Date.now() + 8 * 60 * 1000
   let lastCheckpointAt = Date.now()
@@ -4824,7 +5059,21 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   try {
     const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
     if (englishHtml) {
-      const unchanged = knownSourceHash === (await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)).hash
+      const currentSourceHash = (await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)).hash
+      const unchanged = knownSourceHash === currentSourceHash
+      if (!unchanged) {
+        // Another datacenter's queue consumer may have already stored the refreshed translation in R2;
+        // check once so the longer edge-cache TTL never delays deploy propagation across POPs.
+        const freshStored = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
+        if (freshStored?.ok && isHtmlResponse(freshStored) && readTranslationSourceHash(freshStored) === currentSourceHash) {
+          const freshHeaders = new Headers(freshStored.headers)
+          freshHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
+          const freshHtml = rewriteReadyAlternates(repairCachedSeoMetadata(await freshStored.text(), locale, readyLocales), requestUrl, readyLocales)
+          const freshResponse = new Response(freshHtml, { status: freshStored.status, statusText: freshStored.statusText, headers: freshHeaders })
+          await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), freshResponse.clone(), requestUrl, locale)
+          return withResponseHeaders(freshResponse, 'HIT', locale, false)
+        }
+      }
       // Keep current executable scripts even while a changed page waits in the queue.
       let syncedHtml = unchanged ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
       if (!syncedHtml.includes('capgo-edge-language-selector-hash')) {
@@ -4952,31 +5201,50 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
   if (cachedResponse) {
     const translatedAt = readTranslatedAt(cachedResponse)
     const isStale = Date.now() - translatedAt > FRESH_MS
-    if (isStale && !isHtmlResponse(cachedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
-    else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, cachedResponse, priority)
+    if (!isHead) {
+      if (isStale && !isHtmlResponse(cachedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
+      else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, cachedResponse, priority)
+    }
     return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead)
   }
 
   const r2MissKey = pageR2MissKeyFor(requestUrl, locale)
   const recentlyMissedR2 = await caches.default.match(r2MissKey).catch(() => undefined)
+  let budgetExhausted: DailyAiBudgetResponse | null = null
   if (!recentlyMissedR2) {
     const storedResponse = await readStoredTranslatedResponse(env, requestUrl, locale)
     if (storedResponse) {
       const translatedAt = readTranslatedAt(storedResponse)
       const isStale = Date.now() - translatedAt > FRESH_MS
       await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, locale)
-      if (isStale && !isHtmlResponse(storedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
-      else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, storedResponse, priority)
+      if (!isHead) {
+        if (isStale && !isHtmlResponse(storedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
+        else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, storedResponse, priority)
+      }
       return await serveTranslatedCachedPage(env, requestUrl, locale, storedResponse, isStale ? 'STALE' : 'HIT', isHead)
     }
+    const budgetStatus = await peekDailyAiBudgetStatus(env, { allowPositiveIsolateCache: true })
+    budgetExhausted = budgetStatus && !budgetStatus.allowed ? budgetStatus : null
+    const missCacheSeconds = budgetExhausted
+      ? Math.max(PAGE_R2_MISS_CACHE_SECONDS, Math.min(BUDGET_EXHAUSTED_R2_MISS_CACHE_SECONDS, Math.ceil((budgetExhausted.resetAt - Date.now()) / 1000)))
+      : PAGE_R2_MISS_CACHE_SECONDS
     await caches.default
       .put(
         r2MissKey,
         new Response('miss', {
-          headers: { 'Cache-Control': `public, max-age=${PAGE_R2_MISS_CACHE_SECONDS}` },
+          headers: { 'Cache-Control': `public, max-age=${missCacheSeconds}` },
         }),
       )
       .catch(() => {})
+  } else {
+    const budgetStatus = await peekDailyAiBudgetStatus(env, { allowPositiveIsolateCache: true })
+    budgetExhausted = budgetStatus && !budgetStatus.allowed ? budgetStatus : null
+  }
+
+  if (budgetExhausted) {
+    // Daily AI budget is already exhausted until UTC reset: skip DO enqueue + Queue churn and
+    // keep serving the English canonical fallback until budget resets.
+    return await temporaryEnglishCrawlerResponse(request, env, requestUrl, locale, isHead)
   }
 
   const enqueued = await enqueueTranslationSafely(env, requestUrl, locale, 'miss', priority)
@@ -5396,15 +5664,13 @@ export class TranslationCoordinator {
       ...nextJob,
       priority: job.priority === true,
       deferredUntil: undefined,
-      pendingUntil: Date.now() + 60_000,
+      pendingUntil: Date.now() + TRANSLATION_COORDINATOR_PENDING_MS,
     }
-    // Reserve briefly before sending so a crash cannot strand an unsent job
-    // behind a four-day lock. Accepted messages can still claim an expired
-    // reservation if no newer job has superseded their id.
+    // Single storage write per enqueue (requests are serialized via `this.serial`), rolling back
+    // if queue dispatch throws. Cuts DO storage write units on enqueue by 50%.
     await this.state.storage.put('pending', nextRecord)
     try {
       await sendTranslationJob(this.env, nextJob)
-      await this.state.storage.put('pending', { ...nextRecord, pendingUntil: Date.now() + TRANSLATION_COORDINATOR_PENDING_MS })
     } catch (error) {
       if (previous) await this.state.storage.put('pending', previous)
       else await this.state.storage.delete('pending')
@@ -5418,6 +5684,13 @@ export const __translationWorkerTest = {
   DEFAULT_MODEL,
   DEFAULT_DAILY_AI_CALL_LIMIT,
   DEFAULT_DAILY_AI_TOKEN_LIMIT,
+  FRESH_MS,
+  EDGE_CACHE_SECONDS,
+  TRANSLATION_SOURCE_CHECK_SECONDS,
+  MAX_AI_BATCH_CHARS,
+  MAX_BATCH_ITEMS,
+  budgetExhaustedCacheKey,
+  knownDailyAiBudgetExhaustion,
   isBudgetExceededError,
   pageR2MissKeyFor,
   memoryCacheKey,

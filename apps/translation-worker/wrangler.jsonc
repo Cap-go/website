@@ -37,7 +37,7 @@
   ],
   "vars": {
     "TRANSLATION_MODEL": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-    "TRANSLATION_DAILY_AI_CALL_LIMIT": "1500",
+    "TRANSLATION_DAILY_AI_CALL_LIMIT": "1000",
     "TRANSLATION_DAILY_AI_TOKEN_LIMIT": "4000000",
   },
   "queues": {
@@ -123,7 +123,7 @@
       },
       "vars": {
         "TRANSLATION_MODEL": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-        "TRANSLATION_DAILY_AI_CALL_LIMIT": "500",
+        "TRANSLATION_DAILY_AI_CALL_LIMIT": "300",
         "TRANSLATION_DAILY_AI_TOKEN_LIMIT": "1500000",
       },
       "r2_buckets": [
