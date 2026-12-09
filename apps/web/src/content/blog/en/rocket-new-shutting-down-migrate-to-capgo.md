@@ -66,8 +66,8 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 
 1. If you used the zip download, create a new **private** GitHub repository. Extract the zip locally, add `.env` and `env.json` to `.gitignore`, make sure no file holds real keys, then push the extracted files (not the zip).
 2. If you used GitHub sync, make the repository **private**.
-3. If Rocket already pushed files, clone locally and check the full Git history, not just the latest commit, for `.env`, `env.json` or other files with real values (for example `git log --all -- .env env.json`). If any real key was ever committed, rotate it and remove the files from history before you continue.
-4. Add `.env` and `env.json` to `.gitignore` before any new commits.
+3. If Rocket already pushed files, clone locally and check the full Git history, not just the latest commit, for `.env`, `env.json` or other files with real values (for example `git log --all -p -- .env env.json`, which shows the file contents in every commit). If any real key was ever committed, rotate it and remove the files from history before you continue.
+4. Add `.env` and `env.json` to `.gitignore` before any new commits. If git already tracks them, run `git rm --cached .env env.json` so git stops tracking them while you keep the local copies, then commit.
 5. Open `package.json`. Rocket web apps are Next.js, according to its [Code view docs](https://docs.rocket.new/build/editor/code/).
 
 ## Step 3: Host the web app and API on Cloudflare
@@ -109,7 +109,7 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
+3. Ask the assistant to run `npm install`, the mobile static build from Step 4, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from an earlier session.
 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
 ```bash
@@ -121,6 +121,8 @@ npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android -
 Apple rejects apps that are only a website in a frame (guideline 4.2). See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
 
 ## Step 6: Push fixes with Capgo live updates
+
+Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull`, because terminal files are deleted when a session ends.
 
 Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
 

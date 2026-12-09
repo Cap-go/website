@@ -107,7 +107,7 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. Add your signing credentials once in the Capgo console. See [iOS](/docs/builder/ios/) and [Android](/docs/builder/android/). Never put signing secrets in a chat.
-3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
+3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest login
@@ -118,6 +118,8 @@ npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android -
 Apple rejects apps that are only a website in a frame (guideline 4.2), so add native value such as push notifications, biometrics or offline support. The [App Store guide](/blog/how-to-put-a-web-app-on-the-app-store/) covers the review rules.
 
 ## Step 6: Push updates with Capgo live updates
+
+Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull`, because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 

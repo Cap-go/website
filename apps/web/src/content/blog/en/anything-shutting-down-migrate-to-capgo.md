@@ -123,7 +123,7 @@ Keep the Cloudflare deployment on its current build. If the app has server route
 
 1. Keep your Apple Developer account. Create a Google Play developer account if you do not have one.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
+3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest login
@@ -134,6 +134,8 @@ npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android -
 If your Anything app is already in the App Store, check whether you can publish under the same Apple account and bundle ID so existing users get the update. Apple rejects apps that are only a website in a frame (guideline 4.2), so keep native features in the app. See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
 
 ## Step 6: Push fixes with Capgo live updates
+
+Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull`, because terminal files are deleted when a session ends.
 
 Once the app is live, web changes ship without a new review:
 
