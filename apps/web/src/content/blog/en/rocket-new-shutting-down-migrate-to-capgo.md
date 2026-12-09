@@ -109,8 +109,8 @@ The terminal reaches npm, GitHub and Capgo only and deletes its files when the s
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. Add signing credentials once in the Capgo console ([iOS](/docs/builder/ios/), [Android](/docs/builder/android/)).
-3. Ask the assistant to request the builds from the cloud terminal. To build from your computer instead, pull the latest GitHub changes into the converted project directory first.
-4. In that directory, run the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
+3. Ask the assistant to run the mobile static build from Step 4 and `npx cap sync` in the cloud terminal, then request the builds.
+4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile static build from Step 4 and `npx cap sync` so the native projects have the latest `webDir` files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios --use-stored-credentials
