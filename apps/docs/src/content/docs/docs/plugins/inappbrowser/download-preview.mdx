@@ -27,13 +27,18 @@ What happens after the file is saved, per platform:
 
 ## Example
 
-Register `downloadCompleted` before opening the WebView, read `path` from the event, and move or process the file in your own code.
+Register `downloadCompleted` before opening the WebView, read `path` from the event, and move or process the file in your own code. Download events carry the source WebView id as `event.id`, so compare it with the id that `openWebView()` returns to handle only this WebView's downloads.
 
 ```typescript
 import { InAppBrowser } from '@capgo/capacitor-inappbrowser';
 
+// openWebView() resolves with the WebView id when it is ready, not when it closes.
+// Keep the listeners until the user closes it, then remove them.
+let sessionId: string | undefined;
+
 const completed = await InAppBrowser.addListener('downloadCompleted', (event) => {
-  if (event.handledBy !== 'none') {
+  // Ignore downloads from other WebViews.
+  if (event.id !== sessionId || event.handledBy !== 'none') {
     return;
   }
 
@@ -42,12 +47,12 @@ const completed = await InAppBrowser.addListener('downloadCompleted', (event) =>
 });
 
 const failed = await InAppBrowser.addListener('downloadFailed', (event) => {
+  if (event.id !== sessionId) {
+    return;
+  }
   console.warn('Download failed', event.sourceUrl, event.error);
 });
 
-// openWebView() resolves when the WebView is ready, not when it closes.
-// Keep the listeners until the user closes it, then remove them.
-let sessionId: string | undefined;
 const closed = await InAppBrowser.addListener('closeEvent', async ({ id }) => {
   if (id !== sessionId) {
     return;
