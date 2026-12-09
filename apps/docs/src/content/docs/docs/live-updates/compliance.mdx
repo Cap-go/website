@@ -1,13 +1,13 @@
 ---
 title: Compliance
-description: "How to describe Capgo live updates in App Store Review notes and Google Play listings. Capgo apps ship on both stores when you disclose web-only OTA clearly."
+description: "How to describe Capgo live updates in App Store Review notes and Google Play listings. Clear web-only OTA disclosure is the usual path on both stores."
 sidebar:
   order: 6
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Thousands of Capgo-powered Capacitor apps are live on the **App Store** and **Google Play**. Review teams approve them every day when the listing and review notes explain what over-the-air (OTA) updates do: refresh the **web layer only**, with **no native code changes** and **no change** to the app's core purpose beyond what you already submitted.
+Capacitor apps that use Capgo are live on the **App Store** and **Google Play**. A clear listing and review notes that explain what over-the-air (OTA) updates do (refresh the **web layer only**, with **no native code changes** and **no change** to the app's core purpose beyond what you already submitted) are the usual path reviewers expect.
 
 This page is a practical disclosure guide. Paste or adapt the examples in App Store Connect and Play Console. For policy background, see [FAQ](/docs/faq/#how-does-this-relate-to-the-appplay-store-review-process-or-policies). For telemetry and HIPAA options, see [HIPAA Compliance](/docs/live-updates/hipaa-compliance/) and [Data Location](/docs/live-updates/data-location/).
 
@@ -33,11 +33,11 @@ Add a **demo account** or **built-in demo mode** if reviewers need to reach the 
 
 Apple's [Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) section **3.3.1(B)** allows **interpreted code** to download when it stays consistent with your app's intended purpose, respects OS security, and does not create a store for other apps. Capgo fits that pattern because it only replaces web assets inside the WebView already in your binary.
 
-> Interpreted code may be downloaded to an Application but only so long as such code: (a) does not change the primary purpose of the Application by providing features or functionality that are inconsistent with the intended and advertised purpose of the Application (b) does not bypass signing, sandbox, or other security features of the OS; and (c) for Applications distributed on the App Store, does not create a store or storefront for other Applications.
+> Except as set forth in the next paragraph, an Application may not download or install executable code. Interpreted code may be downloaded to an Application but only so long as such code: (a) does not change the primary purpose of the Application by providing features or functionality that are inconsistent with the intended and advertised purpose of the Application (b) does not bypass signing, sandbox, or other security features of the OS; and (c) for Applications distributed on the App Store, does not create a store or storefront for other Applications.
 
 [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/), section 3.3.1(B), retrieved 2026-12-09.
 
-[App Review Guideline 2.3.1(a)](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) asks you to describe product changes accurately in Notes for Review. Your note above satisfies that for the OTA mechanism itself.
+[App Review Guideline 2.3.1(a)](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) asks you to describe product changes accurately in Notes for Review. Your note above should address that for the OTA mechanism itself.
 
 ## What to say on Google Play
 
@@ -56,6 +56,8 @@ If your questionnaire or internal compliance doc asks how the app updates itself
 [Device and Network Abuse](https://support.google.com/googleplay/android-developer/answer/16559646) blocks apps from replacing themselves outside Play and from downloading executable native code from other sources. It explicitly allows code in an interpreter with indirect API access, including **JavaScript in a WebView**:
 
 > This restriction does not apply to code that runs in a virtual machine or an interpreter where either provides indirect access to Android APIs (such as JavaScript in a webview or browser).
+>
+> Apps or third-party code, like SDKs, with interpreted languages (JavaScript, Python, Lua, etc.) loaded at run time (for example, not packaged with the app) must not allow potential violations of Google Play policies.
 
 [Google Play Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646), retrieved 2026-12-09.
 
