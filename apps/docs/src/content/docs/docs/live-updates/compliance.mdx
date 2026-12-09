@@ -1,297 +1,178 @@
 ---
 title: Compliance
-description: "Learn about Capgo's privacy practices, data collection, and security compliance. Capgo does not install or execute native code, so an Apple remote code execution rejection is not caused by Capgo."
+description: "App Store and Google Play rules for Capacitor live updates, what you may ship over the air, and how Capgo stays within the native boundary. Privacy and HIPAA controls are documented separately."
 sidebar:
   order: 6
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Capgo is designed with privacy, security, and compliance in mind. This document explains what data is collected, how it's used, and what measures are in place to protect your users' privacy and ensure regulatory compliance when using Capgo's live update service.
+Over-the-air (OTA) updates can refresh the web layer of a Capacitor app after store review. Apple and Google both allow that pattern when you stay inside their written limits. Neither allows replacing the installed app or delivering native executable code from outside their store update paths.
 
-## Data Collection Overview
+This page quotes the policies that matter for live updates, lists practical do and don't rules, and explains what Capgo does in code. It is factual guidance, not legal advice. No update vendor can promise approval. Apple and Google review each app on its own facts.
 
-Capgo collects minimal data necessary to provide the live update service effectively. The data collection is focused on operational requirements rather than user tracking or analytics.
+For quick answers, see the [FAQ](/docs/faq/#how-does-this-relate-to-the-appplay-store-review-process-or-policies). For telemetry, retention, and regulatory setup, see [HIPAA Compliance](/docs/live-updates/hipaa-compliance/), [Data Location](/docs/live-updates/data-location/), and [capgo.app/privacy](https://capgo.app/privacy/).
 
-### What Data is Collected
+## Apple App Store
 
-Capgo collects only the data that is necessary to provide the live updates feature. When your app checks for updates or downloads new bundles, the following information is collected:
+Two Apple texts work together. The [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) (ADPLA) is the contract you accept. The [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) are what App Review applies at submission time.
 
-- **App ID**: A unique identifier for your app that is used to associate the app with the correct account
-- **App Version Code**: The version code of the app that is used to determine which updates are compatible with the app
-- **App Version Name**: The version name of the app that is used for display purposes
-- **Platform**: The platform (iOS, Android, Electron) of the app that is used to determine which updates are compatible with the app
-- **Device ID**: A randomly generated, app-scoped device identifier used for live-update operation, update eligibility, de-duplication of monthly active devices, support, abuse prevention, and operational reliability. It is not an advertising ID, is not derived from hardware identifiers, and is not used to track users across apps, websites, or Capgo customers. On iOS, **v7.25.0+** keeps the ID through normal reinstalls using Keychain. On Android, use **v7.50.1+** (or **v5.50.1+** and **v6.50.1+** on those release lines); the ID is restored only when Android Backup/Restore retains the app preferences. Disabling backup, excluding those preferences, or clearing app data generates a new device ID.
-- **Bundle ID**: The unique identifier for the bundle that is currently installed on the device
-- **Channel Name**: The name of the channel that is selected to receive updates
-- **OS Version**: The version of the operating system that is used to determine which updates are compatible with the device
-- **Plugin Version**: The version of the @capgo/capacitor-updater plugin that is used to deliver updates to the device
-- **Request Country**: When available, the latest valid two-letter ISO 3166-1 code received from a Cloudflare-handled request for the device. It is not GPS or a location value supplied by your app.
+### License Agreement section 3.3.1(B) (interpreted code)
 
-**Additional Technical Data:**
-- Update check timestamps
-- Download success/failure status
-- Bundle installation status
-- Rollback events and reasons
-- IP address (for geolocation and CDN optimization)
+Apple names this subsection **Executable Code** under **3.3.1 APIs and Functionality**.
+
+> Except as set forth in the next paragraph, an Application may not download or install executable code. Interpreted code may be downloaded to an Application but only so long as such code: (a) does not change the primary purpose of the Application by providing features or functionality that are inconsistent with the intended and advertised purpose of the Application (b) does not bypass signing, sandbox, or other security features of the OS; and (c) for Applications distributed on the App Store, does not create a store or storefront for other Applications.
+
+[Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/), section 3.3.1(B), retrieved 2026-12-09.
+
+| Clause point | Plain meaning for OTA |
+| ------------ | --------------------- |
+| No download or install of executable code | No machine code, native libraries, or plug-ins loaded after review. |
+| Interpreted code may be downloaded | JavaScript, HTML, CSS, and static assets inside your embedded web runtime can arrive after review. |
+| (a) Primary purpose | Stay the product you advertised in App Store Connect. |
+| (b) Security | Do not use updates to break signing, sandboxing, or other OS protections. |
+| (c) No storefront | Do not distribute other apps inside your binary. |
+
+### License Agreement section 3.3.1(A) (documented APIs)
+
+Interpreted bundles still run inside an app that must obey API rules:
+
+> Applications may only use Documented APIs in the manner prescribed by Apple and must not use or call any private APIs.
+
+[Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/), section 3.3.1(A), retrieved 2026-12-09.
+
+### License Agreement section 3.3.1(C) (additional features)
+
+> Without Apple's prior written approval or as permitted under Section 3.3.9(A) (In-App Purchase API), an Application may not provide, unlock or enable additional features or functionality through distribution mechanisms other than the App Store, Custom App Distribution or TestFlight.
+
+[Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/), section 3.3.1(C), retrieved 2026-12-09.
+
+Whether a specific OTA bundle triggers section 3.3.1(C) is a legal judgment for your team and counsel, not something Capgo can decide for you.
+
+### App Review Guideline 2.5.2
+
+> Apps should be self-contained in their bundles, and may not read or write data outside the designated container area, nor may they download, install, or execute code which introduces or changes features or functionality of the app, including other apps.
+
+[App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#software-requirements), section 2.5.2, retrieved 2026-12-09.
+
+Read alone, 2.5.2 sounds like a complete ban. Apple keeps it alongside the interpreted-code permission in the license agreement. Teams shipping Capacitor web bundles rely on section 3.3.1(B) when updates stay inside the reviewed web experience. If the gap matters to your risk posture, put both texts in front of your own counsel.
+
+### Guidelines 2.3.1(a) and 2.5.19 (disclosure)
+
+OTA fixes inside an existing experience usually fit 3.3.1(B). Turning on major functionality that review never saw is an accuracy and disclosure problem:
+
+> All new features, functionality, and product changes must be described with specificity in the Notes for Review section of App Store Connect (generic descriptions will be rejected) and accessible for review.
+
+[App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata), section 2.3.1(a), retrieved 2026-12-09.
+
+> Don't include any hidden, dormant, or undocumented features in your app; your app's functionality should be clear to end users and App Review.
+
+[App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#software-requirements), section 2.5.19, retrieved 2026-12-09.
+
+### Guideline 4.7 (mini app hosts)
+
+[Guideline 4.7](https://developer.apple.com/app-store/review/guidelines/#third-party-software) applies when your app offers HTML5 and JavaScript mini apps, mini games, chatbots, plug-ins, or similar software that is not embedded in the binary. Apple clarified the scope in [November 2025](https://developer.apple.com/news/?id=ey6d8onl). Capgo is a delivery mechanism. It does not by itself make your app a 4.7 host, but channel-based routing can support different experiences. If your product behaves like a mini app platform, work with counsel on listing and disclosures before relying on OTA delivery. See the [FAQ](/docs/faq/#does-apples-remote-code-execution-enforcement-affect-capgo) for a short summary.
+
+### What Apple review messages usually target
+
+Rejections that mention remote code execution or Guideline 2.5.2 often point at native behavior after approval, for example:
+
+- downloaded compiled native code, frameworks, or plugins,
+- runtime symbol loading (`dlopen`, `dlsym`, and similar APIs),
+- dynamic calls into private APIs (`performSelector:`, `method_exchangeImplementations()`, and related patterns),
+- remote scripts whose purpose is to change native behavior beyond the reviewed experience.
+
+Capgo does not do those things. It replaces web assets inside the WebView or JavaScriptCore engine already in your submitted binary. If App Review cites 2.5.2, read the notice, then inspect your native project and other SDKs. See [Can Capgo cause an Apple remote code execution rejection?](/docs/faq/#can-capgo-cause-an-apple-remote-code-execution-rejection).
+
+## Google Play
+
+Google states the live-update rules in [Device and Network Abuse](https://support.google.com/googleplay/android-developer/answer/16559646).
+
+### Self-update and executable code
+
+> An app distributed via Google Play may not modify, replace, or update itself using any method other than Google Play's update mechanism. Likewise, an app may not download executable code (such as dex, JAR, .so files) from a source other than Google Play. This restriction does not apply to code that runs in a virtual machine or an interpreter where either provides indirect access to Android APIs (such as JavaScript in a webview or browser).
+
+[Google Play Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646), retrieved 2026-12-09.
+
+### Interpreted code and policy violations
+
+> Apps or third-party code, like SDKs, with interpreted languages (JavaScript, Python, Lua, etc.) loaded at run time (for example, not packaged with the app) must not allow potential violations of Google Play policies.
+
+[Google Play Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646), retrieved 2026-12-09.
+
+The exception permits JavaScript in a WebView. It does not permit policy violations inside that JavaScript. Every Play rule that binds your store build still binds what you ship over the air.
+
+## What you may ship over the air
+
+Capgo updates only the Capacitor **web layer**: HTML, CSS, JavaScript, fonts, images, and other static assets built into your web bundle. It does not change the native binary, native plugins, permissions, entitlements, signing, or store metadata. See [Native Compatibility](/docs/live-updates/compatibility/) for the native versus OTA boundary.
+
+### Do
+
+- Ship bug fixes, copy changes, styling, and performance improvements inside screens you already showed to review.
+- Update pure JavaScript dependencies that are bundled into your web build without native changes.
+- Use [channels](/docs/live-updates/channels/) and [progressive rollouts](/docs/live-updates/progressive-rollouts/) to stage web bundles.
+- Submit a new store binary when you add or change native plugins, Capacitor config compiled into native, permissions, or entitlements.
+- Describe live updates in App Review notes when reviewers ask how the app updates itself.
+- Keep purchases, subscriptions, and regulated flows inside store-compliant native or web flows you disclosed.
+
+### Do not
+
+- Use OTA to add native capabilities, SDKs, permissions, or entitlements.
+- Use OTA to ship dex, JAR, `.so`, or other native executable artifacts.
+- Use OTA to become an app store, a white-label host for unrelated third-party apps, or a catalog of distinct mini apps without meeting Apple's 4.7 rules and your legal review.
+- Use OTA to enable major new product areas that change the app's primary purpose or that review never saw.
+- Put secrets, credentials, or regulated personal data in the web bundle. Bundles are public web assets. See the [FAQ](/docs/faq/#are-bundle-files-private-data).
+
+## Policy conditions and who holds them
+
+The native executable boundary is what Capgo enforces mechanically. Editorial rules stay with your product and legal team.
+
+| Condition | Source | Capgo | Your team |
+| --------- | ------ | ----- | --------- |
+| No downloaded or installed executable native code | Apple 3.3.1(B); Google Play sentences on self-update and executable code | Upload packages the web build output only. The updater swaps files inside the app sandbox and never replaces the installed APK or IPA. | Do not place native binaries in the web bundle expecting them to run. |
+| Interpreted code in a VM or interpreter | Google exception text | Capgo serves web assets consumed by the system WebView or your embedded JavaScript runtime. | N/A |
+| Same primary purpose; no storefront for other apps | Apple 3.3.1(B)(a) and (c) | Capgo channels route updates to **your** app IDs. They do not publish unrelated apps inside your binary. | Scope each release to the product you listed in the stores. |
+| No bypass of signing, sandbox, or documented APIs | Apple 3.3.1(A) and (B)(b) | Optional [bundle encryption](/docs/live-updates/encryption/) and checksum verification reject tampered archives. The updater does not bypass iOS or Android code signing for the native binary. | JavaScript you ship after OTA must still use public APIs only. |
+| No hidden or undisclosed major functionality | Apple 2.3.1(a) and 2.5.19; Google interpreted-code sentence | [Native compatibility](/docs/live-updates/compatibility/) checks warn when native dependencies change between bundles. Channels and rollouts support staged testing. | Ship material features through store review when policies require disclosure. |
+| Native changes through the store | Both platforms in practice | `resetWhenUpdate` can clear downloaded bundles when users install a new native build from the store. The CLI compatibility command fails CI when native packages drift. | Upload a new binary after `npx cap sync` or native plugin changes. |
+
+## What Capgo does to stay compliant
+
+These behaviors exist in the open-source updater and Capgo docs. Capgo does not install or execute native code after review.
+
+| Topic | Behavior | Where it is documented |
+| ----- | -------- | ---------------------- |
+| Web-only payloads | Delivers zipped web build output, not native projects. | [FAQ](/docs/faq/#what-types-of-changes-does-capgo-code-push-support), [Native Compatibility](/docs/live-updates/compatibility/) |
+| Native drift detection | Compares native plugin sets between local project and the live channel bundle. | [Native Compatibility](/docs/live-updates/compatibility/), `@capgo/cli bundle compatibility` |
+| Integrity | SHA-256 checksum with optional RSA signing; rejects missing or invalid checksums when a public key is configured. | [Encryption](/docs/live-updates/encryption/) |
+| Optional encryption | AES-128-CBC bundle encryption with per-upload session keys wrapped by your RSA key pair. | [Encryption](/docs/live-updates/encryption/) |
+| External hosting | Store bundles on your own URL with `--external` so Capgo keeps only the link. | [FAQ](/docs/faq/#does-capgo-store-my-source-code) |
+| Self-hosted endpoints | Point `updateUrl`, `channelUrl`, and `statsUrl` at infrastructure you control. | [Self-hosted statistics](/docs/plugins/updater/self-hosted/handling-stats/), [HIPAA Compliance](/docs/live-updates/hipaa-compliance/) |
+| Bundle reset on native update | `resetWhenUpdate` removes older downloaded bundles after a new native install. | [Updater API](/docs/plugins/updater/api/) (`resetWhenUpdate`) |
+| Rollback | Revert devices to a prior web bundle when a release misbehaves. | [Rollbacks](/docs/live-updates/rollbacks/) |
 
 <Aside type="note">
-You can verify the data that is collected by inspecting the source code of the @capgo/capacitor-updater plugin, which is open-source and available on [GitHub](https://github.com/Cap-go/capacitor-updater). Capgo does not collect direct personal identifiers such as names, email addresses, or phone numbers. We treat the app-scoped device identifier as pseudonymous personal data where GDPR applies; it is not an advertising ID, is not derived from hardware identifiers, and is not used to track users across apps, websites, or Capgo customers.
+Capgo helps teams ship web-layer fixes quickly while keeping native releases on the store review path. Capgo cannot guarantee App Store or Google Play approval. See [Does Capgo guarantee App Store or Google Play approval?](/docs/faq/#does-capgo-guarantee-app-store-or-google-play-approval).
 </Aside>
 
-### Endpoint Storage Detail
-
-The updater can use up to three configured endpoints for update checks, channel self-assignment, and statistics:
-
-- `updateUrl` (`/updates`) checks which bundle the device should receive. This endpoint is required for Capgo Cloud live updates.
-- `channelUrl` (`/channel_self`) reads and updates a device channel assignment.
-- `statsUrl` (`/stats`) sends explicit update lifecycle, health, and failure events. Set `statsUrl` to an empty string to disable these extra stats reports, or point it to a self-hosted endpoint or proxy you control. A proxy keeps statistics out of Capgo only when it terminates the payload instead of forwarding it. See the [self-hosted statistics endpoint contract](/docs/plugins/updater/self-hosted/handling-stats/).
-
-Disabling `statsUrl` changes only the explicit statistics path. `/updates` and `/channel_self` still need a stable, app-scoped `device_id` so Capgo can decide which update and channel apply and count monthly active devices for billing.
-
-When `statsUrl` is enabled, Capgo can store:
-
-| Record | Stored fields |
-| ------ | ------------- |
-| Billing MAU | `device_id`, `app_id`, `org_id`, `timestamp` |
-| Device inventory | `device_id`, `app_id`, `updated_at`, `platform`, `plugin_version`, `os_version`, `version_build`, `version_name`, `is_prod`, `is_emulator`, `default_channel`, `key_id`, optional `custom_id`, optional request country code |
-| Stats event | `device_id`, `app_id`, `action`, `version_name`, `created_at` |
-
-When `statsUrl` is disabled but `updateUrl` remains enabled, Capgo can still store:
-
-| Record | Stored fields |
-| ------ | ------------- |
-| Billing MAU | `device_id`, `app_id`, `org_id`, `timestamp` |
-| Device inventory | `device_id`, `app_id`, `updated_at`, `platform`, `plugin_version`, `os_version`, `version_build`, `version_name`, `is_prod`, `is_emulator`, `default_channel`, `key_id`, optional `custom_id`, optional request country code |
-| Update-decision event | `device_id`, `app_id`, `action`, `version_name`, `created_at`; actions can include `get`, `noNew`, `missingBundle`, `cannotGetBundle`, platform/version blocking actions, and plan or channel errors |
-
-For native-version billing and charts, runtime telemetry can also include `platform` and `version_build` with MAU usage when the deployed billing store supports those fields. Newer stats telemetry can also include optional stats `metadata` when the app sends it.
-
-<Aside type="caution">
-For HIPAA-minimum deployments, do not send `custom_id`, disable `allow_device_custom_id` for the app, and do not send stats `metadata`. If you disable `statsUrl`, remember that `/updates` still stores the billing and update-decision data listed above.
-</Aside>
-
-The absolute minimum needed to bill MAU is a stable anonymous `device_id`, `app_id`, `org_id`, and a timestamp.
-
-### What Data is NOT Collected
-
-Capgo explicitly does not collect:
-
-- Personal user information or credentials
-- App usage analytics or user behavior data
-- Content from your app or user-generated data
-- Location data beyond general geographic region
-- Advertising IDs, hardware-derived identifiers, or identifiers used to track users across apps, websites, or Capgo customers
-- Biometric or sensitive personal data
-
-## Data Usage and Purpose
-
-The data collected by Capgo is used exclusively for:
-
-### Service Operation
-- Determining which updates are available for specific app versions
-- Optimizing content delivery through geographic CDN selection
-- Ensuring compatibility between updates and device capabilities
-- Managing update rollouts and channel assignments
-
-### Service Improvement
-- Monitoring update success rates and identifying issues
-- Optimizing download performance and reliability
-- Improving the overall update delivery system
-- Debugging and troubleshooting update failures
-
-### Security and Integrity
-- Preventing abuse and ensuring service availability
-- Validating update authenticity and integrity
-- Protecting against malicious or corrupted updates
-- Maintaining service security and stability
-
-## Data Storage and Retention
-
-### Storage Location
-- Update bundles and metadata are stored on secure cloud infrastructure
-- Data is distributed across multiple geographic regions for performance
-- Apps that need EU data residency can set `updateUrl` to `https://plugin.eu.capgo.app/updates`, `statsUrl` to `https://plugin.eu.capgo.app/stats`, and `channelUrl` to `https://plugin.eu.capgo.app/channel_self`. See [Data Location](/docs/live-updates/data-location/) for the exact configuration.
-- All data transmission is encrypted using industry-standard protocols (HTTPS/TLS)
-
-### Data Retention
-
-- Operational records are retained for service operation, security, billing, and support.
-- Bundle retention is configurable for each app in App Settings. Bundles that are linked to an active channel or rollout remain protected; unused bundles become eligible for removal under the app's selected retention rule.
-- Retained historical bundles and Delta assets contribute to storage usage. Regional replication does not multiply storage consumption.
-- Personal data, if any, is deleted according to applicable data protection laws.
-
-### Data Security
-
-- All data is encrypted in transit and at rest
-- Access to data is restricted to authorized personnel only
-- Regular security audits and monitoring are performed
-- Industry-standard security practices are followed
-- **SOC 2 Certification**: Capgo completed its second year of SOC 2 Type II in 2026, with independent checks of security, availability, and confidentiality. View the reports in the [security trust portal](https://trust.capgo.app/).
-- **ISO 27001**: Capgo earned ISO 27001 in 2026. View the certificate in the [security trust portal](https://trust.capgo.app/).
-- **Continuous Code Auditing**: Every commit is automatically audited by [SonarCloud](https://sonarcloud.io/summary/overall?id=Cap-go_capacitor-updater&branch=main) for the [plugin](https://sonarcloud.io/summary/overall?id=Cap-go_capgo&branch=main) and [backend](https://sonarcloud.io/summary/overall?id=Cap-go_capgo&branch=main), ensuring code quality, security vulnerabilities detection, and maintainability
-- **Vulnerability Scanning**: Additional security scanning is performed by [Snyk](https://snyk.io/test/github/Cap-go/capgo) to detect and remediate security vulnerabilities in dependencies
-- **Infrastructure Security**: Our hosting infrastructure is continuously monitored and verified through [hosting security checks](https://hosting-checker.net/websites/api.capgo.app)
-- **AI-Powered Code Review**: Every pull request is reviewed by CodeRabbit AI to catch potential issues, security concerns, and maintain code quality standards
-
-## Privacy Controls
-
-### For App Developers
-As a Capgo user, you have control over:
-
-- **Channel Management**: Control which updates are distributed to which users
-- **Data Minimization**: Configure what device information is shared
-- **Geographic Controls**: Manage where your updates are distributed
-- **Retention Settings**: Control how long update data is retained
-
-### For End Users
-Your app users benefit from:
-
-- **Minimal Data Collection**: Only essential data for update delivery is collected
-- **No Tracking**: No cross-app or persistent user tracking
-- **Transparency**: This privacy policy explains exactly what data is collected
-- **Security**: All data transmission is encrypted and secure
-
-## Compliance and Legal
-
-### Data Protection Regulations
-
-Capgo is designed to support compliance with major data protection regulations, including:
-
-- **GDPR** (General Data Protection Regulation)
-- **CCPA** (California Consumer Privacy Act)
-- **COPPA** (Children's Online Privacy Protection Act)
-- Other applicable regional privacy laws
-
-### Current compliance documents
-
-- The [sub-processor list](https://capgo.app/subprocessors/) is Capgo's current public source of truth. It is kept up to date and lists each provider's purpose, processing location, transfer mechanism, and change history.
-- The [Data Processing Agreement](https://capgo.app/dpa/) is available for review.
-
-### App Store and Play Store considerations
-
-Capgo updates only the Capacitor web layer: JavaScript, HTML, CSS, and static assets. It does not change your native binary, native plugins, permissions, entitlements, or store metadata. Each app is reviewed on its own merits, so Capgo cannot guarantee an individual App Store or Play Store approval.
-
-Use live updates only for web-layer changes that remain within the store rules and your submitted app's scope. Ship a normal native release for native capabilities or material functionality changes. Review [Apple's App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (including guideline 2.5.2) and [Google Play's Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646) for your app before release.
-
-### Apple remote code execution and Capgo
-
-Capgo cannot cause an Apple remote code execution rejection. That is not possible. Capgo does not install or execute native code, dynamic libraries, frameworks, or plugins, and it cannot call `dlopen`, `dlsym`, `performSelector:`, or `method_exchangeImplementations()`. It only replaces JavaScript, HTML, CSS, and static assets inside the WebView or JavaScriptCore engine already compiled into the reviewed binary. When App Review cites Guideline 2.5.2 or remote code execution, do not attribute that finding to Capgo. Read the review notice, then inspect the native project and other SDKs for executable loading or private-API use. A past review note about dynamic linking in the Capgo splash-screen auto-hide path was a bug in that native plugin, not live updates, and that link was removed.
-
-Review teams often cite **Guideline 2.5.2** and **Apple Developer Program License Agreement section 3.3.1(B)** together when they believe an app can change behavior after App Review. Understanding both helps you separate a compliant Capacitor live update workflow from a remote code risk. This section summarizes how Capgo fits those published rules; it is not legal advice. For a longer narrative with FAQ schema, see [Apple remote code rules and Capgo live updates](/blog/apple-remote-code-execution-capgo-live-updates/).
-
-#### What Apple prohibits (Guideline 2.5.2)
-
-[App Review Guideline 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) requires apps to be self-contained in their bundles and states that apps may not "download, install, or execute code which introduces or changes features or functionality of the app, including other apps."
-
-Apple applies that rule to mechanisms that can alter native behavior after approval, such as:
-
-- downloading compiled native code, frameworks, or plugins,
-- resolving symbols at runtime (`dlopen`, `dlsym`, and similar APIs),
-- calling Objective-C methods dynamically to reach private APIs (`performSelector:`, `method_exchangeImplementations()`, and related patterns), and
-- running remote scripts whose purpose is to change app behavior beyond the reviewed experience.
-
-Those patterns are what recent "remote code execution" review messages target. They are not descriptions of replacing HTML, CSS, and JavaScript inside an embedded WebView.
-
-#### What Apple still allows (License Agreement section 3.3.1(B))
-
-The [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) section **3.3.1(B)** ("Executable Code") is the interpreted-code carve-out. In the current agreement text, an application generally may not download or install executable code, **except** that interpreted code may be downloaded when it:
-
-1. does not change the primary purpose of the application by providing features inconsistent with the intended and advertised purpose,
-2. does not bypass signing, sandbox, or other security features of the operating system, and
-3. for App Store apps, does not create a store or storefront for other applications.
-
-The native shell you submit to the App Store embeds WebKit or JavaScriptCore. Refreshing that web bundle over the air may qualify as interpreted code under section 3.3.1(B) only when your release meets the three conditions above **and** your team has assessed the other license and App Review rules that apply to your app, including section 3.3.1(C) below. Keeping the same product purpose is necessary but not sufficient on its own.
-
-#### License Agreement section 3.3.1(C) (additional features)
-
-Section **3.3.1(C)** of the [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) states that, without Apple's prior written approval or as permitted under section **3.3.9(A)** (In-App Purchase API), an Application may not provide, unlock, or enable additional features or functionality through distribution mechanisms other than the App Store, Custom App Distribution, or TestFlight.
-
-Apple's published text does not spell out how that clause interacts with every interpreted-code OTA bundle. Whether a specific Capgo release triggers 3.3.1(C) is a legal judgment for your team and counsel, not something Capgo can decide for you.
-
-#### When Guideline 4.7 may apply
-
-In [November 2025](https://developer.apple.com/news/?id=ey6d8onl), Apple clarified [Guideline 4.7](https://developer.apple.com/app-store/review/guidelines/#third-party-software) for apps that offer HTML5 and JavaScript mini apps, mini games, chatbots, plug-ins, and similar software that is not embedded in the binary. Ownership of the software does not determine whether 4.7 applies. What matters is the experience you advertise: if people can discover, launch, or switch between multiple distinct software experiences inside your app, you may need to meet the extra 4.7 rules (catalog indexing, age restriction for content above your rating, and related requirements).
-
-Capgo is an update mechanism. It does not by itself make your app a 4.7 host, but it can deliver bundles to different channels. If your product behaves like a mini app platform or white-label host, work with counsel to confirm your App Store positioning and disclosures before relying on OTA delivery.
-
-#### How Capgo maps to the rules
-
-| Concern | Capgo behavior |
-| ------- | -------------- |
-| Executable native code | Impossible. Capgo does not install or execute native code. Native code changes require a new store binary. |
-| Interpreted web assets | JavaScript, HTML, CSS, fonts, images, and other static assets replace the in-app web bundle only. |
-| Primary purpose | Your team controls scope. Ship material new capabilities through review, not OTA. |
-| Security | Bundles are signed and can be end-to-end encrypted. The updater does not bypass iOS sandboxing or code signing. |
-| Storefront | Capgo channels distribute updates to your app; they do not publish unrelated third-party apps inside your binary. |
-
-#### Practical checklist before you ship an OTA bundle
-
-- Confirm the change is limited to the web layer and matches the app Apple reviewed.
-- Confirm the update does not provide, unlock, or enable additional features or functionality outside the App Store, Custom App Distribution, or TestFlight without Apple's prior written approval or a permitted section 3.3.9(A) use (license agreement section 3.3.1(C)). Whether that restriction applies to your interpreted-code OTA bundle is for your legal review.
-- Keep pricing, purchases, and regulated flows inside reviewed native or store-compliant flows.
-- Upload a new binary when you add plugins, permissions, entitlements, or native dependencies.
-- Document live updates in App Review notes when reviewers ask how your app updates itself.
-
-Capgo helps teams ship web-layer fixes in minutes while keeping native releases on the store review path. No update tool can guarantee Apple approval. Review the Apple guidelines and license terms for your app, and consult counsel when in doubt.
-
-### Your Responsibilities
-
-As an app developer using Capgo, you should:
-
-- Include appropriate privacy disclosures in your app's privacy policy
-- Inform users about the use of live update services when required
-- Confirm that each planned update complies with applicable laws and store rules
-- Implement appropriate consent mechanisms if required
-
-<Aside type="tip">
-**Review your disclosures**: Capgo provides privacy controls and a documented data inventory, but you remain responsible for your app's privacy declarations and regional compliance requirements.
-</Aside>
-
-## Privacy by Design
-
-Capgo follows privacy-by-design principles:
-
-### Data Minimization
-- Only collect data that is absolutely necessary for service operation
-- Avoid collecting personal or sensitive information
-- Use aggregated and anonymized data where possible
-
-### Purpose Limitation
-- Use collected data only for the stated purposes
-- Do not repurpose data for unrelated activities
-- Maintain clear boundaries on data usage
-
-### Transparency
-- Provide clear information about data collection and usage
-- Make privacy practices easily accessible and understandable
-- Regularly update privacy documentation
-
-## Contact and Questions
-
-If you have questions about Capgo's privacy practices or need to report a privacy concern:
-
-- Review our full Privacy Policy at [capgo.app/privacy](https://capgo.app/privacy/)
-- View our security and compliance status at [capgo.app/trust](https://capgo.app/trust/)
-- Contact our privacy team through the support channels
-- Report any privacy-related issues through our security contact
-
-<Aside type="tip">
-Remember to update your own app's privacy policy to reflect the use of Capgo's live update service and any data collection that may occur as part of the update process.
-</Aside>
-
-## Best Practices for Privacy
-
-When implementing Capgo in your app:
-
-1. **Be Transparent**: Inform users about the live update functionality
-2. **Minimize Data**: Only enable data collection features you actually need
-3. **Secure Implementation**: Follow security best practices in your integration
-4. **Regular Reviews**: Periodically review your privacy practices and update policies
-5. **User Control**: Consider providing users with options to control update behavior
-
-By following these practices and understanding Capgo's privacy approach, you can provide your users with a secure, privacy-respecting live update experience.
+## Privacy and platform certifications
+
+Store policy is only one compliance lane. Capgo also documents:
+
+- **Data minimization and endpoints**: what `/updates`, `/channel_self`, and `/stats` store, in [HIPAA Compliance](/docs/live-updates/hipaa-compliance/) and [Data Location](/docs/live-updates/data-location/).
+- **Encryption and signing**: [Encryption](/docs/live-updates/encryption/).
+- **Organizational controls**: [Organization Security](/docs/webapp/organization-security/).
+- **Trust artifacts**: [capgo.app/trust](https://capgo.app/trust/) and the [sub-processor list](https://capgo.app/subprocessors/).
+
+## Official sources (retrieved 2026-12-09)
+
+| Document | Sections used |
+| -------- | ------------- |
+| [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) | 3.3.1(A), 3.3.1(B), 3.3.1(C) |
+| [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) | 2.3.1(a), 2.5.2, 2.5.19, 4.7 |
+| [Google Play Device and Network Abuse](https://support.google.com/googleplay/android-developer/answer/16559646) | Self-update and interpreted-code paragraphs |
+| [Apple News: Guideline 4.7 clarification](https://developer.apple.com/news/?id=ey6d8onl) | November 2025 |
 
 ## Keep going from Compliance
 
-If you are using **Compliance** to plan security and compliance, connect it with [HIPAA Compliance](/docs/live-updates/hipaa-compliance/) for regulated telemetry controls, [Encryption](/docs/live-updates/encryption/) for the implementation detail in Encryption, [Capgo Security Scanner](/security-scanner/) for the product workflow in Capgo Security Scanner, [Capgo Security](/security/) for the product workflow in Capgo Security, [Capgo Trust Center](/trust/) for the product workflow in Capgo Trust Center, and [Organization Security](/docs/webapp/organization-security/) for the implementation detail in Organization Security.
+Connect store policy planning with [HIPAA Compliance](/docs/live-updates/hipaa-compliance/), [Encryption](/docs/live-updates/encryption/), [Native Compatibility](/docs/live-updates/compatibility/), [Capgo Security Scanner](/security-scanner/), [Capgo Security](/security/), [Capgo Trust Center](/trust/), and [Organization Security](/docs/webapp/organization-security/).
