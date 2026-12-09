@@ -144,6 +144,8 @@ Run these commands in a local clone of your GitHub repository after `npm install
 Once the app is live, web changes ship without a new review:
 
 ```bash
+# local only: log in first if this computer is not logged in yet
+npx @capgo/cli@latest login
 npm run build
 # once, before the first upload: create the production channel and make it the default
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
