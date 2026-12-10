@@ -5,14 +5,17 @@ import { getRelativeLocaleUrl } from '@/services/links'
 
 interface Props {
   accent?: 'cyan' | 'emerald' | 'fuchsia'
+  /** Optional page-specific headline override. */
+  headline?: string
   /** Page-specific supporting copy below the headline. */
   description?: string
 }
 
+const defaultHeadline = 'Skip manual signing — ship iOS & Android builds in the cloud'
 const defaultDescription =
   'Store your signing certificates, keystores, and test devices once in Capgo Cloud Build. Trigger signed iOS and Android release builds from CI and ship straight to TestFlight, ad hoc testers, or Google Play without a Mac or build farm.'
 
-const { accent = 'cyan', description = defaultDescription } = Astro.props as Props
+const { accent = 'cyan', headline = defaultHeadline, description = defaultDescription } = Astro.props as Props
 
 const borderClass =
   accent === 'emerald' ? 'border-emerald-400/25 bg-emerald-400/5' : accent === 'fuchsia' ? 'border-fuchsia-400/25 bg-fuchsia-400/5' : 'border-cyan-400/25 bg-cyan-400/5'
@@ -42,7 +45,7 @@ const directNote = m.direct_offer_guarantee_note({}, { locale })
     <div class={`rounded-3xl border p-8 sm:p-10 ${borderClass}`}>
       <p class={`text-sm font-semibold tracking-[0.25em] uppercase ${labelClass}`}>Capgo Cloud Build</p>
       <h2 id="tool-native-build-cta-heading" class="mt-3 text-2xl font-bold text-white sm:text-3xl">
-        Skip manual signing — build &amp; ship to TestFlight without a Mac
+        {headline}
       </h2>
       <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{description}</p>
       <div class="mt-6 flex flex-wrap items-center gap-4">
