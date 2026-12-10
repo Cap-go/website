@@ -46,7 +46,7 @@ It handles `BlueDriv*` / `LSB2-*` discovery, BLE SMP Just Works pairing, symmetr
 | Freeze Frame Engine Snapshot | Mode `02` (`020200` + engine PIDs) | `readFreezeFrame()` |
 | On-Board Monitor & Misfire Tests | Mode `06` (`0600`–`06E0`, `06XX`) | `readOnBoardMonitors()` |
 | VIN, ISO 3779 Decode, Odometer & Fuel Type | `0902`, `01A6`, `011C`, `0151`, `0142`, `LMDP` | `readVehicleInfo()` |
-| ECU Calibration & Tune Verification | `0904` (CALID), `0906` (CVN), `090A` (ECU Name) | `readCalibrationInfo()` |
+| ECU Calibration & Tune Verification | `0904` (Calibration ID), `0906` (CVN), `090A` (ECU Name) | `readCalibrationInfo()` |
 | Battery & Alternator Voltage Check | `0142` + `010C` multi-sample | `runBatteryCheck()` |
 | Live Sensor Telemetry & Multi-PID CAN Polling | Mode `01` (45+ PIDs) | `readPid()`, `readPids()`, `startPolling()` |
 | Raw Command Passthrough & Timing Modes | `LMX0`, `LMX1`, `LMDP`, custom ASCII | `setTimingMode()`, `sendRawCommand()` |
@@ -69,7 +69,7 @@ It handles `BlueDriv*` / `LSB2-*` discovery, BLE SMP Just Works pairing, symmetr
 | `readPids(options)` | Read multiple Mode `01` PIDs with optional combined multi-PID CAN framing and automatic serial fallback. |
 | `getSupportedPids()` | Query Mode `01` supported PID bitmaps (`0100`, `0120`, ...). |
 | `readVehicleInfo()` | Read VIN (`0902`) + ISO 3779 details, ECU voltage (`0142`), odometer (`01A6`), OBD standard (`011C`), fuel type (`0151`), and protocol (`LMDP`). |
-| `readCalibrationInfo()` | Read Mode `09` CALID (`0904`), CVN (`0906`), and ECU name (`090A`). |
+| `readCalibrationInfo()` | Read Mode `09` Calibration ID (`0904`), CVN (`0906`), and ECU name (`090A`). |
 | `readReadiness(options?)` | Read I/M emissions readiness monitors (`0101`, `0141`), MIL status, and cleared-code tamper counters. |
 | `readFreezeFrame(options?)` | Read Mode `02` triggering DTC (`020200`) and engine snapshot captured at fault time. |
 | `readOnBoardMonitors(options?)` | Read CAN Mode `06` on-board diagnostic monitoring pass/fail tests (including per-cylinder misfire counts). |

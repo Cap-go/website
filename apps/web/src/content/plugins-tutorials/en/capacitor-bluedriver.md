@@ -83,7 +83,7 @@ await BlueDriver.disconnect();
 | `readPids(options)` | Read multiple Mode `01` PIDs with optional combined multi-PID CAN framing and serial fallback. |
 | `getSupportedPids()` | Query Mode `01` supported PID bitmaps (`0100`, `0120`, ...). |
 | `readVehicleInfo()` | Read VIN (`0902`), ISO 3779 decode, voltage (`0142`), odometer (`01A6`), OBD standard (`011C`), fuel type (`0151`), and protocol (`LMDP`). |
-| `readCalibrationInfo()` | Read Mode `09` CALID (`0904`), CVN (`0906`), and ECU name (`090A`). |
+| `readCalibrationInfo()` | Read Mode `09` Calibration ID (`0904`), CVN (`0906`), and ECU name (`090A`). |
 | `readReadiness(options?)` | Read I/M emissions readiness monitors (`0101`, `0141`), MIL status, and cleared-code tamper counters. |
 | `readFreezeFrame(options?)` | Read Mode `02` triggering DTC and engine snapshot captured at fault time. |
 | `readOnBoardMonitors(options?)` | Read CAN Mode `06` on-board diagnostic monitoring tests and pass/fail limits. |
