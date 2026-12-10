@@ -1,6 +1,10 @@
 ---
 import m from '@/copy/messages'
+import OfferText from '@/components/OfferText.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
 
 const featureGroups = [
   {
@@ -60,8 +64,15 @@ const stats = [
       <h2 class="mt-4 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-gray-950 sm:text-4xl">{m.enterprise_title()}</h2>
       <p class="mt-5 max-w-xl text-base leading-7 text-gray-600">{m.enterprise_description()}</p>
 
-      <div class="mt-8 flex flex-col gap-6">
-        <SignupCta lead={m.signup_cta_lead_enterprise({}, { locale: Astro.locals.locale })} id="enterprise-details-signup-cta" enterprise align="start" tone="light" />
+      <div class="mt-8 flex flex-col gap-4">
+        <SignupCta lead={m.signup_cta_lead_enterprise({}, { locale })} id="enterprise-details-signup-cta" variant="team" align="start" tone="light" />
+        <a
+          href={getRelativeLocaleUrl(locale, 'register')}
+          class="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          <OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.pricing_start_trial_cta({}, { locale })}</OfferText>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-gray-600">

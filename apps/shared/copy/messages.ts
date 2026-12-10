@@ -860,7 +860,7 @@ const messages = {
   built_for_devs_title: 'Developers get a safer way to ship live updates',
   built_for_enterprise_teams: 'Built for enterprise teams',
   built_with_supabase: 'Built with Supabase',
-  business_hours_note: 'Business hours are from 6am to 6pm (local time), except where otherwise stated.',
+  business_hours_note: 'Business hours are 6:00 AM to 6:00 PM UTC, Monday through Friday, except where 24/7 × 365 coverage is stated above.',
   calculate_your_usage: 'Calculate your credits usage',
   calculate_your_usage_description: 'Enter your estimated monthly active users, updates per month and update size to get your estimated credits cost.',
   calculated_usage_pricing: 'Calculated Usage & Pricing',
@@ -1404,7 +1404,7 @@ const messages = {
   compliance_iso27001: 'ISO 27001 Certified',
   custom_contract_faq_question: 'Can I get a custom contract, MSA, or vendor questionnaire?',
   custom_contract_faq_answer:
-    'Yes, on any plan. Self-serve plans run on our standard Terms of Service and DPA by default. If your procurement team needs more, the Procurement add-on (from US$2,500/year, prepaid, available on every plan, included in Enterprise) covers invoice or PO billing, vendor onboarding portals and security questionnaires, and at the higher level custom MSAs and redlines, DPA and SCC review and reports under NDA. The add-on is paid upfront for the year before any paperwork starts. We do not carry cyber or E&O insurance on any plan: bundles are end-to-end encrypted with your keys, served from your domain, and the whole stack is open source so you can self-host at any time.',
+    'Yes, on any plan. Self-serve plans use our standard Terms of Service and DPA by default. If your procurement team needs custom paperwork, our Procurement add-on (from US$2,500/year prepaid, available on any plan and included with Enterprise) covers invoice or PO billing, vendor onboarding portals, security questionnaires, custom MSAs and redlines, DPA/SCC reviews, and audit reports under NDA. Please note we do not carry cyber or E&O insurance on any plan—instead, we reduce risk architecturally: bundles can be end-to-end encrypted with your own keys, served from your domain, and the entire stack is open source so you can self-host at any time.',
   compliance_soc3: 'SOC 3 Compliant',
   compliant_with_apple_and_android_requirements: 'Update JavaScript and assets while native code still goes through normal store review.',
   conditions_for_returns: 'Conditions for Returns',
@@ -1588,6 +1588,11 @@ const messages = {
   pricing_prepaid_no_subscription_required: 'No subscription required.',
   pricing_credits_cover_usage:
     'Buy prepaid credits without a subscription. Credits are valid for 12 months; your cost depends on usage. Top up when needed, or use credits on top of a plan when you exceed included limits.',
+  email_and_discord_support: 'Email & Discord support',
+  pricing_teaser_payg_footnote: 'Only need occasional usage? Pay-as-you-go credits start at $5 with no subscription.',
+  pricing_appflow_compare_title: 'Migrating from Ionic Appflow? Compare TCO & continuity',
+  pricing_appflow_compare_lead: 'Ionic stopped new Appflow sales on February 11, 2025 and is ending access for existing customers on December 31, 2027.',
+  pricing_appflow_compare_cta: 'Read the Appflow migration guide',
   pricing_calculator_best_fit: 'Best fit',
   pricing_calculator_choose_plan: 'Plan',
   pricing_calculator_credits_only_note: 'No plan: all usage is paid with credits.',
@@ -2623,7 +2628,7 @@ const messages = {
     'Build as usual, upload changed JavaScript and assets with the CLI or API, and target the channels that should receive them. Start automatic in 5 minutes or go manual for advanced release logic.',
   home_global_infrastructure_desc: 'Powered by serverless edge computing and distributed databases across 300+ cities and 13,000+ networks for ultra-fast global delivery.',
   home_global_network_label: 'Global Network',
-  home_hero_human_support: 'human support from Martin',
+  home_hero_human_support: 'Direct engineering support from our team',
   home_hero_outcome_compliance_desc:
     'Update JavaScript, CSS, copy, runtime flags, and assets while native code and Capacitor config keep going through normal App Store and Play review.',
   home_hero_outcome_compliance_title: 'Keep store review for native changes',
@@ -4029,9 +4034,10 @@ const messages = {
   soc2_compliance_short: 'SOC 2 Type II',
   soc2_compliant: 'SOC 2 Type II (Enterprise plan)',
   soc2_enterprise_badge: 'SOC 2 Type II (Enterprise)',
-  soc2_enterprise_only: "For now, it's only available on the Enterprise plan.",
+  soc2_enterprise_only:
+    'All Capgo plans run on the same audited, SOC 2 Type II and ISO 27001 certified infrastructure. SOC 2 Type II & ISO 27001 audit reports under NDA, security questionnaires, and compliance documentation are included on Enterprise (or available via the Procurement add-on).',
   soc2_explanation:
-    'SOC 2 refers to SOC 2 Type II certification, a recognized security compliance standard. Capgo completed its second year of SOC 2 Type II in 2026. Its systems and processes are independently audited for security, availability, and confidentiality, including data protection, access controls, service reliability, and safe data handling. Capgo also earned ISO 27001 in 2026 for its information security management system. In practice, this means Capgo follows enterprise-grade security practices and can be used by companies with compliance requirements, corporate clients, and B2B or regulated environments. The 2026 SOC 2 and ISO 27001 reports are available on the Enterprise plan only.',
+    'SOC 2 refers to SOC 2 Type II certification, a recognized security compliance standard. Capgo completed its second year of SOC 2 Type II in 2026. Its systems and processes are independently audited for security, availability, and confidentiality, including data protection, access controls, service reliability, and safe data handling. Capgo also earned ISO 27001 in 2026 for its information security management system. Every Capgo plan runs on this same audited infrastructure; SOC 2 Type II & ISO 27001 audit reports under NDA are included on Enterprise.',
   soc2_type_ii_certified_infrastructure: 'Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan, with audited security and privacy controls',
   soc2_what_does_it_mean: 'SOC 2 and ISO 27001: what do they mean?',
   social_auth_simplified: 'social auth simplified',

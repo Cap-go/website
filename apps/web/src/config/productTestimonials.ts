@@ -20,7 +20,7 @@ export function hasRealAvatar(avatar: string | undefined): boolean {
 const luis: ProductTestimonial = {
   quote: 'Since I started using Capgo everything is faster, and I can give my users the time they deserve without neglecting my daily life.',
   name: 'Luis Dominguez',
-  role: 'El que paga, Anirol',
+  role: 'Anirol',
   avatar: '/testimonial-avatars/luis.webp',
   rating: 5,
 }
@@ -28,7 +28,7 @@ const luis: ProductTestimonial = {
 const nate: ProductTestimonial = {
   quote: 'Getting set up took less than a day. Channel-based rollouts let me test on my own device before anything hits production users.',
   name: 'Nate van Jole',
-  role: 'CTO, Private',
+  role: 'CTO',
   avatar: defaultAvatar,
   rating: 5,
 }
@@ -133,7 +133,7 @@ export const ratingSummary = {
 }
 
 /** Real customer quotes shown on product schema pages (pricing, enterprise). */
-export const capgoReviews = [sergiu, mikolaj, luis]
+export const capgoReviews = [sergiu, mikolaj, kapil]
 
 export function toProductReviewLdJson(testimonials: ProductTestimonial[]) {
   return testimonials.map((item) => ({
