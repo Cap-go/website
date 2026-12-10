@@ -29,14 +29,20 @@ export function initDesktopMegaMenus(doc: Document = document): void {
 
   if (entries.length === 0) return
 
-  const isMenuOpen = (entry: MegaEntry): boolean => entry.root.hasAttribute('data-open') || entry.trigger.getAttribute('aria-expanded') === 'true'
+  const isMenuVisible = (entry: MegaEntry): boolean =>
+    entry.root.hasAttribute('data-open') || (!entry.root.hasAttribute('data-dismissed') && (entry.isHovered || isNodeInside(entry.root, doc.activeElement)))
+
+  const syncExpanded = (entry: MegaEntry) => {
+    entry.trigger.setAttribute('aria-expanded', String(isMenuVisible(entry)))
+  }
+
+  const isMenuOpen = (entry: MegaEntry): boolean => isMenuVisible(entry) || entry.trigger.getAttribute('aria-expanded') === 'true'
 
   const closeMenu = (entry: MegaEntry, options: { dismiss?: boolean; restoreFocus?: boolean } = {}) => {
     const { dismiss = true, restoreFocus = false } = options
     entry.root.removeAttribute('data-open')
     if (dismiss) entry.root.setAttribute('data-dismissed', '')
     else entry.root.removeAttribute('data-dismissed')
-    entry.trigger.setAttribute('aria-expanded', 'false')
     if (restoreFocus) {
       entry.suppressFocusReopen = true
       try {
@@ -45,18 +51,19 @@ export function initDesktopMegaMenus(doc: Document = document): void {
         entry.suppressFocusReopen = false
       }
     }
+    syncExpanded(entry)
   }
 
   const openMenu = (entry: MegaEntry, options: { explicit?: boolean } = {}) => {
     for (const other of entries) {
       if (other !== entry) {
-        const otherKeptVisibleByCss = other.isHovered || isNodeInside(other.root, doc.activeElement)
-        closeMenu(other, { dismiss: otherKeptVisibleByCss })
+        other.root.removeAttribute('data-open')
+        syncExpanded(other)
       }
     }
     entry.root.removeAttribute('data-dismissed')
     if (options.explicit) entry.root.setAttribute('data-open', '')
-    entry.trigger.setAttribute('aria-expanded', 'true')
+    syncExpanded(entry)
   }
 
   for (const entry of entries) {
@@ -71,10 +78,8 @@ export function initDesktopMegaMenus(doc: Document = document): void {
       entry.isHovered = false
       if (!isNodeInside(entry.root, doc.activeElement)) {
         entry.root.removeAttribute('data-dismissed')
-        if (!entry.root.hasAttribute('data-open')) {
-          entry.trigger.setAttribute('aria-expanded', 'false')
-        }
       }
+      syncExpanded(entry)
     })
 
     entry.root.addEventListener('focusin', () => {
@@ -86,11 +91,13 @@ export function initDesktopMegaMenus(doc: Document = document): void {
       const next = (event as FocusEvent).relatedTarget
       if (isNodeInside(entry.root, next)) return
       if (!entry.isHovered) {
-        closeMenu(entry, { dismiss: false })
+        entry.root.removeAttribute('data-open')
+        entry.root.removeAttribute('data-dismissed')
       } else {
         entry.root.removeAttribute('data-open')
-        entry.trigger.setAttribute('aria-expanded', entry.root.hasAttribute('data-dismissed') ? 'false' : 'true')
       }
+      const visible = entry.root.hasAttribute('data-open') || (!entry.root.hasAttribute('data-dismissed') && entry.isHovered)
+      entry.trigger.setAttribute('aria-expanded', String(visible))
     })
 
     entry.trigger.addEventListener('click', () => {

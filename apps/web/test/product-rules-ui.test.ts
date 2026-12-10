@@ -617,13 +617,13 @@ describe('desktop header mega menus and SolutionsMegaMenu roving tabindex', () =
     expect(products.root.hasAttribute('data-dismissed')).toBe(true)
     expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
 
-    // Re-focusing Products, then hovering Solutions must dismiss focused Products so aria-expanded matches visibility
+    // Re-focusing Products, then hovering Solutions must keep focused Products visible and expanded (never hiding a focused panel)
     await products.root.dispatch('focusin')
     expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
     await solutions.root.dispatch('pointerenter', { pointerType: 'mouse' })
     expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
-    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(products.root.hasAttribute('data-dismissed')).toBe(false)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
   it('SolutionsMegaMenu manages roving tabindex and Arrow/Home/End keyboard navigation', async () => {
