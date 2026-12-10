@@ -57,7 +57,7 @@ You can no longer change the app in Rocket, so every fix from now on happens in 
 
 From Rocket's [Code view docs](https://docs.rocket.new/build/editor/code/):
 
-- **GitHub (recommended):** open the project, click **Code**, then the **GitHub** button to push the project to a repository.
+- **GitHub (recommended):** open the project, click **Code**, then the **GitHub** button to push the project to a repository. For Next.js TypeScript projects, Rocket pushes to a `rocket-update` branch and opens a pull request to `main` ([code sync docs](https://docs.rocket.new/build/connectors/github/code-sync/)). Review and merge that pull request before you connect Cloudflare or clone the repository.
 - **Download:** click the **Download** icon in the Code view toolbar. It exports a zip with source files, configuration and environment variable templates. This needs a Pro plan or above and works in the web browser only, not in the mobile app.
 
 Rocket's export includes environment templates with placeholder values (`.env` for web apps, `env.json` for mobile apps). Copy your real keys from the services they belong to and keep them out of git. Rocket also has its own [migration walkthrough](https://docs.rocket.new/help/migrate-to-vercel/code-download/).
@@ -74,9 +74,9 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 
 1. Create a Worker connected to the repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
 2. Deploy the Next.js app with Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
-3. Add the real keys you collected in Step 1 as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/), using the variable names from your environment template. The template values are placeholders.
+3. Add the real keys you collected in Step 1 as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/), using the variable names from your environment template. The template values are placeholders. Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
-5. Point your custom domain at Cloudflare and test it before December 31.
+5. Point your custom domain at Cloudflare and test it before December 31. If the app uses Supabase Auth, change the **Site URL** and the allowed **Redirect URLs** in Supabase to the new hostname ([Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)), then test sign-in and the email confirmation redirect.
 
 The mobile app needs the API at a full URL (for example `https://api.yourapp.com`). Next.js API routes do not run inside a Capacitor app, so keep them in the Cloudflare deployment and call them from the app. Capacitor sends its WebView origin on API requests. Allow `capacitor://localhost` on iOS and `https://localhost` on Android in CORS, plus your public web origin if needed, and handle OPTIONS preflight for those origins.
 
