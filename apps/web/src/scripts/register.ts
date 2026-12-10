@@ -81,6 +81,30 @@ const passwordGenerateBtn = document.getElementById('password-generate-btn') as 
 const passwordGeneratedHint = document.getElementById('password-generated-hint') as HTMLElement | null
 const selectedPlanPill = document.getElementById('register-selected-plan-pill') as HTMLElement | null
 
+function setPasswordVisibility(show: boolean) {
+  if (!password) return
+  password.type = show ? 'text' : 'password'
+  passwordToggle?.setAttribute?.('aria-pressed', String(show))
+  passwordToggle?.setAttribute?.('aria-label', (show ? passwordToggle?.dataset?.labelHide : passwordToggle?.dataset?.labelShow) ?? '')
+  passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.toggle('hidden', show)
+  passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.toggle('hidden', !show)
+}
+
+function resetPasswordField() {
+  if (password) {
+    password.value = ''
+    password.removeAttribute?.('aria-invalid')
+  }
+  setPasswordVisibility(false)
+  if (passwordGeneratedHint) {
+    passwordGeneratedHint.hidden = true
+  }
+  passwordRulesRevealed = false
+  syncPasswordRules()
+}
+
+password?.addEventListener?.('capgo-password-reset', resetPasswordField)
+
 // Exp R3: upfront password rule pills on focus + 1-click strong password generator
 // Registered before email prefill so initial password focus reveals requirements immediately.
 const passwordAssistVariant =
@@ -97,11 +121,7 @@ if (passwordAssistVariant === 'treatment') {
     password.value = generateCompliantStrongPassword()
     password.removeAttribute?.('aria-invalid')
     if (password.type === 'password') {
-      password.type = 'text'
-      passwordToggle?.setAttribute?.('aria-pressed', 'true')
-      passwordToggle?.setAttribute?.('aria-label', passwordToggle?.dataset?.labelHide ?? '')
-      passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.add('hidden')
-      passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
+      setPasswordVisibility(true)
     }
     syncPasswordRules()
     if (passwordGeneratedHint) {
@@ -146,12 +166,7 @@ try {
   }
 } catch {}
 passwordToggle?.addEventListener('click', () => {
-  const show = password.type === 'password'
-  password.type = show ? 'text' : 'password'
-  passwordToggle.setAttribute('aria-pressed', String(show))
-  passwordToggle.setAttribute('aria-label', (show ? passwordToggle.dataset.labelHide : passwordToggle.dataset.labelShow) ?? '')
-  passwordToggle.querySelector('[data-eye-open]')?.classList.toggle('hidden', show)
-  passwordToggle.querySelector('[data-eye-closed]')?.classList.toggle('hidden', !show)
+  setPasswordVisibility(password.type === 'password')
 })
 
 // Turnstile can fail on its own (timeouts, blocked iframes, flaky networks). Retry quietly a couple of times,
@@ -299,7 +314,8 @@ form?.addEventListener('submit', async (e) => {
   submitButton.disabled = true
   setSubmitLabel(pageText('registerSubmitting'))
   const captchaWidget = document.querySelector('.cf-turnstile')
-  if (captchaWidget && !(await waitForCaptchaId())) {
+  const captchaToken = captchaWidget ? await waitForCaptchaId() : getCaptchaId()
+  if (captchaWidget && !captchaToken) {
     isSubmitting = false
     submitButton.disabled = false
     restoreSubmitLabel()
@@ -317,11 +333,11 @@ form?.addEventListener('submit', async (e) => {
     // Bounded inside getRegistrationDevice: a slow or failed parser download never blocks the signup.
     const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
     user = await registerUser({
-      email: trimmedEmail,
-      password: password.value,
-      captcha_token: getCaptchaId() || undefined,
       ...device,
       ...getSignupUserMetadataForRegistration(),
+      email: trimmedEmail,
+      password: password.value,
+      captcha_token: captchaToken || undefined,
     })
   } catch (error) {
     isSubmitting = false

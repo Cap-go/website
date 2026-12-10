@@ -7,6 +7,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import 'toastify-js/src/toastify.css'
 import { capgoReviews, hasRealAvatar } from '@/config/productTestimonials'
 import { customerApps } from '@/config/customerApps'
+import { getBaseApiUrl } from '@/config/urls'
 import PayAsYouGoCopy from '@/components/pricing/PayAsYouGoCopy.astro'
 
 // Static pages read the CI secret at build time; import.meta.env only exposes .env-file values here.
@@ -59,6 +60,10 @@ const initialsOf = (name: string) =>
     .join('')
 const pricingUrl = getRelativeLocaleUrl(Astro.locals.locale, 'pricing')
 const registerCanonical = new URL(getRelativeLocaleUrl(Astro.locals.locale, 'register'), Astro.site ?? Astro.url.origin).toString()
+const githubSignupUrl = new URL(`${getBaseApiUrl().replace(/\/$/, '')}/private/console/auth/authorize`, Astro.site ?? Astro.url.origin)
+githubSignupUrl.searchParams.set('provider', 'github')
+githubSignupUrl.searchParams.set('redirect_to', 'https://console.capgo.app/login/?to=/app')
+const githubSignupHref = githubSignupUrl.toString()
 const content = {
   title,
   description,
@@ -287,7 +292,7 @@ const content = {
             </div>
             <a
               id="github-signup-btn"
-              href="https://api.capgo.app/private/console/auth/authorize?provider=github&redirect_to=https%3A%2F%2Fconsole.capgo.app%2Flogin%2F%3Fto%3D%2Fapp"
+              href={githubSignupHref}
               class="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 text-[15px] font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101216] focus-visible:outline-none"
             >
               <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -420,7 +425,6 @@ const content = {
 </style>
 
 <script>
-  import { getBaseApiUrl } from '@/config/urls'
   import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
   import { RegisterApiError, registerUser } from '@/services/registration'
   import { getRegistrationDevice } from '@/services/registration-device'
@@ -430,10 +434,6 @@ const content = {
 
   const githubSignupBtn = document.getElementById('github-signup-btn') as HTMLAnchorElement | null
   if (githubSignupBtn) {
-    const githubUrl = new URL(`${getBaseApiUrl().replace(/\/$/, '')}/private/console/auth/authorize`)
-    githubUrl.searchParams.set('provider', 'github')
-    githubUrl.searchParams.set('redirect_to', 'https://console.capgo.app/login/?to=/app')
-    githubSignupBtn.href = githubUrl.toString()
     githubSignupBtn.addEventListener('click', () => {
       try {
         ;(window as any).posthog?.capture('website_signup_submit', { signup_auth_method: 'github' })
@@ -543,8 +543,8 @@ const content = {
     if (passwordInput) {
       passwordInput.required = !passwordlessMode
       if (passwordlessMode) {
-        passwordInput.value = ''
-        passwordInput.removeAttribute('aria-invalid')
+        // Reset value, masked input type, eye toggle state, generated-password hint, and rules together in @/scripts/register.
+        passwordInput.dispatchEvent(new CustomEvent('capgo-password-reset'))
       } else {
         passwordInput.focus()
       }
@@ -585,7 +585,8 @@ const content = {
       setBusyLabel(getPageText('registerSubmitting'))
 
       const captchaWidget = document.querySelector('.cf-turnstile')
-      if (captchaWidget && !(await waitForTurnstileToken())) {
+      const captchaToken = captchaWidget ? await waitForTurnstileToken() : getTurnstileToken()
+      if (captchaWidget && !captchaToken) {
         isSubmittingPasswordless = false
         submitButton.disabled = false
         syncPasswordModeToggleDisabled()
@@ -602,14 +603,13 @@ const content = {
       let user
       try {
         const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
-        const payload = {
-          email: trimmedEmail,
-          passwordless: true,
-          captcha_token: getTurnstileToken() || undefined,
+        user = await registerUser({
           ...device,
           ...getSignupUserMetadataForRegistration(),
-        } as unknown as Parameters<typeof registerUser>[0]
-        user = await registerUser(payload)
+          email: trimmedEmail,
+          passwordless: true,
+          captcha_token: captchaToken || undefined,
+        })
       } catch (error) {
         isSubmittingPasswordless = false
         submitButton.disabled = false

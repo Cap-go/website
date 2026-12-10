@@ -587,3 +587,158 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
   expect(captures.filter((capture) => capture.code === 'turnstile_error')).toHaveLength(3)
   expect(status.textContent).toBe('blocked')
 })
+
+test('leaving password mode resets value, masking, eye toggle, generated hint, and rules while keeping controls usable', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  const passwordListeners: Record<string, () => void> = {}
+  let generateClick: (() => void) | undefined
+  let toggleClick: (() => void) | undefined
+  const passwordAttrs = new Map<string, string>([['aria-invalid', 'true']])
+  const toggleAttrs = new Map<string, string>([
+    ['aria-pressed', 'false'],
+    ['aria-label', 'Show password'],
+  ])
+  const makeClassList = (initial: string[] = []) => {
+    const classes = new Set(initial)
+    return {
+      has: (name: string) => classes.has(name),
+      add: (name: string) => classes.add(name),
+      remove: (name: string) => classes.delete(name),
+      toggle: (name: string, force?: boolean) => {
+        if (force === undefined) {
+          if (classes.has(name)) classes.delete(name)
+          else classes.add(name)
+        } else if (force) {
+          classes.add(name)
+        } else {
+          classes.delete(name)
+        }
+      },
+    }
+  }
+  const eyeOpen = { classList: makeClassList() }
+  const eyeClosed = { classList: makeClassList(['hidden']) }
+  const passwordEl = {
+    value: '',
+    type: 'password',
+    addEventListener: (name: string, fn: () => void) => (passwordListeners[name] = fn),
+    setAttribute: (name: string, value: string) => passwordAttrs.set(name, value),
+    removeAttribute: (name: string) => passwordAttrs.delete(name),
+    focus() {},
+  }
+  const passwordToggle = {
+    dataset: { labelShow: 'Show password', labelHide: 'Hide password' },
+    setAttribute: (name: string, value: string) => toggleAttrs.set(name, value),
+    querySelector: (selector: string) => (selector === '[data-eye-open]' ? eyeOpen : selector === '[data-eye-closed]' ? eyeClosed : null),
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'click') toggleClick = fn
+    },
+  }
+  const generateBtn = {
+    hidden: true,
+    addEventListener: (name: string, fn: () => void) => {
+      if (name === 'click') generateClick = fn
+    },
+  }
+  const generatedHint = { hidden: true }
+  const passwordRequirements = { hidden: true }
+  const ruleItem = { dataset: { passwordRule: 'length' }, classList: makeClassList() }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
+    email: { value: '' },
+    password: passwordEl,
+    'password-toggle': passwordToggle,
+    'password-generate-btn': generateBtn,
+    'password-generated-hint': generatedHint,
+    'password-requirements': passwordRequirements,
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: {
+      getElementById: (id: string) => values[id],
+      querySelectorAll: () => [ruleItem],
+      querySelector: () => null,
+    },
+    exposeConversionExperiment: () => 'treatment',
+    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
+    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: (val: string) => ({ length: val.length >= 6 }),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({}),
+    RegisterApiError: Error,
+    window: { location: { search: '' } },
+    navigator: {},
+    URLSearchParams,
+  })
+
+  generateClick?.()
+  expect(passwordEl.type).toBe('text')
+  expect(toggleAttrs.get('aria-pressed')).toBe('true')
+  expect(toggleAttrs.get('aria-label')).toBe('Hide password')
+  expect(eyeOpen.classList.has('hidden')).toBe(true)
+  expect(eyeClosed.classList.has('hidden')).toBe(false)
+  expect(generatedHint.hidden).toBe(false)
+
+  passwordListeners['capgo-password-reset']?.()
+  expect(passwordEl.value).toBe('')
+  expect(passwordEl.type).toBe('password')
+  expect(passwordAttrs.has('aria-invalid')).toBe(false)
+  expect(toggleAttrs.get('aria-pressed')).toBe('false')
+  expect(toggleAttrs.get('aria-label')).toBe('Show password')
+  expect(eyeOpen.classList.has('hidden')).toBe(false)
+  expect(eyeClosed.classList.has('hidden')).toBe(true)
+  expect(generatedHint.hidden).toBe(true)
+  expect(passwordRequirements.hidden).toBe(true)
+  expect(ruleItem.classList.has('is-met')).toBe(false)
+
+  // Reveal and generate actions remain usable after switching back to password mode.
+  toggleClick?.()
+  expect(passwordEl.type).toBe('text')
+  expect(toggleAttrs.get('aria-pressed')).toBe('true')
+  toggleClick?.()
+  expect(passwordEl.type).toBe('password')
+  expect(generateBtn.hidden).toBe(false)
+})
+
+test('captcha token verified by the gate is preserved even if Turnstile expires during device collection', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const requests: any[] = []
+  let currentToken = 'verified-token'
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+    email: { value: 'signup@example.com' },
+    password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => ({}) },
+    registerUser: async (request: unknown) => {
+      requests.push(request)
+      throw new Error('Stop before redirect')
+    },
+    RegisterApiError: Error,
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({}),
+    formatPasswordRequirementErrors: () => '',
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: async () => {
+      // Simulate Turnstile expiring and clearing the widget token while device collection is awaited.
+      currentToken = ''
+      return { registration_device_type: 'desktop' }
+    },
+    Toastify: () => ({ showToast() {} }),
+    window: {
+      location: { search: '' },
+      turnstile: { getResponse: () => currentToken, reset() {} },
+    },
+    navigator: {},
+    URLSearchParams,
+  })
+  await handler({ preventDefault() {} })
+  expect(requests).toHaveLength(1)
+  expect(requests[0].captcha_token).toBe('verified-token')
+})

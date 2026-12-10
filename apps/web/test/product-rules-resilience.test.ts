@@ -8,7 +8,7 @@ import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/pub
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
 import { postJson } from '../src/scripts/tool-client'
-import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
+import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins, startSignup } from '../src/webmcp/tools'
 import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
 import { handlePublicMcp } from '../src/worker/public-mcp'
@@ -130,6 +130,25 @@ describe('webmcp tools resilience', () => {
     expect(parseSignupPrefill('[]')).toBeNull()
     expect(parseSignupPrefill('null')).toBeNull()
     expect(parseSignupPrefill(JSON.stringify({ email: '  dev@example.com  ' }))).toEqual({ email: 'dev@example.com' })
+  })
+
+  test('start_capgo_signup describes the default email-only passwordless flow and optional password', async () => {
+    expect(startSignup.description).toContain('passwordless')
+    expect(startSignup.description).toContain('optional')
+    const prevDocument = (globalThis as { document?: unknown }).document
+    ;(globalThis as unknown as { location?: { origin: string; pathname?: string } }).location = { origin: 'https://capgo.app', pathname: '/register/' }
+    ;(globalThis as unknown as { document?: unknown }).document = {
+      documentElement: { lang: 'en' },
+      getElementById: (id: string) => (id === 'registerForm' ? { querySelector: () => null } : null),
+    }
+    try {
+      const result = (await startSignup.execute({})) as { status: string; nextStep: string }
+      expect(result.status).toBe('awaiting_user')
+      expect(result.nextStep).toContain('passwordless')
+      expect(result.nextStep).toContain('optional')
+    } finally {
+      ;(globalThis as { document?: unknown }).document = prevDocument
+    }
   })
 
   test('ask_capgo degrades gracefully on partial failure and retries both sources on the next call', async () => {
