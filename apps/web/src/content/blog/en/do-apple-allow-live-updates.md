@@ -89,7 +89,7 @@ In practice:
 - Keep every update within the purpose described in your App Store listing.
 - Send big feature launches through App Review, and use live updates for fixes and iteration between releases.
 - Never use a live update to switch on behavior that reviewers did not see.
-- Say that the app uses live updates, in the app (a Settings or About line) and in the App Review notes on every submission. Capgo gives you the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
+- Say that the app uses live updates, in the app (a Settings or About line) and in the App Review notes on every submission. This is Capgo's recommended way to address guideline 2.5.19, and Capgo gives you the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
 
 If you follow that, live updates are a normal part of shipping an iOS app. React Native teams have done it for years with CodePush and Expo Updates, and Capacitor teams do it with Capgo.
 
