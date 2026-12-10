@@ -53,6 +53,12 @@ const sections = getPricingFaqSections(Astro.locals.locale)
                         ),
                       )}
                     </div>
+                  ) : item.answerSegments ? (
+                    <p>
+                      {item.answerSegments.map((segment) =>
+                        segment.code ? <code class="rounded border border-gray-700 bg-gray-900 px-1.5 py-0.5 font-mono text-sm text-gray-100">{segment.text}</code> : segment.text,
+                      )}
+                    </p>
                   ) : (
                     item.answer && <p>{item.answerDirect ? <OfferText direct={item.answerDirect}>{item.answer}</OfferText> : item.answer}</p>
                   )}
