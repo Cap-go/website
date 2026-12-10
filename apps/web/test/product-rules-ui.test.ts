@@ -735,13 +735,13 @@ describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
     // ArrowRight / Home keyboard navigation updates active tab, roving tabindex, and focus
     await reduced.tabUpload.dispatch('keydown', { key: 'ArrowRight', preventDefault() {} })
     expect(reduced.tabBuild.getAttribute('aria-selected')).toBe('true')
-    expect(reduced.tabBuild.tabIndex).toBe(0)
-    expect(reduced.tabUpload.tabIndex).toBe(-1)
+    expect(reduced.tabBuild.getAttribute('tabindex')).toBe('0')
+    expect(reduced.tabUpload.getAttribute('tabindex')).toBe('-1')
     expect(reduced.tabBuild.focused).toBe(true)
     expect(reduced.body.innerHTML).toContain('build')
     await reduced.tabBuild.dispatch('keydown', { key: 'Home', preventDefault() {} })
     expect(reduced.tabRelease.getAttribute('aria-selected')).toBe('true')
-    expect(reduced.tabRelease.tabIndex).toBe(0)
+    expect(reduced.tabRelease.getAttribute('tabindex')).toBe('0')
     expect(reduced.tabRelease.focused).toBe(true)
 
     // 2. Normal motion: clicking a tab while paused resumes cleanly and prevents IO from starting a second loop

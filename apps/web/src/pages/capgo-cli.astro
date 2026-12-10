@@ -756,7 +756,7 @@ const comparisonRows = [
           const isActive = item.mode === activeMode
           item.el?.classList.toggle('active', isActive)
           item.el?.setAttribute('aria-selected', String(isActive))
-          if (item.el) item.el.tabIndex = isActive ? 0 : -1
+          item.el?.setAttribute('tabindex', isActive ? '0' : '-1')
         }
       }
       function setMode(nextMode: 'release' | 'upload' | 'build') {

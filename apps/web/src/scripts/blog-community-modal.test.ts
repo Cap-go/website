@@ -99,7 +99,7 @@ afterEach(() => {
 
 interface SetupOptions {
   sitekey?: string
-  turnstileMode?: 'ready' | 'delayed-callback' | 'delayed-poll' | 'render-throw' | 'script-error'
+  turnstileMode?: 'ready' | 'delayed-callback' | 'delayed-poll' | 'render-throw' | 'script-error' | 'never'
   fetchImpl?: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
   turnstileWaitMs?: number
   turnstilePollMs?: number
