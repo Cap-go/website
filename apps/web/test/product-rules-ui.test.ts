@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { extractLastScript as extractAstroScript, FakeClassList } from '../../shared/test/fakeDom'
 import { formatPercent } from '../src/lib/formatPercent'
+import { initDesktopMegaMenus } from '../src/scripts/header-mega-menus'
 
 const webRoot = resolve(import.meta.dir, '..')
 const transpiler = new Bun.Transpiler({ loader: 'ts' })
@@ -34,6 +35,32 @@ class FakeDomElement {
   constructor(classes: string[] = []) {
     this.classList = new FakeClassList(classes)
   }
+
+  hasAttribute(name: string) {
+    if (name.startsWith('data-')) {
+      const camel = name.slice(5).replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())
+      if (camel in this.dataset) return true
+    }
+    return this.attributes.has(name)
+  }
+
+  removeAttribute(name: string) {
+    this.attributes.delete(name)
+    if (name.startsWith('data-')) {
+      const camel = name.slice(5).replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())
+      delete this.dataset[camel]
+    }
+  }
+
+  focus() {
+    this.focused = true
+  }
+
+  focused = false
+  scrollTop = 0
+  scrollHeight = 120
+  href = ''
+  target = ''
 
   getAttribute(name: string) {
     if (name.startsWith('data-')) {
@@ -408,5 +435,570 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
       expect(source).toContain('clearTimeout')
       expect(source).toContain('Copy failed')
     }
+  })
+
+  it('plugins/[slug].astro, agents/[slug].astro, and brand.astro guard rapid copy races and preserve localized labels', async () => {
+    // 1. plugins/[slug].astro
+    const pluginScript = extractLastScript('src/pages/plugins/[slug].astro').replace(/^\s*import\s+.*$/gm, '')
+    const pluginJs = transpiler.transformSync(pluginScript)
+    const pluginBtn = new FakeDomElement()
+    pluginBtn.dataset.pluginCopy = 'bun add @capgo/capacitor-updater'
+    pluginBtn.textContent = 'Copier'
+
+    let resolveFirst!: () => void
+    let callNum = 0
+    const pendingCopy = () => {
+      callNum += 1
+      if (callNum === 1) {
+        return new Promise<void>((resolve) => {
+          resolveFirst = resolve
+        })
+      }
+      return Promise.reject(new Error('denied'))
+    }
+    const pluginHarness = createCopyButtonHarness(pluginBtn)
+    new Function('document', 'window', 'copyTextToClipboard', pluginJs)(pluginHarness.fakeDocument, pluginHarness.fakeWindow, pendingCopy)
+
+    const firstClick = pluginBtn.dispatch('click')
+    const secondClick = pluginBtn.dispatch('click')
+    await secondClick
+    expect(pluginBtn.textContent).toBe('Copy failed')
+    // Resolving the stale first click must NOT overwrite the newer second click result
+    resolveFirst()
+    await firstClick
+    expect(pluginBtn.textContent).toBe('Copy failed')
+    pluginHarness.runScheduledTimeout()
+    expect(pluginBtn.textContent).toBe('Copier')
+
+    // 2. agents/[slug].astro
+    const agentScript = extractLastScript('src/pages/agents/[slug].astro').replace(/^\s*import\s+.*$/gm, '')
+    const agentJs = transpiler.transformSync(agentScript)
+    const agentLabel = new FakeDomElement()
+    agentLabel.textContent = 'Prompt kopieren'
+    const agentBtn = new FakeDomElement()
+    agentBtn.setAttribute('data-agent-copy', 'Use Capgo MCP')
+    agentBtn.querySelector = (selector: string) => (selector === '[data-agent-copy-label]' ? agentLabel : null)
+    const agentCopiedSpan = new FakeDomElement()
+    agentCopiedSpan.textContent = 'Kopiert'
+    const agentFailedSpan = new FakeDomElement()
+    agentFailedSpan.textContent = 'Fehlgeschlagen'
+    const agentHarness = createCopyButtonHarness(agentBtn)
+    const agentDoc = {
+      querySelector: (selector: string) => {
+        if (selector === '[data-agent-copy-copied]') return agentCopiedSpan
+        if (selector === '[data-agent-copy-failed]') return agentFailedSpan
+        return null
+      },
+      querySelectorAll: (selector: string) => (selector === '[data-agent-copy]' ? [agentBtn] : []),
+    }
+    new Function('document', 'window', 'copyTextToClipboard', agentJs)(agentDoc, agentHarness.fakeWindow, agentHarness.fakeCopy)
+
+    await agentBtn.dispatch('click')
+    expect(agentLabel.textContent).toBe('Kopiert')
+    await agentBtn.dispatch('click')
+    expect(agentHarness.getClearedTimers()).toBe(1)
+    agentHarness.runScheduledTimeout()
+    expect(agentLabel.textContent).toBe('Prompt kopieren')
+
+    agentHarness.setShouldFail(true)
+    await agentBtn.dispatch('click')
+    expect(agentLabel.textContent).toBe('Fehlgeschlagen')
+    agentHarness.runScheduledTimeout()
+    expect(agentLabel.textContent).toBe('Prompt kopieren')
+
+    // 3. brand.astro
+    const brandScript = extractLastScript('src/pages/brand.astro').replace(/^\s*import\s+.*$/gm, '')
+    const brandJs = transpiler.transformSync(brandScript)
+    const brandLabel = new FakeDomElement()
+    brandLabel.textContent = '#002444'
+    const brandBtn = new FakeDomElement()
+    brandBtn.setAttribute('data-brand-copy-hex', '#002444')
+    brandBtn.querySelector = (selector: string) => (selector === '[data-brand-copy-label]' ? brandLabel : null)
+    const brandCopiedSpan = new FakeDomElement()
+    brandCopiedSpan.textContent = 'Copied!'
+    const brandFailedSpan = new FakeDomElement()
+    brandFailedSpan.textContent = 'Failed!'
+    const brandHarness = createCopyButtonHarness(brandBtn)
+    const brandDoc = {
+      querySelector: (selector: string) => {
+        if (selector === '[data-brand-copy-copied]') return brandCopiedSpan
+        if (selector === '[data-brand-copy-failed]') return brandFailedSpan
+        return null
+      },
+      querySelectorAll: (selector: string) => (selector === '[data-brand-copy-hex]' ? [brandBtn] : []),
+    }
+    new Function('document', 'window', 'copyTextToClipboard', brandJs)(brandDoc, brandHarness.fakeWindow, brandHarness.fakeCopy)
+
+    await brandBtn.dispatch('click')
+    expect(brandLabel.textContent).toBe('Copied!')
+    brandHarness.runScheduledTimeout()
+    expect(brandLabel.textContent).toBe('#002444')
+  })
+})
+
+describe('desktop header mega menus and SolutionsMegaMenu roving tabindex', () => {
+  it('toggles open state on click, dismisses on Escape without focus-within trap, and closes on outside click', async () => {
+    const headerSource = readFileSync(resolve(webRoot, 'src/components/Header.astro'), 'utf8')
+    expect(headerSource).toContain('aria-haspopup="true"')
+    expect(headerSource).toContain('aria-expanded="false"')
+    expect(headerSource).toContain('data-desktop-mega')
+
+    const makeMenu = () => {
+      const root = new FakeDomElement()
+      const trigger = new FakeDomElement()
+      const innerLink = new FakeDomElement()
+      root.querySelector = (selector: string) => (selector === '[data-desktop-mega-trigger]' ? trigger : null)
+      ;(root as any).contains = (node: unknown) => node === root || node === trigger || node === innerLink
+      return { root, trigger, innerLink }
+    }
+
+    const products = makeMenu()
+    const solutions = makeMenu()
+    const outsideNode = new FakeDomElement()
+    const docListeners = new Map<string, Listener[]>()
+    let activeElement: unknown = null
+
+    products.trigger.focus = () => {
+      products.trigger.focused = true
+      activeElement = products.trigger
+      void products.root.dispatch('focusin')
+    }
+    solutions.trigger.focus = () => {
+      solutions.trigger.focused = true
+      activeElement = solutions.trigger
+      void solutions.root.dispatch('focusin')
+    }
+
+    const fakeDoc = {
+      get activeElement() {
+        return activeElement
+      },
+      querySelectorAll: (selector: string) => (selector === '[data-desktop-mega]' ? [products.root, solutions.root] : []),
+      addEventListener: (type: string, fn: Listener) => {
+        const list = docListeners.get(type) ?? []
+        list.push(fn)
+        docListeners.set(type, list)
+      },
+    }
+    const dispatchDoc = async (type: string, event: Record<string, unknown> = {}) => {
+      for (const fn of (docListeners.get(type) ?? []).slice()) await fn(event)
+    }
+
+    initDesktopMegaMenus(fakeDoc as unknown as Document)
+
+    expect(products.trigger.getAttribute('aria-haspopup')).toBe('true')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+
+    // Click opens Products and closes sibling
+    await products.trigger.dispatch('click')
+    expect(products.root.hasAttribute('data-open')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    // Opening Solutions closes Products
+    await solutions.trigger.dispatch('click')
+    expect(solutions.root.hasAttribute('data-open')).toBe(true)
+    expect(products.root.hasAttribute('data-open')).toBe(false)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+
+    // Outside click closes Solutions
+    await dispatchDoc('pointerdown', { target: outsideNode })
+    expect(solutions.root.hasAttribute('data-open')).toBe(false)
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('false')
+
+    // Focus inside Products, then Escape must close, set data-dismissed, and return focus to trigger WITHOUT reopening
+    activeElement = products.innerLink
+    await products.root.dispatch('focusin')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    await dispatchDoc('keydown', { key: 'Escape' })
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.root.hasAttribute('data-open')).toBe(false)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(products.trigger.focused).toBe(true)
+
+    // Moving pointer away while trigger still holds focus must preserve data-dismissed so :focus-within does not reopen it
+    activeElement = products.trigger
+    await products.root.dispatch('pointerleave', { pointerType: 'mouse' })
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+
+    // Re-focusing Products, then hovering Solutions must keep focused Products visible and expanded (never hiding a focused panel)
+    await products.root.dispatch('focusin')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+    await solutions.root.dispatch('pointerenter', { pointerType: 'mouse' })
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(products.root.hasAttribute('data-dismissed')).toBe(false)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    // Pointer hovering Products while keyboard focus is inside Solutions: Escape closes focused Solutions first and restores focus to its trigger
+    await solutions.root.dispatch('pointerleave', { pointerType: 'mouse' })
+    await products.root.dispatch('pointerenter', { pointerType: 'mouse' })
+    activeElement = solutions.innerLink
+    await products.root.dispatch('focusout', { relatedTarget: solutions.innerLink })
+    await solutions.root.dispatch('focusin')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    solutions.trigger.focused = false
+    await dispatchDoc('keydown', { key: 'Escape' })
+    expect(solutions.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(solutions.trigger.focused).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    // A second Escape closes the remaining hovered Products menu
+    await dispatchDoc('keydown', { key: 'Escape' })
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('SolutionsMegaMenu manages roving tabindex and Arrow/Home/End keyboard navigation', async () => {
+    const scriptSource = extractLastScript('src/components/SolutionsMegaMenu.astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    const tabs = [0, 1, 2, 3].map((i) => {
+      const tab = new FakeDomElement()
+      tab.setAttribute('aria-selected', String(i === 0))
+      tab.setAttribute('tabindex', i === 0 ? '0' : '-1')
+      return tab
+    })
+    const panels = [0, 1, 2, 3].map((i) => {
+      const panel = new FakeDomElement(i === 0 ? ['is-active'] : [])
+      panel.hidden = i !== 0
+      return panel
+    })
+    const menu = new FakeDomElement()
+    menu.querySelectorAll = (selector: string) => {
+      if (selector === '[data-smega-tab]') return tabs
+      if (selector === '[data-smega-panel]') return panels
+      return []
+    }
+    const fakeDoc = {
+      querySelectorAll: (selector: string) => (selector === '[data-smega-menu]' ? [menu] : []),
+    }
+
+    new Function('document', js)(fakeDoc)
+
+    await tabs[0].dispatch('keydown', { key: 'End', preventDefault() {} })
+    expect(tabs[3].focused).toBe(true)
+    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '0'])
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false', 'true'])
+    expect(panels.map((p) => p.hidden)).toEqual([true, true, true, false])
+
+    await tabs[3].dispatch('keydown', { key: 'Home', preventDefault() {} })
+    expect(tabs[0].focused).toBe(true)
+    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
+    expect(panels[0].hidden).toBe(false)
+  })
+})
+
+describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
+  it('capgo-cli.astro avoids concurrent IO loops, resumes when switching tabs while paused, and hides replay under reduced motion', async () => {
+    const cliSource = readFileSync(resolve(webRoot, 'src/pages/capgo-cli.astro'), 'utf8')
+    expect(cliSource).toContain('role="tablist"')
+    expect(cliSource).toContain('role="tab"')
+    expect(cliSource).toContain('aria-selected="true"')
+
+    const scriptSource = extractLastScript('src/pages/capgo-cli.astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    // 1. Reduced motion hides #demo-replay and updates static panels on tab switch
+    const runCliDemo = (reducedMotion: boolean) => {
+      const body = new FakeDomElement()
+      const title = new FakeDomElement()
+      const tabRelease = new FakeDomElement(['active'])
+      const tabUpload = new FakeDomElement()
+      const tabBuild = new FakeDomElement()
+      const replay = new FakeDomElement()
+      const byId = new Map<string, FakeDomElement>([
+        ['demo-term-body', body],
+        ['demo-term-title', title],
+        ['demo-tab-release', tabRelease],
+        ['demo-tab-upload', tabUpload],
+        ['demo-tab-build', tabBuild],
+        ['demo-replay', replay],
+      ])
+      const timers = new Map<number, () => void>()
+      let nextTimerId = 1
+      let ioCallback: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined
+
+      const fakeDoc = {
+        hidden: false,
+        getElementById: (id: string) => byId.get(id) ?? null,
+        addEventListener: () => {},
+      }
+      const fakeWindow = {
+        innerHeight: 900,
+        matchMedia: () => ({ matches: reducedMotion }),
+      }
+      class FakeIO {
+        constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+          ioCallback = cb
+        }
+        observe() {}
+      }
+      const fakeSetTimeout = (cb: () => void) => {
+        const id = nextTimerId++
+        timers.set(id, cb)
+        return id
+      }
+      const fakeClearTimeout = (id: number) => {
+        timers.delete(id)
+      }
+
+      new Function('document', 'window', 'IntersectionObserver', 'setTimeout', 'clearTimeout', js)(fakeDoc, fakeWindow, FakeIO, fakeSetTimeout, fakeClearTimeout)
+      return { body, title, tabRelease, tabUpload, tabBuild, replay, timers, fireIO: (isIntersecting: boolean) => ioCallback?.([{ isIntersecting }]) }
+    }
+
+    const reduced = runCliDemo(true)
+    expect(reduced.replay.hidden).toBe(true)
+    expect(reduced.body.innerHTML).toContain('bundle releaseType')
+    await reduced.tabUpload.dispatch('click')
+    expect(reduced.tabUpload.getAttribute('aria-selected')).toBe('true')
+    expect(reduced.tabRelease.getAttribute('aria-selected')).toBe('false')
+    expect(reduced.body.innerHTML).toContain('bundle upload')
+
+    // ArrowRight / Home keyboard navigation updates active tab, roving tabindex, and focus
+    await reduced.tabUpload.dispatch('keydown', { key: 'ArrowRight', preventDefault() {} })
+    expect(reduced.tabBuild.getAttribute('aria-selected')).toBe('true')
+    expect(reduced.tabBuild.getAttribute('tabindex')).toBe('0')
+    expect(reduced.tabUpload.getAttribute('tabindex')).toBe('-1')
+    expect(reduced.tabBuild.focused).toBe(true)
+    expect(reduced.body.innerHTML).toContain('build')
+    await reduced.tabBuild.dispatch('keydown', { key: 'Home', preventDefault() {} })
+    expect(reduced.tabRelease.getAttribute('aria-selected')).toBe('true')
+    expect(reduced.tabRelease.getAttribute('tabindex')).toBe('0')
+    expect(reduced.tabRelease.focused).toBe(true)
+
+    // 2. Normal motion: clicking a tab while paused resumes cleanly and prevents IO from starting a second loop
+    const normal = runCliDemo(false)
+    normal.fireIO(false) // paused = true before start
+    await normal.tabUpload.dispatch('click')
+    expect(normal.timers.size).toBe(1)
+
+    // Subsequent IO intersection must NOT schedule a second concurrent timer because restart() set started = true
+    normal.fireIO(true)
+    expect(normal.timers.size).toBe(1)
+
+    // Stepping timers produces upload output instead of staying blank
+    const firstCb = [...normal.timers.values()][0]
+    normal.timers.clear()
+    firstCb()
+    const secondCb = [...normal.timers.values()][0]
+    normal.timers.clear()
+    secondCb()
+    expect(normal.body.innerHTML).toContain('bundle upload')
+  })
+
+  it('blog/[slug].astro cancels stale CTA navigation on second click, uses capgoThirdParty.ready, and guards non-Element targets', async () => {
+    const scriptSource = extractLastScript('src/pages/blog/[slug].astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    class FakeEl {
+      dataset: Record<string, string> = {}
+      id = ''
+      href = ''
+      target = ''
+      closestLink: FakeEl | null = null
+      closestBox: FakeEl | null = null
+      getAttribute(name: string) {
+        return name === 'href' ? this.href : null
+      }
+      closest(selector: string) {
+        if (selector === 'a') return this.closestLink
+        if (selector === '[data-blog-cta]') return this.closestBox
+        return null
+      }
+    }
+
+    const docListeners = new Map<string, Listener[]>()
+    const navigated: string[] = []
+    let resolveReadyA!: () => void
+    let readyCall = 0
+
+    const fakeDoc = {
+      addEventListener: (type: string, fn: Listener) => {
+        const list = docListeners.get(type) ?? []
+        list.push(fn)
+        docListeners.set(type, list)
+      },
+    }
+    const fakeWindow = {
+      location: {
+        pathname: '/blog/sample-post/',
+        assign: (url: string) => navigated.push(url),
+      },
+      posthog: {
+        __loaded: false,
+        capture: () => {},
+      },
+      capgoThirdParty: {
+        ready: () => {
+          readyCall += 1
+          if (readyCall === 1) {
+            return new Promise<void>((resolve) => {
+              resolveReadyA = resolve
+            })
+          }
+          return Promise.resolve()
+        },
+      },
+    }
+
+    new Function('document', 'window', 'Element', js)(fakeDoc, fakeWindow, FakeEl)
+    const clickHandler = docListeners.get('click')![0]
+
+    // Non-Element target (e.g. Text node) must not throw
+    clickHandler({ target: { nodeType: 3 }, button: 0, preventDefault() {} })
+    expect(navigated).toEqual([])
+
+    const box = new FakeEl()
+    box.dataset.blogCta = 'sidebar'
+    box.dataset.ctaId = 'cta-1'
+
+    const linkA = new FakeEl()
+    linkA.href = 'https://capgo.app/register?a=1'
+    linkA.closestLink = linkA
+    linkA.closestBox = box
+
+    const linkB = new FakeEl()
+    linkB.href = 'https://capgo.app/pricing?b=2'
+    linkB.closestLink = linkB
+    linkB.closestBox = box
+
+    clickHandler({ target: linkA, button: 0, preventDefault() {} })
+    // A Ctrl-click (new tab) must NOT cancel the pending same-tab navigation for linkA
+    clickHandler({ target: linkB, button: 0, ctrlKey: true, preventDefault() {} })
+    clickHandler({ target: linkB, button: 0, preventDefault() {} })
+
+    // Wait for B's ready() promise microtask, then resolve stale A
+    await new Promise((r) => setTimeout(r, 10))
+    resolveReadyA()
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(navigated).toEqual(['https://capgo.app/pricing?b=2'])
+
+    // Verify a standalone plain click + Ctrl-click completes the original plain click navigation
+    navigated.length = 0
+    readyCall = 0
+    clickHandler({ target: linkA, button: 0, preventDefault() {} })
+    clickHandler({ target: linkA, button: 0, ctrlKey: true, preventDefault() {} })
+    resolveReadyA()
+    await new Promise((r) => setTimeout(r, 10))
+    expect(navigated).toEqual(['https://capgo.app/register?a=1'])
+  })
+
+  it('AskAiSection falls back to defaultPrompt when cleared and maintains roving tabindex on radio buttons', async () => {
+    const scriptSource = extractLastScript('src/components/AskAiSection.astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    const prompt = new FakeDomElement()
+    prompt.value = 'Explain Capgo live updates'
+    const submit = new FakeDomElement()
+    const label = new FakeDomElement()
+    label.textContent = 'Ask ChatGPT'
+
+    const chatgpt = new FakeDomElement()
+    chatgpt.dataset.name = 'ChatGPT'
+    chatgpt.dataset.url = 'https://chatgpt.com/?q='
+    chatgpt.setAttribute('aria-checked', 'true')
+    chatgpt.setAttribute('tabindex', '0')
+
+    const claude = new FakeDomElement()
+    claude.dataset.name = 'Claude'
+    claude.dataset.url = 'https://claude.ai/new?q='
+    claude.setAttribute('aria-checked', 'false')
+    claude.setAttribute('tabindex', '-1')
+
+    const root = new FakeDomElement()
+    root.querySelector = (selector: string) => {
+      if (selector === '[data-ask-ai-prompt]') return prompt
+      if (selector === '[data-ask-ai-submit]') return submit
+      if (selector === '[data-ask-ai-label]') return label
+      return null
+    }
+    root.querySelectorAll = (selector: string) => (selector === '[data-ask-ai-provider]' ? [chatgpt, claude] : [])
+
+    new Function('document', js)({
+      querySelectorAll: (selector: string) => (selector === '[data-ask-ai]' ? [root] : []),
+    })
+
+    // Clearing textarea falls back to defaultPrompt instead of empty ?q=
+    prompt.value = '   '
+    await prompt.dispatch('input')
+    expect(submit.href).toBe('https://chatgpt.com/?q=' + encodeURIComponent('Explain Capgo live updates'))
+
+    // ArrowRight selects Claude, updates roving tabindex, and keeps non-empty fallback href
+    await chatgpt.dispatch('keydown', { key: 'ArrowRight', preventDefault() {} })
+    expect(claude.focused).toBe(true)
+    expect(claude.getAttribute('aria-checked')).toBe('true')
+    expect(claude.getAttribute('tabindex')).toBe('0')
+    expect(chatgpt.getAttribute('tabindex')).toBe('-1')
+    expect(submit.href).toBe('https://claude.ai/new?q=' + encodeURIComponent('Explain Capgo live updates'))
+  })
+
+  it('YouTubeFacade ignores modified/non-primary clicks and empty data-src without destroying fallback link', async () => {
+    const scriptSource = extractLastScript('src/components/YouTubeFacade.astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    const link = new FakeDomElement()
+    const facade = new FakeDomElement()
+    facade.dataset.src = 'https://www.youtube-nocookie.com/embed/abc?autoplay=1'
+    facade.dataset.title = 'Demo video'
+    facade.children = [link]
+    facade.querySelector = (selector: string) => (selector === 'a' ? link : null)
+
+    const emptyLink = new FakeDomElement()
+    const emptyFacade = new FakeDomElement()
+    emptyFacade.dataset.src = '   '
+    emptyFacade.children = [emptyLink]
+    emptyFacade.querySelector = (selector: string) => (selector === 'a' ? emptyLink : null)
+
+    const fakeDoc = {
+      querySelectorAll: (selector: string) => (selector === '[data-yt-facade]' ? [facade, emptyFacade] : []),
+      createElement: () => new FakeDomElement(),
+    }
+
+    new Function('document', js)(fakeDoc)
+
+    // Modified click (metaKey) and middle click (button: 1) must NOT preventDefault or replace fallback link
+    let prevented = false
+    await link.dispatch('click', {
+      button: 0,
+      metaKey: true,
+      preventDefault: () => {
+        prevented = true
+      },
+    })
+    await link.dispatch('click', {
+      button: 1,
+      preventDefault: () => {
+        prevented = true
+      },
+    })
+    expect(prevented).toBe(false)
+    expect(facade.children).toEqual([link])
+
+    // Empty data-src must NOT preventDefault or destroy fallback link
+    await emptyLink.dispatch('click', {
+      button: 0,
+      preventDefault: () => {
+        prevented = true
+      },
+    })
+    expect(prevented).toBe(false)
+    expect(emptyFacade.children).toEqual([emptyLink])
+
+    // Subsequent plain primary click STILL works (not broken by { once: true }) and mounts iframe
+    await link.dispatch('click', {
+      button: 0,
+      preventDefault: () => {
+        prevented = true
+      },
+    })
+    expect(prevented).toBe(true)
+    expect(facade.children).toHaveLength(1)
+    expect((facade.children[0] as any).src).toBe('https://www.youtube-nocookie.com/embed/abc?autoplay=1')
+    expect(facade.children[0].focused).toBe(true)
   })
 })

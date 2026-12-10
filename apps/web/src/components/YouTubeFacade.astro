@@ -30,22 +30,23 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-yt-facade]').forEach((facade) => {
-    // The link opens YouTube without JavaScript; with JavaScript, play inline instead.
-    facade.querySelector('a')?.addEventListener(
-      'click',
-      (event) => {
-        event.preventDefault()
-        const iframe = document.createElement('iframe')
-        iframe.src = facade.dataset.src ?? ''
-        iframe.title = facade.dataset.title ?? ''
-        iframe.className = facade.dataset.iframeClass ?? 'h-full w-full'
-        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin'
-        iframe.allowFullscreen = true
-        facade.replaceChildren(iframe)
-        iframe.focus()
-      },
-      { once: true },
-    )
+    const link = facade.querySelector('a')
+    if (!link) return
+    // The link opens YouTube without JavaScript; with JavaScript, play inline on plain primary click.
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const src = facade.dataset.src?.trim()
+      if (!src) return
+      event.preventDefault()
+      const iframe = document.createElement('iframe')
+      iframe.src = src
+      iframe.title = facade.dataset.title ?? ''
+      iframe.className = facade.dataset.iframeClass ?? 'h-full w-full'
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+      iframe.allowFullscreen = true
+      facade.replaceChildren(iframe)
+      iframe.focus()
+    })
   })
 </script>

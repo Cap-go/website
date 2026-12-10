@@ -1,9 +1,9 @@
 import fg from 'fast-glob'
+import { LinkifyIt } from 'linkify-it'
 import fs from 'node:fs/promises'
-import * as linkifyIt from 'linkify-it'
 
-const LinkifyCtor = linkifyIt.default ?? linkifyIt
-const linkify = new LinkifyCtor()
+const linkify = new LinkifyIt()
+export const IMAGE_CHECK_TIMEOUT_MS = 15_000
 
 async function extractImageUrlsFromDir() {
   const allUrls = new Set()
@@ -32,9 +32,22 @@ async function extractImageUrlsFromDir() {
   return [...allUrls]
 }
 
-async function checkImagesInSrcFolder() {
+export async function checkImageUrl(url, fetcher = fetch) {
+  let res = await fetcher(url, { method: 'HEAD', signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS) })
+  if (res.status === 405 || res.status === 501) {
+    await res.body?.cancel?.().catch(() => {})
+    res = await fetcher(url, { method: 'GET', signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS) })
+  }
+  await res.body?.cancel?.().catch(() => {})
+  return res.status
+}
+
+export async function checkImagesInSrcFolder({ extractUrls = extractImageUrlsFromDir, fetcher = fetch } = {}) {
   try {
-    const imageUrls = await extractImageUrlsFromDir()
+    const imageUrls = await extractUrls()
+    if (imageUrls.length === 0) {
+      throw new Error('No image URLs found to check')
+    }
     const batchSize = 50
     const brokenUrls = []
     console.log('Total unique image links to check:', imageUrls.length)
@@ -42,10 +55,10 @@ async function checkImagesInSrcFolder() {
       const batch = imageUrls.slice(i, i + batchSize)
       const batchPromises = batch.map(async (url) => {
         try {
-          const res = await fetch(url, { method: 'HEAD' })
-          if (res.status >= 400) {
-            brokenUrls.push({ url, status: res.status })
-            console.log(`${res.status}: ${url}`)
+          const status = await checkImageUrl(url, fetcher)
+          if (status >= 400) {
+            brokenUrls.push({ url, status })
+            console.log(`${status}: ${url}`)
           }
         } catch {
           brokenUrls.push({ url, status: 'network_error' })
@@ -58,10 +71,14 @@ async function checkImagesInSrcFolder() {
       console.error(`Found ${brokenUrls.length} broken image URL(s).`)
       process.exitCode = 1
     }
+    return brokenUrls
   } catch (error) {
     console.error('Error processing images:', error)
     process.exitCode = 1
+    return []
   }
 }
 
-checkImagesInSrcFolder()
+if (import.meta.main) {
+  await checkImagesInSrcFolder()
+}

@@ -687,23 +687,36 @@ const secondaryButtonClass =
 </Layout>
 
 <script>
+  import { copyTextToClipboard } from '../../../../shared/clipboard.client'
+
   document.querySelectorAll<HTMLButtonElement>('[data-plugin-copy]').forEach((button) => {
+    const originalLabel = button.textContent?.trim() || 'Copy'
     let resetTimer: number | undefined
+    let copySeq = 0
 
     button.addEventListener('click', async () => {
       const value = button.dataset.pluginCopy
       if (!value) return
 
+      const seq = ++copySeq
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
+      }
+
       try {
-        await navigator.clipboard.writeText(value)
+        await copyTextToClipboard(value)
+        if (seq !== copySeq) return
         button.textContent = 'Copied'
       } catch {
+        if (seq !== copySeq) return
         button.textContent = 'Copy failed'
       }
 
-      if (resetTimer) window.clearTimeout(resetTimer)
       resetTimer = window.setTimeout(() => {
-        button.textContent = 'Copy'
+        if (seq !== copySeq) return
+        button.textContent = originalLabel
+        resetTimer = undefined
       }, 1800)
     })
   })

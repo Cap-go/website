@@ -30,13 +30,14 @@ function frameworkLabel(id: InstallTabPanel['id']) {
         data-tab={panel.id}
         role="tab"
         aria-selected={panel.defaultVisible ? 'true' : 'false'}
+        tabindex={panel.defaultVisible ? '0' : '-1'}
       >
         {frameworkLabel(panel.id)}
       </button>
     ))}
   </div>
   {panels.map((panel) => (
-    <div class:list={[isWeb ? 'p-4' : 'tc-install-panel', { hidden: !panel.defaultVisible }]} data-panel={panel.id} role="tabpanel">
+    <div class:list={[isWeb ? 'p-4' : 'tc-install-panel', { hidden: !panel.defaultVisible }]} data-panel={panel.id} role="tabpanel" hidden={!panel.defaultVisible}>
       <p class:list={[{ 'text-sm text-gray-300': isWeb }]}>{panel.description}</p>
       <ul class:list={[{ 'mt-3 flex flex-col gap-2': isWeb }]}>
         {panel.commands.map((command) => (
@@ -82,9 +83,8 @@ function frameworkLabel(id: InstallTabPanel['id']) {
 <script>
   import { bindTailwindCapacitorInstallTabs } from '../tailwindCapacitorInstallTabs.client'
 
-  const root = document.querySelector('[data-tc-install-tabs]')
-  if (root instanceof HTMLElement) {
+  document.querySelectorAll<HTMLElement>('[data-tc-install-tabs]').forEach((root) => {
     const variant = root.dataset.tcVariant === 'docs' ? 'docs' : 'web'
     bindTailwindCapacitorInstallTabs(root, variant)
-  }
+  })
 </script>
