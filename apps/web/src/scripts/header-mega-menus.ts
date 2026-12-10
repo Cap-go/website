@@ -111,7 +111,8 @@ export function initDesktopMegaMenus(doc: Document = document): void {
 
   doc.addEventListener('keydown', (event) => {
     if ((event as KeyboardEvent).key !== 'Escape') return
-    const activeEntry = entries.find((entry) => isMenuOpen(entry) || isNodeInside(entry.root, doc.activeElement))
+    const focusedEntry = entries.find((entry) => isNodeInside(entry.root, doc.activeElement) && isMenuOpen(entry))
+    const activeEntry = focusedEntry ?? entries.find((entry) => isMenuOpen(entry))
     if (!activeEntry) return
     const hadFocusInside = isNodeInside(activeEntry.root, doc.activeElement)
     closeMenu(activeEntry, { dismiss: true, restoreFocus: hadFocusInside })

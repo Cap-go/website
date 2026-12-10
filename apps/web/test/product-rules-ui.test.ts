@@ -563,6 +563,11 @@ describe('desktop header mega menus and SolutionsMegaMenu roving tabindex', () =
       activeElement = products.trigger
       void products.root.dispatch('focusin')
     }
+    solutions.trigger.focus = () => {
+      solutions.trigger.focused = true
+      activeElement = solutions.trigger
+      void solutions.root.dispatch('focusin')
+    }
 
     const fakeDoc = {
       get activeElement() {
@@ -624,6 +629,27 @@ describe('desktop header mega menus and SolutionsMegaMenu roving tabindex', () =
     expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
     expect(products.root.hasAttribute('data-dismissed')).toBe(false)
     expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    // Pointer hovering Products while keyboard focus is inside Solutions: Escape closes focused Solutions first and restores focus to its trigger
+    await solutions.root.dispatch('pointerleave', { pointerType: 'mouse' })
+    await products.root.dispatch('pointerenter', { pointerType: 'mouse' })
+    activeElement = solutions.innerLink
+    await products.root.dispatch('focusout', { relatedTarget: solutions.innerLink })
+    await solutions.root.dispatch('focusin')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    solutions.trigger.focused = false
+    await dispatchDoc('keydown', { key: 'Escape' })
+    expect(solutions.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(solutions.trigger.focused).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+
+    // A second Escape closes the remaining hovered Products menu
+    await dispatchDoc('keydown', { key: 'Escape' })
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('SolutionsMegaMenu manages roving tabindex and Arrow/Home/End keyboard navigation', async () => {

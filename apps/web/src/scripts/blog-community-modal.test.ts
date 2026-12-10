@@ -103,6 +103,7 @@ interface SetupOptions {
   fetchImpl?: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
   turnstileWaitMs?: number
   turnstilePollMs?: number
+  tokenDelayMs?: number
   requestTimeoutMs?: number
 }
 
@@ -189,12 +190,13 @@ function setupModal(options: SetupOptions = {}) {
           render: (_container: HTMLElement, opts: { callback?: (token: string) => void }) => {
             if (options.turnstileMode === 'render-throw') throw new Error('render boom')
             renderedCallback = opts.callback
+            const tokenDelayMs = options.tokenDelayMs ?? 15
             if (options.turnstileMode === 'delayed-callback') {
-              setTimeout(() => renderedCallback?.('callback-token'), 15)
+              setTimeout(() => renderedCallback?.('callback-token'), tokenDelayMs)
             } else if (options.turnstileMode === 'delayed-poll') {
               setTimeout(() => {
                 currentToken = 'polled-token'
-              }, 15)
+              }, tokenDelayMs)
             }
             return 'widget-1'
           },
@@ -412,7 +414,8 @@ describe('blog-community-modal', () => {
     let observedAbortedOnFetch = true
     const delayed = setupModal({
       turnstileMode: 'delayed-callback',
-      turnstileWaitMs: 100,
+      tokenDelayMs: 60,
+      turnstileWaitMs: 120,
       requestTimeoutMs: 40,
       fetchImpl: async (_url, init) => {
         observedAbortedOnFetch = Boolean(init?.signal?.aborted)
