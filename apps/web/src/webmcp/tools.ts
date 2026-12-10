@@ -235,7 +235,7 @@ export const startSignup = defineTool<SignupPrefill>({
   source: 'merchant_authored',
   intent: 'act',
   description:
-    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the visitor must choose a password, pass the captcha, and press the submit button themselves. Returns the signup URL and which fields were prefilled.',
+    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the default form uses email-only passwordless signup (setting a password is optional), and the visitor must complete the captcha and press the submit button themselves. Returns the signup URL and which fields were prefilled.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -245,7 +245,8 @@ export const startSignup = defineTool<SignupPrefill>({
   },
   async execute(prefill) {
     const url = new URL(localePath('/register/'), location.origin)
-    const nextStep = 'Visitor must enter a password, complete the captcha, and submit the form.'
+    const nextStep =
+      'Visitor must review or enter their email (email-only passwordless signup is the default; setting a password is optional), complete the captcha, and submit the form.'
     if (document.getElementById('registerForm')) {
       return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill(prefill), nextStep }
     }

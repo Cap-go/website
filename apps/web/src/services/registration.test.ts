@@ -44,6 +44,28 @@ test('registration posts nameless signup, CAPTCHA, device and referral fields to
   })
 })
 
+test('passwordless registration posts trimmed email, passwordless flag, and metadata without a password', async () => {
+  const requests: { url: string; options: RequestInit }[] = []
+  const { registerUser } = client(async (url, options) => {
+    requests.push({ url: String(url), options: options! })
+    return Response.json(session)
+  })
+  expect(
+    await registerUser({
+      email: ' signup@example.com ',
+      passwordless: true,
+      captcha_token: 'captcha',
+      registration_device_type: 'desktop',
+    }),
+  ).toEqual(session)
+  expect(JSON.parse(String(requests[0].options.body))).toEqual({
+    email: 'signup@example.com',
+    passwordless: true,
+    captcha_token: 'captcha',
+    registration_device_type: 'desktop',
+  })
+})
+
 test('API errors preserve their code and incomplete success responses cannot redirect', async () => {
   for (const [status, response, code] of [
     [409, { error: 'email_exists', message: 'User already registered' }, 'email_exists'],

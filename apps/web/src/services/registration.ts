@@ -1,8 +1,7 @@
 import { getBaseApiUrl } from '@/config/urls'
 
-export interface RegisterUserInput {
+export interface RegisterUserMetadata {
   email: string
-  password: string
   captcha_token?: string
   ref?: string
   signup_source?: string
@@ -21,6 +20,18 @@ export interface RegisterUserInput {
   registration_os?: string
   registration_browser?: string
 }
+
+export interface RegisterPasswordUserInput extends RegisterUserMetadata {
+  password: string
+  passwordless?: false
+}
+
+export interface RegisterPasswordlessUserInput extends RegisterUserMetadata {
+  passwordless: true
+  password?: never
+}
+
+export type RegisterUserInput = RegisterPasswordUserInput | RegisterPasswordlessUserInput
 
 export interface RegisterUserResult {
   user: { id: string }

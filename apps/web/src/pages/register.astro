@@ -7,6 +7,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import 'toastify-js/src/toastify.css'
 import { capgoReviews, hasRealAvatar } from '@/config/productTestimonials'
 import { customerApps } from '@/config/customerApps'
+import { getBaseApiUrl } from '@/config/urls'
 import PayAsYouGoCopy from '@/components/pricing/PayAsYouGoCopy.astro'
 
 // Static pages read the CI secret at build time; import.meta.env only exposes .env-file values here.
@@ -59,6 +60,10 @@ const initialsOf = (name: string) =>
     .join('')
 const pricingUrl = getRelativeLocaleUrl(Astro.locals.locale, 'pricing')
 const registerCanonical = new URL(getRelativeLocaleUrl(Astro.locals.locale, 'register'), Astro.site ?? Astro.url.origin).toString()
+const githubSignupUrl = new URL(`${getBaseApiUrl().replace(/\/$/, '')}/private/console/auth/authorize`, Astro.site ?? Astro.url.origin)
+githubSignupUrl.searchParams.set('provider', 'github')
+githubSignupUrl.searchParams.set('redirect_to', 'https://console.capgo.app/login/?to=/app')
+const githubSignupHref = githubSignupUrl.toString()
 const content = {
   title,
   description,
@@ -141,6 +146,12 @@ const content = {
             <span id="registerBillingMonthly" hidden>
               {m.register_billing_monthly({}, { locale: Astro.locals.locale })}
             </span>
+            <span id="registerPasswordModeLabel" hidden>
+              Sign up with a password instead
+            </span>
+            <span id="registerPasswordlessModeLabel" hidden>
+              Sign up without a password (faster)
+            </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
@@ -155,7 +166,7 @@ const content = {
                 placeholder={m.email_placeholder({}, { locale: Astro.locals.locale })}
               />
             </div>
-            <div>
+            <div id="password-section" hidden>
               <div class="flex items-center justify-between gap-2">
                 <label for="password" class="block text-sm font-medium text-slate-300">
                   {m.password_label({}, { locale: Astro.locals.locale })}
@@ -176,7 +187,6 @@ const content = {
                   autocomplete="new-password"
                   passwordrules="minlength: 6; required: lower; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
                   aria-describedby="password-requirements"
-                  required
                   class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                   placeholder={m.password_placeholder({}, { locale: Astro.locals.locale })}
                 />
@@ -227,6 +237,16 @@ const content = {
                 {m.register_password_generated_hint({}, { locale: Astro.locals.locale })}
               </p>
             </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <p id="passwordless-hint">No password needed — sign in anytime with a 1-click email link, or set one later in Settings.</p>
+              <button
+                type="button"
+                id="password-mode-toggle"
+                class="font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Sign up with a password instead
+              </button>
+            </div>
             {enableCaptcha && (
               <div>
                 <div
@@ -265,6 +285,25 @@ const content = {
             >
               {m.sign_up_button({}, { locale: Astro.locals.locale })}
             </button>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+              <span>or</span>
+              <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+            </div>
+            <a
+              id="github-signup-btn"
+              href={githubSignupHref}
+              class="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 text-[15px] font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101216] focus-visible:outline-none"
+            >
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+              <span>Continue with GitHub</span>
+            </a>
             <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
               <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
             </p>
@@ -386,8 +425,239 @@ const content = {
 </style>
 
 <script>
+  import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
+  import { RegisterApiError, registerUser } from '@/services/registration'
+  import { getRegistrationDevice } from '@/services/registration-device'
+  import Toastify from 'toastify-js'
   import '@/scripts/register'
   import { initCurrency } from '@/scripts/currency'
+
+  const githubSignupBtn = document.getElementById('github-signup-btn') as HTMLAnchorElement | null
+  if (githubSignupBtn) {
+    githubSignupBtn.addEventListener('click', () => {
+      try {
+        ;(window as any).posthog?.capture('website_signup_submit', { signup_auth_method: 'github' })
+      } catch {}
+    })
+  }
+
+  // Passwordless-first registration: hide the password field by default and submit email-only
+  // to POST /auth/register (which creates an immediate session). Clicking the toggle reveals
+  // the password field and falls through to @/scripts/register.
+  const form = document.getElementById('registerForm') as HTMLFormElement | null
+  const emailInput = document.getElementById('email') as HTMLInputElement | null
+  const passwordSection = document.getElementById('password-section') as HTMLElement | null
+  const passwordInput = document.getElementById('password') as HTMLInputElement | null
+  const passwordlessHint = document.getElementById('passwordless-hint') as HTMLElement | null
+  const passwordModeToggle = document.getElementById('password-mode-toggle') as HTMLButtonElement | null
+  const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null
+  const submitStatus = document.getElementById('registerStatus')
+  const emailExistsAlert = document.getElementById('email-exists-alert') as HTMLElement | null
+
+  let passwordlessMode = true
+  let isSubmittingPasswordless = false
+  const defaultSubmitLabel = submitButton?.textContent ?? ''
+
+  function isRegistrationBusy(): boolean {
+    return isSubmittingPasswordless || Boolean(submitButton?.disabled)
+  }
+
+  function syncPasswordModeToggleDisabled() {
+    if (passwordModeToggle) {
+      passwordModeToggle.disabled = isRegistrationBusy()
+    }
+  }
+
+  if (submitButton && passwordModeToggle && typeof MutationObserver !== 'undefined') {
+    const submitButtonObserver = new MutationObserver(() => {
+      syncPasswordModeToggleDisabled()
+    })
+    submitButtonObserver.observe(submitButton, { attributes: true, attributeFilter: ['disabled'] })
+    syncPasswordModeToggleDisabled()
+  }
+
+  function getPageText(id: string): string | undefined {
+    return document.getElementById(id)?.textContent?.trim() || undefined
+  }
+
+  function setBusyLabel(text: string | undefined) {
+    if (!submitButton || !text) return
+    submitButton.textContent = text
+    submitButton.setAttribute('aria-busy', 'true')
+    if (submitStatus) submitStatus.textContent = text
+  }
+
+  function clearBusyLabel() {
+    if (!submitButton) return
+    if (defaultSubmitLabel) submitButton.textContent = defaultSubmitLabel
+    submitButton.removeAttribute('aria-busy')
+    if (submitStatus) submitStatus.textContent = ''
+  }
+
+  function getTurnstileToken(): string | undefined {
+    if (!(window as any).turnstile) return undefined
+    try {
+      return (window as any).turnstile.getResponse() as string
+    } catch {
+      return undefined
+    }
+  }
+
+  async function waitForTurnstileToken(): Promise<string | undefined> {
+    for (let waited = 0; !getTurnstileToken() && waited < 10_000; waited += 250) {
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
+    return getTurnstileToken()
+  }
+
+  async function sha256Hex(value: string): Promise<string> {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  }
+
+  async function trackOpenAIRegistration(userId: string | undefined, trimmedEmail: string) {
+    const oaiq = (window as any).oaiq
+    if (!oaiq) return
+    let eventId: string | undefined
+    try {
+      const user: Record<string, string> = {
+        email_sha256: await sha256Hex(trimmedEmail.toLowerCase()),
+      }
+      if (userId) {
+        user.external_id_sha256 = await sha256Hex(userId.trim())
+        eventId = `registration_${user.external_id_sha256}`
+      }
+      oaiq('init', { user })
+    } catch (error) {
+      console.error('OpenAI pixel user data error', error)
+    }
+    if (eventId) oaiq('measure', 'registration_completed', { type: 'customer_action' }, { event_id: eventId })
+    else oaiq('measure', 'registration_completed', { type: 'customer_action' })
+  }
+
+  passwordModeToggle?.addEventListener('click', () => {
+    if (isRegistrationBusy()) return
+    passwordlessMode = !passwordlessMode
+    if (passwordSection) passwordSection.hidden = passwordlessMode
+    if (passwordlessHint) passwordlessHint.hidden = !passwordlessMode
+    if (passwordInput) {
+      passwordInput.required = !passwordlessMode
+      if (passwordlessMode) {
+        // Reset value, masked input type, eye toggle state, generated-password hint, and rules together in @/scripts/register.
+        passwordInput.dispatchEvent(new CustomEvent('capgo-password-reset'))
+      } else {
+        passwordInput.focus()
+      }
+    }
+    if (passwordModeToggle) {
+      passwordModeToggle.textContent = passwordlessMode
+        ? getPageText('registerPasswordModeLabel') || 'Sign up with a password instead'
+        : getPageText('registerPasswordlessModeLabel') || 'Sign up without a password (faster)'
+    }
+  })
+
+  form?.addEventListener(
+    'submit',
+    async (e) => {
+      if (!passwordlessMode) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (isSubmittingPasswordless || submitButton?.disabled || !emailInput || !submitButton) return
+
+      ;(window as any).posthog?.capture('website_signup_submit', { signup_auth_method: 'passwordless' })
+      if (emailExistsAlert) emailExistsAlert.hidden = true
+
+      const trimmedEmail = emailInput.value.trim()
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        emailInput.setAttribute('aria-invalid', 'true')
+        emailInput.focus()
+        Toastify({
+          text: getPageText('registerInvalidEmail') || 'Enter a valid email address, for example name@company.com.',
+          style: { background: '#e7000b' },
+        }).showToast()
+        return
+      }
+      emailInput.removeAttribute('aria-invalid')
+
+      isSubmittingPasswordless = true
+      submitButton.disabled = true
+      syncPasswordModeToggleDisabled()
+      setBusyLabel(getPageText('registerSubmitting'))
+
+      const captchaWidget = document.querySelector('.cf-turnstile')
+      const captchaToken = captchaWidget ? await waitForTurnstileToken() : getTurnstileToken()
+      if (captchaWidget && !captchaToken) {
+        isSubmittingPasswordless = false
+        submitButton.disabled = false
+        syncPasswordModeToggleDisabled()
+        clearBusyLabel()
+        ;(window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'captcha_missing' })
+        ;(captchaWidget as HTMLElement).scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+        Toastify({
+          text: form.dataset.captchaRequired || 'Check “Verify you are human” above, then try again.',
+          style: { background: '#e7000b' },
+        }).showToast()
+        return
+      }
+
+      let user
+      try {
+        const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
+        user = await registerUser({
+          ...device,
+          ...getSignupUserMetadataForRegistration(),
+          email: trimmedEmail,
+          passwordless: true,
+          captcha_token: captchaToken || undefined,
+        })
+      } catch (error) {
+        isSubmittingPasswordless = false
+        submitButton.disabled = false
+        syncPasswordModeToggleDisabled()
+        clearBusyLabel()
+        ;(window as any).turnstile?.reset?.()
+        const code = error instanceof RegisterApiError ? error.code : 'transport'
+        ;(window as any).posthog?.capture('website_signup_error', { stage: 'auth', code, signup_auth_method: 'passwordless' })
+        if ((code === 'email_exists' || code === 'user_already_exists') && emailExistsAlert) {
+          emailExistsAlert.hidden = false
+          return
+        }
+        Toastify({
+          text: code === 'transport' ? form.dataset.networkError || 'We could not reach Capgo. Please try again.' : (error as Error).message,
+          duration: code === 'transport' ? 8000 : 3000,
+          style: { background: '#e7000b' },
+        }).showToast()
+        return
+      }
+
+      setBusyLabel(getPageText('registerRedirecting'))
+      try {
+        await (window as any).capgoThirdParty?.ready(1500)
+        await trackOpenAIRegistration((user as any)?.user?.id, trimmedEmail)
+        if ((window as any).datafast) {
+          ;(window as any).datafast('signup', { email: trimmedEmail })
+        }
+        if ((window as any).posthog) {
+          ;(window as any).posthog.capture('user_signed_up', {
+            signup_confirmation: 'client',
+            signup_auth_method: 'passwordless',
+            email: trimmedEmail,
+            ...getSignupAttributionForEvents(),
+          })
+        }
+      } catch (error) {
+        console.error('Signup tracking failed', error)
+      }
+
+      const consoleUrl = new URL('https://console.capgo.app/login/')
+      consoleUrl.searchParams.set('access_token', user.session.access_token)
+      consoleUrl.searchParams.set('refresh_token', user.session.refresh_token)
+      consoleUrl.searchParams.set('to', '/app')
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      window.location.href = consoleUrl.toString()
+    },
+    true,
+  )
 
   // Show the starting price in the visitor's currency; it stays in USD if the prices endpoint is unavailable.
   initCurrency()
