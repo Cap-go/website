@@ -215,6 +215,7 @@ const smallCards = [
   type Snapshot = { live: Metrics | null; builder: Metrics | null }
   type Release = { repo: string; tag: string; url: string; publishedAt: string }
 
+  const TRANSPARENCY_FETCH_TIMEOUT_MS = 10_000
   const STORAGE_KEY = 'capgo:transparency-metrics'
   const section = document.querySelector<HTMLElement>('[data-transparency]')
   let current: Snapshot = { live: null, builder: null }
@@ -222,10 +223,18 @@ const smallCards = [
   async function loadJson(path: string | undefined): Promise<Metrics | null> {
     if (!path) return null
     try {
-      const response = await fetch(path, { headers: { Accept: 'application/json' } })
+      const response = await fetch(path, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(TRANSPARENCY_FETCH_TIMEOUT_MS),
+      })
       if (!response.ok) return null
       const data = (await response.json()) as Metrics
-      return typeof data.success_rate === 'number' && typeof data.updated_at === 'string' ? data : null
+      return typeof data.success_rate === 'number'
+        && Number.isFinite(data.success_rate)
+        && typeof data.updated_at === 'string'
+        && Number.isFinite(Date.parse(data.updated_at))
+        ? data
+        : null
     } catch {
       return null
     }
@@ -358,10 +367,23 @@ const smallCards = [
     const path = section?.dataset.releasesEndpoint
     if (!path) return
     try {
-      const response = await fetch(path, { headers: { Accept: 'application/json' } })
+      const response = await fetch(path, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(TRANSPARENCY_FETCH_TIMEOUT_MS),
+      })
       if (!response.ok) return
       const data = (await response.json()) as { releases?: Release[] }
-      if (Array.isArray(data.releases)) renderReleases(data.releases.filter((release) => release && typeof release.tag === 'string' && typeof release.url === 'string' && typeof release.publishedAt === 'string'))
+      if (Array.isArray(data.releases))
+        renderReleases(
+          data.releases.filter(
+            (release) =>
+              release &&
+              typeof release.tag === 'string' &&
+              typeof release.url === 'string' &&
+              typeof release.publishedAt === 'string' &&
+              Number.isFinite(Date.parse(release.publishedAt)),
+          ),
+        )
     } catch {
       // Keep the build-time snapshot when the feed is unreachable.
     }
@@ -388,15 +410,19 @@ const smallCards = [
     const initial = { live: newest(embedded?.live, stored?.live), builder: newest(embedded?.builder, stored?.builder) }
     if (initial.live || initial.builder) render(initial)
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect()
-          hydrate()
-        }
-      },
-      { rootMargin: '400px' },
-    )
-    observer.observe(section)
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect()
+            hydrate()
+          }
+        },
+        { rootMargin: '400px' },
+      )
+      observer.observe(section)
+    } else {
+      hydrate()
+    }
   }
 </script>

@@ -1,12 +1,12 @@
 {
   "repositoryCount": 144,
   "contributorCount": 623,
-  "versionCount": 17444,
-  "releaseCount": 8800,
+  "versionCount": 17457,
+  "releaseCount": 8813,
   "closedIssueCount": 1844,
-  "mergedPullRequestCount": 11063,
-  "resolvedItemCount": 12907,
-  "totalStars": 3260,
+  "mergedPullRequestCount": 11087,
+  "resolvedItemCount": 12931,
+  "totalStars": 3261,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -21,10 +21,10 @@
       "url": "https://github.com/Cap-go/capacitor-native-navigation",
       "stars": 47,
       "contributors": 5,
-      "versionTags": 83,
-      "releases": 79,
+      "versionTags": 84,
+      "releases": 80,
       "closedIssues": 18,
-      "mergedPullRequests": 84
+      "mergedPullRequests": 85
     },
     "Cap-go/capacitor-native-map": {
       "url": "https://github.com/Cap-go/capacitor-native-map",
@@ -93,10 +93,10 @@
       "url": "https://github.com/Cap-go/capacitor-camera-preview",
       "stars": 52,
       "contributors": 52,
-      "versionTags": 432,
-      "releases": 138,
+      "versionTags": 433,
+      "releases": 139,
       "closedIssues": 95,
-      "mergedPullRequests": 323
+      "mergedPullRequests": 324
     },
     "Cap-go/capacitor-calendar": {
       "url": "https://github.com/Cap-go/capacitor-calendar",
@@ -138,19 +138,19 @@
       "url": "https://github.com/Cap-go/capacitor-updater",
       "stars": 892,
       "contributors": 55,
-      "versionTags": 803,
-      "releases": 245,
+      "versionTags": 804,
+      "releases": 246,
       "closedIssues": 276,
-      "mergedPullRequests": 581
+      "mergedPullRequests": 587
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6182,
-      "releases": 1928,
+      "versionTags": 6192,
+      "releases": 1938,
       "closedIssues": 424,
-      "mergedPullRequests": 3161
+      "mergedPullRequests": 3177
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -604,7 +604,7 @@
     },
     "Cap-go/capacitor-health": {
       "url": "https://github.com/Cap-go/capacitor-health",
-      "stars": 34,
+      "stars": 35,
       "contributors": 8,
       "versionTags": 119,
       "releases": 118,
