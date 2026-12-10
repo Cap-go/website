@@ -232,14 +232,14 @@ const comparisonRows = [
               <span class="title" id="demo-term-title">
                 npx @capgo/cli bundle releaseType
               </span>
-              <div class="demo-tabs">
-                <button id="demo-tab-release" class="demo-tab active" type="button">
+              <div class="demo-tabs" role="tablist" aria-label="CLI command examples">
+                <button id="demo-tab-release" class="demo-tab active" type="button" role="tab" aria-selected="true" aria-controls="demo-term-body">
                   Release
                 </button>
-                <button id="demo-tab-upload" class="demo-tab" type="button">
+                <button id="demo-tab-upload" class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-term-body">
                   Upload
                 </button>
-                <button id="demo-tab-build" class="demo-tab" type="button">
+                <button id="demo-tab-build" class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-term-body">
                   Build
                 </button>
               </div>
@@ -611,14 +611,20 @@ const comparisonRows = [
     }
 
     function restart() {
+      started = true
+      paused = false
       gen++
       const myGen = gen
-      if (timer) clearTimeout(timer)
+      if (timer !== null) {
+        clearTimeout(timer)
+        timer = null
+      }
       buf = ''
       stepIdx = 0
       script = makeScript()
       render()
-      setTimeout(() => {
+      timer = setTimeout(() => {
+        timer = null
         if (myGen === gen) next()
       }, 50)
     }
@@ -627,7 +633,9 @@ const comparisonRows = [
       el!.innerHTML = STATIC[mode]
     }
 
+    const replay = document.getElementById('demo-replay')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (replay) replay.hidden = true
       staticFallback()
       bindTabs(staticFallback)
       return
@@ -731,7 +739,6 @@ const comparisonRows = [
       }
     })
 
-    const replay = document.getElementById('demo-replay')
     if (replay) replay.addEventListener('click', restart)
 
     function bindTabs(onSwitch: () => void) {
@@ -745,6 +752,9 @@ const comparisonRows = [
         tabRelease?.classList.toggle('active', nextMode === 'release')
         tabUpload?.classList.toggle('active', nextMode === 'upload')
         tabBuild?.classList.toggle('active', nextMode === 'build')
+        tabRelease?.setAttribute('aria-selected', String(nextMode === 'release'))
+        tabUpload?.setAttribute('aria-selected', String(nextMode === 'upload'))
+        tabBuild?.setAttribute('aria-selected', String(nextMode === 'build'))
         if (title) title.textContent = TITLES[nextMode]
         onSwitch()
       }
@@ -754,25 +764,30 @@ const comparisonRows = [
     }
     bindTabs(restart)
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            paused = false
-            if (!started) {
-              started = true
-              const myGen = gen
-              setTimeout(() => {
-                if (myGen === gen) next()
-              }, 300)
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              paused = false
+              if (!started) {
+                started = true
+                const myGen = gen
+                timer = setTimeout(() => {
+                  timer = null
+                  if (myGen === gen) next()
+                }, 300)
+              }
+            } else {
+              paused = true
             }
-          } else {
-            paused = true
-          }
-        })
-      },
-      { threshold: 0.25 },
-    )
-    io.observe(el)
+          })
+        },
+        { threshold: 0.25 },
+      )
+      io.observe(el)
+    } else {
+      restart()
+    }
   })()
 </script>
