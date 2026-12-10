@@ -20,17 +20,17 @@ You do not need a computer, a terminal, Node.js or Xcode. A chat app such as Cla
 
 |                | Cloud terminal                                                                                                       |
 | -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| System         | Debian Linux container with Node.js 24, npm, npx, git and curl. 1/4 vCPU, 1 GiB memory, 4 GB disk.                 |
+| System         | Dedicated ephemeral Linux VM with Node.js 24, npm, npx, git and curl.                                                |
 | Working folder | `/workspace/project`. Paths in tool calls are relative to it.                                                        |
-| Network        | npm registry, GitHub, and the signed Capgo upload URLs only. Everything else is blocked.                             |
+| Access & auth  | Creator-locked session with `CAPGO_TOKEN` injected for `npx @capgo/cli` (dropped first on teardown).                 |
 | Session length | Ends after 10 minutes without a call, or at your plan's longest session (30 to 120 minutes).                         |
-| Files          | Deleted when the session ends. Push to GitHub (`capgo_terminal_git_push`) or upload a bundle to keep the work.       |
-| Commands       | `sh -c` as an unprivileged user, 120 seconds each, 256 KiB of output each. `sudo`, `su`, `mount` and similar are blocked. |
+| Files          | Deleted when the VM ends. Push to GitHub (`capgo_terminal_git_push`) or upload a bundle to keep the work.            |
+| Commands       | `sh -c` as the unprivileged `capgo` user (no `sudo` or Docker), 120 seconds each, 256 KiB of output each.            |
 | Concurrency    | 1 to 10 running sessions per organization, depending on the plan.                                                    |
 | Billing        | Whole minutes per session (rounded down, at least 1), from start until it ends. Counted against the plan, then credits. |
 | Access         | `app.build_native` on the app, the same permission as native builds and the cloud simulator.                         |
 
-Each session belongs to one app. Anyone in the organization with build access to that app can use it.
+Each session belongs to one app. Anyone in the organization with build access (`app.build_native`) to that app can start a session, while only the user who created an active session can run commands in it, sync git, or stop it.
 
 ## Plans and pricing
 
@@ -80,7 +80,7 @@ Each session belongs to one app. Anyone in the organization with build access to
 
 ## Ship from the terminal
 
-The sandbox holds no Capgo API key. The assistant uses the hosted MCP to get a signed upload URL, then sends the file from the terminal with `curl`. The URL works once, for that one upload.
+Each session injects the creator's Capgo API key as `CAPGO_TOKEN` (dropped first on teardown), so `npx @capgo/cli` works with your exact RBAC permissions, and you can also upload bundles or build archives via one-time signed URLs from the hosted MCP.
 
 <Tabs>
 <TabItem label="Live update">
@@ -173,11 +173,11 @@ curl -s https://api.capgo.app/build/terminal/<session_id>/command \
 
 ## Security
 
-- Each session runs in its own container. Nothing is shared between sessions or organizations.
-- Outbound traffic goes through an allowlist: `registry.npmjs.org`, `github.com`, `codeload.github.com`, `objects.githubusercontent.com`, and the Capgo storage and builder hosts that serve signed upload URLs.
-- The sandbox never receives your Capgo API key or OAuth token. Upload URLs are signed for one file and expire.
+- Each session runs in its own ephemeral Linux VM. Nothing is shared between sessions or organizations, and only the user who created the session can run commands or sync git.
+- Commands run as the unprivileged `capgo` user with no `sudo` and no Docker access.
+- Your Capgo API key is injected only for that session's commands as `CAPGO_TOKEN` and dropped first on teardown; your GitHub Code Sync token is stored AES-256-GCM encrypted and exposed only to root `git`, never to chat, MCP, or unprivileged commands.
 - Permission checks, rate limits and audit logs are the same as for the public API with your key.
-- The container is destroyed when the session ends. If the destroy fails, Capgo retries until it succeeds.
+- The VM is destroyed when the session ends. If the destroy fails, Capgo retries until it succeeds.
 
 ## Related
 

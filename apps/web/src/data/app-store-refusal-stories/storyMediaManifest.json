@@ -468,5 +468,20 @@
   "internal-app-for-100-employees-rejected-under-3-2-unlisted-request-13-days-no-answer": null,
   "ipad-crash-rejection-after-13-days-no-crash-logs-new-build-13-more-days-in-review": null,
   "demo-credentials-in-app-store-connect-did-not-sign-in-2-1-reviewer-stuck-at-login": null,
-  "update-three-weeks-waiting-for-review-expedite-and-email-silent-phone-escalation-after-hours": null
+  "update-three-weeks-waiting-for-review-expedite-and-email-silent-phone-escalation-after-hours": null,
+  "solo-safety-app-six-rejections-17-builds-two-months-ipad-crash-background-modes-eula-maybe-later-button": null,
+  "first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review.webp",
+    "alt": "App Store Connect app row with the app icon and name redacted, showing iOS 1.0 Waiting for Review",
+    "width": 666,
+    "height": 280
+  },
+  "eight-ai-built-apps-in-a-month-four-rejected-4-3-lack-of-differentiation-then-next-app-approved-in-two-hours": null,
+  "same-account-update-approved-in-53-minutes-while-new-app-rejected-after-12-days-then-waiting-again": {
+    "src": "/app-store-refusal-horror-story/screenshots/same-account-update-approved-in-53-minutes-while-new-app-rejected-after-12-days-then-waiting-again.webp",
+    "alt": "Review status timeline for a new app: In Review on 17 Nov, Rejected on 29 Nov, then Waiting for Review since 30 Nov, with the time zone redacted",
+    "width": 906,
+    "height": 538
+  },
+  "testflight-build-rejected-twice-missing-export-compliance-key-one-line-fix-two-days-lost": null
 }
