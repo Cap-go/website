@@ -121,153 +121,150 @@ const sources = [
   data-smega-menu
 >
   <ul class="border-r border-white/10 p-1.5" role="tablist" aria-orientation="vertical" aria-label={m.solutions({}, { locale })}>
-    {
-      categories.map((category, index) => (
-        <li role="presentation">
-          <button
-            type="button"
-            role="tab"
-            data-smega-tab={index}
-            aria-selected={index === 0 ? 'true' : 'false'}
-            aria-controls={`smega-panel-${category.scene}`}
-            id={`smega-tab-${category.scene}`}
-            class="smega-tab flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#44BCFF]"
-          >
-            <span class="smega-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-slate-300 ring-1 ring-white/10 transition-colors">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                {productIconPaths[category.icon].map((d) => (
-                  <path d={d} />
-                ))}
-              </svg>
-            </span>
-            <span class="min-w-0">
-              <span class="block text-[13px] leading-5 font-semibold text-white">{category.name}</span>
-              <span class="block text-xs leading-4 text-slate-400">{category.tagline}</span>
-            </span>
-          </button>
-        </li>
-      ))
-    }
+    {categories.map((category, index) => (
+      <li role="presentation">
+        <button
+          type="button"
+          role="tab"
+          data-smega-tab={index}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? '0' : '-1'}
+          aria-controls={`smega-panel-${category.scene}`}
+          id={`smega-tab-${category.scene}`}
+          class="smega-tab flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#44BCFF]"
+        >
+          <span class="smega-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-slate-300 ring-1 ring-white/10 transition-colors">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {productIconPaths[category.icon].map((d) => (
+                <path d={d} />
+              ))}
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[13px] leading-5 font-semibold text-white">{category.name}</span>
+            <span class="block text-xs leading-4 text-slate-400">{category.tagline}</span>
+          </span>
+        </button>
+      </li>
+    ))}
   </ul>
 
   <div class="relative min-h-[24rem] bg-[#0b1120]">
     <div class="smega-backdrop pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    {
-      categories.map((category, index) => (
-        <div
-          class:list={['smega-panel relative', { 'is-active': index === 0 }]}
-          role="tabpanel"
-          id={`smega-panel-${category.scene}`}
-          aria-labelledby={`smega-tab-${category.scene}`}
-          hidden={index !== 0}
-          data-smega-panel={index}
-        >
-          <div class="sm-band relative flex h-36 items-center justify-center overflow-hidden border-b border-white/5" aria-hidden="true">
-            {category.scene === 'teams' && (
-              <div class="flex items-end gap-3">
-                {teamNodes.map(([label, count, color], i) => (
-                  <span class="sm-team" style={`--i:${i};--c:${color}`}>
-                    <span class="sm-avatars">
-                      {Array.from({ length: count }).map((_, j) => (
-                        <i style={`--j:${j}`} />
-                      ))}
-                    </span>
-                    <b>{label}</b>
-                    <em class="sm-mini-ok">✓</em>
+    {categories.map((category, index) => (
+      <div
+        class:list={['smega-panel relative', { 'is-active': index === 0 }]}
+        role="tabpanel"
+        id={`smega-panel-${category.scene}`}
+        aria-labelledby={`smega-tab-${category.scene}`}
+        hidden={index !== 0}
+        data-smega-panel={index}
+      >
+        <div class="sm-band relative flex h-36 items-center justify-center overflow-hidden border-b border-white/5" aria-hidden="true">
+          {category.scene === 'teams' && (
+            <div class="flex items-end gap-3">
+              {teamNodes.map(([label, count, color], i) => (
+                <span class="sm-team" style={`--i:${i};--c:${color}`}>
+                  <span class="sm-avatars">
+                    {Array.from({ length: count }).map((_, j) => (
+                      <i style={`--j:${j}`} />
+                    ))}
                   </span>
-                ))}
-              </div>
-            )}
-            {category.scene === 'industries' && (
-              <div class="flex items-end gap-4">
-                {industryPhones.map(([kind, color], i) => (
-                  <span class="sm-mini" style={`--i:${i};--c:${color}`}>
-                    <i class="sm-mini-hero" />
-                    <i class="sm-mini-line" />
-                    <i class="sm-mini-line short" />
-                    <em class="sm-mini-tag">{kind}</em>
-                    <em class="sm-mini-ok">✓</em>
-                  </span>
-                ))}
-              </div>
-            )}
-            {category.scene === 'workflows' && (
-              <div class="w-full max-w-[24rem] space-y-2 px-6">
-                {lanes.map(([name, value], i) => (
-                  <div class="sm-lane" style={`--i:${i}`}>
-                    <span class="sm-lane-name">{name}</span>
-                    <span class="sm-lane-track">
-                      <i class="sm-lane-pill">2.6.0</i>
-                    </span>
-                    <span class="sm-lane-val">{value}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {category.scene === 'migrations' && (
-              <div class="flex items-center gap-4">
-                <span class="sm-sources">
-                  {sources.map((source, i) => (
-                    <b style={`--i:${i}`}>
-                      {source.mark && (
-                        <svg viewBox="0 0 24 24" fill={source.mark.color} aria-hidden="true">
-                          <path d={source.mark.path} />
-                        </svg>
-                      )}
-                      {source.icon === 'globe' && (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a9 9 0 0 1 7.843 4.582M12 3a9 9 0 0 0-7.843 4.582m15.686 0A11.95 11.95 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.96 8.96 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.9 17.9 0 0 1 12 16.5a17.9 17.9 0 0 1-8.716-2.247m0 0A9 9 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
-                        </svg>
-                      )}
-                      {source.icon === 'lovable' && (
-                        <svg viewBox="0 0 180 180" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="sm-lovable" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0" stop-color="#ff8a3d" />
-                              <stop offset="0.5" stop-color="#f2547d" />
-                              <stop offset="1" stop-color="#5b6cff" />
-                            </linearGradient>
-                          </defs>
-                          <path
-                            fill="url(#sm-lovable)"
-                            d="M54.6052 0C83.9389 0 107.719 23.8424 107.719 53.2535V73.4931H125.395C154.729 73.4931 178.508 97.3355 178.508 126.747C178.508 156.158 154.729 180 125.395 180H1.4917V53.2535C1.4917 23.8424 25.2714 0 54.6052 0Z"
-                          />
-                        </svg>
-                      )}
-                      {source.name}
-                    </b>
-                  ))}
+                  <b>{label}</b>
+                  <em class="sm-mini-ok">✓</em>
                 </span>
-                <span class="sm-arrow">→</span>
-                <span class="sm-target">
-                  <b>
-                    <svg viewBox="0 0 24 24" fill={capacitorMark.color} aria-hidden="true">
-                      <path d={capacitorMark.path} />
-                    </svg>
-                    Capacitor
+              ))}
+            </div>
+          )}
+          {category.scene === 'industries' && (
+            <div class="flex items-end gap-4">
+              {industryPhones.map(([kind, color], i) => (
+                <span class="sm-mini" style={`--i:${i};--c:${color}`}>
+                  <i class="sm-mini-hero" />
+                  <i class="sm-mini-line" />
+                  <i class="sm-mini-line short" />
+                  <em class="sm-mini-tag">{kind}</em>
+                  <em class="sm-mini-ok">✓</em>
+                </span>
+              ))}
+            </div>
+          )}
+          {category.scene === 'workflows' && (
+            <div class="w-full max-w-[24rem] space-y-2 px-6">
+              {lanes.map(([name, value], i) => (
+                <div class="sm-lane" style={`--i:${i}`}>
+                  <span class="sm-lane-name">{name}</span>
+                  <span class="sm-lane-track">
+                    <i class="sm-lane-pill">2.6.0</i>
+                  </span>
+                  <span class="sm-lane-val">{value}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {category.scene === 'migrations' && (
+            <div class="flex items-center gap-4">
+              <span class="sm-sources">
+                {sources.map((source, i) => (
+                  <b style={`--i:${i}`}>
+                    {source.mark && (
+                      <svg viewBox="0 0 24 24" fill={source.mark.color} aria-hidden="true">
+                        <path d={source.mark.path} />
+                      </svg>
+                    )}
+                    {source.icon === 'globe' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a9 9 0 0 1 7.843 4.582M12 3a9 9 0 0 0-7.843 4.582m15.686 0A11.95 11.95 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.96 8.96 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.9 17.9 0 0 1 12 16.5a17.9 17.9 0 0 1-8.716-2.247m0 0A9 9 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+                      </svg>
+                    )}
+                    {source.icon === 'lovable' && (
+                      <svg viewBox="0 0 180 180" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="sm-lovable" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ff8a3d" />
+                            <stop offset="0.5" stop-color="#f2547d" />
+                            <stop offset="1" stop-color="#5b6cff" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          fill="url(#sm-lovable)"
+                          d="M54.6052 0C83.9389 0 107.719 23.8424 107.719 53.2535V73.4931H125.395C154.729 73.4931 178.508 97.3355 178.508 126.747C178.508 156.158 154.729 180 125.395 180H1.4917V53.2535C1.4917 23.8424 25.2714 0 54.6052 0Z"
+                        />
+                      </svg>
+                    )}
+                    {source.name}
                   </b>
-                  <small>+ Capgo</small>
-                </span>
-              </div>
-            )}
-          </div>
-
-          <ul class="grid grid-cols-2 gap-1 p-2">
-            {category.links.map((link) => (
-              <li>
-                <a
-                  href={getRelativeLocaleUrl(locale, link.href)}
-                  class="smega-link block rounded-lg px-3 py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#44BCFF]"
-                >
-                  <span class="block text-[13px] leading-5 font-semibold text-white">{link.name}</span>
-                  <span class="block truncate text-xs leading-4 text-slate-400">{link.tagline}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+                ))}
+              </span>
+              <span class="sm-arrow">→</span>
+              <span class="sm-target">
+                <b>
+                  <svg viewBox="0 0 24 24" fill={capacitorMark.color} aria-hidden="true">
+                    <path d={capacitorMark.path} />
+                  </svg>
+                  Capacitor
+                </b>
+                <small>+ Capgo</small>
+              </span>
+            </div>
+          )}
         </div>
-      ))
-    }
+
+        <ul class="grid grid-cols-2 gap-1 p-2">
+          {category.links.map((link) => (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, link.href)}
+                class="smega-link block rounded-lg px-3 py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#44BCFF]"
+              >
+                <span class="block text-[13px] leading-5 font-semibold text-white">{link.name}</span>
+                <span class="block truncate text-xs leading-4 text-slate-400">{link.tagline}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </div>
 </div>
 
@@ -296,7 +293,7 @@ const sources = [
   .smega-panel :global(*) {
     animation-play-state: paused;
   }
-  :global(.group:is(:hover, :focus-within)) .smega-panel.is-active :global(*) {
+  :global([data-desktop-mega]:is(:hover, :focus-within, [data-open]):not([data-dismissed])) .smega-panel.is-active :global(*) {
     animation-play-state: running;
   }
 
@@ -578,10 +575,13 @@ const sources = [
   document.querySelectorAll<HTMLElement>('[data-smega-menu]').forEach((menu) => {
     const tabs = Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-smega-tab]'))
     const panels = Array.from(menu.querySelectorAll<HTMLElement>('[data-smega-panel]'))
+    if (tabs.length === 0) return
 
     const activate = (index: number) => {
       tabs.forEach((tab, i) => {
-        tab.setAttribute('aria-selected', String(i === index))
+        const active = i === index
+        tab.setAttribute('aria-selected', String(active))
+        tab.setAttribute('tabindex', active ? '0' : '-1')
       })
       panels.forEach((panel, i) => {
         const active = i === index
@@ -595,10 +595,14 @@ const sources = [
       tab.addEventListener('focus', () => activate(index))
       tab.addEventListener('click', () => activate(index))
       tab.addEventListener('keydown', (event) => {
-        const next = event.key === 'ArrowDown' ? index + 1 : event.key === 'ArrowUp' ? index - 1 : null
-        if (next === null) return
+        let target: number | null = null
+        if (event.key === 'ArrowDown') target = (index + 1) % tabs.length
+        else if (event.key === 'ArrowUp') target = (index - 1 + tabs.length) % tabs.length
+        else if (event.key === 'Home') target = 0
+        else if (event.key === 'End') target = tabs.length - 1
+        if (target === null) return
         event.preventDefault()
-        const target = (next + tabs.length) % tabs.length
+        activate(target)
         tabs[target].focus()
       })
     })
