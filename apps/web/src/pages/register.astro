@@ -237,7 +237,7 @@ const content = {
               <button
                 type="button"
                 id="password-mode-toggle"
-                class="font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
+                class="font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Sign up with a password instead
               </button>
@@ -458,6 +458,24 @@ const content = {
   let isSubmittingPasswordless = false
   const defaultSubmitLabel = submitButton?.textContent ?? ''
 
+  function isRegistrationBusy(): boolean {
+    return isSubmittingPasswordless || Boolean(submitButton?.disabled)
+  }
+
+  function syncPasswordModeToggleDisabled() {
+    if (passwordModeToggle) {
+      passwordModeToggle.disabled = isRegistrationBusy()
+    }
+  }
+
+  if (submitButton && passwordModeToggle && typeof MutationObserver !== 'undefined') {
+    const submitButtonObserver = new MutationObserver(() => {
+      syncPasswordModeToggleDisabled()
+    })
+    submitButtonObserver.observe(submitButton, { attributes: true, attributeFilter: ['disabled'] })
+    syncPasswordModeToggleDisabled()
+  }
+
   function getPageText(id: string): string | undefined {
     return document.getElementById(id)?.textContent?.trim() || undefined
   }
@@ -518,6 +536,7 @@ const content = {
   }
 
   passwordModeToggle?.addEventListener('click', () => {
+    if (isRegistrationBusy()) return
     passwordlessMode = !passwordlessMode
     if (passwordSection) passwordSection.hidden = passwordlessMode
     if (passwordlessHint) passwordlessHint.hidden = !passwordlessMode
@@ -562,12 +581,14 @@ const content = {
 
       isSubmittingPasswordless = true
       submitButton.disabled = true
+      syncPasswordModeToggleDisabled()
       setBusyLabel(getPageText('registerSubmitting'))
 
       const captchaWidget = document.querySelector('.cf-turnstile')
       if (captchaWidget && !(await waitForTurnstileToken())) {
         isSubmittingPasswordless = false
         submitButton.disabled = false
+        syncPasswordModeToggleDisabled()
         clearBusyLabel()
         ;(window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'captcha_missing' })
         ;(captchaWidget as HTMLElement).scrollIntoView?.({ block: 'center', behavior: 'smooth' })
@@ -592,6 +613,7 @@ const content = {
       } catch (error) {
         isSubmittingPasswordless = false
         submitButton.disabled = false
+        syncPasswordModeToggleDisabled()
         clearBusyLabel()
         ;(window as any).turnstile?.reset?.()
         const code = error instanceof RegisterApiError ? error.code : 'transport'
