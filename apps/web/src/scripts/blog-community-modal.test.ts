@@ -398,4 +398,32 @@ describe('blog-community-modal', () => {
     expect(idle.dialog.closed).toBe(true)
     expect(Number(idle.storage.get('capgo_blog_community_modal'))).toBeGreaterThan(0)
   })
+
+  it('does not reset Turnstile when token acquisition times out before sending a request, and starts request timeout after token resolves', async () => {
+    // 1. Token timeout before fetch must NOT reset the in-progress Turnstile widget
+    const timedOut = setupModal({ turnstileMode: 'never', turnstileWaitMs: 30, turnstilePollMs: 10 })
+    await timedOut.triggerScroll()
+    timedOut.input.value = 'reader@example.com'
+    await timedOut.form.dispatch('submit')
+    expect(timedOut.status.textContent).toBe('Complete the captcha check.')
+    expect(timedOut.resetWidgetIds).toEqual([])
+
+    // 2. Request timeout starts AFTER Turnstile token resolves, not before
+    let observedAbortedOnFetch = true
+    const delayed = setupModal({
+      turnstileMode: 'delayed-callback',
+      turnstileWaitMs: 100,
+      requestTimeoutMs: 40,
+      fetchImpl: async (_url, init) => {
+        observedAbortedOnFetch = Boolean(init?.signal?.aborted)
+        await new Promise((r) => setTimeout(r, 10))
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      },
+    })
+    await delayed.triggerScroll()
+    delayed.input.value = 'reader@example.com'
+    await delayed.form.dispatch('submit')
+    expect(observedAbortedOnFetch).toBe(false)
+    expect(delayed.status.dataset.tone).toBe('success')
+  })
 })

@@ -610,6 +610,20 @@ describe('desktop header mega menus and SolutionsMegaMenu roving tabindex', () =
     expect(products.root.hasAttribute('data-open')).toBe(false)
     expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
     expect(products.trigger.focused).toBe(true)
+
+    // Moving pointer away while trigger still holds focus must preserve data-dismissed so :focus-within does not reopen it
+    activeElement = products.trigger
+    await products.root.dispatch('pointerleave', { pointerType: 'mouse' })
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
+
+    // Re-focusing Products, then hovering Solutions must dismiss focused Products so aria-expanded matches visibility
+    await products.root.dispatch('focusin')
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('true')
+    await solutions.root.dispatch('pointerenter', { pointerType: 'mouse' })
+    expect(solutions.trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(products.root.hasAttribute('data-dismissed')).toBe(true)
+    expect(products.trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('SolutionsMegaMenu manages roving tabindex and Arrow/Home/End keyboard navigation', async () => {
@@ -718,6 +732,18 @@ describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
     expect(reduced.tabRelease.getAttribute('aria-selected')).toBe('false')
     expect(reduced.body.innerHTML).toContain('bundle upload')
 
+    // ArrowRight / Home keyboard navigation updates active tab, roving tabindex, and focus
+    await reduced.tabUpload.dispatch('keydown', { key: 'ArrowRight', preventDefault() {} })
+    expect(reduced.tabBuild.getAttribute('aria-selected')).toBe('true')
+    expect(reduced.tabBuild.tabIndex).toBe(0)
+    expect(reduced.tabUpload.tabIndex).toBe(-1)
+    expect(reduced.tabBuild.focused).toBe(true)
+    expect(reduced.body.innerHTML).toContain('build')
+    await reduced.tabBuild.dispatch('keydown', { key: 'Home', preventDefault() {} })
+    expect(reduced.tabRelease.getAttribute('aria-selected')).toBe('true')
+    expect(reduced.tabRelease.tabIndex).toBe(0)
+    expect(reduced.tabRelease.focused).toBe(true)
+
     // 2. Normal motion: clicking a tab while paused resumes cleanly and prevents IO from starting a second loop
     const normal = runCliDemo(false)
     normal.fireIO(false) // paused = true before start
@@ -815,6 +841,8 @@ describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
     linkB.closestBox = box
 
     clickHandler({ target: linkA, button: 0, preventDefault() {} })
+    // A Ctrl-click (new tab) must NOT cancel the pending same-tab navigation for linkA
+    clickHandler({ target: linkB, button: 0, ctrlKey: true, preventDefault() {} })
     clickHandler({ target: linkB, button: 0, preventDefault() {} })
 
     // Wait for B's ready() promise microtask, then resolve stale A
@@ -823,6 +851,15 @@ describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
     await new Promise((r) => setTimeout(r, 10))
 
     expect(navigated).toEqual(['https://capgo.app/pricing?b=2'])
+
+    // Verify a standalone plain click + Ctrl-click completes the original plain click navigation
+    navigated.length = 0
+    readyCall = 0
+    clickHandler({ target: linkA, button: 0, preventDefault() {} })
+    clickHandler({ target: linkA, button: 0, ctrlKey: true, preventDefault() {} })
+    resolveReadyA()
+    await new Promise((r) => setTimeout(r, 10))
+    expect(navigated).toEqual(['https://capgo.app/register?a=1'])
   })
 
   it('AskAiSection falls back to defaultPrompt when cleared and maintains roving tabindex on radio buttons', async () => {

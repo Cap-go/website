@@ -2,7 +2,7 @@ const STORAGE_KEY = 'capgo_blog_community_modal'
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
 const DEFAULT_TURNSTILE_WAIT_MS = 5000
 const DEFAULT_TURNSTILE_POLL_MS = 100
-const DEFAULT_REQUEST_TIMEOUT_MS = 15_000
+const DEFAULT_REQUEST_TIMEOUT_MS = 25_000
 
 interface TurnstileRenderOptions {
   sitekey: string
@@ -294,13 +294,17 @@ export function initBlogCommunityModal(options: BlogCommunityModalOptions = {}):
     setStatus(loadingText)
 
     let subscribed = false
-    const { signal, cleanup } = createTimeoutSignal(requestTimeoutMs)
+    let tokenUsed = false
+    let cleanupTimeout: () => void = () => {}
     try {
       const token = await waitForTurnstileToken()
       if (!token) {
         setStatus(msg('captcha'), 'error')
         return
       }
+      tokenUsed = true
+      const { signal, cleanup } = createTimeoutSignal(requestTimeoutMs)
+      cleanupTimeout = cleanup
 
       const res = await fetch('/api/newsletter', {
         method: 'POST',
@@ -328,13 +332,15 @@ export function initBlogCommunityModal(options: BlogCommunityModalOptions = {}):
     } catch {
       setStatus(msg('error'), 'error')
     } finally {
-      cleanup()
+      cleanupTimeout()
       isSubmitting = false
       submit.disabled = false
       submit.removeAttribute('aria-busy')
       if (defaultSubmitLabel) submit.textContent = defaultSubmitLabel
-      latestToken = ''
-      if (widgetId !== undefined && !subscribed) {
+      if (tokenUsed) {
+        latestToken = ''
+      }
+      if (tokenUsed && widgetId !== undefined && !subscribed) {
         try {
           turnstile()?.reset?.(widgetId)
         } catch {}

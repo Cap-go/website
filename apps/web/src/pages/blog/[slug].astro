@@ -368,16 +368,17 @@ content['ldJSON'] = createLdJsonGraph(Astro.locals.runtimeConfig.public, article
         href: link.getAttribute('href'),
       })
     } catch {}
+    // The stub only queues in memory until the SDK loads, so hold a plain same-tab click briefly
+    // until third-party tags finish loading (or fail when blocked). Cap the wait at 400 ms.
+    const plainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    if (!plainClick || (link.target && link.target !== '_self') || event.defaultPrevented || !link.href) return
     pendingCtaNavId += 1
     if (pendingCtaNavTimer !== undefined) {
       clearTimeout(pendingCtaNavTimer)
       pendingCtaNavTimer = undefined
     }
     const navId = pendingCtaNavId
-    // The stub only queues in memory until the SDK loads, so hold a plain same-tab click briefly
-    // until third-party tags finish loading (or fail when blocked). Cap the wait at 400 ms.
-    const plainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-    if (!ph || ph.__loaded || !plainClick || (link.target && link.target !== '_self') || event.defaultPrevented || !link.href) return
+    if (!ph || ph.__loaded) return
     event.preventDefault()
     const targetHref = link.href
     let navigated = false

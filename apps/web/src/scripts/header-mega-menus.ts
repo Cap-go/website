@@ -2,6 +2,7 @@ interface MegaEntry {
   root: HTMLElement
   trigger: HTMLButtonElement
   suppressFocusReopen: boolean
+  isHovered: boolean
 }
 
 function isNodeInside(container: HTMLElement, target: EventTarget | null): boolean {
@@ -23,7 +24,7 @@ export function initDesktopMegaMenus(doc: Document = document): void {
     if (!trigger.hasAttribute('aria-expanded')) {
       trigger.setAttribute('aria-expanded', 'false')
     }
-    entries.push({ root, trigger, suppressFocusReopen: false })
+    entries.push({ root, trigger, suppressFocusReopen: false, isHovered: false })
   }
 
   if (entries.length === 0) return
@@ -48,7 +49,10 @@ export function initDesktopMegaMenus(doc: Document = document): void {
 
   const openMenu = (entry: MegaEntry, options: { explicit?: boolean } = {}) => {
     for (const other of entries) {
-      if (other !== entry) closeMenu(other, { dismiss: false })
+      if (other !== entry) {
+        const otherKeptVisibleByCss = other.isHovered || isNodeInside(other.root, doc.activeElement)
+        closeMenu(other, { dismiss: otherKeptVisibleByCss })
+      }
     }
     entry.root.removeAttribute('data-dismissed')
     if (options.explicit) entry.root.setAttribute('data-open', '')
@@ -58,14 +62,18 @@ export function initDesktopMegaMenus(doc: Document = document): void {
   for (const entry of entries) {
     entry.root.addEventListener('pointerenter', (event) => {
       if ((event as PointerEvent).pointerType === 'touch') return
+      entry.isHovered = true
       openMenu(entry, { explicit: false })
     })
 
     entry.root.addEventListener('pointerleave', (event) => {
       if ((event as PointerEvent).pointerType === 'touch') return
-      entry.root.removeAttribute('data-dismissed')
-      if (!entry.root.hasAttribute('data-open') && !isNodeInside(entry.root, doc.activeElement)) {
-        entry.trigger.setAttribute('aria-expanded', 'false')
+      entry.isHovered = false
+      if (!isNodeInside(entry.root, doc.activeElement)) {
+        entry.root.removeAttribute('data-dismissed')
+        if (!entry.root.hasAttribute('data-open')) {
+          entry.trigger.setAttribute('aria-expanded', 'false')
+        }
       }
     })
 
@@ -77,7 +85,12 @@ export function initDesktopMegaMenus(doc: Document = document): void {
     entry.root.addEventListener('focusout', (event) => {
       const next = (event as FocusEvent).relatedTarget
       if (isNodeInside(entry.root, next)) return
-      closeMenu(entry, { dismiss: false })
+      if (!entry.isHovered) {
+        closeMenu(entry, { dismiss: false })
+      } else {
+        entry.root.removeAttribute('data-open')
+        entry.trigger.setAttribute('aria-expanded', entry.root.hasAttribute('data-dismissed') ? 'false' : 'true')
+      }
     })
 
     entry.trigger.addEventListener('click', () => {
