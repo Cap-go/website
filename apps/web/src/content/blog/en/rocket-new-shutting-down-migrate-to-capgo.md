@@ -24,7 +24,7 @@ faq:
   - question: "When does Rocket.new shut down?"
     answer: "Rocket.new told users in a November 28, 2026 email that the platform closes on December 31, 2026. Building and other credit features stopped on December 6. Project downloads, GitHub sync and APK downloads stay available until the close, as reported by YourStory and Moneycontrol."
   - question: "How do I get my code out of Rocket.new?"
-    answer: "Open the project, switch to the Code view and use the GitHub button to push it to a repository. On a Pro plan or above, the Download button in the web browser exports a zip with source files, configuration and environment variable templates."
+    answer: "Open the project, switch to the Code view and use the GitHub button to push it to a repository, or use the Download button in the web browser to export a zip with source files, configuration and environment variable templates. Both GitHub sync and the download need a Pro plan or above. On the free plan, contact Rocket support at support@rocket.new before December 31."
   - question: "What happens to my Rocket.new website?"
     answer: "Sites hosted on Rocket.new, including those on custom domains, go offline after the shutdown. Move the site to a new host and point your domain at it before December 31."
   - question: "Can Capgo build my Rocket Flutter app?"
@@ -137,7 +137,7 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump
 
 If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production --auto-bump`.
 
-The Capgo SDK downloads the new bundle and loads it on the next restart. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+The Capgo SDK downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
 
 ## Rocket.new migration checklist
 

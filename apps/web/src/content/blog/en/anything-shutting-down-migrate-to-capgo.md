@@ -147,7 +147,7 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
-The Capgo SDK downloads the bundle and loads it on the next app restart. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
 
 ## Anything migration checklist
 
