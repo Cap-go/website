@@ -86,7 +86,7 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with N
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
-3. Under that app's **Builds > Credentials**, save the GitHub repository and a fine-grained personal access token. Never paste the token into the chat.
+3. Under that app's **Builds > Credentials**, save the GitHub repository and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
 5. Replace `https://api.yourapp.com` in the prompt with your deployed API URL before you send it. Then ask:
 
