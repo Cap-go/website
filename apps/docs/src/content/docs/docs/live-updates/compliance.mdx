@@ -172,7 +172,7 @@ Capgo is designed to support compliance with major data protection regulations, 
 
 Capgo updates only the Capacitor web layer: JavaScript, HTML, CSS, and static assets. It does not change your native binary, native plugins, permissions, entitlements, or store metadata. Each app is reviewed on its own merits, so Capgo cannot guarantee an individual App Store or Play Store approval.
 
-Use live updates only for web-layer changes that remain within the store rules and your submitted app's scope. Ship a normal native release for native capabilities or material functionality changes. Disclose live updates in the app and in your App Review notes, as required by [Guideline 2.5.19](https://developer.apple.com/news/?id=92th7e5i); see [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/). Review [Apple's App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (including guidelines 2.5.2 and 2.5.19) and [Google Play's Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646) for your app before release.
+Use live updates only for web-layer changes that remain within the store rules and your submitted app's scope. Ship a normal native release for native capabilities or material functionality changes. [Guideline 2.5.19](https://developer.apple.com/news/?id=92th7e5i) prohibits hidden or undocumented features. To address it, Capgo recommends disclosing live updates in the app and in your App Review notes; see [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/). Review [Apple's App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (including guidelines 2.5.2 and 2.5.19) and [Google Play's Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/16559646) for your app before release.
 
 ### Apple remote code execution and Capgo
 
@@ -231,7 +231,7 @@ Capgo is an update mechanism. It does not by itself make your app a 4.7 host, bu
 - Confirm the update does not provide, unlock, or enable additional features or functionality outside the App Store, Custom App Distribution, or TestFlight without Apple's prior written approval or a permitted section 3.3.9(A) use (license agreement section 3.3.1(C)). Whether that restriction applies to your interpreted-code OTA bundle is for your legal review.
 - Keep pricing, purchases, and regulated flows inside reviewed native or store-compliant flows.
 - Upload a new binary when you add plugins, permissions, entitlements, or native dependencies.
-- Disclose live updates in the app (a Settings or About line) and in the App Review notes on every submission. Guideline 2.5.19 bans hidden or undocumented features. Use the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
+- Disclose live updates in the app (a Settings or About line) and in the App Review notes on every submission. This is Capgo's recommended way to address Guideline 2.5.19, which prohibits hidden or undocumented features. Use the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
 
 Capgo helps teams ship web-layer fixes in minutes while keeping native releases on the store review path. No update tool can guarantee Apple approval. Review the Apple guidelines and license terms for your app, and consult counsel when in doubt.
 

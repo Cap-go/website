@@ -103,7 +103,7 @@ Capgo helps you ship web-layer fixes in minutes, roll back bad bundles on a chan
 - Use OTA for bugs, UI, copy, and improvements inside the product Apple reviewed.
 - Submit a new binary when native code, SDKs, permissions, or entitlements change.
 - Do not use live updates to change pricing models, unlock hidden features, or pivot the app's purpose.
-- Disclose live updates in the app (a Settings or About line) and in the App Review notes on every submission, as Guideline 2.5.19 requires. Use the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
+- Disclose live updates in the app (a Settings or About line) and in the App Review notes on every submission. Capgo recommends this to address Guideline 2.5.19, which prohibits hidden or undocumented features. Use the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
 - Read the full [Apple remote code and Capgo](/docs/live-updates/compliance/#apple-remote-code-execution-and-capgo) section before your next release.
 
 When you want the product view (channels, rollback, signing), start at [Capacitor live updates](/live-update/). When you want the policy deep dive, use the compliance doc above or the older walkthrough in [Does Apple allow live updates?](/blog/do-apple-allow-live-updates/).

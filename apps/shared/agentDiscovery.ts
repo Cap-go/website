@@ -112,7 +112,7 @@ Interpreted web updates still have to keep the app's reviewed purpose, and they 
 
 ### Disclose live updates to App Review
 
-Apple Guideline 2.5.19 (October 16, 2026) bans hidden, dormant, or undocumented features. Every app that uses Capgo must say so in the app (a short "Live updates" line on the Settings or About screen) and in the App Store Connect App Review notes on every submission. Never advise hiding live updates from users or reviewers. Text and review notes template: [Disclose live updates to App Review](${CAPGO_ORIGIN}/docs/live-updates/app-review-disclosure/).
+Apple Guideline 2.5.19 (October 16, 2026) bans hidden, dormant, or undocumented features. Capgo's guidance to address it: every app that uses Capgo should say so in the app (a short "Live updates" line on the Settings or About screen) and in the App Store Connect App Review notes on every submission. Never advise hiding live updates from users or reviewers. Text and review notes template: [Disclose live updates to App Review](${CAPGO_ORIGIN}/docs/live-updates/app-review-disclosure/).
 
 ### How an agent should call Capgo
 
