@@ -8,11 +8,37 @@ interface Props {
 }
 
 const { locale, variant = 'compact' } = Astro.props
+const isShowcase = variant === 'showcase'
 
 const migratePageUrl = getRelativeLocaleUrl(locale, 'migrate/from-appflow')
 const registerUrl = getRelativeLocaleUrl(locale, 'register')
 const cliRefUrl = getRelativeLocaleUrl(locale, 'docs/cli/reference/migrate')
 const docsUpgradeUrl = getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo')
+
+const inlineCodeClass = 'rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200'
+const actionStyles = {
+  primary:
+    'inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400',
+  secondary:
+    'inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+  link: 'inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/50 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+} as const
+
+type ActionLink = { href: string; label: string; style: keyof typeof actionStyles }
+
+const actions: ActionLink[] = isShowcase
+  ? [
+      { href: registerUrl, label: 'Start 14-day free trial', style: 'primary' },
+      { href: cliRefUrl, label: 'CLI migrate reference', style: 'secondary' },
+      { href: docsUpgradeUrl, label: 'Read full upgrade docs →', style: 'link' },
+    ]
+  : [
+      { href: migratePageUrl, label: 'See full migration walkthrough', style: 'primary' },
+      { href: registerUrl, label: 'Start free trial', style: 'secondary' },
+      { href: cliRefUrl, label: 'CLI flags reference →', style: 'link' },
+    ]
+
+const titleId = isShowcase ? 'appflow-migrate-cli-title' : 'appflow-migrate-callout-title'
 
 const workflowSteps = [
   {
@@ -42,140 +68,103 @@ const workflowSteps = [
 ]
 ---
 
-{variant === 'showcase' ? (
-  <section
-    aria-labelledby="appflow-migrate-cli-title"
-    class="overflow-hidden rounded-2xl border border-cyan-400/25 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(68_188_255/0.12),transparent_60%)] bg-gray-800/80 p-6 shadow-xl shadow-black/25 sm:p-8"
-  >
-    <div class="flex flex-wrap items-center gap-2.5">
-      <span class="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider text-cyan-200 uppercase">
-        Automated migration CLI
-      </span>
-      <span class="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-xs font-medium text-emerald-200">
-        Safe dry-run by default
-      </span>
-    </div>
+<section
+  aria-labelledby={titleId}
+  class={isShowcase
+    ? 'overflow-hidden rounded-2xl border border-cyan-400/25 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(68_188_255/0.12),transparent_60%)] bg-gray-800/80 p-6 shadow-xl shadow-black/25 sm:p-8'
+    : 'overflow-hidden rounded-xl border border-cyan-400/25 bg-[radial-gradient(75%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] bg-gray-800/80 p-6 sm:p-8'}
+>
+  <div class:list={['flex flex-wrap items-center', isShowcase ? 'gap-2.5' : 'gap-2']}>
+    <span class="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider text-cyan-200 uppercase">
+      {isShowcase ? 'Automated migration CLI' : 'One-command migration'}
+    </span>
+    <span
+      class:list={[
+        'inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-400/10 py-1 font-mono text-xs font-medium text-emerald-200',
+        isShowcase ? 'px-3' : 'px-2.5',
+      ]}
+    >
+      {isShowcase ? 'Safe dry-run by default' : 'Dry-run by default'}
+    </span>
+  </div>
 
-    <h2 id="appflow-migrate-cli-title" class="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-      Migrate in one command
-    </h2>
+  <h2 id={titleId} class:list={['mt-4 text-2xl font-bold tracking-tight text-white', isShowcase && 'sm:text-3xl']}>
+    {isShowcase ? 'Migrate in one command' : 'Migrate from Appflow in one command'}
+  </h2>
+
+  {isShowcase ? (
     <p class="mt-3 max-w-3xl text-base leading-7 text-gray-300">
-      Run <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200">npx @capgo/cli migrate appflow</code> inside your Capacitor repository to audit Appflow
-      packages, preview a <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200">CapacitorUpdater</code> config diff, map channels, and generate
-      replacement CI/CD commands.
+      Run <code class={inlineCodeClass}>npx @capgo/cli migrate appflow</code> inside your Capacitor repository to audit Appflow packages, preview a{' '}
+      <code class={inlineCodeClass}>CapacitorUpdater</code> config diff, map channels, and generate replacement CI/CD commands.
     </p>
-
-    <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow" label="Run in your Capacitor project" badge="Dry-run by default" class="mt-6" />
-
-    <ol class="mt-6 grid gap-4 md:grid-cols-3">
-      {workflowSteps.map((item) => (
-        <li class="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-gray-900/70 p-5">
-          <div>
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 font-mono text-xs font-bold text-cyan-200 ring-1 ring-cyan-400/30">
-                {item.step}
-              </span>
-              <h3 class="text-base font-semibold text-white">{item.title}</h3>
-            </div>
-            <p class="mt-3 text-sm leading-6 text-gray-300">{item.description}</p>
-          </div>
-          <AppflowMigrateCommandBar command={item.command} label={item.label} compact class="mt-4" />
-        </li>
-      ))}
-    </ol>
-
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
-      <div class="min-w-0 rounded-xl border border-white/10 bg-gray-900/60 p-5">
-        <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">Import Appflow exports</p>
-        <h3 class="mt-1.5 text-base font-semibold text-white">Bring your .zip or .json export archive</h3>
-        <p class="mt-2 text-sm leading-6 text-gray-300">
-          Pass <code class="font-mono text-cyan-200">--export &lt;path&gt;</code> (and <code class="font-mono text-cyan-200">--dir &lt;path&gt;</code> for monorepos) to map
-          exported apps, channels, environment variable and secret key names, native configs, and store destinations.
-        </p>
-        <AppflowMigrateCommandBar
-          command="npx @capgo/cli@latest migrate appflow --dir ./apps/mobile --export ./appflow-export.zip"
-          label="With export archive"
-          compact
-          class="mt-3.5"
-        />
-      </div>
-
-      <div class="min-w-0 rounded-xl border border-white/10 bg-gray-900/60 p-5">
-        <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">CI pipelines &amp; AI agents</p>
-        <h3 class="mt-1.5 text-base font-semibold text-white">Machine-readable JSON migration report</h3>
-        <p class="mt-2 text-sm leading-6 text-gray-300">
-          Pass <code class="font-mono text-cyan-200">--json</code> to output the full migration plan, config diff, channel results, and checklist for automated scripts or coding
-          agents. Override IDs or credentials with <code class="font-mono text-cyan-200">--app-id</code> and <code class="font-mono text-cyan-200">--apikey</code>.
-        </p>
-        <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow --json" label="JSON output" compact class="mt-3.5" />
-      </div>
-    </div>
-
-    <div class="mt-6 flex flex-wrap items-center gap-3">
-      <a
-        href={registerUrl}
-        class="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-      >
-        Start 14-day free trial
-      </a>
-      <a
-        href={cliRefUrl}
-        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        CLI migrate reference
-      </a>
-      <a
-        href={docsUpgradeUrl}
-        class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/50 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-      >
-        Read full upgrade docs →
-      </a>
-    </div>
-  </section>
-) : (
-  <section
-    aria-labelledby="appflow-migrate-callout-title"
-    class="overflow-hidden rounded-xl border border-cyan-400/25 bg-[radial-gradient(75%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] bg-gray-800/80 p-6 sm:p-8"
-  >
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider text-cyan-200 uppercase">
-        One-command migration
-      </span>
-      <span class="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 font-mono text-xs font-medium text-emerald-200">
-        Dry-run by default
-      </span>
-    </div>
-
-    <h2 id="appflow-migrate-callout-title" class="mt-4 text-2xl font-bold tracking-tight text-white">
-      Migrate from Appflow in one command
-    </h2>
+  ) : (
     <p class="mt-2.5 max-w-2xl text-base leading-7 text-gray-300">
-      Inspect your Capacitor &amp; Appflow config, preview a <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200">CapacitorUpdater</code> diff, map
-      channels, or pass <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200">--export</code> for an Appflow archive. Re-run with{' '}
-      <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cyan-200">--apply --create-channels</code> when ready.
+      Inspect your Capacitor &amp; Appflow config, preview a <code class={inlineCodeClass}>CapacitorUpdater</code> diff, map channels, or pass{' '}
+      <code class={inlineCodeClass}>--export</code> for an Appflow archive. Re-run with <code class={inlineCodeClass}>--apply --create-channels</code> when ready.
     </p>
+  )}
 
-    <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow" label="Capgo CLI" badge="Safe dry-run" compact class="mt-5" />
+  <AppflowMigrateCommandBar
+    command="npx @capgo/cli@latest migrate appflow"
+    label={isShowcase ? 'Run in your Capacitor project' : 'Capgo CLI'}
+    badge={isShowcase ? 'Dry-run by default' : 'Safe dry-run'}
+    compact={!isShowcase}
+    class={isShowcase ? 'mt-6' : 'mt-5'}
+  />
 
-    <div class="mt-5 flex flex-wrap items-center gap-3">
-      <a
-        href={migratePageUrl}
-        class="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-      >
-        See full migration walkthrough
+  {isShowcase && (
+    <>
+      <ol class="mt-6 grid gap-4 md:grid-cols-3">
+        {workflowSteps.map((item) => (
+          <li class="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-gray-900/70 p-5">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 font-mono text-xs font-bold text-cyan-200 ring-1 ring-cyan-400/30">
+                  {item.step}
+                </span>
+                <h3 class="text-base font-semibold text-white">{item.title}</h3>
+              </div>
+              <p class="mt-3 text-sm leading-6 text-gray-300">{item.description}</p>
+            </div>
+            <AppflowMigrateCommandBar command={item.command} label={item.label} compact class="mt-4" />
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div class="min-w-0 rounded-xl border border-white/10 bg-gray-900/60 p-5">
+          <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">Import Appflow exports</p>
+          <h3 class="mt-1.5 text-base font-semibold text-white">Bring your .zip or .json export archive</h3>
+          <p class="mt-2 text-sm leading-6 text-gray-300">
+            Pass <code class="font-mono text-cyan-200">--export &lt;path&gt;</code> (and <code class="font-mono text-cyan-200">--dir &lt;path&gt;</code> for monorepos) to map
+            exported apps, channels, environment variable and secret key names, native configs, and store destinations.
+          </p>
+          <AppflowMigrateCommandBar
+            command="npx @capgo/cli@latest migrate appflow --dir ./apps/mobile --export ./appflow-export.zip"
+            label="With export archive"
+            compact
+            class="mt-3.5"
+          />
+        </div>
+
+        <div class="min-w-0 rounded-xl border border-white/10 bg-gray-900/60 p-5">
+          <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">CI pipelines &amp; AI agents</p>
+          <h3 class="mt-1.5 text-base font-semibold text-white">Machine-readable JSON migration report</h3>
+          <p class="mt-2 text-sm leading-6 text-gray-300">
+            Pass <code class="font-mono text-cyan-200">--json</code> to output the full migration plan, config diff, channel results, and checklist for automated scripts or coding
+            agents. Override IDs or credentials with <code class="font-mono text-cyan-200">--app-id</code> and <code class="font-mono text-cyan-200">--apikey</code>.
+          </p>
+          <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow --json" label="JSON output" compact class="mt-3.5" />
+        </div>
+      </div>
+    </>
+  )}
+
+  <div class:list={['flex flex-wrap items-center gap-3', isShowcase ? 'mt-6' : 'mt-5']}>
+    {actions.map((action) => (
+      <a href={action.href} class={actionStyles[action.style]}>
+        {action.label}
       </a>
-      <a
-        href={registerUrl}
-        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        Start free trial
-      </a>
-      <a
-        href={cliRefUrl}
-        class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/50 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-      >
-        CLI flags reference →
-      </a>
-    </div>
-  </section>
-)}
+    ))}
+  </div>
+</section>
