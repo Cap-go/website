@@ -141,6 +141,12 @@ const content = {
             <span id="registerBillingMonthly" hidden>
               {m.register_billing_monthly({}, { locale: Astro.locals.locale })}
             </span>
+            <span id="registerPasswordModeLabel" hidden>
+              Sign up with a password instead
+            </span>
+            <span id="registerPasswordlessModeLabel" hidden>
+              Sign up without a password (faster)
+            </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
@@ -227,14 +233,10 @@ const content = {
               </p>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-              <p id="passwordless-hint">
-                No password needed — sign in anytime with a 1-click email link, or set one later in Settings.
-              </p>
+              <p id="passwordless-hint">No password needed — sign in anytime with a 1-click email link, or set one later in Settings.</p>
               <button
                 type="button"
                 id="password-mode-toggle"
-                data-label-password="Sign up with a password instead"
-                data-label-passwordless="Sign up without a password (faster)"
                 class="font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
               >
                 Sign up with a password instead
@@ -530,8 +532,8 @@ const content = {
     }
     if (passwordModeToggle) {
       passwordModeToggle.textContent = passwordlessMode
-        ? (passwordModeToggle.dataset.labelPassword || 'Sign up with a password instead')
-        : (passwordModeToggle.dataset.labelPasswordless || 'Sign up without a password (faster)')
+        ? getPageText('registerPasswordModeLabel') || 'Sign up with a password instead'
+        : getPageText('registerPasswordlessModeLabel') || 'Sign up without a password (faster)'
     }
   })
 
