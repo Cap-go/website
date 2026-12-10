@@ -48,6 +48,7 @@ const rows = paidPlans
   .map((plan) => ({
     mau: plan.mau,
     capgoPlan: plan.name,
+    stripeId: plan.stripe_id,
     capgo: Math.round(planYearlyPrice(plan) / 12),
     eas: Math.round(easMonthlyCost(plan.mau)),
   }))
@@ -120,8 +121,9 @@ const appflowMigrationUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-app
                   {formatNumber(row.mau)}
                 </th>
                 <td class="px-4 py-4">
+                  <!-- prettier-ignore -->
                   <span class="text-base font-semibold text-white">
-                    <span data-price-amount={row.capgo}>${formatNumber(row.capgo)}</span>/mo
+                    <span data-price-amount={row.capgo} data-price-plan={row.stripeId} data-price-interval="year-monthly">${formatNumber(row.capgo)}</span>/mo
                   </span>
                   <span class="ml-1 text-gray-500">
                     · {row.capgoPlan} {m.pricing_compare_plan_suffix({}, { locale })}
@@ -181,11 +183,10 @@ const appflowMigrationUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-app
             <th scope="row" class="py-3.5 pr-4 font-medium text-white">
               Starting list price (OTA + builds)
             </th>
+            <!-- prettier-ignore -->
             <td class="px-4 py-3.5 text-white">
-              <strong class="font-semibold">
-                <span data-price-amount={soloYearlyMonthly}>${soloYearlyMonthly}</span>/mo
-              </strong>{' '}
-              billed yearly (<span data-price-amount={soloMonthly}>${soloMonthly}</span>/mo monthly)
+              <strong class="font-semibold"><span data-price-amount={soloYearlyMonthly} data-price-plan={soloPlan?.stripe_id} data-price-interval="year-monthly">${soloYearlyMonthly}</span>/mo</strong>{' '}
+              billed yearly (<span data-price-amount={soloMonthly} data-price-plan={soloPlan?.stripe_id} data-price-interval="month">${soloMonthly}</span>/mo monthly)
             </td>
             <td class="px-4 py-3.5 text-gray-400">Started at $499/mo for Live Updates</td>
           </tr>
@@ -193,10 +194,9 @@ const appflowMigrationUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-app
             <th scope="row" class="py-3.5 pr-4 font-medium text-white">
               100,000 MAU (Team)
             </th>
+            <!-- prettier-ignore -->
             <td class="px-4 py-3.5 text-white">
-              <strong class="font-semibold">
-                <span data-price-amount={teamYearlyMonthly}>${teamYearlyMonthly}</span>/mo
-              </strong>{' '}
+              <strong class="font-semibold"><span data-price-amount={teamYearlyMonthly} data-price-plan={teamPlan?.stripe_id} data-price-interval="year-monthly">${teamYearlyMonthly}</span>/mo</strong>{' '}
               billed yearly · unlimited seats &amp; bandwidth
             </td>
             <td class="px-4 py-3.5 text-gray-400">Legacy enterprise contracts only</td>
@@ -205,11 +205,10 @@ const appflowMigrationUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-app
             <th scope="row" class="py-3.5 pr-4 font-medium text-white">
               1,000,000 MAU + SOC 2 / ISO 27001 / SSO
             </th>
+            <!-- prettier-ignore -->
             <td class="px-4 py-3.5 text-white">
               From{' '}
-              <strong class="font-semibold">
-                <span data-price-amount={enterpriseYearlyMonthly}>${enterpriseYearlyMonthly}</span>/mo
-              </strong>{' '}
+              <strong class="font-semibold"><span data-price-amount={enterpriseYearlyMonthly} data-price-plan={enterprisePlan?.stripe_id} data-price-interval="year-monthly">${enterpriseYearlyMonthly}</span>/mo</strong>{' '}
               billed yearly · Enterprise plan
             </td>
             <td class="px-4 py-3.5 text-gray-400">Legacy enterprise contracts only</td>
