@@ -29,6 +29,7 @@ Plugin Background Geolocation|background location tracking plugin|docs/plugins/b
 Plugin Background Task|periodic background fetch task plugin for iOS and Android|docs/plugins/background-task/**
 Plugin Barometer|barometric pressure sensor plugin|docs/plugins/barometer/**
 Plugin Bluetooth Low Energy|Bluetooth Low Energy (BLE) plugin for device communication|docs/plugins/bluetooth-low-energy/**
+Plugin BlueDriver|BlueDriver Pro OBD-II BLE scan tool plugin for DTCs, smog readiness, freeze frames, Mode 06 misfires, VIN decoding, battery checks, and live telemetry|docs/plugins/bluedriver/**
 Plugin Brightness|screen brightness control plugin|docs/plugins/brightness/**
 Plugin Calendar|calendar events and reminders plugin for iOS and Android|docs/plugins/calendar/**
 Plugin Camera Preview|camera preview plugin for live camera feed|docs/plugins/camera-preview/**

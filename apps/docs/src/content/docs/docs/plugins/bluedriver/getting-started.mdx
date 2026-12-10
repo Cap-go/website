@@ -1,0 +1,123 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-bluedriver, configure iOS and Android Bluetooth permissions, and run OBD-II diagnostics with a BlueDriver Pro Scan Tool."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+npx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-bluedriver` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin by running the following commands and follow the platform-specific instructions below:
+
+```bash
+bun add @capgo/capacitor-bluedriver
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+Add the Bluetooth usage description to `ios/App/App/Info.plist`:
+
+```xml
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>This app uses Bluetooth to connect to your BlueDriver OBD-II vehicle scanner.</string>
+```
+
+### Android
+
+The plugin manifest automatically declares Android 12+ (`BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`) and Android 11 and below (`BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION`) permissions. Call `BlueDriver.requestPermissions()` before scanning or connecting.
+
+### Web
+
+Works in Chromium-based browsers (Chrome, Edge, Opera) over HTTPS or `localhost` via Web Bluetooth. Trigger `scan()` or `connect()` from a user gesture (click handler).
+
+## Import
+
+```typescript
+import { BlueDriver } from '@capgo/capacitor-bluedriver';
+```
+
+## Quick Start: Full Vehicle Inspection Report
+
+```typescript
+import { BlueDriver } from '@capgo/capacitor-bluedriver';
+
+const availability = await BlueDriver.isAvailable();
+if (!availability.available || !availability.enabled) {
+  throw new Error(availability.reason ?? 'Bluetooth unavailable');
+}
+
+await BlueDriver.requestPermissions();
+const adapter = await BlueDriver.connect({ timingMode: 'fast' });
+console.log(`Connected to ${adapter.name} (${adapter.protocolName})`);
+
+const report = await BlueDriver.runFullScan({
+  freezeFrame: 'auto',
+  includeMode06: false,
+  includeBatteryCheck: true,
+  includeCalibration: true,
+});
+
+console.log(`Health Score: ${report.healthScore}/100 — ${report.summary}`);
+console.log('VIN:', report.vehicle.vin, 'Year:', report.vehicle.vinDetails?.modelYear);
+console.log('Smog Ready:', report.readiness.smogReady);
+console.log('Recently Cleared Suspected:', report.readiness.recentlyClearedSuspected);
+console.log('DTCs:', report.dtcs);
+```
+
+## Live Real-Time Telemetry Polling
+
+```typescript
+import { BlueDriver } from '@capgo/capacitor-bluedriver';
+
+const listener = await BlueDriver.addListener('telemetry', (event) => {
+  console.log(
+    `RPM: ${event.readings['010C']?.formatted} | Speed: ${event.readings['010D']?.formatted} | Coolant: ${event.readings['0105']?.formatted} (${event.cycleMs} ms)`,
+  );
+});
+
+await BlueDriver.startPolling({
+  pids: ['010C', '010D', '0105', '0104', '0111', '010B'],
+  intervalMs: 100,
+  combined: true,
+});
+
+// Clean up when leaving the screen
+await BlueDriver.stopPolling();
+await listener.remove();
+await BlueDriver.disconnect();
+```
+
+## Smog Readiness, Freeze Frame & Mode 06
+
+```typescript
+import { BlueDriver } from '@capgo/capacitor-bluedriver';
+
+const readiness = await BlueDriver.readReadiness({ includeCounters: true });
+const freezeFrame = await BlueDriver.readFreezeFrame();
+const mode06 = await BlueDriver.readOnBoardMonitors();
+const battery = await BlueDriver.runBatteryCheck({ durationMs: 3000 });
+
+console.log({ readiness, freezeFrame, failedMode06: mode06.failedTests, battery });
+```
+
+## Hardware & Protocol Notes
+
+- **Ignition / ACC ON**: Plug the BlueDriver Pro Scan Tool into the vehicle's OBD-II port with ignition or ACC turned on.
+- **Single BLE connection**: Close the official BlueDriver app and any other BLE scanner before connecting.
+- **Avoid `ATZ` / `ATE0`**: Do not send ELM reset commands through `sendRawCommand()` after connecting — the BGX13P firmware intercepts them and can cause subsequent queries to return `NO DATA` until reconnected.
+- **OEM-enhanced modules**: Standard SAE J1979 modes (`01`, `02`, `03`, `04`, `06`, `07`, `09`, `0A`) are decoded out of the box. Manufacturer-specific ABS/SRS/TPMS modules and service resets are not bundled; verified custom commands can still be sent via `sendRawCommand()`.
