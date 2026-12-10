@@ -207,6 +207,7 @@ const actionDefinitionRows =
 @capgo/capacitor-file|github.com/Cap-go|Full-featured file system plugin for reading, writing, and managing files and directories|https://github.com/Cap-go/capacitor-file/|File
 @capgo/capacitor-file-sharer|github.com/Cap-go|Share and save files from base64 data or local paths across Android, iOS, and Web|https://github.com/Cap-go/capacitor-file-sharer/|File Sharer
 @capgo/capacitor-bluetooth-low-energy|github.com/Cap-go|Full-featured BLE plugin for scanning, connecting, reading, writing, and receiving notifications from Bluetooth devices|https://github.com/Cap-go/capacitor-bluetooth-low-energy/|Bluetooth Low Energy
+@capgo/capacitor-bluedriver|github.com/Cap-go|Connect BlueDriver Pro OBD-II BLE scan tools for check-engine DTCs, smog readiness, freeze frames, Mode 06, VIN decoding, battery checks, and live telemetry|https://github.com/Cap-go/capacitor-bluedriver/|BlueDriver
 @capgo/capacitor-keep-awake|github.com/Cap-go|Prevent device screen from dimming or sleeping for video players, navigation, and presentations|https://github.com/Cap-go/capacitor-keep-awake/|Keep Awake
 @capgo/capacitor-in-app-review|github.com/Cap-go|Prompt users to submit app store ratings and reviews without leaving your app using native iOS and Android APIs|https://github.com/Cap-go/capacitor-in-app-review/|In App Review
 @capgo/capacitor-file-picker|github.com/Cap-go|Pick files, images, videos, and directories with full native support for iOS and Android including HEIC conversion|https://github.com/Cap-go/capacitor-file-picker/|File Picker
@@ -369,6 +370,7 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-file': 'Folder',
   '@capgo/capacitor-file-sharer': 'Share',
   '@capgo/capacitor-bluetooth-low-energy': 'Radio',
+  '@capgo/capacitor-bluedriver': 'Radio',
   '@capgo/capacitor-keep-awake': 'Sun',
   '@capgo/capacitor-in-app-review': 'Star',
   '@capgo/capacitor-file-picker': 'FolderOpen',
@@ -498,6 +500,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-contacts',
     '@capgo/capacitor-pedometer',
     '@capgo/capacitor-bluetooth-low-energy',
+    '@capgo/capacitor-bluedriver',
     '@capgo/capacitor-keep-awake',
     '@capgo/capacitor-watch',
     '@capgo/capacitor-brightness',
