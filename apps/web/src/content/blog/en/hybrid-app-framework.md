@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-12-10T10:08:29.182Z
-updated_at: 2026-12-10T10:08:31.768Z
+updated_at: 2026-12-10T10:11:32.000Z
 head_image: 'https://cdnimg.co/c504846a-b33a-4018-bc93-5bfa9be0f3af/70067586-5d20-44a7-bd5e-490c651677b9/hybrid-app-framework-development-sketch.jpg'
 head_image_alt: 'Hybrid App Framework Explained: Pros, Cons and Top Options'
 keywords: 'hybrid app framework, Capacitor, Ionic, cross-platform apps, WebView performance'
