@@ -110,6 +110,10 @@ When App Review cites Guideline 2.5.2 or "remote code execution", do not tell th
 
 Interpreted web updates still have to keep the app's reviewed purpose, and they must not bypass OS security or become a storefront. That is a different question from remote code execution. Longer write-up: [Apple remote code execution and Capgo](${CAPGO_ORIGIN}/docs/live-updates/compliance/#apple-remote-code-execution-and-capgo).
 
+### Disclose live updates to App Review
+
+Apple Guideline 2.5.19 (October 16, 2026) bans hidden, dormant, or undocumented features. Every app that uses Capgo must say so in the app (a short "Live updates" line on the Settings or About screen) and in the App Store Connect App Review notes on every submission. Never advise hiding live updates from users or reviewers. Text and review notes template: [Disclose live updates to App Review](${CAPGO_ORIGIN}/docs/live-updates/app-review-disclosure/).
+
 ### How an agent should call Capgo
 
 1. Read [${CAPGO_ORIGIN}/llms.txt](${CAPGO_ORIGIN}/llms.txt) and the OpenAPI spec at [${CAPGO_ORIGIN}/openapi.json](${CAPGO_ORIGIN}/openapi.json).

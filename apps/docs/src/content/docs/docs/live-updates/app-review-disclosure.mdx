@@ -1,0 +1,75 @@
+---
+title: Disclose live updates to App Review
+description: "Apple Guideline 2.5.19 bans hidden or undocumented features. Tell users and App Review that your app uses Capgo live updates, with ready-to-use text and a review notes template."
+sidebar:
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Every app that uses Capgo should say so, both inside the app and in the App Review notes in App Store Connect. This page explains why, gives you the text to use, and lists what you must never do with live updates.
+
+<Aside type="caution">
+Older Capgo guidance said not to mention updates in the app and to describe live updates to App Review only when asked. That advice is replaced by this page. Disclose live updates in the app and in your App Review notes on every submission.
+</Aside>
+
+## Why you must disclose live updates
+
+On [October 16, 2026, Apple added Guideline 2.5.19](https://developer.apple.com/news/?id=92th7e5i) to the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#software-requirements). It turns the long-standing rule on hidden features, formerly in 2.3.1, into its own guideline:
+
+> Don't include any hidden, dormant, or undocumented features in your app; your app's functionality should be clear to end users and App Review. Attempting to hide undocumented features in your app binary, such as through code obfuscation or other methods, is grounds for removal of your app from the App Store and termination of your developer account.
+
+Guideline [2.3.1(a)](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) still applies too: "All new features, functionality, and product changes must be described with specificity in the Notes for Review section of App Store Connect (generic descriptions will be rejected) and accessible for review."
+
+A live update mechanism that users and reviewers cannot see is exactly the kind of undocumented behavior 2.5.19 targets. Disclosing it removes that risk.
+
+Live updates themselves stay allowed. [Guideline 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) and section 3.3.1(B) of the [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) still permit downloaded interpreted code (JavaScript, HTML, and CSS run by WKWebView) when it does not change the app's primary purpose, does not bypass OS security, and does not create a storefront for other apps. Capgo only replaces that web layer. See [Compliance](/docs/live-updates/compliance/#apple-remote-code-execution-and-capgo) for the full breakdown.
+
+## What to put in the app
+
+Add a short line where users look for app information: the Settings, About, or Info screen, as a footer or a row. A reviewer must be able to reach it in a few taps, without a special account or app state. Use your app's existing translations and styling.
+
+- **Label:** `Live updates`
+- **Text:**
+
+```text wrap
+{App} uses Capgo live updates to deliver bug fixes and small improvements between App Store and Google Play releases. Live updates only change the app's web content. New features and permissions always come through a store update.
+```
+
+Replace `{App}` with your app's name. Keep the wording plain and do not promise anything the app does not do.
+
+If the screen does not already show the app version, add it in small text: `Version {native}`, followed by `· update {bundle}` when a live update is installed. You can read both values from `@capgo/capacitor-updater`:
+
+```ts
+import { CapacitorUpdater } from '@capgo/capacitor-updater'
+
+const { native, bundle } = await CapacitorUpdater.current()
+const versionText = bundle.id === 'builtin'
+  ? `Version ${native}`
+  : `Version ${native} · update ${bundle.version}`
+```
+
+This line is different from an update prompt. Do not show a "new version available" or "updating" message on a fresh install; see [no update message on a fresh install](/docs/getting-started/after-onboarding-setup-checklist/#app-store-review-no-update-message-on-a-fresh-install).
+
+## What to put in the App Review notes
+
+Paste this block into **App Store Connect > App Review Information > Notes** on every submission. Add it after your existing notes (demo account, test steps) instead of replacing them. Replace `{App}` with your app's name and `{where}` with the path to the line in your app, for example `Settings > About`.
+
+```text wrap
+Live updates disclosure (Capgo):
+{App} is built with Capacitor and uses Capgo (capgo.app), a live update service, so we can ship bug fixes quickly between App Store releases. Live updates only replace the app's web layer (HTML, CSS and JavaScript run by WKWebView). They never download or run native code, never change the app's primary purpose, and never add features or permissions that were not reviewed. Any change to native code, permissions or the app's purpose ships as a new build through App Review. The app states this to users in {where}. This follows section 3.3.1(B) of the Apple Developer Program License Agreement and App Review Guidelines 2.5.2 and 2.5.19.
+```
+
+If your release pipeline sets review notes automatically (for example fastlane `deliver` with `metadata/review_information/notes.txt`), add the block there so every submission carries it.
+
+## What never to do
+
+- **Never hide features behind live updates.** Do not ship code that stays dormant during review and turns on later, and do not use a live update to switch on screens, flows, or behavior App Review did not see.
+- **Never detect reviewers.** Do not change behavior based on Apple's IP ranges, review accounts, review regions, or the review build, and do not hold back a bundle only while the app is in review.
+- **Never ship new features or permissions without review.** New native code, plugins, permissions, entitlements, purchase flows, or a change to the app's purpose go through a new store build. Use live updates for bug fixes and small improvements to the app Apple reviewed.
+
+Capgo cannot guarantee an App Review outcome. Apple decides each app on its own facts.
+
+## Keep going
+
+Read [Compliance](/docs/live-updates/compliance/) for how Capgo maps to Guideline 2.5.2 and License Agreement section 3.3.1, the [FAQ on store review](/docs/faq/#should-i-tell-users-and-app-review-that-my-app-uses-live-updates), and the [after-onboarding checklist](/docs/getting-started/after-onboarding-setup-checklist/) before your next release.

@@ -175,6 +175,19 @@ Capgo delivers changes only to the Capacitor web layer: the HTML, CSS, JavaScrip
 
 Use a native store release for every native change and for material changes that could affect the app's reviewed purpose or functionality. Keep live updates within the app experience you submitted and disclosed to users.
 
+Disclose live updates both in the app and in your App Review notes on every submission. Apple Guideline 2.5.19 bans hidden or undocumented features. See [Should I tell users and App Review that my app uses live updates?](#should-i-tell-users-and-app-review-that-my-app-uses-live-updates).
+
+### Should I tell users and App Review that my app uses live updates?[](https://capgo.app/docs/faq/#should-i-tell-users-and-app-review-that-my-app-uses-live-updates "Direct link to Should I tell users and App Review that my app uses live updates?")
+
+Yes. Since [October 16, 2026](https://developer.apple.com/news/?id=92th7e5i), App Review Guideline 2.5.19 says: "Don't include any hidden, dormant, or undocumented features in your app; your app's functionality should be clear to end users and App Review." Guideline 2.3.1(a) also requires changes to be "described with specificity in the Notes for Review section of App Store Connect."
+
+Do both on every app that uses Capgo:
+
+- **In the app:** add a short "Live updates" line on the Settings, About, or Info screen that a reviewer can reach in a few taps.
+- **In App Store Connect:** paste the Capgo disclosure block into **App Review Information > Notes** on every submission, after your demo account and test steps.
+
+This replaces older advice to avoid mentioning updates in the app and to describe live updates to App Review only when asked. Guideline 2.5.2 and License Agreement section 3.3.1(B) still allow JavaScript, HTML, and CSS updates that keep the app's primary purpose. Never use live updates to hide features, detect reviewers, or ship new features or permissions without review. The exact in-app text and review notes template are in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
+
 ### Can Capgo cause an Apple remote code execution rejection?[](https://capgo.app/docs/faq/#can-capgo-cause-an-apple-remote-code-execution-rejection "Direct link to Can Capgo cause an Apple remote code execution rejection?")
 
 No. That is not possible. Capgo does not install or execute native code, dynamic libraries, frameworks, or plugins, and it cannot call `dlopen`, `dlsym`, `performSelector:`, or `method_exchangeImplementations()`. It only replaces JavaScript, HTML, CSS, and static assets inside the WebView or JavaScriptCore engine already compiled into the reviewed binary.
