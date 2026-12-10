@@ -9,19 +9,19 @@ interface Props {
 }
 
 const defaultDescription =
-  'Connect signing credentials and registered test devices in Capgo, trigger release builds from CI, and ship to TestFlight, ad hoc testers, or Google Play without maintaining your own build farm.'
+  'Store your signing certificates, keystores, and test devices once in Capgo Cloud Build. Trigger signed iOS and Android release builds from CI and ship straight to TestFlight, ad hoc testers, or Google Play without a Mac or build farm.'
 
 const { accent = 'cyan', description = defaultDescription } = Astro.props as Props
 
 const borderClass =
   accent === 'emerald' ? 'border-emerald-400/25 bg-emerald-400/5' : accent === 'fuchsia' ? 'border-fuchsia-400/25 bg-fuchsia-400/5' : 'border-cyan-400/25 bg-cyan-400/5'
 const labelClass = accent === 'emerald' ? 'text-emerald-300' : accent === 'fuchsia' ? 'text-fuchsia-300' : 'text-cyan-300'
-const linkClass =
+const primaryButtonClass =
   accent === 'emerald'
-    ? 'text-emerald-200 underline decoration-emerald-300/40 underline-offset-4 hover:text-emerald-100'
+    ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300 focus-visible:ring-emerald-300'
     : accent === 'fuchsia'
-      ? 'text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100'
-      : 'text-cyan-200 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-100'
+      ? 'bg-fuchsia-400 text-slate-950 hover:bg-fuchsia-300 focus-visible:ring-fuchsia-300'
+      : 'bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300'
 const buttonClass =
   accent === 'emerald'
     ? 'border-emerald-300/40 hover:border-emerald-300/60 focus-visible:ring-emerald-300'
@@ -31,26 +31,24 @@ const buttonClass =
 
 const nativeBuildHref = getRelativeLocaleUrl(Astro.locals.locale, 'native-build')
 const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
+const trialNote = `${m.days_free_trial({}, { locale: Astro.locals.locale })} · ${m.no_credit_card_required({}, { locale: Astro.locals.locale })}`
 ---
 
 <section class="border-y border-white/10 bg-slate-950 py-12 sm:py-16" aria-labelledby="tool-native-build-cta-heading">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class={`rounded-3xl border p-8 sm:p-10 ${borderClass}`}>
-      <p class={`text-sm font-semibold tracking-[0.25em] uppercase ${labelClass}`}>Capgo Native Build</p>
+      <p class={`text-sm font-semibold tracking-[0.25em] uppercase ${labelClass}`}>Capgo Cloud Build</p>
       <h2 id="tool-native-build-cta-heading" class="mt-3 text-2xl font-bold text-white sm:text-3xl">
-        <a class={linkClass} href={nativeBuildHref}>
-          Build and sign iOS and Android apps in the cloud with Capgo
-        </a>
+        Skip manual signing — build &amp; ship to TestFlight without a Mac
       </h2>
       <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{description}</p>
       <div class="mt-6 flex flex-wrap items-center gap-4">
         <a
           href={registerHref}
-          data-tool-native-exp-cta
-          hidden
-          class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+          data-tool-native-cta
+          class={`inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none ${primaryButtonClass}`}
         >
-          {m.tool_cloud_build_next_cta({}, { locale: Astro.locals.locale })}
+          Start building in the cloud
         </a>
         <a
           href={nativeBuildHref}
@@ -59,22 +57,17 @@ const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
           Explore Native Build
         </a>
       </div>
+      <p class="mt-3 text-xs text-slate-400">{trialNote}</p>
     </div>
   </div>
 </section>
 
 <script>
-  import { exposeConversionExperiment, REG_EXP_TOOLS_CTA } from '@/lib/conversionExperiments'
-
-  const expButtons = document.querySelectorAll<HTMLElement>('[data-tool-native-exp-cta]')
-  if (expButtons.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
-    expButtons.forEach((btn) => {
-      btn.hidden = false
-      btn.addEventListener('click', () => {
-        try {
-          ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', { location: 'bottom_banner' })
-        } catch {}
-      })
+  document.querySelectorAll<HTMLElement>('[data-tool-native-cta]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      try {
+        ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', { location: 'bottom_banner' })
+      } catch {}
     })
-  }
+  })
 </script>
