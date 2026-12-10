@@ -1,4 +1,5 @@
 ---
+import AppflowMigrateCliCard from '@/components/AppflowMigrateCliCard.astro'
 import ConversionLandingLayout from '@/components/conversion/ConversionLandingLayout.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
 import m from '@/copy/messages'
@@ -43,8 +44,10 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
 const content = { title, description, ldJSON, image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png` }
 
 const docsUrl = getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo')
+const cliMigrateRefUrl = getRelativeLocaleUrl(locale, 'docs/cli/reference/migrate')
 
 const relatedLinks = [
+  { label: 'CLI reference: migrate appflow', href: cliMigrateRefUrl },
   { label: m.capflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow') },
   { label: m.review_appflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'reviews/appflow') },
   { label: 'Official upgrade guide', href: docsUrl },
@@ -73,4 +76,6 @@ const relatedLinks = [
   relatedLinks={relatedLinks}
   faq={faq}
   updatedAt={dates.updatedAt}
-/>
+>
+  <AppflowMigrateCliCard slot="before-sections" locale={locale} variant="showcase" />
+</ConversionLandingLayout>

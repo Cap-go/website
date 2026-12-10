@@ -7,9 +7,29 @@ export interface CliFeature {
   example: string
   docsPath: string
   docsLabel: string
+  featured?: boolean
+  secondaryPath?: string
+  secondaryLabel?: string
 }
 
 export const cliFeatures: CliFeature[] = [
+  {
+    id: 'migrate-appflow',
+    command: 'migrate appflow',
+    title: 'Migrate from Ionic Appflow in one command',
+    body: 'Inspect a Capacitor project or an Appflow export archive (.zip or .json), preview a unified CapacitorUpdater config diff, create Capgo channels, and print replacement CI commands.',
+    points: [
+      'Runs in safe dry-run mode by default — detects cordova-plugin-ionic, @capacitor/live-updates, @ionic/appflow, capacitor.config.*, ionic.config.json, and config.xml without modifying files.',
+      'Pass --apply --create-channels to write safe CapacitorUpdater updates and create missing Capgo channels while preserving existing channel configuration.',
+      'Supports --export <path> for Appflow .zip/.json exports, --dir <path> for monorepos, --app-id <id>, and --json for CI pipelines or AI coding agents.',
+    ],
+    example: 'npx @capgo/cli@latest migrate appflow',
+    docsPath: 'docs/cli/reference/migrate',
+    docsLabel: 'migrate reference',
+    featured: true,
+    secondaryPath: 'migrate/from-appflow',
+    secondaryLabel: 'Appflow migration guide',
+  },
   {
     id: 'init',
     command: 'init',

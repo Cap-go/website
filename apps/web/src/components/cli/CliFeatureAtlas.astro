@@ -1,4 +1,5 @@
 ---
+import AppflowMigrateCommandBar from '@/components/AppflowMigrateCommandBar.astro'
 import CommandCode from '@/components/CommandCode.astro'
 import { cliFeatures } from '@/data/cliFeatures'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -14,17 +15,30 @@ const locale = Astro.locals.locale
         Every release step has a command
       </h2>
       <p class="mt-5 text-base leading-7 text-pretty text-slate-300">
-        Init, compatibility, upload, channels, encryption, native builds, and CI all go through <code class="font-mono text-cyan-100">npx @capgo/cli@latest</code>. The reference
-        for each command is linked on the card.
+        Appflow migration, init, compatibility, upload, channels, encryption, native builds, and CI all go through{' '}
+        <code class="font-mono text-cyan-100">npx @capgo/cli@latest</code>. The reference for each command is linked on the card.
       </p>
     </div>
 
     <div class="mt-10 grid gap-4 lg:grid-cols-2">
       {cliFeatures.map((feature) => (
-        <article id={feature.id} class="scroll-mt-24 rounded-lg border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-          <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">{feature.command}</p>
+        <article
+          id={feature.id}
+          class:list={[
+            'scroll-mt-24 rounded-lg border p-5 sm:p-6',
+            feature.featured
+              ? 'border-cyan-300/30 bg-[radial-gradient(70%_120%_at_0%_0%,rgb(34_211_238/0.12),transparent_65%)] bg-white/[0.04] lg:col-span-2'
+              : 'border-white/10 bg-white/[0.04]',
+          ]}
+        >
+          <div class="flex flex-wrap items-center gap-2.5">
+            <p class="font-mono text-xs font-semibold tracking-wide text-cyan-300 uppercase">{feature.command}</p>
+            {feature.featured && (
+              <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">Dry-run by default</span>
+            )}
+          </div>
           <h3 class="mt-2 text-xl font-semibold tracking-tight text-white">{feature.title}</h3>
-          <p class="mt-3 text-sm leading-6 text-slate-300">{feature.body}</p>
+          <p class="mt-3 max-w-3xl text-sm leading-6 text-slate-300">{feature.body}</p>
           <ul class="mt-4 space-y-2 text-sm leading-6 text-slate-300">
             {feature.points.map((point) => (
               <li class="flex gap-2">
@@ -33,15 +47,29 @@ const locale = Astro.locals.locale
               </li>
             ))}
           </ul>
-          <div class="mt-4 rounded-lg bg-slate-950 p-4 ring-1 ring-white/10">
-            <CommandCode command={feature.example} />
+          {feature.featured ? (
+            <AppflowMigrateCommandBar command={feature.example} label={feature.command} badge="Dry-run preview" compact class="mt-5 max-w-2xl" />
+          ) : (
+            <div class="mt-4 rounded-lg bg-slate-950 p-4 ring-1 ring-white/10">
+              <CommandCode command={feature.example} />
+            </div>
+          )}
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a
+              href={getRelativeLocaleUrl(locale, feature.docsPath)}
+              class="inline-flex min-h-11 items-center text-sm font-semibold text-cyan-200 underline decoration-cyan-300/40 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+            >
+              {feature.docsLabel}
+            </a>
+            {feature.secondaryPath && feature.secondaryLabel && (
+              <a
+                href={getRelativeLocaleUrl(locale, feature.secondaryPath)}
+                class="inline-flex min-h-11 items-center text-sm font-semibold text-slate-200 underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                {feature.secondaryLabel} →
+              </a>
+            )}
           </div>
-          <a
-            href={getRelativeLocaleUrl(locale, feature.docsPath)}
-            class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-cyan-200 underline decoration-cyan-300/40 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
-          >
-            {feature.docsLabel}
-          </a>
         </article>
       ))}
     </div>
