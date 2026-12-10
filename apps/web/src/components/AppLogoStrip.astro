@@ -7,14 +7,44 @@ import { getTotalStars } from '@/services/github'
 // Without JS only the first 25 cards render; with JS every app is shown at the original scroll speed.
 const noscriptSlotCount = 25
 const locale = Astro.locals.locale
-const stripApps = [
-  ...featuredCustomerLogos.map(({ name, slug, role }) => ({ name, icon: `/logo_cloud/${slug}_logo.webp`, subtitle: m[role]({}, { locale }) })),
-  ...customerApps.map(({ name, icon, role, installs }) => ({
-    name,
-    icon,
-    subtitle: role ? m[role]({}, { locale }) : m.app_strip_installs({ count: installs }, { locale }),
-  })),
+
+// Lead with flagship, high-recognition consumer and enterprise apps ahead of internal/event apps.
+const flagshipOrder = [
+  'Kick',
+  'Vaia',
+  'OneMain Financial',
+  'Pizza Hut',
+  'Breeze Airways',
+  'StyleSeat',
+  'Suez',
+  'Huckleberry',
+  'Rocket Lawyer',
+  'US Foods MOXē',
+  'Boston Pizza',
+  'RemNote',
+  'Codere',
+  'Vestwell',
+  'Pixieset',
+  'SuperFrete',
+  'Nana',
+  'Snowqueen',
 ]
+const flagshipRank = new Map(flagshipOrder.map((name, index) => [name, index]))
+
+const publicStoreApps = customerApps.map(({ name, icon, role, installs }) => ({
+  name,
+  icon,
+  subtitle: role ? m[role]({}, { locale }) : m.app_strip_installs({ count: installs }, { locale }),
+}))
+const featuredApps = featuredCustomerLogos.map(({ name, slug, role }) => ({
+  name,
+  icon: `/logo_cloud/${slug}_logo.webp`,
+  subtitle: m[role]({}, { locale }),
+}))
+const allApps = [...publicStoreApps, ...featuredApps]
+const flagshipApps = allApps.filter((app) => flagshipRank.has(app.name)).sort((a, b) => (flagshipRank.get(a.name) ?? 0) - (flagshipRank.get(b.name) ?? 0))
+const remainingApps = allApps.filter((app) => !flagshipRank.has(app.name))
+const stripApps = [...flagshipApps, ...remainingApps]
 const stats = m.app_strip_stats(
   {
     teams: m.companies_logo_stat_companies_value({}, { locale }),
