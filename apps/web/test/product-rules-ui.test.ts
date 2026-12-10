@@ -474,14 +474,14 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
     const agentScript = extractLastScript('src/pages/agents/[slug].astro').replace(/^\s*import\s+.*$/gm, '')
     const agentJs = transpiler.transformSync(agentScript)
     const agentLabel = new FakeDomElement()
-    agentLabel.textContent = 'Copier le prompt'
+    agentLabel.textContent = 'Prompt kopieren'
     const agentBtn = new FakeDomElement()
     agentBtn.setAttribute('data-agent-copy', 'Use Capgo MCP')
     agentBtn.querySelector = (selector: string) => (selector === '[data-agent-copy-label]' ? agentLabel : null)
     const agentCopiedSpan = new FakeDomElement()
-    agentCopiedSpan.textContent = 'Copie'
+    agentCopiedSpan.textContent = 'Kopiert'
     const agentFailedSpan = new FakeDomElement()
-    agentFailedSpan.textContent = 'Echec'
+    agentFailedSpan.textContent = 'Fehlgeschlagen'
     const agentHarness = createCopyButtonHarness(agentBtn)
     const agentDoc = {
       querySelector: (selector: string) => {
@@ -494,17 +494,17 @@ describe('web clipboard copy buttons preserve original labels, cancel timers, an
     new Function('document', 'window', 'copyTextToClipboard', agentJs)(agentDoc, agentHarness.fakeWindow, agentHarness.fakeCopy)
 
     await agentBtn.dispatch('click')
-    expect(agentLabel.textContent).toBe('Copie')
+    expect(agentLabel.textContent).toBe('Kopiert')
     await agentBtn.dispatch('click')
     expect(agentHarness.getClearedTimers()).toBe(1)
     agentHarness.runScheduledTimeout()
-    expect(agentLabel.textContent).toBe('Copier le prompt')
+    expect(agentLabel.textContent).toBe('Prompt kopieren')
 
     agentHarness.setShouldFail(true)
     await agentBtn.dispatch('click')
-    expect(agentLabel.textContent).toBe('Echec')
+    expect(agentLabel.textContent).toBe('Fehlgeschlagen')
     agentHarness.runScheduledTimeout()
-    expect(agentLabel.textContent).toBe('Copier le prompt')
+    expect(agentLabel.textContent).toBe('Prompt kopieren')
 
     // 3. brand.astro
     const brandScript = extractLastScript('src/pages/brand.astro').replace(/^\s*import\s+.*$/gm, '')
