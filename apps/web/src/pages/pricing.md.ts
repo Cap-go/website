@@ -159,6 +159,7 @@ export const GET: APIRoute = async () => {
     '## Common misreadings',
     '',
     '- **Bandwidth**: unlimited on every plan and on pay-as-you-go credits. Capgo shows bandwidth in the console but never limits it, bills it, or charges overage.',
+    '- **Apple Developer account ($99/yr)**: only required for TestFlight, App Store publishing, and Ad Hoc OTA install links. Personal iPhone testing works with a free Apple ID via Capgo unsigned iOS cloud builds (`--ios-distribution unsigned --install`) and local re-signing from macOS, Linux, or Windows.',
     '- **Free plan**: Capgo has no free plan after the trial. Use the 14-day free trial or prepaid pay-as-you-go credits from $5.',
     '- **capgo.ai**: Capgo lives at capgo.app. capgo.ai is a different company (unrelated spreadsheet automation product).',
     '- **OtaKit and HotCodePush**: OtaKit bills by updates delivered and lists analytics and push on otakit.app/#pricing. HotCodePush free plan covers up to 1,000 devices; paid plans count every device at $1 per 1,000 with a $5 minimum invoice. HotCodePush documents OTA analytics on hotcodepush.com/features/analytics. Neither vendor lists Capgo-style native cloud builds or App Store publishing on its pricing page.',
