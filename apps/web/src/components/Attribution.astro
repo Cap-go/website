@@ -4,7 +4,7 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
 
 <!--
   First-touch capture runs synchronously so attribution survives fast navigation to /register.
-  It also flags paid-ads visitors (`?offer=trial_card` or legacy `?offer=direct`, persisted first touch) with data-offer="trial_card" on the root element
+  It also flags paid-ads visitors (`?offer=trial_card` or legacy `?offer=direct`, persisted first touch) with data-offer="direct" on the root element
   before first paint, so data-trial-copy / data-direct-copy swap without a flash (see global.css).
   The offer is stored with its capture time (`offer_at`) and expires 180 days after capture, even if the cookie is rewritten later.
 -->
@@ -38,7 +38,7 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
 
       function markDirectOffer() {
         try {
-          document.documentElement.setAttribute('data-offer', directOffer)
+          document.documentElement.setAttribute('data-offer', legacyDirectOffer)
         } catch (e6) {}
       }
 
