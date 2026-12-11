@@ -25,7 +25,7 @@ const plans = getPlans()
   .map((plan) => ({
     name: plan.name,
     stripeId: plan.stripe_id,
-    popular: plan.name === 'Maker',
+    popular: plan.name === 'Team',
     price: Math.round(planYearlyPrice(plan) / 12),
     mau: `${plan.mau.toLocaleString(locale)}${plan.name === 'Enterprise' ? '+' : ''}`,
     description: planDescriptionToText(plan.description, locale),
@@ -43,32 +43,10 @@ const plans = getPlans()
         <p class="mt-6 text-lg leading-8 text-pretty text-gray-300">{m.pricing_payment_options({}, { locale })}</p>
       </div>
 
-      <ul class="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-5" role="list">
-        <li class="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-white/3 p-6" data-plan="Pay as you go">
-          <div class="flex min-h-10 items-center">
-            <h3 class="text-base font-semibold text-white">{m.pricing_pay_as_you_go({}, { locale })}</h3>
-          </div>
-          <p class="mt-4 flex flex-wrap items-baseline gap-x-1 xl:min-h-16 xl:content-start">
-            <strong
-              class="text-4xl font-semibold tracking-tight whitespace-nowrap text-white tabular-nums xl:text-3xl"
-              data-price-amount="5"
-              data-price-format="currency"
-              translate="no"
-            >
-              $5
-            </strong>
-            <span class="text-sm text-gray-400">{m.pricing_prepaid_price_unit({}, { locale })}</span>
-          </p>
-          <p class="mt-4 font-mono text-base text-gray-200 sm:text-sm">{m.pricing_prepaid_annual_example({}, { locale })}</p>
-          <p class="mt-2 text-base/6 text-gray-400 sm:text-sm/6">{m.pricing_prepaid_no_subscription_required({}, { locale })}</p>
-        </li>
+      <ul class="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-4" role="list">
         {plans.map((plan) => (
           <li
-            class:list={[
-              'flex min-w-0 flex-col rounded-2xl border p-6',
-              plan.popular ? 'border-[#44BCFF]/50 bg-[#44BCFF]/6' : 'border-white/10 bg-white/3',
-              plan.name === 'Enterprise' && 'sm:col-span-2 xl:col-span-1',
-            ]}
+            class:list={['flex min-w-0 flex-col rounded-2xl border p-6', plan.popular ? 'border-[#44BCFF]/50 bg-[#44BCFF]/6' : 'border-white/10 bg-white/3']}
             data-plan={plan.name}
           >
             <div class="flex min-h-10 flex-wrap items-center justify-between gap-2">
@@ -104,7 +82,14 @@ const plans = getPlans()
         ))}
       </ul>
 
-      <div class="mt-12 flex flex-col items-center gap-6">
+      <p class="mt-6 text-center text-sm text-gray-400">
+        {m.pricing_teaser_payg_footnote({}, { locale })}{' '}
+        <a href={`${pricingUrl}#credit-pricing`} class="font-medium text-gray-300 underline underline-offset-4 hover:text-white">
+          {m.pricing_prepaid_see_rates({}, { locale })}
+        </a>
+      </p>
+
+      <div class="mt-10 flex flex-col items-center gap-6">
         <SignupCta id={`${id}-signup-cta`} />
         <a
           href={pricingUrl}
