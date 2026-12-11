@@ -121,16 +121,19 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` and then run the same commands without `git pull`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` and then run from `npm install` (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
 
 ```bash
-# local clone: get the latest code from GitHub, install dependencies, then log in if this computer is not logged in yet
-# cloud terminal: restore the code with capgo_terminal_git_pull first and drop "git pull &&" from the if line
+# local clone: get the latest code from GitHub, then log in if this computer is not logged in yet
+# cloud terminal: restore the code with capgo_terminal_git_pull first, then run from npm install (omit git pull and login; the session sets CAPGO_TOKEN)
 # Set this to the mobile static build command from Step 4 (it writes the webDir folder)
 MOBILE_BUILD="<your mobile static build command>"
-if git pull && npm install && npx @capgo/cli@latest login && sh -c "$MOBILE_BUILD"; then
+git pull
+npx @capgo/cli@latest login
+npm install
+if sh -c "$MOBILE_BUILD"; then
   # the upload runs only if the mobile build succeeded
   # once, before the first upload: create the production channel and make it the default
   npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
