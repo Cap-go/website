@@ -566,9 +566,14 @@ const content = {
     }
   }
 
-  const syncFromPresets = () => {
-    const selectedReasons = new Set<string>()
-    const domains = new Set<string>()
+  const manualReasons = new Set<string>()
+  const manualDomains = new Set<string>()
+  let manualTrackingEnabled = false
+  let lastPresetDomains = new Set<string>()
+
+  const getPresetState = () => {
+    const presetReasons = new Set<string>()
+    const presetDomains = new Set<string>()
     let anyTracking = false
 
     presetCheckboxes.forEach((cb) => {
@@ -576,31 +581,68 @@ const content = {
       const preset = PRIVACY_SDK_PRESETS.find((p) => p.id === cb.dataset.pmPreset)
       if (!preset) return
       if (preset.tracking) anyTracking = true
-      for (const d of preset.trackingDomains) domains.add(d)
+      for (const d of preset.trackingDomains) presetDomains.add(d)
       for (const entry of preset.apiReasons) {
         for (const r of entry.reasons) {
-          selectedReasons.add(`${entry.category}::${r}`)
+          presetReasons.add(`${entry.category}::${r}`)
         }
       }
     })
 
+    return { presetReasons, presetDomains, anyTracking }
+  }
+
+  const syncFromPresets = () => {
+    const { presetReasons, presetDomains, anyTracking } = getPresetState()
+    lastPresetDomains = presetDomains
+
     reasonCheckboxes.forEach((cb) => {
       const key = `${cb.dataset.pmCategory}::${cb.dataset.pmReason}`
-      cb.checked = selectedReasons.has(key)
+      cb.checked = presetReasons.has(key) || manualReasons.has(key)
     })
 
-    if (trackingToggle) trackingToggle.checked = anyTracking
-    if (trackingDomainsInput) trackingDomainsInput.value = Array.from(domains).join('\n')
+    if (trackingToggle) trackingToggle.checked = anyTracking || manualTrackingEnabled
+    if (trackingDomainsInput) {
+      const mergedDomains = new Set<string>([...presetDomains, ...manualDomains])
+      trackingDomainsInput.value = Array.from(mergedDomains).join('\n')
+    }
 
     renderXml()
   }
 
   presetCheckboxes.forEach((cb) => cb.addEventListener('change', syncFromPresets))
-  reasonCheckboxes.forEach((cb) => cb.addEventListener('change', renderXml))
-  trackingToggle?.addEventListener('change', renderXml)
-  trackingDomainsInput?.addEventListener('input', renderXml)
+  reasonCheckboxes.forEach((cb) =>
+    cb.addEventListener('change', () => {
+      const key = `${cb.dataset.pmCategory}::${cb.dataset.pmReason}`
+      if (cb.checked) {
+        manualReasons.add(key)
+      } else {
+        manualReasons.delete(key)
+      }
+      renderXml()
+    }),
+  )
+  trackingToggle?.addEventListener('change', () => {
+    const { anyTracking } = getPresetState()
+    manualTrackingEnabled = Boolean(trackingToggle.checked && !anyTracking)
+    renderXml()
+  })
+  trackingDomainsInput?.addEventListener('input', () => {
+    manualDomains.clear()
+    for (const line of trackingDomainsInput.value.split(/[\n,]+/)) {
+      const trimmed = line.trim()
+      if (trimmed && !lastPresetDomains.has(trimmed)) {
+        manualDomains.add(trimmed)
+      }
+    }
+    renderXml()
+  })
 
   resetBtn?.addEventListener('click', () => {
+    manualReasons.clear()
+    manualDomains.clear()
+    manualTrackingEnabled = false
+    lastPresetDomains = new Set<string>()
     presetCheckboxes.forEach((cb) => {
       cb.checked = false
     })
