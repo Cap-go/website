@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Key-value map of dynamic UI strings rendered in hidden spans so the translation worker localizes them across all locales. */
+  messages: Record<string, string>
+  id?: string
+}
+
+const { messages, id = 'tool-i18n' } = Astro.props as Props
+const entries = Object.entries(messages)
+---
+
+<div id={id} data-tool-i18n class="hidden" aria-hidden="true">
+  {entries.map(([key, value]) => (
+    <span data-tool-key={key}>{value}</span>
+  ))}
+</div>

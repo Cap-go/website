@@ -1,0 +1,855 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+
+const title = 'iOS Provisioning Profile Inspector: Decode .mobileprovision'
+const description = 'Inspect Apple .mobileprovision files in your browser. View Bundle ID, Team ID, entitlements, expiry, UDIDs, and verify .cer or .p12 certificate matches.'
+
+const i18nMessages: Record<string, string> = {
+  invalidFile: 'Could not decode this .mobileprovision file. Select a valid Apple provisioning profile.',
+  noProfileLoaded: 'Upload a .mobileprovision file first before matching a certificate.',
+  matchingCert: 'Checking certificate...',
+  matchSuccessTitle: 'Certificate matches this provisioning profile',
+  matchFailTitle: 'Certificate does not match this provisioning profile',
+  matchErrorFallback: 'Could not read the certificate file. Check the file format and password.',
+  profileTypeDev: 'Development',
+  profileTypeAdHoc: 'Ad Hoc',
+  profileTypeAppStore: 'App Store',
+  profileTypeEnterprise: 'Enterprise',
+  statusExpired: 'Expired {days} days ago',
+  statusExpiringSoon: 'Expires in {days} days',
+  statusValid: 'Valid ({days} days remaining)',
+  statusUnknown: 'Unknown expiry',
+  fieldProfileName: 'Profile name',
+  fieldUuid: 'Profile UUID',
+  fieldTeam: 'Team & Team ID',
+  fieldBundleId: 'Bundle ID',
+  fieldAppId: 'Application identifier',
+  fieldPlatforms: 'Platforms',
+  fieldCreated: 'Created',
+  fieldExpires: 'Expires',
+  fieldApsEnv: 'Push environment',
+  fieldGetTaskAllow: 'Debugger (get-task-allow)',
+  valueYes: 'Enabled (true)',
+  valueNo: 'Disabled (false)',
+  valueNone: 'Not declared',
+  certCountSummary: '{count} signing certificate(s) embedded',
+  certExpiredBadge: 'Expired',
+  certValidBadge: 'Active',
+  certSha256Label: 'SHA-256',
+  certSha1Label: 'SHA-1',
+  certExpiresLabel: 'Expires',
+  udidsAllDevices: 'Provisions all devices (Enterprise In-House profile).',
+  udidsNone: 'No device UDIDs embedded (App Store distribution profiles do not restrict devices).',
+  udidsCount: '{shown} of {total} provisioned UDID(s)',
+  copied: 'Copied',
+  copyUdid: 'Copy',
+  copyAllUdids: 'Copy all UDIDs',
+  copyRawPlist: 'Copy XML plist',
+  entitlementsEmpty: 'No entitlements found in this profile.',
+  fileLoaded: 'Loaded {name}',
+}
+
+const faqItems = [
+  {
+    question: 'What is an iOS .mobileprovision file?',
+    answer:
+      'A .mobileprovision file is a CMS/PKCS#7 signed XML plist issued by Apple Developer. It binds your App ID, Team ID, allowed entitlements, authorized signing certificates, and (for Development or Ad Hoc builds) allowed test device UDIDs.',
+  },
+  {
+    question: 'Is my .mobileprovision or .p12 certificate uploaded to a server?',
+    answer:
+      'No. All decoding, X.509 certificate parsing, and SHA-256 matching happen locally inside your browser using JavaScript. Nothing is uploaded, logged, or stored anywhere.',
+  },
+  {
+    question: 'How does certificate matching prevent Xcode and CI signing errors?',
+    answer:
+      'When xcodebuild or fastlane fails with "Provisioning profile doesn\'t include signing certificate", the SHA-256 fingerprint of your .p12 or .cer does not appear in the profile\'s DeveloperCertificates list. Uploading both files here confirms a match before you push to CI.',
+  },
+  {
+    question: 'How can I tell if a profile is Development, Ad Hoc, App Store, or Enterprise?',
+    answer:
+      'Enterprise profiles set ProvisionsAllDevices to true. Development profiles set get-task-allow to true so Xcode can attach a debugger. Ad Hoc profiles set get-task-allow to false while listing ProvisionedDevices UDIDs. App Store profiles set get-task-allow to false and omit device UDIDs.',
+  },
+  {
+    question: 'Why does my provisioning profile expire every year?',
+    answer:
+      'Apple Developer provisioning profiles are valid for 12 months (or until the linked signing certificate expires). Apps already published on the App Store keep running after expiration, but new builds and TestFlight uploads require a refreshed profile.',
+  },
+  {
+    question: 'How do I inspect a .mobileprovision file from the macOS terminal?',
+    answer:
+      'On macOS you can run security cms -D -i profile.mobileprovision to dump the embedded XML plist. On Linux or Windows you can use openssl smime -inform der -verify -noverify -in profile.mobileprovision, or simply drop the file into this browser inspector.',
+  },
+]
+
+const howToSteps = [
+  {
+    name: 'Drop or select your .mobileprovision file',
+    text: 'Drag a provisioning profile exported from Apple Developer or Xcode into the drop zone. The inspector decodes the embedded XML plist immediately in your browser.',
+  },
+  {
+    name: 'Review profile type, Bundle ID, and expiry',
+    text: 'Confirm whether the profile is Development, Ad Hoc, App Store, or Enterprise, check the exact Bundle ID and Team ID, and verify how many days remain before expiration.',
+  },
+  {
+    name: 'Inspect entitlements and provisioned UDIDs',
+    text: 'Verify Push Notifications (aps-environment), Associated Domains, App Groups, and search or copy registered iPhone and iPad UDIDs.',
+  },
+  {
+    name: 'Verify your .cer or .p12 certificate matches',
+    text: "Optionally select your Apple .cer, .pem, or .p12 signing certificate (plus its password for .p12) to verify its SHA-256 fingerprint against the profile's DeveloperCertificates list.",
+  },
+]
+
+const cliVerifySnippet = `# macOS: decode the embedded XML plist from a .mobileprovision file
+security cms -D -i AppStore_com.example.app.mobileprovision > profile.plist
+
+# Cross-platform (Linux / Windows / macOS) with OpenSSL
+openssl smime -inform der -verify -noverify -in AppStore_com.example.app.mobileprovision
+
+# Save verified iOS credentials directly into Capgo Native Build
+bunx @capgo/cli@latest build credentials save \\
+  --platform ios \\
+  --certificate ./distribution.p12 \\
+  --p12-password "your-p12-password" \\
+  --ios-provisioning-profile "com.example.app=./AppStore_com.example.app.mobileprovision" \\
+  --apple-team-id "TEAM123456"`
+
+const relatedLinks = [
+  {
+    title: 'iOS certificates and provisioning profiles explained',
+    description: 'Understand how CSRs, signing certificates, App IDs, and provisioning profiles fit together in iOS releases.',
+    path: 'blog/ios-certificates-and-provisioning-profiles-explained',
+  },
+  {
+    title: 'iOS Cloud Build documentation',
+    description: 'Configure your Team ID, distribution certificate, and provisioning profile for repeatable iOS cloud builds.',
+    path: 'docs/builder/ios',
+  },
+  {
+    title: 'Signing credentials guide',
+    description: 'Store and rotate iOS and Android signing credentials securely for CI and automated store uploads.',
+    path: 'docs/builder/credentials',
+  },
+  {
+    title: 'Build troubleshooting guide',
+    description: 'Resolve code-signing mismatches, missing entitlements, and provisioning profile errors during iOS builds.',
+    path: 'docs/builder/troubleshooting',
+  },
+  {
+    title: '.p12 Certificate Converter & Validator',
+    description: 'Convert Apple .cer and .key files into a .p12, inspect expiry, and fix OpenSSL 3 legacy errors.',
+    path: 'tools/p12-certificate-converter',
+  },
+  {
+    title: 'iOS UDID Finder',
+    description: 'Retrieve an iPhone or iPad UDID in Safari without a Mac so you can add test devices to your profile.',
+    path: 'tools/ios-udid-finder',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo iOS Provisioning Profile Inspector',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to inspect an iOS .mobileprovision file online',
+  description: 'Decode a provisioning profile, check its entitlements and UDIDs, and verify certificate compatibility in your browser.',
+  totalTime: 'PT1M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'iOS Provisioning Profile Inspector', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'mobileprovision inspector, decode mobileprovision online, ios provisioning profile viewer, check provisioning profile udid, match p12 with mobileprovision, apple entitlements inspector, capacitor ios signing',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <ToolI18n messages={i18nMessages} />
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-cyan-300 uppercase">iOS code signing</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">iOS Provisioning Profile Inspector</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Decode Apple <code class="text-cyan-200">.mobileprovision</code> files locally in your browser without macOS or Xcode. Inspect Bundle ID, Team ID, expiry countdown,
+              entitlements, provisioned UDIDs, and verify whether your <code class="text-cyan-200">.cer</code> or <code class="text-cyan-200">.p12</code> matches.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Privacy</p>
+                <p class="mt-2 text-sm font-semibold text-white">100% browser-local</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Verification</p>
+                <p class="mt-2 text-sm font-semibold text-white">.cer / .p12 SHA-256 match</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Inspection</p>
+                <p class="mt-2 text-sm font-semibold text-white">Entitlements &amp; UDIDs</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#inspector"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              >
+                Inspect profile now
+              </a>
+              <a
+                href="#how-to"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/5"
+              >
+                How it works
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">What you can catch before CI fails</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">Certificate mismatch:</strong> Confirm your signing <code class="text-cyan-200">.p12</code> is embedded in the profile.
+              </li>
+              <li>
+                <strong class="text-white">Wrong profile type:</strong> Distinguish Development, Ad Hoc, App Store, and Enterprise profiles instantly.
+              </li>
+              <li>
+                <strong class="text-white">Missing entitlements:</strong> Verify Push Notifications, Associated Domains, and App Groups.
+              </li>
+              <li>
+                <strong class="text-white">Missing test device:</strong> Search the embedded UDID list before sharing an Ad Hoc build.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inspector" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+          <div class="space-y-6">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Step 1</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Load provisioning profile</h2>
+              <p class="mt-3 text-sm leading-7 text-slate-300">
+                Drop a <code class="text-cyan-200">.mobileprovision</code> file below or browse your disk. Files stay strictly in memory in your browser tab.
+              </p>
+
+              <label
+                id="mp-dropzone"
+                for="mp-file-input"
+                class="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/20 bg-slate-950/70 px-6 py-10 text-center transition hover:border-cyan-400/60 hover:bg-slate-950"
+              >
+                <span class="text-sm font-semibold text-white">Drop .mobileprovision file here or click to select</span>
+                <span id="mp-file-label" class="mt-2 text-xs text-slate-300">
+                  Accepts Apple .mobileprovision or XML .plist files
+                </span>
+                <input id="mp-file-input" type="file" accept=".mobileprovision,.provisionprofile,.plist" class="sr-only" />
+              </label>
+
+              <div id="mp-error" class="mt-4 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Step 2 (Optional)</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Match against .cer or .p12</h2>
+              <p class="mt-3 text-sm leading-7 text-slate-300">
+                Verify whether your signing certificate matches one of the <code class="text-cyan-200">DeveloperCertificates</code> embedded inside this profile.
+              </p>
+
+              <form id="mp-match-form" class="mt-6 space-y-4">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="mp-cert-input">
+                    Certificate file (.cer, .pem, or .p12)
+                  </label>
+                  <input
+                    id="mp-cert-input"
+                    type="file"
+                    accept=".cer,.crt,.pem,.der,.p12,.pfx"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-400/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="mp-p12-password">
+                    Password (only needed for .p12 / .pfx)
+                  </label>
+                  <input
+                    id="mp-p12-password"
+                    type="password"
+                    autocomplete="off"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white transition outline-none focus:border-cyan-300/60"
+                    placeholder="Leave blank for .cer or .pem"
+                  />
+                </div>
+                <button
+                  id="mp-match-btn"
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Verify certificate match
+                </button>
+              </form>
+
+              <div id="mp-match-result" class="mt-5 hidden rounded-2xl border p-4 text-sm" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Decoded Profile</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Provisioning profile report</h2>
+
+            <div id="mp-empty" class="mt-8 rounded-3xl border border-dashed border-white/15 px-6 py-16 text-center text-sm text-slate-300">
+              Drop a <code class="text-cyan-200">.mobileprovision</code> file on the left to inspect its Bundle ID, Team ID, expiry, entitlements, certificates, and device UDIDs.
+            </div>
+
+            <div id="mp-result" class="mt-8 hidden space-y-6">
+              <div class="flex flex-wrap items-center gap-3">
+                <span
+                  id="mp-type-badge"
+                  class="inline-flex items-center rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3.5 py-1 text-xs font-semibold text-cyan-200"
+                ></span>
+                <span id="mp-expiry-badge" class="inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-semibold"></span>
+              </div>
+
+              <div id="mp-overview" class="rounded-2xl border border-white/10 bg-white/5 p-5"></div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <h3 class="text-lg font-bold text-white">Entitlements</h3>
+                <div id="mp-entitlements" class="mt-4 overflow-x-auto"></div>
+              </div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-lg font-bold text-white">Developer certificates</h3>
+                  <span id="mp-cert-count" class="text-xs font-medium text-cyan-200"></span>
+                </div>
+                <div id="mp-certs" class="mt-4 space-y-3"></div>
+              </div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <h3 class="text-lg font-bold text-white">Provisioned device UDIDs</h3>
+                  <button
+                    id="mp-copy-all-udids"
+                    type="button"
+                    class="hidden rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400/20"
+                  >
+                    Copy all UDIDs
+                  </button>
+                </div>
+                <div id="mp-udid-search-wrap" class="mt-3 hidden">
+                  <label for="mp-udid-search" class="sr-only">
+                    Filter UDIDs
+                  </label>
+                  <input
+                    id="mp-udid-search"
+                    type="search"
+                    placeholder="Filter UDIDs (paste part of a device UDID)..."
+                    class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2 text-xs text-white outline-none focus:border-cyan-300/60"
+                  />
+                  <p id="mp-udid-count" class="mt-2 text-xs text-slate-300"></p>
+                </div>
+                <div id="mp-udids" class="mt-3 max-h-60 space-y-2 overflow-y-auto"></div>
+              </div>
+
+              <details class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-white">
+                  <span>Raw decoded XML plist</span>
+                  <button
+                    id="mp-copy-plist"
+                    type="button"
+                    class="rounded-xl border border-white/15 px-3 py-1 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/50"
+                  >
+                    Copy XML plist
+                  </button>
+                </summary>
+                <pre id="mp-raw-plist" class="mt-4 max-h-72 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-6 text-slate-200"></pre>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="cyan"
+      eyebrow="Next step for iOS shipping"
+      title="Build and sign iOS releases in the cloud without a Mac"
+      description="Once your provisioning profile and certificate match, upload them once to Capgo Native Build to compile signed IPAs and submit directly to TestFlight and the App Store from CI."
+      primaryLabel="Try Capgo Native Build"
+      primaryPath="native-build"
+      secondaryAction={{ label: 'Read iOS Cloud Build docs', path: 'docs/builder/ios' }}
+      toolSlug="ios-provisioning-profile-inspector"
+      highlights={['No macOS hardware required', 'Automatic signing validation', 'Direct TestFlight & App Store upload']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to inspect a .mobileprovision file"
+      intro="Check every field Apple and Xcode validate during code signing before running a release build."
+      steps={howToSteps}
+    />
+
+    <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">CLI reference</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Inspect profiles from the terminal or save to Capgo</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Prefer running checks inside your CI pipeline? Decode the CMS envelope with <code class="text-cyan-200">security</code> or <code class="text-cyan-200">openssl</code>,
+            then store your matched profile with the Capgo CLI.
+          </p>
+        </div>
+        <div class="mt-8">
+          <ToolCodeBlock label="Terminal & Capgo CLI commands" code={cliVerifySnippet} />
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq
+      items={faqItems}
+      title="iOS provisioning profile inspector FAQ"
+      intro="Common questions about Apple .mobileprovision files, entitlements, UDIDs, and certificate matching."
+    />
+
+    <ToolRelatedLinks title="iOS signing and release guides" links={relatedLinks} />
+
+    <ToolCatalog current="ios-provisioning-profile-inspector" />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { matchCertificateWithProfile, parseMobileProvision, type MobileProvisionProfile } from '@/lib/tools/mobileprovision'
+
+  const { t } = createToolTranslator({
+    invalidFile: 'Could not decode this .mobileprovision file. Select a valid Apple provisioning profile.',
+    noProfileLoaded: 'Upload a .mobileprovision file first before matching a certificate.',
+    matchingCert: 'Checking certificate...',
+    matchSuccessTitle: 'Certificate matches this provisioning profile',
+    matchFailTitle: 'Certificate does not match this provisioning profile',
+    matchErrorFallback: 'Could not read the certificate file. Check the file format and password.',
+    profileTypeDev: 'Development',
+    profileTypeAdHoc: 'Ad Hoc',
+    profileTypeAppStore: 'App Store',
+    profileTypeEnterprise: 'Enterprise',
+    statusExpired: 'Expired {days} days ago',
+    statusExpiringSoon: 'Expires in {days} days',
+    statusValid: 'Valid ({days} days remaining)',
+    statusUnknown: 'Unknown expiry',
+    fieldProfileName: 'Profile name',
+    fieldUuid: 'Profile UUID',
+    fieldTeam: 'Team & Team ID',
+    fieldBundleId: 'Bundle ID',
+    fieldAppId: 'Application identifier',
+    fieldPlatforms: 'Platforms',
+    fieldCreated: 'Created',
+    fieldExpires: 'Expires',
+    fieldApsEnv: 'Push environment',
+    fieldGetTaskAllow: 'Debugger (get-task-allow)',
+    valueYes: 'Enabled (true)',
+    valueNo: 'Disabled (false)',
+    valueNone: 'Not declared',
+    certCountSummary: '{count} signing certificate(s) embedded',
+    certExpiredBadge: 'Expired',
+    certValidBadge: 'Active',
+    certSha256Label: 'SHA-256',
+    certSha1Label: 'SHA-1',
+    certExpiresLabel: 'Expires',
+    udidsAllDevices: 'Provisions all devices (Enterprise In-House profile).',
+    udidsNone: 'No device UDIDs embedded (App Store distribution profiles do not restrict devices).',
+    udidsCount: '{shown} of {total} provisioned UDID(s)',
+    copied: 'Copied',
+    copyUdid: 'Copy',
+    copyAllUdids: 'Copy all UDIDs',
+    copyRawPlist: 'Copy XML plist',
+    entitlementsEmpty: 'No entitlements found in this profile.',
+    fileLoaded: 'Loaded {name}',
+  })
+
+  const dropzone = document.getElementById('mp-dropzone')
+  const fileInput = document.getElementById('mp-file-input') as HTMLInputElement | null
+  const fileLabel = document.getElementById('mp-file-label')
+  const errorBox = document.getElementById('mp-error')
+  const emptyBox = document.getElementById('mp-empty')
+  const resultBox = document.getElementById('mp-result')
+  const typeBadge = document.getElementById('mp-type-badge')
+  const expiryBadge = document.getElementById('mp-expiry-badge')
+  const overviewEl = document.getElementById('mp-overview')
+  const entitlementsEl = document.getElementById('mp-entitlements')
+  const certCountEl = document.getElementById('mp-cert-count')
+  const certsEl = document.getElementById('mp-certs')
+  const udidsEl = document.getElementById('mp-udids')
+  const udidSearchWrap = document.getElementById('mp-udid-search-wrap')
+  const udidSearchInput = document.getElementById('mp-udid-search') as HTMLInputElement | null
+  const udidCountEl = document.getElementById('mp-udid-count')
+  const copyAllUdidsBtn = document.getElementById('mp-copy-all-udids') as HTMLButtonElement | null
+  const copyPlistBtn = document.getElementById('mp-copy-plist') as HTMLButtonElement | null
+  const rawPlistEl = document.getElementById('mp-raw-plist')
+
+  const matchForm = document.getElementById('mp-match-form') as HTMLFormElement | null
+  const certInput = document.getElementById('mp-cert-input') as HTMLInputElement | null
+  const p12PasswordInput = document.getElementById('mp-p12-password') as HTMLInputElement | null
+  const matchResultEl = document.getElementById('mp-match-result')
+
+  let currentProfile: MobileProvisionProfile | null = null
+
+  const formatDate = (date: Date | null): string => {
+    if (!date || Number.isNaN(date.getTime()) || date.getTime() === 0) return '—'
+    return date.toISOString().slice(0, 10)
+  }
+
+  const copyText = async (value: string, button: HTMLButtonElement | null, defaultLabel: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      if (button) {
+        button.textContent = t('copied')
+        window.setTimeout(() => {
+          button.textContent = defaultLabel
+        }, 1600)
+      }
+    } catch {}
+  }
+
+  const renderUdids = (profile: MobileProvisionProfile, query = '') => {
+    if (!udidsEl || !udidSearchWrap || !udidCountEl || !copyAllUdidsBtn) return
+
+    if (profile.provisionsAllDevices) {
+      udidSearchWrap.classList.add('hidden')
+      copyAllUdidsBtn.classList.add('hidden')
+      const p = document.createElement('p')
+      p.className = 'text-xs text-emerald-200'
+      p.textContent = t('udidsAllDevices')
+      udidsEl.replaceChildren(p)
+      return
+    }
+
+    if (profile.provisionedDevices.length === 0) {
+      udidSearchWrap.classList.add('hidden')
+      copyAllUdidsBtn.classList.add('hidden')
+      const p = document.createElement('p')
+      p.className = 'text-xs text-slate-300'
+      p.textContent = t('udidsNone')
+      udidsEl.replaceChildren(p)
+      return
+    }
+
+    udidSearchWrap.classList.remove('hidden')
+    copyAllUdidsBtn.classList.remove('hidden')
+    copyAllUdidsBtn.textContent = t('copyAllUdids')
+
+    const trimmed = query.trim().toLowerCase()
+    const filtered = trimmed ? profile.provisionedDevices.filter((u) => u.toLowerCase().includes(trimmed)) : profile.provisionedDevices
+    udidCountEl.textContent = t('udidsCount', { shown: filtered.length, total: profile.provisionedDevices.length })
+
+    const rows = filtered.map((udid) => {
+      const row = document.createElement('div')
+      row.className = 'flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2'
+      const code = document.createElement('code')
+      code.className = 'break-all text-xs text-slate-200'
+      code.textContent = udid
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'shrink-0 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/60'
+      btn.textContent = t('copyUdid')
+      btn.addEventListener('click', () => copyText(udid, btn, t('copyUdid')))
+      row.append(code, btn)
+      return row
+    })
+
+    udidsEl.replaceChildren(...rows)
+  }
+
+  const renderProfile = (profile: MobileProvisionProfile) => {
+    currentProfile = profile
+
+    const typeLabelMap = {
+      Development: t('profileTypeDev'),
+      'Ad Hoc': t('profileTypeAdHoc'),
+      'App Store': t('profileTypeAppStore'),
+      Enterprise: t('profileTypeEnterprise'),
+    }
+
+    if (typeBadge) {
+      typeBadge.textContent = typeLabelMap[profile.profileType]
+    }
+
+    if (expiryBadge) {
+      if (profile.daysRemaining === null) {
+        expiryBadge.className = 'inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-slate-200'
+        expiryBadge.textContent = t('statusUnknown')
+      } else if (profile.expired) {
+        expiryBadge.className = 'inline-flex items-center rounded-full border border-rose-400/40 bg-rose-400/15 px-3.5 py-1 text-xs font-semibold text-rose-200'
+        expiryBadge.textContent = t('statusExpired', { days: Math.abs(profile.daysRemaining) })
+      } else if (profile.daysRemaining <= 30) {
+        expiryBadge.className = 'inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/15 px-3.5 py-1 text-xs font-semibold text-amber-200'
+        expiryBadge.textContent = t('statusExpiringSoon', { days: profile.daysRemaining })
+      } else {
+        expiryBadge.className = 'inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-400/15 px-3.5 py-1 text-xs font-semibold text-emerald-200'
+        expiryBadge.textContent = t('statusValid', { days: profile.daysRemaining })
+      }
+    }
+
+    if (overviewEl) {
+      const dl = document.createElement('dl')
+      dl.className = 'grid gap-4 sm:grid-cols-2'
+      const fields: Array<[string, string]> = [
+        [t('fieldProfileName'), profile.name || '—'],
+        [t('fieldBundleId'), profile.bundleId || '—'],
+        [t('fieldTeam'), [profile.teamName, profile.teamId].filter(Boolean).join(' · ') || '—'],
+        [t('fieldUuid'), profile.uuid || '—'],
+        [t('fieldAppId'), profile.applicationIdentifier || '—'],
+        [t('fieldPlatforms'), profile.platforms.join(', ') || 'iOS'],
+        [t('fieldCreated'), formatDate(profile.creationDate)],
+        [t('fieldExpires'), formatDate(profile.expirationDate)],
+        [t('fieldApsEnv'), profile.apsEnvironment || t('valueNone')],
+        [t('fieldGetTaskAllow'), profile.getTaskAllow ? t('valueYes') : t('valueNo')],
+      ]
+
+      for (const [label, value] of fields) {
+        const wrap = document.createElement('div')
+        const dt = document.createElement('dt')
+        dt.className = 'text-xs font-semibold tracking-[0.2em] text-cyan-300 uppercase'
+        dt.textContent = label
+        const dd = document.createElement('dd')
+        dd.className = 'mt-1 break-all text-sm text-white'
+        dd.textContent = value
+        wrap.append(dt, dd)
+        dl.append(wrap)
+      }
+      overviewEl.replaceChildren(dl)
+    }
+
+    if (entitlementsEl) {
+      const entries = Object.entries(profile.entitlements)
+      if (entries.length === 0) {
+        const p = document.createElement('p')
+        p.className = 'text-xs text-slate-300'
+        p.textContent = t('entitlementsEmpty')
+        entitlementsEl.replaceChildren(p)
+      } else {
+        const table = document.createElement('table')
+        table.className = 'w-full text-left text-xs'
+        const tbody = document.createElement('tbody')
+        tbody.className = 'divide-y divide-white/10'
+        for (const [key, value] of entries) {
+          const tr = document.createElement('tr')
+          const th = document.createElement('th')
+          th.scope = 'row'
+          th.className = 'py-2.5 pr-4 align-top font-mono font-semibold text-cyan-200'
+          th.textContent = key
+          const td = document.createElement('td')
+          td.className = 'py-2.5 break-all font-mono text-slate-200'
+          td.textContent = Array.isArray(value) ? value.join(', ') : typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)
+          tr.append(th, td)
+          tbody.append(tr)
+        }
+        table.append(tbody)
+        entitlementsEl.replaceChildren(table)
+      }
+    }
+
+    if (certCountEl) {
+      certCountEl.textContent = t('certCountSummary', { count: profile.developerCertificates.length })
+    }
+
+    if (certsEl) {
+      const cards = profile.developerCertificates.map((cert) => {
+        const card = document.createElement('div')
+        card.className = 'rounded-xl border border-white/10 bg-slate-950/90 p-4'
+
+        const header = document.createElement('div')
+        header.className = 'flex flex-wrap items-center justify-between gap-2'
+        const titleEl = document.createElement('p')
+        titleEl.className = 'text-sm font-semibold text-white'
+        titleEl.textContent = cert.commonName
+        const badge = document.createElement('span')
+        badge.className = cert.expired
+          ? 'rounded-full border border-rose-400/40 bg-rose-400/15 px-2.5 py-0.5 text-xs font-semibold text-rose-200'
+          : 'rounded-full border border-emerald-400/40 bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-200'
+        badge.textContent = cert.expired ? t('certExpiredBadge') : t('certValidBadge')
+        header.append(titleEl, badge)
+
+        const meta = document.createElement('p')
+        meta.className = 'mt-2 text-xs text-slate-300'
+        meta.textContent = `${t('certExpiresLabel')}: ${formatDate(cert.expiresAt)}${cert.teamId ? ` · Team ${cert.teamId}` : ''}`
+
+        const sha256 = document.createElement('p')
+        sha256.className = 'mt-2 break-all font-mono text-xs text-cyan-200'
+        sha256.textContent = `${t('certSha256Label')}: ${cert.sha256}`
+
+        const sha1 = document.createElement('p')
+        sha1.className = 'mt-1 break-all font-mono text-xs text-slate-300'
+        sha1.textContent = `${t('certSha1Label')}: ${cert.sha1}`
+
+        card.append(header, meta, sha256, sha1)
+        return card
+      })
+      certsEl.replaceChildren(...cards)
+    }
+
+    renderUdids(profile, udidSearchInput?.value ?? '')
+
+    if (rawPlistEl) {
+      rawPlistEl.textContent = profile.rawPlistXml
+    }
+
+    emptyBox?.classList.add('hidden')
+    resultBox?.classList.remove('hidden')
+    matchResultEl?.classList.add('hidden')
+  }
+
+  const handleProfileFile = async (file: File) => {
+    errorBox?.classList.add('hidden')
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const profile = await parseMobileProvision(bytes)
+      if (fileLabel) fileLabel.textContent = t('fileLoaded', { name: file.name })
+      renderProfile(profile)
+    } catch (error) {
+      if (errorBox) {
+        errorBox.textContent = error instanceof Error ? error.message : t('invalidFile')
+        errorBox.classList.remove('hidden')
+      }
+    }
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0]
+    if (file) void handleProfileFile(file)
+  })
+
+  dropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault()
+    dropzone.classList.add('border-cyan-400')
+  })
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-cyan-400')
+  })
+
+  dropzone?.addEventListener('drop', (event) => {
+    event.preventDefault()
+    dropzone.classList.remove('border-cyan-400')
+    const file = event.dataTransfer?.files?.[0]
+    if (file) void handleProfileFile(file)
+  })
+
+  udidSearchInput?.addEventListener('input', () => {
+    if (currentProfile) renderUdids(currentProfile, udidSearchInput.value)
+  })
+
+  copyAllUdidsBtn?.addEventListener('click', () => {
+    if (!currentProfile) return
+    void copyText(currentProfile.provisionedDevices.join('\n'), copyAllUdidsBtn, t('copyAllUdids'))
+  })
+
+  copyPlistBtn?.addEventListener('click', (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (!currentProfile) return
+    void copyText(currentProfile.rawPlistXml, copyPlistBtn, t('copyRawPlist'))
+  })
+
+  matchForm?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!matchResultEl) return
+
+    if (!currentProfile) {
+      matchResultEl.className = 'mt-5 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-200'
+      matchResultEl.textContent = t('noProfileLoaded')
+      matchResultEl.classList.remove('hidden')
+      return
+    }
+
+    const file = certInput?.files?.[0]
+    if (!file) {
+      matchResultEl.className = 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-200'
+      matchResultEl.textContent = t('matchErrorFallback')
+      matchResultEl.classList.remove('hidden')
+      return
+    }
+
+    matchResultEl.className = 'mt-5 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm text-slate-200'
+    matchResultEl.textContent = t('matchingCert')
+    matchResultEl.classList.remove('hidden')
+
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const match = await matchCertificateWithProfile(currentProfile, bytes, p12PasswordInput?.value ?? '')
+      const heading = document.createElement('p')
+      heading.className = 'font-semibold'
+      heading.textContent = match.matched ? t('matchSuccessTitle') : t('matchFailTitle')
+      const detail = document.createElement('p')
+      detail.className = 'mt-1.5 text-xs leading-6'
+      detail.textContent = match.reason
+      const fp = document.createElement('p')
+      fp.className = 'mt-1.5 break-all font-mono text-xs'
+      fp.textContent = `${t('certSha256Label')}: ${match.certificateSha256}`
+
+      matchResultEl.className = match.matched
+        ? 'mt-5 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-sm text-emerald-200'
+        : 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-200'
+      matchResultEl.replaceChildren(heading, detail, fp)
+    } catch (error) {
+      matchResultEl.className = 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-200'
+      matchResultEl.textContent = error instanceof Error ? error.message : t('matchErrorFallback')
+    }
+  })
+</script>
