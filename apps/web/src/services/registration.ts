@@ -15,8 +15,8 @@ export interface RegisterUserInput {
   utm_content?: string
   utm_term?: string
   oppref?: string
-  /** Paid-ads pay-first offer (no free trial). The backend only acts on `direct`. */
-  offer?: 'direct'
+  /** Paid-ads card-required 14-day trial offer (`trial_card`, or legacy `direct`). */
+  offer?: 'trial_card' | 'direct'
   registration_device_type?: string
   registration_os?: string
   registration_browser?: string

@@ -318,11 +318,11 @@ const rows: CompareSection[] = [
       {
         label: 'Support level',
         value: (plan: Database['public']['Tables']['plans']['Row']) => {
-          if (plan.name === 'Solo') return m.community_support({}, { locale: Astro.locals.locale })
-          if (plan.name === 'Maker') return m.email_and_discord_support({}, { locale: Astro.locals.locale })
-          if (plan.name === 'Team') return m.priority_support({}, { locale: Astro.locals.locale })
-          if (plan.name === 'Enterprise') return m.direct_slack_channel_support({}, { locale: Astro.locals.locale })
-          return m.community_support({}, { locale: Astro.locals.locale })
+          if (plan.name === 'Solo') return m.community_discord_support({}, { locale: Astro.locals.locale })
+          if (plan.name === 'Maker') return m.discord_and_email_support({}, { locale: Astro.locals.locale })
+          if (plan.name === 'Team') return m.priority_email_and_discord_support({}, { locale: Astro.locals.locale })
+          if (plan.name === 'Enterprise') return m.dedicated_slack_or_teams_support({}, { locale: Astro.locals.locale })
+          return m.discord_and_email_support({}, { locale: Astro.locals.locale })
         },
       },
       {
@@ -355,12 +355,17 @@ const rows: CompareSection[] = [
       {
         label: 'Stripe payments',
         faqHref: '#faq-payment-methods',
-        value: () => 'All payment options',
+        value: () => 'All major cards',
       },
       {
-        label: 'Custom payment process',
+        label: 'Annual bank transfer',
         faqHref: '#faq-annual-ach',
-        value: (plan: Database['public']['Tables']['plans']['Row']) => (included(plan.name, ['Team', 'Enterprise']) ? 'SAP, procurement, and custom workflows' : false),
+        value: () => 'Available on yearly plans',
+      },
+      {
+        label: 'Procurement, POs & custom invoicing',
+        faqHref: '#faq-custom-contract',
+        value: (plan: Database['public']['Tables']['plans']['Row']) => (plan.name === 'Enterprise' ? 'Included' : 'Optional add-on'),
       },
     ],
   },

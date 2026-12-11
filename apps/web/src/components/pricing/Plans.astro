@@ -46,6 +46,22 @@ function nativeBuildQueueTier(planName: string) {
 
 const check = 'm4.5 12.75 6 6 9-13.5'
 
+function planSupportLabel(planName: string) {
+  const locale = Astro.locals.locale
+  switch (planName) {
+    case 'Solo':
+      return m.community_discord_support({}, { locale })
+    case 'Maker':
+      return m.discord_and_email_support({}, { locale })
+    case 'Team':
+      return m.priority_email_and_discord_support({}, { locale })
+    case 'Enterprise':
+      return m.dedicated_slack_or_teams_support({}, { locale })
+    default:
+      return m.home_hero_human_support({}, { locale })
+  }
+}
+
 function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
   const locale = Astro.locals.locale
   const plus = plan.name === 'Enterprise' ? '+' : ''
@@ -395,7 +411,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span class="inline-flex flex-wrap items-center gap-2">
-                      <span>{m.home_hero_human_support({}, { locale })}</span>
+                      <span>{planSupportLabel(plan.name)}</span>
                       <TeamAvatars size="sm" border={plan.name === 'Team' ? 'border-blue-50' : 'border-white'} />
                     </span>
                   </li>
@@ -512,8 +528,8 @@ function buildTimeDisplay(buildTimeSeconds: number) {
     yearlyRadio?.addEventListener('change', () => updatePrices(true))
     monthlyRadio?.addEventListener('change', () => updatePrices(false))
 
-    // Preselect billing from ?billing=monthly|yearly (used by ad/product feed links)
-    const billing = new URLSearchParams(window.location.search).get('billing') ?? (document.documentElement.dataset.offer === 'direct' ? 'monthly' : null)
+    // Preselect billing from ?billing=monthly|yearly (ad visitors can freely choose either interval, defaulting to yearly like everyone else)
+    const billing = new URLSearchParams(window.location.search).get('billing')
     const billingRadio = billing === 'monthly' ? monthlyRadio : billing === 'yearly' ? yearlyRadio : null
     if (billingRadio && !billingRadio.checked) {
       billingRadio.checked = true

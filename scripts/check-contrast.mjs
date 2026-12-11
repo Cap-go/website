@@ -124,10 +124,7 @@ function measureElementContrast(elements, options) {
   return elements.map((el) => {
     const fg = parseColor(getComputedStyle(el).color)
     const ownBg = preferOwnBackground ? parseColor(getComputedStyle(el).backgroundColor) : null
-    const bg =
-      preferOwnBackground && ownBg && ownBg.a > 0.15
-        ? { r: ownBg.r, g: ownBg.g, b: ownBg.b, a: 1 }
-        : backgroundOf(el)
+    const bg = preferOwnBackground && ownBg && ownBg.a > 0.15 ? { r: ownBg.r, g: ownBg.g, b: ownBg.b, a: 1 } : backgroundOf(el)
     const ratio = fg ? contrast(fg.a < 1 ? blend(fg, bg) : fg, bg) : 0
     const text = (el.textContent || '').trim().replace(/\s+/g, ' ')
     return {
@@ -159,20 +156,22 @@ async function assertProductHeroCtaCanary(page) {
 }
 
 function ghostIssuesFromAxe(results) {
-  return results.violations.flatMap((violation) => violation.nodes).flatMap((node) => {
-    const selector = node.target?.[0] || ''
-    const ratio = ratioFromNode(node)
-    if (!isInteractiveTarget(selector, node.html || '') || ratio == null || ratio >= GHOST_RATIO) {
-      return []
-    }
-    return [
-      {
-        selector,
-        text: (node.html || '').replace(/\s+/g, ' ').slice(0, 120),
-        ratio,
-      },
-    ]
-  })
+  return results.violations
+    .flatMap((violation) => violation.nodes)
+    .flatMap((node) => {
+      const selector = node.target?.[0] || ''
+      const ratio = ratioFromNode(node)
+      if (!isInteractiveTarget(selector, node.html || '') || ratio == null || ratio >= GHOST_RATIO) {
+        return []
+      }
+      return [
+        {
+          selector,
+          text: (node.html || '').replace(/\s+/g, ' ').slice(0, 120),
+          ratio,
+        },
+      ]
+    })
 }
 
 async function pricingCtaIssues(page, label = '') {
@@ -226,15 +225,19 @@ async function waitForDemoIframeReady(page, combo) {
   await root.waitFor({ state: 'visible', timeout: 60_000 })
   for (let attempt = 0; attempt < 45; attempt += 1) {
     const classes = (await root.getAttribute('class')) ?? ''
-    const docDark = await frame.locator('html').evaluate((node) => node.classList.contains('dark')).catch(() => false)
+    const docDark = await frame
+      .locator('html')
+      .evaluate((node) => node.classList.contains('dark'))
+      .catch(() => false)
     if (classes.includes(want) && docDark === combo.dark) return
     await page.waitForTimeout(400)
   }
   const classes = (await root.getAttribute('class')) ?? ''
-  const docDark = await frame.locator('html').evaluate((node) => node.classList.contains('dark')).catch(() => false)
-  throw new Error(
-    `demo iframe theme not ready (want ${want}, dark=${combo.dark}; got classes="${classes}", html.dark=${docDark})`,
-  )
+  const docDark = await frame
+    .locator('html')
+    .evaluate((node) => node.classList.contains('dark'))
+    .catch(() => false)
+  throw new Error(`demo iframe theme not ready (want ${want}, dark=${combo.dark}; got classes="${classes}", html.dark=${docDark})`)
 }
 
 async function tailwindCapacitorDemoOverlayTriggers(page) {
@@ -270,7 +273,7 @@ async function scanRoute(page, route) {
 }
 
 /**
- * Paid-ads visitors (offer=direct) see the "Get started" / money-back variant of /pricing/.
+ * Paid-ads visitors (offer=trial_card) see the card-required 14-day trial variant of /pricing/.
  * The offer is persisted in a cookie and localStorage, so scan it in a throwaway browser context:
  * the shared context used for every other route must keep scanning normal visitors.
  */
@@ -278,8 +281,8 @@ async function scanDirectOfferPricing(browser, url) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   try {
     const page = await context.newPage()
-    await page.goto(`${url}?offer=direct`, { waitUntil: 'load', timeout: 120000 })
-    const label = ' (offer=direct)'
+    await page.goto(`${url}?offer=trial_card`, { waitUntil: 'load', timeout: 120000 })
+    const label = ' (offer=trial_card)'
     const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
     const issues = ghostIssuesFromAxe(axe).map((issue) => ({ ...issue, text: `${issue.text}${label}` }))
     issues.push(...(await pricingCtaIssues(page, label)))

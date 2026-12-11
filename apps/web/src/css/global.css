@@ -24,7 +24,8 @@
  */
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
-    &:hover { /* NOSONAR - `&` is Tailwind's variant target inside @custom-variant, not native nesting (css:S8776) */
+    &:hover {
+      /* NOSONAR - `&` is Tailwind's variant target inside @custom-variant, not native nesting (css:S8776) */
       @slot;
     }
   }
@@ -293,15 +294,16 @@ body,
 }
 
 /*
- * Paid-ads direct offer (no free trial). Attribution.astro sets <html data-offer="direct"> before first paint
- * when the visitor arrived with ?offer=direct (or has it in stored first-touch attribution).
- * - data-trial-copy: trial / free wording, hidden for direct-offer visitors.
- * - data-direct-copy: replacement wording, hidden for everyone else.
+ * Paid-ads card-required trial offer. Attribution.astro sets <html data-offer="trial_card"> before first paint
+ * when the visitor arrived with ?offer=trial_card or legacy ?offer=direct (or has it in stored first-touch attribution).
+ * - data-trial-copy: no-card trial wording, hidden for card-required offer visitors.
+ * - data-direct-copy: card-required 14-day trial wording, hidden for everyone else.
  */
+[data-offer='trial_card'] [data-trial-copy],
 [data-offer='direct'] [data-trial-copy] {
   display: none !important;
 }
 
-html:not([data-offer='direct']) [data-direct-copy] {
+html:not([data-offer='trial_card']):not([data-offer='direct']) [data-direct-copy] {
   display: none !important;
 }

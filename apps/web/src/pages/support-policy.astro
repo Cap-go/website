@@ -11,9 +11,7 @@ const content = { title, description }
 <Layout content={content}>
   <div class="prose-sm prose prose-invert m-auto py-8">
     <h1>{m.support_policy_title({}, { locale: Astro.locals.locale })}</h1>
-    <p>
-      {m.support_policy_intro({}, { locale: Astro.locals.locale })}
-    </p>
+    <p>{m.support_policy_intro({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.support_policy_scope_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.support_policy_scope_intro({}, { locale: Astro.locals.locale })}</p>
     <h3>{m.support_policy_configuration_issues_title({}, { locale: Astro.locals.locale })}</h3>
@@ -44,18 +42,26 @@ const content = { title, description }
     </ul>
     <h2>{m.support_policy_official_channels_title({}, { locale: Astro.locals.locale })}</h2>
     <ul>
+      <li>
+        <strong>Solo:</strong> {m.community_discord_support({}, { locale: Astro.locals.locale })}
+      </li>
+      <li>
+        <strong>Maker:</strong> {m.discord_and_email_support({}, { locale: Astro.locals.locale })}
+      </li>
+      <li>
+        <strong>Team:</strong> {m.priority_email_and_discord_support({}, { locale: Astro.locals.locale })}
+      </li>
+      <li>
+        <strong>Enterprise:</strong> {m.dedicated_slack_or_teams_support({}, { locale: Astro.locals.locale })} &amp; 99.9% Uptime SLA
+      </li>
+    </ul>
+    <ul>
       <li>{m.support_policy_official_channels_1({}, { locale: Astro.locals.locale })}</li>
       <li>{m.support_policy_official_channels_2({}, { locale: Astro.locals.locale })}</li>
     </ul>
-    <p>
-      {m.support_policy_official_channels_note({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.support_policy_code_debugging({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.support_policy_community_response({}, { locale: Astro.locals.locale })}
-    </p>
+    <p>{m.support_policy_official_channels_note({}, { locale: Astro.locals.locale })}</p>
+    <p>{m.support_policy_code_debugging({}, { locale: Astro.locals.locale })}</p>
+    <p>{m.support_policy_community_response({}, { locale: Astro.locals.locale })}</p>
     <p>{m.support_policy_team_participation({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.support_policy_sla_title({}, { locale: Astro.locals.locale })}</h2>
     <p>
@@ -63,9 +69,7 @@ const content = { title, description }
       <a href="https://capgo.app/sla/">https://capgo.app/sla/</a>
     </p>
     <h2>{m.support_policy_proactive_monitoring_title({}, { locale: Astro.locals.locale })}</h2>
-    <p>
-      {m.support_policy_proactive_monitoring_desc({}, { locale: Astro.locals.locale })}
-    </p>
+    <p>{m.support_policy_proactive_monitoring_desc({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.support_policy_premium_support_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.support_policy_premium_support_desc({}, { locale: Astro.locals.locale })}</p>
 
@@ -79,6 +83,8 @@ const content = { title, description }
     </ul>
     <p>{m.support_policy_service_disruption_outro({}, { locale: Astro.locals.locale })}</p>
 
-    <p><a href="mailto:martin@capgo.app">martin@capgo.app</a></p>
+    <p>
+      <a href="mailto:martin@capgo.app">martin@capgo.app</a>
+    </p>
   </div>
 </Layout>

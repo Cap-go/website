@@ -69,3 +69,54 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).toContain('CapacitorUpdater')
   expect(migrateAppflow?.answer).not.toContain('`')
 })
+
+test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', async () => {
+  const { readFileSync } = await import('node:fs')
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
+  const comparePlans = readFileSync(new URL('../src/components/pricing/ComparePlans.astro', import.meta.url), 'utf8')
+  const pricingPage = readFileSync(new URL('../src/pages/pricing.astro', import.meta.url), 'utf8')
+
+  // Never promise a money-back guarantee while paid subscription fees are non-refundable
+  expect(messages).not.toMatch(/money-back guarantee/i)
+
+  // Pricing page differentiates normal vs card-required trial auto-billing note
+  expect(pricingPage).toContain('pricing_auto_billing_trial_card')
+
+  // Support tiers match across plan cards and comparison table (Maker is Discord & email, not plugin bug fixes)
+  expect(plans).toContain('m.community_discord_support')
+  expect(plans).toContain('m.discord_and_email_support')
+  expect(plans).toContain('m.priority_email_and_discord_support')
+  expect(plans).toContain('m.dedicated_slack_or_teams_support')
+  expect(comparePlans).toContain('m.community_discord_support')
+  expect(comparePlans).toContain('m.discord_and_email_support')
+  expect(comparePlans).toContain('m.priority_email_and_discord_support')
+  expect(comparePlans).toContain('m.dedicated_slack_or_teams_support')
+
+  // Uptime SLA is Enterprise-only and Billing rows match payment & procurement FAQs
+  expect(comparePlans).toContain("value: (plan: Database['public']['Tables']['plans']['Row']) => (plan.name === 'Enterprise' ? '99.9%' : false)")
+  expect(comparePlans).toContain("value: () => 'All major cards'")
+  expect(comparePlans).toContain("value: () => 'Available on yearly plans'")
+  expect(comparePlans).toContain("value: (plan: Database['public']['Tables']['plans']['Row']) => (plan.name === 'Enterprise' ? 'Included' : 'Optional add-on')")
+
+  // SLA, Support Policy, Return/Refund Policy, PricingExplainer, register, and pricing.md stay aligned
+  const slaPage = readFileSync(new URL('../src/pages/sla.astro', import.meta.url), 'utf8')
+  const supportPage = readFileSync(new URL('../src/pages/support-policy.astro', import.meta.url), 'utf8')
+  const returnPage = readFileSync(new URL('../src/pages/return.astro', import.meta.url), 'utf8')
+  const pricingMd = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
+  const registerPage = readFileSync(new URL('../src/pages/register.astro', import.meta.url), 'utf8')
+  const pricingExplainer = readFileSync(new URL('../src/components/pricing/PricingExplainer.astro', import.meta.url), 'utf8')
+
+  expect(slaPage).not.toContain('m.priority_plus_plan')
+  expect(slaPage).toContain('m.team_plan')
+  expect(slaPage).toContain('m.pay_as_you_go_plan')
+  expect(supportPage).toContain('m.community_discord_support')
+  expect(supportPage).toContain('m.dedicated_slack_or_teams_support')
+  expect(returnPage).not.toContain('termsfeed.com')
+  expect(returnPage).toContain('m.do_you_offer_refunds_answer')
+  expect(pricingMd).toContain('up to 2 months free')
+  expect(pricingMd).not.toContain('about 20% cheaper')
+  expect(registerPage).toMatch(/<p class="mt-1 text-\[13px\] text-slate-400">\s*\{m\.trial_builder_minutes_note/)
+  expect(pricingExplainer).not.toContain('trialOnly: true')
+  expect(plans).not.toContain("? 'monthly' : null")
+})
