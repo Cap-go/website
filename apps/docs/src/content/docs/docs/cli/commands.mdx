@@ -6,7 +6,7 @@ sidebar:
 ---
 import { LinkCard } from '@astrojs/starlight/components';
 
-This page is a guided overview. Use the current command reference for exact flags: [app](/docs/cli/reference/app/), [bundle](/docs/cli/reference/bundle/), [channel](/docs/cli/reference/channel/), and [build](/docs/cli/reference/build/).
+This page is a guided overview. Use the current command reference for exact flags: [migrate](/docs/cli/reference/migrate/), [app](/docs/cli/reference/app/), [bundle](/docs/cli/reference/bundle/), [channel](/docs/cli/reference/channel/), and [build](/docs/cli/reference/build/).
 
 ### Usage
 
@@ -46,6 +46,26 @@ use `--apikey=********` in any command to override it
 Command to check if you are up-to-date with Capgo packages.
 
 This command will also be useful for bug report.
+
+## Migrate
+
+### **Appflow**
+
+`npx @capgo/cli@latest migrate appflow`
+
+Inspect an Ionic Appflow Capacitor project or export archive (`.zip` or `.json`) and generate a complete Capgo migration plan. Runs in safe dry-run mode by default.
+
+* `--dir <path>` Project directory to inspect (defaults to current working directory).
+* `--export <path>` Path to an Ionic Appflow organization/app export (`.zip` or `.json`).
+* `--dry-run` Preview detected changes without modifying files or creating channels (default).
+* `--apply` Apply safe `CapacitorUpdater` config updates to `capacitor.config.*`.
+* `--create-channels` Create discovered channels in Capgo when logged in (requires `--apply`).
+* `--app-id <appId>` Override the Capgo app ID (e.g. `com.example.app`).
+* `-a, --apikey <apikey>` API key to authenticate in CI or non-interactive runs.
+* `--api-host <apiHost>` Custom Capgo API host URL.
+* `--json` Output the migration report as JSON.
+
+See the full [migrate command reference](/docs/cli/reference/migrate/) and [Migrate from AppFlow to Capgo](/docs/upgrade/from-appflow-to-capgo/) guide for examples.
 
 ## App
 

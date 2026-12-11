@@ -14,6 +14,7 @@ import AgentReadySection from '@/components/AgentReadySection.astro'
 import ProductScreenTour from '@/components/ProductScreenTour.astro'
 import { getProductScreens } from '@/config/productScreens'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
+import { customerApps, featuredCustomerLogos } from '@/config/customerApps'
 import { capgoReviews, toProductReviewLdJson } from '@/config/productTestimonials'
 import GovernedRollout from '@/components/enterprise/GovernedRollout.astro'
 
@@ -330,13 +331,30 @@ const enterpriseCapgoPluginLabels = [
   m.enterprise_plugins_capgo_app_attest({}, { locale }),
 ]
 
-const customers = [
-  { name: 'Nana', downloads: '2.5M', logo: '/nana-logo-transparent.webp', plate: true },
-  { name: 'Snowqueen', downloads: '1.8M', logo: '/snowqueen.webp' },
-  { name: 'Shelf', downloads: '950K', logo: '/shelf_app.webp' },
-  { name: 'Suez', downloads: '3.2M', logo: '/suez.webp' },
-  { name: 'Janitor', downloads: '750K', logo: '/janitor_app.webp' },
-]
+const marqueeCustomerNames = ['Kick', 'Pizza Hut', 'OneMain Financial', 'Breeze Airways', 'KPMG at Davos', 'US Foods MOXē', 'Volvo Cars Meny', 'Rocket Lawyer']
+const customers = marqueeCustomerNames.flatMap((name) => {
+  const storeApp = customerApps.find((app) => app.name === name)
+  if (storeApp) {
+    return [
+      {
+        name: storeApp.name,
+        logo: storeApp.icon,
+        subtitle: storeApp.role ? m[storeApp.role]({}, { locale }) : `${storeApp.installs} ${m.downloads({}, { locale })}`,
+      },
+    ]
+  }
+  const featured = featuredCustomerLogos.find((app) => app.name === name)
+  if (featured) {
+    return [
+      {
+        name: featured.name,
+        logo: `/logo_cloud/${featured.slug}_logo.webp`,
+        subtitle: m[featured.role]({}, { locale }),
+      },
+    ]
+  }
+  return []
+})
 
 const pillars = [
   {
@@ -520,20 +538,10 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
         <div class="enterprise-logo-grid">
           {customers.map((customer) => (
             <div class="enterprise-logo-card">
-              <img
-                src={customer.logo}
-                alt={`${customer.name} logo`}
-                width="40"
-                height="40"
-                loading="lazy"
-                decoding="async"
-                class:list={[{ 'rounded-lg bg-slate-200 p-1': customer.plate }]}
-              />
+              <img src={customer.logo} alt={`${customer.name} logo`} width="40" height="40" loading="lazy" decoding="async" class="rounded-lg object-cover" />
               <div>
                 <p>{customer.name}</p>
-                <span>
-                  {customer.downloads} {m.downloads({}, { locale })}
-                </span>
+                <span>{customer.subtitle}</span>
               </div>
             </div>
           ))}
@@ -1090,7 +1098,7 @@ const comparisonAfterLabel = m.enterprise_comparison_after({}, { locale })
   }
   @media (min-width: 768px) {
     .enterprise-product .enterprise-logo-grid {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   @media (max-width: 767px) {

@@ -48,6 +48,7 @@ const cliLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.pub
   operatingSystem: 'macOS, Linux, Windows',
   downloadUrl: 'https://www.npmjs.com/package/@capgo/cli',
   featureList: [
+    'Migrate Ionic Appflow projects with dry-run config diffs, export archive parsing, and channel creation',
     'Set up Capacitor live updates with one init command',
     'Upload live update bundles to channels with native compatibility checks',
     'Delta uploads and end-to-end bundle encryption',
@@ -79,10 +80,15 @@ function copy(key: string, values: MessageValues = {}) {
 
 const docsUrl = getRelativeLocaleUrl(locale, 'docs/cli')
 const mcpUrl = getRelativeLocaleUrl(locale, 'mcp')
+const migrateAppflowUrl = getRelativeLocaleUrl(locale, 'migrate/from-appflow')
 
-const heroMeta = ['Compatibility gates before upload', 'Delta and encrypted bundles', 'Signed builds from the same terminal']
+const heroMeta = ['One-command Appflow migration', 'Compatibility gates before upload', 'Delta and encrypted bundles', 'Signed builds from the same terminal']
 
 const commands = [
+  {
+    label: 'Migrate an existing Ionic Appflow project (dry-run preview by default)',
+    command: 'npx @capgo/cli@latest migrate appflow',
+  },
   {
     label: 'Initialize updates, upload, build, and verification flows',
     command: 'npx @capgo/cli@latest init',
@@ -467,16 +473,22 @@ const comparisonRows = [
           Bundle commands
         </a>
         <a
+          href={getRelativeLocaleUrl(Astro.locals.locale, 'docs/cli/reference/migrate')}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-5 py-3 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-400/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+        >
+          Migrate from Appflow
+        </a>
+        <a
           href={getRelativeLocaleUrl(Astro.locals.locale, 'docs/cli/reference/build')}
           class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           Build commands
         </a>
         <a
-          href={mcpUrl}
+          href={migrateAppflowUrl}
           class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          Capgo MCP
+          Appflow migration guide
         </a>
       </div>
     </div>
