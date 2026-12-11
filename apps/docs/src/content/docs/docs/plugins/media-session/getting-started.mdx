@@ -93,7 +93,7 @@ await MediaSession.setPlaybackState({ playbackState: 'paused' });
 - **Keep position fresh**: call `setPositionState` as playback advances or scrubbing will feel broken on Android.
 - **Artwork URLs**: use HTTPS assets reachable from the device, large images slow down lock screen updates.
 - **Handler lifetime**: register handlers once at player setup, not on every track change. Starting with the first release after 9.0.0, registering the same action again replaces the previous handler. In 9.0.0 on iOS it adds another native target.
-- **Metadata replace vs merge**: in 9.0.0 on Android and iOS, fields you omit keep their previous values, so `setMetadata({})` does not clear existing metadata. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared. Passing the full metadata on every track change behaves the same on both.
+- **Metadata replace vs merge**: in 9.0.0 on Android and iOS, fields you omit keep their previous values, so `setMetadata({})` does not clear existing metadata. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared. Passing the full metadata on every track change behaves the same on both, except when you pass `artwork: []` after a track that had artwork: 9.0.0 keeps the previous artwork on Android and iOS, while the first release after 9.0.0 clears it.
 
 ## API Overview
 
