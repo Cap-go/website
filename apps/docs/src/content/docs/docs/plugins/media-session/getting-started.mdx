@@ -26,6 +26,24 @@ bun add @capgo/capacitor-media-session
 bunx cap sync
 ```
 
+## Configuration
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `iosAutoConfigureAudioSession` | `boolean` | `true` | iOS only, starting with the first release after 9.0.0. When `true`, `setPlaybackState({ playbackState: 'playing' })` upgrades an audio session that is exactly `.soloAmbient` category, `.default` mode and no options to `.playback`, so audio keeps playing on lock or with the Silent switch on. Set `false` to keep that session unchanged. |
+
+```json
+{
+  "plugins": {
+    "MediaSession": {
+      "iosAutoConfigureAudioSession": false
+    }
+  }
+}
+```
+
+**Behaviour change:** starting with the first release after 9.0.0, the upgrade is on by default. iOS cannot tell an untouched session from one your app set to `.soloAmbient` / `.default` / `[]` on purpose, so both are upgraded unless you set the option to `false`. Any other category, mode or options your app configured (for example `.ambient`, or `.playback` with `.mixWithOthers`) is never changed. 9.0.0 does not change the audio session.
+
 ## Import
 
 ```typescript
