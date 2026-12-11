@@ -118,7 +118,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository after `git pull` and `npm install`, so you build the latest code the assistant pushed to GitHub, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` and then run the same commands without `git pull`, because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -126,8 +126,9 @@ After the first store release, web changes do not need a new review. Build the w
 # Mobile build: keep npm run build if the app has no server routes.
 # If it has server routes, set this to the separate mobile static build command that writes webDir.
 MOBILE_BUILD="npm run build"
-# local only: get the latest code from GitHub, then log in if this computer is not logged in yet
-if git pull && npx @capgo/cli@latest login && sh -c "$MOBILE_BUILD"; then
+# local clone: get the latest code from GitHub, install dependencies, then log in if this computer is not logged in yet
+# cloud terminal: restore the code with capgo_terminal_git_pull first and drop "git pull &&" from the if line
+if git pull && npm install && npx @capgo/cli@latest login && sh -c "$MOBILE_BUILD"; then
   # once, before the first upload: create the production channel and make it the default
   npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
   npx @capgo/cli@latest bundle upload --channel production --auto-bump
