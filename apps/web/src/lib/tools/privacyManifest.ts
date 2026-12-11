@@ -63,192 +63,144 @@ export interface PrivacyManifestValidationResult {
   }
 }
 
+const defineApiCategory = (
+  id: PrivacyApiCategoryId,
+  label: string,
+  description: string,
+  reasons: ReadonlyArray<readonly [code: string, summary: string]>,
+): PrivacyApiCategoryDefinition => ({
+  id,
+  label,
+  description,
+  reasons: reasons.map(([code, summary]) => ({ code, summary })),
+})
+
+const apiReason = (category: PrivacyApiCategoryId, ...reasons: string[]) => ({ category, reasons })
+const collectedData = (type: string, linked: boolean, tracking: boolean, ...purposes: string[]): PrivacyCollectedDataType => ({
+  type,
+  linked,
+  tracking,
+  purposes,
+})
+const definePreset = (
+  id: string,
+  name: string,
+  description: string,
+  apiReasons: PrivacySdkPreset['apiReasons'],
+  collectedDataTypes: PrivacyCollectedDataType[] = [],
+  tracking = false,
+  trackingDomains: string[] = [],
+): PrivacySdkPreset => ({
+  id,
+  name,
+  description,
+  tracking,
+  trackingDomains,
+  apiReasons,
+  collectedDataTypes,
+})
+
+const STANDARD_FOUR_API_REASONS: PrivacySdkPreset['apiReasons'] = [
+  apiReason('NSPrivacyAccessedAPICategoryUserDefaults', 'CA92.1'),
+  apiReason('NSPrivacyAccessedAPICategoryFileTimestamp', 'C617.1'),
+  apiReason('NSPrivacyAccessedAPICategorySystemBootTime', '35F9.1'),
+  apiReason('NSPrivacyAccessedAPICategoryDiskSpace', 'E174.1'),
+]
+
 export const PRIVACY_API_CATEGORIES: PrivacyApiCategoryDefinition[] = [
-  {
-    id: 'NSPrivacyAccessedAPICategoryUserDefaults',
-    label: 'User Defaults (NSUserDefaults)',
-    description: 'Used by Capacitor Preferences, Ionic Storage, WebView state, and most iOS SDKs to store app settings.',
-    reasons: [
-      { code: 'CA92.1', summary: 'Access info from the same app (read/write app preferences and settings).' },
-      { code: '1C8F.1', summary: 'Access info shared across apps, app extensions, and App Clips in the same App Group.' },
-      { code: 'C56D.1', summary: 'Third-party SDK accessing UserDefaults strictly on behalf of the host app.' },
-      { code: 'AC6B.1', summary: 'Access com.apple.configuration.managed key for Managed App Configuration (MDM).' },
+  defineApiCategory(
+    'NSPrivacyAccessedAPICategoryUserDefaults',
+    'User Defaults (NSUserDefaults)',
+    'Used by Capacitor Preferences, Ionic Storage, WebView state, and most iOS SDKs to store app settings.',
+    [
+      ['CA92.1', 'Access info from the same app (read/write app preferences and settings).'],
+      ['1C8F.1', 'Access info shared across apps, app extensions, and App Clips in the same App Group.'],
+      ['C56D.1', 'Third-party SDK accessing UserDefaults strictly on behalf of the host app.'],
+      ['AC6B.1', 'Access com.apple.configuration.managed key for Managed App Configuration (MDM).'],
     ],
-  },
-  {
-    id: 'NSPrivacyAccessedAPICategoryFileTimestamp',
-    label: 'File Timestamp APIs',
-    description: 'Reading file creation or modification dates via stat(), FileManager, or URL resource values.',
-    reasons: [
-      { code: 'C617.1', summary: 'Access timestamps, size, or metadata of files inside the app, app group, or CloudKit container.' },
-      { code: '0A2A.1', summary: 'Third-party SDK providing a wrapper around file timestamp APIs for the app.' },
-      { code: '3B52.1', summary: 'Access timestamps of files or directories the user explicitly granted access to (document picker).' },
-      { code: 'DDA9.1', summary: 'Display file timestamps directly to the person using the device.' },
+  ),
+  defineApiCategory(
+    'NSPrivacyAccessedAPICategoryFileTimestamp',
+    'File Timestamp APIs',
+    'Reading file creation or modification dates via stat(), FileManager, or URL resource values.',
+    [
+      ['C617.1', 'Access timestamps, size, or metadata of files inside the app, app group, or CloudKit container.'],
+      ['0A2A.1', 'Third-party SDK providing a wrapper around file timestamp APIs for the app.'],
+      ['3B52.1', 'Access timestamps of files or directories the user explicitly granted access to (document picker).'],
+      ['DDA9.1', 'Display file timestamps directly to the person using the device.'],
     ],
-  },
-  {
-    id: 'NSPrivacyAccessedAPICategorySystemBootTime',
-    label: 'System Boot Time APIs',
-    description: 'Reading monotonic uptime via systemUptime or mach_absolute_time for timers and performance traces.',
-    reasons: [
-      { code: '35F9.1', summary: 'Measure elapsed time between events within the app or perform calculations for timers.' },
-      { code: '8FFB.1', summary: 'Calculate absolute timestamps for events occurring inside the app (e.g. crash/analytics logs).' },
-      { code: '3D61.1', summary: 'Include system boot time in an optional bug report submitted by the user.' },
+  ),
+  defineApiCategory(
+    'NSPrivacyAccessedAPICategorySystemBootTime',
+    'System Boot Time APIs',
+    'Reading monotonic uptime via systemUptime or mach_absolute_time for timers and performance traces.',
+    [
+      ['35F9.1', 'Measure elapsed time between events within the app or perform calculations for timers.'],
+      ['8FFB.1', 'Calculate absolute timestamps for events occurring inside the app (e.g. crash/analytics logs).'],
+      ['3D61.1', 'Include system boot time in an optional bug report submitted by the user.'],
     ],
-  },
-  {
-    id: 'NSPrivacyAccessedAPICategoryDiskSpace',
-    label: 'Disk Space APIs',
-    description: 'Checking available storage before writing caches, downloads, OTA bundles, or media files.',
-    reasons: [
-      { code: 'E174.1', summary: 'Check available disk space before writing files or evicting caches when space is low.' },
-      { code: '85F4.1', summary: 'Display disk space information to the person using the device.' },
-      { code: '7D9E.1', summary: 'Include disk space information in an optional user-submitted bug report.' },
-      { code: 'B728.1', summary: 'Health research app checking available storage for sensor/study data.' },
-    ],
-  },
-  {
-    id: 'NSPrivacyAccessedAPICategoryActiveKeyboards',
-    label: 'Active Keyboards APIs',
-    description: 'Inspecting UITextInputMode.activeInputModes to adapt layouts or input behavior.',
-    reasons: [
-      { code: '54BD.1', summary: 'Customize the user interface depending on the keyboards currently active.' },
-      { code: '3EC4.1', summary: 'Custom keyboard app determining which keyboards are enabled.' },
-    ],
-  },
+  ),
+  defineApiCategory('NSPrivacyAccessedAPICategoryDiskSpace', 'Disk Space APIs', 'Checking available storage before writing caches, downloads, OTA bundles, or media files.', [
+    ['E174.1', 'Check available disk space before writing files or evicting caches when space is low.'],
+    ['85F4.1', 'Display disk space information to the person using the device.'],
+    ['7D9E.1', 'Include disk space information in an optional user-submitted bug report.'],
+    ['B728.1', 'Health research app checking available storage for sensor/study data.'],
+  ]),
+  defineApiCategory('NSPrivacyAccessedAPICategoryActiveKeyboards', 'Active Keyboards APIs', 'Inspecting UITextInputMode.activeInputModes to adapt layouts or input behavior.', [
+    ['54BD.1', 'Customize the user interface depending on the keyboards currently active.'],
+    ['3EC4.1', 'Custom keyboard app determining which keyboards are enabled.'],
+  ]),
 ]
 
 export const PRIVACY_SDK_PRESETS: PrivacySdkPreset[] = [
-  {
-    id: 'capacitor-core',
-    name: 'Capacitor Core',
-    description: 'Base Capacitor iOS runtime + Filesystem & WebView bundle management.',
-    tracking: false,
-    trackingDomains: [],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryFileTimestamp', reasons: ['C617.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryDiskSpace', reasons: ['E174.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] },
+  definePreset('capacitor-core', 'Capacitor Core', 'Base Capacitor iOS runtime + Filesystem & WebView bundle management.', [
+    apiReason('NSPrivacyAccessedAPICategoryFileTimestamp', 'C617.1'),
+    apiReason('NSPrivacyAccessedAPICategoryDiskSpace', 'E174.1'),
+    apiReason('NSPrivacyAccessedAPICategoryUserDefaults', 'CA92.1'),
+  ]),
+  definePreset('capacitor-preferences', 'Capacitor Preferences', 'Key-value persistence backed by NSUserDefaults.', [
+    apiReason('NSPrivacyAccessedAPICategoryUserDefaults', 'CA92.1'),
+  ]),
+  definePreset('firebase', 'Firebase (Analytics / Crashlytics)', 'Firebase Core, Analytics, and Crashlytics required reason APIs.', STANDARD_FOUR_API_REASONS, [
+    collectedData('NSPrivacyCollectedDataTypeCrashData', false, false, 'NSPrivacyCollectedDataTypePurposeAppFunctionality'),
+    collectedData('NSPrivacyCollectedDataTypePerformanceData', false, false, 'NSPrivacyCollectedDataTypePurposeAnalytics'),
+  ]),
+  definePreset(
+    'admob',
+    'Google AdMob',
+    'AdMob ad serving, measurement, and tracking domain declaration.',
+    STANDARD_FOUR_API_REASONS,
+    [collectedData('NSPrivacyCollectedDataTypeDeviceID', false, true, 'NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising')],
+    true,
+    ['googleads.g.doubleclick.net'],
+  ),
+  definePreset(
+    'stripe',
+    'Stripe iOS SDK',
+    'Stripe PaymentSheet, fraud detection, and local storage APIs.',
+    [apiReason('NSPrivacyAccessedAPICategoryUserDefaults', 'CA92.1'), apiReason('NSPrivacyAccessedAPICategorySystemBootTime', '35F9.1')],
+    [collectedData('NSPrivacyCollectedDataTypePaymentInfo', true, false, 'NSPrivacyCollectedDataTypePurposeAppFunctionality')],
+  ),
+  definePreset(
+    'sentry',
+    'Sentry Mobile SDK',
+    'Crash reporting, file breadcrumbs, and system uptime diagnostics.',
+    [
+      apiReason('NSPrivacyAccessedAPICategoryFileTimestamp', 'C617.1'),
+      apiReason('NSPrivacyAccessedAPICategorySystemBootTime', '35F9.1', '8FFB.1'),
+      apiReason('NSPrivacyAccessedAPICategoryDiskSpace', 'E174.1'),
     ],
-    collectedDataTypes: [],
-  },
-  {
-    id: 'capacitor-preferences',
-    name: 'Capacitor Preferences',
-    description: 'Key-value persistence backed by NSUserDefaults.',
-    tracking: false,
-    trackingDomains: [],
-    apiReasons: [{ category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] }],
-    collectedDataTypes: [],
-  },
-  {
-    id: 'firebase',
-    name: 'Firebase (Analytics / Crashlytics)',
-    description: 'Firebase Core, Analytics, and Crashlytics required reason APIs.',
-    tracking: false,
-    trackingDomains: [],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryFileTimestamp', reasons: ['C617.1'] },
-      { category: 'NSPrivacyAccessedAPICategorySystemBootTime', reasons: ['35F9.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryDiskSpace', reasons: ['E174.1'] },
-    ],
-    collectedDataTypes: [
-      {
-        type: 'NSPrivacyCollectedDataTypeCrashData',
-        linked: false,
-        tracking: false,
-        purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
-      },
-      {
-        type: 'NSPrivacyCollectedDataTypePerformanceData',
-        linked: false,
-        tracking: false,
-        purposes: ['NSPrivacyCollectedDataTypePurposeAnalytics'],
-      },
-    ],
-  },
-  {
-    id: 'admob',
-    name: 'Google AdMob',
-    description: 'AdMob ad serving, measurement, and tracking domain declaration.',
-    tracking: true,
-    trackingDomains: ['googleads.g.doubleclick.net'],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryFileTimestamp', reasons: ['C617.1'] },
-      { category: 'NSPrivacyAccessedAPICategorySystemBootTime', reasons: ['35F9.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryDiskSpace', reasons: ['E174.1'] },
-    ],
-    collectedDataTypes: [
-      {
-        type: 'NSPrivacyCollectedDataTypeDeviceID',
-        linked: false,
-        tracking: true,
-        purposes: ['NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising'],
-      },
-    ],
-  },
-  {
-    id: 'stripe',
-    name: 'Stripe iOS SDK',
-    description: 'Stripe PaymentSheet, fraud detection, and local storage APIs.',
-    tracking: false,
-    trackingDomains: [],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] },
-      { category: 'NSPrivacyAccessedAPICategorySystemBootTime', reasons: ['35F9.1'] },
-    ],
-    collectedDataTypes: [
-      {
-        type: 'NSPrivacyCollectedDataTypePaymentInfo',
-        linked: true,
-        tracking: false,
-        purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
-      },
-    ],
-  },
-  {
-    id: 'sentry',
-    name: 'Sentry Mobile SDK',
-    description: 'Crash reporting, file breadcrumbs, and system uptime diagnostics.',
-    tracking: false,
-    trackingDomains: [],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryFileTimestamp', reasons: ['C617.1'] },
-      { category: 'NSPrivacyAccessedAPICategorySystemBootTime', reasons: ['35F9.1', '8FFB.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryDiskSpace', reasons: ['E174.1'] },
-    ],
-    collectedDataTypes: [
-      {
-        type: 'NSPrivacyCollectedDataTypeCrashData',
-        linked: false,
-        tracking: false,
-        purposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
-      },
-    ],
-  },
-  {
-    id: 'appsflyer',
-    name: 'AppsFlyer Attribution',
-    description: 'Install attribution, deep linking, and ATT tracking domain.',
-    tracking: true,
-    trackingDomains: ['launches.appsflyersdk.com'],
-    apiReasons: [
-      { category: 'NSPrivacyAccessedAPICategoryUserDefaults', reasons: ['CA92.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryFileTimestamp', reasons: ['C617.1'] },
-      { category: 'NSPrivacyAccessedAPICategorySystemBootTime', reasons: ['35F9.1'] },
-      { category: 'NSPrivacyAccessedAPICategoryDiskSpace', reasons: ['E174.1'] },
-    ],
-    collectedDataTypes: [
-      {
-        type: 'NSPrivacyCollectedDataTypeDeviceID',
-        linked: false,
-        tracking: true,
-        purposes: ['NSPrivacyCollectedDataTypePurposeAnalytics', 'NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising'],
-      },
-    ],
-  },
+    [collectedData('NSPrivacyCollectedDataTypeCrashData', false, false, 'NSPrivacyCollectedDataTypePurposeAppFunctionality')],
+  ),
+  definePreset(
+    'appsflyer',
+    'AppsFlyer Attribution',
+    'Install attribution, deep linking, and ATT tracking domain.',
+    STANDARD_FOUR_API_REASONS,
+    [collectedData('NSPrivacyCollectedDataTypeDeviceID', false, true, 'NSPrivacyCollectedDataTypePurposeAnalytics', 'NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising')],
+    true,
+    ['launches.appsflyersdk.com'],
+  ),
 ]
 
 const VALID_CATEGORY_REASON_MAP = new Map<string, Set<string>>(PRIVACY_API_CATEGORIES.map((category) => [category.id, new Set(category.reasons.map((r) => r.code))]))

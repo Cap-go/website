@@ -451,7 +451,7 @@ function parsePlainAndroidManifestXml(xml: string): AndroidManifestInfo {
     versionCode: versionCodeMatch?.[1] ?? null,
     minSdkVersion: minSdkMatch?.[1] ?? null,
     targetSdkVersion: targetSdkMatch?.[1] ?? null,
-    permissions: [...permissions].sort(),
+    permissions: [...permissions].sort((a, b) => a.localeCompare(b)),
   }
 }
 
@@ -582,13 +582,13 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
       versionCode,
       minSdkVersion,
       targetSdkVersion,
-      permissions: [...permissions].sort(),
+      permissions: [...permissions].sort((a, b) => a.localeCompare(b)),
     }
   }
 
   // Protobuf AAB manifest fallback: scan UTF-8 tokens
   const tokens = extractReadableStrings(bytes)
-  const permissions = tokens.filter((token) => token.startsWith('android.permission.') || token.startsWith('com.google.android.gms.permission.')).sort()
+  const permissions = tokens.filter((token) => token.startsWith('android.permission.') || token.startsWith('com.google.android.gms.permission.')).sort((a, b) => a.localeCompare(b))
 
   const candidatePkg =
     tokens.find(
@@ -739,8 +739,8 @@ function detectFrameworksAndPlugins(entries: ZipEntryInfo[], textCorpus: string[
   }
 
   return {
-    frameworks: [...frameworks].sort(),
-    capgoPlugins: [...capgoPlugins].sort(),
+    frameworks: [...frameworks].sort((a, b) => a.localeCompare(b)),
+    capgoPlugins: [...capgoPlugins].sort((a, b) => a.localeCompare(b)),
   }
 }
 

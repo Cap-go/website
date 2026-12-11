@@ -34,313 +34,220 @@ export interface GeneratedPermissionsResult {
   plugins: CapgoPluginReference[]
 }
 
+const iosKey = (key: string, defaultTemplate: string): IosPermissionKeySpec => ({ key, defaultTemplate })
+const androidPerm = (name: string, maxSdkVersion?: number, usesPermissionFlags?: string): AndroidPermissionSpec => ({
+  name,
+  ...(maxSdkVersion !== undefined ? { maxSdkVersion } : {}),
+  ...(usesPermissionFlags !== undefined ? { usesPermissionFlags } : {}),
+})
+const defineCapability = (
+  id: string,
+  label: string,
+  category: MobileCapabilitySpec['category'],
+  summary: string,
+  iosKeys: IosPermissionKeySpec[],
+  androidPermissions: AndroidPermissionSpec[],
+  warnings: string[],
+  plugin: readonly [slug: string, name: string, packageName: string],
+  androidFeatures?: string[],
+): MobileCapabilitySpec => ({
+  id,
+  label,
+  category,
+  summary,
+  iosKeys,
+  androidPermissions,
+  ...(androidFeatures ? { androidFeatures } : {}),
+  warnings,
+  plugin: { slug: plugin[0], name: plugin[1], packageName: plugin[2] },
+})
+
 export const MOBILE_CAPABILITIES: MobileCapabilitySpec[] = [
-  {
-    id: 'camera',
-    label: 'Camera',
-    category: 'media',
-    summary: 'Capture photos, videos, QR codes, or documents using the device camera.',
-    iosKeys: [
-      {
-        key: 'NSCameraUsageDescription',
-        defaultTemplate: '{appName} uses the camera so you can take profile photos and scan codes inside the app.',
-      },
+  defineCapability(
+    'camera',
+    'Camera',
+    'media',
+    'Capture photos, videos, QR codes, or documents using the device camera.',
+    [iosKey('NSCameraUsageDescription', '{appName} uses the camera so you can take profile photos and scan codes inside the app.')],
+    [androidPerm('android.permission.CAMERA')],
+    ['Mark android.hardware.camera as android:required="false" so tablets and Chromebooks without a rear camera remain eligible on Google Play.'],
+    ['capacitor-camera-preview', 'Camera Preview', '@capgo/camera-preview'],
+    ['<uses-feature android:name="android.hardware.camera" android:required="false" />'],
+  ),
+  defineCapability(
+    'photo-library-read',
+    'Photo Library (Read)',
+    'media',
+    'Pick or inspect existing photos and videos stored on the device.',
+    [iosKey('NSPhotoLibraryUsageDescription', '{appName} accesses your photo library so you can select existing images to upload and share.')],
+    [
+      androidPerm('android.permission.READ_MEDIA_IMAGES'),
+      androidPerm('android.permission.READ_MEDIA_VIDEO'),
+      androidPerm('android.permission.READ_MEDIA_VISUAL_USER_SELECTED'),
+      androidPerm('android.permission.READ_EXTERNAL_STORAGE', 32),
     ],
-    androidPermissions: [{ name: 'android.permission.CAMERA' }],
-    androidFeatures: ['<uses-feature android:name="android.hardware.camera" android:required="false" />'],
-    warnings: ['Mark android.hardware.camera as android:required="false" so tablets and Chromebooks without a rear camera remain eligible on Google Play.'],
-    plugin: {
-      slug: 'capacitor-camera-preview',
-      name: 'Camera Preview',
-      packageName: '@capgo/camera-preview',
-    },
-  },
-  {
-    id: 'photo-library-read',
-    label: 'Photo Library (Read)',
-    category: 'media',
-    summary: 'Pick or inspect existing photos and videos stored on the device.',
-    iosKeys: [
-      {
-        key: 'NSPhotoLibraryUsageDescription',
-        defaultTemplate: '{appName} accesses your photo library so you can select existing images to upload and share.',
-      },
+    ['Google Play restricts READ_MEDIA_IMAGES / READ_MEDIA_VIDEO to apps with a core gallery use case; use the Android Photo Picker if you only need one-off uploads.'],
+    ['capacitor-photo-library', 'Photo Library', '@capgo/capacitor-photo-library'],
+  ),
+  defineCapability(
+    'photo-library-write',
+    'Photo Library (Write)',
+    'media',
+    'Save exported images, receipts, or videos into the device gallery.',
+    [iosKey('NSPhotoLibraryAddUsageDescription', '{appName} saves exported images and receipts directly to your photo library when you tap Save.')],
+    [androidPerm('android.permission.WRITE_EXTERNAL_STORAGE', 29)],
+    ['Android 10+ writes to MediaStore without WRITE_EXTERNAL_STORAGE; cap it at android:maxSdkVersion="29" to avoid Play Console warnings.'],
+    ['capacitor-photo-library', 'Photo Library', '@capgo/capacitor-photo-library'],
+  ),
+  defineCapability(
+    'location-when-in-use',
+    'Location When In Use',
+    'location-connectivity',
+    'Access foreground GPS location for maps, check-ins, or nearby search.',
+    [iosKey('NSLocationWhenInUseUsageDescription', '{appName} uses your current location while the app is open to show nearby results and accurate directions.')],
+    [androidPerm('android.permission.ACCESS_COARSE_LOCATION'), androidPerm('android.permission.ACCESS_FINE_LOCATION')],
+    ['Android 12+ requires requesting ACCESS_COARSE_LOCATION alongside ACCESS_FINE_LOCATION so users can choose Approximate Location.'],
+    ['capacitor-background-geolocation', 'Background Geolocation', '@capgo/background-geolocation'],
+  ),
+  defineCapability(
+    'location-background',
+    'Background Location',
+    'location-connectivity',
+    'Track movement while the screen is locked or the app is backgrounded.',
+    [
+      iosKey('NSLocationWhenInUseUsageDescription', '{appName} uses your location to track active trips and display your live route on the map.'),
+      iosKey(
+        'NSLocationAlwaysAndWhenInUseUsageDescription',
+        '{appName} continues recording your active trip in the background so distance and route history stay accurate while your screen is locked.',
+      ),
     ],
-    androidPermissions: [
-      { name: 'android.permission.READ_MEDIA_IMAGES' },
-      { name: 'android.permission.READ_MEDIA_VIDEO' },
-      { name: 'android.permission.READ_MEDIA_VISUAL_USER_SELECTED' },
-      { name: 'android.permission.READ_EXTERNAL_STORAGE', maxSdkVersion: 32 },
+    [
+      androidPerm('android.permission.ACCESS_COARSE_LOCATION'),
+      androidPerm('android.permission.ACCESS_FINE_LOCATION'),
+      androidPerm('android.permission.ACCESS_BACKGROUND_LOCATION'),
+      androidPerm('android.permission.FOREGROUND_SERVICE'),
+      androidPerm('android.permission.FOREGROUND_SERVICE_LOCATION'),
     ],
-    warnings: ['Google Play restricts READ_MEDIA_IMAGES / READ_MEDIA_VIDEO to apps with a core gallery use case; use the Android Photo Picker if you only need one-off uploads.'],
-    plugin: {
-      slug: 'capacitor-photo-library',
-      name: 'Photo Library',
-      packageName: '@capgo/capacitor-photo-library',
-    },
-  },
-  {
-    id: 'photo-library-write',
-    label: 'Photo Library (Write)',
-    category: 'media',
-    summary: 'Save exported images, receipts, or videos into the device gallery.',
-    iosKeys: [
-      {
-        key: 'NSPhotoLibraryAddUsageDescription',
-        defaultTemplate: '{appName} saves exported images and receipts directly to your photo library when you tap Save.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.WRITE_EXTERNAL_STORAGE', maxSdkVersion: 29 }],
-    warnings: ['Android 10+ writes to MediaStore without WRITE_EXTERNAL_STORAGE; cap it at android:maxSdkVersion="29" to avoid Play Console warnings.'],
-    plugin: {
-      slug: 'capacitor-photo-library',
-      name: 'Photo Library',
-      packageName: '@capgo/capacitor-photo-library',
-    },
-  },
-  {
-    id: 'location-when-in-use',
-    label: 'Location When In Use',
-    category: 'location-connectivity',
-    summary: 'Access foreground GPS location for maps, check-ins, or nearby search.',
-    iosKeys: [
-      {
-        key: 'NSLocationWhenInUseUsageDescription',
-        defaultTemplate: '{appName} uses your current location while the app is open to show nearby results and accurate directions.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.ACCESS_COARSE_LOCATION' }, { name: 'android.permission.ACCESS_FINE_LOCATION' }],
-    warnings: ['Android 12+ requires requesting ACCESS_COARSE_LOCATION alongside ACCESS_FINE_LOCATION so users can choose Approximate Location.'],
-    plugin: {
-      slug: 'capacitor-background-geolocation',
-      name: 'Background Geolocation',
-      packageName: '@capgo/background-geolocation',
-    },
-  },
-  {
-    id: 'location-background',
-    label: 'Background Location',
-    category: 'location-connectivity',
-    summary: 'Track movement while the screen is locked or the app is backgrounded.',
-    iosKeys: [
-      {
-        key: 'NSLocationWhenInUseUsageDescription',
-        defaultTemplate: '{appName} uses your location to track active trips and display your live route on the map.',
-      },
-      {
-        key: 'NSLocationAlwaysAndWhenInUseUsageDescription',
-        defaultTemplate: '{appName} continues recording your active trip in the background so distance and route history stay accurate while your screen is locked.',
-      },
-    ],
-    androidPermissions: [
-      { name: 'android.permission.ACCESS_COARSE_LOCATION' },
-      { name: 'android.permission.ACCESS_FINE_LOCATION' },
-      { name: 'android.permission.ACCESS_BACKGROUND_LOCATION' },
-      { name: 'android.permission.FOREGROUND_SERVICE' },
-      { name: 'android.permission.FOREGROUND_SERVICE_LOCATION' },
-    ],
-    warnings: [
+    [
       'Both Apple App Review and Google Play require a prominent in-app disclosure and a demo video justifying Background Location before approval.',
       'Android 14+ requires FOREGROUND_SERVICE_LOCATION and declaring android:foregroundServiceType="location" on your service.',
     ],
-    plugin: {
-      slug: 'capacitor-background-geolocation',
-      name: 'Background Geolocation',
-      packageName: '@capgo/background-geolocation',
-    },
-  },
-  {
-    id: 'bluetooth-le',
-    label: 'Bluetooth LE',
-    category: 'location-connectivity',
-    summary: 'Scan for and communicate with Bluetooth Low Energy peripherals and sensors.',
-    iosKeys: [
-      {
-        key: 'NSBluetoothAlwaysUsageDescription',
-        defaultTemplate: '{appName} uses Bluetooth to discover and connect to your nearby wireless devices and sync sensor readings.',
-      },
+    ['capacitor-background-geolocation', 'Background Geolocation', '@capgo/background-geolocation'],
+  ),
+  defineCapability(
+    'bluetooth-le',
+    'Bluetooth LE',
+    'location-connectivity',
+    'Scan for and communicate with Bluetooth Low Energy peripherals and sensors.',
+    [iosKey('NSBluetoothAlwaysUsageDescription', '{appName} uses Bluetooth to discover and connect to your nearby wireless devices and sync sensor readings.')],
+    [
+      androidPerm('android.permission.BLUETOOTH_SCAN', undefined, 'neverForLocation'),
+      androidPerm('android.permission.BLUETOOTH_CONNECT'),
+      androidPerm('android.permission.BLUETOOTH', 30),
+      androidPerm('android.permission.BLUETOOTH_ADMIN', 30),
     ],
-    androidPermissions: [
-      { name: 'android.permission.BLUETOOTH_SCAN', usesPermissionFlags: 'neverForLocation' },
-      { name: 'android.permission.BLUETOOTH_CONNECT' },
-      { name: 'android.permission.BLUETOOTH', maxSdkVersion: 30 },
-      { name: 'android.permission.BLUETOOTH_ADMIN', maxSdkVersion: 30 },
-    ],
-    androidFeatures: ['<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />'],
-    warnings: ['Add android:usesPermissionFlags="neverForLocation" to BLUETOOTH_SCAN on Android 12+ unless you explicitly derive physical location from beacons.'],
-    plugin: {
-      slug: 'capacitor-bluetooth-low-energy',
-      name: 'Bluetooth Low Energy',
-      packageName: '@capgo/capacitor-bluetooth-low-energy',
-    },
-  },
-  {
-    id: 'nfc',
-    label: 'NFC',
-    category: 'location-connectivity',
-    summary: 'Read and write NDEF tags, smart cards, or contactless hardware passes.',
-    iosKeys: [
-      {
-        key: 'NFCReaderUsageDescription',
-        defaultTemplate: '{appName} uses NFC to scan compatible tags and badges when you hold them near the top of your phone.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.NFC' }],
-    androidFeatures: ['<uses-feature android:name="android.hardware.nfc" android:required="false" />'],
-    warnings: ['On iOS, also enable the Near Field Communication Tag Reading capability in Xcode and your Apple Developer App ID.'],
-    plugin: {
-      slug: 'capacitor-nfc',
-      name: 'NFC',
-      packageName: '@capgo/capacitor-nfc',
-    },
-  },
-  {
-    id: 'microphone',
-    label: 'Microphone',
-    category: 'media',
-    summary: 'Record voice memos, audio messages, calls, or speech transcription.',
-    iosKeys: [
-      {
-        key: 'NSMicrophoneUsageDescription',
-        defaultTemplate: '{appName} accesses your microphone so you can record voice notes and audio messages.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.RECORD_AUDIO' }],
-    warnings: ['If your app records audio in the background on Android 14+, also declare FOREGROUND_SERVICE and FOREGROUND_SERVICE_MICROPHONE.'],
-    plugin: {
-      slug: 'capacitor-audio-recorder',
-      name: 'Audio Recorder',
-      packageName: '@capgo/capacitor-audio-recorder',
-    },
-  },
-  {
-    id: 'biometrics',
-    label: 'Face ID / Biometrics',
-    category: 'device-identity',
-    summary: 'Unlock sensitive screens or autofill secrets with Face ID, Touch ID, or Android BiometricPrompt.',
-    iosKeys: [
-      {
-        key: 'NSFaceIDUsageDescription',
-        defaultTemplate: '{appName} uses Face ID to quickly and securely unlock your account and confirm sensitive actions.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.USE_BIOMETRIC' }],
-    warnings: ['App Store Review rejects apps that omit NSFaceIDUsageDescription when linking LocalAuthentication on Face ID devices.'],
-    plugin: {
-      slug: 'capacitor-native-biometric',
-      name: 'Native Biometric',
-      packageName: '@capgo/capacitor-native-biometric',
-    },
-  },
-  {
-    id: 'push-notifications',
-    label: 'Push Notifications',
-    category: 'device-identity',
-    summary: 'Display local or remote push notifications on iOS and Android 13–16.',
-    iosKeys: [],
-    androidPermissions: [{ name: 'android.permission.POST_NOTIFICATIONS' }],
-    warnings: [
+    ['Add android:usesPermissionFlags="neverForLocation" to BLUETOOTH_SCAN on Android 12+ unless you explicitly derive physical location from beacons.'],
+    ['capacitor-bluetooth-low-energy', 'Bluetooth Low Energy', '@capgo/capacitor-bluetooth-low-energy'],
+    ['<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />'],
+  ),
+  defineCapability(
+    'nfc',
+    'NFC',
+    'location-connectivity',
+    'Read and write NDEF tags, smart cards, or contactless hardware passes.',
+    [iosKey('NFCReaderUsageDescription', '{appName} uses NFC to scan compatible tags and badges when you hold them near the top of your phone.')],
+    [androidPerm('android.permission.NFC')],
+    ['On iOS, also enable the Near Field Communication Tag Reading capability in Xcode and your Apple Developer App ID.'],
+    ['capacitor-nfc', 'NFC', '@capgo/capacitor-nfc'],
+    ['<uses-feature android:name="android.hardware.nfc" android:required="false" />'],
+  ),
+  defineCapability(
+    'microphone',
+    'Microphone',
+    'media',
+    'Record voice memos, audio messages, calls, or speech transcription.',
+    [iosKey('NSMicrophoneUsageDescription', '{appName} accesses your microphone so you can record voice notes and audio messages.')],
+    [androidPerm('android.permission.RECORD_AUDIO')],
+    ['If your app records audio in the background on Android 14+, also declare FOREGROUND_SERVICE and FOREGROUND_SERVICE_MICROPHONE.'],
+    ['capacitor-audio-recorder', 'Audio Recorder', '@capgo/capacitor-audio-recorder'],
+  ),
+  defineCapability(
+    'biometrics',
+    'Face ID / Biometrics',
+    'device-identity',
+    'Unlock sensitive screens or autofill secrets with Face ID, Touch ID, or Android BiometricPrompt.',
+    [iosKey('NSFaceIDUsageDescription', '{appName} uses Face ID to quickly and securely unlock your account and confirm sensitive actions.')],
+    [androidPerm('android.permission.USE_BIOMETRIC')],
+    ['App Store Review rejects apps that omit NSFaceIDUsageDescription when linking LocalAuthentication on Face ID devices.'],
+    ['capacitor-native-biometric', 'Native Biometric', '@capgo/capacitor-native-biometric'],
+  ),
+  defineCapability(
+    'push-notifications',
+    'Push Notifications',
+    'device-identity',
+    'Display local or remote push notifications on iOS and Android 13–16.',
+    [],
+    [androidPerm('android.permission.POST_NOTIFICATIONS')],
+    [
       'Android 13+ (API 33+) treats POST_NOTIFICATIONS as a runtime permission; request it contextually instead of on first launch.',
       'iOS does not use an Info.plist UsageDescription string for push, but requires the Push Notifications capability and UIBackgroundModes remote-notification for silent pushes.',
     ],
-    plugin: {
-      slug: 'capacitor-notifications',
-      name: 'Notifications',
-      packageName: '@capgo/capacitor-notifications',
-    },
-  },
-  {
-    id: 'contacts',
-    label: 'Contacts',
-    category: 'personal-data',
-    summary: 'Look up or invite friends from the user address book.',
-    iosKeys: [
-      {
-        key: 'NSContactsUsageDescription',
-        defaultTemplate: '{appName} accesses your contacts so you can select people to invite or share items with directly.',
-      },
+    ['capacitor-notifications', 'Notifications', '@capgo/capacitor-notifications'],
+  ),
+  defineCapability(
+    'contacts',
+    'Contacts',
+    'personal-data',
+    'Look up or invite friends from the user address book.',
+    [iosKey('NSContactsUsageDescription', '{appName} accesses your contacts so you can select people to invite or share items with directly.')],
+    [androidPerm('android.permission.READ_CONTACTS')],
+    ['iOS 18 introduces Limited Contacts access; handle partial contact lists gracefully without blocking the user.'],
+    ['capacitor-contacts', 'Contacts', '@capgo/capacitor-contacts'],
+  ),
+  defineCapability(
+    'calendar',
+    'Calendar',
+    'personal-data',
+    'Read upcoming schedule events or add bookings to the native calendar.',
+    [
+      iosKey('NSCalendarsFullAccessUsageDescription', '{appName} accesses your calendar so you can view existing events and add confirmed bookings automatically.'),
+      iosKey('NSCalendarsUsageDescription', '{appName} accesses your calendar so you can view existing events and add confirmed bookings automatically.'),
     ],
-    androidPermissions: [{ name: 'android.permission.READ_CONTACTS' }],
-    warnings: ['iOS 18 introduces Limited Contacts access; handle partial contact lists gracefully without blocking the user.'],
-    plugin: {
-      slug: 'capacitor-contacts',
-      name: 'Contacts',
-      packageName: '@capgo/capacitor-contacts',
-    },
-  },
-  {
-    id: 'calendar',
-    label: 'Calendar',
-    category: 'personal-data',
-    summary: 'Read upcoming schedule events or add bookings to the native calendar.',
-    iosKeys: [
-      {
-        key: 'NSCalendarsFullAccessUsageDescription',
-        defaultTemplate: '{appName} accesses your calendar so you can view existing events and add confirmed bookings automatically.',
-      },
-      {
-        key: 'NSCalendarsUsageDescription',
-        defaultTemplate: '{appName} accesses your calendar so you can view existing events and add confirmed bookings automatically.',
-      },
-    ],
-    androidPermissions: [{ name: 'android.permission.READ_CALENDAR' }, { name: 'android.permission.WRITE_CALENDAR' }],
-    warnings: [
+    [androidPerm('android.permission.READ_CALENDAR'), androidPerm('android.permission.WRITE_CALENDAR')],
+    [
       'iOS 17+ requires NSCalendarsFullAccessUsageDescription (or NSCalendarsWriteOnlyAccessUsageDescription for add-only flows); keep NSCalendarsUsageDescription only if supporting iOS 16.',
     ],
-    plugin: {
-      slug: 'capacitor-calendar',
-      name: 'Calendar',
-      packageName: '@capgo/capacitor-calendar',
-    },
-  },
-  {
-    id: 'health',
-    label: 'HealthKit / Health Connect',
-    category: 'personal-data',
-    summary: 'Sync steps, workouts, heart rate, and wellness metrics with Apple Health and Android Health Connect.',
-    iosKeys: [
-      {
-        key: 'NSHealthShareUsageDescription',
-        defaultTemplate: '{appName} reads your step count and workout summaries from Apple Health to display daily activity insights.',
-      },
-      {
-        key: 'NSHealthUpdateUsageDescription',
-        defaultTemplate: '{appName} writes completed workout sessions back to Apple Health so your fitness rings stay up to date.',
-      },
+    ['capacitor-calendar', 'Calendar', '@capgo/capacitor-calendar'],
+  ),
+  defineCapability(
+    'health',
+    'HealthKit / Health Connect',
+    'personal-data',
+    'Sync steps, workouts, heart rate, and wellness metrics with Apple Health and Android Health Connect.',
+    [
+      iosKey('NSHealthShareUsageDescription', '{appName} reads your step count and workout summaries from Apple Health to display daily activity insights.'),
+      iosKey('NSHealthUpdateUsageDescription', '{appName} writes completed workout sessions back to Apple Health so your fitness rings stay up to date.'),
     ],
-    androidPermissions: [{ name: 'android.permission.health.READ_STEPS' }, { name: 'android.permission.health.READ_HEART_RATE' }],
-    warnings: [
+    [androidPerm('android.permission.health.READ_STEPS'), androidPerm('android.permission.health.READ_HEART_RATE')],
+    [
       'Google Play requires completing the Health Apps declaration form and showing a privacy policy intent for Health Connect permissions.',
       'Apple rejects HealthKit apps that share health data with advertising or data broker SDKs.',
     ],
-    plugin: {
-      slug: 'capacitor-health',
-      name: 'Health',
-      packageName: '@capgo/capacitor-health',
-    },
-  },
-  {
-    id: 'att',
-    label: 'App Tracking Transparency (ATT)',
-    category: 'device-identity',
-    summary: 'Request iOS IDFA tracking consent and Android Advertising ID access for attribution or ads.',
-    iosKeys: [
-      {
-        key: 'NSUserTrackingUsageDescription',
-        defaultTemplate: '{appName} uses this identifier to measure campaign effectiveness and show more relevant offers across apps and websites.',
-      },
-    ],
-    androidPermissions: [{ name: 'com.google.android.gms.permission.AD_ID' }],
-    warnings: [
+    ['capacitor-health', 'Health', '@capgo/capacitor-health'],
+  ),
+  defineCapability(
+    'att',
+    'App Tracking Transparency (ATT)',
+    'device-identity',
+    'Request iOS IDFA tracking consent and Android Advertising ID access for attribution or ads.',
+    [iosKey('NSUserTrackingUsageDescription', '{appName} uses this identifier to measure campaign effectiveness and show more relevant offers across apps and websites.')],
+    [androidPerm('com.google.android.gms.permission.AD_ID')],
+    [
       'App Store Review checks that NSUserTrackingUsageDescription does not incentivize users (such as promising rewards) to tap Allow.',
       'Declare Advertising ID usage accurately in the Google Play Data Safety and Advertising ID declarations.',
     ],
-    plugin: {
-      slug: 'capacitor-app-tracking-transparency',
-      name: 'App Tracking Transparency',
-      packageName: '@capgo/capacitor-app-tracking-transparency',
-    },
-  },
+    ['capacitor-app-tracking-transparency', 'App Tracking Transparency', '@capgo/capacitor-app-tracking-transparency'],
+  ),
 ]
 
 function escapeXml(value: string): string {
