@@ -36,18 +36,18 @@ Use it for podcasts, music, audiobooks, and long form video where users expect h
 
 ## Core Capabilities
 
-- `setMetadata` - Sets metadata of the currently playing media. Each call replaces all fields, omitted fields are cleared.
+- `setMetadata` - Sets metadata of the currently playing media. Starting with the first release after 9.0.0, each call replaces all fields and omitted fields are cleared (9.0.0 keeps omitted fields on Android and iOS).
 - `setPlaybackState` - Updates the playback state of the media session.
-- `setActionHandler` - Registers a handler for a media session action. Replaces any prior handler for the same action, `null` removes it.
+- `setActionHandler` - Registers a handler for a media session action. Starting with the first release after 9.0.0, it replaces any prior handler for the same action and `null` removes it.
 - `setPositionState` - Updates position state for the active media session.
 
 ## Public API
 
 | Method | Description |
 | --- | --- |
-| `setMetadata` | Sets metadata of the currently playing media. Replaces title, artist, album and artwork on each call. Omitted fields are cleared. |
+| `setMetadata` | Sets metadata of the currently playing media. Starting with the first release after 9.0.0, replaces title, artist, album and artwork on each call and clears omitted fields. 9.0.0 keeps omitted fields on Android and iOS. |
 | `setPlaybackState` | Updates the playback state of the media session. |
-| `setActionHandler` | Registers a handler for a media session action. Replaces any prior handler for the same action. Pass `null` to remove it. |
+| `setActionHandler` | Registers a handler for a media session action. Starting with the first release after 9.0.0, replaces any prior handler for the same action and `null` removes it. In 9.0.0 on iOS, `null` does not remove the native target. |
 | `setPositionState` | Updates position state for the active media session. |
 | `getPluginVersion` | Get the native Capacitor plugin version. |
 

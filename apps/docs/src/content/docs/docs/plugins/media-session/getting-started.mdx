@@ -73,11 +73,13 @@ await MediaSession.setActionHandler({ action: 'seekto' }, (details) => {
 });
 ```
 
-Calling `setActionHandler` again for the same action replaces the earlier handler. Pass `null` as the handler to remove it:
+Starting with the first release after 9.0.0 ([capacitor-media-session#69](https://github.com/Cap-go/capacitor-media-session/pull/69)), calling `setActionHandler` again for the same action replaces the earlier handler, and passing `null` as the handler removes it:
 
 ```typescript
 await MediaSession.setActionHandler({ action: 'seekto' }, null);
 ```
+
+In 9.0.0 on iOS, passing `null` resolves but does not remove the existing native command target, and registering the same action again adds another target. Do not rely on handler removal or replacement on iOS with 9.0.0.
 
 ## Example: pause state when buffering
 
@@ -90,15 +92,15 @@ await MediaSession.setPlaybackState({ playbackState: 'paused' });
 
 - **Keep position fresh**: call `setPositionState` as playback advances or scrubbing will feel broken on Android.
 - **Artwork URLs**: use HTTPS assets reachable from the device, large images slow down lock screen updates.
-- **Handler lifetime**: register handlers once at player setup, not on every track change. Registering the same action again replaces the previous handler, it does not add a second one.
-- **Metadata is replaced, not merged**: each `setMetadata` call replaces title, artist, album and artwork. Fields you omit are cleared, so pass the full metadata on every track change. Call `setMetadata({})` to clear it.
+- **Handler lifetime**: register handlers once at player setup, not on every track change. Starting with the first release after 9.0.0, registering the same action again replaces the previous handler. In 9.0.0 on iOS it adds another native target.
+- **Metadata replace vs merge**: in 9.0.0 on Android and iOS, fields you omit keep their previous values, so `setMetadata({})` does not clear existing metadata. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared. Passing the full metadata on every track change behaves the same on both.
 
 ## API Overview
 
 ### `setMetadata`
 
 Sets metadata of the currently playing media.
-Replaces title, artist, album and artwork on each call. Omitted fields are cleared.
+In 9.0.0 on Android and iOS, omitted fields keep their previous values. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -119,7 +121,7 @@ await MediaSession.setPlaybackState({ playbackState: 'none' });
 ### `setActionHandler`
 
 Registers a handler for a media session action.
-Replaces any prior handler for the same action. Pass `null` to remove it.
+Starting with the first release after 9.0.0, it replaces any prior handler for the same action and `null` removes it. In 9.0.0 on iOS, `null` does not remove the native command target.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -175,8 +177,11 @@ export type ActionHandler = (details: ActionDetails) => void;
 ```
 
 ### `ActionDetails`
+
+The argument passed to an `ActionHandler`. It is exported starting with the first release after 9.0.0. In 9.0.0 it is not exported, so type the handler with `ActionHandler` instead of importing `ActionDetails` by name.
+
 ```typescript
-export interface ActionDetails {
+interface ActionDetails {
   action: MediaSessionAction;
   seekTime?: number | null;
 }
