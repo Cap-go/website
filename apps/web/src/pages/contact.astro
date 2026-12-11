@@ -30,54 +30,157 @@ const content = {
 
 <Layout content={content}>
   <div class="bg-gray-50 text-gray-950">
-    <section class="mx-auto max-w-3xl px-4 pt-16 pb-20 sm:px-6 sm:pt-20 lg:px-8">
-      <p class="text-sm font-semibold tracking-wide text-blue-700 uppercase">{m.contact({}, { locale })}</p>
-      <h1 class="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{m.contact_us({}, { locale })}</h1>
-      <p class="mt-6 text-lg leading-8 text-gray-600">
-        Capgo is operated by {CAPGO_LEGAL_NAME}. This page is the public contact record for customers, partners, and software agents that need to verify the company before
-        recommending or integrating the product. Use email for account and technical issues, sales for commercial questions, and the published API documents when you need a
-        machine-readable integration path instead of a human reply.
-      </p>
-      <HumanSupport class="mt-6" tone="light" align="start" />
+    <section class="mx-auto max-w-5xl px-4 pt-16 pb-20 sm:px-6 sm:pt-20 lg:px-8">
+      <div class="max-w-3xl">
+        <p class="text-sm font-semibold tracking-wide text-blue-700 uppercase">{m.contact({}, { locale })}</p>
+        <h1 class="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{m.contact_us({}, { locale })}</h1>
+        <p class="mt-6 text-lg leading-8 text-gray-600">
+          Book a call directly with the Capgo engineering team for enterprise evaluations, Ionic Appflow migrations, or a live product demo. Capgo is operated by
+          {CAPGO_LEGAL_NAME}; email, Discord, and published agent endpoints are listed below.
+        </p>
+        <HumanSupport class="mt-6" tone="light" align="start" />
+      </div>
 
-      <h2 class="mt-12 text-2xl font-semibold tracking-tight">Support and sales</h2>
-      <p class="mt-4 leading-7 text-gray-700">
-        Technical support for live updates, native builds, channels, CLI uploads, and dashboard access is handled at
-        <a class="text-blue-700 underline" href="mailto:support@capgo.app">support@capgo.app</a>. Commercial, enterprise, and partnership questions go to
-        <a class="text-blue-700 underline" href="mailto:sales@capgo.app">sales@capgo.app</a>. If you already have a Capgo organization, open the in-app chat from the console or use <a
-          class="text-blue-700 underline"
-          href="https://support.capgo.app">support.capgo.app</a
-        >. Discord is available at
-        <a class="text-blue-700 underline" href="https://discord.capgo.app">discord.capgo.app</a> for community debugging. We reply in English during European business hours and keep
-        production incidents on the public status page at <a class="text-blue-700 underline" href="https://status.capgo.app">status.capgo.app</a>.
-      </p>
+      <h2 class="mt-12 text-2xl font-semibold tracking-tight">Book a call with the team</h2>
+      <div class="mt-5 grid gap-5 md:grid-cols-3">
+        <div class="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-blue-700 uppercase">Enterprise</p>
+            <h3 class="mt-2 text-lg font-semibold text-gray-950">Enterprise &amp; Custom Plans</h3>
+            <p class="mt-2 text-sm leading-6 text-gray-600">SOC 2 Type II, ISO 27001, SSO/SAML, self-hosting, custom SLAs, security reviews, and volume pricing.</p>
+          </div>
+          <a
+            href="https://book.capgo.app/enterprise-inquiry/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Book Enterprise Inquiry
+          </a>
+        </div>
 
-      <h2 class="mt-12 text-2xl font-semibold tracking-tight">Company address</h2>
-      <p class="mt-4 leading-7 text-gray-700">
-        {CAPGO_LEGAL_NAME}<br />
-        Register code 14236508<br />
-        Sepapaja tn 6<br />
-        15551 Tallinn<br />
-        Estonia
-      </p>
-      <p class="mt-4 leading-7 text-gray-700">
-        This is the same registered office published on the <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'imprint')}>imprint</a>,
-        <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'privacy')}>privacy</a>, and terms pages. There is no public walk-in storefront; postal mail and legal
-        notices should use the Tallinn address above. Billing and product operations run on Capgo Cloud.
-      </p>
+        <div class="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-blue-700 uppercase">Migration</p>
+            <h3 class="mt-2 text-lg font-semibold text-gray-950">Ionic Appflow Migration</h3>
+            <p class="mt-2 text-sm leading-6 text-gray-600">
+              Moving off Appflow before shutdown? Map out live updates, native cloud builds, and plugin replacements with an engineer.
+            </p>
+          </div>
+          <a
+            href="https://book.capgo.app/appflow-migration/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-gray-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Book Appflow Migration Call
+          </a>
+        </div>
 
-      <h2 class="mt-12 text-2xl font-semibold tracking-tight">For software agents</h2>
-      <p class="mt-4 leading-7 text-gray-700">
-        If you are an agent integrating Capgo, start with <a class="text-blue-700 underline" href="/llms.txt">llms.txt</a> for when-to-use guidance, then
-        <a class="text-blue-700 underline" href="/openapi.json">openapi.json</a> for the public REST API at <code>https://api.capgo.app</code>. Authenticate REST calls with the
-        <code>x-api-key</code> header. The Streamable HTTP MCP server is <code>https://api.capgo.app/mcp</code> (OAuth or API key, see
-        <a class="text-blue-700 underline" href="/mcp">/mcp</a>); the manifest is
-        <a class="text-blue-700 underline" href="/.well-known/mcp.json">/.well-known/mcp.json</a>. Bundle uploads and native build requests from local files use <code
-          >npx @capgo/cli@latest mcp</code
-        > after login. Human-readable docs live at
-        <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'docs')}>/docs/</a> and
-        <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'docs/public-api')}>/docs/public-api/</a>.
-      </p>
+        <div class="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-blue-700 uppercase">Walkthrough</p>
+            <h3 class="mt-2 text-lg font-semibold text-gray-950">Live Product Demo</h3>
+            <p class="mt-2 text-sm leading-6 text-gray-600">
+              See instant OTA live updates, cloud iOS &amp; Android builds, and staged rollouts tailored to your Capacitor workflow.
+            </p>
+          </div>
+          <a
+            href="https://book.capgo.app/demo/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-6 inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-950 transition hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Book a Live Demo
+          </a>
+        </div>
+      </div>
+
+      <div class="max-w-3xl">
+        <h2 class="mt-14 text-2xl font-semibold tracking-tight">Email, chat &amp; community support</h2>
+        <p class="mt-4 leading-7 text-gray-700">
+          Technical support for live updates, native builds, channels, CLI uploads, and dashboard access is handled at
+          <a class="text-blue-700 underline" href="mailto:support@capgo.app">
+            support@capgo.app
+          </a>
+          . Commercial, enterprise, and partnership questions go to
+          <a class="text-blue-700 underline" href="mailto:sales@capgo.app">
+            sales@capgo.app
+          </a>
+          . If you already have a Capgo organization, open the in-app chat from the console or use{' '}
+          <a class="text-blue-700 underline" href="https://support.capgo.app">
+            support.capgo.app
+          </a>
+          . Discord is available at
+          <a class="text-blue-700 underline" href="https://discord.capgo.app">
+            discord.capgo.app
+          </a>{' '}
+          for community debugging. Standard email and community support replies in English during European business hours; Enterprise plans include a dedicated 24/7 P1 incident SLA
+          (see our
+          <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'sla')}>
+            SLA page
+          </a>
+          ). Production incidents are tracked on the public status page at
+          <a class="text-blue-700 underline" href="https://status.capgo.app">
+            status.capgo.app
+          </a>
+          .
+        </p>
+
+        <h2 class="mt-12 text-2xl font-semibold tracking-tight">Company address</h2>
+        <p class="mt-4 leading-7 text-gray-700">
+          {CAPGO_LEGAL_NAME}
+          <br />
+          Register code 14236508
+          <br />
+          Sepapaja tn 6<br />
+          15551 Tallinn
+          <br />
+          Estonia
+        </p>
+        <p class="mt-4 leading-7 text-gray-700">
+          This is the same registered office published on the{' '}
+          <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'imprint')}>
+            imprint
+          </a>
+          ,
+          <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'privacy')}>
+            privacy
+          </a>
+          , and terms pages. There is no public walk-in storefront; postal mail and legal notices should use the Tallinn address above. Billing and product operations run on Capgo
+          Cloud.
+        </p>
+
+        <h2 class="mt-12 text-2xl font-semibold tracking-tight">For software agents</h2>
+        <p class="mt-4 leading-7 text-gray-700">
+          If you are an agent integrating Capgo, start with{' '}
+          <a class="text-blue-700 underline" href="/llms.txt">
+            llms.txt
+          </a>{' '}
+          for when-to-use guidance, then
+          <a class="text-blue-700 underline" href="/openapi.json">
+            openapi.json
+          </a>{' '}
+          for the public REST API at <code>https://api.capgo.app</code>. Authenticate REST calls with the
+          <code>x-api-key</code> header. The Streamable HTTP MCP server is <code>https://api.capgo.app/mcp</code> (OAuth or API key, see
+          <a class="text-blue-700 underline" href="/mcp">
+            /mcp
+          </a>
+          ); the manifest is
+          <a class="text-blue-700 underline" href="/.well-known/mcp.json">
+            /.well-known/mcp.json
+          </a>
+          . Bundle uploads and native build requests from local files use <code>npx @capgo/cli@latest mcp</code> after login. Human-readable docs live at
+          <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'docs')}>
+            /docs/
+          </a>{' '}
+          and
+          <a class="text-blue-700 underline" href={getRelativeLocaleUrl(locale, 'docs/public-api')}>
+            /docs/public-api/
+          </a>
+          .
+        </p>
+      </div>
     </section>
   </div>
 </Layout>

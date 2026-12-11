@@ -1,8 +1,19 @@
 ---
 import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
+import OfferText from '@/components/OfferText.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import HeroWorldMap from '@/components/HeroWorldMap.astro'
+import { formatStartingMonthlyPrice } from '@/lib/planCopy'
+import { getPlans } from '@/lib/siteData'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const appflowUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
+const demoUrl = 'https://book.capgo.app/demo/'
+const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
 ---
 
 <section>
@@ -19,7 +30,32 @@ import HeroWorldMap from '@/components/HeroWorldMap.astro'
         <p class="font-inter mx-auto mt-6 max-w-3xl text-lg leading-8 text-balance text-gray-400 sm:text-xl xl:mt-8 xl:max-w-4xl xl:text-[clamp(1.25rem,2.2svh,1.625rem)] xl:leading-relaxed">
           {m.hero_subtitle_v2({}, { locale: Astro.locals.locale })}
         </p>
-        <SignupCta id="hero-signup-cta" class="mt-10 xl:mt-12" />
+        <div class="mt-10 flex flex-col items-center gap-4 xl:mt-12">
+          <div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+            <SignupCta id="hero-signup-cta" hideNote />
+            <a
+              id="hero-demo-cta"
+              href={demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-pj inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-7 py-4 text-lg font-semibold text-white backdrop-blur-sm transition hover:border-white/30 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 focus-visible:outline-none"
+            >
+              Book a Demo
+            </a>
+          </div>
+          <p class="font-inter m-0 text-sm leading-6 text-gray-300">
+            <OfferText direct={directNote}>{trialNote}</OfferText>
+          </p>
+          <p class="font-inter m-0 text-sm text-gray-400">
+            Migrating from Appflow?{' '}
+            <a
+              href={appflowUrl}
+              class="font-semibold text-blue-300 underline decoration-blue-400/40 underline-offset-4 transition hover:text-blue-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none"
+            >
+              See the migration guide →
+            </a>
+          </p>
+        </div>
       </div>
       <!-- Map status line floats over the map, outside the copy flow. -->
       <div class="map-hud-slot" aria-hidden="true">

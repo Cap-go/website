@@ -13,13 +13,13 @@ export const pageDates = {
   'alternatives/ionic-appflow': { publishedAt: '2025-09-24', updatedAt: '2026-12-05' },
   'alternatives/median': { publishedAt: '2026-06-18', updatedAt: '2026-11-03' },
   'alternatives/voltbuilder': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
-  'reviews/appflow': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
+  'reviews/appflow': { publishedAt: '2026-09-29', updatedAt: '2026-12-10' },
   'reviews/capawesome': { publishedAt: '2026-09-29', updatedAt: '2026-12-05' },
   'reviews/codepush': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
-  'migrate/from-appflow': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
+  'migrate/from-appflow': { publishedAt: '2026-09-29', updatedAt: '2026-12-10' },
   'migrate/from-capawesome': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
   'migrate/from-codepush': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
-  'best/appflow-alternative': { publishedAt: '2026-09-29', updatedAt: '2026-12-05' },
+  'best/appflow-alternative': { publishedAt: '2026-09-29', updatedAt: '2026-12-10' },
   'best/codepush-alternative': { publishedAt: '2026-09-29', updatedAt: '2026-11-03' },
 } satisfies Record<string, PageDates>
 

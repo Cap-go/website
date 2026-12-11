@@ -18,6 +18,7 @@ import AiPricingPrompt from '@/components/pricing/AiPricingPrompt.astro'
 import CurrencySelector from '@/components/pricing/CurrencySelector.astro'
 import { planMonthlyPrice, planYearlyPrice } from '@/lib/planCopy'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
+import { customerApps, featuredCustomerLogos } from '@/config/customerApps'
 import { capgoReviews } from '@/config/productTestimonials'
 import { getPricingFaqLdJsonQuestions } from '@/lib/pricingFaq'
 
@@ -41,6 +42,31 @@ const credits = getCredits()
 
 // Filter plans
 const plans = plansAll.length ? plansAll.filter((p) => p.name !== 'Free') : []
+
+const marqueeCustomerNames = ['Kick', 'Pizza Hut', 'OneMain Financial', 'Breeze Airways', 'KPMG at Davos', 'US Foods MOXē', 'Volvo Cars Meny', 'Rocket Lawyer']
+const marqueeCustomers = marqueeCustomerNames.flatMap((name) => {
+  const storeApp = customerApps.find((app) => app.name === name)
+  if (storeApp) {
+    return [
+      {
+        name: storeApp.name,
+        logo: storeApp.icon,
+        subtitle: storeApp.role ? m[storeApp.role]({}, { locale }) : `${storeApp.installs} ${m.downloads({}, { locale })}`,
+      },
+    ]
+  }
+  const featured = featuredCustomerLogos.find((app) => app.name === name)
+  if (featured) {
+    return [
+      {
+        name: featured.name,
+        logo: `/logo_cloud/${featured.slug}_logo.webp`,
+        subtitle: m[featured.role]({}, { locale }),
+      },
+    ]
+  }
+  return []
+})
 
 // Create ldJSON for pricing plans
 if (plans.length > 0) {
@@ -174,52 +200,24 @@ if (plans.length > 0) {
         <div class="pb-24 sm:pb-32">
           <div class="mx-auto max-w-7xl px-6 lg:px-8">
             <h2 class="text-center text-lg/8 font-semibold text-white">{m.trusted_by_the_biggest_capacitor_apps({}, { locale: Astro.locals.locale })}</h2>
-            <div class="mx-auto mt-10 grid max-w-lg grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-2xl sm:grid-cols-3 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-              <div class="flex flex-col items-center space-y-2">
-                <div class="rounded-2xl bg-gray-100 shadow-sm">
-                  <img class="h-12 w-12 rounded-xl object-contain grayscale" src="/nana-logo-transparent.webp" alt="Nana" width="48" height="48" />
+            <div class="mx-auto mt-10 grid max-w-lg grid-cols-2 gap-4 sm:max-w-3xl sm:grid-cols-4 lg:mx-0 lg:max-w-none">
+              {marqueeCustomers.map((customer) => (
+                <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+                  <img
+                    class="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-white/10"
+                    src={customer.logo}
+                    alt={`${customer.name} logo`}
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-white">{customer.name}</p>
+                    <p class="truncate text-xs text-gray-400">{customer.subtitle}</p>
+                  </div>
                 </div>
-                <div class="text-center">
-                  <p class="text-sm font-medium text-white">Nana</p>
-                  <p class="text-xs text-gray-400">2.5M {m.downloads({}, { locale: Astro.locals.locale })}</p>
-                </div>
-              </div>
-              <div class="flex flex-col items-center space-y-2">
-                <div class="rounded-2xl bg-gray-100 shadow-sm">
-                  <img class="h-12 w-12 rounded-xl object-contain grayscale" src="/snowqueen.webp" alt="Snowqueen" width="48" height="48" />
-                </div>
-                <div class="text-center">
-                  <p class="text-sm font-medium text-white">Snowqueen</p>
-                  <p class="text-xs text-gray-400">1.8M {m.downloads({}, { locale: Astro.locals.locale })}</p>
-                </div>
-              </div>
-              <div class="flex flex-col items-center space-y-2">
-                <div class="rounded-2xl bg-gray-100 shadow-sm">
-                  <img class="h-12 w-12 rounded-xl object-contain grayscale" src="/shelf_app.webp" alt="Shelf" width="48" height="48" />
-                </div>
-                <div class="text-center">
-                  <p class="text-sm font-medium text-white">Shelf</p>
-                  <p class="text-xs text-gray-400">950K {m.downloads({}, { locale: Astro.locals.locale })}</p>
-                </div>
-              </div>
-              <div class="flex flex-col items-center space-y-2">
-                <div class="rounded-2xl bg-gray-100 shadow-sm">
-                  <img class="h-12 w-12 rounded-xl object-contain grayscale" src="/suez.webp" alt="Suez" width="48" height="48" />
-                </div>
-                <div class="text-center">
-                  <p class="text-sm font-medium text-white">Suez</p>
-                  <p class="text-xs text-gray-400">3.2M {m.downloads({}, { locale: Astro.locals.locale })}</p>
-                </div>
-              </div>
-              <div class="flex flex-col items-center space-y-2">
-                <div class="rounded-2xl bg-gray-100 shadow-sm">
-                  <img class="h-12 w-12 rounded-xl object-contain grayscale" src="/janitor_app.webp" alt="Janitor" width="48" height="48" />
-                </div>
-                <div class="text-center">
-                  <p class="text-sm font-medium text-white">Janitor</p>
-                  <p class="text-xs text-gray-400">750K {m.downloads({}, { locale: Astro.locals.locale })}</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>

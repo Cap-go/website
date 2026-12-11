@@ -1,5 +1,6 @@
 ---
 import CommandCode from '@/components/CommandCode.astro'
+import OfferText from '@/components/OfferText.astro'
 import TailwindCapacitorInstallTabs from '@/components/tailwind-capacitor-demo/TailwindCapacitorInstallTabs.astro'
 import PluginIcon from '@/components/PluginIcon.astro'
 import PluginPreviewQrCard from '@/components/PluginPreviewQrCard.astro'
@@ -471,62 +472,83 @@ const secondaryButtonClass =
             )}
           </div>
 
-          <aside class="rounded-[1.75rem] border border-white/10 bg-linear-to-b from-white/[0.08] to-white/[0.03] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.45)] backdrop-blur-sm">
-            <p class="text-[0.7rem] font-semibold tracking-[0.28em] text-blue-200/70 uppercase">Quick links</p>
-            <div class="mt-5 flex flex-col gap-3">
-              <a
-                href={docsHref}
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-              >
-                <span>{m.solutions_view_docs({}, { locale })}</span>
-                <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-white" aria-hidden="true" />
-              </a>
-              <a href={href} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
-                <span>{m.view_repo({}, { locale })}</span>
-                <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
-              </a>
-              {!hideNpm && (
-                <a href={npmHref} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
-                  <span>{m.view_npm({}, { locale })}</span>
-                  <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
+          <aside class="flex flex-col gap-5">
+            <div class="rounded-[1.75rem] border border-blue-400/25 bg-linear-to-b from-blue-500/15 to-cyan-500/5 p-6 shadow-[0_24px_80px_rgba(2,6,23,0.45)] backdrop-blur-sm">
+              <p class="text-[0.7rem] font-semibold tracking-[0.28em] text-blue-200 uppercase">Capgo Cloud</p>
+              <h2 class="mt-2 text-lg font-semibold text-white">Live Updates + Native Builds</h2>
+              <p class="mt-2 text-sm leading-6 text-gray-300">
+                Build signed iOS &amp; Android apps in the cloud without a Mac, and push JS, HTML, and CSS updates in minutes without app store review.
+              </p>
+              <div class="mt-5 flex flex-col gap-2.5">
+                <a
+                  href={getRelativeLocaleUrl(locale, 'register')}
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  <OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>Start 14-day free trial</OfferText>
                 </a>
-              )}
-              <a href={issuesHref} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
-                <span>Report an issue</span>
-                <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
-              </a>
-            </div>
-            {agentPrompt && (
-              <div class="mt-6 border-t border-white/10 pt-5">
-                <p class="text-[0.7rem] font-semibold tracking-[0.28em] text-blue-200/70 uppercase">{m.plugin_ai_eyebrow({}, { locale })}</p>
-                <p class="mt-3 text-sm leading-6 text-gray-300">{m.plugin_ai_body({}, { locale })}</p>
-                <div class="mt-3 flex items-center justify-between gap-2 overflow-x-auto rounded-lg border border-white/10 bg-gray-950/70 px-3 py-2">
-                  <CommandCode command={skillsInstallCommand} class="block font-mono text-xs leading-6 whitespace-nowrap" />
-                  <button
-                    type="button"
-                    data-plugin-copy={skillsInstallCommand}
-                    aria-label="Copy Agent Skills install command"
-                    class="shrink-0 cursor-pointer rounded-md border border-white/10 px-2 py-0.5 text-xs font-semibold text-gray-200 transition hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <p class="mt-2 flex items-start gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs leading-5 text-gray-200">
-                  <span class="shrink-0 rounded border border-blue-300/20 bg-blue-400/10 px-1.5 text-[10px] font-semibold text-blue-200" aria-hidden="true">
-                    you
-                  </span>
-                  <span class="break-words">{agentPrompt}</span>
-                </p>
-                <a href={getRelativeLocaleUrl(locale, 'agents')} class="mt-3 inline-flex text-sm font-semibold text-blue-300 transition hover:text-blue-200">
-                  {m.plugin_ai_link({}, { locale })} →
+                <a href={getRelativeLocaleUrl(locale, 'native-build')} class={secondaryButtonClass}>
+                  <span>Explore Native Builds</span>
                 </a>
               </div>
-            )}
-            <div class="mt-6 border-t border-white/10 pt-5">
-              <p class="text-sm leading-6 text-gray-300">Missing a feature? Capgo builds and maintains custom Capacitor plugins.</p>
-              <a href={getRelativeLocaleUrl(locale, 'consulting')} class="mt-2 inline-flex text-sm font-semibold text-blue-300 transition hover:text-blue-200">
-                Talk to the plugin team →
-              </a>
+              <p class="mt-3 text-xs text-gray-400">
+                <OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.no_credit_card_required({}, { locale })}</OfferText>
+              </p>
+            </div>
+
+            <div class="rounded-[1.75rem] border border-white/10 bg-linear-to-b from-white/[0.08] to-white/[0.03] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.45)] backdrop-blur-sm">
+              <p class="text-[0.7rem] font-semibold tracking-[0.28em] text-blue-200/70 uppercase">Quick links</p>
+              <div class="mt-5 flex flex-col gap-3">
+                <a href={docsHref} class={secondaryButtonClass}>
+                  <span>{m.solutions_view_docs({}, { locale })}</span>
+                  <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
+                </a>
+                <a href={href} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
+                  <span>{m.view_repo({}, { locale })}</span>
+                  <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
+                </a>
+                {!hideNpm && (
+                  <a href={npmHref} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
+                    <span>{m.view_npm({}, { locale })}</span>
+                    <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
+                  </a>
+                )}
+                <a href={issuesHref} target="_blank" rel="noopener noreferrer" class={secondaryButtonClass}>
+                  <span>Report an issue</span>
+                  <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4 text-gray-300" aria-hidden="true" />
+                </a>
+              </div>
+              {agentPrompt && (
+                <div class="mt-6 border-t border-white/10 pt-5">
+                  <p class="text-[0.7rem] font-semibold tracking-[0.28em] text-blue-200/70 uppercase">{m.plugin_ai_eyebrow({}, { locale })}</p>
+                  <p class="mt-3 text-sm leading-6 text-gray-300">{m.plugin_ai_body({}, { locale })}</p>
+                  <div class="mt-3 flex items-center justify-between gap-2 overflow-x-auto rounded-lg border border-white/10 bg-gray-950/70 px-3 py-2">
+                    <CommandCode command={skillsInstallCommand} class="block font-mono text-xs leading-6 whitespace-nowrap" />
+                    <button
+                      type="button"
+                      data-plugin-copy={skillsInstallCommand}
+                      aria-label="Copy Agent Skills install command"
+                      class="shrink-0 cursor-pointer rounded-md border border-white/10 px-2 py-0.5 text-xs font-semibold text-gray-200 transition hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <p class="mt-2 flex items-start gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs leading-5 text-gray-200">
+                    <span class="shrink-0 rounded border border-blue-300/20 bg-blue-400/10 px-1.5 text-[10px] font-semibold text-blue-200" aria-hidden="true">
+                      you
+                    </span>
+                    <span class="break-words">{agentPrompt}</span>
+                  </p>
+                  <a href={getRelativeLocaleUrl(locale, 'agents')} class="mt-3 inline-flex text-sm font-semibold text-blue-300 transition hover:text-blue-200">
+                    {m.plugin_ai_link({}, { locale })} →
+                  </a>
+                </div>
+              )}
+              <div class="mt-6 border-t border-white/10 pt-5">
+                <p class="text-sm leading-6 text-gray-300">Missing a feature? Capgo builds and maintains custom Capacitor plugins.</p>
+                <a href={getRelativeLocaleUrl(locale, 'consulting')} class="mt-2 inline-flex text-sm font-semibold text-blue-300 transition hover:text-blue-200">
+                  Talk to the plugin team →
+                </a>
+              </div>
             </div>
           </aside>
         </div>
@@ -675,12 +697,17 @@ const secondaryButtonClass =
             Once the plugin is in your store build, Capgo live updates push your JavaScript, HTML and CSS changes to users in minutes.
           </p>
         </div>
-        <a
-          href={getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/')}
-          class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-        >
-          Start with Capgo
-        </a>
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <a
+            href={getRelativeLocaleUrl(locale, 'register')}
+            class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          >
+            <OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>Start free trial</OfferText>
+          </a>
+          <a href={getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/')} class={secondaryButtonClass}>
+            Read quickstart
+          </a>
+        </div>
       </div>
     </section>
   </div>

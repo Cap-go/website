@@ -82,6 +82,12 @@ const faqItems = [
   { question: copy('solutions_build_without_mac_faq3_q'), answer: copy('solutions_build_without_mac_faq3_a'), ...links.configuration },
   { question: copy('solutions_build_without_mac_faq4_q'), answer: copy('solutions_build_without_mac_faq4_a'), ...links.credentials },
   { question: copy('solutions_build_without_mac_faq5_q'), answer: copy('solutions_build_without_mac_faq5_a'), ...links.compatibility },
+  {
+    question: copy('solutions_build_without_mac_faq6_q'),
+    answer: copy('solutions_build_without_mac_faq6_a'),
+    href: `${links.ios.href}#test-on-your-iphone-with-a-free-apple-id`,
+    label: links.ios.label,
+  },
 ].map(({ label, ...item }) => ({ ...item, linkLabel: label }))
 
 const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {

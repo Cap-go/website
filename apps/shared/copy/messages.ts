@@ -860,7 +860,7 @@ const messages = {
   built_for_devs_title: 'Developers get a safer way to ship live updates',
   built_for_enterprise_teams: 'Built for enterprise teams',
   built_with_supabase: 'Built with Supabase',
-  business_hours_note: 'Business hours are from 6am to 6pm (local time), except where otherwise stated.',
+  business_hours_note: 'Business hours are 6:00 AM to 6:00 PM UTC, Monday through Friday, except where 24/7 × 365 coverage is stated above.',
   calculate_your_usage: 'Calculate your credits usage',
   calculate_your_usage_description: 'Enter your estimated monthly active users, updates per month and update size to get your estimated credits cost.',
   calculated_usage_pricing: 'Calculated Usage & Pricing',
@@ -1404,7 +1404,7 @@ const messages = {
   compliance_iso27001: 'ISO 27001 Certified',
   custom_contract_faq_question: 'Can I get a custom contract, MSA, or vendor questionnaire?',
   custom_contract_faq_answer:
-    'Yes, on any plan. Self-serve plans run on our standard Terms of Service and DPA by default. If your procurement team needs more, the Procurement add-on (from US$2,500/year, prepaid, available on every plan, included in Enterprise) covers invoice or PO billing, vendor onboarding portals and security questionnaires, and at the higher level custom MSAs and redlines, DPA and SCC review and reports under NDA. The add-on is paid upfront for the year before any paperwork starts. We do not carry cyber or E&O insurance on any plan: bundles are end-to-end encrypted with your keys, served from your domain, and the whole stack is open source so you can self-host at any time.',
+    'Yes, on any plan. Self-serve plans use our standard Terms of Service and DPA by default. If your procurement team needs custom paperwork, our Procurement add-on (from US$2,500/year prepaid, available on any plan and included with Enterprise) covers invoice or PO billing, vendor onboarding portals, security questionnaires, custom MSAs and redlines, DPA/SCC reviews, and audit reports under NDA. Please note we do not carry cyber or E&O insurance on any plan—instead, we reduce risk architecturally: bundles can be end-to-end encrypted with your own keys, served from your domain, and the entire stack is open source so you can self-host at any time.',
   compliance_soc3: 'SOC 3 Compliant',
   compliant_with_apple_and_android_requirements: 'Update JavaScript and assets while native code still goes through normal store review.',
   conditions_for_returns: 'Conditions for Returns',
@@ -1588,6 +1588,14 @@ const messages = {
   pricing_prepaid_no_subscription_required: 'No subscription required.',
   pricing_credits_cover_usage:
     'Buy prepaid credits without a subscription. Credits are valid for 12 months; your cost depends on usage. Top up when needed, or use credits on top of a plan when you exceed included limits.',
+  email_and_discord_support: 'Email & Discord support',
+  pricing_teaser_payg_footnote: 'Only need occasional usage? Pay-as-you-go credits start at $5 with no subscription.',
+  pricing_appflow_compare_title: 'Migrating from Ionic Appflow? Compare TCO & continuity',
+  pricing_appflow_compare_lead: 'Ionic stopped new Appflow sales on February 11, 2025 and is ending access for existing customers on December 31, 2027.',
+  pricing_appflow_compare_cta: 'Read the Appflow migration guide',
+  pricing_credits_all_usage: 'All usage',
+  credits_terminal_usage_info: 'Cloud terminal minutes beyond your plan allowance (or without a plan) are billed per minute from credits.',
+  cloud_terminal: 'Cloud Terminal',
   pricing_calculator_best_fit: 'Best fit',
   pricing_calculator_choose_plan: 'Plan',
   pricing_calculator_credits_only_note: 'No plan: all usage is paid with credits.',
@@ -2591,6 +2599,10 @@ const messages = {
   pricing_faq_bundle_storage_docs_link: 'How bundle storage works',
   pricing_faq_mau_docs_link: 'How MAU is counted',
   pricing_faq_native_builds_usage_link: 'Test native builds without live updates',
+  pricing_faq_apple_developer_account_q: 'Do I need a paid $99/yr Apple Developer account for iOS builds?',
+  pricing_faq_apple_developer_account_a:
+    'Only for TestFlight, App Store publishing, and Ad Hoc OTA install links. To test on your own iPhone, you can use a free Apple ID with Capgo unsigned cloud builds (--ios-distribution unsigned --install) and re-sign locally from macOS, Linux, or Windows — your Apple ID never touches Capgo servers (7-day refresh via build ios refresh; Apple limits free accounts to 3 active sideloaded apps per device). Android needs no Google Play account to build and install APKs.',
+  pricing_faq_apple_developer_account_link: 'Free Apple ID iOS guide',
   hero_secondary_cta: 'See live updates',
   hero_subtitle_line2: 'Protect users with channels, rollback, logs, and CLI checks.',
   hero_subtitle_part1: 'Ship JS and asset fixes in minutes.',
@@ -2623,7 +2635,7 @@ const messages = {
     'Build as usual, upload changed JavaScript and assets with the CLI or API, and target the channels that should receive them. Start automatic in 5 minutes or go manual for advanced release logic.',
   home_global_infrastructure_desc: 'Powered by serverless edge computing and distributed databases across 300+ cities and 13,000+ networks for ultra-fast global delivery.',
   home_global_network_label: 'Global Network',
-  home_hero_human_support: 'human support from Martin',
+  home_hero_human_support: 'Direct engineering support from our team',
   home_hero_outcome_compliance_desc:
     'Update JavaScript, CSS, copy, runtime flags, and assets while native code and Capacitor config keep going through normal App Store and Play review.',
   home_hero_outcome_compliance_title: 'Keep store review for native changes',
@@ -3471,6 +3483,7 @@ const messages = {
   per_gib_month: 'per GiB-month',
   per_1k_users: 'per 1k users',
   credits_mau_pricing_info: '1k users means 1,000 monthly active users. Charges are rounded up to your billing unit, which may be one user or a group of users.',
+  per_minute: 'per minute',
   per_unit: 'per unit',
   perfect_for: 'Perfect for',
   perishable_goods: 'The supply of Goods which according to their nature are not suitable to be returned, deteriorate rapidly or where the date of expiry is over.',
@@ -4029,9 +4042,10 @@ const messages = {
   soc2_compliance_short: 'SOC 2 Type II',
   soc2_compliant: 'SOC 2 Type II (Enterprise plan)',
   soc2_enterprise_badge: 'SOC 2 Type II (Enterprise)',
-  soc2_enterprise_only: "For now, it's only available on the Enterprise plan.",
+  soc2_enterprise_only:
+    'All Capgo plans run on the same audited, SOC 2 Type II and ISO 27001 certified infrastructure. SOC 2 Type II & ISO 27001 audit reports under NDA, security questionnaires, and compliance documentation are included on Enterprise (or available via the Procurement add-on).',
   soc2_explanation:
-    'SOC 2 refers to SOC 2 Type II certification, a recognized security compliance standard. Capgo completed its second year of SOC 2 Type II in 2026. Its systems and processes are independently audited for security, availability, and confidentiality, including data protection, access controls, service reliability, and safe data handling. Capgo also earned ISO 27001 in 2026 for its information security management system. In practice, this means Capgo follows enterprise-grade security practices and can be used by companies with compliance requirements, corporate clients, and B2B or regulated environments. The 2026 SOC 2 and ISO 27001 reports are available on the Enterprise plan only.',
+    'SOC 2 refers to SOC 2 Type II certification, a recognized security compliance standard. Capgo completed its second year of SOC 2 Type II in 2026. Its systems and processes are independently audited for security, availability, and confidentiality, including data protection, access controls, service reliability, and safe data handling. Capgo also earned ISO 27001 in 2026 for its information security management system. Every Capgo plan runs on this same audited infrastructure; SOC 2 Type II & ISO 27001 audit reports under NDA are included on Enterprise.',
   soc2_type_ii_certified_infrastructure: 'Second year of SOC 2 Type II in 2026 and ISO 27001 in 2026, on the Enterprise plan, with audited security and privacy controls',
   soc2_what_does_it_mean: 'SOC 2 and ISO 27001: what do they mean?',
   social_auth_simplified: 'social auth simplified',
@@ -4276,7 +4290,7 @@ const messages = {
   solutions_build_without_mac_description:
     'Build, sign, and upload Capacitor iOS apps from Windows, Linux, or CI with Capgo Build. Cloud Mac machines, guided signing, TestFlight upload, and live build logs.',
   solutions_build_without_mac_faq1_a:
-    "Not to compile, sign, or upload. Builds run on Capgo's Mac mini M4 machines. You still need an Apple Developer account. On Windows or Linux, you create the App Store Connect API key in your browser, then the CLI handles certificates and profiles.",
+    "Not to compile, sign, or upload. Builds run on Capgo's Mac mini M4 machines. To test on your own iPhone, a free Apple ID is enough using --ios-distribution unsigned --install from Windows or Linux (re-signing happens locally on your computer). For TestFlight and App Store releases, you need a paid Apple Developer account ($99/yr): create the App Store Connect API key in your browser, then the CLI handles certificates and profiles.",
   solutions_build_without_mac_faq1_q: 'Do I need a Mac at any point?',
   solutions_build_without_mac_faq2_a:
     'Build time depends on your project; see the public Native Build data page for measured processing and queue times. Logs stream to your terminal while it runs, so you see errors as they happen.',
@@ -4290,6 +4304,9 @@ const messages = {
   solutions_build_without_mac_faq5_a:
     'No. Plugin, permission, icon, and Capacitor version changes need a new native build. JavaScript, HTML, CSS, and asset changes can ship as live updates to users who already have the store build.',
   solutions_build_without_mac_faq5_q: 'Do I need a new build for every change?',
+  solutions_build_without_mac_faq6_a:
+    'No. Run bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install from Windows, Linux, or macOS. Capgo builds an unsigned IPA in the cloud with zero signing credentials, then re-signs and installs it on your iPhone locally with your free Apple ID (never sent to Capgo). Renew every 7 days with build ios refresh. A paid Apple Developer Program account ($99/yr) is only required for TestFlight, App Store releases, or Ad Hoc OTA links.',
+  solutions_build_without_mac_faq6_q: 'Do I need a paid $99/yr Apple Developer account to test on my iPhone?',
   solutions_build_without_mac_faq_desc: 'What Windows and Linux developers ask before their first cloud iOS build.',
   solutions_build_without_mac_faq_title: 'Questions about building iOS without a Mac',
   solutions_build_without_mac_h1: 'Build iOS apps without owning a Mac',
@@ -4305,7 +4322,8 @@ const messages = {
   solutions_build_without_mac_how4_body:
     'Export your saved credentials as CI secrets with build credentials manage, set CAPGO_TOKEN, and run build request in GitHub Actions, GitLab CI, or any runner.',
   solutions_build_without_mac_how4_title: 'Run the same command in CI',
-  solutions_build_without_mac_how_desc: 'You need a Capacitor app, a Capgo account, and an Apple Developer account. Every command below is from the Capgo CLI docs.',
+  solutions_build_without_mac_how_desc:
+    'You need a Capacitor app and a Capgo account. For personal iPhone testing with a free Apple ID (no signing setup), run bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install (see the iOS build guide below). The steps below cover signed TestFlight and App Store releases with a paid Apple Developer account ($99/yr).',
   solutions_build_without_mac_how_title: 'How Windows and Linux developers ship iOS with Capgo',
   solutions_build_without_mac_lead:
     'Capgo Build compiles and signs your Capacitor iOS app on cloud Mac machines. Run one CLI command from Windows, Linux, or CI, and the signed build uploads to App Store Connect for TestFlight.',
@@ -4317,7 +4335,8 @@ const messages = {
   solutions_build_without_mac_link_getting_started: 'First build guide',
   solutions_build_without_mac_link_github_actions: 'GitHub Actions setup',
   solutions_build_without_mac_link_ios: 'iOS build guide',
-  solutions_build_without_mac_normal1_desc: 'An Apple Developer account with admin rights, a bundle ID, an App Store Connect app record, and an API key for uploads.',
+  solutions_build_without_mac_normal1_desc:
+    'For TestFlight and App Store releases, a paid Apple Developer account ($99/yr) with admin rights, a bundle ID, an App Store Connect app record, and an API key. For personal iPhone testing, a free Apple ID works with unsigned builds.',
   solutions_build_without_mac_normal1_title: 'Apple account setup',
   solutions_build_without_mac_normal2_desc: 'A distribution certificate exported as a .p12, a provisioning profile for each bundle ID, and renewals when they expire.',
   solutions_build_without_mac_normal2_title: 'Signing files and profiles',
@@ -4327,7 +4346,8 @@ const messages = {
   solutions_build_without_mac_normal_lead:
     'Buying a Mac only solves the hardware part. You still need Apple account setup, signing files, and build tooling that someone keeps working.',
   solutions_build_without_mac_normal_title: 'What a release build needs besides a Mac',
-  solutions_build_without_mac_pain1_desc: "Apple's build tools need macOS. A developer on Windows or Linux cannot compile or sign an iOS build on their own machine.",
+  solutions_build_without_mac_pain1_desc:
+    "Apple's build tools need macOS. A developer on Windows or Linux cannot compile an iOS app or produce conventional App Store / TestFlight release builds on their own machine.",
   solutions_build_without_mac_pain1_title: 'No Mac, no iOS build',
   solutions_build_without_mac_pain2_desc: "Certificates and profiles often sit on one person's Mac. When that person is away or a profile expires, the release waits.",
   solutions_build_without_mac_pain2_title: 'Signing lives on one laptop',
@@ -6851,7 +6871,7 @@ const messages = {
   native_build_v2_tile_sec_title: 'Zero-trust security',
   native_build_v2_tile_sec_sub: 'Encrypted per-app vault by default, or local files. Wiped from every build env.',
   native_build_v2_tile_asc_title: 'Stores when you want',
-  native_build_v2_tile_asc_sub: 'Upload to TestFlight and Play — or skip and share a Capgo QR instead.',
+  native_build_v2_tile_asc_sub: 'Upload to TestFlight and Play — share a Capgo QR, or test on your own iPhone with a free Apple ID.',
   native_build_v2_tile_logs_title: 'QR share + live logs',
   native_build_v2_tile_logs_sub: 'Stream logs, then hand testers a scannable QR download.',
   native_build_v2_tile_flavors_title: 'Android flavors + Cordova',
@@ -6889,8 +6909,10 @@ const messages = {
   native_build_v2_share_step3_t: 'Hand it to users',
   native_build_v2_share_step3_d: 'Customers, QA, or stakeholders scan and install. Stores stay optional for release day.',
   native_build_v2_share_badge: 'Stores stay optional',
-  native_build_v2_share_note: 'iOS ad-hoc or Android APK with --no-playstore-upload. Keep App Store / Play for when you actually want to publish.',
+  native_build_v2_share_note:
+    'iOS ad-hoc or Android APK with --no-playstore-upload — or test on your own iPhone with a free Apple ID (--ios-distribution unsigned --install, no $99/yr Apple Developer account). Keep App Store / Play for release day.',
   native_build_v2_share_docs: 'See CI QR output docs',
+  native_build_v2_share_free_docs: 'Free Apple ID iOS guide',
   native_build_v2_share_scan_label: 'Scan to install',
   native_build_v2_share_ttl: 'Link TTL 1h–7d',
 
@@ -7129,7 +7151,11 @@ const messages = {
 
   native_build_v2_faq_availability_q: 'Is Capgo Build generally available for production?',
   native_build_v2_faq_availability_a:
-    'Yes. Capgo Build is generally available for production iOS and Android Capacitor releases. Start through the CLI, CI, or MCP. Build minutes are included in Capgo plans, with prepaid credits for extra minutes. Store developer accounts, signing permissions, and store review requirements still apply.',
+    'Yes. Capgo Build is generally available for production iOS and Android Capacitor releases. Start through the CLI, CI, or MCP. Build minutes are included in Capgo plans, with prepaid credits for extra minutes. You can test on your own iPhone with a free Apple ID via unsigned builds; paid Apple and Google developer accounts, signing permissions, and store review requirements apply for TestFlight, App Store, and Google Play publishing.',
+  native_build_v2_faq_free_apple_id_q: 'Can I build and install on my iPhone without a paid $99/yr Apple Developer account?',
+  native_build_v2_faq_free_apple_id_a:
+    'Yes, for testing on your own iPhone. Run bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install from macOS, Linux, or Windows. Capgo builds an unsigned IPA in the cloud with zero signing credentials, then the CLI re-signs and installs it over USB or Wi-Fi with your free Apple ID locally (your Apple ID never touches Capgo servers). Apple limits free signing to 7-day renewals (run build ios refresh) and 3 active sideloaded apps per device. A paid Apple Developer Program account ($99/yr) is still required for TestFlight, App Store releases, and Ad Hoc OTA links.',
+  native_build_v2_faq_free_apple_id_link: 'Read the free Apple ID iOS guide',
   native_build_v2_faq_ai_q: 'Can an AI coding agent build and submit my Capacitor app?',
   native_build_v2_faq_ai_a:
     'Yes. Capgo MCP supports native builds from Codex, Claude Code, Cursor, and other MCP clients. The local MCP guides signing setup; local and hosted MCP tools can request builds, inspect status, and read logs. The CLI supports App Store Connect and Google Play submission. Signing secrets stay out of chat.',
