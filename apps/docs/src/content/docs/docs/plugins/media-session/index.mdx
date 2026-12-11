@@ -30,7 +30,7 @@ Use it for podcasts, music, audiobooks, and long form video where users expect h
 
 | Platform | Implementation |
 | --- | --- |
-| iOS | Native plugin (`MPNowPlayingInfoCenter` and `MPRemoteCommandCenter`) in synced iOS apps. The Web row applies only when the same code runs in a browser, where `navigator.mediaSession` is used and calls reject when it is unavailable |
+| iOS | Native plugin (`MPNowPlayingInfoCenter` and `MPRemoteCommandCenter`) in synced iOS apps. The Web row applies only when the same code runs in a browser, where `navigator.mediaSession` is used. In a browser without it, `setMetadata`, `setPlaybackState`, `setActionHandler` and `setPositionState` reject, while `getPluginVersion` still resolves with `{ version: 'web' }` |
 | Android | Media session service |
 | Web | Media Session API |
 
