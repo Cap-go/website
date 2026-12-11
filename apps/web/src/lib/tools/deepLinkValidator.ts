@@ -382,9 +382,9 @@ export function buildNativeDeepLinkSnippets(input: NativeDeepLinkSnippetsInput):
   const bundleId = input.bundleId.trim() || 'com.example.app'
   const packageName = input.packageName.trim() || 'com.example.app'
 
-  const iosEntitlements = `<!-- ios/App/App/App.entitlements (${bundleId}) -->
-<?xml version="1.0" encoding="UTF-8"?>
+  const iosEntitlements = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- ios/App/App/App.entitlements (${bundleId}) -->
 <plist version="1.0">
 <dict>
   <key>com.apple.developer.associated-domains</key>

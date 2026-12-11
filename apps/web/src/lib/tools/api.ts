@@ -436,6 +436,42 @@ function normalizeValidationDomain(raw: string): string {
   return parsed.hostname.toLowerCase()
 }
 
+async function readBoundedResponseText(response: Response, maxBytes: number): Promise<{ status: 'ok'; text: string } | { status: 'too_large' } | { status: 'error' }> {
+  const declaredLength = Number(response.headers.get('content-length') || '0')
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    try {
+      await response.body?.cancel()
+    } catch {}
+    return { status: 'too_large' }
+  }
+  if (!response.body) {
+    return { status: 'ok', text: '' }
+  }
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8', { fatal: false })
+  let total = 0
+  let text = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        return { status: 'too_large' }
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    text += decoder.decode()
+    return { status: 'ok', text }
+  } catch {
+    return { status: 'error' }
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 async function probeWellKnownEndpoint(url: string): Promise<{
   url: string
   ok: boolean
@@ -495,7 +531,31 @@ async function probeWellKnownEndpoint(url: string): Promise<{
       }
 
       const contentType = response.headers.get('content-type') || ''
-      const text = (await response.text()).slice(0, 128 * 1024)
+      const bounded = await readBoundedResponseText(response, 128 * 1024)
+      if (bounded.status === 'too_large') {
+        return {
+          url,
+          ok: false,
+          status: response.status,
+          redirected,
+          finalUrl: currentUrl,
+          contentType,
+          body: null,
+          error: 'Response body exceeds the 128 KB limit expected for AASA / assetlinks.json files.',
+        }
+      }
+      if (bounded.status !== 'ok') {
+        return {
+          url,
+          ok: false,
+          status: response.status,
+          redirected,
+          finalUrl: currentUrl,
+          contentType,
+          body: null,
+          error: 'Could not read response body from the remote server.',
+        }
+      }
       return {
         url,
         ok: response.ok,
@@ -503,7 +563,7 @@ async function probeWellKnownEndpoint(url: string): Promise<{
         redirected,
         finalUrl: currentUrl,
         contentType,
-        body: text,
+        body: bounded.text,
       }
     }
 

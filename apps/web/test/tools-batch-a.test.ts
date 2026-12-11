@@ -10,12 +10,12 @@ import { buildAasaJson, buildAssetLinksJson, buildNativeDeepLinkSnippets, valida
 import { createToolTranslator, interpolateToolMessage, readToolMessages } from '../src/lib/tools/i18n'
 import { MobileProvisionError, matchCertificateWithProfile, parseMobileProvision } from '../src/lib/tools/mobileprovision'
 import { P12ConversionError, convertCertificateToP12, inspectP12Bundle, repackLegacyP12, resetForgeCacheForTesting } from '../src/lib/tools/p12'
+import { PRIVACY_API_CATEGORIES, PRIVACY_SDK_PRESETS, generatePrivacyManifestXml, validatePrivacyManifestXml } from '../src/lib/tools/privacyManifest'
+import { createZipArchive } from '../src/lib/tools/zip'
 
 afterAll(() => {
   resetForgeCacheForTesting()
 })
-import { PRIVACY_API_CATEGORIES, PRIVACY_SDK_PRESETS, generatePrivacyManifestXml, validatePrivacyManifestXml } from '../src/lib/tools/privacyManifest'
-import { createZipArchive } from '../src/lib/tools/zip'
 
 function createTestCertAndKey(commonName: string, teamId = 'TEAM123456') {
   const keys = forge.pki.rsa.generateKeyPair(1024)
@@ -419,6 +419,26 @@ describe('privacyManifest.ts', () => {
     expect(result.errors.some((e) => e.includes('NSPrivacyCollectedDataTypes'))).toBe(true)
     expect(result.errors.some((e) => e.includes('INVALID.9'))).toBe(true)
     expect(result.warnings.some((w) => w.includes('NSPrivacyTrackingDomains'))).toBe(true)
+  })
+
+  it('rejects malformed XML with unclosed tags and places XML declaration first in entitlements', () => {
+    const validXml = generatePrivacyManifestXml({
+      tracking: false,
+      trackingDomains: [],
+      accessedApiTypes: [],
+    })
+    const brokenXml = validXml.replace('</dict>', '')
+    const brokenResult = validatePrivacyManifestXml(brokenXml)
+    expect(brokenResult.valid).toBe(false)
+    expect(brokenResult.errors.some((e) => e.includes('Malformed XML'))).toBe(true)
+
+    const snippets = buildNativeDeepLinkSnippets({
+      domain: 'app.example.com',
+      scheme: 'myapp',
+      bundleId: 'com.example.app',
+      packageName: 'com.example.app',
+    })
+    expect(snippets.iosEntitlements.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)
   })
 })
 

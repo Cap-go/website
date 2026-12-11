@@ -300,6 +300,64 @@ export function generatePrivacyManifestXml(options: PrivacyManifestOptions): str
   return lines.join('\n')
 }
 
+function validatePlistXmlWellFormed(xml: string): string | null {
+  const withoutProlog = xml
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\?[\s\S]*?\?>/g, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .trim()
+
+  const tagRegex = /<\/?([A-Za-z_][\w.-]*)(?:\s+[^<>]*?)?(\/?)>/g
+  const stack: string[] = []
+  let rootClosed = false
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = tagRegex.exec(withoutProlog)) !== null) {
+    const between = withoutProlog.slice(lastIndex, match.index)
+    if (between.includes('<') || between.includes('>')) {
+      return 'Malformed XML: unexpected angle bracket outside a valid tag.'
+    }
+    if (rootClosed && between.trim()) {
+      return 'Malformed XML: unexpected content after the closing </plist> tag.'
+    }
+    lastIndex = tagRegex.lastIndex
+
+    const fullTag = match[0]
+    const tagName = match[1]
+    const isSelfClosing = match[2] === '/'
+    const isClosing = fullTag.startsWith('</')
+
+    if (rootClosed) {
+      return `Malformed XML: unexpected <${tagName}> tag after root element closed.`
+    }
+
+    if (isClosing) {
+      const openTag = stack.pop()
+      if (openTag !== tagName) {
+        return openTag ? `Malformed XML: expected </${openTag}> before </${tagName}>.` : `Malformed XML: unexpected closing </${tagName}> tag without a matching opening tag.`
+      }
+      if (stack.length === 0) {
+        rootClosed = true
+      }
+    } else if (!isSelfClosing) {
+      stack.push(tagName)
+    }
+  }
+
+  const trailing = withoutProlog.slice(lastIndex)
+  if (trailing.includes('<') || trailing.includes('>') || (rootClosed && trailing.trim())) {
+    return 'Malformed XML: trailing unclosed markup or text after </plist>.'
+  }
+  if (stack.length > 0) {
+    return `Malformed XML: unclosed <${stack[stack.length - 1]}> tag.`
+  }
+  if (!rootClosed) {
+    return 'Malformed XML: missing root <plist> element.'
+  }
+  return null
+}
+
 export function validatePrivacyManifestXml(xml: string): PrivacyManifestValidationResult {
   const errors: string[] = []
   const warnings: string[] = []
@@ -317,6 +375,11 @@ export function validatePrivacyManifestXml(xml: string): PrivacyManifestValidati
 
   if (!xml.includes('<plist') || !xml.includes('</plist>')) {
     return { valid: false, errors: ['Missing <plist>...</plist> root wrapper.'], warnings, summary: emptySummary }
+  }
+
+  const xmlError = validatePlistXmlWellFormed(xml)
+  if (xmlError) {
+    return { valid: false, errors: [xmlError], warnings, summary: emptySummary }
   }
 
   const parsed = parsePlistXml(xml)
