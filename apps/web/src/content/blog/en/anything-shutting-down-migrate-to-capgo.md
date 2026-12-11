@@ -123,7 +123,7 @@ Keep the Cloudflare deployment on its current build. If the app has server route
 
 1. Keep your Apple Developer account. Create a Google Play developer account if you do not have one.
 2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below.
-3. Ask the assistant to run `npm install`, `npm run build`, and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then `npm run build` and `npx cap sync` so the native projects have the latest web files, then request the builds:
+3. Ask the assistant to run `npm install`, the mobile build (`npm run build`, or the separate mobile static build if the app has server routes), and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request the builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile build (`npm run build`, or the separate mobile static build if the app has server routes) and `npx cap sync` so the native projects have the latest web files, then request the builds:
 
 ```bash
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
@@ -139,8 +139,11 @@ Run these commands in a local clone of your GitHub repository after `git pull` a
 Once the app is live, web changes ship without a new review:
 
 ```bash
+# Mobile build: keep npm run build if the app has no server routes.
+# If it has server routes, set this to the separate mobile static build command that writes webDir.
+MOBILE_BUILD="npm run build"
 # local only: get the latest code from GitHub, then log in if this computer is not logged in yet
-if git pull && npx @capgo/cli@latest login && npm run build; then
+if git pull && npx @capgo/cli@latest login && sh -c "$MOBILE_BUILD"; then
   # once, before the first upload: create the production channel and make it the default
   npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
   npx @capgo/cli@latest bundle upload --channel production --auto-bump
