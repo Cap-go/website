@@ -1,0 +1,895 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const title = 'App Icon & Splash Screen Generator for iOS 18 and Android'
+const description = 'Free browser app icon and splash screen generator. Slice a 1024px icon into iOS 18 dark and tinted AppIcons, Android adaptive mipmaps, and Capacitor ZIP.'
+
+const toolMessages = {
+  readyDefault: 'Using the built-in sample mark. Upload a 1024×1024 PNG, JPEG, or SVG to generate your own icon kit.',
+  loadedImage: 'Loaded {fileName} ({width}×{height}px). Ready to preview and export.',
+  smallImageWarning: 'Loaded {fileName} ({width}×{height}px). Use at least 1024×1024px to avoid blurry App Store icons.',
+  invalidFileError: 'Please select a valid PNG, JPEG, WebP, or SVG image file.',
+  exportingZip: 'Rendering icons and packaging ZIP…',
+  exportReady: 'Downloaded {fileName} with {count} assets for iOS, Android, and Capacitor.',
+  exportFailed: 'Could not generate the icon ZIP. Please try another image file.',
+  downloadButton: 'Download iOS, Android & Capacitor ZIP',
+  paddingLabel: '{percent}% safe-zone padding',
+  variantCountEnabled: 'Includes iOS 18 light, dark, and tinted 1024×1024 icons',
+  variantCountLightOnly: 'Includes iOS universal light 1024×1024 icon',
+}
+
+const howToSteps = [
+  {
+    name: 'Upload a 1024×1024 square icon',
+    text: 'Drop a high-resolution PNG, JPEG, or SVG logo onto the workbench. Everything renders locally in your browser Canvas with no server upload.',
+  },
+  {
+    name: 'Pick background color and safe-zone padding',
+    text: 'Choose the solid background color for Android adaptive icons and splash screens, then adjust foreground padding so your artwork stays inside Android circle and squircle masks.',
+  },
+  {
+    name: 'Preview iOS 18 and Android adaptive shapes',
+    text: 'Check how your icon looks across iOS light, iOS 18 dark, iOS 18 tinted, and Android circle, squircle, and rounded-square launcher masks.',
+  },
+  {
+    name: 'Download the ZIP and drop files into your repo',
+    text: 'Export one ZIP containing Xcode AppIcon.appiconset with Contents.json, Android mipmap densities plus adaptive XML, and the assets/ folder for Capacitor.',
+  },
+]
+
+const capacitorAssetsSnippet = `# Copy the exported assets/ folder into your project root, then run:
+bunx @capacitor/assets generate --iconBackgroundColor '#0F172A' --splashBackgroundColor '#0F172A'
+
+# Sync updated native icons and splash screens into iOS and Android:
+bunx cap sync`
+
+const xcodeDropSnippet = `# Replace your Xcode asset catalog icon set directly:
+cp -R ios/AppIcon.appiconset/* ios/App/App/Assets.xcassets/AppIcon.appiconset/
+
+# Copy Android adaptive XML and mipmap densities:
+cp -R android/res/* android/app/src/main/res/`
+
+const faqItems = [
+  {
+    question: 'What sizes does iOS 18 require for AppIcon.appiconset?',
+    answer:
+      'Xcode 16 supports a single universal 1024×1024 PNG for iOS light icons plus optional 1024×1024 dark and tinted entries in Contents.json. This generator creates all three variants and writes the matching Xcode Contents.json automatically.',
+  },
+  {
+    question: 'Why does Android clip parts of my app icon?',
+    answer:
+      'Android adaptive icons place your 108dp foreground layer inside a 66dp circular safe zone so OEM launchers can mask icons into circles, squircles, or rounded squares. Increasing the safe-zone padding slider keeps your logo safely inside the mask.',
+  },
+  {
+    question: 'Are my logos or brand assets uploaded to a server?',
+    answer:
+      'No. All image resizing, monochrome tinting, splash screen composition, and ZIP archiving run 100% client-side in your browser using HTML5 Canvas and a pure-TypeScript ZIP writer.',
+  },
+  {
+    question: 'How do I use the exported assets folder with Capacitor?',
+    answer:
+      'Place the exported assets/ directory (icon-only.png, icon-foreground.png, icon-background.png, splash.png, splash-dark.png) in your Capacitor project root and run bunx @capacitor/assets generate.',
+  },
+  {
+    question: 'What format should my source icon be?',
+    answer:
+      'A square 1024×1024 PNG or SVG gives the sharpest results. Avoid transparency for iOS App Store icons—this tool automatically flattens your chosen background color behind the iOS light icon so App Store Connect accepts it.',
+  },
+  {
+    question: 'Can I update app icons over the air with live updates?',
+    answer:
+      'App icons and launch splash screens are compiled into the native iOS IPA and Android AAB binaries, so changing them requires a new native build. Once your native shell is live, you can ship all web UI updates instantly with Capgo Live Updates.',
+  },
+]
+
+const relatedLinks = [
+  {
+    title: 'How to change the app icon on iPhone',
+    description: 'Step-by-step guide to configuring AppIcon assets and alternate icons in iOS and Capacitor projects.',
+    path: 'blog/how-to-change-the-app-icon-on-iphone',
+  },
+  {
+    title: 'App Store & Google Play Screenshot Framer',
+    description: 'Wrap raw phone screenshots into App Store 6.9"/6.5" and Google Play frames with zero watermark.',
+    path: 'tools/app-store-screenshot-generator',
+  },
+  {
+    title: 'Capgo Native Build',
+    description: 'Compile and sign iOS and Android binaries in the cloud whenever you update native icons or plugins.',
+    path: 'native-build',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo App Icon & Splash Screen Generator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to generate iOS 18 and Android adaptive app icons',
+  description: 'Slice one 1024×1024 source icon into iOS AppIcon.appiconset, Android adaptive mipmaps, and Capacitor splash assets.',
+  totalTime: 'PT2M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'App Icon & Splash Screen Generator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'app icon generator, ios 18 dark app icon generator, android adaptive icon generator, capacitor assets generator, splash screen generator, appicon appiconset contents json',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-cyan-300 uppercase">iOS 18 & Android Adaptive</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">App Icon & Splash Screen Generator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Slice one 1024×1024 PNG, JPEG, or SVG directly in your browser into iOS 18 light, dark, and tinted AppIcon sets, Android adaptive mipmaps with XML, and Capacitor
+              splash assets in a single ZIP download.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">iOS 18 ready</p>
+                <p class="mt-2 text-sm font-semibold text-white">Light, Dark & Tinted</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Android adaptive</p>
+                <p class="mt-2 text-sm font-semibold text-white">mdpi to xxxhdpi + XML</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Capacitor assets</p>
+                <p class="mt-2 text-sm font-semibold text-white">2732×2732 Splash PNGs</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#workbench"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              >
+                Open icon workbench
+              </a>
+              <a
+                href="#how-to"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/5"
+              >
+                See Capacitor setup
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Included in ZIP</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">ios/AppIcon.appiconset/</strong> — Universal 1024px light, dark, and tinted PNGs + Xcode <code class="text-cyan-200">Contents.json</code>
+                .
+              </li>
+              <li>
+                <strong class="text-white">android/res/mipmap-*/</strong> — Legacy, round, adaptive foreground, and monochrome layers from 48px to 432px.
+              </li>
+              <li>
+                <strong class="text-white">android/res/mipmap-anydpi-v26/</strong> — Valid <code class="text-cyan-200">ic_launcher.xml</code> & color resources.
+              </li>
+              <li>
+                <strong class="text-white">assets/</strong> — Ready-to-sync <code class="text-cyan-200">@capacitor/assets</code> icons and light/dark splash screens.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Configure</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Source icon & adaptive settings</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">All image rendering happens locally in your browser. Upload a 1024×1024 PNG, JPEG, or SVG file.</p>
+
+            <div class="mt-6 space-y-6">
+              <div>
+                <label
+                  for="icon-file-input"
+                  id="icon-dropzone"
+                  class="flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-cyan-300/40 bg-slate-950/70 px-6 py-8 text-center transition hover:border-cyan-300 hover:bg-slate-950"
+                >
+                  <span class="text-sm font-semibold text-white">Drop your 1024×1024 icon here or click to browse</span>
+                  <span class="mt-2 text-xs text-slate-300">Supports PNG, JPEG, WebP, and SVG · Processed 100% locally</span>
+                  <input id="icon-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
+                </label>
+                <p id="icon-source-status" class="mt-3 text-xs text-slate-300" aria-live="polite">
+                  Using the built-in sample mark. Upload a 1024×1024 PNG, JPEG, or SVG to generate your own icon kit.
+                </p>
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="icon-bg-color" class="mb-2 block text-sm font-medium text-slate-200">
+                    Background color
+                  </label>
+                  <div class="flex items-center gap-3">
+                    <input id="icon-bg-color" type="color" value="#0F172A" class="h-12 w-14 cursor-pointer rounded-xl border border-white/15 bg-slate-950 p-1" />
+                    <input
+                      id="icon-bg-hex"
+                      type="text"
+                      value="#0F172A"
+                      maxlength="7"
+                      aria-label="Background hex color"
+                      class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 font-mono text-sm text-white uppercase outline-none focus:border-cyan-300/60"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="icon-tint-color" class="mb-2 block text-sm font-medium text-slate-200">
+                    iOS 18 tint preview
+                  </label>
+                  <div class="flex items-center gap-3">
+                    <input id="icon-tint-color" type="color" value="#38BDF8" class="h-12 w-14 cursor-pointer rounded-xl border border-white/15 bg-slate-950 p-1" />
+                    <span class="text-xs leading-5 text-slate-300">Preview color for iOS 18 tinted home screen mode</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="mb-2 flex items-center justify-between">
+                  <label for="icon-padding-slider" class="text-sm font-medium text-slate-200">
+                    Adaptive safe-zone padding
+                  </label>
+                  <span id="icon-padding-value" class="font-mono text-xs text-cyan-300">
+                    18% safe-zone padding
+                  </span>
+                </div>
+                <input id="icon-padding-slider" type="range" min="0" max="32" value="18" class="w-full accent-cyan-400" />
+                <p class="mt-2 text-xs text-slate-300">Recommended 16%–22% so Android adaptive circle and squircle masks never crop edges.</p>
+              </div>
+
+              <div class="space-y-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+                <label class="flex cursor-pointer items-start gap-3">
+                  <input id="icon-dark-tinted-toggle" type="checkbox" checked class="mt-1 size-4 accent-cyan-400" />
+                  <span>
+                    <span class="block text-sm font-semibold text-white">Include iOS 18 dark & tinted icon variants</span>
+                    <span id="icon-variant-hint" class="mt-1 block text-xs text-slate-300">
+                      Includes iOS 18 light, dark, and tinted 1024×1024 icons
+                    </span>
+                  </span>
+                </label>
+
+                <label class="flex cursor-pointer items-start gap-3">
+                  <input id="icon-safezone-guide" type="checkbox" checked class="mt-1 size-4 accent-cyan-400" />
+                  <span>
+                    <span class="block text-sm font-semibold text-white">Show Android 66dp safe-zone ring in preview</span>
+                    <span class="mt-1 block text-xs text-slate-300">Guide ring only appears in the preview, never in exported PNGs.</span>
+                  </span>
+                </label>
+              </div>
+
+              <div id="icon-error-box" class="hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+
+              <button
+                id="icon-download-zip-btn"
+                type="button"
+                class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-wait disabled:opacity-70"
+              >
+                Download iOS, Android & Capacitor ZIP
+              </button>
+              <p id="icon-export-status" class="text-xs text-emerald-300" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Live preview</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">iOS 18 & Android adaptive masks</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Inspect light, dark, tinted, and masked adaptive shapes before exporting your archive.</p>
+
+            <div class="mt-8">
+              <h3 class="text-xs font-semibold tracking-[0.25em] text-slate-300 uppercase">iOS 18 Home Screen</h3>
+              <div class="mt-4 grid grid-cols-3 gap-4">
+                <div class="flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas id="preview-ios-light" width="160" height="160" class="size-24 rounded-[22%] shadow-lg" aria-label="iOS light icon preview"></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">iOS Light</span>
+                </div>
+                <div id="preview-ios-dark-card" class="flex flex-col items-center rounded-2xl border border-white/10 bg-slate-900 p-4">
+                  <canvas id="preview-ios-dark" width="160" height="160" class="size-24 rounded-[22%] shadow-lg" aria-label="iOS 18 dark icon preview"></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">iOS 18 Dark</span>
+                </div>
+                <div id="preview-ios-tinted-card" class="flex flex-col items-center rounded-2xl border border-white/10 bg-slate-900 p-4">
+                  <canvas id="preview-ios-tinted" width="160" height="160" class="size-24 rounded-[22%] shadow-lg" aria-label="iOS 18 tinted icon preview"></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">iOS 18 Tinted</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <h3 class="text-xs font-semibold tracking-[0.25em] text-slate-300 uppercase">Android Adaptive Masks</h3>
+              <div class="mt-4 grid grid-cols-3 gap-4">
+                <div class="flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas id="preview-android-circle" width="160" height="160" class="size-24 rounded-full shadow-lg" aria-label="Android circle adaptive icon preview"></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">Circle</span>
+                </div>
+                <div class="flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas
+                    id="preview-android-squircle"
+                    width="160"
+                    height="160"
+                    class="size-24 rounded-[28%] shadow-lg"
+                    aria-label="Android squircle adaptive icon preview"
+                  ></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">Squircle</span>
+                </div>
+                <div class="flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas
+                    id="preview-android-rounded"
+                    width="160"
+                    height="160"
+                    class="size-24 rounded-2xl shadow-lg"
+                    aria-label="Android rounded square adaptive icon preview"
+                  ></canvas>
+                  <span class="mt-3 text-xs font-medium text-slate-200">Rounded Square</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <h3 class="text-xs font-semibold tracking-[0.25em] text-slate-300 uppercase">Splash Screen Preview (2732×2732)</h3>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas
+                    id="preview-splash-light"
+                    width="180"
+                    height="180"
+                    class="size-20 shrink-0 rounded-xl border border-white/10"
+                    aria-label="Light splash screen preview"
+                  ></canvas>
+                  <div>
+                    <p class="text-sm font-semibold text-white">splash.png</p>
+                    <p class="mt-1 text-xs text-slate-300">2732×2732 centered icon on your selected brand background.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <canvas
+                    id="preview-splash-dark"
+                    width="180"
+                    height="180"
+                    class="size-20 shrink-0 rounded-xl border border-white/10"
+                    aria-label="Dark splash screen preview"
+                  ></canvas>
+                  <div>
+                    <p class="text-sm font-semibold text-white">splash-dark.png</p>
+                    <p class="mt-1 text-xs text-slate-300">2732×2732 dark surface splash screen for night mode launches.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="cyan"
+      toolSlug="app-icon-splash-generator"
+      eyebrow="After your native icon release"
+      title="Ship every UI update after launch without waiting on App Review"
+      description="Once your updated app icon and splash screen are compiled into a native release, use Capgo Live Updates to push bug fixes and frontend iterations to iOS and Android users in minutes."
+      primaryLabel="Explore Capgo Live Updates"
+      primaryPath="live-update"
+      secondaryAction={{ label: 'Build native binaries in cloud', path: 'native-build' }}
+      highlights={['Instant Capacitor OTA updates', 'Automatic rollback protection', 'Zero Mac required for native builds']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to generate and install iOS 18 & Android app icons"
+      intro="Go from a single high-resolution artwork file to production-ready Xcode, Android Gradle, and Capacitor assets in four steps."
+      steps={howToSteps}
+    />
+
+    <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Install assets</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Sync your exported icon kit into Capacitor or native projects</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Use the <code class="text-cyan-200">assets/</code> folder with <code class="text-cyan-200">@capacitor/assets</code>, or copy the generated iOS and Android folders
+            directly into your Xcode and Gradle projects. Need automated cloud builds?{' '}
+            <a class="text-cyan-200 underline decoration-cyan-300/40 underline-offset-4" href={getRelativeLocaleUrl(Astro.locals.locale, 'native-build')}>
+              Run Capgo Native Build
+            </a>
+            .
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Capacitor CLI workflow</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Drop the ZIP&apos;s <code class="text-cyan-200">assets/</code> directory at your project root and regenerate native targets.
+            </p>
+            <ToolCodeBlock label="Capacitor assets command" code={capacitorAssetsSnippet} />
+          </article>
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Direct Xcode & Android copy</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Prefer manual control? Copy the generated <code class="text-cyan-200">AppIcon.appiconset</code> and Android <code class="text-cyan-200">res/</code> folders straight
+              in.
+            </p>
+            <ToolCodeBlock label="Copy native assets" code={xcodeDropSnippet} />
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq
+      items={faqItems}
+      title="App icon & splash screen generator FAQ"
+      intro="Common questions about iOS 18 dark/tinted icons, Android adaptive safe zones, and Capacitor asset generation."
+    />
+
+    <ToolRelatedLinks title="More icon and store asset guides" links={relatedLinks} />
+
+    <ToolCatalog current="app-icon-splash-generator" />
+    <ToolI18n messages={toolMessages} />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { ANDROID_MIPMAP_SPECS, buildAndroidAdaptiveIconXml, buildIosContentsJson, normalizeHexColor } from '@/lib/tools/iconManifest'
+  import { createZipArchive, type ZipWriteEntry } from '@/lib/tools/zip'
+
+  const { t } = createToolTranslator({
+    readyDefault: 'Using the built-in sample mark. Upload a 1024×1024 PNG, JPEG, or SVG to generate your own icon kit.',
+    loadedImage: 'Loaded {fileName} ({width}×{height}px). Ready to preview and export.',
+    smallImageWarning: 'Loaded {fileName} ({width}×{height}px). Use at least 1024×1024px to avoid blurry App Store icons.',
+    invalidFileError: 'Please select a valid PNG, JPEG, WebP, or SVG image file.',
+    exportingZip: 'Rendering icons and packaging ZIP…',
+    exportReady: 'Downloaded {fileName} with {count} assets for iOS, Android, and Capacitor.',
+    exportFailed: 'Could not generate the icon ZIP. Please try another image file.',
+    downloadButton: 'Download iOS, Android & Capacitor ZIP',
+    paddingLabel: '{percent}% safe-zone padding',
+    variantCountEnabled: 'Includes iOS 18 light, dark, and tinted 1024×1024 icons',
+    variantCountLightOnly: 'Includes iOS universal light 1024×1024 icon',
+  })
+
+  const fileInput = document.getElementById('icon-file-input') as HTMLInputElement | null
+  const dropzone = document.getElementById('icon-dropzone') as HTMLLabelElement | null
+  const sourceStatus = document.getElementById('icon-source-status') as HTMLParagraphElement | null
+  const bgColorInput = document.getElementById('icon-bg-color') as HTMLInputElement | null
+  const bgHexInput = document.getElementById('icon-bg-hex') as HTMLInputElement | null
+  const tintColorInput = document.getElementById('icon-tint-color') as HTMLInputElement | null
+  const paddingSlider = document.getElementById('icon-padding-slider') as HTMLInputElement | null
+  const paddingValue = document.getElementById('icon-padding-value') as HTMLSpanElement | null
+  const darkTintedToggle = document.getElementById('icon-dark-tinted-toggle') as HTMLInputElement | null
+  const variantHint = document.getElementById('icon-variant-hint') as HTMLSpanElement | null
+  const safeZoneToggle = document.getElementById('icon-safezone-guide') as HTMLInputElement | null
+  const errorBox = document.getElementById('icon-error-box') as HTMLDivElement | null
+  const exportBtn = document.getElementById('icon-download-zip-btn') as HTMLButtonElement | null
+  const exportStatus = document.getElementById('icon-export-status') as HTMLParagraphElement | null
+
+  const previewIosLight = document.getElementById('preview-ios-light') as HTMLCanvasElement | null
+  const previewIosDark = document.getElementById('preview-ios-dark') as HTMLCanvasElement | null
+  const previewIosTinted = document.getElementById('preview-ios-tinted') as HTMLCanvasElement | null
+  const previewIosDarkCard = document.getElementById('preview-ios-dark-card') as HTMLDivElement | null
+  const previewIosTintedCard = document.getElementById('preview-ios-tinted-card') as HTMLDivElement | null
+  const previewAndroidCircle = document.getElementById('preview-android-circle') as HTMLCanvasElement | null
+  const previewAndroidSquircle = document.getElementById('preview-android-squircle') as HTMLCanvasElement | null
+  const previewAndroidRounded = document.getElementById('preview-android-rounded') as HTMLCanvasElement | null
+  const previewSplashLight = document.getElementById('preview-splash-light') as HTMLCanvasElement | null
+  const previewSplashDark = document.getElementById('preview-splash-dark') as HTMLCanvasElement | null
+
+  let sourceImage: CanvasImageSource | null = null
+
+  function createSampleIconCanvas(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 1024
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return canvas
+
+    const grad = ctx.createLinearGradient(120, 120, 900, 900)
+    grad.addColorStop(0, '#22D3EE')
+    grad.addColorStop(1, '#34D399')
+
+    ctx.fillStyle = grad
+    ctx.beginPath()
+    ctx.roundRect(140, 140, 744, 744, 180)
+    ctx.fill()
+
+    ctx.fillStyle = '#0F172A'
+    ctx.beginPath()
+    ctx.arc(512, 512, 220, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = '#FFFFFF'
+    ctx.beginPath()
+    ctx.moveTo(512, 340)
+    ctx.lineTo(656, 620)
+    ctx.lineTo(512, 558)
+    ctx.lineTo(368, 620)
+    ctx.closePath()
+    ctx.fill()
+
+    return canvas
+  }
+
+  function getSettings() {
+    const bgHex = normalizeHexColor(bgHexInput?.value || bgColorInput?.value || '#0F172A')
+    const tintHex = normalizeHexColor(tintColorInput?.value || '#38BDF8', '#38BDF8')
+    const paddingPercent = Number.parseInt(paddingSlider?.value || '18', 10)
+    const includeDarkTinted = darkTintedToggle?.checked ?? true
+    const showSafeZone = safeZoneToggle?.checked ?? true
+    return { bgHex, tintHex, paddingPercent, includeDarkTinted, showSafeZone }
+  }
+
+  function drawContained(ctx: CanvasRenderingContext2D, img: CanvasImageSource, size: number, paddingPercent: number) {
+    const pad = Math.round((size * paddingPercent) / 100)
+    const drawSize = Math.max(1, size - pad * 2)
+    ctx.drawImage(img, pad, pad, drawSize, drawSize)
+  }
+
+  function renderIconCanvas(
+    target: HTMLCanvasElement,
+    mode: 'light' | 'dark' | 'tinted' | 'foreground' | 'monochrome' | 'background' | 'splash-light' | 'splash-dark',
+    opts: { bgHex: string; tintHex: string; paddingPercent: number; drawSafeZone?: boolean; previewTint?: boolean },
+  ) {
+    const ctx = target.getContext('2d')
+    if (!ctx || !sourceImage) return
+    const size = target.width
+    ctx.clearRect(0, 0, size, size)
+
+    if (mode === 'background') {
+      ctx.fillStyle = opts.bgHex
+      ctx.fillRect(0, 0, size, size)
+      return
+    }
+
+    if (mode === 'light') {
+      ctx.fillStyle = opts.bgHex
+      ctx.fillRect(0, 0, size, size)
+      drawContained(ctx, sourceImage, size, Math.round(opts.paddingPercent * 0.45))
+    } else if (mode === 'dark') {
+      const grad = ctx.createLinearGradient(0, 0, 0, size)
+      grad.addColorStop(0, '#1E293B')
+      grad.addColorStop(1, '#020617')
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, size, size)
+      drawContained(ctx, sourceImage, size, Math.max(10, Math.round(opts.paddingPercent * 0.65)))
+    } else if (mode === 'tinted' || mode === 'monochrome') {
+      if (mode === 'tinted') {
+        ctx.fillStyle = '#0F172A'
+        ctx.fillRect(0, 0, size, size)
+      }
+      const offscreen = document.createElement('canvas')
+      offscreen.width = size
+      offscreen.height = size
+      const offCtx = offscreen.getContext('2d')
+      if (offCtx) {
+        drawContained(offCtx, sourceImage, size, mode === 'monochrome' ? opts.paddingPercent : Math.max(10, Math.round(opts.paddingPercent * 0.65)))
+        const imgData = offCtx.getImageData(0, 0, size, size)
+        const d = imgData.data
+        const tintColor = mode === 'tinted' && opts.previewTint ? opts.tintHex : '#E2E8F0'
+        const tr = Number.parseInt(tintColor.slice(1, 3), 16)
+        const tg = Number.parseInt(tintColor.slice(3, 5), 16)
+        const tb = Number.parseInt(tintColor.slice(5, 7), 16)
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255
+          d[i] = Math.round(tr * lum)
+          d[i + 1] = Math.round(tg * lum)
+          d[i + 2] = Math.round(tb * lum)
+        }
+        offCtx.putImageData(imgData, 0, 0)
+        ctx.drawImage(offscreen, 0, 0)
+      }
+    } else if (mode === 'foreground') {
+      drawContained(ctx, sourceImage, size, opts.paddingPercent)
+    } else if (mode === 'splash-light' || mode === 'splash-dark') {
+      ctx.fillStyle = mode === 'splash-dark' ? '#020617' : opts.bgHex
+      ctx.fillRect(0, 0, size, size)
+      const logoSize = Math.round(size * 0.26)
+      const offset = Math.round((size - logoSize) / 2)
+      ctx.drawImage(sourceImage, offset, offset, logoSize, logoSize)
+    }
+
+    if (opts.drawSafeZone) {
+      ctx.save()
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)'
+      ctx.lineWidth = 2
+      ctx.setLineDash([6, 4])
+      ctx.beginPath()
+      ctx.arc(size / 2, size / 2, size * (66 / 108) * 0.5, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+
+  function renderAllPreviews() {
+    const opts = getSettings()
+    if (paddingValue) paddingValue.textContent = t('paddingLabel', { percent: opts.paddingPercent })
+    if (variantHint) variantHint.textContent = opts.includeDarkTinted ? t('variantCountEnabled') : t('variantCountLightOnly')
+    previewIosDarkCard?.classList.toggle('opacity-40', !opts.includeDarkTinted)
+    previewIosTintedCard?.classList.toggle('opacity-40', !opts.includeDarkTinted)
+
+    if (previewIosLight) renderIconCanvas(previewIosLight, 'light', opts)
+    if (previewIosDark) renderIconCanvas(previewIosDark, 'dark', opts)
+    if (previewIosTinted) renderIconCanvas(previewIosTinted, 'tinted', { ...opts, previewTint: true })
+
+    for (const canvas of [previewAndroidCircle, previewAndroidSquircle, previewAndroidRounded]) {
+      if (!canvas) continue
+      const ctx = canvas.getContext('2d')
+      if (!ctx || !sourceImage) continue
+      ctx.fillStyle = opts.bgHex
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      drawContained(ctx, sourceImage, canvas.width, opts.paddingPercent)
+      if (opts.showSafeZone) {
+        ctx.save()
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)'
+        ctx.lineWidth = 2
+        ctx.setLineDash([6, 4])
+        ctx.beginPath()
+        ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width * (66 / 108) * 0.5, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+      }
+    }
+
+    if (previewSplashLight) renderIconCanvas(previewSplashLight, 'splash-light', opts)
+    if (previewSplashDark) renderIconCanvas(previewSplashDark, 'splash-dark', opts)
+  }
+
+  function canvasToPngBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('Failed to encode PNG canvas.'))
+          return
+        }
+        blob
+          .arrayBuffer()
+          .then((buffer) => resolve(new Uint8Array(buffer)))
+          .catch(reject)
+      }, 'image/png')
+    })
+  }
+
+  async function renderSizedPng(
+    size: number,
+    mode: 'light' | 'dark' | 'tinted' | 'foreground' | 'monochrome' | 'background' | 'splash-light' | 'splash-dark',
+    opts: { bgHex: string; tintHex: string; paddingPercent: number },
+    clipCircle = false,
+  ): Promise<Uint8Array> {
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (ctx && clipCircle) {
+      ctx.beginPath()
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+      ctx.clip()
+    }
+    renderIconCanvas(canvas, mode, { ...opts, drawSafeZone: false, previewTint: false })
+    return canvasToPngBytes(canvas)
+  }
+
+  async function handleFile(file: File) {
+    errorBox?.classList.add('hidden')
+    if (!file.type.startsWith('image/')) {
+      if (errorBox) {
+        errorBox.textContent = t('invalidFileError')
+        errorBox.classList.remove('hidden')
+      }
+      return
+    }
+    const url = URL.createObjectURL(file)
+    try {
+      const img = new Image()
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve()
+        img.onerror = () => reject(new Error('Image decode failed'))
+        img.src = url
+      })
+      sourceImage = img
+      if (sourceStatus) {
+        const key = img.naturalWidth < 1024 || img.naturalHeight < 1024 ? 'smallImageWarning' : 'loadedImage'
+        sourceStatus.textContent = t(key, {
+          fileName: file.name,
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+        })
+      }
+      renderAllPreviews()
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = t('invalidFileError')
+        errorBox.classList.remove('hidden')
+      }
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0]
+    if (file) void handleFile(file)
+  })
+
+  dropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault()
+    dropzone.classList.add('border-cyan-300', 'bg-slate-950')
+  })
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-cyan-300', 'bg-slate-950')
+  })
+
+  dropzone?.addEventListener('drop', (event) => {
+    event.preventDefault()
+    dropzone.classList.remove('border-cyan-300', 'bg-slate-950')
+    const file = event.dataTransfer?.files?.[0]
+    if (file) void handleFile(file)
+  })
+
+  bgColorInput?.addEventListener('input', () => {
+    if (bgHexInput) bgHexInput.value = bgColorInput.value.toUpperCase()
+    renderAllPreviews()
+  })
+
+  bgHexInput?.addEventListener('input', () => {
+    const normalized = normalizeHexColor(bgHexInput.value, '')
+    if (normalized && bgColorInput) {
+      bgColorInput.value = normalized
+      renderAllPreviews()
+    }
+  })
+
+  tintColorInput?.addEventListener('input', renderAllPreviews)
+  paddingSlider?.addEventListener('input', renderAllPreviews)
+  darkTintedToggle?.addEventListener('change', renderAllPreviews)
+  safeZoneToggle?.addEventListener('change', renderAllPreviews)
+
+  exportBtn?.addEventListener('click', async () => {
+    if (!exportBtn || exportBtn.disabled || !sourceImage) return
+    const opts = getSettings()
+    const encoder = new TextEncoder()
+
+    exportBtn.disabled = true
+    exportBtn.textContent = t('exportingZip')
+    errorBox?.classList.add('hidden')
+    if (exportStatus) exportStatus.textContent = ''
+
+    try {
+      const entries: ZipWriteEntry[] = []
+
+      // iOS AppIcon.appiconset
+      entries.push({
+        name: 'ios/AppIcon.appiconset/Contents.json',
+        data: encoder.encode(buildIosContentsJson({ includeDarkTinted: opts.includeDarkTinted })),
+      })
+      entries.push({
+        name: 'ios/AppIcon.appiconset/AppIcon-1024.png',
+        data: await renderSizedPng(1024, 'light', opts),
+      })
+      if (opts.includeDarkTinted) {
+        entries.push({
+          name: 'ios/AppIcon.appiconset/AppIcon-1024-dark.png',
+          data: await renderSizedPng(1024, 'dark', opts),
+        })
+        entries.push({
+          name: 'ios/AppIcon.appiconset/AppIcon-1024-tinted.png',
+          data: await renderSizedPng(1024, 'tinted', opts),
+        })
+      }
+
+      // Android Adaptive XML
+      const xmlBundle = buildAndroidAdaptiveIconXml(opts.bgHex)
+      entries.push(
+        { name: 'android/res/mipmap-anydpi-v26/ic_launcher.xml', data: encoder.encode(xmlBundle.icLauncherXml) },
+        { name: 'android/res/mipmap-anydpi-v26/ic_launcher_round.xml', data: encoder.encode(xmlBundle.icLauncherRoundXml) },
+        { name: 'android/res/values/ic_launcher_background.xml', data: encoder.encode(xmlBundle.icLauncherBackgroundXml) },
+      )
+
+      // Android mipmap densities
+      for (const spec of ANDROID_MIPMAP_SPECS) {
+        entries.push(
+          { name: spec.legacyPath, data: await renderSizedPng(spec.legacySize, 'light', opts) },
+          { name: spec.roundPath, data: await renderSizedPng(spec.legacySize, 'light', opts, true) },
+          { name: spec.foregroundPath, data: await renderSizedPng(spec.adaptiveSize, 'foreground', opts) },
+          { name: spec.monochromePath, data: await renderSizedPng(spec.adaptiveSize, 'monochrome', opts) },
+        )
+      }
+
+      // @capacitor/assets directory
+      entries.push(
+        { name: 'assets/icon-only.png', data: await renderSizedPng(1024, 'light', opts) },
+        { name: 'assets/icon-foreground.png', data: await renderSizedPng(1024, 'foreground', opts) },
+        { name: 'assets/icon-background.png', data: await renderSizedPng(1024, 'background', opts) },
+        { name: 'assets/splash.png', data: await renderSizedPng(2732, 'splash-light', opts) },
+        { name: 'assets/splash-dark.png', data: await renderSizedPng(2732, 'splash-dark', opts) },
+      )
+
+      const zipBytes = createZipArchive(entries)
+      const blob = new Blob([zipBytes as BlobPart], { type: 'application/zip' })
+      const zipName = 'capgo-app-icons-splash-kit.zip'
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = zipName
+      document.body.append(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+
+      if (exportStatus) {
+        exportStatus.textContent = t('exportReady', { fileName: zipName, count: entries.length })
+      }
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = t('exportFailed')
+        errorBox.classList.remove('hidden')
+      }
+    } finally {
+      exportBtn.disabled = false
+      exportBtn.textContent = t('downloadButton')
+    }
+  })
+
+  // Initialize with built-in sample mark
+  sourceImage = createSampleIconCanvas()
+  if (sourceStatus) sourceStatus.textContent = t('readyDefault')
+  renderAllPreviews()
+</script>

@@ -28,6 +28,10 @@ export interface P12ConversionResult {
 
 let forgePromise: Promise<any> | undefined
 
+export function resetForgeCacheForTesting(): void {
+  forgePromise = undefined
+}
+
 export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
   forgePromise ??= loader()
     .then((module) => module?.default ?? module)
@@ -129,6 +133,145 @@ export async function convertCertificateToP12(input: P12ConversionInput): Promis
     bytes: binaryStringToBytes(der),
     base64: forge.util.encode64(der),
     fileName: `${toSafeFileName(commonName)}.p12`,
+    summary: {
+      commonName,
+      teamId,
+      expiresAt,
+      expired: expiresAt.getTime() < Date.now(),
+    },
+  }
+}
+
+export interface P12InspectionResult {
+  commonName: string
+  organization: string
+  teamId: string
+  issuerCommonName: string
+  serialNumber: string
+  validFrom: Date
+  expiresAt: Date
+  expired: boolean
+  daysRemaining: number
+  sha1Fingerprint: string
+  sha256Fingerprint: string
+  hasPrivateKey: boolean
+  certificateCount: number
+  friendlyName: string
+  base64: string
+}
+
+function formatColonHex(hex: string): string {
+  return (
+    hex
+      .toUpperCase()
+      .replace(/[^0-9A-F]/g, '')
+      .match(/.{1,2}/g)
+      ?.join(':') ?? ''
+  )
+}
+
+function fingerprintCertificate(forge: any, certificate: any): { sha1: string; sha256: string } {
+  const derBytes: string = forge.asn1.toDer(forge.pki.certificateToAsn1(certificate)).getBytes()
+  const sha1 = forge.md.sha1.create().update(derBytes).digest().toHex()
+  const sha256 = forge.md.sha256.create().update(derBytes).digest().toHex()
+  return { sha1: formatColonHex(sha1), sha256: formatColonHex(sha256) }
+}
+
+export async function inspectP12Bundle(p12Bytes: Uint8Array, password: string): Promise<P12InspectionResult> {
+  const forge = await getForge()
+  const binary = bytesToBinaryString(p12Bytes)
+  let p12: any
+  try {
+    const asn1 = forge.asn1.fromDer(forge.util.createBuffer(binary))
+    p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, password)
+  } catch {
+    throw new P12ConversionError('Could not unlock this .p12 file. Verify the password and confirm the file is a valid PKCS#12 archive.')
+  }
+
+  const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? []
+  const keyBags = [
+    ...(p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] ?? []),
+    ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
+  ]
+
+  const firstCertBag = certBags.find((bag: any) => Boolean(bag?.cert))
+  if (!firstCertBag?.cert) {
+    throw new P12ConversionError('This .p12 archive does not contain an X.509 certificate.')
+  }
+
+  const cert = firstCertBag.cert
+  const commonName = getSubjectField(cert, 'CN') || 'Certificate'
+  const organization = getSubjectField(cert, 'O')
+  const teamId = getSubjectField(cert, 'OU')
+  const issuerField = cert.issuer?.getField?.('CN')
+  const issuerCommonName = issuerField?.value ? String(issuerField.value) : ''
+  const validFrom: Date = cert.validity.notBefore
+  const expiresAt: Date = cert.validity.notAfter
+  const daysRemaining = Math.floor((expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+  const { sha1, sha256 } = fingerprintCertificate(forge, cert)
+  const friendlyNameAttr = firstCertBag.attributes?.friendlyName?.[0]
+  const friendlyName = typeof friendlyNameAttr === 'string' ? friendlyNameAttr : commonName
+
+  return {
+    commonName,
+    organization,
+    teamId,
+    issuerCommonName,
+    serialNumber: String(cert.serialNumber ?? '').toUpperCase(),
+    validFrom,
+    expiresAt,
+    expired: expiresAt.getTime() < Date.now(),
+    daysRemaining,
+    sha1Fingerprint: sha1,
+    sha256Fingerprint: sha256,
+    hasPrivateKey: keyBags.some((bag: any) => Boolean(bag?.key)),
+    certificateCount: certBags.filter((bag: any) => Boolean(bag?.cert)).length,
+    friendlyName,
+    base64: forge.util.encode64(binary),
+  }
+}
+
+export async function repackLegacyP12(p12Bytes: Uint8Array, currentPassword: string, newPassword: string): Promise<P12ConversionResult> {
+  if (!newPassword) {
+    throw new P12ConversionError('Enter an output password for the re-packed .p12 file.')
+  }
+  const forge = await getForge()
+  const binary = bytesToBinaryString(p12Bytes)
+  let p12: any
+  try {
+    const asn1 = forge.asn1.fromDer(forge.util.createBuffer(binary))
+    p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, currentPassword)
+  } catch {
+    throw new P12ConversionError('Could not unlock the source .p12 file. Check the current password and try again.')
+  }
+
+  const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? []
+  const keyBags = [
+    ...(p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] ?? []),
+    ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
+  ]
+  const certs = certBags.map((bag: any) => bag?.cert).filter(Boolean)
+  const privateKey = keyBags.find((bag: any) => Boolean(bag?.key))?.key
+
+  if (!certs.length || !privateKey) {
+    throw new P12ConversionError('The source .p12 must contain both a private key and at least one certificate to repack.')
+  }
+
+  const leaf = certs[0]
+  const commonName = getSubjectField(leaf, 'CN') || 'Apple certificate'
+  const teamId = getSubjectField(leaf, 'OU')
+  const repackedAsn1 = forge.pkcs12.toPkcs12Asn1(privateKey, certs, newPassword, {
+    algorithm: '3des',
+    friendlyName: commonName,
+    generateLocalKeyId: true,
+  })
+  const der: string = forge.asn1.toDer(repackedAsn1).getBytes()
+  const expiresAt: Date = leaf.validity.notAfter
+
+  return {
+    bytes: binaryStringToBytes(der),
+    base64: forge.util.encode64(der),
+    fileName: `${toSafeFileName(commonName)}-compatible.p12`,
     summary: {
       commonName,
       teamId,

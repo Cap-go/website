@@ -398,7 +398,180 @@ const iosUdidProfileRateLimiter = createRateLimiter({
   windowMs: HEAVY_TOOL_RATE_LIMIT_WINDOW_MS,
 })
 
+const deepLinkValidatorRateLimiter = createRateLimiter({
+  limit: 20,
+  maxEntries: HEAVY_TOOL_RATE_LIMIT_MAX_ENTRIES,
+  windowMs: HEAVY_TOOL_RATE_LIMIT_WINDOW_MS,
+  errorMessage: 'Too many deep-link validation requests from this IP. Wait a few minutes and try again.',
+})
+
+function isDisallowedValidationHost(hostname: string): boolean {
+  const lower = hostname.trim().toLowerCase().replace(/\.$/, '')
+  if (!lower || !lower.includes('.')) return true
+  if (lower === 'localhost' || lower.endsWith('.local') || lower.endsWith('.internal') || lower.endsWith('.localhost')) return true
+  // Block raw IPv4 / IPv6 literals to avoid private-network SSRF
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(lower) || lower.includes(':')) return true
+  return false
+}
+
+function normalizeValidationDomain(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) throw new ToolInputError('Enter a domain name such as example.com.')
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  let parsed: URL
+  try {
+    parsed = new URL(withScheme)
+  } catch {
+    throw new ToolInputError('Enter a valid domain name such as example.com.')
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new ToolInputError('Only HTTPS domains can be validated for Universal Links and App Links.')
+  }
+  if (parsed.username || parsed.password || parsed.port) {
+    throw new ToolInputError('Provide a plain hostname without credentials or custom ports.')
+  }
+  if (isDisallowedValidationHost(parsed.hostname)) {
+    throw new ToolInputError('Enter a public domain name (localhost and raw IP addresses are not supported by Apple or Google).')
+  }
+  return parsed.hostname.toLowerCase()
+}
+
+async function probeWellKnownEndpoint(url: string): Promise<{
+  url: string
+  ok: boolean
+  status: number
+  redirected: boolean
+  finalUrl: string
+  contentType: string
+  body: string | null
+  error?: string
+}> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    let currentUrl = url
+    let redirected = false
+    for (let hop = 0; hop < 4; hop += 1) {
+      const response = await fetch(currentUrl, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+          'User-Agent': 'Capgo-DeepLink-Validator/1.0 (+https://capgo.app/tools/deep-link-validator/)',
+        },
+      })
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get('location')
+        if (!location) {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected,
+            finalUrl: currentUrl,
+            contentType: response.headers.get('content-type') || '',
+            body: null,
+            error: 'Received a redirect without a Location header.',
+          }
+        }
+        const nextUrl = new URL(location, currentUrl)
+        if (nextUrl.protocol !== 'https:' || nextUrl.port || isDisallowedValidationHost(nextUrl.hostname)) {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected: true,
+            finalUrl: nextUrl.toString(),
+            contentType: '',
+            body: null,
+            error: 'Redirected to a non-HTTPS or disallowed host.',
+          }
+        }
+        redirected = true
+        currentUrl = nextUrl.toString()
+        continue
+      }
+
+      const contentType = response.headers.get('content-type') || ''
+      const text = (await response.text()).slice(0, 128 * 1024)
+      return {
+        url,
+        ok: response.ok,
+        status: response.status,
+        redirected,
+        finalUrl: currentUrl,
+        contentType,
+        body: text,
+      }
+    }
+
+    return {
+      url,
+      ok: false,
+      status: 0,
+      redirected: true,
+      finalUrl: currentUrl,
+      contentType: '',
+      body: null,
+      error: 'Too many redirects (more than 3 hops). Apple and Google require direct HTTPS delivery without redirect chains.',
+    }
+  } catch (error) {
+    return {
+      url,
+      ok: false,
+      status: 0,
+      redirected: false,
+      finalUrl: url,
+      contentType: '',
+      body: null,
+      error: error instanceof Error ? error.message : 'Network request failed.',
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function handleDeepLinkValidator(request: Request): Promise<Response> {
+  try {
+    const parsed = await parseJsonBody(request)
+    const domain = normalizeValidationDomain(typeof parsed.domain === 'string' ? parsed.domain : '')
+
+    const [aasaWellKnown, aasaRoot, assetLinks] = await Promise.all([
+      probeWellKnownEndpoint(`https://${domain}/.well-known/apple-app-site-association`),
+      probeWellKnownEndpoint(`https://${domain}/apple-app-site-association`),
+      probeWellKnownEndpoint(`https://${domain}/.well-known/assetlinks.json`),
+    ])
+
+    return new Response(
+      JSON.stringify({
+        domain,
+        aasa: aasaWellKnown.ok ? aasaWellKnown : aasaRoot.ok ? aasaRoot : aasaWellKnown,
+        aasaRootFallbackUsed: !aasaWellKnown.ok && aasaRoot.ok,
+        assetLinks,
+      }),
+      { status: 200, headers: JSON_HEADERS },
+    )
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return new Response(JSON.stringify({ error: error.message }), { status: 413, headers: JSON_HEADERS })
+    }
+    if (error instanceof ToolInputError || error instanceof SyntaxError) {
+      return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: JSON_HEADERS })
+    }
+    return new Response(JSON.stringify({ error: 'Unable to validate deep-link files for this domain.' }), {
+      status: 500,
+      headers: JSON_HEADERS,
+    })
+  }
+}
+
 const toolRouteDefinitions: Record<string, RouteDefinition> = {
+  '/api/tools/deep-link-validator': {
+    methods: ['POST'],
+    handle: withRequestGuard(deepLinkValidatorRateLimiter, async (request) => await handleDeepLinkValidator(request)),
+  },
   '/api/tools/android-keystore-generator': {
     methods: ['POST'],
     handle: withRequestGuard(

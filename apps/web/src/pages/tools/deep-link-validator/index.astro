@@ -1,0 +1,950 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+
+const title = 'Universal Links & App Links Validator: AASA & assetlinks'
+const description = 'Validate live iOS apple-app-site-association (AASA) and Android assetlinks.json endpoints, inspect headers, and generate ready-to-deploy deep link configs.'
+
+const i18nMessages: Record<string, string> = {
+  checking: 'Checking live HTTPS endpoints...',
+  checkBtn: 'Validate live domain',
+  errorFallback: 'Could not validate this domain. Confirm the hostname is publicly reachable over HTTPS.',
+  statusPass: 'Valid',
+  statusWarn: 'Valid with warnings',
+  statusFail: 'Invalid / Error',
+  httpStatus: 'HTTP status',
+  contentType: 'Content-Type',
+  redirected: 'Redirected',
+  yes: 'Yes (warning: Apple & Google prefer direct 200)',
+  no: 'No (direct 200)',
+  aasaTitle: 'iOS Universal Links (apple-app-site-association)',
+  assetLinksTitle: 'Android App Links (assetlinks.json)',
+  detectedApps: 'Detected App IDs / Packages',
+  noneDetected: 'None detected',
+  aasaFallbackWarn: 'Served from root /apple-app-site-association instead of /.well-known/apple-app-site-association.',
+  contentTypeWarn: 'Expected application/json Content-Type header (got "{type}").',
+  redirectWarn: 'Endpoint redirected to {finalUrl}. Apple and Google may reject redirects on .well-known files.',
+  offlineValidAasa: 'AASA JSON is valid ({count} App IDs found).',
+  offlineValidAssetLinks: 'assetlinks.json is valid ({count} Android package(s) found).',
+  generateError: 'Check your Team ID, Bundle ID, Android package name, and SHA-256 fingerprint.',
+  copied: 'Copied',
+  copy: 'Copy',
+  downloaded: 'Downloaded',
+}
+
+const faqItems = [
+  {
+    question: 'Where must apple-app-site-association and assetlinks.json be hosted?',
+    answer:
+      "Host Apple's file at https://yourdomain.com/.well-known/apple-app-site-association (with no .json extension) and Android's file at https://yourdomain.com/.well-known/assetlinks.json. Both must be served over valid HTTPS with HTTP 200, Content-Type: application/json, and no redirects.",
+  },
+  {
+    question: 'Why are my iOS Universal Links still opening Safari instead of my app?',
+    answer:
+      "The most common causes are: a redirect (301/302) on /.well-known/apple-app-site-association, a mismatched TeamID.BundleID, missing applinks:yourdomain.com in Xcode Associated Domains, or Apple's CDN cache not refreshing yet (test with ?mode=developer on a debug device).",
+  },
+  {
+    question: 'Why does Android App Links verification fail with status 1024?',
+    answer:
+      'Android checks every SHA-256 fingerprint in /.well-known/assetlinks.json against the signing certificate installed on the device. If Google Play App Signing is enabled, you must include the Play App Signing SHA-256 fingerprint in addition to your local debug/upload key.',
+  },
+  {
+    question: 'Should I use Apple\'s modern "components" or legacy "paths" syntax in AASA?',
+    answer:
+      'iOS 13 and newer use the "components" array with "appIDs", which supports query string matching and explicit exclusions. Including both "components" and legacy "paths" inside applinks.details keeps compatibility across every iOS version.',
+  },
+  {
+    question: 'How does the live domain checker work?',
+    answer:
+      'When you enter a public hostname, a stateless Capgo validation endpoint fetches https://<domain>/.well-known/apple-app-site-association, /apple-app-site-association, and /.well-known/assetlinks.json, reports status codes, redirects, and Content-Type headers, and validates the JSON structure.',
+  },
+  {
+    question: 'How do I test Android App Links verification on a connected device?',
+    answer:
+      'Run adb shell pm get-app-links com.example.app to check whether Android verified your domain, and trigger a re-verification with adb shell pm verify-app-links --re-verify com.example.app.',
+  },
+]
+
+const howToSteps = [
+  {
+    name: 'Check your live domain or paste JSON offline',
+    text: 'Enter your public domain in the Live Domain Checker to probe both /.well-known/apple-app-site-association and /.well-known/assetlinks.json, or paste draft JSON locally.',
+  },
+  {
+    name: 'Review HTTP headers, redirects, and schema errors',
+    text: 'Confirm HTTP 200 without redirects, application/json Content-Type, valid TeamID.BundleID entries, and uppercase colon-separated SHA-256 fingerprints.',
+  },
+  {
+    name: 'Generate AASA, assetlinks.json, and native snippets',
+    text: 'Switch to the Generator tab to produce both .well-known JSON files plus iOS App.entitlements and Android AndroidManifest.xml intent filters.',
+  },
+  {
+    name: 'Deploy and verify on real devices',
+    text: "Upload the files to your domain's /.well-known/ directory, rebuild your app with the entitlements and intent filters, and test opening an HTTPS link from Notes or Messages.",
+  },
+]
+
+const verifyCliSnippet = `# Verify Apple's CDN cache for your AASA file
+curl -i https://app-site-association.cdn-apple.com/a/v1/app.example.com
+
+# Check Android App Links verification state via adb
+adb shell pm get-app-links com.example.app
+adb shell pm verify-app-links --re-verify com.example.app
+
+# Push instant JavaScript deep-link routing updates with Capgo Live Updates
+bunx @capgo/cli@latest bundle upload --channel production`
+
+const relatedLinks = [
+  {
+    title: 'Capgo Live Updates',
+    description: 'Update deep-link routes and screens in your Capacitor app instantly without waiting for App Store review.',
+    path: 'live-update',
+  },
+  {
+    title: 'Capacitor InAppBrowser plugin',
+    description: 'Open external web pages, OAuth flows, and checkout URLs cleanly inside your Capacitor app.',
+    path: 'plugins/capacitor-inappbrowser',
+  },
+  {
+    title: 'Android SHA-256 & Key Hash Extractor',
+    description: 'Extract the exact SHA-256 certificate fingerprint required for /.well-known/assetlinks.json.',
+    path: 'tools/android-sha256-fingerprint-extractor',
+  },
+  {
+    title: 'iOS Provisioning Profile Inspector',
+    description: 'Verify that com.apple.developer.associated-domains is enabled inside your iOS provisioning profile.',
+    path: 'tools/ios-provisioning-profile-inspector',
+  },
+  {
+    title: 'Capgo Native Build',
+    description: 'Compile and sign iOS and Android builds with your verified deep link entitlements in the cloud.',
+    path: 'native-build',
+  },
+  {
+    title: 'How to pass App Store review in 2026',
+    description: 'Avoid Universal Link, OAuth redirect, and privacy rejections during Apple App Review.',
+    path: 'blog/how-to-pass-app-store-review-2026',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo Universal Links & App Links Validator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to validate and generate Universal Links & App Links',
+  description: 'Check live AASA and assetlinks.json endpoints over HTTPS and generate native iOS entitlements and Android intent filters.',
+  totalTime: 'PT2M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'Universal Links & App Links Validator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'universal links validator, aasa validator, apple-app-site-association generator, assetlinks.json validator, android app links tester, capacitor deep links, associated domains generator',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <ToolI18n messages={i18nMessages} />
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-cyan-300 uppercase">iOS &amp; Android deep links</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Universal Links &amp; App Links Validator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Validate live <code class="text-cyan-200">/.well-known/apple-app-site-association</code> (AASA) and <code class="text-cyan-200">/.well-known/assetlinks.json</code>
+              endpoints over HTTPS, lint draft JSON offline, and generate iOS entitlements and Android <code class="text-cyan-200">AndroidManifest.xml</code> snippets.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Live check</p>
+                <p class="mt-2 text-sm font-semibold text-white">Status, headers &amp; JSON</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Generator</p>
+                <p class="mt-2 text-sm font-semibold text-white">AASA + assetlinks.json</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Native XML</p>
+                <p class="mt-2 text-sm font-semibold text-white">Entitlements &amp; Manifest</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#validator"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              >
+                Validate a domain
+              </a>
+              <a
+                href="#cli-verify"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/5"
+              >
+                Device verification CLI
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">What gets checked</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">HTTPS &amp; redirects:</strong> Flags 301/302 redirects that cause iOS and Android verification to fail.
+              </li>
+              <li>
+                <strong class="text-white">Content-Type header:</strong> Confirms <code class="text-cyan-200">application/json</code> on both endpoints.
+              </li>
+              <li>
+                <strong class="text-white">AASA schema:</strong> Validates 10-char Team ID format, <code class="text-cyan-200">components</code>, and Apple's 128 KB limit.
+              </li>
+              <li>
+                <strong class="text-white">Asset Links schema:</strong> Verifies <code class="text-cyan-200">handle_all_urls</code>, package name, and 32-byte SHA-256 hex format.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="validator" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div role="tablist" aria-label="Deep link tool modes" class="mb-8 flex flex-wrap gap-3">
+          <button
+            id="dl-tab-check"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="dl-panel-check"
+            data-dl-tab="check"
+            class="rounded-2xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition"
+          >
+            1. Live Domain &amp; JSON Validator
+          </button>
+          <button
+            id="dl-tab-generate"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="dl-panel-generate"
+            data-dl-tab="generate"
+            class="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/50"
+          >
+            2. AASA, assetlinks &amp; Native Generator
+          </button>
+        </div>
+
+        <div id="dl-panel-check" role="tabpanel" aria-labelledby="dl-tab-check" class="space-y-8">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Live HTTPS probe</p>
+            <h2 class="mt-3 text-2xl font-bold text-white">Check your domain's Universal Links &amp; App Links</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Enter your public domain (for example <code class="text-cyan-200">capgo.app</code>) to inspect both Apple AASA and Android Asset Links simultaneously.
+            </p>
+
+            <form id="dl-live-form" class="mt-6 flex flex-col gap-4 sm:flex-row">
+              <label for="dl-domain-input" class="sr-only">
+                Public domain
+              </label>
+              <input
+                id="dl-domain-input"
+                type="text"
+                required
+                placeholder="app.example.com"
+                class="flex-1 rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+              />
+              <button
+                id="dl-live-submit"
+                type="submit"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+              >
+                Validate live domain
+              </button>
+            </form>
+
+            <div id="dl-live-error" class="mt-4 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+            <div id="dl-live-results" class="mt-6 hidden grid gap-6 lg:grid-cols-2"></div>
+          </div>
+
+          <div class="grid gap-8 lg:grid-cols-2">
+            <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+              <h3 class="text-xl font-bold text-white">Offline AASA JSON validator</h3>
+              <p class="mt-2 text-xs leading-6 text-slate-300">
+                Paste draft <code class="text-cyan-200">apple-app-site-association</code> JSON to check syntax and rules locally.
+              </p>
+              <label for="dl-offline-aasa" class="sr-only">
+                Paste AASA JSON
+              </label>
+              <textarea
+                id="dl-offline-aasa"
+                rows="8"
+                placeholder='{"applinks":{"details":[{"appIDs":["TEAM123456.com.example.app"],"components":[{"/":"/app/*"}]}]}}'
+                class="mt-4 w-full rounded-2xl border border-white/10 bg-slate-950 p-4 font-mono text-xs text-slate-200 outline-none focus:border-cyan-300/60"
+              ></textarea>
+              <button
+                id="dl-validate-aasa-btn"
+                type="button"
+                class="mt-3 rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400/20"
+              >
+                Validate AASA JSON
+              </button>
+              <div id="dl-offline-aasa-result" class="mt-4 hidden rounded-2xl border p-4 text-xs"></div>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+              <h3 class="text-xl font-bold text-white">Offline assetlinks.json validator</h3>
+              <p class="mt-2 text-xs leading-6 text-slate-300">
+                Paste draft <code class="text-emerald-200">assetlinks.json</code> to verify package names and SHA-256 fingerprints.
+              </p>
+              <label for="dl-offline-assetlinks" class="sr-only">
+                Paste assetlinks.json
+              </label>
+              <textarea
+                id="dl-offline-assetlinks"
+                rows="8"
+                placeholder='[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.example.app","sha256_cert_fingerprints":["AA:BB:..."]}}]'
+                class="mt-4 w-full rounded-2xl border border-white/10 bg-slate-950 p-4 font-mono text-xs text-slate-200 outline-none focus:border-emerald-300/60"
+              ></textarea>
+              <button
+                id="dl-validate-assetlinks-btn"
+                type="button"
+                class="mt-3 rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20"
+              >
+                Validate assetlinks.json
+              </button>
+              <div id="dl-offline-assetlinks-result" class="mt-4 hidden rounded-2xl border p-4 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dl-panel-generate" role="tabpanel" aria-labelledby="dl-tab-generate" class="hidden">
+          <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Configuration</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Generate deep link files &amp; native snippets</h2>
+
+              <form id="dl-gen-form" class="mt-6 space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-domain">
+                      Domain
+                    </label>
+                    <input
+                      id="dl-gen-domain"
+                      type="text"
+                      value="app.example.com"
+                      required
+                      class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                    />
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-scheme">
+                      Custom URL scheme
+                    </label>
+                    <input
+                      id="dl-gen-scheme"
+                      type="text"
+                      value="myapp"
+                      class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-team">
+                      Apple Team ID (10 chars)
+                    </label>
+                    <input
+                      id="dl-gen-team"
+                      type="text"
+                      value="TEAM123456"
+                      maxlength="10"
+                      required
+                      class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white uppercase outline-none focus:border-cyan-300/60"
+                    />
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-bundle">
+                      iOS Bundle ID
+                    </label>
+                    <input
+                      id="dl-gen-bundle"
+                      type="text"
+                      value="com.example.app"
+                      required
+                      class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-paths">
+                    iOS Universal Link paths (one per line, prefix with NOT to exclude)
+                  </label>
+                  <textarea
+                    id="dl-gen-paths"
+                    rows="3"
+                    class="w-full rounded-xl border border-white/10 bg-slate-950 p-3 font-mono text-xs text-white outline-none focus:border-cyan-300/60"
+                  >{`/app/*\n/invite/*\nNOT /admin/*`}</textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-5 pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-200">
+                    <input id="dl-gen-webcreds" type="checkbox" checked class="size-4 rounded border-white/20 bg-slate-950 accent-cyan-400" />
+                    <span>Include webcredentials (AutoFill &amp; Passkeys)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-200">
+                    <input id="dl-gen-appclips" type="checkbox" class="size-4 rounded border-white/20 bg-slate-950 accent-cyan-400" />
+                    <span>Include App Clips (.Clip)</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-package">
+                    Android package name
+                  </label>
+                  <input
+                    id="dl-gen-package"
+                    type="text"
+                    value="com.example.app"
+                    required
+                    class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                  />
+                </div>
+
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium text-slate-200" for="dl-gen-sha256">
+                    Android SHA-256 fingerprint(s), one per line
+                  </label>
+                  <textarea
+                    id="dl-gen-sha256"
+                    rows="2"
+                    class="w-full rounded-xl border border-white/10 bg-slate-950 p-3 font-mono text-xs text-white outline-none focus:border-cyan-300/60"
+                  >14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83:42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5</textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+                >
+                  Generate deep link configs
+                </button>
+              </form>
+
+              <div id="dl-gen-error" class="mt-4 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-xs text-rose-200" role="alert"></div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-base font-bold text-white">/.well-known/apple-app-site-association</h3>
+                  <div class="flex gap-2">
+                    <button id="dl-copy-aasa" type="button" class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:border-cyan-300/50">
+                      Copy
+                    </button>
+                    <button id="dl-download-aasa" type="button" class="rounded-xl bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300">
+                      Download
+                    </button>
+                  </div>
+                </div>
+                <pre id="dl-out-aasa" class="mt-3 max-h-64 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"></pre>
+              </div>
+
+              <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-base font-bold text-white">/.well-known/assetlinks.json</h3>
+                  <div class="flex gap-2">
+                    <button
+                      id="dl-copy-assetlinks"
+                      type="button"
+                      class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:border-emerald-300/50"
+                    >
+                      Copy
+                    </button>
+                    <button id="dl-download-assetlinks" type="button" class="rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-300">
+                      Download
+                    </button>
+                  </div>
+                </div>
+                <pre id="dl-out-assetlinks" class="mt-3 max-h-56 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"></pre>
+              </div>
+
+              <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-base font-bold text-white">iOS App.entitlements</h3>
+                  <button id="dl-copy-ios" type="button" class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:border-cyan-300/50">
+                    Copy
+                  </button>
+                </div>
+                <pre id="dl-out-ios" class="mt-3 max-h-56 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"></pre>
+              </div>
+
+              <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-6">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-base font-bold text-white">Android AndroidManifest.xml intent-filter</h3>
+                  <button
+                    id="dl-copy-android"
+                    type="button"
+                    class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:border-emerald-300/50"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre id="dl-out-android" class="mt-3 max-h-56 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="cyan"
+      eyebrow="Next step for Capacitor routing"
+      title="Ship deep-link route updates instantly with Capgo Live Updates"
+      description="Once your Universal Links and App Links are verified, push new JavaScript routes, landing screens, and referral handlers over the air in seconds without waiting for App Store review."
+      primaryLabel="Try Capgo Live Updates"
+      primaryPath="live-update"
+      secondaryAction={{ label: 'Capacitor InAppBrowser plugin', path: 'plugins/capacitor-inappbrowser' }}
+      toolSlug="deep-link-validator"
+      highlights={['Instant OTA route updates', 'Zero store review delay for web changes', 'End-to-end encrypted bundles']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to set up and validate Universal Links & App Links"
+      intro="Verify live HTTPS endpoints, catch redirect or fingerprint bugs early, and generate both native configs."
+      steps={howToSteps}
+    />
+
+    <section id="cli-verify" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Device diagnostics</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Verify Apple CDN caching and Android adb status</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            After deploying your <code class="text-cyan-200">/.well-known/</code> files, check Apple's AASA CDN mirror and Android's on-device verification status with these
+            commands.
+          </p>
+        </div>
+        <div class="mt-8">
+          <ToolCodeBlock label="Apple CDN & Android adb commands" code={verifyCliSnippet} />
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq
+      items={faqItems}
+      title="Universal Links & App Links validator FAQ"
+      intro="Troubleshooting AASA files, assetlinks.json, redirects, and Play App Signing fingerprints."
+    />
+
+    <ToolRelatedLinks title="Deep linking and mobile release guides" links={relatedLinks} />
+
+    <ToolCatalog current="deep-link-validator" />
+  </div>
+</Layout>
+
+<script>
+  import { buildAasaJson, buildAssetLinksJson, buildNativeDeepLinkSnippets, validateAasaContent, validateAssetLinksContent } from '@/lib/tools/deepLinkValidator'
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { downloadFile, postJson } from '@/scripts/tool-client'
+
+  interface EndpointProbe {
+    url: string
+    ok: boolean
+    status: number
+    redirected: boolean
+    finalUrl: string
+    contentType: string
+    body: string | null
+    error?: string
+  }
+
+  interface LiveCheckResponse {
+    domain: string
+    aasa: EndpointProbe
+    aasaRootFallbackUsed: boolean
+    assetLinks: EndpointProbe
+  }
+
+  const { t } = createToolTranslator({
+    checking: 'Checking live HTTPS endpoints...',
+    checkBtn: 'Validate live domain',
+    errorFallback: 'Could not validate this domain. Confirm the hostname is publicly reachable over HTTPS.',
+    statusPass: 'Valid',
+    statusWarn: 'Valid with warnings',
+    statusFail: 'Invalid / Error',
+    httpStatus: 'HTTP status',
+    contentType: 'Content-Type',
+    redirected: 'Redirected',
+    yes: 'Yes (warning: Apple & Google prefer direct 200)',
+    no: 'No (direct 200)',
+    aasaTitle: 'iOS Universal Links (apple-app-site-association)',
+    assetLinksTitle: 'Android App Links (assetlinks.json)',
+    detectedApps: 'Detected App IDs / Packages',
+    noneDetected: 'None detected',
+    aasaFallbackWarn: 'Served from root /apple-app-site-association instead of /.well-known/apple-app-site-association.',
+    contentTypeWarn: 'Expected application/json Content-Type header (got "{type}").',
+    redirectWarn: 'Endpoint redirected to {finalUrl}. Apple and Google may reject redirects on .well-known files.',
+    offlineValidAasa: 'AASA JSON is valid ({count} App IDs found).',
+    offlineValidAssetLinks: 'assetlinks.json is valid ({count} Android package(s) found).',
+    generateError: 'Check your Team ID, Bundle ID, Android package name, and SHA-256 fingerprint.',
+    copied: 'Copied',
+    copy: 'Copy',
+  })
+
+  // Tabs
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-dl-tab]')
+  const checkPanel = document.getElementById('dl-panel-check')
+  const generatePanel = document.getElementById('dl-panel-generate')
+  const activeTabClasses = ['bg-cyan-400', 'text-slate-950']
+  const inactiveTabClasses = ['border', 'border-white/15', 'bg-white/5', 'text-white', 'hover:border-cyan-300/50']
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.dataset.dlTab || 'check'
+      tabs.forEach((btn) => {
+        const selected = btn === tab
+        btn.setAttribute('aria-selected', String(selected))
+        btn.classList.remove(...activeTabClasses, ...inactiveTabClasses)
+        btn.classList.add(...(selected ? activeTabClasses : inactiveTabClasses))
+      })
+      checkPanel?.classList.toggle('hidden', mode !== 'check')
+      generatePanel?.classList.toggle('hidden', mode !== 'generate')
+    })
+  })
+
+  const buildReportCard = (
+    heading: string,
+    probe: EndpointProbe,
+    validation: { valid: boolean; errors: string[]; warnings: string[]; ids: string[] },
+    extraWarnings: string[] = [],
+  ) => {
+    const errors = [...validation.errors]
+    const warnings = [...extraWarnings, ...validation.warnings]
+
+    if (!probe.ok) {
+      errors.unshift(probe.error || `HTTP ${probe.status || 'network error'} fetching ${probe.url}`)
+    }
+    if (probe.redirected) {
+      warnings.push(t('redirectWarn', { finalUrl: probe.finalUrl }))
+    }
+    if (probe.ok && probe.contentType && !probe.contentType.toLowerCase().includes('json')) {
+      warnings.push(t('contentTypeWarn', { type: probe.contentType }))
+    }
+
+    const passed = probe.ok && errors.length === 0
+    const card = document.createElement('article')
+    card.className = 'rounded-2xl border border-white/10 bg-slate-950/90 p-5 space-y-4'
+
+    const top = document.createElement('div')
+    top.className = 'flex flex-wrap items-center justify-between gap-2'
+    const h3 = document.createElement('h3')
+    h3.className = 'text-base font-bold text-white'
+    h3.textContent = heading
+
+    const badge = document.createElement('span')
+    if (!passed) {
+      badge.className = 'rounded-full border border-rose-400/40 bg-rose-400/15 px-3 py-0.5 text-xs font-semibold text-rose-200'
+      badge.textContent = t('statusFail')
+    } else if (warnings.length > 0) {
+      badge.className = 'rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-0.5 text-xs font-semibold text-amber-200'
+      badge.textContent = t('statusWarn')
+    } else {
+      badge.className = 'rounded-full border border-emerald-400/40 bg-emerald-400/15 px-3 py-0.5 text-xs font-semibold text-emerald-200'
+      badge.textContent = t('statusPass')
+    }
+    top.append(h3, badge)
+
+    const urlEl = document.createElement('p')
+    urlEl.className = 'break-all font-mono text-xs text-cyan-200'
+    urlEl.textContent = probe.finalUrl || probe.url
+
+    const meta = document.createElement('dl')
+    meta.className = 'grid grid-cols-2 gap-3 text-xs'
+    const metaPairs: Array<[string, string]> = [
+      [t('httpStatus'), probe.status ? String(probe.status) : 'Error'],
+      [t('contentType'), probe.contentType || '—'],
+      [t('redirected'), probe.redirected ? t('yes') : t('no')],
+      [t('detectedApps'), validation.ids.length > 0 ? validation.ids.join(', ') : t('noneDetected')],
+    ]
+    for (const [label, value] of metaPairs) {
+      const box = document.createElement('div')
+      const dt = document.createElement('dt')
+      dt.className = 'text-slate-400'
+      dt.textContent = label
+      const dd = document.createElement('dd')
+      dd.className = 'mt-0.5 break-all font-mono text-white'
+      dd.textContent = value
+      box.append(dt, dd)
+      meta.append(box)
+    }
+
+    card.append(top, urlEl, meta)
+
+    if (errors.length > 0) {
+      const ul = document.createElement('ul')
+      ul.className = 'space-y-1.5 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-xs text-rose-200'
+      for (const err of errors) {
+        const li = document.createElement('li')
+        li.textContent = `• ${err}`
+        ul.append(li)
+      }
+      card.append(ul)
+    }
+
+    if (warnings.length > 0) {
+      const ul = document.createElement('ul')
+      ul.className = 'space-y-1.5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200'
+      for (const warn of warnings) {
+        const li = document.createElement('li')
+        li.textContent = `• ${warn}`
+        ul.append(li)
+      }
+      card.append(ul)
+    }
+
+    return card
+  }
+
+  // Live domain check
+  const liveForm = document.getElementById('dl-live-form') as HTMLFormElement | null
+  const domainInput = document.getElementById('dl-domain-input') as HTMLInputElement | null
+  const liveSubmit = document.getElementById('dl-live-submit') as HTMLButtonElement | null
+  const liveError = document.getElementById('dl-live-error')
+  const liveResults = document.getElementById('dl-live-results')
+
+  liveForm?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const domain = (domainInput?.value || '').trim()
+    if (!domain) return
+
+    liveError?.classList.add('hidden')
+    if (liveSubmit) {
+      liveSubmit.disabled = true
+      liveSubmit.textContent = t('checking')
+    }
+
+    try {
+      const data = await postJson<LiveCheckResponse>('/api/tools/deep-link-validator', { domain })
+      const aasaVal = data.aasa.ok && data.aasa.body !== null ? validateAasaContent(data.aasa.body) : { valid: false, errors: [], warnings: [], appIds: [] }
+      const assetVal =
+        data.assetLinks.ok && data.assetLinks.body !== null ? validateAssetLinksContent(data.assetLinks.body) : { valid: false, errors: [], warnings: [], packages: [] }
+
+      const aasaCard = buildReportCard(
+        t('aasaTitle'),
+        data.aasa,
+        { valid: aasaVal.valid, errors: aasaVal.errors, warnings: aasaVal.warnings, ids: aasaVal.appIds },
+        data.aasaRootFallbackUsed ? [t('aasaFallbackWarn')] : [],
+      )
+      const assetCard = buildReportCard(t('assetLinksTitle'), data.assetLinks, {
+        valid: assetVal.valid,
+        errors: assetVal.errors,
+        warnings: assetVal.warnings,
+        ids: assetVal.packages,
+      })
+
+      liveResults?.replaceChildren(aasaCard, assetCard)
+      liveResults?.classList.remove('hidden')
+    } catch (error) {
+      if (liveError) {
+        liveError.textContent = error instanceof Error ? error.message : t('errorFallback')
+        liveError.classList.remove('hidden')
+      }
+    } finally {
+      if (liveSubmit) {
+        liveSubmit.disabled = false
+        liveSubmit.textContent = t('checkBtn')
+      }
+    }
+  })
+
+  // Offline validators
+  const renderOfflineResult = (target: HTMLElement | null, valid: boolean, successMsg: string, errors: string[], warnings: string[]) => {
+    if (!target) return
+    target.className = valid
+      ? 'mt-4 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-xs text-emerald-200 space-y-2'
+      : 'mt-4 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-xs text-rose-200 space-y-2'
+
+    const nodes: HTMLElement[] = []
+    if (valid) {
+      const p = document.createElement('p')
+      p.className = 'font-semibold'
+      p.textContent = successMsg
+      nodes.push(p)
+    }
+    for (const err of errors) {
+      const p = document.createElement('p')
+      p.textContent = `• ${err}`
+      nodes.push(p)
+    }
+    for (const warn of warnings) {
+      const p = document.createElement('p')
+      p.className = 'text-amber-200'
+      p.textContent = `• ${warn}`
+      nodes.push(p)
+    }
+    target.replaceChildren(...nodes)
+    target.classList.remove('hidden')
+  }
+
+  document.getElementById('dl-validate-aasa-btn')?.addEventListener('click', () => {
+    const raw = (document.getElementById('dl-offline-aasa') as HTMLTextAreaElement | null)?.value ?? ''
+    const res = validateAasaContent(raw)
+    renderOfflineResult(document.getElementById('dl-offline-aasa-result'), res.valid, t('offlineValidAasa', { count: res.appIds.length }), res.errors, res.warnings)
+  })
+
+  document.getElementById('dl-validate-assetlinks-btn')?.addEventListener('click', () => {
+    const raw = (document.getElementById('dl-offline-assetlinks') as HTMLTextAreaElement | null)?.value ?? ''
+    const res = validateAssetLinksContent(raw)
+    renderOfflineResult(document.getElementById('dl-offline-assetlinks-result'), res.valid, t('offlineValidAssetLinks', { count: res.packages.length }), res.errors, res.warnings)
+  })
+
+  // Generator
+  const genForm = document.getElementById('dl-gen-form') as HTMLFormElement | null
+  const genError = document.getElementById('dl-gen-error')
+  const outAasa = document.getElementById('dl-out-aasa')
+  const outAssetLinks = document.getElementById('dl-out-assetlinks')
+  const outIos = document.getElementById('dl-out-ios')
+  const outAndroid = document.getElementById('dl-out-android')
+
+  const renderGenerated = () => {
+    genError?.classList.add('hidden')
+    try {
+      const domain = (document.getElementById('dl-gen-domain') as HTMLInputElement | null)?.value ?? 'app.example.com'
+      const scheme = (document.getElementById('dl-gen-scheme') as HTMLInputElement | null)?.value ?? 'myapp'
+      const teamId = (document.getElementById('dl-gen-team') as HTMLInputElement | null)?.value ?? 'TEAM123456'
+      const bundleId = (document.getElementById('dl-gen-bundle') as HTMLInputElement | null)?.value ?? 'com.example.app'
+      const pathsRaw = (document.getElementById('dl-gen-paths') as HTMLTextAreaElement | null)?.value ?? '/app/*'
+      const includeWebCredentials = (document.getElementById('dl-gen-webcreds') as HTMLInputElement | null)?.checked ?? false
+      const includeAppClips = (document.getElementById('dl-gen-appclips') as HTMLInputElement | null)?.checked ?? false
+      const packageName = (document.getElementById('dl-gen-package') as HTMLInputElement | null)?.value ?? 'com.example.app'
+      const shaRaw = (document.getElementById('dl-gen-sha256') as HTMLTextAreaElement | null)?.value ?? ''
+
+      const aasa = buildAasaJson({
+        teamId,
+        bundleId,
+        paths: pathsRaw.split('\n').filter(Boolean),
+        includeWebCredentials,
+        includeAppClips,
+      })
+
+      const assetLinks = buildAssetLinksJson({
+        packageName,
+        sha256Fingerprints: shaRaw.split('\n').filter(Boolean),
+      })
+
+      const snippets = buildNativeDeepLinkSnippets({ domain, scheme, bundleId, packageName })
+
+      if (outAasa) outAasa.textContent = aasa
+      if (outAssetLinks) outAssetLinks.textContent = assetLinks
+      if (outIos) outIos.textContent = snippets.iosEntitlements
+      if (outAndroid) outAndroid.textContent = snippets.androidManifest
+    } catch (error) {
+      if (genError) {
+        genError.textContent = error instanceof Error ? error.message : t('generateError')
+        genError.classList.remove('hidden')
+      }
+    }
+  }
+
+  genForm?.addEventListener('submit', (event) => {
+    event.preventDefault()
+    renderGenerated()
+  })
+
+  const bindCopy = (buttonId: string, sourceEl: HTMLElement | null) => {
+    const btn = document.getElementById(buttonId) as HTMLButtonElement | null
+    btn?.addEventListener('click', async () => {
+      if (!sourceEl?.textContent) return
+      try {
+        await navigator.clipboard.writeText(sourceEl.textContent)
+        btn.textContent = t('copied')
+        window.setTimeout(() => {
+          btn.textContent = t('copy')
+        }, 1600)
+      } catch {}
+    })
+  }
+
+  bindCopy('dl-copy-aasa', outAasa)
+  bindCopy('dl-copy-assetlinks', outAssetLinks)
+  bindCopy('dl-copy-ios', outIos)
+  bindCopy('dl-copy-android', outAndroid)
+
+  document.getElementById('dl-download-aasa')?.addEventListener('click', () => {
+    if (!outAasa?.textContent) return
+    downloadFile({
+      fileName: 'apple-app-site-association',
+      mimeType: 'application/json',
+      encoding: 'text',
+      content: outAasa.textContent,
+    })
+  })
+
+  document.getElementById('dl-download-assetlinks')?.addEventListener('click', () => {
+    if (!outAssetLinks?.textContent) return
+    downloadFile({
+      fileName: 'assetlinks.json',
+      mimeType: 'application/json',
+      encoding: 'text',
+      content: outAssetLinks.textContent,
+    })
+  })
+
+  // Render initial generator outputs so the tab is immediately populated
+  renderGenerated()
+</script>
