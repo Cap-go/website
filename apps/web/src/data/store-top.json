@@ -702,7 +702,7 @@
         "category": "BUSINESS"
       }
     ],
-    "usage": 10.02
+    "usage": 10.03
   },
   "capgo": {
     "apps": [
@@ -1407,7 +1407,7 @@
         "category": "Tools"
       }
     ],
-    "usage": 9.43
+    "usage": 9.44
   },
   "cordova": {
     "apps": [
@@ -3522,7 +3522,7 @@
         "category": "BUSINESS"
       }
     ],
-    "usage": 10.02
+    "usage": 10.03
   },
   "nativeScript": {
     "apps": [
