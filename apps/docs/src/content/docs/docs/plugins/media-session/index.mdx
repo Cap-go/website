@@ -36,18 +36,18 @@ Use it for podcasts, music, audiobooks, and long form video where users expect h
 
 ## Core Capabilities
 
-- `setMetadata` - Sets metadata of the currently playing media.
+- `setMetadata` - Sets metadata of the currently playing media. Each call replaces all fields, omitted fields are cleared.
 - `setPlaybackState` - Updates the playback state of the media session.
-- `setActionHandler` - Registers a handler for a media session action.
+- `setActionHandler` - Registers a handler for a media session action. Replaces any prior handler for the same action, `null` removes it.
 - `setPositionState` - Updates position state for the active media session.
 
 ## Public API
 
 | Method | Description |
 | --- | --- |
-| `setMetadata` | Sets metadata of the currently playing media. |
+| `setMetadata` | Sets metadata of the currently playing media. Replaces title, artist, album and artwork on each call. Omitted fields are cleared. |
 | `setPlaybackState` | Updates the playback state of the media session. |
-| `setActionHandler` | Registers a handler for a media session action. |
+| `setActionHandler` | Registers a handler for a media session action. Replaces any prior handler for the same action. Pass `null` to remove it. |
 | `setPositionState` | Updates position state for the active media session. |
 | `getPluginVersion` | Get the native Capacitor plugin version. |
 

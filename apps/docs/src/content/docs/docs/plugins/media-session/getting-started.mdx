@@ -73,7 +73,11 @@ await MediaSession.setActionHandler({ action: 'seekto' }, (details) => {
 });
 ```
 
-Pass `null` as the handler to unregister an action.
+Calling `setActionHandler` again for the same action replaces the earlier handler. Pass `null` as the handler to remove it:
+
+```typescript
+await MediaSession.setActionHandler({ action: 'seekto' }, null);
+```
 
 ## Example: pause state when buffering
 
@@ -86,13 +90,15 @@ await MediaSession.setPlaybackState({ playbackState: 'paused' });
 
 - **Keep position fresh**: call `setPositionState` as playback advances or scrubbing will feel broken on Android.
 - **Artwork URLs**: use HTTPS assets reachable from the device, large images slow down lock screen updates.
-- **Handler lifetime**: register handlers once at player setup, not on every track change.
+- **Handler lifetime**: register handlers once at player setup, not on every track change. Registering the same action again replaces the previous handler, it does not add a second one.
+- **Metadata is replaced, not merged**: each `setMetadata` call replaces title, artist, album and artwork. Fields you omit are cleared, so pass the full metadata on every track change. Call `setMetadata({})` to clear it.
 
 ## API Overview
 
 ### `setMetadata`
 
 Sets metadata of the currently playing media.
+Replaces title, artist, album and artwork on each call. Omitted fields are cleared.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -113,6 +119,7 @@ await MediaSession.setPlaybackState({ playbackState: 'none' });
 ### `setActionHandler`
 
 Registers a handler for a media session action.
+Replaces any prior handler for the same action. Pass `null` to remove it.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -165,6 +172,14 @@ export interface ActionHandlerOptions {
 ### `ActionHandler`
 ```typescript
 export type ActionHandler = (details: ActionDetails) => void;
+```
+
+### `ActionDetails`
+```typescript
+export interface ActionDetails {
+  action: MediaSessionAction;
+  seekTime?: number | null;
+}
 ```
 
 ### `PositionStateOptions`
