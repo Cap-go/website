@@ -8,6 +8,7 @@ import { getPluginPreviewQr } from '@/config/pluginPreviewQrs'
 import type { Plugin } from '@/config/plugins'
 import { actions, pluginCategories } from '@/config/plugins'
 import { pluginInstallOverrides } from '@/config/pluginInstallOverrides'
+import { pluginMigrationBySlug } from '@/data/pluginMigrations'
 import Layout from '@/layouts/Layout.astro'
 import { createFAQPageLdJson, createLdJsonGraph, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import m from '@/copy/messages'
@@ -109,6 +110,8 @@ const formatCount = (count?: number): string => {
 }
 
 const { slug: id } = Astro.params
+const migrationGuide = id && pluginMigrationBySlug.has(id) ? pluginMigrationBySlug.get(id) : undefined
+const migrationHref = migrationGuide ? getRelativeLocaleUrl(locale, `migrate/${migrationGuide.slug}`) : undefined
 const isTailwindCapacitor = id === 'tailwind-capacitor'
 const tailwindCapacitorDemoHref = getRelativeLocaleUrl(locale, 'plugins/tailwind-capacitor/demo/')
 const { title, description, githubStars, npmDownloads, href, name, tutorial, icon, category } = plugin as Plugin
@@ -442,6 +445,30 @@ const secondaryButtonClass =
                 </li>
               ))}
             </ul>
+
+            {migrationGuide && migrationHref && (
+              <div class="mt-4 flex flex-col gap-3 rounded-2xl border border-blue-400/25 bg-blue-500/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <p class="text-[0.7rem] font-semibold tracking-[0.22em] text-blue-200 uppercase">Migration &amp; comparison guide</p>
+                  <p class="mt-1 text-sm leading-6 text-gray-200">
+                    Switching from {migrationGuide.competitors.join(', ')}? Compare features and follow the TypeScript migration steps.
+                  </p>
+                </div>
+                <a
+                  href={migrationHref}
+                  class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-300/35 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  <span>Compare &amp; migrate</span>
+                  <svg class="size-4 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </a>
+              </div>
+            )}
           </div>
 
           <aside class="rounded-[1.75rem] border border-white/10 bg-linear-to-b from-white/[0.08] to-white/[0.03] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.45)] backdrop-blur-sm">
