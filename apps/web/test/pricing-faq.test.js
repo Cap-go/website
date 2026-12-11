@@ -34,3 +34,29 @@ test('pricing FAQ says bandwidth is unlimited and never billed', () => {
   expect(bandwidth?.answer).toContain('Bandwidth is unlimited on every plan')
   expect(questions.some((entry) => /bandwidth limit\b/i.test(entry.question))).toBe(false)
 })
+
+test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migration without duplicates', () => {
+  const sections = buildPricingFaqSections('en', testUrls)
+  const items = sections.flatMap((section) => section.items)
+  const questions = buildPricingFaqLdJsonQuestions('en', testUrls)
+
+  const uniqueQuestions = new Set(items.map((item) => item.question.trim().toLowerCase()))
+  expect(uniqueQuestions.size).toBe(items.length)
+
+  const ids = items.map((item) => item.id).filter(Boolean)
+  expect(new Set(ids).size).toBe(ids.length)
+
+  const pauseOrDowngrade = questions.find((entry) => entry.question === 'Can I pause or downgrade my subscription instead of canceling?')
+  expect(pauseOrDowngrade?.answer).toContain('pause their plan for 1, 2, or 3 months')
+  expect(pauseOrDowngrade?.answer).toContain('downgrade to a smaller tier directly from Billing settings')
+  expect(pauseOrDowngrade?.answer).toContain('resume early')
+
+  const switchToAnnual = questions.find((entry) => entry.question === 'Can I switch from monthly to annual billing later?')
+  expect(switchToAnnual?.answer).toContain('2 months free')
+  expect(switchToAnnual?.answer).toContain('automatically prorated')
+
+  const migrateAppflow = questions.find((entry) => entry.question === 'How fast can I migrate from Ionic Appflow?')
+  expect(migrateAppflow?.answer).toContain('npx @capgo/cli migrate appflow')
+  expect(migrateAppflow?.answer).toContain('CapacitorUpdater')
+  expect(migrateAppflow?.answer).not.toContain('`')
+})
