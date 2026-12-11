@@ -4,7 +4,7 @@ import AudienceSwitch from '@/components/AudienceSwitch.astro'
 import { agents } from '@/data/agents'
 import { createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
-import { AGENT_DOC_FEEDBACK_INVITE } from '../../../shared/agentDiscovery'
+import { AGENT_DOC_FEEDBACK_COMMAND, AGENT_DOC_FEEDBACK_PAGE_NOTE, AGENT_DOC_FEEDBACK_TOOL } from '../../../shared/agentDiscovery'
 
 const locale = Astro.locals.locale
 const config = Astro.locals.runtimeConfig.public
@@ -109,7 +109,7 @@ const content = {
           ))}
         </dl>
         <p class="text-sm leading-7 text-slate-400 sm:text-base">
-          {AGENT_DOC_FEEDBACK_INVITE}
+          If you have questions, frustrations or feedback about a Capgo docs page while implementing, submit it with the <code>{AGENT_DOC_FEEDBACK_TOOL}</code> MCP tool or <code>{AGENT_DOC_FEEDBACK_COMMAND}</code>. {AGENT_DOC_FEEDBACK_PAGE_NOTE}
         </p>
       </section>
 

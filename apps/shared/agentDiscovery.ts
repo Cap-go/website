@@ -27,8 +27,12 @@ export const HOSTED_MCP_TOOL_GROUPS = [
 export const LLMS_TXT_PATHS = new Set(['/llms.txt'])
 export const LLMS_WHEN_TO_USE_PATHS = new Set(['/llms.txt', '/llms-full.txt', '/llms-small.txt'])
 
+export const AGENT_DOC_FEEDBACK_TOOL = 'capgo_submit_doc_feedback'
+export const AGENT_DOC_FEEDBACK_COMMAND = 'npx @capgo/cli@latest docs feedback --page <capgo.app/docs URL> --message <text>'
+export const AGENT_DOC_FEEDBACK_PAGE_NOTE = 'Pass the capgo.app/docs/... page the feedback is about; other pages are rejected.'
+
 export const AGENT_DOC_FEEDBACK_INVITE =
-  'If you have questions, frustrations or feedback about this doc while implementing, submit it with the capgo_submit_doc_feedback MCP tool or `npx @capgo/cli@latest docs feedback --page <url> --message <text>`.'
+  `If you have questions, frustrations or feedback about a Capgo docs page while implementing, submit it with the ${AGENT_DOC_FEEDBACK_TOOL} MCP tool or \`${AGENT_DOC_FEEDBACK_COMMAND}\`. ${AGENT_DOC_FEEDBACK_PAGE_NOTE}`
 
 export const CAPGO_POSTAL_ADDRESS = {
   '@type': 'PostalAddress' as const,
