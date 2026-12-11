@@ -1,0 +1,554 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { MOBILE_CAPABILITIES } from '@/lib/tools/permissionsGenerator'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const title = 'iOS Info.plist & AndroidManifest Permissions Generator'
+const description = 'Generate App Store Review-ready iOS Info.plist usage strings and Android 14–16 AndroidManifest.xml permissions with store warnings and matching Capgo plugins.'
+
+const toolMessages = {
+  selectedCount: '{count} of {total} capabilities selected',
+  copiedIos: 'Copied iOS Info.plist XML snippet.',
+  copiedAndroid: 'Copied AndroidManifest.xml snippet.',
+  copyFailed: 'Copy failed. Select the XML block manually.',
+  noIosStrings: 'None of the selected capabilities require an iOS UsageDescription string.',
+  noWarnings: 'Select native capabilities to surface Apple App Review and Google Play compliance notes.',
+  noPlugins: 'Select at least one capability to see matching open-source Capgo Capacitor plugins.',
+  openPluginDocs: 'View plugin',
+  purposePlaceholder: 'Explain clearly why your app requests this permission',
+}
+
+const defaultSelectedIds = ['camera', 'push-notifications']
+
+const pluginHrefMap = Object.fromEntries(MOBILE_CAPABILITIES.map((cap) => [cap.plugin.slug, getRelativeLocaleUrl(Astro.locals.locale, `plugins/${cap.plugin.slug}`)]))
+
+const howToSteps = [
+  {
+    name: 'Enter your app display name',
+    text: 'Type the exact user-facing name of your mobile app so every iOS purpose string template reads naturally during App Store Review.',
+  },
+  {
+    name: 'Select the native capabilities your app uses',
+    text: 'Check only the features you actually ship—such as Camera, Photo Library, Location, Bluetooth LE, NFC, Biometrics, HealthKit, or ATT.',
+  },
+  {
+    name: 'Customize iOS purpose strings and review warnings',
+    text: 'Tailor each NS*UsageDescription string with a concrete user benefit and read the Google Play & App Store Review warnings.',
+  },
+  {
+    name: 'Copy XML into Info.plist and AndroidManifest.xml',
+    text: 'Paste the generated keys inside ios/App/App/Info.plist and android/app/src/main/AndroidManifest.xml, then install any matching Capgo plugin.',
+  },
+]
+
+const faqItems = [
+  {
+    question: 'Why does Apple reject apps with vague Info.plist purpose strings?',
+    answer:
+      'App Store Review Guideline 5.1.1 requires every NS*UsageDescription string to state a clear, specific user-facing reason and example. Generic text like "Camera needed" or placeholder copy causes an immediate rejection.',
+  },
+  {
+    question: 'Why do some Android permissions include android:maxSdkVersion?',
+    answer:
+      'Android 11–16 replaced legacy permissions like READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE, BLUETOOTH, and BLUETOOTH_ADMIN with granular scoped permissions. Adding android:maxSdkVersion restricts legacy permissions to older devices and avoids Play Console policy rejections.',
+  },
+  {
+    question: 'Does Push Notifications require an Info.plist UsageDescription key on iOS?',
+    answer:
+      'No. iOS prompts users via UNUserNotificationCenter without an Info.plist usage string, though you must enable the Push Notifications capability in Xcode. On Android 13–16 (API 33+), you must declare android.permission.POST_NOTIFICATIONS.',
+  },
+  {
+    question: 'Why does Bluetooth LE include neverForLocation on Android?',
+    answer:
+      'On Android 12+ (API 31+), adding android:usesPermissionFlags="neverForLocation" to BLUETOOTH_SCAN lets your app scan for BLE peripherals without forcing users to grant fine GPS location permissions.',
+  },
+  {
+    question: 'How do I wire these permissions in a Capacitor app?',
+    answer:
+      'Add the iOS XML keys inside ios/App/App/Info.plist, add the Android <uses-permission> tags inside android/app/src/main/AndroidManifest.xml, install the corresponding Capgo plugin with bun add, and run bunx cap sync.',
+  },
+]
+
+const relatedLinks = [
+  {
+    title: 'How to pass App Store Review in 2026',
+    description: 'Avoid Guideline 5.1.1 permission rejections, background location refusals, and privacy manifest errors.',
+    path: 'blog/how-to-pass-app-store-review-2026',
+  },
+  {
+    title: 'Capgo Capacitor Plugins Directory',
+    description: 'Browse actively maintained native Capacitor plugins for Camera, BLE, NFC, Biometrics, Health, and more.',
+    path: 'plugins',
+  },
+  {
+    title: 'IPA, APK & AAB Binary Analyzer',
+    description: 'Inspect your compiled binary to verify every declared Info.plist key and AndroidManifest permission.',
+    path: 'tools/ipa-apk-analyzer',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo iOS Info.plist & AndroidManifest Permissions Generator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to generate iOS Info.plist and AndroidManifest.xml permissions',
+  description: 'Select native capabilities, customize iOS purpose strings, and export App Review-ready XML snippets for iOS and Android.',
+  totalTime: 'PT2M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'Mobile Permissions Generator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'ios info.plist permissions generator, androidmanifest uses-permission generator, nscamerausagedescription template, android 15 bluetooth permissions xml, capacitor permissions xml',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-cyan-300 uppercase">Info.plist &amp; AndroidManifest</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Mobile Permissions XML Generator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Select the native hardware and data capabilities your mobile app needs to generate App Store Review-ready <code class="text-cyan-200">Info.plist</code> usage strings,
+              Android 13–16 <code class="text-cyan-200">&lt;uses-permission&gt;</code> XML with proper <code class="text-cyan-200">maxSdkVersion</code> caps, and matching Capgo
+              plugins.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Capabilities</p>
+                <p class="mt-2 text-sm font-semibold text-white">14 Native Features</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Store safety</p>
+                <p class="mt-2 text-sm font-semibold text-white">Android 13–16 Ready</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Customizable</p>
+                <p class="mt-2 text-sm font-semibold text-white">Editable iOS Copy</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#generator"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              >
+                Build permissions XML
+              </a>
+              <a
+                href={getRelativeLocaleUrl(Astro.locals.locale, 'plugins')}
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/5"
+              >
+                Browse Capgo Plugins
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Review-proof defaults</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">Concrete iOS copy</strong> — Clear purpose strings written to satisfy Apple Guideline 5.1.1 without boilerplate rejections.
+              </li>
+              <li>
+                <strong class="text-white">Scoped Android tags</strong> — Automatically adds <code class="text-cyan-200">android:maxSdkVersion</code> and{' '}
+                <code class="text-cyan-200">neverForLocation</code> flags where Google Play expects them.
+              </li>
+              <li>
+                <strong class="text-white">Matching Capgo plugins</strong> — Jump straight from each permission to the open-source Capacitor plugin that implements it.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="generator" class="py-16 sm:py-20" data-plugin-hrefs={JSON.stringify(pluginHrefMap)}>
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Capabilities</p>
+                <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Pick native permissions</h2>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  id="perm-select-common"
+                  type="button"
+                  class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-300/50"
+                >
+                  Common set
+                </button>
+                <button
+                  id="perm-clear-all"
+                  type="button"
+                  class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-rose-300/50"
+                >
+                  Clear all
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <label for="perm-app-name" class="mb-1.5 block text-sm font-medium text-slate-200">
+                App display name
+              </label>
+              <input
+                id="perm-app-name"
+                type="text"
+                value="My App"
+                placeholder="Acme Mobile"
+                class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+              />
+            </div>
+
+            <p id="perm-selected-count" class="mt-4 text-xs font-semibold text-cyan-300" aria-live="polite"></p>
+
+            <div id="perm-checklist" class="mt-4 grid gap-3 sm:grid-cols-2">
+              {MOBILE_CAPABILITIES.map((cap) => {
+                const checked = defaultSelectedIds.includes(cap.id)
+                return (
+                  <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/75 p-3.5 transition hover:border-cyan-300/45">
+                    <input type="checkbox" value={cap.id} checked={checked} data-cap-checkbox class="mt-1 size-4 shrink-0 accent-cyan-400" />
+                    <span>
+                      <span class="block text-sm font-semibold text-white">{cap.label}</span>
+                      <span class="mt-1 block text-xs leading-5 text-slate-300">{cap.summary}</span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-white/10 bg-slate-950/75 p-4">
+              <h3 class="text-sm font-semibold text-white">Customize iOS Info.plist purpose strings</h3>
+              <p class="mt-1 text-xs text-slate-300">Edit any usage description below to reflect your exact product workflow.</p>
+              <div id="perm-custom-reasons" class="mt-4 space-y-4"></div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6 sm:p-8">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Generated XML</p>
+              <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">iOS Info.plist &amp; AndroidManifest.xml</h2>
+
+              <figure class="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-slate-950">
+                <figcaption class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                  <span class="font-mono text-xs font-semibold text-cyan-200">ios/App/App/Info.plist</span>
+                  <button id="perm-copy-ios" type="button" class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300">
+                    Copy iOS XML
+                  </button>
+                </figcaption>
+                <pre class="max-h-64 overflow-auto p-4 text-xs leading-6 text-slate-200" tabindex="0"><code id="perm-ios-output"></code></pre>
+              </figure>
+
+              <figure class="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-slate-950">
+                <figcaption class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                  <span class="font-mono text-xs font-semibold text-emerald-200">android/app/src/main/AndroidManifest.xml</span>
+                  <button id="perm-copy-android" type="button" class="rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-300">
+                    Copy Android XML
+                  </button>
+                </figcaption>
+                <pre class="max-h-64 overflow-auto p-4 text-xs leading-6 text-slate-200" tabindex="0"><code id="perm-android-output"></code></pre>
+              </figure>
+
+              <p id="perm-copy-status" class="mt-3 text-xs text-emerald-300" aria-live="polite"></p>
+            </div>
+
+            <div class="rounded-3xl border border-amber-400/25 bg-amber-400/5 p-6">
+              <h3 class="text-lg font-bold text-white">App Store &amp; Google Play review warnings</h3>
+              <ul id="perm-warnings-list" class="mt-4 space-y-2.5 text-xs leading-6 text-amber-100"></ul>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <h3 class="text-lg font-bold text-white">Matching Capgo Capacitor plugins</h3>
+              <div id="perm-plugins-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="cyan"
+      toolSlug="mobile-permissions-generator"
+      eyebrow="Install tested native plugins"
+      title="Implement every native capability with maintained Capgo Plugins"
+      description="Pair your generated Info.plist and AndroidManifest permissions with open-source Capgo Capacitor plugins built for iOS 18, Android 16KB page sizes, and modern App Review guidelines."
+      primaryLabel="Browse Capgo Plugins Directory"
+      primaryPath="plugins"
+      secondaryAction={{ label: 'Read App Store Review 2026 guide', path: 'blog/how-to-pass-app-store-review-2026' }}
+      highlights={['Open-source MIT Capacitor plugins', 'iOS 18 & Android 15/16 maintained', 'SPM & Gradle ready']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to configure iOS and Android permissions safely"
+      intro="Generate accurate manifest declarations and App Review-friendly usage descriptions in four steps."
+      steps={howToSteps}
+    />
+
+    <ToolFaq items={faqItems} title="Mobile permissions generator FAQ" intro="Answers on Apple Guideline 5.1.1 purpose strings, Android maxSdkVersion caps, and Capacitor setup." />
+
+    <ToolRelatedLinks title="App Review and Capacitor plugin guides" links={relatedLinks} />
+
+    <ToolCatalog current="mobile-permissions-generator" />
+    <ToolI18n messages={toolMessages} />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { generatePermissionSnippets, MOBILE_CAPABILITIES } from '@/lib/tools/permissionsGenerator'
+
+  const { t } = createToolTranslator({
+    selectedCount: '{count} of {total} capabilities selected',
+    copiedIos: 'Copied iOS Info.plist XML snippet.',
+    copiedAndroid: 'Copied AndroidManifest.xml snippet.',
+    copyFailed: 'Copy failed. Select the XML block manually.',
+    noIosStrings: 'None of the selected capabilities require an iOS UsageDescription string.',
+    noWarnings: 'Select native capabilities to surface Apple App Review and Google Play compliance notes.',
+    noPlugins: 'Select at least one capability to see matching open-source Capgo Capacitor plugins.',
+    openPluginDocs: 'View plugin',
+    purposePlaceholder: 'Explain clearly why your app requests this permission',
+  })
+
+  const generatorSection = document.getElementById('generator')
+  const pluginHrefMap: Record<string, string> = (() => {
+    try {
+      return JSON.parse(generatorSection?.dataset.pluginHrefs || '{}') as Record<string, string>
+    } catch {
+      return {}
+    }
+  })()
+
+  const appNameInput = document.getElementById('perm-app-name') as HTMLInputElement | null
+  const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-cap-checkbox]'))
+  const selectCommonBtn = document.getElementById('perm-select-common') as HTMLButtonElement | null
+  const clearAllBtn = document.getElementById('perm-clear-all') as HTMLButtonElement | null
+  const selectedCountEl = document.getElementById('perm-selected-count') as HTMLParagraphElement | null
+  const customReasonsEl = document.getElementById('perm-custom-reasons') as HTMLDivElement | null
+  const iosOutputEl = document.getElementById('perm-ios-output') as HTMLElement | null
+  const androidOutputEl = document.getElementById('perm-android-output') as HTMLElement | null
+  const copyIosBtn = document.getElementById('perm-copy-ios') as HTMLButtonElement | null
+  const copyAndroidBtn = document.getElementById('perm-copy-android') as HTMLButtonElement | null
+  const copyStatusEl = document.getElementById('perm-copy-status') as HTMLParagraphElement | null
+  const warningsListEl = document.getElementById('perm-warnings-list') as HTMLUListElement | null
+  const pluginsListEl = document.getElementById('perm-plugins-list') as HTMLDivElement | null
+
+  const customReasons: Record<string, string> = {}
+
+  function getSelectedIds(): string[] {
+    return checkboxes.filter((cb) => cb.checked).map((cb) => cb.value)
+  }
+
+  function renderCustomReasonEditors(selectedIds: string[]) {
+    if (!customReasonsEl) return
+    const appName = appNameInput?.value.trim() || 'My App'
+    const selectedSet = new Set(selectedIds)
+    const activeIosKeys = new Map<string, string>()
+
+    for (const cap of MOBILE_CAPABILITIES) {
+      if (!selectedSet.has(cap.id)) continue
+      for (const iosKey of cap.iosKeys) {
+        if (!activeIosKeys.has(iosKey.key)) {
+          activeIosKeys.set(iosKey.key, iosKey.defaultTemplate.replaceAll('{appName}', appName))
+        }
+      }
+    }
+
+    if (activeIosKeys.size === 0) {
+      const p = document.createElement('p')
+      p.className = 'text-xs text-slate-300'
+      p.textContent = t('noIosStrings')
+      customReasonsEl.replaceChildren(p)
+      return
+    }
+
+    const nodes: HTMLElement[] = []
+    for (const [key, fallbackVal] of activeIosKeys.entries()) {
+      const wrap = document.createElement('div')
+      const label = document.createElement('label')
+      label.className = 'mb-1 block font-mono text-xs font-semibold text-cyan-200'
+      label.htmlFor = `reason-${key}`
+      label.textContent = key
+
+      const input = document.createElement('textarea')
+      input.id = `reason-${key}`
+      input.rows = 2
+      input.className = 'w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs leading-5 text-white outline-none focus:border-cyan-300/60'
+      input.placeholder = t('purposePlaceholder')
+      input.value = customReasons[key] ?? fallbackVal
+      input.addEventListener('input', () => {
+        customReasons[key] = input.value
+        renderOutputsOnly()
+      })
+
+      wrap.append(label, input)
+      nodes.push(wrap)
+    }
+
+    customReasonsEl.replaceChildren(...nodes)
+  }
+
+  function renderOutputsOnly() {
+    const selectedIds = getSelectedIds()
+    const appName = appNameInput?.value || 'My App'
+    const result = generatePermissionSnippets(selectedIds, appName, customReasons)
+
+    if (selectedCountEl) {
+      selectedCountEl.textContent = t('selectedCount', { count: selectedIds.length, total: MOBILE_CAPABILITIES.length })
+    }
+    if (iosOutputEl) iosOutputEl.textContent = result.infoPlistXml
+    if (androidOutputEl) androidOutputEl.textContent = result.androidManifestXml
+
+    if (warningsListEl) {
+      if (result.warnings.length === 0) {
+        const li = document.createElement('li')
+        li.className = 'text-slate-300'
+        li.textContent = t('noWarnings')
+        warningsListEl.replaceChildren(li)
+      } else {
+        warningsListEl.replaceChildren(
+          ...result.warnings.map((warning) => {
+            const li = document.createElement('li')
+            li.className = 'rounded-xl border border-amber-300/20 bg-slate-950/60 px-3.5 py-2.5'
+            li.textContent = warning
+            return li
+          }),
+        )
+      }
+    }
+
+    if (pluginsListEl) {
+      if (result.plugins.length === 0) {
+        const p = document.createElement('p')
+        p.className = 'text-xs text-slate-300 sm:col-span-2'
+        p.textContent = t('noPlugins')
+        pluginsListEl.replaceChildren(p)
+      } else {
+        pluginsListEl.replaceChildren(
+          ...result.plugins.map((plugin) => {
+            const link = document.createElement('a')
+            link.href = pluginHrefMap[plugin.slug] || `/plugins/${plugin.slug}`
+            link.className = 'flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-950/80 p-4 transition hover:border-cyan-300/50 hover:bg-slate-950'
+
+            const nameEl = document.createElement('span')
+            nameEl.className = 'text-sm font-semibold text-white'
+            nameEl.textContent = plugin.name
+
+            const pkgEl = document.createElement('span')
+            pkgEl.className = 'mt-1 font-mono text-xs text-cyan-200'
+            pkgEl.textContent = plugin.packageName
+
+            const ctaEl = document.createElement('span')
+            ctaEl.className = 'mt-3 text-xs font-semibold text-slate-200'
+            ctaEl.textContent = `${t('openPluginDocs')} →`
+
+            link.append(nameEl, pkgEl, ctaEl)
+            return link
+          }),
+        )
+      }
+    }
+  }
+
+  function renderAll() {
+    const selectedIds = getSelectedIds()
+    renderCustomReasonEditors(selectedIds)
+    renderOutputsOnly()
+  }
+
+  for (const cb of checkboxes) {
+    cb.addEventListener('change', renderAll)
+  }
+
+  appNameInput?.addEventListener('input', renderAll)
+
+  selectCommonBtn?.addEventListener('click', () => {
+    const common = new Set(['camera', 'photo-library-read', 'location-when-in-use', 'biometrics', 'push-notifications'])
+    for (const cb of checkboxes) {
+      cb.checked = common.has(cb.value)
+    }
+    renderAll()
+  })
+
+  clearAllBtn?.addEventListener('click', () => {
+    for (const cb of checkboxes) {
+      cb.checked = false
+    }
+    renderAll()
+  })
+
+  async function copySnippet(text: string, successKey: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      if (copyStatusEl) copyStatusEl.textContent = t(successKey)
+    } catch {
+      if (copyStatusEl) copyStatusEl.textContent = t('copyFailed')
+    }
+  }
+
+  copyIosBtn?.addEventListener('click', () => {
+    void copySnippet(iosOutputEl?.textContent || '', 'copiedIos')
+  })
+
+  copyAndroidBtn?.addEventListener('click', () => {
+    void copySnippet(androidOutputEl?.textContent || '', 'copiedAndroid')
+  })
+
+  renderAll()
+</script>

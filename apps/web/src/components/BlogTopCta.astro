@@ -3,7 +3,7 @@ import OfferText from '@/components/OfferText.astro'
 import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 
-type Cta = { title: string; text: string; href?: string | null; label?: string | null }
+type Cta = { title: string; text: string; href?: string | null; label?: string | null; external?: boolean }
 
 interface Props {
   /** Optional problem-matched CTA from the post frontmatter `cta`. Wins over the tag map. */
@@ -14,16 +14,42 @@ interface Props {
 }
 
 const locale = Astro.locals.locale
-const { cta, tag = '' } = Astro.props
+const { cta, tag = '', slug = '' } = Astro.props
 const register = getRelativeLocaleUrl(locale, 'register')
+const enterpriseHref = getRelativeLocaleUrl(locale, 'enterprise')
 
-// Tag -> CTA map. First matching tag wins; otherwise the default signup CTA below.
 const STORE_REVIEW: Cta = {
   title: 'Ship fixes without waiting on store review',
   text: 'Building a Capacitor app? Capgo live updates push JavaScript, HTML and CSS fixes to users in minutes, within App Store and Google Play rules.',
   label: 'Try Capgo live updates',
 }
+const APPFLOW_CTA: Cta & { id: string } = {
+  id: 'appflow-migration',
+  title: 'Migrating from Ionic Appflow?',
+  text: 'Switch live updates and native cloud builds to Capgo in minutes — or book a migration call with our engineers.',
+  label: 'Book Appflow Migration Call',
+  href: 'https://book.capgo.app/appflow-migration/',
+  external: true,
+}
+const ENTERPRISE_CTA: Cta & { id: string } = {
+  id: 'enterprise-security',
+  title: 'Enterprise-grade live updates with SOC 2 & ISO 27001',
+  text: 'End-to-end encrypted bundles, SSO/SAML, self-hosting, and a 24/7 P1 SLA built for security-conscious mobile teams.',
+  label: 'Explore Enterprise',
+  href: enterpriseHref,
+}
+const CAPACITOR_PLUGINS_CTA: Cta & { id: string } = {
+  id: 'capacitor-plugins',
+  title: 'Build and live-update your Capacitor app in the cloud',
+  text: 'Pair maintained Capacitor plugins with Capgo Cloud Builds and instant OTA live updates to ship faster without waiting on store review.',
+  href: register,
+}
+
 const TAG_CTAS: Record<string, Cta & { id: string }> = {
+  appflow: APPFLOW_CTA,
+  'ionic appflow': APPFLOW_CTA,
+  enterprise: ENTERPRISE_CTA,
+  security: ENTERPRISE_CTA,
   'app store': { id: 'store-review', ...STORE_REVIEW },
   'google play': { id: 'store-review', ...STORE_REVIEW },
   ios: { id: 'store-review', ...STORE_REVIEW },
@@ -40,14 +66,39 @@ const TAG_CTAS: Record<string, Cta & { id: string }> = {
     text: 'Capgo Build compiles and signs your iOS and Android app in the cloud, then live updates ship the fixes in between store releases.',
     label: 'Start with Capgo',
   },
+  plugins: CAPACITOR_PLUGINS_CTA,
+  plugin: CAPACITOR_PLUGINS_CTA,
+  capacitor: CAPACITOR_PLUGINS_CTA,
 }
+
 const tags = tag.split(',').map((t) => t.trim().toLowerCase())
-const mapped = tags.map((t) => TAG_CTAS[t]).find(Boolean)
+const slugLower = slug.toLowerCase()
+
+const resolveContextualCta = (): (Cta & { id: string }) | undefined => {
+  if (tags.includes('appflow') || tags.includes('ionic appflow') || slugLower.includes('appflow')) {
+    return APPFLOW_CTA
+  }
+  if (tags.includes('enterprise') || tags.includes('security') || slugLower.includes('enterprise')) {
+    return ENTERPRISE_CTA
+  }
+  const directTagMatch = tags
+    .filter((t) => t !== 'plugins' && t !== 'plugin' && t !== 'capacitor')
+    .map((t) => TAG_CTAS[t])
+    .find(Boolean)
+  if (directTagMatch) return directTagMatch
+  if (tags.includes('plugins') || tags.includes('plugin') || tags.includes('capacitor') || slugLower.includes('plugin')) {
+    return CAPACITOR_PLUGINS_CTA
+  }
+  return undefined
+}
+
+const mapped = resolveContextualCta()
 const ctaId = cta ? 'frontmatter' : (mapped?.id ?? 'default')
 const chosen = cta ?? mapped
 const title = chosen?.title ?? m.blog_sidebar_cta_lead({}, { locale })
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
 const href = chosen?.href ?? register
+const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 ---
 
 <aside
@@ -60,7 +111,13 @@ const href = chosen?.href ?? register
     <p class="text-lg font-semibold text-white">{title}</p>
     <p class="mt-1 text-gray-300">{chosen?.text ?? <OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{trialNote}</OfferText>}</p>
   </div>
-  <a id="blog-top-cta-link" href={href} class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400">
+  <a
+    id="blog-top-cta-link"
+    href={href}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+    class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400"
+  >
     {chosen?.label ?? <OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>{m.solutions_start_free_trial({}, { locale })}</OfferText>}
   </a>
 </aside>

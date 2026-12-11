@@ -1,0 +1,50 @@
+---
+title: "Capacitor OCR Plugin — Offline Apple Vision & ML Kit Text Recognition"
+description: "Offline on-device OCR text recognition for Capacitor 9 powered by Apple Vision on iOS and 16 KB page-size safe Google ML Kit on Android."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Offline on-device OCR text recognition powered by Apple Vision on iOS and 16 KB page-size safe Google ML Kit on Android"
+  image:
+    file: ~public/icons/plugins/ocr.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/ocr/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-ocr/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-ocr` runs fast, private, **100% offline on-device OCR** inside Capacitor 9 apps with zero cloud API keys or network latency:
+
+- **Apple Vision on iOS (`VNRecognizeTextRequest`):** Built into iOS 16+ with zero third-party native SDK size, automatic EXIF orientation handling, SwiftPM + CocoaPods support, configurable `'accurate'` / `'fast'` recognition levels, BCP-47 language preferences, and toggleable language correction for machine-readable zones and serial codes.
+- **Google ML Kit on Android (`com.google.mlkit:text-recognition:16.0.1`):** 16 KB memory page-size compliant for Android 15+, bundling Latin script out of the box with optional Chinese, Devanagari, Japanese, and Korean script recognizers.
+- **Unified structured output:** Returns full `text` plus hierarchical `blocks` -> `lines` -> `elements` with `confidence` scores and normalized top-left pixel `boundingBox` (`left`, `top`, `width`, `height`) coordinates across both iOS and Android.
+
+> Migrating from `@capacitor-mlkit/text-recognition`? See the [Migration & Comparison Guide](/migrate/capacitor-ocr/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Apple `Vision` (`VNRecognizeTextRequest`), zero third-party pods, SwiftPM + CocoaPods |
+| Android | Yes | Google ML Kit Text Recognition `16.0.1` (16 KB page-size safe), Latin + optional CJK/Devanagari scripts |
+| Web | Fallback | `isSupported()` resolves `{ supported: false }`; `getSupportedLanguages()` returns `{ languages: [] }` |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `recognizeText(options)` | Run offline OCR on an image from `path` (file path, `file://`, `content://`) or `base64` with optional iOS `recognitionLevel`, `languages`, `usesLanguageCorrection`, and Android `script`. |
+| `getSupportedLanguages(options?)` | Return BCP-47 language tags supported by the native on-device recognizer (`{ languages }`). |
+| `isSupported()` | Return `{ supported: boolean }` (`true` on iOS and Android, `false` on Web). |
+| `getPluginVersion()` | Return the native or web plugin implementation version marker. |

@@ -23,10 +23,17 @@ export type PricingFaqParagraph = {
   }
 }
 
+export type PricingFaqTextSegment = {
+  text: string
+  code?: boolean
+}
+
 export type PricingFaqItem = {
   id?: string
   question: string
   answer: string
+  /** Optional rich segments for inline code rendering in Faq.astro; plain answer is used in JSON-LD. */
+  answerSegments?: PricingFaqTextSegment[]
   /** Visible answer for paid-ads visitors on the direct offer (no free trial). Not used in JSON-LD. */
   answerDirect?: string
   intro?: string
@@ -48,6 +55,24 @@ export type PricingFaqSection = {
 const ALL_PLANS_FEATURES_ANSWER =
   'Yes for core products. Every plan includes Live Updates, Native Builds, Notifications, Observe, Capgo plugins, and Automations. We do not charge per seat or lock those products behind higher tiers. Plans differ by usage limits (MAU, storage, build time, observe events) and support level. Bandwidth is unlimited on every plan. Enterprise adds extras that take more of our time, such as SSO, custom domains, compliance paperwork, and a dedicated channel.'
 
+const SWITCH_TO_ANNUAL_ANSWER =
+  'Yes: you can switch to annual billing anytime from Billing settings to get 2 months free, with unused time from your current paid monthly cycle automatically prorated.'
+
+const PAUSE_OR_DOWNGRADE_ANSWER =
+  'Yes: monthly subscribers can pause their plan for 1, 2, or 3 months or downgrade to a smaller tier directly from Billing settings, and resume early whenever they are ready — no lock-in or support ticket required.'
+
+const MIGRATE_APPFLOW_ANSWER_SEGMENTS: PricingFaqTextSegment[] = [
+  { text: 'Run ' },
+  { text: 'npx @capgo/cli migrate appflow', code: true },
+  { text: ' in your project directory to inspect your existing Appflow/Capacitor config (safe dry-run by default), generate the ' },
+  { text: 'CapacitorUpdater', code: true },
+  { text: ' config, and create matching Capgo channels in minutes.' },
+]
+
+function joinAnswerSegments(segments: PricingFaqTextSegment[]): string {
+  return segments.map((segment) => segment.text).join('')
+}
+
 export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
   const parts: string[] = []
 
@@ -64,6 +89,8 @@ export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
     }
   } else if (item.answer) {
     parts.push(item.answer)
+  } else if (item.answerSegments?.length) {
+    parts.push(joinAnswerSegments(item.answerSegments))
   }
 
   if (item.listItems?.length) {
@@ -164,6 +191,11 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           answer: m.ach_available_for_enterprise_annual_payments({}, { locale }),
         },
         {
+          id: 'faq-switch-to-annual',
+          question: 'Can I switch from monthly to annual billing later?',
+          answer: SWITCH_TO_ANNUAL_ANSWER,
+        },
+        {
           id: 'faq-payment-methods',
           question: m.what_payment_methods_do_you_accept({}, { locale }),
           answer: m.what_payment_methods_answer({}, { locale }),
@@ -171,6 +203,11 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
         {
           question: m.can_i_change_my_plan_at_any_time({}, { locale }),
           answer: m.can_i_change_my_plan_answer({}, { locale }),
+        },
+        {
+          id: 'faq-pause-or-downgrade',
+          question: 'Can I pause or downgrade my subscription instead of canceling?',
+          answer: PAUSE_OR_DOWNGRADE_ANSWER,
         },
         {
           question: m.can_i_cancel_at_any_time({}, { locale }),
@@ -214,6 +251,12 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           question: m.unsure_about_active_users({}, { locale }),
           answer: m.free_trial_explanation({}, { locale }),
           answerDirect: m.free_trial_explanation_direct({}, { locale }),
+        },
+        {
+          id: 'faq-migrate-appflow',
+          question: 'How fast can I migrate from Ionic Appflow?',
+          answer: joinAnswerSegments(MIGRATE_APPFLOW_ANSWER_SEGMENTS),
+          answerSegments: MIGRATE_APPFLOW_ANSWER_SEGMENTS,
         },
         {
           question: m.do_you_offer_discounts_for_students_non_profits_or_startups({}, { locale }),

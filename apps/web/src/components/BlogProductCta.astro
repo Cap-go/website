@@ -1,4 +1,5 @@
 ---
+import OfferText from '@/components/OfferText.astro'
 import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 
@@ -9,34 +10,122 @@ interface Props {
   slug?: string
 }
 
-// Build/store topics point to Native Build; everything else to Live Updates, the core offer.
+// Build/store topics point to Native Build; appflow, enterprise/security, and plugins/capacitor get high-intent CTAs; everything else defaults to Live Updates.
 const NATIVE_BUILD_TAGS = new Set(['ios', 'android', 'app store', 'google play', 'ci/cd'])
 
-const { tag } = Astro.props as Props
+const { tag, slug = '' } = Astro.props as Props
 const locale = Astro.locals.locale
 const tags = tag.split(',').map((t) => t.trim().toLowerCase())
-const isNativeBuild = tags.some((t) => NATIVE_BUILD_TAGS.has(t)) && !tags.includes('updates')
+const slugLower = slug.toLowerCase()
+const registerHref = getRelativeLocaleUrl(locale, 'register')
 
-const product = isNativeBuild
+interface ProductCard {
+  id: string
+  eyebrow: string
+  tagline: string
+  desc: string
+  primaryHref: string
+  primaryLabel: string
+  primaryDirectLabel?: string
+  primaryExternal?: boolean
+  secondaryHref: string
+  secondaryLabel: string
+  secondaryExternal?: boolean
+}
+
+const isAppflow = tags.includes('appflow') || tags.includes('ionic appflow') || slugLower.includes('appflow')
+const isEnterprise = tags.includes('enterprise') || tags.includes('security') || slugLower.includes('enterprise')
+const isNativeBuild = tags.some((t) => NATIVE_BUILD_TAGS.has(t)) && !tags.includes('updates')
+const isPluginsOrCapacitor = tags.includes('plugins') || tags.includes('plugin') || tags.includes('capacitor') || slugLower.includes('plugin')
+
+const product: ProductCard = isAppflow
   ? {
-      href: 'native-build',
-      name: m.platform_native_build_name({}, { locale }),
-      tagline: m.menu_native_build_tagline({}, { locale }),
-      desc: m.platform_native_build_desc({}, { locale }),
+      id: 'appflow-migration',
+      eyebrow: 'Ionic Appflow Migration',
+      tagline: 'Move live updates and cloud builds to Capgo before shutdown',
+      desc: 'Drop-in Capacitor live updates, iOS & Android cloud builds, and maintained open-source plugin replacements — with guided migration support from our engineers.',
+      primaryHref: 'https://book.capgo.app/appflow-migration/',
+      primaryLabel: 'Book Appflow Migration Call',
+      primaryExternal: true,
+      secondaryHref: getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow'),
+      secondaryLabel: 'Compare Capgo vs Ionic Appflow',
     }
-  : {
-      href: 'live-update',
-      name: m.platform_live_update_name({}, { locale }),
-      tagline: m.menu_live_update_tagline({}, { locale }),
-      desc: m.platform_live_update_desc({}, { locale }),
-    }
+  : isEnterprise
+    ? {
+        id: 'enterprise',
+        eyebrow: 'Capgo Enterprise',
+        tagline: 'SOC 2 Type II & ISO 27001 certified mobile delivery',
+        desc: 'End-to-end encrypted live updates, SSO/SAML, self-hosting options, and a 24/7 P1 SLA designed for regulated and high-scale Capacitor teams.',
+        primaryHref: getRelativeLocaleUrl(locale, 'enterprise'),
+        primaryLabel: 'Explore Capgo Enterprise',
+        secondaryHref: 'https://book.capgo.app/enterprise-inquiry/',
+        secondaryLabel: 'Book Enterprise Inquiry',
+        secondaryExternal: true,
+      }
+    : isNativeBuild
+      ? {
+          id: 'native-build',
+          eyebrow: `Capgo ${m.platform_native_build_name({}, { locale })}`,
+          tagline: m.menu_native_build_tagline({}, { locale }),
+          desc: m.platform_native_build_desc({}, { locale }),
+          primaryHref: registerHref,
+          primaryLabel: m.solutions_start_free_trial({}, { locale }),
+          primaryDirectLabel: m.direct_offer_cta_get_started({}, { locale }),
+          secondaryHref: getRelativeLocaleUrl(locale, 'native-build'),
+          secondaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_native_build_name({}, { locale })}`,
+        }
+      : isPluginsOrCapacitor
+        ? {
+            id: 'capacitor-cloud-suite',
+            eyebrow: 'Capgo Cloud Build + Live Updates',
+            tagline: 'Build signed binaries in the cloud and ship Capacitor updates in minutes',
+            desc: 'Compile iOS and Android store builds without maintaining a Mac build farm, then push JavaScript, HTML, and CSS updates directly to users with staged rollouts and instant rollback.',
+            primaryHref: registerHref,
+            primaryLabel: m.solutions_start_free_trial({}, { locale }),
+            primaryDirectLabel: m.direct_offer_cta_get_started({}, { locale }),
+            secondaryHref: getRelativeLocaleUrl(locale, 'native-build'),
+            secondaryLabel: `Explore Capgo ${m.platform_native_build_name({}, { locale })}`,
+          }
+        : {
+            id: 'live-update',
+            eyebrow: `Capgo ${m.platform_live_update_name({}, { locale })}`,
+            tagline: m.menu_live_update_tagline({}, { locale }),
+            desc: m.platform_live_update_desc({}, { locale }),
+            primaryHref: registerHref,
+            primaryLabel: m.solutions_start_free_trial({}, { locale }),
+            primaryDirectLabel: m.direct_offer_cta_get_started({}, { locale }),
+            secondaryHref: getRelativeLocaleUrl(locale, 'live-update'),
+            secondaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_live_update_name({}, { locale })}`,
+          }
 ---
 
-<aside id="blog-product-cta" data-blog-cta="end-product" data-cta-id={`product-${product.href}`} data-product={product.href} class="mt-10 rounded-2xl border border-azure-500/30 bg-azure-500/5 p-6" aria-label={`Capgo ${product.name}`}>
-  <p class="text-sm font-semibold tracking-wide text-azure-400 uppercase">Capgo {product.name}</p>
+<aside
+  id="blog-product-cta"
+  data-blog-cta="end-product"
+  data-cta-id={`product-${product.id}`}
+  data-product={product.id}
+  class="not-content mt-10 rounded-2xl border border-azure-500/30 bg-azure-500/5 p-6"
+  aria-label={product.eyebrow}
+>
+  <p class="text-sm font-semibold tracking-wide text-azure-400 uppercase">{product.eyebrow}</p>
   <p class="mt-2 text-xl font-semibold text-white">{product.tagline}</p>
   <p class="mt-2 text-gray-300">{product.desc}</p>
-  <a href={getRelativeLocaleUrl(locale, product.href)} class="mt-4 inline-flex items-center font-semibold text-azure-400 underline underline-offset-4 hover:text-white">
-    {m.learn_more({}, { locale })}: Capgo {product.name}
-  </a>
+  <div class="mt-5 flex flex-wrap items-center gap-4">
+    <a
+      href={product.primaryHref}
+      target={product.primaryExternal ? '_blank' : undefined}
+      rel={product.primaryExternal ? 'noopener noreferrer' : undefined}
+      class="inline-flex items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-azure-400"
+    >
+      {product.primaryDirectLabel ? <OfferText direct={product.primaryDirectLabel}>{product.primaryLabel}</OfferText> : product.primaryLabel}
+    </a>
+    <a
+      href={product.secondaryHref}
+      target={product.secondaryExternal ? '_blank' : undefined}
+      rel={product.secondaryExternal ? 'noopener noreferrer' : undefined}
+      class="inline-flex items-center text-sm font-semibold text-azure-400 underline underline-offset-4 hover:text-white"
+    >
+      {product.secondaryLabel}
+    </a>
+  </div>
 </aside>

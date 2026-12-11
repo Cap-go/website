@@ -1,0 +1,118 @@
+---
+title: "Getting Started — Capacitor Secure Storage Setup"
+description: "Install @capgo/capacitor-secure-storage with Bun, configure iOS Keychain accessibility and iCloud sync, and store encrypted tokens in Capacitor 9."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-secure-storage` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-secure-storage
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+Uses Apple's built-in `Security` framework (`SecItemAdd`, `SecItemUpdate`, `SecItemCopyMatching`, `SecItemDelete`). No extra `Info.plist` keys are required for local Keychain storage. If you pass `sync: true` to synchronize items via iCloud Keychain, enable the **Keychain Sharing / iCloud Keychain** capability in Xcode.
+
+### Android
+
+Uses `AndroidKeyStore` (`AES/GCM/NoPadding`, 256-bit key, random 12-byte initialization vector per write) backed by a dedicated private `SharedPreferences` file (`capgo_secure_storage`). No extra `AndroidManifest.xml` permissions or `androidx.security:security-crypto` dependencies are needed.
+
+### Web
+
+Uses `window.localStorage` scoped by the configured prefix for browser compatibility and local testing. Because browser `localStorage` is not hardware-encrypted, avoid storing high-value secrets in production web builds.
+
+## Import
+
+```typescript
+import { SecureStorage } from '@capgo/capacitor-secure-storage';
+```
+
+## Quick Start
+
+```typescript
+import { SecureStorage } from '@capgo/capacitor-secure-storage';
+
+// Store an encrypted secret
+await SecureStorage.set({
+  key: 'auth_token',
+  value: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+});
+
+// Read the secret (returns { value: null } if absent)
+const { value } = await SecureStorage.get({ key: 'auth_token' });
+if (value !== null) {
+  console.log('Loaded token');
+}
+
+// List all keys under the active prefix
+const { keys } = await SecureStorage.keys();
+
+// Delete a single key or clear the entire namespace
+await SecureStorage.remove({ key: 'auth_token' });
+await SecureStorage.clear();
+```
+
+## Custom Prefix & iOS Keychain Accessibility
+
+```typescript
+import { SecureStorage } from '@capgo/capacitor-secure-storage';
+
+// Set a custom default namespace (used as kSecAttrService on iOS)
+await SecureStorage.setKeyPrefix({ prefix: 'com.example.vault_' });
+const { prefix } = await SecureStorage.getKeyPrefix();
+console.log('Active prefix:', prefix);
+
+// Override prefix, iCloud Keychain sync, and accessibility per item
+await SecureStorage.set({
+  key: 'refresh_token',
+  value: 'secret-refresh-token',
+  prefix: 'com.example.session_',
+  sync: false,
+  accessibility: 'afterFirstUnlockThisDeviceOnly',
+});
+```
+
+Supported `KeychainAccessibility` values on iOS (ignored on Android and Web):
+
+- `'afterFirstUnlock'` (default)
+- `'afterFirstUnlockThisDeviceOnly'`
+- `'whenUnlocked'`
+- `'whenUnlockedThisDeviceOnly'`
+- `'whenPasscodeSetThisDeviceOnly'`
+
+## Storing JSON Objects
+
+Values are always strings. Serialize structured objects with `JSON.stringify` and `JSON.parse`:
+
+```typescript
+await SecureStorage.set({
+  key: 'user_session',
+  value: JSON.stringify({ userId: 'u_42', expiresAt: 1790000000 }),
+});
+
+const { value } = await SecureStorage.get({ key: 'user_session' });
+const session = value ? JSON.parse(value) : null;
+```
+
+## Migration
+
+Migrating from `@ionic-enterprise/secure-storage` or `@aparajita/capacitor-secure-storage`? Read the [Migration & Comparison Guide](/migrate/capacitor-secure-storage/) for side-by-side API mappings and data migration notes.

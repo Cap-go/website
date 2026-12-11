@@ -1,0 +1,1149 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+
+const title = 'App Store & Google Play Screenshot Generator (No Watermark)'
+const description =
+  'Frame mobile screenshots for App Store 6.9"/6.5", iPad 13", and Google Play with custom headlines, zero watermark, ZIP export, and live ASO character counters.'
+
+const toolMessages = {
+  slideLabel: 'Slide {index}',
+  uploadCount: '{count} of 5 slides active',
+  maxSlidesReached: 'Maximum of 5 slides reached.',
+  exportingZip: 'Rendering full-resolution frames…',
+  downloadedSingle: 'Downloaded {fileName} ({width}×{height}px, zero watermark).',
+  downloadedZip: 'Downloaded {fileName} with {count} full-resolution PNG frames.',
+  exportFailed: 'Could not export image. Please try again.',
+  invalidImage: 'Please upload a PNG, JPEG, or WebP screenshot.',
+  asoCounterOk: '{count} / {limit} chars',
+  asoCounterOver: '{count} / {limit} chars ({over} over limit)',
+  downloadAllBtn: 'Download all slides (ZIP)',
+  downloadCurrentBtn: 'Download current PNG',
+}
+
+const howToSteps = [
+  {
+    name: 'Select your App Store or Google Play preset',
+    text: 'Choose iPhone 6.9" (1320×2868), iPhone 6.5" (1284×2778), iPad 13" (2064×2752), Android Phone (1080×1920), or Google Play Feature Graphic (1024×500).',
+  },
+  {
+    name: 'Upload 1 to 5 raw screenshots',
+    text: 'Drop raw captures from your iOS Simulator, Android Emulator, or physical device onto any slide. Everything renders privately on HTML5 Canvas.',
+  },
+  {
+    name: 'Customize headlines, gradients, and device frame',
+    text: 'Write benefit-driven headlines and subheadlines, pick a high-contrast background gradient, and toggle titanium, glass, or borderless framing.',
+  },
+  {
+    name: 'Export PNGs or ZIP and check ASO metadata lengths',
+    text: 'Download individual PNGs or all slides in one watermark-free ZIP, then validate your App Store and Google Play title, subtitle, and keyword limits.',
+  },
+]
+
+const faqItems = [
+  {
+    question: 'What App Store screenshot sizes are required right now?',
+    answer:
+      'Apple App Store Connect accepts 6.9-inch iPhone screenshots (1320×2868px) or 6.5-inch screenshots (1284×2778px) as the primary iPhone set, plus 13-inch iPad screenshots (2064×2752px) if your app supports iPad.',
+  },
+  {
+    question: 'Does this screenshot generator add a watermark?',
+    answer: 'No. Every single PNG and ZIP export is rendered at full store resolution directly in your browser with zero watermark, zero login, and no usage limits.',
+  },
+  {
+    question: 'What size is the Google Play Feature Graphic?',
+    answer:
+      'Google Play requires a 1024×500px PNG or JPEG Feature Graphic. Switch the preset selector to Google Play Feature Graphic to render a wide promotional banner with your headline and framed app preview.',
+  },
+  {
+    question: 'Are my unreleased app screenshots uploaded anywhere?',
+    answer: 'No. Images are drawn locally on an HTML5 Canvas element and zipped with pure TypeScript inside your browser tab. Unreleased designs never touch a remote server.',
+  },
+  {
+    question: 'What are the character limits for App Store and Google Play ASO metadata?',
+    answer:
+      'App Store Connect allows 30 characters for App Name, 30 for Subtitle, 100 for Keywords (comma-separated without extra spaces), and 170 for Promotional Text. Google Play allows 30 for App Title, 80 for Short Description, and 4,000 for Full Description.',
+  },
+]
+
+const relatedLinks = [
+  {
+    title: 'App Icon & Splash Screen Generator',
+    description: 'Generate iOS 18 dark/tinted AppIcon sets, Android adaptive mipmaps, and Capacitor splash assets.',
+    path: 'tools/app-icon-splash-generator',
+  },
+  {
+    title: 'Convert your web app to a native mobile app',
+    description: 'Package your existing web product for App Store and Google Play with Capacitor and Capgo.',
+    path: 'solutions/webapp-to-mobile',
+  },
+  {
+    title: 'How to pass App Store Review in 2026',
+    description: 'Checklist covering screenshot guidelines, privacy policies, metadata accuracy, and test accounts.',
+    path: 'blog/how-to-pass-app-store-review-2026',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo App Store & Google Play Screenshot Generator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to create App Store and Google Play screenshots online',
+  description: 'Frame 1 to 5 screenshots at exact App Store and Google Play dimensions with headlines, zero watermark, and ZIP export.',
+  totalTime: 'PT3M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'App Store Screenshot Generator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'app store screenshot generator free, google play screenshot framer, iphone 6.9 screenshot 1320x2868, google play feature graphic 1024x500, no watermark app screenshot maker, aso character counter',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-amber-300 uppercase">Store listing kit</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">App Store &amp; Google Play Screenshot Framer</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Wrap up to 5 raw screenshots into pixel-accurate App Store 6.9&quot;/6.5&quot;, iPad 13&quot;, Android Phone, and Google Play Feature Graphic frames with custom
+              headlines, zero watermark, one-click ZIP export, and live ASO character counters.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-amber-300 uppercase">Zero watermark</p>
+                <p class="mt-2 text-sm font-semibold text-white">Full Store Resolution</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-amber-300 uppercase">Batch export</p>
+                <p class="mt-2 text-sm font-semibold text-white">Up to 5 Slides in ZIP</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-amber-300 uppercase">Built-in ASO</p>
+                <p class="mt-2 text-sm font-semibold text-white">iOS &amp; Play Counters</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#framer"
+                class="inline-flex items-center justify-center rounded-2xl bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+              >
+                Design screenshots
+              </a>
+              <a
+                href="#aso-counter"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-amber-300/60 hover:bg-white/5"
+              >
+                Open ASO metadata counter
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-amber-300 uppercase">Supported store presets</p>
+            <ul class="mt-6 space-y-3 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">iPhone 6.9&quot;</strong> — <code class="text-amber-200">1320 × 2868px</code> (App Store primary)
+              </li>
+              <li>
+                <strong class="text-white">iPhone 6.5&quot;</strong> — <code class="text-amber-200">1284 × 2778px</code> (App Store fallback)
+              </li>
+              <li>
+                <strong class="text-white">iPad Pro 13&quot;</strong> — <code class="text-amber-200">2064 × 2752px</code> (App Store tablet)
+              </li>
+              <li>
+                <strong class="text-white">Android Phone</strong> — <code class="text-amber-200">1080 × 1920px</code> (Google Play)
+              </li>
+              <li>
+                <strong class="text-white">Play Feature Graphic</strong> — <code class="text-amber-200">1024 × 500px</code> (Promo banner)
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="framer" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-amber-300 uppercase">Editor</p>
+            <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Frame &amp; copy controls</h2>
+
+            <div class="mt-6 space-y-5">
+              <div>
+                <div class="mb-2 flex items-center justify-between">
+                  <span class="text-xs font-semibold tracking-[0.2em] text-slate-200 uppercase">Slides (1–5)</span>
+                  <span id="ss-slide-count" class="text-xs text-slate-300">
+                    3 of 5 slides active
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="ss-slide-tabs" class="flex flex-wrap gap-2"></div>
+                  <button
+                    id="ss-add-slide-btn"
+                    type="button"
+                    class="rounded-xl border border-dashed border-amber-300/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/10"
+                  >
+                    + Add slide
+                  </button>
+                  <button
+                    id="ss-remove-slide-btn"
+                    type="button"
+                    class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-rose-300/50 hover:text-rose-200"
+                  >
+                    Remove slide
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="ss-preset-select" class="mb-1.5 block text-sm font-medium text-slate-200">
+                    Store preset
+                  </label>
+                  <select id="ss-preset-select" class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-300/60">
+                    <option value="iphone-69">iPhone 6.9&quot; (1320×2868)</option>
+                    <option value="iphone-65">iPhone 6.5&quot; (1284×2778)</option>
+                    <option value="ipad-13">iPad 13&quot; (2064×2752)</option>
+                    <option value="android-phone">Android Phone (1080×1920)</option>
+                    <option value="play-feature">Google Play Feature Graphic (1024×500)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="ss-frame-style" class="mb-1.5 block text-sm font-medium text-slate-200">
+                    Device frame style
+                  </label>
+                  <select id="ss-frame-style" class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-300/60">
+                    <option value="titanium">Titanium Dark Bezel</option>
+                    <option value="glass">Frosted Glass Ring</option>
+                    <option value="minimal">Borderless Rounded</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="ss-headline-input" class="mb-1.5 block text-sm font-medium text-slate-200">
+                  Slide headline
+                </label>
+                <input
+                  id="ss-headline-input"
+                  type="text"
+                  maxlength="60"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-300/60"
+                />
+              </div>
+
+              <div>
+                <label for="ss-subheadline-input" class="mb-1.5 block text-sm font-medium text-slate-200">
+                  Slide subheadline
+                </label>
+                <input
+                  id="ss-subheadline-input"
+                  type="text"
+                  maxlength="110"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-300/60"
+                />
+              </div>
+
+              <div>
+                <span class="mb-2 block text-sm font-medium text-slate-200">Background gradient</span>
+                <div id="ss-gradient-picker" class="grid grid-cols-6 gap-2">
+                  <button
+                    type="button"
+                    data-gradient="0"
+                    aria-label="Ocean Cyan gradient"
+                    class="h-10 rounded-xl border-2 border-white bg-linear-to-br from-slate-950 via-cyan-900 to-emerald-700"
+                  ></button>
+                  <button
+                    type="button"
+                    data-gradient="1"
+                    aria-label="Midnight Indigo gradient"
+                    class="h-10 rounded-xl border border-white/20 bg-linear-to-br from-slate-950 via-indigo-900 to-fuchsia-800"
+                  ></button>
+                  <button
+                    type="button"
+                    data-gradient="2"
+                    aria-label="Amber Dusk gradient"
+                    class="h-10 rounded-xl border border-white/20 bg-linear-to-br from-slate-950 via-amber-900 to-rose-800"
+                  ></button>
+                  <button
+                    type="button"
+                    data-gradient="3"
+                    aria-label="Emerald Night gradient"
+                    class="h-10 rounded-xl border border-white/20 bg-linear-to-br from-slate-950 via-emerald-900 to-teal-700"
+                  ></button>
+                  <button
+                    type="button"
+                    data-gradient="4"
+                    aria-label="Clean Slate gradient"
+                    class="h-10 rounded-xl border border-white/20 bg-linear-to-br from-slate-900 via-slate-800 to-slate-950"
+                  ></button>
+                  <button
+                    type="button"
+                    data-gradient="5"
+                    aria-label="Light Frost gradient"
+                    class="h-10 rounded-xl border border-white/20 bg-linear-to-br from-sky-100 via-white to-cyan-100"
+                  ></button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="ss-upload-input"
+                  class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-amber-300/45 bg-slate-950/70 px-4 py-5 text-center transition hover:border-amber-300"
+                >
+                  <span class="text-sm font-semibold text-white">Upload raw screenshot(s) (1–5 PNG/JPEG)</span>
+                  <span class="mt-1 text-xs text-slate-300">Single file replaces current slide; selecting multiple fills slides 1–5</span>
+                  <input id="ss-upload-input" type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" />
+                </label>
+              </div>
+
+              <div id="ss-error-box" class="hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <button
+                  id="ss-download-current"
+                  type="button"
+                  class="inline-flex items-center justify-center rounded-2xl border border-amber-300/45 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-100 transition hover:bg-amber-400/20"
+                >
+                  Download current PNG
+                </button>
+                <button
+                  id="ss-download-zip"
+                  type="button"
+                  class="inline-flex items-center justify-center rounded-2xl bg-amber-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-wait disabled:opacity-70"
+                >
+                  Download all slides (ZIP)
+                </button>
+              </div>
+              <p id="ss-export-status" class="text-xs text-emerald-300" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold tracking-[0.25em] text-amber-300 uppercase">Live preview</p>
+                <h2 class="mt-2 text-2xl font-bold text-white">Store canvas output</h2>
+              </div>
+              <span id="ss-dimensions-badge" class="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-amber-200">
+                1320 × 2868px
+              </span>
+            </div>
+
+            <div class="mt-6 flex min-h-[460px] items-center justify-center rounded-3xl border border-white/10 bg-slate-900/70 p-4">
+              <canvas
+                id="ss-preview-canvas"
+                width="660"
+                height="1434"
+                class="max-h-[480px] max-w-full rounded-2xl shadow-2xl"
+                aria-label="Framed App Store screenshot preview"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aso-counter" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-amber-300 uppercase">ASO Metadata Checker</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">App Store &amp; Google Play character counter</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Draft your store titles, subtitles, keywords, and descriptions with exact Apple App Store Connect and Google Play Console limits.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-8 lg:grid-cols-2">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-6 space-y-5">
+            <h3 class="text-xl font-bold text-white">Apple App Store Connect</h3>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-ios-name" class="font-medium text-slate-200">
+                  App Name
+                </label>
+                <span data-aso-counter="aso-ios-name" class="font-mono text-emerald-300">
+                  0 / 30 chars
+                </span>
+              </div>
+              <input
+                id="aso-ios-name"
+                data-aso-limit="30"
+                type="text"
+                placeholder="Capgo Live Updates"
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              />
+            </div>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-ios-subtitle" class="font-medium text-slate-200">
+                  Subtitle
+                </label>
+                <span data-aso-counter="aso-ios-subtitle" class="font-mono text-emerald-300">
+                  0 / 30 chars
+                </span>
+              </div>
+              <input
+                id="aso-ios-subtitle"
+                data-aso-limit="30"
+                type="text"
+                placeholder="Instant OTA app deployments"
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              />
+            </div>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-ios-keywords" class="font-medium text-slate-200">
+                  Keywords (comma-separated, no spaces)
+                </label>
+                <span data-aso-counter="aso-ios-keywords" class="font-mono text-emerald-300">
+                  0 / 100 chars
+                </span>
+              </div>
+              <input
+                id="aso-ios-keywords"
+                data-aso-limit="100"
+                type="text"
+                placeholder="capacitor,ota,deploy,mobile,release,update"
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              />
+            </div>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-ios-promo" class="font-medium text-slate-200">
+                  Promotional Text
+                </label>
+                <span data-aso-counter="aso-ios-promo" class="font-mono text-emerald-300">
+                  0 / 170 chars
+                </span>
+              </div>
+              <textarea
+                id="aso-ios-promo"
+                data-aso-limit="170"
+                rows="3"
+                placeholder="Highlight new seasonal features or promotions without a new binary submission."
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-6 space-y-5">
+            <h3 class="text-xl font-bold text-white">Google Play Console</h3>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-android-title" class="font-medium text-slate-200">
+                  App Title
+                </label>
+                <span data-aso-counter="aso-android-title" class="font-mono text-emerald-300">
+                  0 / 30 chars
+                </span>
+              </div>
+              <input
+                id="aso-android-title"
+                data-aso-limit="30"
+                type="text"
+                placeholder="Capgo Live Updates"
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              />
+            </div>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-android-short" class="font-medium text-slate-200">
+                  Short Description
+                </label>
+                <span data-aso-counter="aso-android-short" class="font-mono text-emerald-300">
+                  0 / 80 chars
+                </span>
+              </div>
+              <input
+                id="aso-android-short"
+                data-aso-limit="80"
+                type="text"
+                placeholder="Ship instant updates to your mobile users with automated rollbacks."
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              />
+            </div>
+
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <label for="aso-android-full" class="font-medium text-slate-200">
+                  Full Description
+                </label>
+                <span data-aso-counter="aso-android-full" class="font-mono text-emerald-300">
+                  0 / 4000 chars
+                </span>
+              </div>
+              <textarea
+                id="aso-android-full"
+                data-aso-limit="4000"
+                rows="7"
+                placeholder="Explain core benefits, supported workflows, and privacy commitments."
+                class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="amber"
+      toolSlug="app-store-screenshot-generator"
+      eyebrow="Ready to submit your build?"
+      title="Build and submit signed iOS & Android binaries with Capgo Native Build"
+      description="Your store screenshots and ASO copy are ready. Compile signed IPAs and AABs in the cloud and upload straight to TestFlight, App Store Connect, and Google Play without managing Mac build runners."
+      primaryLabel="Try Capgo Native Build"
+      primaryPath="native-build"
+      secondaryAction={{ label: 'Turn your web app into mobile', path: 'solutions/webapp-to-mobile' }}
+      highlights={['Cloud iOS & Android builds', 'Direct TestFlight & Play uploads', 'Zero local Xcode maintenance']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to create App Store & Google Play screenshots"
+      intro="Turn raw simulator captures into polished, store-ready visuals in four quick steps."
+      steps={howToSteps}
+    />
+
+    <ToolFaq items={faqItems} title="App Store screenshot generator FAQ" intro="Dimensions, privacy, watermark policy, and ASO metadata rules for iOS and Android." />
+
+    <ToolRelatedLinks title="Store listing and submission resources" links={relatedLinks} />
+
+    <ToolCatalog current="app-store-screenshot-generator" />
+    <ToolI18n messages={toolMessages} />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { createZipArchive, type ZipWriteEntry } from '@/lib/tools/zip'
+
+  const { t } = createToolTranslator({
+    slideLabel: 'Slide {index}',
+    uploadCount: '{count} of 5 slides active',
+    maxSlidesReached: 'Maximum of 5 slides reached.',
+    exportingZip: 'Rendering full-resolution frames…',
+    downloadedSingle: 'Downloaded {fileName} ({width}×{height}px, zero watermark).',
+    downloadedZip: 'Downloaded {fileName} with {count} full-resolution PNG frames.',
+    exportFailed: 'Could not export image. Please try again.',
+    invalidImage: 'Please upload a PNG, JPEG, or WebP screenshot.',
+    asoCounterOk: '{count} / {limit} chars',
+    asoCounterOver: '{count} / {limit} chars ({over} over limit)',
+    downloadAllBtn: 'Download all slides (ZIP)',
+    downloadCurrentBtn: 'Download current PNG',
+  })
+
+  interface StorePreset {
+    id: string
+    name: string
+    width: number
+    height: number
+    landscape?: boolean
+  }
+
+  interface GradientTheme {
+    stops: [string, string, string]
+    textColor: string
+    subColor: string
+  }
+
+  interface SlideState {
+    headline: string
+    subheadline: string
+    gradientIdx: number
+    frameStyle: 'titanium' | 'glass' | 'minimal'
+    image: CanvasImageSource | null
+  }
+
+  const PRESETS: Record<string, StorePreset> = {
+    'iphone-69': { id: 'iphone-69', name: 'iphone-6.9', width: 1320, height: 2868 },
+    'iphone-65': { id: 'iphone-65', name: 'iphone-6.5', width: 1284, height: 2778 },
+    'ipad-13': { id: 'ipad-13', name: 'ipad-13', width: 2064, height: 2752 },
+    'android-phone': { id: 'android-phone', name: 'android-phone', width: 1080, height: 1920 },
+    'play-feature': { id: 'play-feature', name: 'google-play-feature', width: 1024, height: 500, landscape: true },
+  }
+
+  const GRADIENTS: GradientTheme[] = [
+    { stops: ['#020617', '#164E63', '#047857'], textColor: '#FFFFFF', subColor: '#CBD5E1' },
+    { stops: ['#020617', '#312E81', '#86198F'], textColor: '#FFFFFF', subColor: '#E2E8F0' },
+    { stops: ['#0F172A', '#78350F', '#9F1239'], textColor: '#FFFFFF', subColor: '#FDE68A' },
+    { stops: ['#020617', '#064E3B', '#0F766E'], textColor: '#FFFFFF', subColor: '#A7F3D0' },
+    { stops: ['#0F172A', '#1E293B', '#020617'], textColor: '#FFFFFF', subColor: '#CBD5E1' },
+    { stops: ['#E0F2FE', '#FFFFFF', '#CFFAFE'], textColor: '#0F172A', subColor: '#334155' },
+  ]
+
+  function createMockScreenshot(accent: string, title: string): HTMLCanvasElement {
+    const c = document.createElement('canvas')
+    c.width = 600
+    c.height = 1280
+    const ctx = c.getContext('2d')
+    if (!ctx) return c
+    ctx.fillStyle = '#0F172A'
+    ctx.fillRect(0, 0, c.width, c.height)
+
+    ctx.fillStyle = '#1E293B'
+    ctx.beginPath()
+    ctx.roundRect(40, 110, 520, 220, 32)
+    ctx.fill()
+
+    ctx.fillStyle = accent
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif'
+    ctx.fillText(title, 76, 195)
+    ctx.fillStyle = '#CBD5E1'
+    ctx.font = '24px system-ui, -apple-system, sans-serif'
+    ctx.fillText('Drop your own screenshot to replace', 76, 250)
+
+    for (let i = 0; i < 4; i += 1) {
+      ctx.fillStyle = '#1E293B'
+      ctx.beginPath()
+      ctx.roundRect(40, 380 + i * 190, 520, 150, 28)
+      ctx.fill()
+      ctx.fillStyle = accent
+      ctx.beginPath()
+      ctx.arc(105, 455 + i * 190, 28, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = '#E2E8F0'
+      ctx.fillRect(160, 430 + i * 190, 260, 20)
+      ctx.fillStyle = '#64748B'
+      ctx.fillRect(160, 466 + i * 190, 180, 16)
+    }
+    return c
+  }
+
+  const slides: SlideState[] = [
+    {
+      headline: 'Ship updates in seconds',
+      subheadline: 'Deliver instant fixes and features to every user without waiting.',
+      gradientIdx: 0,
+      frameStyle: 'titanium',
+      image: createMockScreenshot('#22D3EE', 'Live Release Dashboard'),
+    },
+    {
+      headline: 'Built for mobile speed',
+      subheadline: 'Native performance and smooth transitions on iOS and Android.',
+      gradientIdx: 1,
+      frameStyle: 'titanium',
+      image: createMockScreenshot('#E879F9', 'Real-Time Analytics'),
+    },
+    {
+      headline: 'Zero-stress rollbacks',
+      subheadline: 'Automatic health checks keep every production release safe.',
+      gradientIdx: 3,
+      frameStyle: 'titanium',
+      image: createMockScreenshot('#34D399', 'Channel Rollout Control'),
+    },
+  ]
+
+  let activeSlideIdx = 0
+  let activePresetId = 'iphone-69'
+
+  const slideTabsEl = document.getElementById('ss-slide-tabs') as HTMLDivElement | null
+  const slideCountEl = document.getElementById('ss-slide-count') as HTMLSpanElement | null
+  const addSlideBtn = document.getElementById('ss-add-slide-btn') as HTMLButtonElement | null
+  const removeSlideBtn = document.getElementById('ss-remove-slide-btn') as HTMLButtonElement | null
+  const presetSelect = document.getElementById('ss-preset-select') as HTMLSelectElement | null
+  const frameStyleSelect = document.getElementById('ss-frame-style') as HTMLSelectElement | null
+  const headlineInput = document.getElementById('ss-headline-input') as HTMLInputElement | null
+  const subheadlineInput = document.getElementById('ss-subheadline-input') as HTMLInputElement | null
+  const gradientButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gradient]'))
+  const uploadInput = document.getElementById('ss-upload-input') as HTMLInputElement | null
+  const previewCanvas = document.getElementById('ss-preview-canvas') as HTMLCanvasElement | null
+  const dimensionsBadge = document.getElementById('ss-dimensions-badge') as HTMLSpanElement | null
+  const downloadCurrentBtn = document.getElementById('ss-download-current') as HTMLButtonElement | null
+  const downloadZipBtn = document.getElementById('ss-download-zip') as HTMLButtonElement | null
+  const exportStatus = document.getElementById('ss-export-status') as HTMLParagraphElement | null
+  const errorBox = document.getElementById('ss-error-box') as HTMLDivElement | null
+
+  function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const words = text.trim().split(/\s+/).filter(Boolean)
+    if (words.length === 0) return []
+    const lines: string[] = []
+    let current = words[0]
+    for (let i = 1; i < words.length; i += 1) {
+      const candidate = `${current} ${words[i]}`
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate
+      } else {
+        lines.push(current)
+        current = words[i]
+      }
+    }
+    lines.push(current)
+    return lines
+  }
+
+  function drawSlideToCanvas(canvas: HTMLCanvasElement, slide: SlideState, preset: StorePreset) {
+    const w = canvas.width
+    const h = canvas.height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const theme = GRADIENTS[slide.gradientIdx] ?? GRADIENTS[0]
+    const grad = ctx.createLinearGradient(0, 0, w, h)
+    grad.addColorStop(0, theme.stops[0])
+    grad.addColorStop(0.5, theme.stops[1])
+    grad.addColorStop(1, theme.stops[2])
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, w, h)
+
+    // Subtle top glow
+    const radial = ctx.createRadialGradient(w * 0.5, h * 0.15, w * 0.05, w * 0.5, h * 0.15, w * 0.65)
+    radial.addColorStop(0, 'rgba(255,255,255,0.12)')
+    radial.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = radial
+    ctx.fillRect(0, 0, w, h)
+
+    if (preset.landscape) {
+      // Feature graphic layout: text left, phone frame right
+      const padX = Math.round(w * 0.06)
+      const textMaxW = Math.round(w * 0.52)
+      ctx.textAlign = 'left'
+      ctx.fillStyle = theme.textColor
+      const hSize = Math.round(h * 0.11)
+      ctx.font = `700 ${hSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`
+      const hLines = wrapLines(ctx, slide.headline, textMaxW).slice(0, 2)
+      let y = Math.round(h * 0.34)
+      for (const line of hLines) {
+        ctx.fillText(line, padX, y)
+        y += Math.round(hSize * 1.18)
+      }
+
+      ctx.fillStyle = theme.subColor
+      const sSize = Math.round(h * 0.052)
+      ctx.font = `500 ${sSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`
+      const sLines = wrapLines(ctx, slide.subheadline, textMaxW).slice(0, 3)
+      y += Math.round(h * 0.02)
+      for (const line of sLines) {
+        ctx.fillText(line, padX, y)
+        y += Math.round(sSize * 1.35)
+      }
+
+      const phoneW = Math.round(w * 0.28)
+      const phoneH = Math.round(h * 1.15)
+      const phoneX = Math.round(w * 0.66)
+      const phoneY = Math.round(h * 0.12)
+      drawFramedPhone(ctx, slide, phoneX, phoneY, phoneW, phoneH)
+    } else {
+      // Portrait App Store / Play layout: centered text top, framed device below
+      const textMaxW = Math.round(w * 0.84)
+      ctx.textAlign = 'center'
+      ctx.fillStyle = theme.textColor
+      const hSize = Math.round(w * 0.076)
+      ctx.font = `700 ${hSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`
+      const hLines = wrapLines(ctx, slide.headline, textMaxW).slice(0, 2)
+      let y = Math.round(h * 0.105)
+      for (const line of hLines) {
+        ctx.fillText(line, w / 2, y)
+        y += Math.round(hSize * 1.18)
+      }
+
+      ctx.fillStyle = theme.subColor
+      const sSize = Math.round(w * 0.038)
+      ctx.font = `500 ${sSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`
+      const sLines = wrapLines(ctx, slide.subheadline, textMaxW).slice(0, 2)
+      y += Math.round(h * 0.012)
+      for (const line of sLines) {
+        ctx.fillText(line, w / 2, y)
+        y += Math.round(sSize * 1.32)
+      }
+
+      const phoneW = Math.round(w * (preset.id === 'ipad-13' ? 0.8 : 0.76))
+      const phoneH = Math.round(h * 0.72)
+      const phoneX = Math.round((w - phoneW) / 2)
+      const phoneY = Math.round(h * 0.245)
+      drawFramedPhone(ctx, slide, phoneX, phoneY, phoneW, phoneH)
+    }
+  }
+
+  function drawFramedPhone(ctx: CanvasRenderingContext2D, slide: SlideState, x: number, y: number, w: number, h: number) {
+    const outerRadius = Math.round(w * 0.11)
+    const bezel = slide.frameStyle === 'minimal' ? 0 : Math.round(w * 0.032)
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+    ctx.shadowBlur = Math.round(w * 0.08)
+    ctx.shadowOffsetY = Math.round(w * 0.04)
+
+    if (slide.frameStyle === 'titanium') {
+      ctx.fillStyle = '#0B1120'
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, outerRadius)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'
+      ctx.lineWidth = Math.max(2, Math.round(w * 0.008))
+      ctx.stroke()
+    } else if (slide.frameStyle === 'glass') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, outerRadius)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'
+      ctx.lineWidth = Math.max(2, Math.round(w * 0.006))
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    const sx = x + bezel
+    const sy = y + bezel
+    const sw = w - bezel * 2
+    const sh = h - bezel * 2
+    const innerRadius = Math.max(8, outerRadius - bezel)
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(sx, sy, sw, sh, innerRadius)
+    ctx.clip()
+
+    ctx.fillStyle = '#0F172A'
+    ctx.fillRect(sx, sy, sw, sh)
+
+    if (slide.image) {
+      const iw = slide.image instanceof HTMLImageElement ? slide.image.naturalWidth : (slide.image as HTMLCanvasElement).width
+      const ih = slide.image instanceof HTMLImageElement ? slide.image.naturalHeight : (slide.image as HTMLCanvasElement).height
+      if (iw > 0 && ih > 0) {
+        const scale = Math.max(sw / iw, sh / ih)
+        const dw = iw * scale
+        const dh = ih * scale
+        const dx = sx + (sw - dw) / 2
+        const dy = sy + (sh - dh) / 2
+        ctx.drawImage(slide.image, dx, dy, dw, dh)
+      }
+    }
+    ctx.restore()
+  }
+
+  function renderSlideTabs() {
+    if (slideTabsEl) {
+      slideTabsEl.replaceChildren(
+        ...slides.map((_, idx) => {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className =
+            idx === activeSlideIdx
+              ? 'rounded-xl border border-amber-400 bg-amber-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+              : 'rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-300/50'
+          btn.textContent = t('slideLabel', { index: idx + 1 })
+          btn.addEventListener('click', () => {
+            activeSlideIdx = idx
+            syncEditorFields()
+            renderSlideTabs()
+            renderPreview()
+          })
+          return btn
+        }),
+      )
+    }
+    if (slideCountEl) slideCountEl.textContent = t('uploadCount', { count: slides.length })
+    if (addSlideBtn) addSlideBtn.disabled = slides.length >= 5
+    if (removeSlideBtn) removeSlideBtn.disabled = slides.length <= 1
+  }
+
+  function syncEditorFields() {
+    const slide = slides[activeSlideIdx]
+    if (!slide) return
+    if (headlineInput) headlineInput.value = slide.headline
+    if (subheadlineInput) subheadlineInput.value = slide.subheadline
+    if (frameStyleSelect) frameStyleSelect.value = slide.frameStyle
+    for (const btn of gradientButtons) {
+      const idx = Number.parseInt(btn.dataset.gradient || '0', 10)
+      btn.classList.toggle('border-2', idx === slide.gradientIdx)
+      btn.classList.toggle('border-white', idx === slide.gradientIdx)
+      btn.classList.toggle('border-white/20', idx !== slide.gradientIdx)
+    }
+  }
+
+  function renderPreview() {
+    const preset = PRESETS[activePresetId] ?? PRESETS['iphone-69']
+    const slide = slides[activeSlideIdx]
+    if (!previewCanvas || !slide) return
+    const previewScale = Math.min(1, 720 / Math.max(preset.width, preset.height))
+    previewCanvas.width = Math.round(preset.width * previewScale)
+    previewCanvas.height = Math.round(preset.height * previewScale)
+    drawSlideToCanvas(previewCanvas, slide, preset)
+    if (dimensionsBadge) dimensionsBadge.textContent = `${preset.width} × ${preset.height}px`
+  }
+
+  function canvasToPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('PNG encode failed'))
+          return
+        }
+        blob
+          .arrayBuffer()
+          .then((buf) => resolve(new Uint8Array(buf)))
+          .catch(reject)
+      }, 'image/png')
+    })
+  }
+
+  async function renderFullResPng(slide: SlideState, preset: StorePreset): Promise<Uint8Array> {
+    const offscreen = document.createElement('canvas')
+    offscreen.width = preset.width
+    offscreen.height = preset.height
+    drawSlideToCanvas(offscreen, slide, preset)
+    return canvasToPng(offscreen)
+  }
+
+  function triggerDownload(bytes: Uint8Array, fileName: string, mimeType: string) {
+    const blob = new Blob([bytes as BlobPart], { type: mimeType })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function loadImageFile(file: File): Promise<HTMLImageElement> {
+    const url = URL.createObjectURL(file)
+    try {
+      const img = new Image()
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve()
+        img.onerror = () => reject(new Error('Invalid image'))
+        img.src = url
+      })
+      return img
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  addSlideBtn?.addEventListener('click', () => {
+    if (slides.length >= 5) return
+    slides.push({
+      headline: `Highlight feature ${slides.length + 1}`,
+      subheadline: 'Show users the exact moment your app saves them time.',
+      gradientIdx: slides.length % GRADIENTS.length,
+      frameStyle: slides[activeSlideIdx]?.frameStyle ?? 'titanium',
+      image: createMockScreenshot('#38BDF8', `Feature Preview ${slides.length + 1}`),
+    })
+    activeSlideIdx = slides.length - 1
+    syncEditorFields()
+    renderSlideTabs()
+    renderPreview()
+  })
+
+  removeSlideBtn?.addEventListener('click', () => {
+    if (slides.length <= 1) return
+    slides.splice(activeSlideIdx, 1)
+    activeSlideIdx = Math.min(activeSlideIdx, slides.length - 1)
+    syncEditorFields()
+    renderSlideTabs()
+    renderPreview()
+  })
+
+  presetSelect?.addEventListener('change', () => {
+    activePresetId = presetSelect.value
+    renderPreview()
+  })
+
+  frameStyleSelect?.addEventListener('change', () => {
+    const val = frameStyleSelect.value
+    if (val === 'titanium' || val === 'glass' || val === 'minimal') {
+      slides[activeSlideIdx].frameStyle = val
+      renderPreview()
+    }
+  })
+
+  headlineInput?.addEventListener('input', () => {
+    slides[activeSlideIdx].headline = headlineInput.value
+    renderPreview()
+  })
+
+  subheadlineInput?.addEventListener('input', () => {
+    slides[activeSlideIdx].subheadline = subheadlineInput.value
+    renderPreview()
+  })
+
+  for (const btn of gradientButtons) {
+    btn.addEventListener('click', () => {
+      slides[activeSlideIdx].gradientIdx = Number.parseInt(btn.dataset.gradient || '0', 10)
+      syncEditorFields()
+      renderPreview()
+    })
+  }
+
+  uploadInput?.addEventListener('change', async () => {
+    const files = Array.from(uploadInput.files ?? []).slice(0, 5)
+    if (files.length === 0) return
+    errorBox?.classList.add('hidden')
+    try {
+      if (files.length === 1) {
+        slides[activeSlideIdx].image = await loadImageFile(files[0])
+      } else {
+        for (let i = 0; i < files.length; i += 1) {
+          const img = await loadImageFile(files[i])
+          if (i < slides.length) {
+            slides[i].image = img
+          } else {
+            slides.push({
+              headline: `Feature highlight ${i + 1}`,
+              subheadline: 'Built for speed and clarity on every device.',
+              gradientIdx: i % GRADIENTS.length,
+              frameStyle: slides[0]?.frameStyle ?? 'titanium',
+              image: img,
+            })
+          }
+        }
+        activeSlideIdx = 0
+      }
+      syncEditorFields()
+      renderSlideTabs()
+      renderPreview()
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = t('invalidImage')
+        errorBox.classList.remove('hidden')
+      }
+    } finally {
+      uploadInput.value = ''
+    }
+  })
+
+  downloadCurrentBtn?.addEventListener('click', async () => {
+    const preset = PRESETS[activePresetId] ?? PRESETS['iphone-69']
+    const slide = slides[activeSlideIdx]
+    if (!slide) return
+    errorBox?.classList.add('hidden')
+    try {
+      const pngBytes = await renderFullResPng(slide, preset)
+      const fileName = `${preset.name}-slide-${activeSlideIdx + 1}.png`
+      triggerDownload(pngBytes, fileName, 'image/png')
+      if (exportStatus) {
+        exportStatus.textContent = t('downloadedSingle', { fileName, width: preset.width, height: preset.height })
+      }
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = t('exportFailed')
+        errorBox.classList.remove('hidden')
+      }
+    }
+  })
+
+  downloadZipBtn?.addEventListener('click', async () => {
+    if (!downloadZipBtn || downloadZipBtn.disabled) return
+    const preset = PRESETS[activePresetId] ?? PRESETS['iphone-69']
+    downloadZipBtn.disabled = true
+    downloadZipBtn.textContent = t('exportingZip')
+    errorBox?.classList.add('hidden')
+
+    try {
+      const entries: ZipWriteEntry[] = []
+      for (let i = 0; i < slides.length; i += 1) {
+        const pngBytes = await renderFullResPng(slides[i], preset)
+        entries.push({
+          name: `${preset.name}-slide-${i + 1}.png`,
+          data: pngBytes,
+        })
+      }
+      const zipBytes = createZipArchive(entries)
+      const zipName = `capgo-${preset.name}-screenshots.zip`
+      triggerDownload(zipBytes, zipName, 'application/zip')
+      if (exportStatus) {
+        exportStatus.textContent = t('downloadedZip', { fileName: zipName, count: entries.length })
+      }
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = t('exportFailed')
+        errorBox.classList.remove('hidden')
+      }
+    } finally {
+      downloadZipBtn.disabled = false
+      downloadZipBtn.textContent = t('downloadAllBtn')
+    }
+  })
+
+  // ASO character counters
+  const asoInputs = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-aso-limit]'))
+  for (const input of asoInputs) {
+    const updateCounter = () => {
+      const limit = Number.parseInt(input.dataset.asoLimit || '30', 10)
+      const count = input.value.length
+      const counter = document.querySelector<HTMLSpanElement>(`[data-aso-counter="${input.id}"]`)
+      if (!counter) return
+      if (count > limit) {
+        counter.className = 'font-mono text-rose-300 font-semibold'
+        counter.textContent = t('asoCounterOver', { count, limit, over: count - limit })
+      } else if (count >= Math.round(limit * 0.85)) {
+        counter.className = 'font-mono text-amber-300'
+        counter.textContent = t('asoCounterOk', { count, limit })
+      } else {
+        counter.className = 'font-mono text-emerald-300'
+        counter.textContent = t('asoCounterOk', { count, limit })
+      }
+    }
+    input.addEventListener('input', updateCounter)
+    updateCounter()
+  }
+
+  syncEditorFields()
+  renderSlideTabs()
+  renderPreview()
+</script>
