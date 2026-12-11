@@ -51,11 +51,11 @@ Your Apple ID email, password, and 2FA code are handled **only on your computer*
 Verify your connected iPhone is detected:
 
 ```bash
-npx @capgo/cli@latest build ios devices
+bunx @capgo/cli@latest build ios devices
 ```
 
 <Aside type="tip" title="Open-source re-signing helper">
-The CLI automatically resolves the native `@capgo/cli-ios-resign-<platform>-<arch>` helper when installed globally or as an optional dependency. If you run via `npx` and want to pre-install the helper once, install the package for your OS and CPU:
+The CLI automatically resolves the native `@capgo/cli-ios-resign-<platform>-<arch>` helper when installed globally or as an optional dependency. If you want to pre-install the helper once, install the package for your OS and CPU:
 
 | Platform | Package |
 | --- | --- |
@@ -71,7 +71,7 @@ The CLI automatically resolves the native `@capgo/cli-ios-resign-<platform>-<arc
 Run a single command — no `.p12`, `.mobileprovision`, or App Store Connect API key needed:
 
 ```bash
-npx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install
+bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install
 ```
 
 If multiple iPhones are connected, pass `--udid <UDID>` (from `build ios devices`).
@@ -80,10 +80,10 @@ To download and install a previously completed unsigned cloud build later, or to
 
 ```bash
 # Install from a finished unsigned cloud build job
-npx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
+bunx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
 
 # Re-sign an unsigned IPA locally and save the signed IPA to disk
-npx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa
+bunx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa
 ```
 
 ### 3. Renewing 7-day free signatures
@@ -92,10 +92,10 @@ Apple limits free Personal Team signatures to **7 days**, **3 active sideloaded 
 
 ```bash
 # Check expiration dates of tracked free-Apple-ID installs
-npx @capgo/cli@latest build ios refresh --list
+bunx @capgo/cli@latest build ios refresh --list
 
 # Re-sign and re-install apps expiring within 48 hours (or pass --all)
-npx @capgo/cli@latest build ios refresh
+bunx @capgo/cli@latest build ios refresh
 ```
 
 <Aside type="note" title="When you need a paid Apple Developer account ($99/yr)">

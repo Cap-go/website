@@ -239,7 +239,7 @@ Local iOS IPA re-signing and USB/Wi-Fi device installation using a free or paid 
 #### <a id="build-ios-devices"></a> 🔹 **Devices**
 
 ```bash
-npx @capgo/cli@latest build ios devices
+bunx @capgo/cli@latest build ios devices
 ```
 
 List iOS devices visible to this machine over USB or Wi-Fi syncing (`usbmuxd`).
@@ -253,7 +253,7 @@ List iOS devices visible to this machine over USB or Wi-Fi syncing (`usbmuxd`).
 #### <a id="build-ios-install"></a> 🔹 **Install**
 
 ```bash
-npx @capgo/cli@latest build ios install [ipaPath]
+bunx @capgo/cli@latest build ios install [ipaPath]
 ```
 
 Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID (free Personal Team or paid Apple Developer account) and install it onto a connected iPhone over USB or Wi-Fi.
@@ -262,10 +262,10 @@ Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID (free Per
 
 ```bash
 # Install from a Capgo unsigned cloud build job
-npx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
+bunx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
 
 # Install a local .ipa file
-npx @capgo/cli@latest build ios install ./App.ipa --apple-id you@icloud.com
+bunx @capgo/cli@latest build ios install ./App.ipa --apple-id you@icloud.com
 ```
 
 **Options:**
@@ -288,7 +288,7 @@ npx @capgo/cli@latest build ios install ./App.ipa --apple-id you@icloud.com
 #### <a id="build-ios-resign"></a> 🔹 **Resign**
 
 ```bash
-npx @capgo/cli@latest build ios resign <ipaPath> --output <file>
+bunx @capgo/cli@latest build ios resign <ipaPath> --output <file>
 ```
 
 Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID and write the signed `.ipa` to disk without installing.
@@ -296,7 +296,7 @@ Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID and write
 **Example:**
 
 ```bash
-npx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa --apple-id you@icloud.com
+bunx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa --apple-id you@icloud.com
 ```
 
 **Options:**
@@ -316,7 +316,7 @@ npx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa --ap
 #### <a id="build-ios-refresh"></a> 🔹 **Refresh**
 
 ```bash
-npx @capgo/cli@latest build ios refresh
+bunx @capgo/cli@latest build ios refresh
 ```
 
 List tracked free-Apple-ID iOS installs on this machine and re-sign + re-install apps expiring within 48 hours (or all tracked apps with `--all`) over USB or Wi-Fi.
@@ -324,9 +324,9 @@ List tracked free-Apple-ID iOS installs on this machine and re-sign + re-install
 **Examples:**
 
 ```bash
-npx @capgo/cli@latest build ios refresh --list
-npx @capgo/cli@latest build ios refresh
-npx @capgo/cli@latest build ios refresh --bundle-id com.example.app
+bunx @capgo/cli@latest build ios refresh --list
+bunx @capgo/cli@latest build ios refresh
+bunx @capgo/cli@latest build ios refresh --bundle-id com.example.app
 ```
 
 **Options:**
