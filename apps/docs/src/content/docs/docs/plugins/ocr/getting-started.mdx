@@ -1,0 +1,126 @@
+---
+title: "Getting Started — Capacitor OCR Plugin Setup"
+description: "Install @capgo/capacitor-ocr, configure optional Android ML Kit non-Latin scripts, and extract text, lines, and bounding boxes offline on iOS and Android."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-ocr` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-ocr
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+Uses Apple's built-in `Vision` framework (`VNRecognizeTextRequest`) on iOS 16+. No extra `Info.plist` keys or third-party pods are needed beyond whatever permission your app uses to capture or pick the source image.
+
+### Android
+
+The plugin bundles Google ML Kit Latin text recognition (`com.google.mlkit:text-recognition:16.0.1`), which is 16 KB memory page-size compliant for Android 15+.
+
+To recognize **Chinese**, **Devanagari**, **Japanese**, or **Korean** scripts on Android, add the matching optional ML Kit artifact to `android/app/build.gradle`:
+
+```groovy
+dependencies {
+    // Add only the non-Latin scripts your app requires:
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-japanese:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
+}
+```
+
+Then pass `script: 'japanese'` (or `'chinese'`, `'devanagari'`, `'korean'`) to `Ocr.recognizeText()`.
+
+### Web
+
+On Web, `Ocr.isSupported()` resolves to `{ supported: false }`, `Ocr.getSupportedLanguages()` resolves to `{ languages: [] }`, and `Ocr.recognizeText()` rejects with an unimplemented error so your app can branch cleanly.
+
+## Import
+
+```typescript
+import { Ocr } from '@capgo/capacitor-ocr';
+```
+
+## Quick Start
+
+```typescript
+import { Ocr } from '@capgo/capacitor-ocr';
+
+const { supported } = await Ocr.isSupported();
+if (supported) {
+  const result = await Ocr.recognizeText({
+    path: '/path/to/photo.jpg',
+    recognitionLevel: 'accurate',
+    languages: ['en-US'],
+    usesLanguageCorrection: true,
+    script: 'latin',
+  });
+
+  console.log('Full text:', result.text);
+
+  for (const block of result.blocks) {
+    for (const line of block.lines) {
+      console.log(line.text, line.confidence, line.boundingBox);
+    }
+  }
+}
+```
+
+## Recognize Text from Base64
+
+Both raw Base64 strings and `data:image/...;base64,...` data URIs are supported (if both `path` and `base64` are passed, `base64` takes precedence):
+
+```typescript
+import { Ocr } from '@capgo/capacitor-ocr';
+
+const result = await Ocr.recognizeText({
+  base64: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ...',
+});
+```
+
+## Machine-Readable Zones, Serial Numbers & SKUs
+
+Set `usesLanguageCorrection: false` on iOS when reading passport machine-readable zones, serial numbers, IBANs, or license plates so Apple Vision does not autocorrect uppercase codes into dictionary words:
+
+```typescript
+import { Ocr } from '@capgo/capacitor-ocr';
+
+const { blocks } = await Ocr.recognizeText({
+  path: imagePath,
+  recognitionLevel: 'accurate',
+  usesLanguageCorrection: false,
+  languages: ['en-US'],
+});
+```
+
+## Query Supported Languages
+
+```typescript
+const { languages } = await Ocr.getSupportedLanguages({
+  recognitionLevel: 'accurate',
+});
+console.log('Supported BCP-47 languages:', languages);
+```
+
+## Migration
+
+Migrating from `@capacitor-mlkit/text-recognition`? See the [Migration & Comparison Guide](/migrate/capacitor-ocr/).

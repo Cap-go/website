@@ -1,0 +1,89 @@
+---
+title: "Getting Started — Capacitor Badge Plugin Setup"
+description: "Install @capgo/capacitor-badge, configure persist and autoClear options, request notification badge permissions, and update app icon counts."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-badge` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-badge
+bunx cap sync
+```
+
+## Configuration
+
+Configure `persist` and `autoClear` in `capacitor.config.ts`:
+
+```typescript
+/// <reference types="@capgo/capacitor-badge" />
+
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.example.app',
+  appName: 'Example App',
+  plugins: {
+    Badge: {
+      persist: true,
+      autoClear: false,
+    },
+  },
+};
+
+export default config;
+```
+
+## Import
+
+```typescript
+import { Badge } from '@capgo/capacitor-badge';
+```
+
+## Quick Start
+
+```typescript
+import { Badge } from '@capgo/capacitor-badge';
+
+const { isSupported } = await Badge.isSupported();
+if (isSupported) {
+  const status = await Badge.checkPermissions();
+  if (status.display !== 'granted') {
+    await Badge.requestPermissions();
+  }
+
+  await Badge.set({ count: 5 });
+  await Badge.increase(); // 6
+  await Badge.decrease(); // 5
+
+  const { count } = await Badge.get();
+  console.log('Current badge count:', count);
+
+  await Badge.clear(); // 0
+}
+```
+
+## Platform Notes
+
+- **iOS:** Requires iOS 16+. Uses `UNUserNotificationCenter.current().setBadgeCount(_:withCompletionHandler:)`. Call `Badge.requestPermissions()` before setting a badge count so iOS authorizes badge display.
+- **Android:** App icon badge rendering depends on the active home screen launcher. Direct launcher badge updates are supported on Samsung One UI, Huawei, Honor, Sony, HTC, OPPO/ColorOS, Vivo, ASUS, Nova, Apex, LG, and ZUK, alongside an Android 8+ badge-enabled notification channel. On Android 13+ (API 33+), `Badge.requestPermissions()` prompts for `POST_NOTIFICATIONS`.
+- **Web:** Uses the Web App Badging API (`navigator.setAppBadge` / `navigator.clearAppBadge`) in supported installed PWAs and persists counts in `localStorage` when `persist` is enabled.
+
+## Migration
+
+Migrating from `@capawesome/capacitor-badge`? See the [Migration & Comparison Guide](/migrate/capacitor-badge/).

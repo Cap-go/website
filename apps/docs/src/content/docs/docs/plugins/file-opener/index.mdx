@@ -1,0 +1,48 @@
+---
+title: "Capacitor File Opener Plugin — Open PDF, DOCX & Local Files"
+description: "Open local PDFs, documents, images, videos, and APKs with iOS QuickLook and Android FileProvider or system app chooser in Capacitor 9."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Open local PDFs, documents, images, videos, archives, and APKs in the default native viewer or app chooser on iOS, Android, and Web"
+  image:
+    file: ~public/icons/plugins/file-opener.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/file-opener/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-file-opener/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-file-opener` opens local files from your Capacitor 9 app using each platform's native viewer or app chooser:
+
+- **iOS QuickLook & Open In:** Presents files via `UIDocumentInteractionController` and `QuickLook` with automatic Uniform Type Identifier resolution (`UniformTypeIdentifiers`), automatic fallback to the "Open In" options menu when QuickLook cannot preview a file, and custom iPad popover anchoring via `chooserPosition`.
+- **Android FileProvider & Intent Chooser:** Converts `file://` URLs and filesystem paths into secure `content://` URIs via `androidx.core.content.FileProvider` (`FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK`), infers MIME types automatically via `MimeTypeMap`, and launches either `Intent.ACTION_VIEW` directly or `Intent.createChooser`.
+- **Web Support:** Opens HTTP(S), `blob:`, and `data:` URLs in a new browser tab and rejects clearly if popups are blocked.
+
+> Migrating from `@capacitor-community/file-opener`? See the [Migration & Comparison Guide](/migrate/capacitor-file-opener/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Native QuickLook preview + "Open In" menu (`UIDocumentInteractionController`), supports iPad `chooserPosition` |
+| Android | Yes | Secure `FileProvider` `content://` URIs, auto MIME detection, `ACTION_VIEW` or `createChooser` |
+| Web | Yes | Opens HTTP(S), `blob:`, and `data:` URLs in a new browser tab via `window.open` |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `open(options)` | Open a local file (or URL on Web) with `filePath`, optional `contentType`, `openWithDefault` (default `true`), and iOS `chooserPosition`. |
+| `getPluginVersion()` | Return the native or web plugin version string. |
