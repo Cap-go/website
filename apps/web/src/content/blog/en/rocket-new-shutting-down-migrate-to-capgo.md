@@ -121,12 +121,13 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository after `git pull` and `npm install`, so you build the latest code the assistant pushed to GitHub, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
 
 Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
 
 ```bash
-# local only: log in first if this computer is not logged in yet
+# local only: get the latest code from GitHub, then log in if this computer is not logged in yet
+git pull
 npx @capgo/cli@latest login
 # 1. Run the mobile static build from Step 4 (it writes the webDir folder)
 # 2. Upload that folder to the production channel

@@ -118,12 +118,13 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository after `npm install`, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository after `git pull` and `npm install`, so you build the latest code the assistant pushed to GitHub, or ask the assistant to run them in a new cloud terminal session after `capgo_terminal_git_pull` and `npm install`, because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
 ```bash
-# local only: log in first if this computer is not logged in yet
+# local only: get the latest code from GitHub, then log in if this computer is not logged in yet
+git pull
 npx @capgo/cli@latest login
 npm run build
 # once, before the first upload: create the production channel and make it the default
