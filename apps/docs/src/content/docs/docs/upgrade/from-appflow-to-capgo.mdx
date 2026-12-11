@@ -7,7 +7,49 @@ sidebar:
 
 > 🚦 Ionic announced that AppFlow’s commercial products—including Live Updates—are winding down. Existing projects can run until **31 December 2027**, but no new customers are accepted and no new features are planned. This guide walks you through the actions required to migrate to Capgo and highlights the native automation you gain.
 
-## Migration overview
+## Automated migration (Recommended)
+
+Start with the Capgo CLI migration command inside your Capacitor project. It runs in **safe dry-run mode by default** and never modifies files or creates remote channels until you opt in with `--apply`.
+
+```bash
+# 1. Safe dry-run preview (no files or channels modified)
+npx @capgo/cli@latest migrate appflow
+
+# 2. Apply safe CapacitorUpdater config updates and create missing channels
+npx @capgo/cli@latest migrate appflow --apply --create-channels
+
+# Optional: inspect a monorepo subfolder and an Appflow export archive (.zip or .json)
+npx @capgo/cli@latest migrate appflow --dir ./apps/mobile --export ./appflow-export.zip
+
+# Optional: output a machine-readable JSON migration plan for CI or AI agents
+npx @capgo/cli@latest migrate appflow --json
+```
+
+### What `migrate appflow` detects and generates
+
+- **Packages:** detects `cordova-plugin-ionic`, `@capacitor/live-updates`, `@ionic/appflow`, and `@ionic-enterprise/*` in `package.json`.
+- **Project configuration:** reads Live Updates settings (`appId`, `channel`, `updateMethod`, `maxVersions`, `minBackgroundDuration`, `strategy`, signing keys) from `capacitor.config.{ts,js,json}`, `ionic.config.json`, and `config.xml`.
+- **Appflow exports (`--export`):** parses an Appflow organization or app export (`.zip` or `.json`) to surface apps, channels, environment variable and secret key names, native configs, and store destinations.
+- **Config diff & channel creation:** previews a unified diff for `plugins.CapacitorUpdater` in `capacitor.config.*`, writes safe updates with `--apply`, and creates missing channels in Capgo with `--apply --create-channels` (preserving existing channel configuration).
+- **Replacement CI commands & checklist:** prints drop-in Capgo CLI commands for live update uploads, iOS/Android cloud builds, signing credential import, and channel creation.
+
+### Common flags
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `--dir <path>` | `string` | Project directory to inspect (defaults to current working directory) |
+| `--export <path>` | `string` | Path to an Ionic Appflow organization/app export (`.zip` or `.json`) |
+| `--dry-run` | `boolean` | Preview detected changes without modifying files or creating channels (default) |
+| `--apply` | `boolean` | Apply safe `CapacitorUpdater` config updates to `capacitor.config.*` |
+| `--create-channels` | `boolean` | Create discovered channels in Capgo when logged in (requires `--apply`) |
+| `--app-id <appId>` | `string` | Override the Capgo app ID (e.g. `com.example.app`) |
+| `-a, --apikey <apikey>` | `string` | API key for non-interactive or CI runs |
+| `--api-host <apiHost>` | `string` | Custom API host URL (for self-hosting) |
+| `--json` | `boolean` | Output the full migration report as JSON |
+
+See the full [CLI `migrate` reference](/docs/cli/reference/migrate/) for detailed usage notes, or continue below for the step-by-step manual walkthrough.
+
+## Migration overview (Manual walkthrough)
 
 Capgo handles channels, bundle retention, rollbacks, analytics, and CLI uploads for you. Migration boils down to installing the plugin, calling `CapacitorUpdater.notifyAppReady()`, and—if desired—configuring optional manual controls. The sections below walk through each task directly.
 
