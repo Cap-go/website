@@ -1588,6 +1588,9 @@ const messages = {
   pricing_prepaid_no_subscription_required: 'No subscription required.',
   pricing_credits_cover_usage:
     'Buy prepaid credits without a subscription. Credits are valid for 12 months; your cost depends on usage. Top up when needed, or use credits on top of a plan when you exceed included limits.',
+  pricing_credits_all_usage: 'All usage',
+  credits_terminal_usage_info: 'Cloud terminal minutes beyond your plan allowance (or without a plan) are billed per minute from credits.',
+  cloud_terminal: 'Cloud Terminal',
   pricing_calculator_best_fit: 'Best fit',
   pricing_calculator_choose_plan: 'Plan',
   pricing_calculator_credits_only_note: 'No plan: all usage is paid with credits.',
@@ -3471,6 +3474,7 @@ const messages = {
   per_gib_month: 'per GiB-month',
   per_1k_users: 'per 1k users',
   credits_mau_pricing_info: '1k users means 1,000 monthly active users. Charges are rounded up to your billing unit, which may be one user or a group of users.',
+  per_minute: 'per minute',
   per_unit: 'per unit',
   perfect_for: 'Perfect for',
   perishable_goods: 'The supply of Goods which according to their nature are not suitable to be returned, deteriorate rapidly or where the date of expiry is over.',
