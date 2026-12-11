@@ -1,0 +1,731 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { PRIVACY_API_CATEGORIES, PRIVACY_SDK_PRESETS } from '@/lib/tools/privacyManifest'
+
+const title = 'iOS Privacy Manifest Generator: Build PrivacyInfo.xcprivacy'
+const description = 'Generate and validate Apple PrivacyInfo.xcprivacy files with Required Reason API codes and quick presets for Capacitor, Firebase, AdMob, Stripe, and Sentry.'
+
+const i18nMessages: Record<string, string> = {
+  copyXml: 'Copy XML',
+  copied: 'Copied',
+  downloadXml: 'Download PrivacyInfo.xcprivacy',
+  validatePass: 'Valid PrivacyInfo.xcprivacy manifest ({apis} API categories, {domains} tracking domains, {dataTypes} data types).',
+  validateFail: 'Validation found {count} issue(s):',
+  resetDone: 'Cleared all selections.',
+  presetApplied: 'Updated selections from active SDK presets.',
+}
+
+const faqItems = [
+  {
+    question: 'Why does App Store Connect reject builds with ITMS-91053?',
+    answer:
+      'Apple requires every iOS app (and third-party SDK) that calls Required Reason APIs—such as UserDefaults, File Timestamp, System Boot Time, Disk Space, or Active Keyboards—to declare approved reason codes in a PrivacyInfo.xcprivacy manifest. Missing declarations trigger ITMS-91053 on upload.',
+  },
+  {
+    question: 'Where do I place PrivacyInfo.xcprivacy in a Capacitor or Xcode project?',
+    answer:
+      'Place PrivacyInfo.xcprivacy inside ios/App/App/PrivacyInfo.xcprivacy and add it to the App target in Xcode (Copy Bundle Resources). For Swift Packages or CocoaPods plugins, include it as a resource bundle so Xcode merges it into the final archive.',
+  },
+  {
+    question: 'Do Capacitor apps need NSPrivacyAccessedAPICategoryUserDefaults (CA92.1)?',
+    answer:
+      'Yes, almost every Capacitor app uses UserDefaults via Capacitor Preferences, WebView settings, or native plugins. Declaring NSPrivacyAccessedAPICategoryUserDefaults with reason CA92.1 covers standard same-app preferences access.',
+  },
+  {
+    question: 'What should I set for NSPrivacyTracking and NSPrivacyTrackingDomains?',
+    answer:
+      "Set NSPrivacyTracking to true only if your app or an embedded SDK (such as AdMob or AppsFlyer) tracks users across apps and websites as defined by Apple's App Tracking Transparency policy. List the bare hostnames (without https://) of tracking endpoints in NSPrivacyTrackingDomains.",
+  },
+  {
+    question: 'Can I validate an existing PrivacyInfo.xcprivacy file here?',
+    answer:
+      "Yes. Switch to the Validate XML tab, paste your existing PrivacyInfo.xcprivacy contents, and run the validator to verify all four required top-level keys and check every Required Reason API code against Apple's official allowlist.",
+  },
+  {
+    question: 'How does Xcode aggregate multiple PrivacyInfo.xcprivacy files?',
+    answer:
+      "When you create an Archive in Xcode, Xcode automatically merges your app's PrivacyInfo.xcprivacy with the manifests bundled inside third-party frameworks and plugins to produce a unified Privacy Report.",
+  },
+]
+
+const howToSteps = [
+  {
+    name: 'Select SDK quick-presets for your stack',
+    text: 'Toggle presets such as Capacitor Core, Capacitor Preferences, Firebase, AdMob, Stripe, Sentry, or AppsFlyer to pre-populate their official Required Reason API codes.',
+  },
+  {
+    name: 'Fine-tune Required Reason API codes and tracking',
+    text: 'Check or uncheck specific Apple reason codes (CA92.1, C617.1, 35F9.1, E174.1, and more) and declare NSPrivacyTracking and any tracking domains.',
+  },
+  {
+    name: 'Download or copy PrivacyInfo.xcprivacy',
+    text: 'Inspect the live XML preview, download PrivacyInfo.xcprivacy, and add it to ios/App/App/PrivacyInfo.xcprivacy in your Xcode target.',
+  },
+  {
+    name: 'Validate before archiving for App Store Connect',
+    text: 'Paste any edited manifest into the Validator tab to verify every top-level key and Apple reason code before uploading your build.',
+  },
+]
+
+const xcodePlacementSnippet = `# Copy downloaded manifest into your Capacitor iOS project
+cp ~/Downloads/PrivacyInfo.xcprivacy ios/App/App/PrivacyInfo.xcprivacy
+
+# Sync Capacitor native plugins and verify your project
+bunx cap sync ios
+
+# Build and upload to TestFlight with Capgo Native Build
+bunx @capgo/cli@latest build ios`
+
+const relatedLinks = [
+  {
+    title: 'Explore Capgo Capacitor plugins',
+    description: 'Maintained open-source Capacitor plugins updated for Apple Privacy Manifests and modern iOS SDK requirements.',
+    path: 'plugins',
+  },
+  {
+    title: 'How to pass App Store review in 2026',
+    description: 'Checklist covering Privacy Manifests, ITMS-91053, permission strings, and Apple review guidelines.',
+    path: 'blog/how-to-pass-app-store-review-2026',
+  },
+  {
+    title: 'Capgo Native Build',
+    description: 'Compile signed iOS IPAs with your PrivacyInfo.xcprivacy and submit to TestFlight without a local Mac.',
+    path: 'native-build',
+  },
+  {
+    title: 'iOS Cloud Build docs',
+    description: 'Configure your iOS project, entitlements, and provisioning profile for automated cloud archives.',
+    path: 'docs/builder/ios',
+  },
+  {
+    title: 'iOS Provisioning Profile Inspector',
+    description: 'Inspect entitlements, Bundle ID, Team ID, and expiry on your .mobileprovision file before submission.',
+    path: 'tools/ios-provisioning-profile-inspector',
+  },
+  {
+    title: 'Universal Links & App Links Validator',
+    description: 'Validate your iOS AASA and Android assetlinks.json endpoints before submitting to the stores.',
+    path: 'tools/deep-link-validator',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo iOS Privacy Manifest Generator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to generate an iOS PrivacyInfo.xcprivacy manifest',
+  description: 'Select SDK presets and Required Reason API codes, download PrivacyInfo.xcprivacy, and validate it before App Store submission.',
+  totalTime: 'PT2M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'iOS Privacy Manifest Generator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'privacyinfo.xcprivacy generator, ios privacy manifest generator, itms-91053 fix, required reason api codes, capacitor privacy manifest, nsprivacyaccessedapitypes validator, apple privacy manifest online',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <ToolI18n messages={i18nMessages} />
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-fuchsia-300 uppercase">App Store compliance</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">iOS Privacy Manifest Generator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Build an App Store-ready <code class="text-fuchsia-200">PrivacyInfo.xcprivacy</code> file in seconds and fix <code class="text-fuchsia-200">ITMS-91053</code>{' '}
+              warnings. Pick quick SDK presets for Capacitor, Firebase, AdMob, Stripe, Sentry, and AppsFlyer, or validate an existing XML manifest.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">Presets</p>
+                <p class="mt-2 text-sm font-semibold text-white">7 mobile SDK profiles</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">API catalog</p>
+                <p class="mt-2 text-sm font-semibold text-white">All 5 Apple categories</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">Output</p>
+                <p class="mt-2 text-sm font-semibold text-white">Valid .xcprivacy XML</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#manifest-builder"
+                class="inline-flex items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-300"
+              >
+                Build PrivacyInfo.xcprivacy
+              </a>
+              <a
+                href="#xcode-setup"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
+              >
+                Xcode placement guide
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Covered Required Reason APIs</p>
+            <ul class="mt-6 space-y-3 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">UserDefaults:</strong> <code class="text-fuchsia-200">CA92.1</code>, <code class="text-fuchsia-200">1C8F.1</code>,{' '}
+                <code class="text-fuchsia-200">C56D.1</code>, <code class="text-fuchsia-200">AC6B.1</code>
+              </li>
+              <li>
+                <strong class="text-white">File Timestamp:</strong> <code class="text-fuchsia-200">C617.1</code>, <code class="text-fuchsia-200">0A2A.1</code>,{' '}
+                <code class="text-fuchsia-200">3B52.1</code>, <code class="text-fuchsia-200">DDA9.1</code>
+              </li>
+              <li>
+                <strong class="text-white">System Boot Time:</strong> <code class="text-fuchsia-200">35F9.1</code>, <code class="text-fuchsia-200">8FFB.1</code>,{' '}
+                <code class="text-fuchsia-200">3D61.1</code>
+              </li>
+              <li>
+                <strong class="text-white">Disk Space:</strong> <code class="text-fuchsia-200">E174.1</code>, <code class="text-fuchsia-200">85F4.1</code>,{' '}
+                <code class="text-fuchsia-200">7D9E.1</code>, <code class="text-fuchsia-200">B728.1</code>
+              </li>
+              <li>
+                <strong class="text-white">Active Keyboards:</strong> <code class="text-fuchsia-200">54BD.1</code>, <code class="text-fuchsia-200">3EC4.1</code>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="manifest-builder" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div role="tablist" aria-label="Privacy manifest modes" class="mb-8 flex flex-wrap gap-3">
+          <button
+            id="pm-tab-build"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="pm-panel-build"
+            data-pm-tab="build"
+            class="rounded-2xl bg-fuchsia-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition"
+          >
+            1. Build PrivacyInfo.xcprivacy
+          </button>
+          <button
+            id="pm-tab-validate"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="pm-panel-validate"
+            data-pm-tab="validate"
+            class="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-fuchsia-300/50"
+          >
+            2. Validate existing XML
+          </button>
+        </div>
+
+        <div id="pm-panel-build" role="tabpanel" aria-labelledby="pm-tab-build" class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+          <div class="space-y-6">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Quick presets</p>
+                  <h2 class="mt-2 text-2xl font-bold text-white">Select SDKs in your app</h2>
+                </div>
+                <button
+                  id="pm-reset-btn"
+                  type="button"
+                  class="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-fuchsia-300/50"
+                >
+                  Clear all
+                </button>
+              </div>
+
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                {PRIVACY_SDK_PRESETS.map((preset) => (
+                  <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/70 p-3.5 transition hover:border-fuchsia-300/40">
+                    <input
+                      type="checkbox"
+                      data-pm-preset={preset.id}
+                      checked={preset.id === 'capacitor-core' || preset.id === 'capacitor-preferences'}
+                      class="mt-1 size-4 shrink-0 rounded accent-fuchsia-400"
+                    />
+                    <span>
+                      <span class="block text-sm font-semibold text-white">{preset.name}</span>
+                      <span class="mt-1 block text-xs leading-5 text-slate-300">{preset.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p class="text-xs font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Tracking</p>
+              <h2 class="mt-2 text-2xl font-bold text-white">ATT tracking &amp; domains</h2>
+
+              <label class="mt-4 flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                <input id="pm-tracking-toggle" type="checkbox" class="size-4 rounded accent-fuchsia-400" />
+                <span>
+                  <strong class="text-white">NSPrivacyTracking = true</strong> (App or SDK uses data for cross-app tracking)
+                </span>
+              </label>
+
+              <div class="mt-4">
+                <label class="mb-2 block text-xs font-medium text-slate-200" for="pm-tracking-domains">
+                  NSPrivacyTrackingDomains (bare hostnames, one per line, without https://)
+                </label>
+                <textarea
+                  id="pm-tracking-domains"
+                  rows="3"
+                  placeholder="googleads.g.doubleclick.net"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 p-3.5 font-mono text-xs text-white outline-none focus:border-fuchsia-300/60"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6 space-y-5">
+              <div>
+                <p class="text-xs font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Required Reason APIs</p>
+                <h2 class="mt-2 text-2xl font-bold text-white">Select API categories &amp; reason codes</h2>
+              </div>
+
+              {PRIVACY_API_CATEGORIES.map((category) => (
+                <fieldset class="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+                  <legend class="px-1 text-sm font-bold text-white">{category.label}</legend>
+                  <p class="mt-1 font-mono text-xs text-fuchsia-200">{category.id}</p>
+                  <p class="mt-1.5 text-xs leading-5 text-slate-300">{category.description}</p>
+                  <div class="mt-3 space-y-2.5">
+                    {category.reasons.map((reason) => (
+                      <label class="flex cursor-pointer items-start gap-2.5 text-xs text-slate-200">
+                        <input type="checkbox" data-pm-category={category.id} data-pm-reason={reason.code} class="mt-0.5 size-4 shrink-0 rounded accent-fuchsia-400" />
+                        <span>
+                          <code class="font-mono font-semibold text-white">{reason.code}</code> — {reason.summary}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          </div>
+
+          <div class="lg:sticky lg:top-6 lg:self-start">
+            <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Live preview</p>
+                  <h2 class="mt-1 text-2xl font-bold text-white">PrivacyInfo.xcprivacy</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    id="pm-copy-btn"
+                    type="button"
+                    class="rounded-xl border border-white/15 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 transition hover:border-fuchsia-300/60"
+                  >
+                    Copy XML
+                  </button>
+                  <button id="pm-download-btn" type="button" class="rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-fuchsia-300">
+                    Download PrivacyInfo.xcprivacy
+                  </button>
+                </div>
+              </div>
+
+              <pre
+                id="pm-xml-preview"
+                class="mt-5 max-h-[38rem] overflow-auto rounded-2xl border border-white/10 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"
+              ></pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="pm-panel-validate" role="tabpanel" aria-labelledby="pm-tab-validate" class="hidden">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Manifest linter</p>
+            <h2 class="mt-3 text-2xl font-bold text-white">Validate an existing PrivacyInfo.xcprivacy file</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Paste your <code class="text-fuchsia-200">PrivacyInfo.xcprivacy</code> XML below to verify all required top-level keys and check every reason code against Apple's
+              official catalog.
+            </p>
+
+            <label for="pm-validate-input" class="sr-only">
+              Paste PrivacyInfo.xcprivacy XML
+            </label>
+            <textarea
+              id="pm-validate-input"
+              rows="14"
+              placeholder='Paste your <?xml version="1.0" ...><plist version="1.0">...</plist> manifest here'
+              class="mt-5 w-full rounded-2xl border border-white/10 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200 outline-none focus:border-fuchsia-300/60"
+            ></textarea>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button id="pm-validate-btn" type="button" class="rounded-2xl bg-fuchsia-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-300">
+                Validate XML manifest
+              </button>
+              <button
+                id="pm-load-generated-btn"
+                type="button"
+                class="rounded-2xl border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60"
+              >
+                Load current generated XML
+              </button>
+            </div>
+
+            <div id="pm-validate-result" class="mt-6 hidden rounded-2xl border p-5 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="fuchsia"
+      eyebrow="Next step for Capacitor compliance"
+      title="Use privacy-manifest-ready Capgo Capacitor plugins"
+      description="Keep your iOS app compliant with Apple App Store guidelines using actively maintained Capacitor plugins that ship up-to-date PrivacyInfo.xcprivacy manifests out of the box."
+      primaryLabel="Browse Capgo Plugins"
+      primaryPath="plugins"
+      secondaryAction={{ label: 'Read App Store review guide', path: 'blog/how-to-pass-app-store-review-2026' }}
+      toolSlug="ios-privacy-manifest-generator"
+      highlights={['Built-in PrivacyInfo.xcprivacy bundles', 'Swift Package Manager & CocoaPods ready', 'Maintained for latest iOS SDKs']}
+    />
+
+    <ToolHowTo
+      accent="fuchsia"
+      title="How to create and install PrivacyInfo.xcprivacy"
+      intro="Go from ITMS-91053 warning emails to a clean App Store Connect submission in four steps."
+      steps={howToSteps}
+    />
+
+    <section id="xcode-setup" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Xcode &amp; Capacitor</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Add PrivacyInfo.xcprivacy to your Capacitor iOS project</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Save the downloaded file into <code class="text-fuchsia-200">ios/App/App/PrivacyInfo.xcprivacy</code> and confirm it is included in your App target's Copy Bundle
+            Resources phase.
+          </p>
+        </div>
+        <div class="mt-8">
+          <ToolCodeBlock label="Capacitor & Capgo CLI" code={xcodePlacementSnippet} />
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq
+      items={faqItems}
+      title="iOS Privacy Manifest generator FAQ"
+      intro="Answers about ITMS-91053, Required Reason APIs, ATT tracking domains, and Xcode manifest merging."
+    />
+
+    <ToolRelatedLinks title="iOS compliance and App Store guides" links={relatedLinks} />
+
+    <ToolCatalog current="ios-privacy-manifest-generator" />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { PRIVACY_SDK_PRESETS, generatePrivacyManifestXml, validatePrivacyManifestXml, type PrivacyCollectedDataType } from '@/lib/tools/privacyManifest'
+  import { downloadFile } from '@/scripts/tool-client'
+
+  const { t } = createToolTranslator({
+    copyXml: 'Copy XML',
+    copied: 'Copied',
+    downloadXml: 'Download PrivacyInfo.xcprivacy',
+    validatePass: 'Valid PrivacyInfo.xcprivacy manifest ({apis} API categories, {domains} tracking domains, {dataTypes} data types).',
+    validateFail: 'Validation found {count} issue(s):',
+  })
+
+  // Tabs
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-pm-tab]')
+  const buildPanel = document.getElementById('pm-panel-build')
+  const validatePanel = document.getElementById('pm-panel-validate')
+  const activeTabClasses = ['bg-fuchsia-400', 'text-slate-950']
+  const inactiveTabClasses = ['border', 'border-white/15', 'bg-white/5', 'text-white', 'hover:border-fuchsia-300/50']
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.dataset.pmTab || 'build'
+      tabs.forEach((btn) => {
+        const selected = btn === tab
+        btn.setAttribute('aria-selected', String(selected))
+        btn.classList.remove(...activeTabClasses, ...inactiveTabClasses)
+        btn.classList.add(...(selected ? activeTabClasses : inactiveTabClasses))
+      })
+      buildPanel?.classList.toggle('hidden', mode !== 'build')
+      validatePanel?.classList.toggle('hidden', mode !== 'validate')
+    })
+  })
+
+  const presetCheckboxes = document.querySelectorAll<HTMLInputElement>('[data-pm-preset]')
+  const reasonCheckboxes = document.querySelectorAll<HTMLInputElement>('[data-pm-category][data-pm-reason]')
+  const trackingToggle = document.getElementById('pm-tracking-toggle') as HTMLInputElement | null
+  const trackingDomainsInput = document.getElementById('pm-tracking-domains') as HTMLTextAreaElement | null
+  const xmlPreview = document.getElementById('pm-xml-preview')
+  const copyBtn = document.getElementById('pm-copy-btn') as HTMLButtonElement | null
+  const downloadBtn = document.getElementById('pm-download-btn') as HTMLButtonElement | null
+  const resetBtn = document.getElementById('pm-reset-btn') as HTMLButtonElement | null
+
+  const getActiveCollectedDataTypes = (): PrivacyCollectedDataType[] => {
+    const map = new Map<string, PrivacyCollectedDataType>()
+    presetCheckboxes.forEach((cb) => {
+      if (!cb.checked) return
+      const preset = PRIVACY_SDK_PRESETS.find((p) => p.id === cb.dataset.pmPreset)
+      if (!preset) return
+      for (const dt of preset.collectedDataTypes) {
+        const existing = map.get(dt.type)
+        if (!existing) {
+          map.set(dt.type, { ...dt, purposes: [...dt.purposes] })
+        } else {
+          existing.linked = existing.linked || dt.linked
+          existing.tracking = existing.tracking || dt.tracking
+          existing.purposes = Array.from(new Set([...existing.purposes, ...dt.purposes]))
+        }
+      }
+    })
+    return Array.from(map.values())
+  }
+
+  const renderXml = () => {
+    const byCategory = new Map<string, string[]>()
+    reasonCheckboxes.forEach((cb) => {
+      if (!cb.checked) return
+      const category = cb.dataset.pmCategory || ''
+      const reason = cb.dataset.pmReason || ''
+      if (!category || !reason) return
+      const list = byCategory.get(category) ?? []
+      list.push(reason)
+      byCategory.set(category, list)
+    })
+
+    const domains = (trackingDomainsInput?.value ?? '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+
+    const xml = generatePrivacyManifestXml({
+      tracking: trackingToggle?.checked ?? false,
+      trackingDomains: domains,
+      accessedApiTypes: Array.from(byCategory.entries()).map(([category, reasons]) => ({ category, reasons })),
+      collectedDataTypes: getActiveCollectedDataTypes(),
+    })
+
+    if (xmlPreview) {
+      xmlPreview.textContent = xml
+    }
+  }
+
+  const manualReasons = new Set<string>()
+  const manualDomains = new Set<string>()
+  let manualTrackingEnabled = false
+  let lastPresetDomains = new Set<string>()
+
+  const getPresetState = () => {
+    const presetReasons = new Set<string>()
+    const presetDomains = new Set<string>()
+    let anyTracking = false
+
+    presetCheckboxes.forEach((cb) => {
+      if (!cb.checked) return
+      const preset = PRIVACY_SDK_PRESETS.find((p) => p.id === cb.dataset.pmPreset)
+      if (!preset) return
+      if (preset.tracking) anyTracking = true
+      for (const d of preset.trackingDomains) presetDomains.add(d)
+      for (const entry of preset.apiReasons) {
+        for (const r of entry.reasons) {
+          presetReasons.add(`${entry.category}::${r}`)
+        }
+      }
+    })
+
+    return { presetReasons, presetDomains, anyTracking }
+  }
+
+  const syncFromPresets = () => {
+    const { presetReasons, presetDomains, anyTracking } = getPresetState()
+    lastPresetDomains = presetDomains
+
+    reasonCheckboxes.forEach((cb) => {
+      const key = `${cb.dataset.pmCategory}::${cb.dataset.pmReason}`
+      cb.checked = presetReasons.has(key) || manualReasons.has(key)
+    })
+
+    if (trackingToggle) trackingToggle.checked = anyTracking || manualTrackingEnabled
+    if (trackingDomainsInput) {
+      const mergedDomains = new Set<string>([...presetDomains, ...manualDomains])
+      trackingDomainsInput.value = Array.from(mergedDomains).join('\n')
+    }
+
+    renderXml()
+  }
+
+  presetCheckboxes.forEach((cb) => cb.addEventListener('change', syncFromPresets))
+  reasonCheckboxes.forEach((cb) =>
+    cb.addEventListener('change', () => {
+      const key = `${cb.dataset.pmCategory}::${cb.dataset.pmReason}`
+      if (cb.checked) {
+        manualReasons.add(key)
+      } else {
+        manualReasons.delete(key)
+      }
+      renderXml()
+    }),
+  )
+  trackingToggle?.addEventListener('change', () => {
+    const { anyTracking } = getPresetState()
+    manualTrackingEnabled = Boolean(trackingToggle.checked && !anyTracking)
+    renderXml()
+  })
+  trackingDomainsInput?.addEventListener('input', () => {
+    manualDomains.clear()
+    for (const line of trackingDomainsInput.value.split(/[\n,]+/)) {
+      const trimmed = line.trim()
+      if (trimmed && !lastPresetDomains.has(trimmed)) {
+        manualDomains.add(trimmed)
+      }
+    }
+    renderXml()
+  })
+
+  resetBtn?.addEventListener('click', () => {
+    manualReasons.clear()
+    manualDomains.clear()
+    manualTrackingEnabled = false
+    lastPresetDomains = new Set<string>()
+    presetCheckboxes.forEach((cb) => {
+      cb.checked = false
+    })
+    reasonCheckboxes.forEach((cb) => {
+      cb.checked = false
+    })
+    if (trackingToggle) trackingToggle.checked = false
+    if (trackingDomainsInput) trackingDomainsInput.value = ''
+    renderXml()
+  })
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!xmlPreview?.textContent || !copyBtn) return
+    try {
+      await navigator.clipboard.writeText(xmlPreview.textContent)
+      copyBtn.textContent = t('copied')
+      window.setTimeout(() => {
+        copyBtn.textContent = t('copyXml')
+      }, 1600)
+    } catch {}
+  })
+
+  downloadBtn?.addEventListener('click', () => {
+    if (!xmlPreview?.textContent) return
+    downloadFile({
+      fileName: 'PrivacyInfo.xcprivacy',
+      mimeType: 'application/xml',
+      encoding: 'text',
+      content: xmlPreview.textContent,
+    })
+  })
+
+  // Validator tab
+  const validateInput = document.getElementById('pm-validate-input') as HTMLTextAreaElement | null
+  const validateBtn = document.getElementById('pm-validate-btn')
+  const loadGeneratedBtn = document.getElementById('pm-load-generated-btn')
+  const validateResult = document.getElementById('pm-validate-result')
+
+  const runValidation = () => {
+    if (!validateResult) return
+    const res = validatePrivacyManifestXml(validateInput?.value ?? '')
+    const nodes: HTMLElement[] = []
+
+    const heading = document.createElement('p')
+    heading.className = 'font-semibold'
+    if (res.valid) {
+      validateResult.className = 'mt-6 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-sm text-emerald-200 space-y-2'
+      heading.textContent = t('validatePass', {
+        apis: res.summary.apiCategoriesCount,
+        domains: res.summary.trackingDomainsCount,
+        dataTypes: res.summary.collectedDataTypesCount,
+      })
+    } else {
+      validateResult.className = 'mt-6 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-5 text-sm text-rose-200 space-y-2'
+      heading.textContent = t('validateFail', { count: res.errors.length })
+    }
+    nodes.push(heading)
+
+    for (const err of res.errors) {
+      const p = document.createElement('p')
+      p.className = 'text-xs'
+      p.textContent = `• ${err}`
+      nodes.push(p)
+    }
+    for (const warn of res.warnings) {
+      const p = document.createElement('p')
+      p.className = 'text-xs text-amber-200'
+      p.textContent = `• ${warn}`
+      nodes.push(p)
+    }
+
+    validateResult.replaceChildren(...nodes)
+    validateResult.classList.remove('hidden')
+  }
+
+  validateBtn?.addEventListener('click', runValidation)
+  loadGeneratedBtn?.addEventListener('click', () => {
+    if (validateInput && xmlPreview?.textContent) {
+      validateInput.value = xmlPreview.textContent
+      runValidation()
+    }
+  })
+
+  // Initialize from default checked presets (Capacitor Core + Preferences)
+  syncFromPresets()
+</script>

@@ -108,14 +108,6 @@ const content = {
             <DirectOfferDetails />
           </div>
 
-          <p
-            id="register-selected-plan-pill"
-            data-trial-copy
-            hidden
-            data-nosnippet
-            class="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200"
-          />
-
           <form
             id="registerForm"
             class="mt-7 space-y-4"
@@ -131,15 +123,6 @@ const content = {
             </span>
             <span id="registerRedirecting" hidden>
               {m.register_redirecting({}, { locale: Astro.locals.locale })}
-            </span>
-            <span id="registerSelectedPlanTemplate" hidden>
-              {m.register_selected_plan_badge({ plan: '__PLAN__', billing: '__BILLING__' }, { locale: Astro.locals.locale })}
-            </span>
-            <span id="registerBillingYearly" hidden>
-              {m.register_billing_yearly({}, { locale: Astro.locals.locale })}
-            </span>
-            <span id="registerBillingMonthly" hidden>
-              {m.register_billing_monthly({}, { locale: Astro.locals.locale })}
             </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>

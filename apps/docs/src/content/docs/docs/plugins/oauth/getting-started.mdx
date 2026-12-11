@@ -1,0 +1,122 @@
+---
+title: "Getting Started — Capacitor OAuth 2.0 & OIDC Setup"
+description: "Install @capgo/capacitor-oauth, configure Android redirect intent filters and iOS ASWebAuthenticationSession, and connect Okta, Auth0, Entra ID, or Keycloak."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-oauth` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-oauth
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+No extra `Info.plist` URL scheme entry is required for `ASWebAuthenticationSession` when using a custom redirect scheme such as `com.example.app://callback`.
+
+- Pass `prefersEphemeralWebBrowserSession: true` to isolate the session from Safari cookies and skip the iOS system single sign-on consent prompt.
+- On iOS 17.4+, HTTPS Universal Link redirect URIs (`https://app.example.com/callback`) are automatically handled via `ASWebAuthenticationSession.Callback.https(host:path:)`.
+
+### Android
+
+Register your redirect URI scheme on `MainActivity` inside `android/app/src/main/AndroidManifest.xml` with `android:launchMode="singleTask"` so Android delivers the Custom Tabs callback back to the existing activity:
+
+```xml
+<activity
+    android:name=".MainActivity"
+    android:launchMode="singleTask"
+    android:exported="true">
+
+    <!-- Existing MAIN / LAUNCHER intent-filter -->
+
+    <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+            android:scheme="com.example.app"
+            android:host="callback" />
+    </intent-filter>
+</activity>
+```
+
+### Web
+
+- Requires a secure context (`https://` or `http://localhost`) for Web Crypto API SHA-256 PKCE.
+- Opens a centered popup by default (`webUsePopup: true`, `webPopupWidth: 500`, `webPopupHeight: 650`). Set `webUsePopup: false` for a full-page redirect flow and call `OAuth.authenticate(...)` again on your callback route to finish the token exchange.
+- Ensure your identity provider allows CORS from your web origin on its discovery and token endpoints.
+
+## Import
+
+```typescript
+import { OAuth } from '@capgo/capacitor-oauth';
+```
+
+## Quick Start: Authenticate, Refresh & Logout
+
+```typescript
+import { OAuth } from '@capgo/capacitor-oauth';
+
+const discoveryUrl = 'https://your-domain.okta.com/oauth2/default/.well-known/openid-configuration';
+
+// 1. Authenticate with OIDC Discovery + PKCE S256
+const tokens = await OAuth.authenticate({
+  discoveryUrl,
+  clientId: 'YOUR_CLIENT_ID',
+  redirectUrl: 'com.example.app://callback',
+  scope: 'openid profile email offline_access',
+  pkceEnabled: true,
+});
+
+console.log('Access token:', tokens.accessToken);
+console.log('ID token:', tokens.idToken);
+
+// 2. Refresh the access token
+if (tokens.refreshToken) {
+  const refreshed = await OAuth.refreshToken({
+    discoveryUrl,
+    clientId: 'YOUR_CLIENT_ID',
+    refreshToken: tokens.refreshToken,
+  });
+  console.log('New access token:', refreshed.accessToken);
+}
+
+// 3. Log out of the identity provider session
+await OAuth.logout({
+  discoveryUrl,
+  idTokenHint: tokens.idToken,
+  postLogoutRedirectUri: 'com.example.app://callback',
+});
+```
+
+## Provider Discovery URLs
+
+- **Okta:** `https://dev-123456.okta.com/oauth2/default/.well-known/openid-configuration`
+- **Auth0:** `https://your-tenant.us.auth0.com/.well-known/openid-configuration` (pass `additionalParameters: { audience: 'https://api.example.com' }`; for logout pass `endSessionEndpoint: 'https://your-tenant.us.auth0.com/v2/logout'` with `additionalParameters: { returnTo: 'com.example.app://callback' }`)
+- **Microsoft Entra ID:** `https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration`
+- **Keycloak:** `https://keycloak.example.com/realms/my-realm/.well-known/openid-configuration`
+- **AWS Cognito:** `https://cognito-idp.us-east-1.amazonaws.com/us-east-1_XXXXXXXXX/.well-known/openid-configuration`
+
+> Pair `@capgo/capacitor-oauth` with [`@capgo/capacitor-secure-storage`](/docs/plugins/secure-storage/) to store refresh and access tokens in iOS Keychain and Android Keystore.
+
+## Migration
+
+Migrating from Ionic Auth Connect (`@ionic-enterprise/auth`), `@capawesome-team/capacitor-oauth`, or `@capacitor-community/generic-oauth2`? See the [Migration & Comparison Guide](/migrate/capacitor-oauth/).

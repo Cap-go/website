@@ -1,0 +1,64 @@
+---
+title: "Capacitor Barcode Scanner Plugin — QR & 1D/2D Native Scanner"
+description: "Fast native barcode and QR code scanner for Capacitor 9 using Apple AVFoundation and Vision on iOS and 16 KB page-size safe Google ML Kit on Android."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Native barcode and QR code scanner for Capacitor 9 powered by Apple AVFoundation, Apple Vision, and 16 KB page-size safe Google ML Kit"
+  image:
+    file: ~public/icons/plugins/barcode-scanner.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/barcode-scanner/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-barcode-scanner/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-barcode-scanner` brings native full-screen barcode scanning and static image barcode decoding to Capacitor 9 apps:
+
+- **Native camera scanner (`scan()`):** Full-screen `AVCaptureSession` + `AVCaptureMetadataOutput` viewfinder on iOS (with reticle, torch toggle, front/back lens selection, and cancel button) and Google Play Services Code Scanner (`GmsBarcodeScanning`) on Android with auto-zoom.
+- **Static image decoding (`readBarcodesFromImage()`):** Decode barcodes from local file paths, `file://` / `content://` URIs, or base64 image payloads using Apple Vision (`VNDetectBarcodesRequest`) on iOS, Google ML Kit (`BarcodeScanning`) on Android, and the browser `BarcodeDetector` API on Web.
+- **16 KB page-size ready on Android:** Built with `com.google.mlkit:barcode-scanning:17.3.0` and `com.google.android.gms:play-services-code-scanner:16.1.0`.
+- **Zero third-party iOS binaries:** Pure Apple `AVFoundation` and `Vision` frameworks with full Swift Package Manager and CocoaPods support.
+
+> Migrating from `@capacitor-mlkit/barcode-scanning` or an older barcode plugin? See the [Migration & Comparison Guide](/migrate/capacitor-barcode-scanner/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Native `AVFoundation` + `Vision` (iOS 16+, SwiftPM + CocoaPods), requires `NSCameraUsageDescription` |
+| Android | Yes | Google Play Services Code Scanner (`16.1.0`) + ML Kit (`17.3.0`), 16 KB page-size compatible |
+| Web | Partial | `isSupported()` and `readBarcodesFromImage()` via `BarcodeDetector`; live camera `scan()` and torch are native-only |
+
+## Supported Barcode Formats
+
+All 13 standard 1D and 2D symbologies are exposed on the `BarcodeFormat` enum:
+
+`AZTEC`, `CODABAR`, `CODE_39`, `CODE_93`, `CODE_128`, `DATA_MATRIX`, `EAN_8`, `EAN_13`, `ITF`, `PDF_417`, `QR_CODE`, `UPC_A`, `UPC_E`.
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `scan(options?)` | Open the native full-screen camera scanner UI and resolve with detected `barcodes` (supports `formats`, `lensFacing`, and Android `autoZoom`). |
+| `readBarcodesFromImage(options)` | Decode barcodes from a local file `path` / URI or `base64` image string with optional `formats` filter. |
+| `isSupported()` | Check whether barcode scanning is supported on the current device or browser. |
+| `isTorchAvailable()` | Check whether the device has a controllable camera torch / flashlight. |
+| `enableTorch()` | Turn on the device camera torch / flashlight. |
+| `disableTorch()` | Turn off the device camera torch / flashlight. |
+| `toggleTorch()` | Toggle the device camera torch / flashlight between on and off. |
+| `checkPermissions()` | Check the current `camera` permission state (`prompt`, `prompt-with-rationale`, `granted`, or `denied`). |
+| `requestPermissions()` | Request camera permission from the user. |
+| `openSettings()` | Open the app settings screen so the user can manually grant camera permission. |
+| `getPluginVersion()` | Return the native or web plugin implementation version marker. |

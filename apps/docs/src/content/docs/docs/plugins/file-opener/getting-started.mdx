@@ -1,0 +1,97 @@
+---
+title: "Getting Started — Capacitor File Opener Setup"
+description: "Install @capgo/capacitor-file-opener, verify Android FileProvider paths, and open local PDFs, documents, images, and videos natively."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-file-opener` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-file-opener
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+No extra `Info.plist` entries are required to open files stored inside your app sandbox (for example files written with `@capacitor/filesystem`).
+
+### Android (`FileProvider`)
+
+On Android, local file paths and `file://` URLs are converted to `content://` URIs using your app's `FileProvider` with authority `${applicationId}.fileprovider`. Capacitor Android projects configure this provider by default in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<provider
+    android:name="androidx.core.content.FileProvider"
+    android:authorities="${applicationId}.fileprovider"
+    android:exported="false"
+    android:grantUriPermissions="true">
+    <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+</provider>
+```
+
+Make sure `android/app/src/main/res/xml/file_paths.xml` exposes the directories your app opens files from:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="my_files" path="." />
+    <cache-path name="my_cache" path="." />
+    <external-path name="my_external" path="." />
+    <external-files-path name="my_external_files" path="." />
+    <external-cache-path name="my_external_cache" path="." />
+</paths>
+```
+
+> To open `.apk` installer files on Android 8+, also declare `<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />` in `AndroidManifest.xml` (subject to Google Play policy).
+
+### Web
+
+On Web, `FileOpener.open()` opens HTTP(S), `blob:`, or `data:` URLs in a new browser tab. Local device filesystem paths are not accessible from browser contexts.
+
+## Import
+
+```typescript
+import { FileOpener } from '@capgo/capacitor-file-opener';
+```
+
+## Quick Start
+
+```typescript
+import { FileOpener } from '@capgo/capacitor-file-opener';
+
+// Open a local PDF in the default viewer (QuickLook on iOS, ACTION_VIEW on Android)
+await FileOpener.open({
+  filePath: 'file:///path/to/invoice.pdf',
+  contentType: 'application/pdf',
+});
+
+// Auto-detect MIME type and present the app chooser / iOS Open In menu
+await FileOpener.open({
+  filePath: '/path/to/report.docx',
+  openWithDefault: false,
+  chooserPosition: { x: 160, y: 240 },
+});
+```
+
+## Migration
+
+Migrating from `@capacitor-community/file-opener`? See the [Migration & Comparison Guide](/migrate/capacitor-file-opener/).

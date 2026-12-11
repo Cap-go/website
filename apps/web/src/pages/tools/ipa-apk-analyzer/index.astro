@@ -1,0 +1,751 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const title = 'IPA, APK & AAB Analyzer with Android 16KB Page Size Check'
+const description = 'Inspect .ipa, .apk, and .aab mobile builds privately in your browser. Check bundle ID, permissions, largest files, Capacitor plugins, and 16KB ELF alignment.'
+
+const toolMessages = {
+  analyzing: 'Reading ZIP structure, manifests, and ELF64 headers locally…',
+  invalidFile: 'Could not read this file. Drop a valid .ipa, .apk, or .aab archive.',
+  emptyPrompt: 'Drop an .ipa, .apk, or .aab file to inspect its bundle metadata, permissions, largest assets, and Android 16KB ELF alignment.',
+  labelFormat: 'Package format',
+  labelBundleId: 'Bundle / Package ID',
+  labelVersion: 'Version & Build',
+  labelMinOs: 'Minimum OS / SDK',
+  labelSize: 'Archive / Uncompressed',
+  labelFileCount: 'Files inside archive',
+  unknownValue: 'Not detected',
+  elfPassBadge: '16KB ELF Compliant ({passed}/{total} libraries pass)',
+  elfFailBadge: '16KB Alignment Failed ({failed} of {total} libraries below 16KB)',
+  elfNoneBadge: 'No 64-bit native .so libraries found (Pure Java/Kotlin/WebView — 16KB safe)',
+  elfNotApplicable: 'Android 16KB ELF check applies to .apk and .aab packages.',
+  elfColLibrary: 'Shared library',
+  elfColAbi: 'ABI',
+  elfColAlign: 'Min PT_LOAD align',
+  elfColStatus: 'Status',
+  statusPass: '16KB OK',
+  statusFail: 'Needs 16KB rebuild',
+  noPermissions: 'No declared usage descriptions or Android permissions detected.',
+  noFrameworks: 'No cross-platform framework signatures detected (likely native Swift/Kotlin).',
+  sampleLoaded: 'Loaded built-in synthetic Capacitor Android APK sample with one 4KB-aligned library so you can explore the report.',
+}
+
+const howToSteps = [
+  {
+    name: 'Drop your .ipa, .apk, or .aab file',
+    text: 'Select a build artifact from Xcode, Gradle, fastlane, or Capgo Cloud Build. The entire archive is parsed locally inside your browser tab.',
+  },
+  {
+    name: 'Verify bundle ID, version, and minimum OS',
+    text: 'Confirm CFBundleIdentifier or Android package name, marketing version, build number, and SDK targets before uploading to App Store Connect or Google Play.',
+  },
+  {
+    name: 'Audit Android 16KB ELF page-size alignment',
+    text: 'For every 64-bit .so binary in lib/arm64-v8a and lib/x86_64, inspect ELF64 PT_LOAD segment alignment to catch 4KB libraries that Google Play rejects.',
+  },
+  {
+    name: 'Spot oversized assets and unexpected permissions',
+    text: 'Review the top 15 largest files chart and declared permissions list to trim bundle bloat and avoid App Review or Play Data Safety surprises.',
+  },
+]
+
+const gradle16KbSnippet = `// android/app/build.gradle — ensure NDK r28+ and uncompressed 16KB-aligned libs
+android {
+    ndkVersion "28.0.13004108"
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+# Verify locally with llvm-readelf if needed:
+llvm-readelf -l app/build/intermediates/merged_native_libs/release/out/lib/arm64-v8a/libexample.so | grep LOAD`
+
+const capgoAuditSnippet = `# Update Capacitor & Capgo native plugins to 16KB-ready versions:
+bunx @capgo/cli@latest doctor
+
+# Run static security & compliance scans across your mobile repo:
+bunx @capgo/cli@latest init`
+
+const faqItems = [
+  {
+    question: 'Is my IPA, APK, or AAB uploaded to Capgo servers?',
+    answer:
+      'No. All ZIP decompression, binary plist (bplist00) decoding, Android Binary XML (AXML) parsing, and ELF64 header inspection run strictly inside your browser memory. Your proprietary binaries never leave your machine.',
+  },
+  {
+    question: 'What is the Android 16KB page-size requirement?',
+    answer:
+      'Google Play requires apps targeting Android 15+ (API 35+) with 64-bit native code (arm64-v8a or x86_64 .so libraries) to align every ELF PT_LOAD segment to at least 16384 bytes (0x4000). Libraries still compiled with 4096-byte (4KB) alignment fail Play Console validation.',
+  },
+  {
+    question: 'Does this analyzer decode binary iOS Info.plist files?',
+    answer:
+      'Yes. Production .ipa files store Payload/*.app/Info.plist in Apple binary plist (bplist00) format. This tool includes a pure-TypeScript bplist00 parser with XML plist fallback so bundle IDs, versions, and NS*UsageDescription keys decode cleanly.',
+  },
+  {
+    question: 'What if my Android APK has no .so files?',
+    answer: 'Pure Kotlin, Java, or standard WebView Capacitor apps with no bundled native C/C++ shared libraries are automatically 16KB page-size compatible on Android 15 and 16.',
+  },
+  {
+    question: 'Why does my bundle size look bigger than expected?',
+    answer:
+      'Check the top 15 largest files chart. Unoptimized videos, PNGs, source maps (.map), duplicate fonts, or heavy native SDK frameworks usually account for 70%+ of mobile download size.',
+  },
+  {
+    question: 'Can this tool inspect Android App Bundles (.aab) as well as APKs?',
+    answer:
+      'Yes. It detects .aab archives via base/manifest/AndroidManifest.xml and BundleConfig.pb, scans base/lib/arm64-v8a/*.so and x86_64/*.so for 16KB alignment, and ranks the largest uncompressed assets.',
+  },
+]
+
+const relatedLinks = [
+  {
+    title: 'Android 16KB page size guide for Capacitor plugins',
+    description: 'How to audit, rebuild, and verify 16KB ELF alignment across Capacitor plugins and Android NDK dependencies.',
+    path: 'blog/android-16kb-page-size-capacitor-plugins',
+  },
+  {
+    title: 'Capgo Security Scanner',
+    description: 'Scan mobile apps and binaries for leaked secrets, insecure ATS rules, and store compliance risks.',
+    path: 'security-scanner',
+  },
+  {
+    title: 'How to pass App Store Review in 2026',
+    description: 'Prevent common binary, metadata, privacy manifest, and permission rejections before submission.',
+    path: 'blog/how-to-pass-app-store-review-2026',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo IPA, APK & AAB Binary Analyzer',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to inspect an IPA, APK, or AAB file in your browser',
+  description: 'Audit bundle metadata, permissions, largest files, and Android 16KB ELF page-size alignment without uploading your binary.',
+  totalTime: 'PT1M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'IPA, APK & AAB Analyzer', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'ipa analyzer online, apk analyzer browser, aab analyzer, android 16kb page size checker, elf 16kb alignment checker, inspect info.plist bplist, android manifest viewer',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-14 left-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-emerald-300 uppercase">Binary & 16KB ELF Audit</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">IPA, APK & AAB Binary Analyzer</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Inspect <code class="text-emerald-200">.ipa</code>, <code class="text-emerald-200">.apk</code>, and <code class="text-emerald-200">.aab</code> packages locally in
+              your browser. Decode binary plists and Android manifests, detect Capacitor plugins, chart the 15 largest files, and audit every 64-bit{' '}
+              <code class="text-emerald-200">.so</code> library for Android 16KB ELF alignment.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Privacy</p>
+                <p class="mt-2 text-sm font-semibold text-white">100% Client-Side</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Google Play 16KB</p>
+                <p class="mt-2 text-sm font-semibold text-white">ELF64 PT_LOAD Audit</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Parsers</p>
+                <p class="mt-2 text-sm font-semibold text-white">bplist00 & AXML</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#analyzer"
+                class="inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              >
+                Analyze a binary
+              </a>
+              <button
+                id="analyzer-load-sample-hero"
+                type="button"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-emerald-300/60 hover:bg-white/5"
+              >
+                Load sample APK audit
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">What gets inspected</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">Identity & targets</strong> — Bundle/package ID, version, build number, min OS, and Android target SDK.
+              </li>
+              <li>
+                <strong class="text-white">Android 16KB ELF check</strong> — Verifies <code class="text-emerald-200">p_align &gt;= 16384</code> across every{' '}
+                <code class="text-emerald-200">arm64-v8a</code> and <code class="text-emerald-200">x86_64</code> shared library.
+              </li>
+              <li>
+                <strong class="text-white">Frameworks & permissions</strong> — Detects Capacitor, Cordova, Flutter, React Native, Capgo plugins, and usage permissions.
+              </li>
+              <li>
+                <strong class="text-white">Top 15 largest files</strong> — Pinpoints heavy assets, fonts, source maps, and native libraries inflating download size.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analyzer" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Local Inspector</p>
+              <h2 class="mt-2 text-3xl font-bold text-white">Drop an IPA, APK, or AAB archive</h2>
+            </div>
+            <button
+              id="analyzer-load-sample"
+              type="button"
+              class="inline-flex items-center justify-center rounded-2xl border border-emerald-300/40 bg-emerald-400/10 px-4 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20"
+            >
+              Try with sample APK
+            </button>
+          </div>
+
+          <label
+            id="binary-dropzone"
+            for="binary-file-input"
+            class="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-emerald-300/40 bg-slate-950/80 px-6 py-10 text-center transition hover:border-emerald-300 hover:bg-slate-950"
+          >
+            <span class="text-base font-semibold text-white">Drag &amp; drop your .ipa, .apk, or .aab file here, or click to select</span>
+            <span class="mt-2 text-xs text-slate-300">Zero upload · Your file stays in local browser RAM</span>
+            <input id="binary-file-input" type="file" accept=".ipa,.apk,.aab,.zip" class="sr-only" />
+          </label>
+
+          <p id="binary-status" class="mt-4 text-sm text-emerald-300" aria-live="polite"></p>
+          <div id="binary-error" class="mt-4 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+
+          <div id="binary-empty" class="mt-8 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center text-sm text-slate-300">
+            Drop an .ipa, .apk, or .aab file to inspect its bundle metadata, permissions, largest assets, and Android 16KB ELF alignment.
+          </div>
+
+          <div id="binary-results" class="mt-8 hidden space-y-8">
+            <div id="binary-warnings" class="hidden space-y-2"></div>
+
+            <dl id="binary-summary-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></dl>
+
+            <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-white">Android 16KB ELF Page-Size Compliance</h3>
+                  <p class="mt-1 text-xs text-slate-300">
+                    Checks ELF64 <code class="text-emerald-200">PT_LOAD</code> segment alignment (<code class="text-emerald-200">&gt;= 0x4000 / 16384 bytes</code>) in{' '}
+                    <code class="text-emerald-200">arm64-v8a</code> and <code class="text-emerald-200">x86_64</code> libraries.
+                  </p>
+                </div>
+                <span id="binary-elf-badge" class="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold"></span>
+              </div>
+              <div id="binary-elf-table-wrap" class="mt-5 overflow-x-auto"></div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+              <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6">
+                <h3 class="text-xl font-bold text-white">Detected frameworks &amp; Capgo plugins</h3>
+                <div id="binary-frameworks" class="mt-4 flex flex-wrap gap-2"></div>
+                <div id="binary-capgo-plugins" class="mt-4 flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6">
+                <h3 class="text-xl font-bold text-white">Declared permissions</h3>
+                <ul id="binary-permissions" class="mt-4 max-h-72 space-y-2 overflow-y-auto pr-1 text-xs"></ul>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6">
+              <h3 class="text-xl font-bold text-white">Top 15 largest files</h3>
+              <div id="binary-largest-files" class="mt-5 space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="emerald"
+      toolSlug="ipa-apk-analyzer"
+      eyebrow="Ship smaller, faster updates"
+      title="Deliver web fixes instantly without rebuilding your 50 MB binary"
+      description="Keep your native shell 16KB-compliant and lean, then use Capgo Live Updates to send delta web updates directly to users—and pair it with our Security Scanner before every store release."
+      primaryLabel="Try Capgo Live Updates"
+      primaryPath="live-update"
+      secondaryAction={{ label: 'Run Security Scanner', path: 'security-scanner' }}
+      highlights={['Delta JS/CSS updates under seconds', 'Automated mobile security checks', 'Works with Capacitor & Cordova']}
+    />
+
+    <ToolHowTo
+      accent="emerald"
+      title="How to audit mobile binaries before store upload"
+      intro="Catch 16KB ELF alignment failures, unexpected permissions, and bloated bundle assets in less than a minute."
+      steps={howToSteps}
+    />
+
+    <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Fix 16KB warnings</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Rebuild unaligned Android shared libraries for 16KB devices</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            If the table above flags any <code class="text-emerald-200">.so</code> file with <code class="text-emerald-200">4096 B</code> alignment, update the plugin or recompile
+            with Android NDK r28+ and uncompressed JNI libraries. Read our full{' '}
+            <a
+              class="text-emerald-200 underline decoration-emerald-300/40 underline-offset-4"
+              href={getRelativeLocaleUrl(Astro.locals.locale, 'blog/android-16kb-page-size-capacitor-plugins')}
+            >
+              Android 16KB page size guide for Capacitor plugins
+            </a>
+            .
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Gradle 16KB packaging settings</h3>
+            <ToolCodeBlock label="android/app/build.gradle" code={gradle16KbSnippet} />
+          </article>
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Audit Capacitor dependencies with Capgo CLI</h3>
+            <ToolCodeBlock label="Capgo CLI doctor" code={capgoAuditSnippet} />
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq items={faqItems} title="IPA, APK & AAB analyzer FAQ" intro="Answers about local privacy, binary plist parsing, Android 16KB ELF compliance, and bundle size audits." />
+
+    <ToolRelatedLinks title="Binary security and release guides" links={relatedLinks} />
+
+    <ToolCatalog current="ipa-apk-analyzer" />
+    <ToolI18n messages={toolMessages} />
+  </div>
+</Layout>
+
+<script>
+  import { analyzeMobilePackage, type MobilePackageAnalysis } from '@/lib/tools/binaryAnalyzer'
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { createZipArchive } from '@/lib/tools/zip'
+
+  const { t } = createToolTranslator({
+    analyzing: 'Reading ZIP structure, manifests, and ELF64 headers locally…',
+    invalidFile: 'Could not read this file. Drop a valid .ipa, .apk, or .aab archive.',
+    emptyPrompt: 'Drop an .ipa, .apk, or .aab file to inspect its bundle metadata, permissions, largest assets, and Android 16KB ELF alignment.',
+    labelFormat: 'Package format',
+    labelBundleId: 'Bundle / Package ID',
+    labelVersion: 'Version & Build',
+    labelMinOs: 'Minimum OS / SDK',
+    labelSize: 'Archive / Uncompressed',
+    labelFileCount: 'Files inside archive',
+    unknownValue: 'Not detected',
+    elfPassBadge: '16KB ELF Compliant ({passed}/{total} libraries pass)',
+    elfFailBadge: '16KB Alignment Failed ({failed} of {total} libraries below 16KB)',
+    elfNoneBadge: 'No 64-bit native .so libraries found (Pure Java/Kotlin/WebView — 16KB safe)',
+    elfNotApplicable: 'Android 16KB ELF check applies to .apk and .aab packages.',
+    elfColLibrary: 'Shared library',
+    elfColAbi: 'ABI',
+    elfColAlign: 'Min PT_LOAD align',
+    elfColStatus: 'Status',
+    statusPass: '16KB OK',
+    statusFail: 'Needs 16KB rebuild',
+    noPermissions: 'No declared usage descriptions or Android permissions detected.',
+    noFrameworks: 'No cross-platform framework signatures detected (likely native Swift/Kotlin).',
+    sampleLoaded: 'Loaded built-in synthetic Capacitor Android APK sample with one 4KB-aligned library so you can explore the report.',
+  })
+
+  const fileInput = document.getElementById('binary-file-input') as HTMLInputElement | null
+  const dropzone = document.getElementById('binary-dropzone') as HTMLLabelElement | null
+  const statusEl = document.getElementById('binary-status') as HTMLParagraphElement | null
+  const errorEl = document.getElementById('binary-error') as HTMLDivElement | null
+  const emptyEl = document.getElementById('binary-empty') as HTMLDivElement | null
+  const resultsEl = document.getElementById('binary-results') as HTMLDivElement | null
+  const warningsEl = document.getElementById('binary-warnings') as HTMLDivElement | null
+  const summaryGrid = document.getElementById('binary-summary-grid') as HTMLDListElement | null
+  const elfBadge = document.getElementById('binary-elf-badge') as HTMLSpanElement | null
+  const elfTableWrap = document.getElementById('binary-elf-table-wrap') as HTMLDivElement | null
+  const frameworksEl = document.getElementById('binary-frameworks') as HTMLDivElement | null
+  const capgoPluginsEl = document.getElementById('binary-capgo-plugins') as HTMLDivElement | null
+  const permissionsEl = document.getElementById('binary-permissions') as HTMLUListElement | null
+  const largestFilesEl = document.getElementById('binary-largest-files') as HTMLDivElement | null
+  const sampleBtn = document.getElementById('analyzer-load-sample') as HTMLButtonElement | null
+  const sampleBtnHero = document.getElementById('analyzer-load-sample-hero') as HTMLButtonElement | null
+
+  function formatBytes(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  }
+
+  function formatAlign(bytes: number): string {
+    if (!bytes) return '—'
+    if (bytes >= 1024 && bytes % 1024 === 0) return `${bytes / 1024} KB (0x${bytes.toString(16)})`
+    return `${bytes} B`
+  }
+
+  function buildSyntheticElf64(align: number): Uint8Array {
+    const buf = new Uint8Array(128)
+    const view = new DataView(buf.buffer)
+    buf[0] = 0x7f
+    buf[1] = 0x45
+    buf[2] = 0x4c
+    buf[3] = 0x46
+    buf[4] = 2 // ELFCLASS64
+    buf[5] = 1 // little-endian
+    view.setBigUint64(32, 64n, true) // e_phoff
+    view.setUint16(54, 56, true) // e_phentsize
+    view.setUint16(56, 1, true) // e_phnum
+    view.setUint32(64, 1, true) // PT_LOAD
+    view.setBigUint64(64 + 48, BigInt(align), true) // p_align
+    return buf
+  }
+
+  function createSampleApkBytes(): Uint8Array {
+    const encoder = new TextEncoder()
+    const manifest = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  package="app.capgo.demo"
+  android:versionCode="42"
+  android:versionName="2.4.0">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>`
+    const capConfig = JSON.stringify({ appId: 'app.capgo.demo', appName: 'Capgo Demo', webDir: 'dist' })
+    const capPlugins = JSON.stringify([{ pkg: '@capgo/capacitor-updater' }, { pkg: '@capgo/capacitor-native-biometric' }])
+    return createZipArchive([
+      { name: 'AndroidManifest.xml', data: encoder.encode(manifest) },
+      { name: 'assets/capacitor.config.json', data: encoder.encode(capConfig) },
+      { name: 'assets/capacitor.plugins.json', data: encoder.encode(capPlugins) },
+      { name: 'lib/arm64-v8a/libcapgo_crypto.so', data: buildSyntheticElf64(16384) },
+      { name: 'lib/arm64-v8a/liblegacy_codec.so', data: buildSyntheticElf64(4096) },
+      { name: 'assets/public/assets/app-bundle.js', data: new Uint8Array(64000) },
+      { name: 'assets/public/hero-banner.png', data: new Uint8Array(42000) },
+      { name: 'classes.dex', data: new Uint8Array(28000) },
+    ])
+  }
+
+  function renderAnalysis(data: MobilePackageAnalysis) {
+    emptyEl?.classList.add('hidden')
+    resultsEl?.classList.remove('hidden')
+
+    // Warnings
+    if (warningsEl) {
+      if (data.warnings.length > 0) {
+        warningsEl.replaceChildren(
+          ...data.warnings.map((msg) => {
+            const box = document.createElement('div')
+            box.className = 'rounded-2xl border border-amber-400/35 bg-amber-400/10 px-4 py-3 text-sm text-amber-100'
+            box.textContent = msg
+            return box
+          }),
+        )
+        warningsEl.classList.remove('hidden')
+      } else {
+        warningsEl.replaceChildren()
+        warningsEl.classList.add('hidden')
+      }
+    }
+
+    // Summary cards
+    if (summaryGrid) {
+      const versionStr = [data.version, data.buildNumber ? `(${data.buildNumber})` : null].filter(Boolean).join(' ') || t('unknownValue')
+      const minOsStr = [data.minOsVersion, data.targetSdkVersion ? `→ Target ${data.targetSdkVersion}` : null].filter(Boolean).join(' ') || t('unknownValue')
+      const cards: Array<[string, string]> = [
+        [t('labelFormat'), `${data.format.toUpperCase()} · ${data.fileName}`],
+        [t('labelBundleId'), data.bundleId || t('unknownValue')],
+        [t('labelVersion'), versionStr],
+        [t('labelMinOs'), minOsStr],
+        [t('labelSize'), `${formatBytes(data.totalBytes)} / ${formatBytes(data.uncompressedBytes)}`],
+        [t('labelFileCount'), String(data.fileCount)],
+      ]
+      summaryGrid.replaceChildren(
+        ...cards.map(([label, val]) => {
+          const card = document.createElement('div')
+          card.className = 'rounded-2xl border border-white/10 bg-slate-950/90 p-5'
+          const dt = document.createElement('dt')
+          dt.className = 'text-xs font-semibold tracking-[0.2em] text-emerald-300 uppercase'
+          dt.textContent = label
+          const dd = document.createElement('dd')
+          dd.className = 'mt-2 break-all font-mono text-sm font-semibold text-white'
+          dd.textContent = val
+          card.append(dt, dd)
+          return card
+        }),
+      )
+    }
+
+    // 16KB ELF Compliance
+    if (elfBadge && elfTableWrap) {
+      const audit = data.elf16KbAudit
+      if (!audit.applicable) {
+        elfBadge.className = 'inline-flex items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-slate-200'
+        elfBadge.textContent = t('elfNotApplicable')
+        elfTableWrap.replaceChildren()
+      } else if (audit.checkedCount === 0) {
+        elfBadge.className = 'inline-flex items-center rounded-full border border-emerald-400/35 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200'
+        elfBadge.textContent = t('elfNoneBadge')
+        elfTableWrap.replaceChildren()
+      } else {
+        if (audit.allCompliant) {
+          elfBadge.className = 'inline-flex items-center rounded-full border border-emerald-400/35 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200'
+          elfBadge.textContent = t('elfPassBadge', { passed: audit.passedCount, total: audit.checkedCount })
+        } else {
+          elfBadge.className = 'inline-flex items-center rounded-full border border-rose-400/40 bg-rose-400/15 px-4 py-1.5 text-xs font-semibold text-rose-200'
+          elfBadge.textContent = t('elfFailBadge', { failed: audit.failedCount, total: audit.checkedCount })
+        }
+
+        const table = document.createElement('table')
+        table.className = 'w-full text-left text-xs'
+        const thead = document.createElement('thead')
+        const headRow = document.createElement('tr')
+        headRow.className = 'border-b border-white/10 text-slate-300'
+        for (const col of [t('elfColLibrary'), t('elfColAbi'), t('elfColAlign'), t('elfColStatus')]) {
+          const th = document.createElement('th')
+          th.className = 'py-2.5 pr-4 font-semibold'
+          th.textContent = col
+          headRow.append(th)
+        }
+        thead.append(headRow)
+
+        const tbody = document.createElement('tbody')
+        tbody.className = 'divide-y divide-white/5'
+        for (const lib of audit.libraries) {
+          const tr = document.createElement('tr')
+          const tdPath = document.createElement('td')
+          tdPath.className = 'py-2.5 pr-4 font-mono text-white'
+          tdPath.textContent = lib.path
+
+          const tdAbi = document.createElement('td')
+          tdAbi.className = 'py-2.5 pr-4 font-mono text-slate-300'
+          tdAbi.textContent = lib.abi
+
+          const tdAlign = document.createElement('td')
+          tdAlign.className = 'py-2.5 pr-4 font-mono text-slate-200'
+          tdAlign.textContent = formatAlign(lib.minLoadAlign)
+
+          const tdStatus = document.createElement('td')
+          tdStatus.className = 'py-2.5'
+          const pill = document.createElement('span')
+          pill.className = lib.aligned16Kb
+            ? 'inline-flex rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-200'
+            : 'inline-flex rounded-full bg-rose-400/20 px-2.5 py-0.5 font-semibold text-rose-200'
+          pill.textContent = lib.aligned16Kb ? t('statusPass') : t('statusFail')
+          tdStatus.append(pill)
+
+          tr.append(tdPath, tdAbi, tdAlign, tdStatus)
+          tbody.append(tr)
+        }
+
+        table.append(thead, tbody)
+        elfTableWrap.replaceChildren(table)
+      }
+    }
+
+    // Frameworks & Capgo plugins
+    if (frameworksEl) {
+      if (data.frameworks.length === 0) {
+        const empty = document.createElement('p')
+        empty.className = 'text-xs text-slate-300'
+        empty.textContent = t('noFrameworks')
+        frameworksEl.replaceChildren(empty)
+      } else {
+        frameworksEl.replaceChildren(
+          ...data.frameworks.map((fw) => {
+            const badge = document.createElement('span')
+            badge.className = 'rounded-full border border-cyan-300/35 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200'
+            badge.textContent = fw
+            return badge
+          }),
+        )
+      }
+    }
+
+    if (capgoPluginsEl) {
+      capgoPluginsEl.replaceChildren(
+        ...data.capgoPlugins.map((plugin) => {
+          const badge = document.createElement('span')
+          badge.className = 'rounded-full border border-emerald-300/35 bg-emerald-400/10 px-3 py-1 font-mono text-xs text-emerald-200'
+          badge.textContent = plugin
+          return badge
+        }),
+      )
+    }
+
+    // Permissions
+    if (permissionsEl) {
+      if (data.permissions.length === 0) {
+        const li = document.createElement('li')
+        li.className = 'text-slate-300'
+        li.textContent = t('noPermissions')
+        permissionsEl.replaceChildren(li)
+      } else {
+        permissionsEl.replaceChildren(
+          ...data.permissions.map((perm) => {
+            const li = document.createElement('li')
+            li.className = 'rounded-xl border border-white/10 bg-white/5 px-3 py-2'
+            const keyEl = document.createElement('span')
+            keyEl.className = 'block break-all font-mono font-semibold text-white'
+            keyEl.textContent = perm.key
+            li.append(keyEl)
+            if (perm.description) {
+              const descEl = document.createElement('span')
+              descEl.className = 'mt-1 block text-slate-300'
+              descEl.textContent = perm.description
+              li.append(descEl)
+            }
+            return li
+          }),
+        )
+      }
+    }
+
+    // Largest 15 files bar chart
+    if (largestFilesEl) {
+      const maxSize = Math.max(1, ...data.largestFiles.map((f) => f.uncompressedSize))
+      largestFilesEl.replaceChildren(
+        ...data.largestFiles.map((file) => {
+          const row = document.createElement('div')
+          row.className = 'space-y-1.5'
+
+          const header = document.createElement('div')
+          header.className = 'flex items-center justify-between gap-4 text-xs'
+          const nameSpan = document.createElement('span')
+          nameSpan.className = 'truncate font-mono text-slate-200'
+          nameSpan.title = file.name
+          nameSpan.textContent = file.name
+          const sizeSpan = document.createElement('span')
+          sizeSpan.className = 'shrink-0 font-mono text-emerald-200'
+          sizeSpan.textContent = `${formatBytes(file.uncompressedSize)} (${file.percentOfTotal}%)`
+          header.append(nameSpan, sizeSpan)
+
+          const track = document.createElement('div')
+          track.className = 'h-2 w-full overflow-hidden rounded-full bg-white/10'
+          const bar = document.createElement('div')
+          bar.className = 'h-full rounded-full bg-emerald-400'
+          bar.style.width = `${Math.max(2, Math.round((file.uncompressedSize / maxSize) * 100))}%`
+          track.append(bar)
+
+          row.append(header, track)
+          return row
+        }),
+      )
+    }
+  }
+
+  async function inspectBytes(fileName: string, bytes: Uint8Array, customStatus?: string) {
+    errorEl?.classList.add('hidden')
+    if (statusEl) statusEl.textContent = t('analyzing')
+    try {
+      const result = await analyzeMobilePackage(fileName, bytes)
+      renderAnalysis(result)
+      if (statusEl) statusEl.textContent = customStatus ?? ''
+    } catch (err) {
+      if (statusEl) statusEl.textContent = ''
+      if (errorEl) {
+        errorEl.textContent = err instanceof Error ? err.message : t('invalidFile')
+        errorEl.classList.remove('hidden')
+      }
+    }
+  }
+
+  async function handleFile(file: File) {
+    const buffer = await file.arrayBuffer()
+    await inspectBytes(file.name, new Uint8Array(buffer))
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0]
+    if (file) void handleFile(file)
+  })
+
+  dropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault()
+    dropzone.classList.add('border-emerald-300', 'bg-slate-950')
+  })
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-emerald-300', 'bg-slate-950')
+  })
+
+  dropzone?.addEventListener('drop', (event) => {
+    event.preventDefault()
+    dropzone.classList.remove('border-emerald-300', 'bg-slate-950')
+    const file = event.dataTransfer?.files?.[0]
+    if (file) void handleFile(file)
+  })
+
+  const runSample = () => {
+    const sampleBytes = createSampleApkBytes()
+    void inspectBytes('capgo-demo-release.apk', sampleBytes, t('sampleLoaded'))
+    document.getElementById('analyzer')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  sampleBtn?.addEventListener('click', runSample)
+  sampleBtnHero?.addEventListener('click', runSample)
+</script>

@@ -1,0 +1,63 @@
+---
+title: "Capacitor Badge Plugin — iOS, Android & Web App Icon Badges"
+description: "Set, read, increment, decrement, and clear app icon badge counts in Capacitor 9 on iOS 16+, Android launchers, and Web PWAs with persistence and auto-clear."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Read, set, increment, decrement, and clear app icon badge counts across iOS 16+, Android launchers, and Web PWAs"
+  image:
+    file: ~public/icons/plugins/badge.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/badge/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-badge/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-badge` manages the numeric unread badge displayed on your Capacitor 9 app icon across iOS, Android, and installed Web PWAs:
+
+- **Modern iOS 16+ API:** Uses `UNUserNotificationCenter.current().setBadgeCount(...)` with zero deprecated `UIApplication.applicationIconBadgeNumber` calls.
+- **Broad Android launcher support:** Built-in Kotlin badging for Samsung One UI, Huawei, Honor, Sony, HTC, OPPO/ColorOS, Vivo, ASUS, Nova, Apex, LG, ZUK, and Android 8+ notification badge channels, plus `POST_NOTIFICATIONS` permission handling on Android 13+.
+- **Web App Badging API:** Uses `navigator.setAppBadge()` and `navigator.clearAppBadge()` with `localStorage` persistence when installed as a PWA.
+- **Configurable lifecycle:** Persist counts across restarts (`persist: true`) and optionally auto-clear badges whenever the app becomes active (`autoClear: true`).
+
+> Migrating from `@capawesome/capacitor-badge`? See the [Migration & Comparison Guide](/migrate/capacitor-badge/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | iOS 16+ `UNUserNotificationCenter.setBadgeCount`, requires `.badge` notification permission |
+| Android | Yes | OEM launcher badging + Android 8+ notification badge channel, Android 13+ `POST_NOTIFICATIONS` |
+| Web | Yes | Web App Badging API (`navigator.setAppBadge` / `clearAppBadge`) + `localStorage` persistence |
+
+## Configuration Options (`capacitor.config.ts`)
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `persist` | `boolean` | `true` | Persist badge count across restarts in `UserDefaults` (iOS), `SharedPreferences` (Android), or `localStorage` (Web). |
+| `autoClear` | `boolean` | `false` | iOS and Android only: automatically clear the badge count when the app becomes active or resumes. |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `get()` | Return the current app icon badge count `{ count }`. |
+| `set(options)` | Set the app icon badge count (`count >= 0`; passing `0` clears the badge). |
+| `increase()` | Increment the current badge count by `1`. |
+| `decrease()` | Decrement the current badge count by `1` (never drops below `0`). |
+| `clear()` | Clear the app icon badge and reset the count to `0`. |
+| `isSupported()` | Return `{ isSupported }` indicating whether icon badging is supported on this platform or launcher. |
+| `checkPermissions()` | Check `{ display }` permission state for displaying app icon badges / notifications. |
+| `requestPermissions()` | Request permission to display app icon badges / notifications (`.badge` on iOS, `POST_NOTIFICATIONS` on Android 13+). |
+| `getPluginVersion()` | Return the native or web plugin version marker. |

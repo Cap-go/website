@@ -362,49 +362,50 @@ const content = {
         <ConversionRelatedLinks title={copy('agents_page_related_title')} links={relatedLinks} />
       </div>
     </section>
+    <span data-agent-copy-copied hidden>
+      {m.agents_page_copied({}, { locale })}
+    </span>
+    <span data-agent-copy-failed hidden>
+      {m.agents_page_copy_failed({}, { locale })}
+    </span>
   </div>
 </Layout>
 
-<script is:inline define:vars={{ copiedText: m.agents_page_copied({}, { locale }), failedText: m.agents_page_copy_failed({}, { locale }) }}>
-  async function copyText(value) {
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(value)
-        return
-      } catch {
-        // fall through to the textarea fallback
-      }
-    }
-    const helper = document.createElement('textarea')
-    helper.value = value
-    helper.setAttribute('readonly', 'true')
-    helper.style.position = 'absolute'
-    helper.style.opacity = '0'
-    document.body.append(helper)
-    helper.select()
-    const legacyCopy = Reflect.get(document, 'execCommand')
-    const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
-    helper.remove()
-    if (!copied) throw new Error('Copy failed')
-  }
+<script>
+  import { copyTextToClipboard } from '../../../../shared/clipboard.client'
 
-  document.querySelectorAll('[data-agent-copy]').forEach((button) => {
-    let resetTimer
+  const copiedText = document.querySelector('[data-agent-copy-copied]')?.textContent?.trim() || 'Copied'
+  const failedText = document.querySelector('[data-agent-copy-failed]')?.textContent?.trim() || 'Copy failed'
+
+  document.querySelectorAll<HTMLButtonElement>('[data-agent-copy]').forEach((button) => {
+    const label = button.querySelector<HTMLElement>('[data-agent-copy-label]')
+    const originalText = label?.textContent?.trim() || ''
+    let resetTimer: number | undefined
+    let copySeq = 0
+
     button.addEventListener('click', async () => {
       const value = button.getAttribute('data-agent-copy')
-      const label = button.querySelector('[data-agent-copy-label]')
       if (!value || !label) return
-      const originalText = label.dataset.original || label.textContent
-      label.dataset.original = originalText
+
+      const seq = ++copySeq
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
+      }
+
       try {
-        await copyText(value)
+        await copyTextToClipboard(value)
+        if (seq !== copySeq) return
         label.textContent = copiedText
       } catch {
+        if (seq !== copySeq) return
         label.textContent = failedText
       }
-      window.clearTimeout(resetTimer)
+
       resetTimer = window.setTimeout(() => {
+        if (seq !== copySeq) return
         label.textContent = originalText
+        resetTimer = undefined
       }, 1600)
     })
   })

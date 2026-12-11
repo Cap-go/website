@@ -1,6 +1,62 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-28.0.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-28.0.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-28.0.0",
+    "pubDate": "2026-12-11T02:10:51.000Z",
+    "description": "🆕 Changelog Changed Bumped to version 9.1.0 and to version 9.0.1 for mobile platforms. Fixed Resolved CI publishing issues for iOS resign helper packages by implementing staged publishing via npm. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.8...capgo-28.0.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.8",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.8",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.8",
+    "pubDate": "2026-12-10T21:31:14.000Z",
+    "description": "🆕 Changelog Fixed Corrected product rule application across multiple environments : Resolved an issue where the \"seventh product\" rules were not consistently applied. This fix ensures that these rules are now correctly enforced across all devices, builds, connection services, authentication flows, and API handlers, providing a more reliable and consistent user experience. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.7...capgo-27.0.8"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.7",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.7",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.7",
+    "pubDate": "2026-12-10T20:34:46.000Z",
+    "description": "🆕 Changelog Fixed Resolve canonical preview links on Capacitor mobile applications to ensure correct link generation and sharing behavior. Added Display the global alerts bell in the interface for consistent access to notifications. Show the current application version in the UI for easier support and debugging. Changed Lock horizontal scrolling for the breadcrumb navigation to prevent unintended page shifts during interaction. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/comp..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.6",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.6",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.6",
+    "pubDate": "2026-12-10T17:28:15.000Z",
+    "description": "🆕 Changelog Changed Upgraded to version to incorporate latest updates from the dependency. Optimized database query pipelines for terminal Hyperdrive operations, improving overall performance and efficiency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.5...capgo-27.0.6"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.4",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.4",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.4",
+    "pubDate": "2026-12-10T14:58:43.000Z",
+    "description": "🆕 Changelog Performance Reduced overhead from verbose application logging by trimming redundant writes. Introduced a 5-minute single-device debug lease to optimize analytics performance and resource usage during debugging sessions. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.3...capgo-27.0.4"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.3",
+    "pubDate": "2026-12-10T09:53:13.000Z",
+    "description": "🆕 Changelog Fixed Corrected HTTP status code for invalid Stripe webhook signatures to return 400 (Bad Request) instead of 500 (Internal Server Error), ensuring accurate error reporting for malformed requests. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.2...capgo-27.0.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-27.0.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.2",
+    "pubDate": "2026-12-10T09:21:39.000Z",
+    "description": "🆕 Changelog Changed Replaced stacked native segment tabs with a breadcrumb navigation bar in the mobile Capacitor application to improve navigation clarity and consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.1...capgo-27.0.2"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-27.0.1",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.1",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.1",
@@ -13,7 +69,7 @@
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.1.0",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.1.0",
     "pubDate": "2026-12-09T23:02:10.000Z",
-    "description": "Changelog Changelog was not generated automatically for this release. --- Full changelog: https://github.com/Cap-go/capgo.app/compare/notifications-8.1.1...notifications-9.1.0"
+    "description": "🆕 Changelog Added Migrate Capgo mobile app and notifications plugin to Capacitor 9 ( 4491) --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.125.0...notifications-9.1.0"
   },
   {
     "category": "changelog",
@@ -264,68 +320,12 @@
     "description": "🆕 Changelog Fixed Improved resilience of Single Sign-On (SSO) checks by automatically retrying on transient PostgreSQL errors, reducing intermittent connection failures. Preserved the underlying error causes for quick error responses in SSO checks, enabling better debugging and diagnostics when authentication issues occur. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.25.1...capgo-24.25.2"
   },
   {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.25.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.1",
-    "pubDate": "2026-12-07T01:27:54.000Z",
-    "description": "🆕 Changelog Fixed Database Statistics : Evict dead PostgreSQL lanes during retries to prevent resource leaks and preserve the original error cause for better debugging visibility. Database Connectivity : Improve error handling for transient PgBouncer failures by correctly classifying them as temporary issues, allowing the system to handle them more gracefully. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.25.0...capgo-24.25.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.25.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.25.0",
-    "pubDate": "2026-12-07T01:05:48.000Z",
-    "description": "🆕 Changelog Added Implemented fast upgrade reconnection for read replicas, reducing downtime during version updates. Added zero-spill ID-range repair mechanism to ensure data consistency and prevent data loss during reconnection. Introduced the flag to allow resuming read replica synchronization from a specific change ID, enabling more granular control over recovery processes. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.24.0...capgo-24.25.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.123.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.1",
-    "pubDate": "2026-12-06T02:48:31.000Z",
-    "description": "🆕 Changelog Added Prefix newly generated API keys with the prefix to improve key identification. Fixed Enhance the native feel of the Capacitor shell in the console for a more intuitive user experience. Prioritize Capgo-stored build credentials by default in the CLI to streamline build configurations. Prevent popups from appearing on top of login and MCP/CLI authorization pages in the console to ensure uninterrupted user flows. Clear Security Advisor warnings and improve error messaging for ..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.123.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.0",
-    "pubDate": "2026-12-06T02:01:17.000Z",
-    "description": "🆕 Changelog Added Exposed the full library through the Model Context Protocol (MCP) for enhanced AI integration capabilities. Introduced a new Builds Overview in the console, featuring iOS/Android success charts, Build History, and Simulators sub-tabs for better deployment insights. Enabled Cloud Terminals to run on Boat VMs using the creator's Capgo key, improving resource allocation and access control. Fixed Resolved an issue where mobile modals could overlap with native system bars or the..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.24.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.24.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.24.0",
-    "pubDate": "2026-12-06T23:13:10.000Z",
-    "description": "🆕 Changelog Added MCP : Support for OAuth refresh tokens to maintain persistent authentication sessions. MCP : aliases for tool arguments, allowing for more flexible and descriptive parameter naming in tool definitions. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.23.1...capgo-24.24.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.23.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.23.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.23.1",
-    "pubDate": "2026-12-06T16:57:18.000Z",
-    "description": "🆕 Changelog Fixed Prevented native dialogs, popovers, and page content from overlapping native application bars, ensuring a clean user interface without visual conflicts or obscured content. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.23.0...capgo-24.23.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-24.23.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.23.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-24.23.0",
-    "pubDate": "2026-12-06T14:43:18.000Z",
-    "description": "🆕 Changelog Added Console : Added functionality to list and delete stored build credentials. Self-Hosted : Introduced a new Docker Compose stack definition and an end-to-end verification check for self-hosted environments. Removed CI/CD : Stopped publishing self-hosted Docker images to GitHub Container Registry (GHCR). --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-24.22.5...capgo-24.23.0"
-  },
-  {
     "category": "release",
     "title": "capacitor-accelerometer 9.0.0",
     "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:02.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-accelerometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 62). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-accelerometer/compare/8.0.59...9.0.0"
   },
   {
     "category": "release",
@@ -333,7 +333,7 @@
     "link": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:34:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-admob/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Fix fold-aware adaptive banners and safe-area banner placement ( 79). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-admob/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -341,7 +341,7 @@
     "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:49:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-age-range/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 21). Added Update Android Play Age Signals to 0.0.6 with 0.0.4+ field mapping and optional access flow ( 20). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-age-range/compare/8.2.7...9.0.0"
   },
   {
     "category": "release",
@@ -349,7 +349,7 @@
     "link": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:07:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-alarm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 24). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-alarm/compare/8.1.16...9.0.0"
   },
   {
     "category": "release",
@@ -357,7 +357,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:58:21.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-age-signals/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 71). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-age-signals/compare/8.1.34...9.0.0"
   },
   {
     "category": "release",
@@ -365,7 +365,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:14:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-inline-install/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 18). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-inline-install/compare/8.0.21...9.0.0"
   },
   {
     "category": "release",
@@ -373,7 +373,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:01:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-kiosk/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . Fixed Align Android toolchain with official Capacitor 8 versions ( 15). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-kiosk/compare/8.3.5...9.0.0"
   },
   {
     "category": "release",
@@ -381,7 +381,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:17:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-sms-retriever/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-sms-retriever/compare/8.1.4...9.0.0"
   },
   {
     "category": "release",
@@ -389,7 +389,7 @@
     "link": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:01:41.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-usagestatsmanager/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 64). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-usagestatsmanager/compare/8.2.19...9.0.0"
   },
   {
     "category": "release",
@@ -397,7 +397,7 @@
     "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:30:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-attest/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 59). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-attest/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -405,7 +405,7 @@
     "link": "https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:12:07.000Z",
-    "description": "Changelog Changelog was not generated automatically for this release. --- Full Changelog: https://github.com/Cap-go/capacitor-app-intents/releases/tag/9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 7). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-intents/compare/8.3.0...9.0.0"
   },
   {
     "category": "release",
@@ -413,7 +413,15 @@
     "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:08:37.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-tracking-transparency/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-tracking-transparency/compare/8.1.23...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-app-update 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:25:42.000Z",
+    "description": "🆕 Changelog Fixed Resolved issues identified in the 9.0.0 release --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-update/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -421,7 +429,7 @@
     "link": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.66",
     "guid": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.66",
     "pubDate": "2026-12-08T06:00:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appinsights/compare/8.0.66...8.0.66"
+    "description": "🆕 Changelog Changed Update dependency to v1.4.5 ( 79) and maintain lockfile ( 82). Publish PR beta releases to the npm dist-tag instead of . Fixed Update dependency to v4.6.0 ( 81). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appinsights/compare/8.0.65...8.0.66"
   },
   {
     "category": "release",
@@ -429,7 +437,7 @@
     "link": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:32:05.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appsflyer/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 17). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appsflyer/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -437,7 +445,7 @@
     "link": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:27:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-asset-cache/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 12). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-asset-cache/compare/8.1.10...9.0.0"
   },
   {
     "category": "release",
@@ -445,7 +453,7 @@
     "link": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:20:30.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audio-recorder/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 39). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audio-recorder/compare/8.4.1...9.0.0"
   },
   {
     "category": "release",
@@ -453,7 +461,7 @@
     "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:44:42.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audiosession/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 52). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audiosession/compare/8.1.13...9.0.0"
   },
   {
     "category": "release",
@@ -461,7 +469,7 @@
     "link": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:36:17.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-auto/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 15). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-auto/compare/8.1.16...9.0.0"
   },
   {
     "category": "release",
@@ -469,7 +477,7 @@
     "link": "https://github.com/Cap-go/capacitor-autofill-save-password/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-autofill-save-password/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:04:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-autofill-save-password/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 100). Changed Publish PR beta releases to the npm dist-tag instead of . Update Capacitor monorepo to v8.6.2 ( 96) and v8.6.3 ( 98), Bun to v1.4.5 ( 97), and Vite to v8.4.0 ( 99). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-autofill-save-password/compare/8.2.6...9.0.0"
   },
   {
     "category": "release",
@@ -477,7 +485,7 @@
     "link": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-background-geolocation/releases/tag/9.0.1",
     "pubDate": "2026-12-02T04:18:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-geolocation/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Update to v4.18.1 ( 116). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-geolocation/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -485,7 +493,23 @@
     "link": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:12:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-task/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 16). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-task/compare/9.0.0...9.1.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-badge 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:17:39.000Z",
+    "description": "🆕 Changelog Fixed Updated release version metadata --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-badge/compare/9.0.0...9.0.1"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-barcode-scanner 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:16:20.000Z",
+    "description": "🆕 Changelog Fixed Resolved internal configuration inconsistencies in the release package to ensure stable operation and proper dependency resolution. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barcode-scanner/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -493,7 +517,15 @@
     "link": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:49:35.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 19). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barometer/compare/8.0.25...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-bluedriver 9.0.0",
+    "link": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.0",
+    "guid": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.0",
+    "pubDate": "2026-12-10T15:21:33.000Z",
+    "description": "🆕 Changelog Added Introduce plugin for BlueDriver Pro OBD-II scanners. Add full OBD-II diagnostics including readiness, freeze frame, mode 06, CALID/CVN, battery check, and full scan. Fixed Align iOS SwiftPM and CocoaPods product name with Capacitor CLI ( ). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluedriver/commits/9.0.0"
   },
   {
     "category": "release",
@@ -501,7 +533,7 @@
     "link": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:51:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluetooth-low-energy/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 32). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluetooth-low-energy/compare/8.2.12...9.0.0"
   },
   {
     "category": "release",
@@ -509,7 +541,7 @@
     "link": "https://github.com/Cap-go/capacitor-brightness/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-brightness/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:16:04.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-brightness/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 15). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-brightness/compare/8.0.26...9.0.0"
   },
   {
     "category": "release",
@@ -517,7 +549,7 @@
     "link": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:10:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-calendar/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-calendar/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -525,7 +557,7 @@
     "link": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.0",
     "pubDate": "2026-12-09T18:27:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-camera-preview/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 500). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-camera-preview/compare/8.15.8...9.0.0"
   },
   {
     "category": "release",
@@ -533,7 +565,7 @@
     "link": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:05:30.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-compass/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 26). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-compass/compare/8.1.26...9.0.0"
   },
   {
     "category": "release",
@@ -541,7 +573,7 @@
     "link": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:34:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contacts/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 30). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contacts/compare/8.1.12...9.0.0"
   },
   {
     "category": "release",
@@ -549,7 +581,7 @@
     "link": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:48:12.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contentsquare/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 20). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contentsquare/compare/8.1.19...9.0.0"
   },
   {
     "category": "release",
@@ -557,7 +589,7 @@
     "link": "https://github.com/Cap-go/capacitor-crisp/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-crisp/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:35:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-crisp/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Make the example app layout fold-friendly and allow Crisp chat to open on iOS ( 228). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-crisp/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -565,7 +597,7 @@
     "link": "https://github.com/Cap-go/capacitor-data-storage-sqlite/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-data-storage-sqlite/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:47:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-data-storage-sqlite/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 250). Changed Publish PR beta releases to the npm dist-tag instead of . Update Bun to v1.4.5 ( 247). Fixed Update to v4.6.0 ( 248). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-data-storage-sqlite/compare/8.0.64...9.0.0"
   },
   {
     "category": "release",
@@ -573,7 +605,7 @@
     "link": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.1",
     "guid": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.1",
     "pubDate": "2026-12-06T15:32:04.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-date-picker/compare/9.1.1...9.1.1"
+    "description": "🆕 Changelog Fixed Return the native plugin version from ( 26) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-date-picker/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
@@ -581,7 +613,7 @@
     "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:10:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-info/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 14) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-info/compare/8.0.18...9.0.0"
   },
   {
     "category": "release",
@@ -589,7 +621,7 @@
     "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:08:06.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-integrity/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add ( 15) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-integrity/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -597,7 +629,7 @@
     "link": "https://github.com/Cap-go/capacitor-document-scanner/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-document-scanner/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:40:52.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-document-scanner/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Improve scanner UI and example app layout for foldable devices ( 86) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-document-scanner/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -605,7 +637,15 @@
     "link": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-downloader/releases/tag/9.0.1",
     "pubDate": "2026-12-02T17:04:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-downloader/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Remove deprecated connectivity APIs in the Android OkHttp executor ( 162) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-downloader/compare/9.0.0...9.0.1"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-edge-to-edge 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:16:24.000Z",
+    "description": "🆕 Changelog Fixed Resolved minor internal issues to improve stability --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-edge-to-edge/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -613,7 +653,7 @@
     "link": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-env/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 77) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-env/compare/8.1.56...9.0.0"
   },
   {
     "category": "release",
@@ -621,7 +661,7 @@
     "link": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:48:39.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-facebook-analytics/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 25) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-facebook-analytics/compare/8.1.22...9.0.0"
   },
   {
     "category": "release",
@@ -629,7 +669,7 @@
     "link": "https://github.com/Cap-go/capacitor-fast-sql/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-fast-sql/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:27.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-fast-sql/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 116) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-fast-sql/compare/8.3.5...9.0.0"
   },
   {
     "category": "release",
@@ -637,7 +677,7 @@
     "link": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:10:37.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file/compare/8.0.26...9.0.0"
   },
   {
     "category": "release",
@@ -645,7 +685,15 @@
     "link": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:01:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-compressor/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 62) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-compressor/compare/8.1.23...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-file-opener 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:25:45.000Z",
+    "description": "🆕 Changelog Changed Released version 9.0.1. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-opener/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -653,7 +701,7 @@
     "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:43:13.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-picker/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Improve foldable device support, preserving Android limit handling after recreation and updating the demo layout ( 21) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-picker/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -661,15 +709,7 @@
     "link": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:57:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-sharer/compare/9.0.0...9.0.0"
-  },
-  {
-    "category": "release",
-    "title": "capacitor-firebase storage/v8.6.3",
-    "link": "https://github.com/Cap-go/capacitor-firebase/releases/tag/storage/v8.6.3",
-    "guid": "https://github.com/Cap-go/capacitor-firebase/releases/tag/storage/v8.6.3",
-    "pubDate": "2026-12-06T15:58:44.000Z",
-    "description": "🆕 Changelog chore(release): storage 8.6.3 (cc34453) feat: add missing getPluginVersion() implementations ( 40) (f8df143) ci(ios): only resolve SwiftPM dependencies where verify:ios builds through SwiftPM (ee37372) fix(ios): reject with not-configured error when Firebase has no plist, add unconfigured XCTests (00c5c37) fix(ios): set isConfigured false when GoogleService-Info.plist is missing (9fd8596) Merge branch 'main' into cursor/sync-upstream-e8336a2b-32 (ab9b939) chore(release): storage ..."
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-sharer/compare/8.1.18...9.0.0"
   },
   {
     "category": "release",
@@ -677,7 +717,7 @@
     "link": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:31:17.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-flash/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 129) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-flash/compare/8.0.55...9.0.0"
   },
   {
     "category": "release",
@@ -685,7 +725,7 @@
     "link": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:34:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-gtm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 79) Changed Update CI workflows: use latest major action tags ( 59), avoid queued beta comment jobs on same-repo PRs ( 64), publish PR betas to the dist-tag, and fix workflow permissions for beta comments Update documentation with AI maintenance and human review notes ( 74, 75) Update to v1.4.5 ( 71, 72, 77), to v26 ( 73), and lock file dependencies Fixed Align Android toolchain with official Capacitor 8 versions ( 76) Update depende..."
   },
   {
     "category": "release",
@@ -693,7 +733,7 @@
     "link": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:42:58.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-health/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 134). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-health/compare/8.14.1...9.0.0"
   },
   {
     "category": "release",
@@ -701,7 +741,7 @@
     "link": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:20:10.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-home-indicator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 197). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-home-indicator/compare/8.1.9...9.0.0"
   },
   {
     "category": "release",
@@ -709,7 +749,7 @@
     "link": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:35:57.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ibeacon/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 80). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ibeacon/compare/8.1.53...9.0.0"
   },
   {
     "category": "release",
@@ -717,7 +757,7 @@
     "link": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:06:20.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-in-app-review/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 15). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-in-app-review/compare/8.2.11...9.0.0"
   },
   {
     "category": "release",
@@ -725,7 +765,7 @@
     "link": "https://github.com/Cap-go/capacitor-inappbrowser/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-inappbrowser/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:56:29.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-inappbrowser/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Changed Update Bun dependency to v1.4.5 ( 790). Fixed Polish native toolbar touch targets, press feedback, accessibility, and progress bar ( 810). Keep the in-app browser clear of the iPhone Duo vertical bar on iOS ( 811). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-inappbrowser/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -733,7 +773,7 @@
     "link": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.1",
     "pubDate": "2026-12-06T15:22:05.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-incoming-call-kit/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Return the native plugin version from ( 19). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-incoming-call-kit/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -741,7 +781,7 @@
     "link": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:43:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-install-referrer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 15). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-install-referrer/compare/8.1.17...9.0.0"
   },
   {
     "category": "release",
@@ -749,7 +789,7 @@
     "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:10:11.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intent-launcher/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 55). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intent-launcher/compare/8.3.46...9.0.0"
   },
   {
     "category": "release",
@@ -757,7 +797,7 @@
     "link": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:31:13.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intercom/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intercom/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -765,7 +805,7 @@
     "link": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:35:49.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intune/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 16). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intune/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -773,7 +813,7 @@
     "link": "https://github.com/Cap-go/capacitor-is-root/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-is-root/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:34.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-is-root/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 24). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-is-root/compare/8.2.8...9.0.0"
   },
   {
     "category": "release",
@@ -781,7 +821,7 @@
     "link": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:37:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ivs-player/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Relayout the IVS player on device fold, unfold, and rotation ( 133). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ivs-player/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -789,7 +829,7 @@
     "link": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.3",
     "guid": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.3",
     "pubDate": "2026-12-06T13:37:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-jw-player/compare/9.0.3...9.0.3"
+    "description": "🆕 Changelog Fixed Make the player foldable-safe and update the example app for foldable devices ( 142). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-jw-player/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -797,7 +837,7 @@
     "link": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:39:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-keep-awake/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 16). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-keep-awake/compare/8.1.22...9.0.0"
   },
   {
     "category": "release",
@@ -805,7 +845,7 @@
     "link": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:15:13.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-launch-navigator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 69). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-launch-navigator/compare/8.1.10...9.0.0"
   },
   {
     "category": "release",
@@ -813,7 +853,7 @@
     "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:45:44.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-light-sensor/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-light-sensor/compare/8.1.26...9.0.0"
   },
   {
     "category": "release",
@@ -821,7 +861,7 @@
     "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
     "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
     "pubDate": "2026-12-01T21:11:23.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-activities/compare/2.0.0...2.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 21). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-activities/compare/1.3.3...2.0.0"
   },
   {
     "category": "release",
@@ -829,7 +869,7 @@
     "link": "https://github.com/Cap-go/capacitor-live-reload/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-live-reload/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-reload/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-reload/compare/8.0.14...9.0.0"
   },
   {
     "category": "release",
@@ -837,7 +877,15 @@
     "link": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:05:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-llm/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 43). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-llm/compare/8.2.4...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-media-saver 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:25:56.000Z",
+    "description": "🆕 Changelog Changed Updated internal build metadata to reflect the new release version. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-saver/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -845,7 +893,7 @@
     "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:10:31.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 66). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/8.1.12...9.0.0"
   },
   {
     "category": "release",
@@ -853,7 +901,7 @@
     "link": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:24:54.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mock-location-detector/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 14). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mock-location-detector/compare/8.0.12...9.0.0"
   },
   {
     "category": "release",
@@ -861,7 +909,7 @@
     "link": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:23:37.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mqtt/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mqtt/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -869,7 +917,7 @@
     "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mute/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 161). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mute/compare/8.1.22...9.0.0"
   },
   {
     "category": "release",
@@ -877,7 +925,7 @@
     "link": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:38:47.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mux-player/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Report native player dismissal and preserve playback across device fold changes ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mux-player/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -885,7 +933,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:09.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-audio/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 366). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-audio/compare/8.6.2...9.0.0"
   },
   {
     "category": "release",
@@ -893,7 +941,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:53:35.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 145). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/8.9.3...9.0.0"
   },
   {
     "category": "release",
@@ -901,7 +949,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.3",
     "guid": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.3",
     "pubDate": "2026-12-06T15:12:40.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-loader/compare/9.0.3...9.0.3"
+    "description": "🆕 Changelog Fixed Return the native plugin version from ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-loader/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -909,7 +957,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:57:41.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-map/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 12). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-map/compare/8.1.6...9.0.0"
   },
   {
     "category": "release",
@@ -917,7 +965,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:14.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-market/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 135). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-market/compare/8.0.62...9.0.0"
   },
   {
     "category": "release",
@@ -925,7 +973,7 @@
     "link": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.0",
     "guid": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.0",
     "pubDate": "2026-12-09T03:45:11.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-navigation/compare/9.2.0...9.2.0"
+    "description": "🆕 Changelog Added Add opt-in web DOM renderer for the tab bar and navbar ( 115). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-navigation/compare/9.1.1...9.2.0"
   },
   {
     "category": "release",
@@ -937,11 +985,19 @@
   },
   {
     "category": "release",
+    "title": "capacitor-native-settings 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:16:27.000Z",
+    "description": "🆕 Changelog Changed Updated internal dependency versions to the latest stable releases --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-settings/compare/9.0.0...9.0.1"
+  },
+  {
+    "category": "release",
     "title": "capacitor-nativegeocoder 9.0.0",
     "link": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:00:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nativegeocoder/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 228). Changed Update dependency to v4.6.0 ( 227). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nativegeocoder/compare/8.0.65...9.0.0"
   },
   {
     "category": "release",
@@ -949,7 +1005,7 @@
     "link": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:34:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-navigation-bar/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 236). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-navigation-bar/compare/8.2.24...9.0.0"
   },
   {
     "category": "release",
@@ -957,7 +1013,7 @@
     "link": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
     "pubDate": "2026-12-02T00:57:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-neon/compare/9.0.0...9.0.1"
+    "description": "🆕 Changelog Fixed Regenerate using bun 1.3.11 ( 5). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-neon/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -965,7 +1021,7 @@
     "link": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:12:42.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-network-diagnostics/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 14). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-network-diagnostics/compare/8.0.17...9.0.0"
   },
   {
     "category": "release",
@@ -973,7 +1029,23 @@
     "link": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:40:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nfc/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 87). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nfc/compare/8.3.12...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-oauth 9.0.0",
+    "link": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.0",
+    "guid": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.0",
+    "pubDate": "2026-12-11T02:22:48.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-oauth/compare/9.0.0...9.0.0"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-ocr 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:27:04.000Z",
+    "description": "🆕 Changelog Changed Updated internal release metadata to version 9.0.1 --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ocr/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -981,7 +1053,7 @@
     "link": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:32:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-passkey/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 29). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-passkey/compare/8.5.10...9.0.0"
   },
   {
     "category": "release",
@@ -989,7 +1061,7 @@
     "link": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
     "pubDate": "2026-12-01T18:00:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-patch/compare/v9.0.0...v9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 17). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-patch/compare/v8.3.12...v9.0.0"
   },
   {
     "category": "release",
@@ -997,7 +1069,7 @@
     "link": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:33:49.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pay/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 82). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pay/compare/8.2.7...9.0.0"
   },
   {
     "category": "release",
@@ -1005,7 +1077,7 @@
     "link": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:01:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-generator/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 65). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-generator/compare/8.0.54...9.0.0"
   },
   {
     "category": "release",
@@ -1013,7 +1085,7 @@
     "link": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:36:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-viewer/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Keep PDF viewer layout accurate on foldable devices and during live resizes ( 15). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-viewer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -1021,7 +1093,7 @@
     "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:20:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pedometer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 61). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pedometer/compare/8.0.58...9.0.0"
   },
   {
     "category": "release",
@@ -1029,7 +1101,7 @@
     "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:50:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-permissions/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 9). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-permissions/compare/8.2.10...9.0.0"
   },
   {
     "category": "release",
@@ -1037,7 +1109,7 @@
     "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:35:50.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-account/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 73). Changed Publish PR beta releases to the npm dist-tag instead of . Fixed Update dependency to v4.6.0 ( 71). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-account/compare/8.0.54...9.0.0"
   },
   {
     "category": "release",
@@ -1045,7 +1117,7 @@
     "link": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:23:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-uuid/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 15). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-uuid/compare/8.1.13...9.0.0"
   },
   {
     "category": "release",
@@ -1053,7 +1125,7 @@
     "link": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:19:21.000Z",
-    "description": "Changelog Changelog was not generated automatically for this release. --- Full changelog: https://github.com/Cap-go/capacitor-persona/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persona/compare/8.2.5...9.0.0"
   },
   {
     "category": "release",
@@ -1061,7 +1133,7 @@
     "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:47:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-photo-library/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 30). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-photo-library/compare/8.0.34...9.0.0"
   },
   {
     "category": "release",
@@ -1077,7 +1149,7 @@
     "link": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.0",
     "guid": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.0",
     "pubDate": "2026-12-06T15:11:14.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pretty-toast/compare/9.2.0...9.2.0"
+    "description": "🆕 Changelog Added Add method ( 54). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pretty-toast/compare/9.1.1...9.2.0"
   },
   {
     "category": "release",
@@ -1085,7 +1157,7 @@
     "link": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:42:19.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-printer/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 38). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-printer/compare/8.1.11...9.0.0"
   },
   {
     "category": "release",
@@ -1093,7 +1165,7 @@
     "link": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.2",
     "pubDate": "2026-12-06T15:19:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-privacy-screen/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Return the native plugin version from ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-privacy-screen/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -1101,7 +1173,7 @@
     "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:10:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-proximity/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 19). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-proximity/compare/8.1.18...9.0.0"
   },
   {
     "category": "release",
@@ -1109,7 +1181,7 @@
     "link": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:55:07.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-realtimekit/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 70). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-realtimekit/compare/8.0.49...9.0.0"
   },
   {
     "category": "release",
@@ -1117,7 +1189,7 @@
     "link": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:32:16.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-recaptcha/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 22). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-recaptcha/compare/8.1.20...9.0.0"
   },
   {
     "category": "release",
@@ -1125,7 +1197,7 @@
     "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:12:05.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rich-notifications/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 9). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rich-notifications/compare/8.2.9...9.0.0"
   },
   {
     "category": "release",
@@ -1133,7 +1205,7 @@
     "link": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:34:01.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Make live preview foldable-safe and update the example app for foldable layouts ( 28). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1141,7 +1213,7 @@
     "link": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:43:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rudderstack/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rudderstack/compare/8.1.19...9.0.0"
   },
   {
     "category": "release",
@@ -1149,7 +1221,7 @@
     "link": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:34:26.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-orientation/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 28) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-orientation/compare/8.4.5...9.0.0"
   },
   {
     "category": "release",
@@ -1157,7 +1229,15 @@
     "link": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.1",
     "guid": "https://github.com/Cap-go/capacitor-screen-recorder/releases/tag/9.3.1",
     "pubDate": "2026-12-07T10:34:05.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-recorder/compare/9.3.1...9.3.1"
+    "description": "🆕 Changelog Changed Document capture state APIs as ( 270) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-recorder/compare/9.3.0...9.3.1"
+  },
+  {
+    "category": "release",
+    "title": "capacitor-secure-storage 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.1",
+    "pubDate": "2026-12-11T02:14:54.000Z",
+    "description": "🆕 Changelog Changed Updated project metadata and dependency versions to prepare for the 9.0.1 release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-secure-storage/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1165,7 +1245,7 @@
     "link": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:03:21.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-shake/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 196) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-shake/compare/8.0.59...9.0.0"
   },
   {
     "category": "release",
@@ -1173,7 +1253,7 @@
     "link": "https://github.com/Cap-go/capacitor-share-target/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-share-target/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:06:51.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-share-target/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 70) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-share-target/compare/8.0.70...9.0.0"
   },
   {
     "category": "release",
@@ -1181,7 +1261,7 @@
     "link": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.3",
     "guid": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.3",
     "pubDate": "2026-12-06T13:34:46.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sheets/compare/v9.0.3...v9.0.3"
+    "description": "🆕 Changelog Fixed Improve foldable support by re-snapping sheets after a mid-motion fold and keeping demos out of side safe areas ( 89) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sheets/compare/v9.0.2...v9.0.3"
   },
   {
     "category": "release",
@@ -1189,7 +1269,7 @@
     "link": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:00:02.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sim/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 67) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sim/compare/8.0.56...9.0.0"
   },
   {
     "category": "release",
@@ -1197,7 +1277,7 @@
     "link": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:42:04.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-social-login/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Keep the login WebView alive across foldable state changes and improve example app fold support ( 526) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-social-login/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -1205,7 +1285,7 @@
     "link": "https://github.com/Cap-go/capacitor-speech-recognition/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-speech-recognition/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:35:22.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-recognition/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 43) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-recognition/compare/8.6.0...9.0.0"
   },
   {
     "category": "release",
@@ -1213,7 +1293,7 @@
     "link": "https://github.com/Cap-go/capacitor-speech-synthesis/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-speech-synthesis/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:55:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-synthesis/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 19) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-speech-synthesis/compare/8.0.29...9.0.0"
   },
   {
     "category": "release",
@@ -1221,7 +1301,7 @@
     "link": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.1",
     "pubDate": "2026-12-06T15:19:24.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ssl-pinning/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Return the native plugin version from ( 19) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ssl-pinning/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1229,7 +1309,7 @@
     "link": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:42:33.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-streamcall/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Keep the call UI and demo inside foldable safe areas ( 184). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-streamcall/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1237,7 +1317,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:34:31.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-identity/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 18). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-identity/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1245,7 +1325,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:56:01.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-pay/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 22). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-pay/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1253,7 +1333,7 @@
     "link": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:21:59.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-terminal/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 18). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-terminal/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1261,7 +1341,7 @@
     "link": "https://github.com/Cap-go/capacitor-supabase/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-supabase/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:07:53.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-supabase/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 22). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-supabase/compare/8.2.10...9.0.0"
   },
   {
     "category": "release",
@@ -1269,7 +1349,7 @@
     "link": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:21:55.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-textinteraction/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 62). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-textinteraction/compare/8.1.12...9.0.0"
   },
   {
     "category": "release",
@@ -1277,7 +1357,7 @@
     "link": "https://github.com/Cap-go/capacitor-transitions/releases/tag/v9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-transitions/releases/tag/v9.0.2",
     "pubDate": "2026-12-06T13:33:52.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-transitions/compare/v9.0.2...v9.0.2"
+    "description": "🆕 Changelog Fixed Fix swipe-back width after fold or resize events and improve fold-friendly demos ( 85). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-transitions/compare/v9.0.1...v9.0.2"
   },
   {
     "category": "release",
@@ -1285,7 +1365,7 @@
     "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:08:31.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-video/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-video/compare/9.0.1...9.1.0"
   },
   {
     "category": "release",
@@ -1293,15 +1373,15 @@
     "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:13:36.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-voice/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 112). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-voice/compare/8.2.35...9.0.0"
   },
   {
     "category": "release",
-    "title": "capacitor-updater 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.0",
-    "pubDate": "2026-12-09T23:35:20.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/9.0.6...9.1.0"
+    "title": "capacitor-updater 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.1",
+    "pubDate": "2026-12-10T17:37:36.000Z",
+    "description": "🆕 Changelog Fixed Resolved an issue where release notes were generated as empty by switching the AI changelog generation to an active Cloudflare Workers AI model, ensuring reliable and complete documentation for releases. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
@@ -1309,7 +1389,7 @@
     "link": "https://github.com/Cap-go/capacitor-uploader/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-uploader/releases/tag/9.0.0",
     "pubDate": "2026-12-01T18:50:09.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uploader/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 215). Changed Update dependency to v1.4.5 ( 212). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uploader/compare/8.3.34...9.0.0"
   },
   {
     "category": "release",
@@ -1317,7 +1397,7 @@
     "link": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:37:52.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uwb/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 13). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uwb/compare/8.0.11...9.0.0"
   },
   {
     "category": "release",
@@ -1325,7 +1405,7 @@
     "link": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:32:25.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-verisoul/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 16). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-verisoul/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1333,7 +1413,7 @@
     "link": "https://github.com/Cap-go/capacitor-video-player/releases/tag/10.0.2",
     "guid": "https://github.com/Cap-go/capacitor-video-player/releases/tag/10.0.2",
     "pubDate": "2026-12-06T13:35:29.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-player/compare/10.0.2...10.0.2"
+    "description": "🆕 Changelog Fixed Fix foldable layout for the player overlay, Android resize mode, and the example app ( 133). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-player/compare/10.0.1...10.0.2"
   },
   {
     "category": "release",
@@ -1341,7 +1421,7 @@
     "link": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:20:43.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-thumbnails/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-thumbnails/compare/8.1.27...9.0.0"
   },
   {
     "category": "release",
@@ -1349,7 +1429,7 @@
     "link": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
     "pubDate": "2026-12-01T20:13:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-volume-buttons/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-volume-buttons/compare/8.1.8...9.0.0"
   },
   {
     "category": "release",
@@ -1357,7 +1437,7 @@
     "link": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:08:00.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-watch/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 64) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-watch/compare/8.2.4...9.0.0"
   },
   {
     "category": "release",
@@ -1365,7 +1445,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:29:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-crash/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 26) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-crash/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1373,7 +1453,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
     "pubDate": "2026-12-01T21:20:15.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-guardian/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 111) Changed Publish PR betas to the npm dist-tag instead of Update dependency to v1.4.5 ( 108) Update Capacitor dependencies to v8.6.2 ( 107) and v8.6.3 ( 109) Update dependency to v8.4.0 ( 110) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-guardian/compare/8.1.7...9.0.0"
   },
   {
     "category": "release",
@@ -1381,7 +1461,7 @@
     "link": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.0",
     "guid": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.0",
     "pubDate": "2026-12-06T15:21:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-version-checker/compare/9.1.0...9.1.0"
+    "description": "🆕 Changelog Added Add method ( 25) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-version-checker/compare/9.0.0...9.1.0"
   },
   {
     "category": "release",
@@ -1389,7 +1469,7 @@
     "link": "https://github.com/Cap-go/capacitor-wechat/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-wechat/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:29:29.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wechat/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 69) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wechat/compare/8.0.60...9.0.0"
   },
   {
     "category": "release",
@@ -1397,7 +1477,7 @@
     "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.2",
     "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.2",
     "pubDate": "2026-12-06T13:39:31.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-widget-kit/compare/9.0.2...9.0.2"
+    "description": "🆕 Changelog Fixed Add foldable-ready widget sizing and make the demo app fold-friendly ( 31) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-widget-kit/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -1405,15 +1485,15 @@
     "link": "https://github.com/Cap-go/capacitor-wifi/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-wifi/releases/tag/9.0.1",
     "pubDate": "2026-12-06T13:26:03.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wifi/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Fixed Fix Android SSID verification when connecting on API 31+ ( 41) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-wifi/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-youtube-player 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.1",
-    "pubDate": "2026-12-06T13:33:10.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-youtube-player/compare/9.0.1...9.0.1"
+    "title": "capacitor-youtube-player 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.3",
+    "pubDate": "2026-12-10T16:34:10.000Z",
+    "description": "🆕 Changelog Fixed Fix compilation of the Capacitor 9 patch and default to a non-YouTube ( 93) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-youtube-player/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -1421,7 +1501,7 @@
     "link": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
     "guid": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
     "pubDate": "2026-12-01T19:33:38.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zebra-datawedge/compare/9.0.0...9.0.0"
+    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 34) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zebra-datawedge/compare/8.2.9...9.0.0"
   },
   {
     "category": "release",
@@ -1429,6 +1509,6 @@
     "link": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.1",
     "guid": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.1",
     "pubDate": "2026-12-05T13:03:56.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zip/compare/9.0.1...9.0.1"
+    "description": "🆕 Changelog Changed Add a migration section from v8 to v9 and fix the compatibility table in documentation ( 32) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zip/compare/9.0.0...9.0.1"
   }
 ]

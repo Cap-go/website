@@ -1,0 +1,691 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { SAFE_AREA_PRESETS } from '@/lib/tools/safeAreaPresets'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const title = 'Safe Area & Edge-to-Edge CSS Simulator for iOS & Android'
+const description = 'Preview iPhone Dynamic Island and Android 15/16 edge-to-edge bars in portrait or landscape and copy env(safe-area-inset-*) CSS, Tailwind, and Capacitor rules.'
+
+const toolMessages = {
+  copiedCode: 'Copied snippet to clipboard.',
+  copyFailed: 'Copy failed. Select the snippet manually.',
+  copyButton: 'Copy snippet',
+  orientationPortrait: 'Portrait ({width}×{height}px)',
+  orientationLandscape: 'Landscape ({width}×{height}px)',
+  keyboardActive: 'Virtual keyboard active (+{height}px)',
+  keyboardHidden: 'Virtual keyboard hidden',
+  insetTop: 'Top: {px}px',
+  insetRight: 'Right: {px}px',
+  insetBottom: 'Bottom: {px}px',
+  insetLeft: 'Left: {px}px',
+  usableArea: 'Usable safe viewport: {width}×{height}px',
+}
+
+const howToSteps = [
+  {
+    name: 'Pick an iOS or Android 15/16 device preset',
+    text: 'Switch between iPhone 16 Pro Dynamic Island, iPhone SE, Pixel 9 Gesture Navigation, Samsung Galaxy S25 3-Button Navigation, and iPad Pro 13".',
+  },
+  {
+    name: 'Toggle portrait, landscape, and virtual keyboard',
+    text: 'Check how landscape cutouts add left/right safe-area insets and how on-screen keyboards compress fixed headers and bottom tab bars.',
+  },
+  {
+    name: 'Choose CSS, Tailwind v4, or Capacitor config',
+    text: 'Generate ready-to-paste viewport-fit=cover meta tags, env(safe-area-inset-*) custom properties, Tailwind utilities, or Capacitor SystemBars config.',
+  },
+  {
+    name: 'Verify on real devices or cloud simulators',
+    text: 'Paste the rules into your app stylesheet and test edge-to-edge rendering across iOS and Android 15+ devices.',
+  },
+]
+
+const faqItems = [
+  {
+    question: 'Why does env(safe-area-inset-top) return 0px in my Capacitor app?',
+    answer:
+      'First ensure your index.html viewport meta tag includes viewport-fit=cover. On Android 15 and 16 edge-to-edge WebViews, Chromium can still report 0px for env(safe-area-inset-*) unless SystemBars insetsHandling is configured or a safe-area plugin injects CSS variables.',
+  },
+  {
+    question: 'What changed with Android 15 and 16 edge-to-edge enforcement?',
+    answer:
+      'Apps targeting API 35 (Android 15) and API 36 (Android 16) are rendered edge-to-edge behind the status bar and navigation bar by default. Fixed top headers and bottom tab bars will collide with the clock, gesture pill, or 3-button bar unless you apply safe-area padding.',
+  },
+  {
+    question: 'How tall is the iPhone 16 Pro Dynamic Island safe area?',
+    answer:
+      'In portrait mode, iPhone 16 Pro and iPhone 16 Pro Max report safe-area-inset-top: 59px and safe-area-inset-bottom: 34px. In landscape, the top inset drops to 0px while both left and right insets become 59px and the bottom inset becomes 21px.',
+  },
+  {
+    question: 'Why should I use max(16px, env(safe-area-inset-bottom)) instead of plain env()?',
+    answer:
+      'On devices with 0px bottom inset such as iPhone SE or desktop browsers, plain env(safe-area-inset-bottom) collapses padding to 0px and jams buttons against the screen edge. Wrapping with max() guarantees comfortable minimum spacing everywhere.',
+  },
+  {
+    question: 'How does Tailwind CSS v4 handle mobile safe-area utilities?',
+    answer:
+      'You can define @utility pt-safe, pb-safe, and px-safe rules directly in your CSS or install @capgo/tailwind-capacitor for mobile-ready safe-area and native interaction utilities.',
+  },
+]
+
+const relatedLinks = [
+  {
+    title: 'iPhone Dynamic Island & safe-area guide for Capacitor',
+    description: 'Deep dive into viewport-fit=cover, Dynamic Island cutouts, and Android edge-to-edge layouts.',
+    path: 'blog/capacitor-iphone-duo-safe-area-guide',
+  },
+  {
+    title: 'Tailwind Capacitor plugin & live demo',
+    description: 'Drop-in Tailwind CSS utilities designed specifically for Capacitor iOS and Android apps.',
+    path: 'plugins/tailwind-capacitor',
+  },
+  {
+    title: 'Capgo Mobile Simulator',
+    description: 'Preview and test your Capacitor web app in realistic mobile device frames.',
+    path: 'simulator',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo Safe Area & Edge-to-Edge CSS Simulator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to simulate mobile safe areas and generate edge-to-edge CSS',
+  description: 'Inspect Dynamic Island and Android 15/16 insets in portrait or landscape and generate copyable CSS, Tailwind, and Capacitor rules.',
+  totalTime: 'PT2M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'Safe Area & Edge-to-Edge CSS Simulator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords: 'safe area inset simulator, dynamic island css safe area, android 15 edge to edge css, env safe-area-inset-top generator, capacitor safe area css, tailwind safe area',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-fuchsia-300 uppercase">Dynamic Island & Android 15+</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Safe Area &amp; Edge-to-Edge CSS Simulator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Visualize exact <code class="text-fuchsia-200">env(safe-area-inset-*)</code> zones across iPhone Dynamic Island, iPad Pro, and Android 15/16 edge-to-edge navigation
+              bars, then copy production CSS, Tailwind v4, or Capacitor snippets in one click.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">Device presets</p>
+                <p class="mt-2 text-sm font-semibold text-white">6 iOS &amp; Android Models</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">Interactive</p>
+                <p class="mt-2 text-sm font-semibold text-white">Rotate &amp; IME Keyboard</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-fuchsia-300 uppercase">Code export</p>
+                <p class="mt-2 text-sm font-semibold text-white">CSS · Tailwind · Capacitor</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#simulator"
+                class="inline-flex items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-300"
+              >
+                Launch safe-area simulator
+              </a>
+              <a
+                href={getRelativeLocaleUrl(Astro.locals.locale, 'plugins/tailwind-capacitor')}
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/5"
+              >
+                Explore tailwind-capacitor
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Edge-to-edge pitfalls</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">Android 15/16 (API 35+)</strong> — Status bar and 3-button / gesture nav overlap WebView headers and tab bars unless insets are applied.
+              </li>
+              <li>
+                <strong class="text-white">Dynamic Island landscape</strong> — Left and right safe areas jump to <code class="text-fuchsia-200">59px</code> when rotated.
+              </li>
+              <li>
+                <strong class="text-white">Zero-inset devices</strong> — Use <code class="text-fuchsia-200">max(12px, env(safe-area-inset-bottom))</code> so iPhone SE keeps
+                breathing room.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulator" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+          <div class="rounded-3xl border border-white/10 bg-slate-950/90 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Live device canvas</p>
+                <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Safe-area inset visualizer</h2>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  id="sa-orientation-btn"
+                  type="button"
+                  class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/10"
+                >
+                  Toggle landscape
+                </button>
+                <button
+                  id="sa-keyboard-btn"
+                  type="button"
+                  aria-pressed="false"
+                  class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/10"
+                >
+                  Simulate keyboard
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Device presets">
+              {SAFE_AREA_PRESETS.map((preset, index) => (
+                <button
+                  type="button"
+                  data-preset-id={preset.id}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  class={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    index === 0 ? 'border-fuchsia-400 bg-fuchsia-400 text-slate-950' : 'border-white/15 bg-white/5 text-slate-200 hover:border-fuchsia-300/50'
+                  }`}
+                >
+                  {preset.shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <div class="mt-6 flex min-h-[430px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-slate-900/70 p-6">
+              <div
+                id="sa-phone-frame"
+                class="relative overflow-hidden rounded-[36px] border-4 border-slate-700 bg-slate-950 shadow-2xl transition-all duration-300"
+                style="width: 240px; height: 480px;"
+              >
+                <!-- Top safe-area overlay -->
+                <div
+                  id="sa-overlay-top"
+                  class="absolute inset-x-0 top-0 z-20 flex items-center justify-center border-b border-rose-400/60 bg-rose-500/25 font-mono text-[10px] font-semibold text-rose-100"
+                ></div>
+                <!-- Bottom safe-area overlay -->
+                <div
+                  id="sa-overlay-bottom"
+                  class="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center border-t border-amber-400/60 bg-amber-500/25 font-mono text-[10px] font-semibold text-amber-100"
+                ></div>
+                <!-- Left safe-area overlay -->
+                <div
+                  id="sa-overlay-left"
+                  class="absolute inset-y-0 left-0 z-10 hidden items-center justify-center border-r border-cyan-400/60 bg-cyan-500/25 font-mono text-[10px] font-semibold text-cyan-100"
+                ></div>
+                <!-- Right safe-area overlay -->
+                <div
+                  id="sa-overlay-right"
+                  class="absolute inset-y-0 right-0 z-10 hidden items-center justify-center border-l border-cyan-400/60 bg-cyan-500/25 font-mono text-[10px] font-semibold text-cyan-100"
+                ></div>
+
+                <!-- Dynamic Island / Punch Hole -->
+                <div id="sa-cutout" class="pointer-events-none absolute top-2.5 left-1/2 z-30 h-5 w-20 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/15"></div>
+
+                <!-- App safe-content layout preview -->
+                <div id="sa-app-shell" class="relative flex h-full w-full flex-col justify-between bg-slate-950 text-white">
+                  <div class="border-b border-white/10 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-cyan-200">App Header (pt-safe)</div>
+                  <div class="flex-1 space-y-2 overflow-hidden p-3">
+                    <div class="h-8 rounded-xl bg-white/10"></div>
+                    <div class="h-14 rounded-xl bg-white/5"></div>
+                    <div class="h-10 rounded-xl bg-fuchsia-400/15"></div>
+                  </div>
+                  <div class="flex items-center justify-around border-t border-white/10 bg-slate-900/90 px-2 py-2 text-[10px] font-medium text-slate-200">
+                    <span>Home</span>
+                    <span>Search</span>
+                    <span>Profile</span>
+                  </div>
+                </div>
+
+                <!-- Keyboard overlay -->
+                <div
+                  id="sa-keyboard-overlay"
+                  class="absolute inset-x-0 bottom-0 z-30 hidden flex-col items-center justify-center border-t border-fuchsia-300/60 bg-slate-800/95 px-3 text-center text-[11px] font-semibold text-fuchsia-200"
+                >
+                  <span>Virtual Keyboard / IME</span>
+                  <div class="mt-2 grid w-full max-w-[180px] grid-cols-7 gap-1 opacity-70">
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                    <span class="h-3 rounded bg-slate-600"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 flex flex-wrap justify-center gap-2 text-xs font-mono">
+                <span id="sa-chip-orientation" class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-slate-200"></span>
+                <span id="sa-chip-usable" class="rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1 text-emerald-200"></span>
+                <span id="sa-chip-keyboard" class="rounded-full border border-fuchsia-400/35 bg-fuchsia-400/10 px-3 py-1 text-fuchsia-200"></span>
+              </div>
+
+              <div class="mt-4 grid w-full grid-cols-4 gap-2 text-center font-mono text-xs">
+                <div class="rounded-xl border border-rose-400/30 bg-rose-500/10 p-2 text-rose-100" id="sa-val-top">
+                  Top: 59px
+                </div>
+                <div class="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-2 text-cyan-100" id="sa-val-right">
+                  Right: 0px
+                </div>
+                <div class="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100" id="sa-val-bottom">
+                  Bottom: 34px
+                </div>
+                <div class="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-2 text-cyan-100" id="sa-val-left">
+                  Left: 0px
+                </div>
+              </div>
+              <p id="sa-preset-notes" class="mt-4 text-center text-xs leading-6 text-slate-300"></p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-fuchsia-300 uppercase">Generated code</p>
+            <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Copy-paste safe-area rules</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Switch between raw CSS, Tailwind CSS v4 utilities, or Capacitor edge-to-edge configuration.</p>
+
+            <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Snippet output mode">
+              <button
+                type="button"
+                data-code-mode="css"
+                aria-pressed="true"
+                class="rounded-xl border border-fuchsia-400 bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-slate-950 transition"
+              >
+                CSS env()
+              </button>
+              <button
+                type="button"
+                data-code-mode="tailwind"
+                aria-pressed="false"
+                class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-fuchsia-300/50"
+              >
+                Tailwind v4
+              </button>
+              <button
+                type="button"
+                data-code-mode="capacitor"
+                aria-pressed="false"
+                class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-fuchsia-300/50"
+              >
+                Capacitor config
+              </button>
+            </div>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="sa-fallback-top" class="mb-1.5 block text-xs font-medium text-slate-200">
+                  Fallback top inset (px)
+                </label>
+                <input
+                  id="sa-fallback-top"
+                  type="number"
+                  min="0"
+                  max="120"
+                  value="59"
+                  class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-fuchsia-300/60"
+                />
+              </div>
+              <div>
+                <label for="sa-fallback-bottom" class="mb-1.5 block text-xs font-medium text-slate-200">
+                  Fallback bottom inset (px)
+                </label>
+                <input
+                  id="sa-fallback-bottom"
+                  type="number"
+                  min="0"
+                  max="120"
+                  value="34"
+                  class="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-fuchsia-300/60"
+                />
+              </div>
+            </div>
+
+            <figure class="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-slate-950">
+              <figcaption class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                <span id="sa-code-label" class="text-xs font-semibold tracking-[0.15em] text-slate-300 uppercase">
+                  index.html + CSS env(safe-area-inset-*)
+                </span>
+                <button id="sa-copy-btn" type="button" class="rounded-lg bg-fuchsia-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-fuchsia-300">
+                  Copy snippet
+                </button>
+              </figcaption>
+              <pre class="max-h-[420px] overflow-auto p-4 text-xs leading-6 text-slate-200" tabindex="0"><code id="sa-code-output"></code></pre>
+            </figure>
+            <p id="sa-copy-status" class="mt-3 text-xs text-emerald-300" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="fuchsia"
+      toolSlug="mobile-safe-area-simulator"
+      eyebrow="Native styling for Capacitor"
+      title="Ship native-feeling safe areas and transitions with tailwind-capacitor"
+      description="Stop rewriting platform media queries by hand. Use Capgo's Tailwind Capacitor utilities for safe-area spacing, iOS/Android platform variants, and test layouts inside the Capgo Mobile Simulator."
+      primaryLabel="Explore tailwind-capacitor"
+      primaryPath="plugins/tailwind-capacitor"
+      secondaryAction={{ label: 'Open Capgo Simulator', path: 'simulator' }}
+      highlights={['Tailwind v4 ready utilities', 'Dynamic Island & Android 15+ tested', 'Open-source Capacitor integration']}
+    />
+
+    <ToolHowTo
+      accent="fuchsia"
+      title="How to fix safe areas on iOS 18 and Android 15/16"
+      intro="Verify cutout overlap visually and drop edge-to-edge CSS rules straight into your mobile web app."
+      steps={howToSteps}
+    />
+
+    <ToolFaq items={faqItems} title="Safe area & edge-to-edge CSS FAQ" intro="Answers to common Dynamic Island, viewport-fit=cover, and Android 15/16 WebView inset issues." />
+
+    <ToolRelatedLinks title="Mobile layout and Capacitor UI guides" links={relatedLinks} />
+
+    <ToolCatalog current="mobile-safe-area-simulator" />
+    <ToolI18n messages={toolMessages} />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { generateSafeAreaCode, getSafeAreaPreset } from '@/lib/tools/safeAreaPresets'
+
+  const { t } = createToolTranslator({
+    copiedCode: 'Copied snippet to clipboard.',
+    copyFailed: 'Copy failed. Select the snippet manually.',
+    copyButton: 'Copy snippet',
+    orientationPortrait: 'Portrait ({width}×{height}px)',
+    orientationLandscape: 'Landscape ({width}×{height}px)',
+    keyboardActive: 'Virtual keyboard active (+{height}px)',
+    keyboardHidden: 'Virtual keyboard hidden',
+    insetTop: 'Top: {px}px',
+    insetRight: 'Right: {px}px',
+    insetBottom: 'Bottom: {px}px',
+    insetLeft: 'Left: {px}px',
+    usableArea: 'Usable safe viewport: {width}×{height}px',
+  })
+
+  let activePresetId = 'iphone-16-pro'
+  let isLandscape = false
+  let showKeyboard = false
+  let activeMode: 'css' | 'tailwind' | 'capacitor' = 'css'
+
+  const presetButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset-id]'))
+  const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-code-mode]'))
+  const orientationBtn = document.getElementById('sa-orientation-btn') as HTMLButtonElement | null
+  const keyboardBtn = document.getElementById('sa-keyboard-btn') as HTMLButtonElement | null
+  const fallbackTopInput = document.getElementById('sa-fallback-top') as HTMLInputElement | null
+  const fallbackBottomInput = document.getElementById('sa-fallback-bottom') as HTMLInputElement | null
+  const phoneFrame = document.getElementById('sa-phone-frame') as HTMLDivElement | null
+  const overlayTop = document.getElementById('sa-overlay-top') as HTMLDivElement | null
+  const overlayBottom = document.getElementById('sa-overlay-bottom') as HTMLDivElement | null
+  const overlayLeft = document.getElementById('sa-overlay-left') as HTMLDivElement | null
+  const overlayRight = document.getElementById('sa-overlay-right') as HTMLDivElement | null
+  const cutoutEl = document.getElementById('sa-cutout') as HTMLDivElement | null
+  const appShell = document.getElementById('sa-app-shell') as HTMLDivElement | null
+  const keyboardOverlay = document.getElementById('sa-keyboard-overlay') as HTMLDivElement | null
+  const chipOrientation = document.getElementById('sa-chip-orientation') as HTMLSpanElement | null
+  const chipUsable = document.getElementById('sa-chip-usable') as HTMLSpanElement | null
+  const chipKeyboard = document.getElementById('sa-chip-keyboard') as HTMLSpanElement | null
+  const valTop = document.getElementById('sa-val-top') as HTMLDivElement | null
+  const valRight = document.getElementById('sa-val-right') as HTMLDivElement | null
+  const valBottom = document.getElementById('sa-val-bottom') as HTMLDivElement | null
+  const valLeft = document.getElementById('sa-val-left') as HTMLDivElement | null
+  const presetNotes = document.getElementById('sa-preset-notes') as HTMLParagraphElement | null
+  const codeLabel = document.getElementById('sa-code-label') as HTMLSpanElement | null
+  const codeOutput = document.getElementById('sa-code-output') as HTMLElement | null
+  const copyBtn = document.getElementById('sa-copy-btn') as HTMLButtonElement | null
+  const copyStatus = document.getElementById('sa-copy-status') as HTMLParagraphElement | null
+
+  function updateCode() {
+    const fallbackTop = Number.parseInt(fallbackTopInput?.value || '0', 10)
+    const fallbackBottom = Number.parseInt(fallbackBottomInput?.value || '0', 10)
+    const result = generateSafeAreaCode({
+      presetId: activePresetId,
+      mode: activeMode,
+      fallbackTop,
+      fallbackBottom,
+    })
+    if (codeLabel) codeLabel.textContent = result.label
+    if (codeOutput) codeOutput.textContent = result.code
+  }
+
+  function renderSimulator() {
+    const preset = getSafeAreaPreset(activePresetId)
+    const dim = isLandscape ? preset.landscape : preset.portrait
+    const { top, right, bottom, left } = dim.insets
+
+    // Scale frame neatly inside container
+    const maxW = isLandscape ? 380 : 250
+    const maxH = isLandscape ? 235 : 430
+    const scale = Math.min(maxW / dim.width, maxH / dim.height)
+    const frameW = Math.round(dim.width * scale)
+    const frameH = Math.round(dim.height * scale)
+
+    if (phoneFrame) {
+      phoneFrame.style.width = `${frameW}px`
+      phoneFrame.style.height = `${frameH}px`
+    }
+
+    const pxTop = Math.round(top * scale)
+    const pxRight = Math.round(right * scale)
+    const pxBottom = Math.round(bottom * scale)
+    const pxLeft = Math.round(left * scale)
+    const pxKeyboard = showKeyboard ? Math.round(dim.keyboardHeight * scale) : 0
+
+    if (overlayTop) {
+      overlayTop.style.height = `${pxTop}px`
+      overlayTop.classList.toggle('hidden', pxTop <= 0)
+      overlayTop.textContent = pxTop >= 14 ? `${top}px` : ''
+    }
+    if (overlayBottom) {
+      overlayBottom.style.height = `${pxBottom}px`
+      overlayBottom.classList.toggle('hidden', pxBottom <= 0)
+      overlayBottom.textContent = pxBottom >= 12 ? `${bottom}px` : ''
+    }
+    if (overlayLeft) {
+      overlayLeft.style.width = `${pxLeft}px`
+      overlayLeft.classList.toggle('hidden', pxLeft <= 0)
+      overlayLeft.classList.toggle('flex', pxLeft > 0)
+      overlayLeft.textContent = pxLeft >= 18 ? `${left}` : ''
+    }
+    if (overlayRight) {
+      overlayRight.style.width = `${pxRight}px`
+      overlayRight.classList.toggle('hidden', pxRight <= 0)
+      overlayRight.classList.toggle('flex', pxRight > 0)
+      overlayRight.textContent = pxRight >= 18 ? `${right}` : ''
+    }
+
+    if (cutoutEl) {
+      if (preset.cutout === 'none') {
+        cutoutEl.classList.add('hidden')
+      } else {
+        cutoutEl.classList.remove('hidden')
+        if (preset.cutout === 'dynamic-island') {
+          cutoutEl.className = isLandscape
+            ? 'pointer-events-none absolute left-2 top-1/2 z-30 h-16 w-4 -translate-y-1/2 rounded-full bg-black ring-1 ring-white/20'
+            : 'pointer-events-none absolute top-2 left-1/2 z-30 h-4 w-16 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/20'
+        } else {
+          cutoutEl.className = isLandscape
+            ? 'pointer-events-none absolute left-2.5 top-1/2 z-30 size-3 -translate-y-1/2 rounded-full bg-black ring-1 ring-white/25'
+            : 'pointer-events-none absolute top-2.5 left-1/2 z-30 size-3 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/25'
+        }
+      }
+    }
+
+    if (appShell) {
+      appShell.style.paddingTop = `${pxTop}px`
+      appShell.style.paddingRight = `${pxRight}px`
+      appShell.style.paddingBottom = `${Math.max(pxBottom, pxKeyboard)}px`
+      appShell.style.paddingLeft = `${pxLeft}px`
+    }
+
+    if (keyboardOverlay) {
+      keyboardOverlay.style.height = `${pxKeyboard}px`
+      keyboardOverlay.classList.toggle('hidden', !showKeyboard)
+      keyboardOverlay.classList.toggle('flex', showKeyboard)
+    }
+
+    const usableW = Math.max(0, dim.width - left - right)
+    const usableH = Math.max(0, dim.height - top - Math.max(bottom, showKeyboard ? dim.keyboardHeight : 0))
+
+    if (chipOrientation) {
+      chipOrientation.textContent = t(isLandscape ? 'orientationLandscape' : 'orientationPortrait', {
+        width: dim.width,
+        height: dim.height,
+      })
+    }
+    if (chipUsable) chipUsable.textContent = t('usableArea', { width: usableW, height: usableH })
+    if (chipKeyboard) {
+      chipKeyboard.textContent = showKeyboard ? t('keyboardActive', { height: dim.keyboardHeight }) : t('keyboardHidden')
+    }
+    if (valTop) valTop.textContent = t('insetTop', { px: top })
+    if (valRight) valRight.textContent = t('insetRight', { px: right })
+    if (valBottom) valBottom.textContent = t('insetBottom', { px: bottom })
+    if (valLeft) valLeft.textContent = t('insetLeft', { px: left })
+    if (presetNotes) presetNotes.textContent = preset.notes
+
+    updateCode()
+  }
+
+  function syncPresetButtons() {
+    for (const btn of presetButtons) {
+      const selected = btn.dataset.presetId === activePresetId
+      btn.setAttribute('aria-pressed', String(selected))
+      btn.className = selected
+        ? 'rounded-xl border border-fuchsia-400 bg-fuchsia-400 px-3 py-2 text-xs font-semibold text-slate-950 transition'
+        : 'rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-fuchsia-300/50'
+    }
+  }
+
+  function syncModeButtons() {
+    for (const btn of modeButtons) {
+      const selected = btn.dataset.codeMode === activeMode
+      btn.setAttribute('aria-pressed', String(selected))
+      btn.className = selected
+        ? 'rounded-xl border border-fuchsia-400 bg-fuchsia-400 px-4 py-2 text-xs font-semibold text-slate-950 transition'
+        : 'rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-fuchsia-300/50'
+    }
+  }
+
+  for (const btn of presetButtons) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.presetId
+      if (!id) return
+      activePresetId = id
+      const preset = getSafeAreaPreset(id)
+      const insets = isLandscape ? preset.landscape.insets : preset.portrait.insets
+      if (fallbackTopInput) fallbackTopInput.value = String(insets.top)
+      if (fallbackBottomInput) fallbackBottomInput.value = String(insets.bottom)
+      syncPresetButtons()
+      renderSimulator()
+    })
+  }
+
+  for (const btn of modeButtons) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.codeMode
+      if (mode !== 'css' && mode !== 'tailwind' && mode !== 'capacitor') return
+      activeMode = mode
+      syncModeButtons()
+      updateCode()
+    })
+  }
+
+  orientationBtn?.addEventListener('click', () => {
+    isLandscape = !isLandscape
+    const preset = getSafeAreaPreset(activePresetId)
+    const insets = isLandscape ? preset.landscape.insets : preset.portrait.insets
+    if (fallbackTopInput) fallbackTopInput.value = String(insets.top)
+    if (fallbackBottomInput) fallbackBottomInput.value = String(insets.bottom)
+    renderSimulator()
+  })
+
+  keyboardBtn?.addEventListener('click', () => {
+    showKeyboard = !showKeyboard
+    keyboardBtn.setAttribute('aria-pressed', String(showKeyboard))
+    keyboardBtn.className = showKeyboard
+      ? 'rounded-xl border border-fuchsia-400 bg-fuchsia-400 px-3.5 py-2 text-xs font-semibold text-slate-950 transition'
+      : 'rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-white/10'
+    renderSimulator()
+  })
+
+  fallbackTopInput?.addEventListener('input', updateCode)
+  fallbackBottomInput?.addEventListener('input', updateCode)
+
+  copyBtn?.addEventListener('click', async () => {
+    const text = codeOutput?.textContent || ''
+    if (!text) return
+    try {
+      await navigator.clipboard.writeText(text)
+      if (copyStatus) copyStatus.textContent = t('copiedCode')
+    } catch {
+      if (copyStatus) copyStatus.textContent = t('copyFailed')
+    }
+  })
+
+  renderSimulator()
+</script>
