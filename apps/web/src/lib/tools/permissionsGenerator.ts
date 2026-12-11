@@ -145,6 +145,7 @@ export const MOBILE_CAPABILITIES: MobileCapabilitySpec[] = [
       androidPerm('android.permission.BLUETOOTH_CONNECT'),
       androidPerm('android.permission.BLUETOOTH', 30),
       androidPerm('android.permission.BLUETOOTH_ADMIN', 30),
+      androidPerm('android.permission.ACCESS_FINE_LOCATION', 30),
     ],
     ['Add android:usesPermissionFlags="neverForLocation" to BLUETOOTH_SCAN on Android 12+ unless you explicitly derive physical location from beacons.'],
     ['capacitor-bluetooth-low-energy', 'Bluetooth Low Energy', '@capgo/capacitor-bluetooth-low-energy'],

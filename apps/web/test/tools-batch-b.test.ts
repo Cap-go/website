@@ -465,8 +465,14 @@ describe('permissionsGenerator.ts mobile capability XML builder', () => {
 
     expect(result.androidManifestXml).toContain('android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"')
     expect(result.androidManifestXml).toContain('android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"')
+    expect(result.androidManifestXml).toContain('android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"')
     expect(result.androidManifestXml).toContain('android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"')
     expect(result.androidManifestXml).toContain('android.hardware.bluetooth_le')
+
+    // Combining Bluetooth LE with foreground location removes the maxSdkVersion="30" cap on ACCESS_FINE_LOCATION
+    const bleWithLocation = generatePermissionSnippets(['bluetooth-le', 'location-when-in-use'], 'Acme & Co')
+    expect(bleWithLocation.androidManifestXml).toContain('<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />')
+    expect(bleWithLocation.androidManifestXml).not.toContain('android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"')
 
     // photo-library-read and photo-library-write share capacitor-photo-library -> deduplicated to 3 plugins
     expect(result.plugins.map((p) => p.slug)).toEqual(['capacitor-camera-preview', 'capacitor-photo-library', 'capacitor-bluetooth-low-energy'])
