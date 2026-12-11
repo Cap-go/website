@@ -602,6 +602,12 @@ async function probeWellKnownEndpoint(url: string): Promise<{
     }
   } catch (error) {
     const isTimeout = controller.signal.aborted || (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError'))
+    let errorMessage = 'Network request failed.'
+    if (isTimeout) {
+      errorMessage = 'Timed out after 8 seconds waiting for the remote server.'
+    } else if (error instanceof Error) {
+      errorMessage = error.message
+    }
     return {
       url,
       ok: false,
@@ -610,11 +616,7 @@ async function probeWellKnownEndpoint(url: string): Promise<{
       finalUrl: currentUrl,
       contentType: '',
       body: null,
-      error: isTimeout
-        ? 'Timed out after 8 seconds waiting for the remote server.'
-        : error instanceof Error
-          ? error.message
-          : 'Network request failed.',
+      error: errorMessage,
     }
   } finally {
     clearTimeout(timeout)
