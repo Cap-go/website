@@ -4,6 +4,7 @@ import type { Locales } from '@/services/locale'
 export type PricingFaqUrls = {
   docsMauUrl: string
   docsNativeBuildsUrl: string
+  docsIosFreeInstallUrl: string
   docsBundlesUrl: string
   docsAvailabilityUrl: string
 }
@@ -107,7 +108,7 @@ export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
 }
 
 export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): PricingFaqSection[] {
-  const { docsMauUrl, docsNativeBuildsUrl, docsBundlesUrl, docsAvailabilityUrl } = urls
+  const { docsMauUrl, docsNativeBuildsUrl, docsIosFreeInstallUrl, docsBundlesUrl, docsAvailabilityUrl } = urls
 
   return [
     {
@@ -163,6 +164,13 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           id: 'faq-native-build-queue-priority',
           question: m.what_does_native_build_queue_priority_mean({}, { locale }),
           answer: m.native_build_queue_priority_explanation({}, { locale }),
+        },
+        {
+          id: 'faq-apple-developer-account',
+          question: m.pricing_faq_apple_developer_account_q({}, { locale }),
+          answer: m.pricing_faq_apple_developer_account_a({}, { locale }),
+          href: docsIosFreeInstallUrl,
+          linkLabel: m.pricing_faq_apple_developer_account_link({}, { locale }),
         },
         {
           id: 'faq-mau-limit',

@@ -117,6 +117,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   operatingSystem: 'iOS, Android',
   featureList: [
     'Generally available production iOS and Android builds without a local Mac',
+    'Unsigned iOS cloud builds with local free Apple ID re-signing and USB/Wi-Fi install from macOS, Linux, or Windows',
     'Code signing with App Store Connect API keys and Android keystores',
     'Upload to App Store Connect and Google Play',
     'Trigger builds from the Capgo CLI, CI, or AI agents through local and hosted MCP',
@@ -129,6 +130,12 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
 
 const faqs = [
   { q: copy('native_build_v2_faq_availability_q'), a: copy('native_build_v2_faq_availability_a') },
+  {
+    q: copy('native_build_v2_faq_free_apple_id_q'),
+    a: copy('native_build_v2_faq_free_apple_id_a'),
+    href: `${getRelativeLocaleUrl(locale, 'docs/builder/ios/')}#test-on-your-iphone-with-a-free-apple-id`,
+    linkLabel: copy('native_build_v2_faq_free_apple_id_link'),
+  },
   { q: copy('native_build_v2_faq_ai_q'), a: copy('native_build_v2_faq_ai_a') },
   {
     q: copy('native_build_v2_faq_metrics_q'),
@@ -251,6 +258,7 @@ const comparisonRows = [
 ]
 
 const docsShareUrl = getRelativeLocaleUrl(locale, 'docs/builder/github-actions/')
+const docsFreeAppleIdUrl = `${getRelativeLocaleUrl(locale, 'docs/builder/ios/')}#test-on-your-iphone-with-a-free-apple-id`
 const docsKeyCustodyUrl = getRelativeLocaleUrl(locale, 'docs/live-updates/encryption/#capgo-key-vault-beta')
 
 function annualMonthlyPrice(plan: Plan) {
@@ -931,9 +939,14 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         <div class="share-foot">
           <span class="share-badge">{copy('native_build_v2_share_badge')}</span>
           <p>{copy('native_build_v2_share_note')}</p>
-          <a class="share-docs" href={docsShareUrl}>
-            {copy('native_build_v2_share_docs')} →
-          </a>
+          <div class="share-foot-links">
+            <a class="share-docs" href={docsShareUrl}>
+              {copy('native_build_v2_share_docs')} →
+            </a>
+            <a class="share-docs" href={docsFreeAppleIdUrl}>
+              {copy('native_build_v2_share_free_docs')} →
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -2542,6 +2555,12 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       font-size: 14px;
       line-height: 1.55;
       color: rgba(255, 255, 255, 0.58);
+    }
+    .nb .share-foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
     }
     .nb .share-docs {
       font-size: 14px;
