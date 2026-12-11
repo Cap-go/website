@@ -1,5 +1,6 @@
 ---
 import m from '@/copy/messages'
+import TeamAvatars from '@/components/TeamAvatars.astro'
 
 interface Props {
   class?: string
@@ -11,22 +12,12 @@ interface Props {
 const { class: className = '', tone = 'dark', size = 'md', align = 'center' } = Astro.props
 
 const toneClass = tone === 'light' ? 'text-gray-600' : tone === 'muted' ? 'text-gray-500' : 'text-gray-400'
-const sizeClass = size === 'sm' ? 'text-sm gap-1.5' : 'text-base sm:text-lg gap-2'
+const sizeClass = size === 'sm' ? 'text-sm gap-2' : 'text-base sm:text-lg gap-2.5'
 const alignClass = align === 'start' ? 'justify-start' : 'justify-center'
-const avatarClass = size === 'sm' ? 'h-5 w-5' : 'h-7 w-7'
-const avatarPx = size === 'sm' ? 20 : 28
+const avatarBorder = tone === 'light' ? 'border-white' : 'border-gray-950'
 ---
 
-<p class:list={['font-inter inline-flex items-center', sizeClass, toneClass, alignClass, className]}>
+<p class:list={['font-inter inline-flex flex-wrap items-center', sizeClass, toneClass, alignClass, className]}>
+  <TeamAvatars size="sm" border={avatarBorder} />
   <span>{m.home_hero_human_support({}, { locale: Astro.locals.locale })}</span>
-  <img
-    src="/avatars/martin-96.webp"
-    alt={m.team_member_avatar_alt({ name: 'Martin' }, { locale: Astro.locals.locale })}
-    width={avatarPx}
-    height={avatarPx}
-    class:list={[avatarClass, 'rounded-full object-cover ring-2 ring-white/15']}
-    loading="lazy"
-    decoding="async"
-    aria-hidden="true"
-  />
 </p>

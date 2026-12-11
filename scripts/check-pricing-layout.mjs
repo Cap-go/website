@@ -91,7 +91,7 @@ try {
         const cards = await page.locator('#plans [data-plans-grid] > [data-plan]').evaluateAll((elements) =>
           elements.map((element) => {
             const card = element.getBoundingClientRect()
-            const button = element.querySelector('a[href*="register"]').getBoundingClientRect()
+            const button = element.querySelector('[data-primary-cta], a[href*="register"]').getBoundingClientRect()
             return {
               name: element.dataset.plan,
               row: Math.round(card.top),
