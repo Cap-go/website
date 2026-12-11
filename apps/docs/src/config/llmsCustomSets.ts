@@ -20,6 +20,7 @@ Plugin AppsFlyer|AppsFlyer mobile attribution, analytics, and deep linking plugi
 Plugin App Attest|cross-platform app attestation plugin using Apple App Attest and Google Play Integrity Standard|docs/plugins/app-attest/**
 Plugin App Intents|Siri, Shortcuts, Spotlight, quick actions, and App Intents entity catalogs for Capacitor on iOS|docs/plugins/app-intents/**
 Plugin App Tracking Transparency|iOS app tracking transparency permission plugin|docs/plugins/app-tracking-transparency/**
+Plugin App Update|native Google Play In-App Updates and Apple App Store version check plugin|docs/plugins/app-update/**
 Plugin Asset Cache|persistent native cache for CDN images and videos with local-only media sources|docs/plugins/asset-cache/**
 Plugin Audio Recorder|audio recording plugin for capturing microphone input|docs/plugins/audio-recorder/**
 Plugin Audio Session|iOS audio session configuration plugin|docs/plugins/audiosession/**
@@ -27,8 +28,11 @@ Plugin Auto|CarPlay and Android Auto template bridge for two-way communication w
 Plugin Autofill Save Password|autofill and password save plugin for credential management|docs/plugins/autofill-save-password/**
 Plugin Background Geolocation|background location tracking plugin|docs/plugins/background-geolocation/**
 Plugin Background Task|periodic background fetch task plugin for iOS and Android|docs/plugins/background-task/**
+Plugin Badge|app icon badge count plugin for iOS, Android, and Web|docs/plugins/badge/**
+Plugin Barcode Scanner|native barcode and QR code scanner plugin using Apple Vision, AVFoundation, and Google ML Kit|docs/plugins/barcode-scanner/**
 Plugin Barometer|barometric pressure sensor plugin|docs/plugins/barometer/**
 Plugin Bluetooth Low Energy|Bluetooth Low Energy (BLE) plugin for device communication|docs/plugins/bluetooth-low-energy/**
+Plugin BlueDriver|BlueDriver Pro OBD-II BLE scan tool plugin for DTCs, smog readiness, freeze frames, Mode 06 misfires, VIN decoding, battery checks, and live telemetry|docs/plugins/bluedriver/**
 Plugin Brightness|screen brightness control plugin|docs/plugins/brightness/**
 Plugin Calendar|calendar events and reminders plugin for iOS and Android|docs/plugins/calendar/**
 Plugin Camera Preview|camera preview plugin for live camera feed|docs/plugins/camera-preview/**
@@ -45,11 +49,13 @@ Plugin Device Info|CPU, memory, GPU, storage, thermal, and onboard sensor metric
 Plugin Device Integrity|device integrity and fraud signals with Widevine, Play Integrity, App Attest, and DeviceCheck|docs/plugins/device-integrity/**
 Plugin Document Scanner|document scanning plugin with OCR capabilities|docs/plugins/document-scanner/**
 Plugin Downloader|file download manager plugin|docs/plugins/downloader/**
+Plugin Edge to Edge|Android 15 and 16 edge-to-edge safe-area insets, CSS variables, and system bar styling plugin|docs/plugins/edge-to-edge/**
 Plugin Env|environment variables plugin|docs/plugins/env/**
 Plugin Fast SQL|high-performance SQL database plugin|docs/plugins/fast-sql/**
 Plugin FFmpeg|FFmpeg media processing plugin|docs/plugins/ffmpeg/**
 Plugin File|file system access plugin|docs/plugins/file/**
 Plugin File Compressor|file compression plugin|docs/plugins/file-compressor/**
+Plugin File Opener|native file viewer and app chooser plugin for PDFs, documents, images, videos, and APKs|docs/plugins/file-opener/**
 Plugin File Sharer|file sharing and saving plugin for base64 data and local paths|docs/plugins/file-sharer/**
 Plugin File Picker|file picker plugin for selecting files|docs/plugins/file-picker/**
 Plugin Flash|device flashlight control plugin|docs/plugins/flash/**
@@ -75,6 +81,7 @@ Plugin Light Sensor|ambient light sensor plugin|docs/plugins/light-sensor/**
 Plugin Live Activities|iOS Live Activities and Dynamic Island plugin|docs/plugins/live-activities/**
 Plugin Live Reload|development live reload plugin|docs/plugins/live-reload/**
 Plugin LLM|on-device large language model plugin|docs/plugins/llm/**
+Plugin Media Saver|save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery with Scoped Storage|docs/plugins/media-saver/**
 Plugin Media Session|media session and playback controls plugin|docs/plugins/media-session/**
 Plugin Mock Location Detector|detect simulated GPS locations and developer tooling that enables spoofing apps|docs/plugins/mock-location-detector/**
 Plugin MQTT|MQTT publish/subscribe plugin for real-time communication|docs/plugins/mqtt/**
@@ -87,12 +94,15 @@ Plugin Native Map|cross-platform native maps with Google Maps on Android, MapKit
 Plugin Native Loader|native animated loaders, transparent overlays, Lottie assets, and WebView resizing for Capacitor apps|docs/plugins/native-loader/**
 Plugin Native Market|app store deep linking plugin|docs/plugins/native-market/**
 Plugin Native Navigation|native navbar, tabbar, and transition shell plugin for Capacitor WebView apps|docs/plugins/native-navigation/**
+Plugin Native Settings|open native iOS and Android system settings screens with App Store-safe public URLs|docs/plugins/native-settings/**
 Plugin Network Diagnostics|native network diagnostics plugin for URL reachability, TCP ports, WebSocket handshakes, speed, and packet loss checks|docs/plugins/network-diagnostics/**
 Plugin Notifications|native push notifications, badges, campaign stats, device lookup, and silent live-update checks|docs/plugins/notifications/**
 Plugin Native Purchases|in-app purchases, subscriptions, paywalls, revenue playbook, and monetization plugin|docs/plugins/native-purchases/**
 Plugin Navigation Bar|Android navigation bar customization plugin|docs/plugins/navigation-bar/**
 Plugin Neon|Neon Auth, JWT access, and Data API helpers plugin|docs/plugins/neon/**
 Plugin NFC|NFC reading and writing plugin|docs/plugins/nfc/**
+Plugin OAuth|generic OAuth 2.0 and OpenID Connect authentication plugin with PKCE S256 and native system browsers|docs/plugins/oauth/**
+Plugin OCR|offline on-device OCR text recognition plugin powered by Apple Vision and Google ML Kit|docs/plugins/ocr/**
 Plugin Pay|Apple Pay and Google Pay integration plugin|docs/plugins/pay/**
 Plugin Passkey|browser-style WebAuthn passkey plugin that handles native calls and host patching|docs/plugins/passkey/**
 Plugin Privacy Screen|privacy screen plugin for hiding app content in system previews and screenshots|docs/plugins/privacy-screen/**
@@ -115,6 +125,7 @@ Plugin Verisoul|native Verisoul fraud-prevention session plugin for Capacitor ap
 Plugin Ricoh 360 Camera|Ricoh 360 camera integration plugin|docs/plugins/ricoh360-camera/**
 Plugin Screen Orientation|screen orientation control plugin|docs/plugins/screen-orientation/**
 Plugin Screen Recorder|screen recording plugin|docs/plugins/screen-recorder/**
+Plugin Secure Storage|encrypted key-value secure storage plugin backed by iOS Keychain and Android Keystore|docs/plugins/secure-storage/**
 Plugin Shake|shake gesture detection plugin|docs/plugins/shake/**
 Plugin Share Target|share target plugin for receiving shared content|docs/plugins/share-target/**
 Plugin Sheets|framework-agnostic sheets, drawers, dialogs, scroll helpers, and overlay primitives for Capacitor apps|docs/plugins/sheets/**

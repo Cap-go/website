@@ -207,6 +207,7 @@ const actionDefinitionRows =
 @capgo/capacitor-file|github.com/Cap-go|Full-featured file system plugin for reading, writing, and managing files and directories|https://github.com/Cap-go/capacitor-file/|File
 @capgo/capacitor-file-sharer|github.com/Cap-go|Share and save files from base64 data or local paths across Android, iOS, and Web|https://github.com/Cap-go/capacitor-file-sharer/|File Sharer
 @capgo/capacitor-bluetooth-low-energy|github.com/Cap-go|Full-featured BLE plugin for scanning, connecting, reading, writing, and receiving notifications from Bluetooth devices|https://github.com/Cap-go/capacitor-bluetooth-low-energy/|Bluetooth Low Energy
+@capgo/capacitor-bluedriver|github.com/Cap-go|Connect BlueDriver Pro OBD-II BLE scan tools for check-engine DTCs, smog readiness, freeze frames, Mode 06, VIN decoding, battery checks, and live telemetry|https://github.com/Cap-go/capacitor-bluedriver/|BlueDriver
 @capgo/capacitor-keep-awake|github.com/Cap-go|Prevent device screen from dimming or sleeping for video players, navigation, and presentations|https://github.com/Cap-go/capacitor-keep-awake/|Keep Awake
 @capgo/capacitor-in-app-review|github.com/Cap-go|Prompt users to submit app store ratings and reviews without leaving your app using native iOS and Android APIs|https://github.com/Cap-go/capacitor-in-app-review/|In App Review
 @capgo/capacitor-file-picker|github.com/Cap-go|Pick files, images, videos, and directories with full native support for iOS and Android including HEIC conversion|https://github.com/Cap-go/capacitor-file-picker/|File Picker
@@ -216,7 +217,17 @@ const actionDefinitionRows =
 @capgo/capacitor-light-sensor|github.com/Cap-go|Access the ambient light sensor to measure illuminance levels in lux with real-time updates|https://github.com/Cap-go/capacitor-light-sensor/|Light Sensor
 @capgo/capacitor-video-thumbnails|github.com/Cap-go|Generate thumbnail images from local and remote video files at specific timestamps|https://github.com/Cap-go/capacitor-video-thumbnails/|Video Thumbnails
 @capgo/capacitor-intent-launcher|github.com/Cap-go|Launch Android intents, open system settings, and interact with other apps using the Intent system|https://github.com/Cap-go/capacitor-intent-launcher/|Intent Launcher
-@capgo/tailwind-capacitor|github.com/Cap-go|Ship Tailwind CSS v4 Capacitor UI components as a shadcn registry so you own the source|https://github.com/Cap-go/tailwind-capacitor/|Tailwind Capacitor`
+@capgo/tailwind-capacitor|github.com/Cap-go|Ship Tailwind CSS v4 Capacitor UI components as a shadcn registry so you own the source|https://github.com/Cap-go/tailwind-capacitor/|Tailwind Capacitor
+@capgo/capacitor-secure-storage|github.com/Cap-go|Encrypted key-value secure storage backed by iOS Keychain and Android Keystore AES-256-GCM|https://github.com/Cap-go/capacitor-secure-storage/|Secure Storage
+@capgo/capacitor-barcode-scanner|github.com/Cap-go|Native barcode and QR code scanner using Apple AVFoundation and Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-barcode-scanner/|Barcode Scanner
+@capgo/capacitor-edge-to-edge|github.com/Cap-go|Android 15 and 16 edge-to-edge safe-area insets, CSS variables, and system bar styling on iOS and Android|https://github.com/Cap-go/capacitor-edge-to-edge/|Edge to Edge
+@capgo/capacitor-native-settings|github.com/Cap-go|Open native iOS and Android system settings screens with App Store-safe public APIs and full TypeScript enums|https://github.com/Cap-go/capacitor-native-settings/|Native Settings
+@capgo/capacitor-badge|github.com/Cap-go|Read, set, increment, decrement, and clear app icon badge counts on iOS, Android, and Web|https://github.com/Cap-go/capacitor-badge/|Badge
+@capgo/capacitor-app-update|github.com/Cap-go|Native Google Play In-App Updates and Apple App Store version checks and store redirects|https://github.com/Cap-go/capacitor-app-update/|App Update
+@capgo/capacitor-file-opener|github.com/Cap-go|Open local PDFs, documents, images, videos, and APKs with the default native viewer or app chooser|https://github.com/Cap-go/capacitor-file-opener/|File Opener
+@capgo/capacitor-media-saver|github.com/Cap-go|Save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery with Scoped Storage|https://github.com/Cap-go/capacitor-media-saver/|Media Saver
+@capgo/capacitor-oauth|github.com/Cap-go|Generic OAuth 2.0 and OpenID Connect authentication with PKCE S256, OIDC discovery, and native system browsers|https://github.com/Cap-go/capacitor-oauth/|OAuth
+@capgo/capacitor-ocr|github.com/Cap-go|Offline on-device OCR text recognition powered by Apple Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-ocr/|OCR`
     .trim()
     .split('\n')
 
@@ -369,6 +380,7 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-file': 'Folder',
   '@capgo/capacitor-file-sharer': 'Share',
   '@capgo/capacitor-bluetooth-low-energy': 'Radio',
+  '@capgo/capacitor-bluedriver': 'Radio',
   '@capgo/capacitor-keep-awake': 'Sun',
   '@capgo/capacitor-in-app-review': 'Star',
   '@capgo/capacitor-file-picker': 'FolderOpen',
@@ -379,6 +391,16 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-video-thumbnails': 'Film',
   '@capgo/capacitor-intent-launcher': 'RocketLaunch',
   '@capgo/tailwind-capacitor': 'Swatch',
+  '@capgo/capacitor-secure-storage': 'LockClosed',
+  '@capgo/capacitor-barcode-scanner': 'QrCode',
+  '@capgo/capacitor-edge-to-edge': 'ArrowsPointingOut',
+  '@capgo/capacitor-native-settings': 'Cog',
+  '@capgo/capacitor-badge': 'Bell',
+  '@capgo/capacitor-app-update': 'CloudArrowDown',
+  '@capgo/capacitor-file-opener': 'DocumentText',
+  '@capgo/capacitor-media-saver': 'Photo',
+  '@capgo/capacitor-oauth': 'Key',
+  '@capgo/capacitor-ocr': 'Document',
 }
 
 const pluginNamesByCategory = {
@@ -387,6 +409,7 @@ const pluginNamesByCategory = {
     '@capgo/cordova-updater',
     '@capgo/electron-updater',
     '@capgo/capacitor-android-inline-install',
+    '@capgo/capacitor-app-update',
     '@capgo/capacitor-live-reload',
     '@capgo/capacitor-patch',
   ],
@@ -413,6 +436,8 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-webview-guardian',
     '@capgo/capacitor-webview-crash',
     '@capgo/capacitor-webview-version-checker',
+    '@capgo/capacitor-secure-storage',
+    '@capgo/capacitor-oauth',
   ],
   analytics: [
     '@capgo/capacitor-appsflyer',
@@ -459,6 +484,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-file-compressor',
     '@capgo/capacitor-speech-synthesis',
     '@capgo/capacitor-video-thumbnails',
+    '@capgo/capacitor-media-saver',
   ],
   'files-storage': [
     '@capgo/capacitor-asset-cache',
@@ -475,6 +501,8 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-file',
     '@capgo/capacitor-file-sharer',
     '@capgo/capacitor-file-picker',
+    '@capgo/capacitor-file-opener',
+    '@capgo/capacitor-ocr',
   ],
   'device-apis': [
     '@capgo/capacitor-auto',
@@ -498,6 +526,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-contacts',
     '@capgo/capacitor-pedometer',
     '@capgo/capacitor-bluetooth-low-energy',
+    '@capgo/capacitor-bluedriver',
     '@capgo/capacitor-keep-awake',
     '@capgo/capacitor-watch',
     '@capgo/capacitor-brightness',
@@ -506,6 +535,8 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-intent-launcher',
     '@capgo/capacitor-zebra-datawedge',
     '@capgo/capacitor-wifi',
+    '@capgo/capacitor-barcode-scanner',
+    '@capgo/capacitor-native-settings',
   ],
   'ui-system': [
     '@capgo/capacitor-native-navigation',
@@ -521,6 +552,8 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-live-activities',
     '@capgo/capacitor-widget-kit',
     '@capgo/capacitor-app-intents',
+    '@capgo/capacitor-edge-to-edge',
+    '@capgo/capacitor-badge',
   ],
   location: [
     '@capgo/capacitor-nativegeocoder',

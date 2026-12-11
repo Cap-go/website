@@ -1,0 +1,83 @@
+---
+title: "@capgo/capacitor-bluedriver"
+description: "Capacitor plugin for BlueDriver Pro OBD-II Bluetooth scan tools on iOS, Android, and Web — DTCs, smog readiness, freeze frames, Mode 06, VIN decoding, battery tests, and live telemetry."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Connect BlueDriver Pro OBD-II BLE scan tools for check-engine DTCs, smog readiness, freeze frames, Mode 06, VIN decoding, battery checks, and live telemetry"
+  actions:
+    - text: Get started
+      link: /docs/plugins/bluedriver/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-bluedriver/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-bluedriver` provides native CoreBluetooth (iOS), BluetoothGatt (Android), and Web Bluetooth (Chromium) transports tailored to the **BlueDriver Pro OBD-II Scan Tool** (Silicon Labs BGX13P + ELM327).
+
+It handles `BlueDriv*` / `LSB2-*` discovery, BLE SMP Just Works pairing, symmetric XOR (`0x26`) framing, immediate per-fragment flow-control ACKs, the 9-step `LM` firmware initialization sequence, and strictly serialized OBD-II command queueing — with high-level APIs built for automotive apps, repair shops, parts-counter scan tools, fleet diagnostics, and used-car pre-purchase inspections.
+
+> **Independent Interoperability Notice:** Built from publicly documented BlueDriver BLE wire behavior. Not affiliated with or endorsed by Lemur Vehicle Monitors / BlueDriver.
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Native CoreBluetooth (SwiftPM + CocoaPods), requires `NSBluetoothAlwaysUsageDescription` |
+| Android | Yes | Native BluetoothGatt, Android 12+ `BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT` and legacy location permissions |
+| Web | Yes | Chromium browsers (Chrome, Edge, Opera) over HTTPS / localhost via Web Bluetooth |
+
+## Diagnostic Capabilities
+
+| Feature | OBD-II / BlueDriver Commands | Plugin Method |
+| --- | --- | --- |
+| Full Vehicle Inspection Report | `LMX1`, `0101`, `03`/`07`/`0A`, `02`, `09`, `0142` | `runFullScan()` |
+| Check Engine Light & SAE J2012 DTCs | Mode `03`, `07`, `0A`, `04` | `readDtcs()`, `clearDtcs()` |
+| Smog Readiness & Cleared-Code Tamper Check | `0101`, `0141`, `0121`, `0130`, `0131`, `014D`, `014E` | `readReadiness()` |
+| Freeze Frame Engine Snapshot | Mode `02` (`020200` + engine PIDs) | `readFreezeFrame()` |
+| On-Board Monitor & Misfire Tests | Mode `06` (`0600`–`06E0`, `06XX`) | `readOnBoardMonitors()` |
+| VIN, ISO 3779 Decode, Odometer & Fuel Type | `0902`, `01A6`, `011C`, `0151`, `0142`, `LMDP` | `readVehicleInfo()` |
+| ECU Calibration & Tune Verification | `0904` (Calibration ID), `0906` (CVN), `090A` (ECU Name) | `readCalibrationInfo()` |
+| Battery & Alternator Voltage Check | `0142` + `010C` multi-sample | `runBatteryCheck()` |
+| Live Sensor Telemetry & Multi-PID CAN Polling | Mode `01` (45+ PIDs) | `readPid()`, `readPids()`, `startPolling()` |
+| Raw Command Passthrough & Timing Modes | `LMX0`, `LMX1`, `LMDP`, custom ASCII | `setTimingMode()`, `sendRawCommand()` |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `isAvailable()` | Check whether Bluetooth Low Energy is available and enabled on this device. |
+| `checkPermissions()` | Check Bluetooth permission state without prompting the user. |
+| `requestPermissions()` | Request required Bluetooth runtime permissions on iOS and Android. |
+| `scan(options?)` | Scan for nearby BlueDriver adapters (`BlueDriv*` / `LSB2-*`) and emit `deviceFound` events. |
+| `stopScan()` | Stop an active BLE scan immediately. |
+| `connect(options?)` | Connect, subscribe to CMD/DATA/STATUS notifications, trigger SMP pairing, open receive credits, and execute the `LM` init sequence. |
+| `disconnect()` | Stop any active polling and disconnect from the BlueDriver adapter. |
+| `getConnectionState()` | Return the current lifecycle state (`disconnected`, `scanning`, `connecting`, `initializing`, `ready`) and active device info. |
+| `setTimingMode(options)` | Switch between `'fast'` (`LMX0`, ~45 ms/query) and `'exhaustive'` (`LMX1`, ~200 ms/query) adapter timing. |
+| `getProtocol()` | Query the active OBD-II vehicle protocol via `LMDP`. |
+| `readPid(options)` | Read and decode a single OBD-II PID (such as `'010C'` for RPM or `'0142'` for ECU voltage). |
+| `readPids(options)` | Read multiple Mode `01` PIDs with optional combined multi-PID CAN framing and automatic serial fallback. |
+| `getSupportedPids()` | Query Mode `01` supported PID bitmaps (`0100`, `0120`, ...). |
+| `readVehicleInfo()` | Read VIN (`0902`) + ISO 3779 details, ECU voltage (`0142`), odometer (`01A6`), OBD standard (`011C`), fuel type (`0151`), and protocol (`LMDP`). |
+| `readCalibrationInfo()` | Read Mode `09` Calibration ID (`0904`), CVN (`0906`), and ECU name (`090A`). |
+| `readReadiness(options?)` | Read I/M emissions readiness monitors (`0101`, `0141`), MIL status, and cleared-code tamper counters. |
+| `readFreezeFrame(options?)` | Read Mode `02` triggering DTC (`020200`) and engine snapshot captured at fault time. |
+| `readOnBoardMonitors(options?)` | Read CAN Mode `06` on-board diagnostic monitoring pass/fail tests (including per-cylinder misfire counts). |
+| `runBatteryCheck(options?)` | Sample ECU voltage (`0142`) and RPM (`010C`) to classify resting battery or alternator charging health. |
+| `runFullScan(options?)` | Run a one-shot exhaustive diagnostic report with health score, summary, VIN, readiness, DTCs, freeze frame, optional Mode `06`, and battery check. |
+| `readDtcs(options?)` | Read stored (`03`), pending (`07`), and permanent (`0A`) DTCs enriched with descriptions and severities. |
+| `clearDtcs(options)` | Clear DTCs and reset emissions readiness monitors via Mode `04` (requires `{ confirm: true }`). |
+| `sendRawCommand(options)` | Send a raw ASCII command over the BlueDriver XOR/credit BLE transport and await the `>` prompt. |
+| `startPolling(options)` | Start a continuous live OBD-II telemetry polling loop emitting `telemetry` events. |
+| `stopPolling()` | Stop the active telemetry polling loop. |
+| `getPluginVersion()` | Return the native plugin version marker. |

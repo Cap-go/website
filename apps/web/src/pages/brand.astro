@@ -290,52 +290,50 @@ const donts = [
         </a>
       </div>
     </section>
+    <span data-brand-copy-copied hidden>
+      {m.brand_copied({}, { locale })}
+    </span>
+    <span data-brand-copy-failed hidden>
+      {m.brand_copy_failed({}, { locale })}
+    </span>
   </div>
 </Layout>
 
-<script define:vars={{ copyFailed: m.brand_copy_failed({}, { locale }), copied: m.brand_copied({}, { locale }) }}>
-  function fallbackCopyText(value) {
-    const helper = document.createElement('textarea')
-    helper.value = value
-    helper.setAttribute('readonly', 'true')
-    helper.style.position = 'absolute'
-    helper.style.opacity = '0'
-    document.body.append(helper)
-    helper.select()
-    const legacyCopy = Reflect.get(document, 'execCommand')
-    const ok = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
-    helper.remove()
-    if (!ok) throw new Error('Copy failed')
-  }
+<script>
+  import { copyTextToClipboard } from '../../../shared/clipboard.client'
 
-  async function copyHex(value) {
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(value)
-        return
-      } catch {
-        /* fall through */
-      }
-    }
-    fallbackCopyText(value)
-  }
+  const copied = document.querySelector('[data-brand-copy-copied]')?.textContent?.trim() || 'Copied'
+  const copyFailed = document.querySelector('[data-brand-copy-failed]')?.textContent?.trim() || 'Copy failed'
 
-  document.querySelectorAll('[data-brand-copy-hex]').forEach((button) => {
-    let resetTimer
-    const label = button.querySelector('[data-brand-copy-label]')
+  document.querySelectorAll<HTMLButtonElement>('[data-brand-copy-hex]').forEach((button) => {
+    const label = button.querySelector<HTMLElement>('[data-brand-copy-label]')
     const original = label?.textContent || button.getAttribute('data-brand-copy-hex') || ''
+    let resetTimer: number | undefined
+    let copySeq = 0
+
     button.addEventListener('click', async () => {
       const hex = button.getAttribute('data-brand-copy-hex')
       if (!hex) return
+
+      const seq = ++copySeq
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
+      }
+
       try {
-        await copyHex(hex)
+        await copyTextToClipboard(hex)
+        if (seq !== copySeq) return
         if (label) label.textContent = copied
       } catch {
+        if (seq !== copySeq) return
         if (label) label.textContent = copyFailed
       }
-      clearTimeout(resetTimer)
+
       resetTimer = window.setTimeout(() => {
+        if (seq !== copySeq) return
         if (label) label.textContent = original
+        resetTimer = undefined
       }, 2000)
     })
   })

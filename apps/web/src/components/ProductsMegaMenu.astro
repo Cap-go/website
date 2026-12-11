@@ -452,7 +452,7 @@ const ionicRows = [
   .mega-preview :global(*) {
     animation-play-state: paused;
   }
-  :global(.group:is(:hover, :focus-within)) .mega-preview.is-active :global(*) {
+  :global([data-desktop-mega]:is(:hover, :focus-within, [data-open]):not([data-dismissed])) .mega-preview.is-active :global(*) {
     animation-play-state: running;
   }
 

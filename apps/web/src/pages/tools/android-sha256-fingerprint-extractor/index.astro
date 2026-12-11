@@ -1,0 +1,637 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+
+const title = 'Android SHA-256, SHA-1 & Key Hash Extractor Without Keytool'
+const description = 'Extract SHA-1, SHA-256, and Facebook Base64 key hashes from an Android .p12 keystore, PEM/DER certificate, or signed APK/AAB directly in your browser.'
+
+const i18nMessages: Record<string, string> = {
+  working: 'Extracting fingerprints locally...',
+  extractBtn: 'Extract fingerprints',
+  missingFile: 'Select a .p12/.pfx keystore, .pem/.cer/.der certificate, or signed .apk/.aab package first.',
+  errorFallback: 'Could not extract fingerprints from this file. Check the format and keystore password.',
+  fileLoaded: 'Selected {name}',
+  labelSha1: 'SHA-1 (Firebase, Google Sign-In & Maps)',
+  labelSha256: 'SHA-256 (Android App Links & Passkeys)',
+  labelFbHash: 'Facebook Login Key Hash (Base64 SHA-1)',
+  labelSubject: 'Subject',
+  labelAlias: 'Key alias / source',
+  labelExpires: 'Expires',
+  statusExpired: 'Expired',
+  statusValid: 'Valid',
+  copy: 'Copy',
+  copied: 'Copied',
+  snippetFirebaseTitle: 'Firebase & Google Cloud OAuth values',
+  snippetAssetLinksTitle: 'Ready-to-paste /.well-known/assetlinks.json',
+  certHeading: 'Certificate #{index}',
+}
+
+const faqItems = [
+  {
+    question: 'Why do Firebase, Google Sign-In, and Facebook Login need SHA-1, SHA-256, and a Base64 Key Hash?',
+    answer:
+      'Google Sign-In and Firebase Auth verify the SHA-1 fingerprint of the signing certificate embedded in your APK or AAB. Android App Links and Passkeys require SHA-256 inside /.well-known/assetlinks.json. Facebook Login expects the exact same 20-byte SHA-1 digest encoded as Base64.',
+  },
+  {
+    question: 'Is my Android keystore or APK uploaded to Capgo servers?',
+    answer:
+      'No. Everything runs locally inside your browser tab. ZIP extraction, PKCS#7 signature parsing, PKCS#12 unlocking, and SHA-1/SHA-256 hashing happen strictly in memory on your device.',
+  },
+  {
+    question: 'Why does Google Sign-In work in debug builds but fail after uploading to Google Play?',
+    answer:
+      'When Play App Signing is enabled, Google re-signs your release AAB with a Play-managed app signing key that has a different SHA-1 and SHA-256 than your local upload keystore. Register both your upload key fingerprints and the App Signing key certificate from Play Console.',
+  },
+  {
+    question: 'Can I extract fingerprints from a signed APK or Android App Bundle (.aab)?',
+    answer:
+      'Yes. Drop any signed .apk or .aab file here. The extractor reads META-INF/*.RSA, *.DSA, or *.EC PKCS#7 signature blocks (as well as APK Signature Scheme v2/v3 blocks) and outputs SHA-1, SHA-256, and the Facebook Base64 key hash without needing apksigner or keytool.',
+  },
+  {
+    question: 'What if I have a legacy .jks keystore instead of .p12?',
+    answer:
+      'Java 9 and newer default to PKCS#12 (.p12). If you have an older proprietary JKS file, convert it locally with keytool -importkeystore -srckeystore release.jks -destkeystore release.p12 -deststoretype PKCS12, or export its .pem certificate and drop it here.',
+  },
+  {
+    question: 'How is the Facebook Android Key Hash calculated?',
+    answer:
+      'Facebook takes the raw 20-byte binary SHA-1 digest of the signing certificate DER bytes and encodes those 20 bytes in standard Base64 (always 28 characters ending in "="). This matches keytool -exportcert | openssl sha1 -binary | openssl base64.',
+  },
+]
+
+const howToSteps = [
+  {
+    name: 'Drop your keystore, certificate, or signed package',
+    text: 'Select a PKCS#12 keystore (.p12 / .pfx), an X.509 certificate (.pem / .cer / .der), or a signed Android build (.apk / .aab).',
+  },
+  {
+    name: 'Enter the keystore password (only for .p12 / .pfx)',
+    text: 'Certificates and signed APKs/AABs only contain public keys and need no password. For .p12 keystores, enter the store password to unlock the archive locally.',
+  },
+  {
+    name: 'Copy SHA-1, SHA-256, and Facebook Key Hash',
+    text: 'Copy each fingerprint with one click and paste it into Firebase Console, Google Cloud OAuth credentials, Meta for Developers, or your assetlinks.json file.',
+  },
+  {
+    name: 'Wire up native social login in Capacitor',
+    text: 'Configure your Android client IDs and package name inside @capgo/capacitor-social-login or @capgo/capacitor-firebase and test on a real device.',
+  },
+]
+
+const keytoolEquivalentSnippet = `# Extract SHA-1 and SHA-256 from a .p12 keystore
+keytool -list -v -keystore release.p12 -storetype PKCS12
+
+# Extract Facebook Base64 Key Hash with keytool + OpenSSL
+keytool -exportcert -alias release -keystore release.p12 -storetype PKCS12 \\
+  | openssl sha1 -binary | openssl base64
+
+# Inspect fingerprints of a signed APK with apksigner
+apksigner verify --print-certs app-release.apk
+
+# Install Capgo Social Login for Google, Apple & Facebook auth
+bunx @capgo/cli@latest doctor`
+
+const relatedLinks = [
+  {
+    title: 'Capacitor Social Login plugin',
+    description: 'Add native Google Sign-In, Apple Sign-In, and Facebook Login to Capacitor iOS and Android apps.',
+    path: 'plugins/capacitor-social-login',
+  },
+  {
+    title: 'Capacitor Firebase plugin',
+    description: 'Integrate Firebase authentication, analytics, and messaging cleanly in your Capacitor project.',
+    path: 'plugins/capacitor-firebase',
+  },
+  {
+    title: 'Universal Links & App Links Validator',
+    description: 'Generate and live-validate your /.well-known/assetlinks.json using the SHA-256 fingerprint extracted here.',
+    path: 'tools/deep-link-validator',
+  },
+  {
+    title: 'Android Keystore Generator',
+    description: 'Need a brand new 25-year PKCS#12 release keystore for Google Play? Generate one online in seconds.',
+    path: 'tools/android-keystore-generator',
+  },
+  {
+    title: 'Capgo Native Build',
+    description: 'Build and sign Android AABs and APKs in the cloud and publish straight to Google Play.',
+    path: 'native-build',
+  },
+  {
+    title: 'Signing credentials docs',
+    description: 'Store your Android keystore and alias securely once for every automated release.',
+    path: 'docs/builder/credentials',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo Android SHA-256, SHA-1 & Key Hash Extractor',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to extract Android SHA-1, SHA-256, and Facebook Key Hash',
+  description: 'Get Android signing fingerprints from a .p12 keystore, PEM/DER certificate, or signed APK/AAB locally in your browser.',
+  totalTime: 'PT1M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: 'Android SHA-256 & Key Hash Extractor', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords:
+    'android sha256 extractor, get sha1 from apk online, facebook key hash generator, extract sha256 from aab, android keystore fingerprint without keytool, firebase sha1 sha256, assetlinks sha256',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <ToolI18n messages={i18nMessages} />
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-emerald-300 uppercase">Android fingerprints</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Android SHA-256 &amp; Key Hash Extractor</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Extract <strong class="text-white">SHA-1</strong>, <strong class="text-white">SHA-256</strong>, and <strong class="text-white">Facebook Base64 Key Hashes</strong>
+              from an Android <code class="text-emerald-200">.p12</code> keystore, <code class="text-emerald-200">.pem/.cer</code> certificate, or signed
+              <code class="text-emerald-200">.apk/.aab</code> directly in your browser — no JDK or <code class="text-emerald-200">keytool</code> required.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Formats</p>
+                <p class="mt-2 text-sm font-semibold text-white">.p12, .pem, .cer, .apk, .aab</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Outputs</p>
+                <p class="mt-2 text-sm font-semibold text-white">SHA-1, SHA-256 &amp; FB Hash</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Security</p>
+                <p class="mt-2 text-sm font-semibold text-white">100% browser-local</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#extractor"
+                class="inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              >
+                Extract fingerprints now
+              </a>
+              <a
+                href="#keytool-cli"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-emerald-300/60 hover:bg-white/5"
+              >
+                Keytool CLI reference
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Where these hashes go</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">SHA-1:</strong> Firebase Android App settings, Google Sign-In OAuth 2.0 client ID, Google Maps API restrictions.
+              </li>
+              <li>
+                <strong class="text-white">SHA-256:</strong> Android App Links (<code class="text-emerald-200">/.well-known/assetlinks.json</code>), Passkeys, and Credential
+                Manager.
+              </li>
+              <li>
+                <strong class="text-white">Facebook Key Hash:</strong> Meta for Developers Android Key Hashes field for native Facebook Login.
+              </li>
+              <li>
+                <strong class="text-white">Play App Signing tip:</strong> Download <code class="text-emerald-200">deployment_cert.der</code> from Play Console and drop it here too.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="extractor" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Input</p>
+            <h2 class="mt-3 text-2xl font-bold text-white">Select keystore, certificate, or APK/AAB</h2>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Everything is decoded locally in your browser. Passwords and signing keys are never transmitted over the network.</p>
+
+            <form id="fp-form" class="mt-6 space-y-5">
+              <label
+                id="fp-dropzone"
+                for="fp-file-input"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/20 bg-slate-950/70 px-6 py-10 text-center transition hover:border-emerald-400/60 hover:bg-slate-950"
+              >
+                <span class="text-sm font-semibold text-white">Drop .p12, .pem, .cer, .der, .apk, or .aab here</span>
+                <span id="fp-file-label" class="mt-2 text-xs text-slate-300">
+                  or click to browse from your device
+                </span>
+                <input id="fp-file-input" type="file" accept=".p12,.pfx,.pem,.cer,.crt,.der,.apk,.aab" class="sr-only" />
+              </label>
+
+              <div>
+                <label class="mb-2 block text-sm font-medium text-slate-200" for="fp-password">
+                  Keystore password (only for .p12 / .pfx)
+                </label>
+                <input
+                  id="fp-password"
+                  type="password"
+                  autocomplete="off"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-emerald-300/60"
+                  placeholder="Leave blank for .pem, .cer, .der, .apk, or .aab"
+                />
+              </div>
+
+              <div>
+                <label class="mb-2 block text-sm font-medium text-slate-200" for="fp-package-name">
+                  Android package name (for assetlinks.json snippet)
+                </label>
+                <input
+                  id="fp-package-name"
+                  type="text"
+                  value="com.example.app"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-emerald-300/60"
+                  placeholder="com.example.app"
+                />
+              </div>
+
+              <button
+                id="fp-submit"
+                type="submit"
+                class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-60"
+              >
+                Extract fingerprints
+              </button>
+            </form>
+
+            <div id="fp-error" class="mt-5 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Extracted hashes</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Signing fingerprints &amp; snippets</h2>
+
+            <div id="fp-empty" class="mt-8 rounded-3xl border border-dashed border-white/15 px-6 py-16 text-center text-sm text-slate-300">
+              Select a <code class="text-emerald-200">.p12</code>, <code class="text-emerald-200">.pem/.cer</code>, or signed <code class="text-emerald-200">.apk/.aab</code> to
+              display SHA-1, SHA-256, Facebook Key Hash, and ready-to-paste config snippets.
+            </div>
+
+            <div id="fp-result" class="mt-8 hidden space-y-6">
+              <div id="fp-cards" class="space-y-4"></div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <h3 class="text-base font-bold text-white">Ready-to-paste /.well-known/assetlinks.json</h3>
+                  <button
+                    id="fp-copy-assetlinks"
+                    type="button"
+                    class="rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre id="fp-assetlinks-code" class="mt-3 overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="emerald"
+      eyebrow="Next step for OAuth & auth"
+      title="Ship native Google, Apple, and Facebook Login in Capacitor"
+      description="Plug your newly extracted SHA-1, SHA-256, and Facebook Key Hash straight into @capgo/capacitor-social-login for fast, standards-compliant native authentication on Android and iOS."
+      primaryLabel="Use @capgo/capacitor-social-login"
+      primaryPath="plugins/capacitor-social-login"
+      secondaryAction={{ label: 'Explore Capgo Firebase plugin', path: 'plugins/capacitor-firebase' }}
+      toolSlug="android-sha256-fingerprint-extractor"
+      highlights={['Google Credential Manager ready', 'Native Facebook & Apple Sign-In', 'Maintained open-source Capacitor plugins']}
+    />
+
+    <ToolHowTo
+      accent="emerald"
+      title="How to extract Android SHA-1, SHA-256, and Facebook Key Hash"
+      intro="Get every signing hash required by Firebase, Google Cloud, Meta, and Android App Links in four quick steps."
+      steps={howToSteps}
+    />
+
+    <section id="keytool-cli" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">CLI equivalent</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Equivalent keytool &amp; apksigner commands</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Prefer verifying signing hashes inside CI scripts? These commands produce identical SHA-1, SHA-256, and Facebook Base64 key hashes.
+          </p>
+        </div>
+        <div class="mt-8">
+          <ToolCodeBlock label="keytool, openssl & apksigner" code={keytoolEquivalentSnippet} />
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq items={faqItems} title="Android fingerprint extractor FAQ" intro="Common questions about SHA-1, SHA-256, Play App Signing certificates, and Facebook key hashes." />
+
+    <ToolRelatedLinks title="Android signing and authentication guides" links={relatedLinks} />
+
+    <ToolCatalog current="android-sha256-fingerprint-extractor" />
+  </div>
+</Layout>
+
+<script>
+  import {
+    extractFingerprintsFromAndroidPackage,
+    extractFingerprintsFromCertificate,
+    extractFingerprintsFromP12,
+    type AndroidCertificateFingerprint,
+  } from '@/lib/tools/androidFingerprints'
+  import { buildAssetLinksJson } from '@/lib/tools/deepLinkValidator'
+  import { createToolTranslator } from '@/lib/tools/i18n'
+
+  const { t } = createToolTranslator({
+    working: 'Extracting fingerprints locally...',
+    extractBtn: 'Extract fingerprints',
+    missingFile: 'Select a .p12/.pfx keystore, .pem/.cer/.der certificate, or signed .apk/.aab package first.',
+    errorFallback: 'Could not extract fingerprints from this file. Check the format and keystore password.',
+    fileLoaded: 'Selected {name}',
+    labelSha1: 'SHA-1 (Firebase, Google Sign-In & Maps)',
+    labelSha256: 'SHA-256 (Android App Links & Passkeys)',
+    labelFbHash: 'Facebook Login Key Hash (Base64 SHA-1)',
+    labelSubject: 'Subject',
+    labelAlias: 'Key alias / source',
+    labelExpires: 'Expires',
+    statusExpired: 'Expired',
+    statusValid: 'Valid',
+    copy: 'Copy',
+    copied: 'Copied',
+    certHeading: 'Certificate #{index}',
+  })
+
+  const form = document.getElementById('fp-form') as HTMLFormElement | null
+  const dropzone = document.getElementById('fp-dropzone')
+  const fileInput = document.getElementById('fp-file-input') as HTMLInputElement | null
+  const fileLabel = document.getElementById('fp-file-label')
+  const passwordInput = document.getElementById('fp-password') as HTMLInputElement | null
+  const packageInput = document.getElementById('fp-package-name') as HTMLInputElement | null
+  const submitBtn = document.getElementById('fp-submit') as HTMLButtonElement | null
+  const errorBox = document.getElementById('fp-error')
+  const emptyBox = document.getElementById('fp-empty')
+  const resultBox = document.getElementById('fp-result')
+  const cardsEl = document.getElementById('fp-cards')
+  const assetLinksCode = document.getElementById('fp-assetlinks-code')
+  const copyAssetLinksBtn = document.getElementById('fp-copy-assetlinks') as HTMLButtonElement | null
+
+  let selectedFile: File | null = null
+  let lastFingerprints: AndroidCertificateFingerprint[] = []
+
+  const copyWithFeedback = async (text: string, button: HTMLButtonElement) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      button.textContent = t('copied')
+      window.setTimeout(() => {
+        button.textContent = t('copy')
+      }, 1600)
+    } catch {}
+  }
+
+  const updateAssetLinksSnippet = () => {
+    if (!assetLinksCode || lastFingerprints.length === 0) return
+    const pkg = (packageInput?.value || '').trim() || 'com.example.app'
+    try {
+      assetLinksCode.textContent = buildAssetLinksJson({
+        packageName: pkg,
+        sha256Fingerprints: lastFingerprints.map((item) => item.sha256),
+      })
+    } catch {
+      assetLinksCode.textContent = JSON.stringify(
+        [
+          {
+            relation: ['delegate_permission/common.handle_all_urls'],
+            target: {
+              namespace: 'android_app',
+              package_name: pkg,
+              sha256_cert_fingerprints: lastFingerprints.map((item) => item.sha256),
+            },
+          },
+        ],
+        null,
+        2,
+      )
+    }
+  }
+
+  const createHashRow = (label: string, value: string) => {
+    const wrapper = document.createElement('div')
+    wrapper.className = 'rounded-xl border border-white/10 bg-slate-950 p-3.5'
+
+    const top = document.createElement('div')
+    top.className = 'flex items-center justify-between gap-3'
+
+    const lbl = document.createElement('span')
+    lbl.className = 'text-xs font-semibold tracking-[0.15em] text-emerald-300 uppercase'
+    lbl.textContent = label
+
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'shrink-0 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/60'
+    btn.textContent = t('copy')
+    btn.addEventListener('click', () => copyWithFeedback(value, btn))
+
+    top.append(lbl, btn)
+
+    const code = document.createElement('code')
+    code.className = 'mt-2 block break-all font-mono text-xs text-white'
+    code.textContent = value
+
+    wrapper.append(top, code)
+    return wrapper
+  }
+
+  const renderFingerprints = (items: AndroidCertificateFingerprint[]) => {
+    lastFingerprints = items
+    if (!cardsEl) return
+
+    const cards = items.map((item, idx) => {
+      const card = document.createElement('article')
+      card.className = 'rounded-2xl border border-white/10 bg-white/5 p-5 space-y-3'
+
+      const header = document.createElement('div')
+      header.className = 'flex flex-wrap items-center justify-between gap-2'
+      const h3 = document.createElement('h3')
+      h3.className = 'text-base font-bold text-white'
+      h3.textContent = item.alias || item.source || t('certHeading', { index: idx + 1 })
+
+      const hasValidDate = item.expiresAt && !Number.isNaN(item.expiresAt.getTime()) && item.expiresAt.getTime() > 0
+      const badge = document.createElement('span')
+      badge.className = item.expired
+        ? 'rounded-full border border-rose-400/40 bg-rose-400/15 px-2.5 py-0.5 text-xs font-semibold text-rose-200'
+        : 'rounded-full border border-emerald-400/40 bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-200'
+      badge.textContent = item.expired ? t('statusExpired') : t('statusValid')
+
+      header.append(h3, badge)
+
+      const meta = document.createElement('p')
+      meta.className = 'break-all text-xs leading-6 text-slate-300'
+      const expiryStr = hasValidDate ? ` · ${t('labelExpires')}: ${item.expiresAt.toISOString().slice(0, 10)}` : ''
+      meta.textContent = `${t('labelSubject')}: ${item.subject}${expiryStr}`
+
+      card.append(header, meta, createHashRow(t('labelSha1'), item.sha1), createHashRow(t('labelSha256'), item.sha256), createHashRow(t('labelFbHash'), item.facebookKeyHash))
+
+      return card
+    })
+
+    cardsEl.replaceChildren(...cards)
+    updateAssetLinksSnippet()
+    emptyBox?.classList.add('hidden')
+    resultBox?.classList.remove('hidden')
+  }
+
+  const runExtraction = async () => {
+    if (!selectedFile) {
+      if (errorBox) {
+        errorBox.textContent = t('missingFile')
+        errorBox.classList.remove('hidden')
+      }
+      return
+    }
+
+    errorBox?.classList.add('hidden')
+    if (submitBtn) {
+      submitBtn.disabled = true
+      submitBtn.textContent = t('working')
+    }
+
+    try {
+      const bytes = new Uint8Array(await selectedFile.arrayBuffer())
+      const lower = selectedFile.name.toLowerCase()
+      let results: AndroidCertificateFingerprint[]
+
+      if (lower.endsWith('.apk') || lower.endsWith('.aab')) {
+        results = await extractFingerprintsFromAndroidPackage(bytes)
+      } else if (lower.endsWith('.p12') || lower.endsWith('.pfx')) {
+        results = await extractFingerprintsFromP12(bytes, passwordInput?.value ?? '')
+      } else if (lower.endsWith('.pem') || lower.endsWith('.cer') || lower.endsWith('.crt') || lower.endsWith('.der')) {
+        results = [await extractFingerprintsFromCertificate(bytes)]
+      } else {
+        // Fallback detection by magic bytes: ZIP (PK) -> APK/AAB, else cert, else P12
+        if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+          results = await extractFingerprintsFromAndroidPackage(bytes)
+        } else {
+          try {
+            results = [await extractFingerprintsFromCertificate(bytes)]
+          } catch {
+            results = await extractFingerprintsFromP12(bytes, passwordInput?.value ?? '')
+          }
+        }
+      }
+
+      renderFingerprints(results)
+    } catch (error) {
+      if (errorBox) {
+        errorBox.textContent = error instanceof Error ? error.message : t('errorFallback')
+        errorBox.classList.remove('hidden')
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = t('extractBtn')
+      }
+    }
+  }
+
+  const selectFile = (file: File) => {
+    selectedFile = file
+    if (fileLabel) fileLabel.textContent = t('fileLoaded', { name: file.name })
+    const lower = file.name.toLowerCase()
+    // Auto-run immediately for passwordless formats
+    if (!lower.endsWith('.p12') && !lower.endsWith('.pfx')) {
+      void runExtraction()
+    }
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0]
+    if (file) selectFile(file)
+  })
+
+  dropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault()
+    dropzone.classList.add('border-emerald-400')
+  })
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-emerald-400')
+  })
+
+  dropzone?.addEventListener('drop', (event) => {
+    event.preventDefault()
+    dropzone.classList.remove('border-emerald-400')
+    const file = event.dataTransfer?.files?.[0]
+    if (file) selectFile(file)
+  })
+
+  packageInput?.addEventListener('input', () => {
+    updateAssetLinksSnippet()
+  })
+
+  copyAssetLinksBtn?.addEventListener('click', () => {
+    if (!assetLinksCode?.textContent || !copyAssetLinksBtn) return
+    void copyWithFeedback(assetLinksCode.textContent, copyAssetLinksBtn)
+  })
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault()
+    void runExtraction()
+  })
+</script>

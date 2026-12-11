@@ -41,10 +41,57 @@ describe('handleNewsletterSubscribe', () => {
 
   test('reports missing config, wrong method and upstream failure', async () => {
     expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), {}, recorder().fetcher)).status).toBe(503)
-    expect((await handleNewsletterSubscribe(new Request('https://capgo.app/api/newsletter'), env, recorder().fetcher)).status).toBe(405)
+    const methodNotAllowed = await handleNewsletterSubscribe(new Request('https://capgo.app/api/newsletter'), env, recorder().fetcher)
+    expect(methodNotAllowed.status).toBe(405)
+    expect(methodNotAllowed.headers.get('Allow')).toBe('POST')
+    expect(methodNotAllowed.headers.get('Cache-Control')).toBe('no-store')
     expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), env, recorder(true, 500).fetcher)).status).toBe(502)
     const rejected = async (url: string) => (url.includes('turnstile') ? Response.json({ success: true }) : Response.json({ results: 0, failed: 1 }))
     expect((await handleNewsletterSubscribe(post({ email: 'a@b.co' }), env, rejected)).status).toBe(502)
+  })
+
+  test('rejects oversized payloads with 413 before upstream calls', async () => {
+    const { calls, fetcher } = recorder()
+    const oversized = new Request('https://capgo.app/api/newsletter', {
+      method: 'POST',
+      headers: { 'X-Turnstile-Token': 'tok', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'dev@example.com', pad: 'x'.repeat(9 * 1024) }),
+    })
+    const res = await handleNewsletterSubscribe(oversized, env, fetcher)
+    expect(res.status).toBe(413)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(await res.json()).toEqual({ error: 'payload_too_large' })
+    expect(calls).toHaveLength(0)
+  })
+
+  test('returns 502 with no-store on Turnstile 5xx, Turnstile network failure, or Bento timeout and attaches AbortSignal', async () => {
+    const seenSignals: Array<AbortSignal | null | undefined> = []
+    const turnstile500 = await handleNewsletterSubscribe(post({ email: 'dev@example.com' }), env, async (_url, init) => {
+      seenSignals.push(init.signal)
+      return new Response('turnstile unavailable', { status: 503 })
+    })
+    expect(turnstile500.status).toBe(502)
+    expect(turnstile500.headers.get('Cache-Control')).toBe('no-store')
+    expect(await turnstile500.json()).toEqual({ error: 'upstream_failed' })
+
+    const turnstileThrow = await handleNewsletterSubscribe(post({ email: 'dev@example.com' }), env, async (_url, init) => {
+      seenSignals.push(init.signal)
+      throw new DOMException('timed out', 'TimeoutError')
+    })
+    expect(turnstileThrow.status).toBe(502)
+    expect(turnstileThrow.headers.get('Cache-Control')).toBe('no-store')
+    expect(await turnstileThrow.json()).toEqual({ error: 'upstream_failed' })
+
+    const bentoThrow = await handleNewsletterSubscribe(post({ email: 'dev@example.com' }), env, async (url, init) => {
+      seenSignals.push(init.signal)
+      if (url.includes('turnstile')) return Response.json({ success: true })
+      throw new Error('connection reset')
+    })
+    expect(bentoThrow.status).toBe(502)
+    expect(bentoThrow.headers.get('Cache-Control')).toBe('no-store')
+    expect(await bentoThrow.json()).toEqual({ error: 'upstream_failed' })
+    expect(seenSignals.length).toBe(4)
+    expect(seenSignals.every((signal) => signal instanceof AbortSignal)).toBe(true)
   })
 
   test('isValidEmail', () => {

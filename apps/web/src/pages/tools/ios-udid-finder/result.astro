@@ -28,7 +28,9 @@ const secondaryButtonClass =
 
       <div id="result-ready" hidden>
         <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your UDID is ready</h1>
-        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">Copy it and send it to the person who builds the app. They add it in Apple Developer and send you a new build.</p>
+        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
+          Copy it and send it to the person who builds the app. They add it in Apple Developer and send you a new build.
+        </p>
 
         <div class="mt-8 rounded-3xl border border-fuchsia-400/30 bg-fuchsia-400/5 p-5 sm:p-8">
           <p class="text-sm font-semibold text-fuchsia-200">UDID</p>
@@ -41,12 +43,19 @@ const secondaryButtonClass =
             >
               Copy UDID
             </button>
-            <button type="button" id="share-details" class={secondaryButtonClass}>Send to developer</button>
-            <button type="button" id="copy-all" class={secondaryButtonClass}>Copy all details</button>
+            <button type="button" id="share-details" class={secondaryButtonClass}>
+              Send to developer
+            </button>
+            <button type="button" id="copy-all" class={secondaryButtonClass}>
+              Copy all details
+            </button>
           </div>
           <p class="mt-4 text-sm text-slate-400">
             No share option on this device?
-            <a id="email-details" href="mailto:" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">Email the details instead</a>.
+            <a id="email-details" href="mailto:" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">
+              Email the details instead
+            </a>
+            .
           </p>
         </div>
 
@@ -57,15 +66,15 @@ const secondaryButtonClass =
           These details stay in this tab only, and are removed when you close it or tap
           <button type="button" id="clear-details" class="font-semibold text-fuchsia-200 underline decoration-fuchsia-300/40 underline-offset-4 hover:text-fuchsia-100">
             Clear now
-          </button>. The profile only collects these identifiers. If it appears in Settings, General, VPN &amp; Device Management, you can remove it there.
+          </button>
+          . The profile only collects these identifiers. If it appears in Settings, General, VPN &amp; Device Management, you can remove it there.
         </p>
       </div>
 
       <div id="result-empty" hidden>
         <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">No device details here yet</h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
-          This page fills in after you install the UDID profile from Safari on the iPhone or iPad. If you opened it another way, or more than five minutes have passed, start
-          again.
+          This page fills in after you install the UDID profile from Safari on the iPhone or iPad. If you opened it another way, or more than five minutes have passed, start again.
         </p>
         <a
           href={toolHref}
@@ -88,8 +97,12 @@ const secondaryButtonClass =
       </div>
 
       <nav class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm" aria-label="Next steps">
-        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={toolHref}>Back to the UDID finder</a>
-        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={signingDocsHref}>For developers: iOS signing and ad hoc builds</a>
+        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={toolHref}>
+          Back to the UDID finder
+        </a>
+        <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={signingDocsHref}>
+          For developers: iOS signing and ad hoc builds
+        </a>
       </nav>
     </div>
   </section>

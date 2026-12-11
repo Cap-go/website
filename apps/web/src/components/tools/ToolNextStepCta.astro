@@ -1,0 +1,120 @@
+---
+import { getRelativeLocaleUrl } from '@/services/links'
+
+interface SecondaryAction {
+  label: string
+  path: string
+}
+
+interface Props {
+  eyebrow: string
+  title: string
+  description: string
+  primaryLabel: string
+  primaryPath: string
+  secondaryAction?: SecondaryAction
+  accent?: 'cyan' | 'emerald' | 'fuchsia' | 'amber'
+  toolSlug: string
+  highlights?: string[]
+}
+
+const { eyebrow, title, description, primaryLabel, primaryPath, secondaryAction, accent = 'cyan', toolSlug, highlights = [] } = Astro.props as Props
+
+const accentMap = {
+  cyan: {
+    container: 'border-cyan-400/25 bg-cyan-400/5',
+    eyebrow: 'text-cyan-300',
+    primaryBtn: 'bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300',
+    secondaryBtn: 'border-cyan-300/35 hover:border-cyan-300/60 focus-visible:ring-cyan-300',
+    dot: 'bg-cyan-300',
+  },
+  emerald: {
+    container: 'border-emerald-400/25 bg-emerald-400/5',
+    eyebrow: 'text-emerald-300',
+    primaryBtn: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300 focus-visible:ring-emerald-300',
+    secondaryBtn: 'border-emerald-300/35 hover:border-emerald-300/60 focus-visible:ring-emerald-300',
+    dot: 'bg-emerald-300',
+  },
+  fuchsia: {
+    container: 'border-fuchsia-400/25 bg-fuchsia-400/5',
+    eyebrow: 'text-fuchsia-300',
+    primaryBtn: 'bg-fuchsia-400 text-slate-950 hover:bg-fuchsia-300 focus-visible:ring-fuchsia-300',
+    secondaryBtn: 'border-fuchsia-300/35 hover:border-fuchsia-300/60 focus-visible:ring-fuchsia-300',
+    dot: 'bg-fuchsia-300',
+  },
+  amber: {
+    container: 'border-amber-400/25 bg-amber-400/5',
+    eyebrow: 'text-amber-300',
+    primaryBtn: 'bg-amber-400 text-slate-950 hover:bg-amber-300 focus-visible:ring-amber-300',
+    secondaryBtn: 'border-amber-300/35 hover:border-amber-300/60 focus-visible:ring-amber-300',
+    dot: 'bg-amber-300',
+  },
+}[accent]
+
+const resolvePath = (path: string) => (/^https?:\/\//.test(path) ? path : getRelativeLocaleUrl(Astro.locals.locale, path))
+const primaryHref = resolvePath(primaryPath)
+const secondaryHref = secondaryAction ? resolvePath(secondaryAction.path) : null
+const headingId = `tool-next-step-${toolSlug}`
+---
+
+<section class="py-10 sm:py-12" aria-labelledby={headingId}>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class={`rounded-3xl border p-6 sm:p-8 ${accentMap.container}`}>
+      <div class="grid gap-6 lg:grid-cols-[1.5fr_auto] lg:items-center">
+        <div>
+          <p class={`text-xs font-semibold tracking-[0.25em] uppercase ${accentMap.eyebrow}`}>{eyebrow}</p>
+          <h2 id={headingId} class="mt-2 text-2xl font-bold text-white sm:text-3xl">
+            {title}
+          </h2>
+          <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-300">{description}</p>
+          {highlights.length > 0 && (
+            <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-200">
+              {highlights.map((item) => (
+                <li class="inline-flex items-center gap-2">
+                  <span class={`h-1.5 w-1.5 rounded-full ${accentMap.dot}`} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+          <a
+            href={primaryHref}
+            data-tool-next-step-cta={toolSlug}
+            data-tool-next-step-slot="primary"
+            class={`inline-flex items-center justify-center rounded-2xl px-6 py-3 text-center text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none ${accentMap.primaryBtn}`}
+          >
+            {primaryLabel}
+          </a>
+          {secondaryAction && secondaryHref && (
+            <a
+              href={secondaryHref}
+              data-tool-next-step-cta={toolSlug}
+              data-tool-next-step-slot="secondary"
+              class={`inline-flex items-center justify-center rounded-2xl border px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none ${accentMap.secondaryBtn}`}
+            >
+              {secondaryAction.label}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-tool-next-step-cta]').forEach((link) => {
+    if (link.dataset.boundNextStep === '1') return
+    link.dataset.boundNextStep = '1'
+    link.addEventListener('click', () => {
+      try {
+        ;(window as any).posthog?.capture('tool_contextual_next_step_clicked', {
+          tool: link.dataset.toolNextStepCta,
+          slot: link.dataset.toolNextStepSlot,
+          href: link.getAttribute('href'),
+        })
+      } catch {}
+    })
+  })
+</script>

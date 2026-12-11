@@ -1,0 +1,832 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import ToolCatalog from '@/components/tools/ToolCatalog.astro'
+import ToolCodeBlock from '@/components/tools/ToolCodeBlock.astro'
+import ToolFaq from '@/components/tools/ToolFaq.astro'
+import ToolHowTo from '@/components/tools/ToolHowTo.astro'
+import ToolI18n from '@/components/tools/ToolI18n.astro'
+import ToolNextStepCta from '@/components/tools/ToolNextStepCta.astro'
+import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+
+const title = '.p12 Certificate Converter: Convert, Inspect & Fix Legacy'
+const description = 'Convert Apple .cer and .key files into a .p12 in your browser, inspect expiry and SHA-256 fingerprints, fix OpenSSL 3 legacy errors, and copy CI Base64.'
+
+const i18nMessages: Record<string, string> = {
+  working: 'Processing locally in your browser...',
+  convertBtn: 'Build .p12 file',
+  inspectBtn: 'Inspect .p12 file',
+  repackBtn: 'Re-pack compatible .p12',
+  missingCerOrKey: 'Select both the certificate (.cer / .pem) and its matching private key (.key / .pem).',
+  missingP12: 'Select a .p12 or .pfx certificate archive first.',
+  errorFallback: 'Operation failed. Check your files and password and try again.',
+  downloadP12: 'Download {fileName}',
+  copyBase64: 'Copy Base64 for CI secret',
+  copied: 'Copied',
+  fieldCommonName: 'Common name (CN)',
+  fieldTeamId: 'Team ID (OU)',
+  fieldOrganization: 'Organization',
+  fieldIssuer: 'Issuer',
+  fieldExpires: 'Expires',
+  fieldValidFrom: 'Valid from',
+  fieldStatus: 'Status',
+  fieldPrivateKey: 'Private key included',
+  fieldCertCount: 'Certificates in bundle',
+  fieldSha1: 'SHA-1 fingerprint',
+  fieldSha256: 'SHA-256 fingerprint',
+  statusExpired: 'Expired',
+  statusValid: 'Active ({days} days remaining)',
+  yes: 'Yes',
+  no: 'No',
+  repackSuccessNotice: 'Re-packed using 3DES + SHA-1 MAC for full compatibility with macOS Keychain, Xcode, fastlane, and CI runners.',
+}
+
+const faqItems = [
+  {
+    question: 'Why does macOS Keychain reject a .p12 created with OpenSSL 3?',
+    answer:
+      'OpenSSL 3 defaults to AES-256-CBC with PBES2 and SHA-256 MAC inside PKCS#12 archives, which older macOS Keychain security commands reject with "The user name or passphrase you entered is not correct." Re-packing with 3DES and SHA-1 MAC fixes Keychain and Xcode imports immediately.',
+  },
+  {
+    question: 'Do my private key, .p12 file, or password ever leave my computer?',
+    answer:
+      'No. Conversion, inspection, Base64 encoding, and legacy re-packing run 100% client-side in your browser using JavaScript cryptography. Nothing is sent over the network.',
+  },
+  {
+    question: 'What files do I need to convert a .cer into a .p12?',
+    answer:
+      'You need the .cer (DER or PEM) downloaded from Apple Developer and the exact unencrypted RSA private key (.pem or .key) that was created alongside the CSR you uploaded to Apple. The tool verifies mathematically that the certificate and key match.',
+  },
+  {
+    question: 'How do I store a .p12 certificate in GitHub Actions or CI secrets?',
+    answer:
+      'After building or inspecting your .p12 here, select Copy Base64 for CI secret and paste the single-line string into your CI secret (for example IOS_CERTIFICATE_BASE64). Decode it during the build with base64 --decode > cert.p12.',
+  },
+  {
+    question: 'Can this tool inspect Android .p12 keystores too?',
+    answer:
+      'Yes. PKCS#12 is the standard format for both iOS signing certificates and Android release keystores. The Inspect tab displays the subject, issuer, expiry date, SHA-1, SHA-256, and Base64 output for either platform.',
+  },
+  {
+    question: 'What if I lost the private key for my Apple .cer file?',
+    answer:
+      'A .cer file only contains the public key and cannot be turned into a signing .p12 without its private key. Revoke the certificate in Apple Developer, generate a fresh CSR and private key, and issue a new certificate.',
+  },
+]
+
+const howToSteps = [
+  {
+    name: 'Pick Convert, Inspect, or Fix OpenSSL 3',
+    text: 'Select the tab that matches your task: bundle a .cer and private key into a .p12, inspect an existing .p12, or re-pack an OpenSSL 3 archive for macOS Keychain.',
+  },
+  {
+    name: 'Load your certificate files locally',
+    text: 'Choose your .cer/.pem certificate, private key, or .p12 file directly from your machine. All cryptographic operations stay inside your browser tab.',
+  },
+  {
+    name: 'Set or enter the PKCS#12 password',
+    text: 'Provide the current password to unlock an existing .p12, or set a strong export password when building or re-packing a compatible archive.',
+  },
+  {
+    name: 'Download the .p12 or copy Base64 for CI',
+    text: 'Verify the Common Name, Team ID, expiration date, and SHA-256 fingerprint, then download the .p12 or copy its single-line Base64 encoding for CI secrets.',
+  },
+]
+
+const opensslSnippet = `# Convert DER .cer + RSA .key into a macOS Keychain compatible .p12 (OpenSSL 3)
+openssl x509 -inform DER -in distribution.cer -out distribution.pem
+openssl pkcs12 -export -legacy \\
+  -inkey ios-private-key.pem \\
+  -in distribution.pem \\
+  -out distribution.p12
+
+# Fix an existing OpenSSL 3 .p12 for macOS Keychain
+openssl pkcs12 -in modern.p12 -nodes -out bundle.pem
+openssl pkcs12 -export -legacy -in bundle.pem -out compatible.p12
+
+# Save your .p12 credentials directly into Capgo Native Build
+bunx @capgo/cli@latest build credentials save \\
+  --platform ios \\
+  --certificate ./compatible.p12 \\
+  --p12-password "your-p12-password" \\
+  --apple-team-id "TEAM123456"`
+
+const relatedLinks = [
+  {
+    title: 'iOS Certificate Generator',
+    description: 'Generate an Apple-ready CSR and RSA 2048-bit private key online without Keychain Access or a Mac.',
+    path: 'tools/ios-certificate-generator',
+  },
+  {
+    title: 'iOS Provisioning Profile Inspector',
+    description: 'Decode .mobileprovision files and confirm your .p12 certificate matches the profile before building.',
+    path: 'tools/ios-provisioning-profile-inspector',
+  },
+  {
+    title: 'Signing credentials documentation',
+    description: 'Store iOS .p12 certificates and Android keystores once for automated cloud builds.',
+    path: 'docs/builder/credentials',
+  },
+  {
+    title: 'iOS certificates and provisioning profiles explained',
+    description: 'Deep dive into Apple signing identities, certificates, and distribution profiles.',
+    path: 'blog/ios-certificates-and-provisioning-profiles-explained',
+  },
+  {
+    title: 'Cloud build troubleshooting',
+    description: 'Fix Keychain import failures, expired certificates, and mismatched signing identities.',
+    path: 'docs/builder/troubleshooting',
+  },
+  {
+    title: 'Android Keystore Generator',
+    description: 'Create a 25-year PKCS#12 release keystore for Google Play without Android Studio.',
+    path: 'tools/android-keystore-generator',
+  },
+]
+
+const softwareApplication = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.public, {
+  name: 'Capgo .p12 Certificate Converter & Validator',
+  description,
+  url: Astro.url.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  questions: faqItems,
+})
+
+const webPage = createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+  name: title,
+  description,
+  url: Astro.url.href,
+})
+
+const howToLdJson = createHowToLdJson(Astro.locals.runtimeConfig.public, {
+  url: Astro.url.href,
+  name: 'How to convert, inspect, and fix a .p12 certificate',
+  description: 'Bundle Apple .cer and private key files into a .p12, inspect expiry and SHA-256 fingerprints, or fix OpenSSL 3 Keychain errors in your browser.',
+  totalTime: 'PT1M',
+  tools: ['Web browser'],
+  steps: howToSteps,
+})
+
+const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, softwareApplication, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: [
+    { name: 'Home', url: Astro.locals.runtimeConfig.public.baseUrl },
+    { name: 'Tools', url: new URL('/tools/', Astro.locals.runtimeConfig.public.baseUrl).toString() },
+    { name: '.p12 Certificate Converter & Validator', url: Astro.url.href },
+  ],
+  additionalEntities: [faqLdJson, howToLdJson, webPage],
+})
+
+const content = {
+  title,
+  description,
+  keywords: 'p12 converter online, cer to p12 converter, inspect p12 certificate, fix openssl 3 p12 macos keychain, p12 to base64 ci, ios signing certificate p12 validator',
+  ldJSON,
+}
+---
+
+<Layout content={content}>
+  <ToolI18n messages={i18nMessages} />
+  <div class="hero-wash">
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-12 left-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-cyan-300 uppercase">PKCS#12 toolkit</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">.p12 Certificate Converter &amp; Validator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Bundle Apple <code class="text-cyan-200">.cer</code> and <code class="text-cyan-200">.key</code> files into a Keychain-ready <code class="text-cyan-200">.p12</code>,
+              inspect expiry and SHA-256 fingerprints, fix OpenSSL 3 macOS Keychain errors, and copy Base64 for CI secrets — 100% locally in your browser.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Convert</p>
+                <p class="mt-2 text-sm font-semibold text-white">.cer + .key &rarr; .p12</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Inspect</p>
+                <p class="mt-2 text-sm font-semibold text-white">Expiry, Team ID &amp; Base64</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-cyan-300 uppercase">Repair</p>
+                <p class="mt-2 text-sm font-semibold text-white">OpenSSL 3 &rarr; 3DES legacy</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#workbench"
+                class="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
+              >
+                Open .p12 toolkit
+              </a>
+              <a
+                href="#cli"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/5"
+              >
+                OpenSSL CLI commands
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Zero-upload guarantee</p>
+            <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">Local cryptography:</strong> All ASN.1 and PKCS#12 operations execute strictly in your browser tab.
+              </li>
+              <li>
+                <strong class="text-white">Keychain compatible:</strong> Exports use 3DES + SHA-1 MAC so macOS <code class="text-cyan-200">security import</code> succeeds.
+              </li>
+              <li>
+                <strong class="text-white">Pair validation:</strong> Automatically checks RSA modulus equality between your certificate and private key.
+              </li>
+              <li>
+                <strong class="text-white">CI-ready output:</strong> Copy single-line Base64 directly into GitHub Actions, GitLab CI, or Bitrise.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div role="tablist" aria-label="PKCS#12 tool modes" class="mb-8 flex flex-wrap gap-3">
+          <button
+            id="tab-convert"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-convert"
+            data-p12-tab="convert"
+            class="rounded-2xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition"
+          >
+            1. Convert .cer + .key &rarr; .p12
+          </button>
+          <button
+            id="tab-inspect"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-inspect"
+            data-p12-tab="inspect"
+            class="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/50"
+          >
+            2. Inspect .p12 &amp; CI Base64
+          </button>
+          <button
+            id="tab-repack"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-repack"
+            data-p12-tab="repack"
+            class="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/50"
+          >
+            3. Fix OpenSSL 3 legacy .p12
+          </button>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <div id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Convert</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Create a .p12 from .cer + private key</h2>
+              <p class="mt-3 text-sm leading-7 text-slate-300">
+                Select the <code class="text-cyan-200">.cer</code> file downloaded from Apple Developer and the unencrypted RSA <code class="text-cyan-200">.pem</code> /
+                <code class="text-cyan-200">.key</code> generated with your CSR.
+              </p>
+
+              <form id="p12-convert-form" class="mt-6 space-y-5">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-cer-file">
+                    Certificate file (.cer or .pem)
+                  </label>
+                  <input
+                    id="p12-cer-file"
+                    type="file"
+                    accept=".cer,.crt,.pem,.der"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-400/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-key-file">
+                    Private key file (.key or .pem)
+                  </label>
+                  <input
+                    id="p12-key-file"
+                    type="file"
+                    accept=".key,.pem"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-400/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-convert-password">
+                    Export password for the .p12
+                  </label>
+                  <input
+                    id="p12-convert-password"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+                    placeholder="Choose a strong password"
+                  />
+                </div>
+                <button
+                  id="p12-convert-submit"
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+                >
+                  Build .p12 file
+                </button>
+              </form>
+            </div>
+
+            <div id="panel-inspect" role="tabpanel" aria-labelledby="tab-inspect" class="hidden">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Inspect</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Inspect an existing .p12 certificate</h2>
+              <p class="mt-3 text-sm leading-7 text-slate-300">
+                Check whether a <code class="text-cyan-200">.p12</code> contains a private key, verify its Team ID and expiry date, view SHA-1/SHA-256 fingerprints, and copy CI
+                Base64.
+              </p>
+
+              <form id="p12-inspect-form" class="mt-6 space-y-5">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-inspect-file">
+                    PKCS#12 file (.p12 or .pfx)
+                  </label>
+                  <input
+                    id="p12-inspect-file"
+                    type="file"
+                    accept=".p12,.pfx"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-400/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-inspect-password">
+                    Password
+                  </label>
+                  <input
+                    id="p12-inspect-password"
+                    type="password"
+                    autocomplete="off"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+                    placeholder="Enter .p12 password (leave blank if empty)"
+                  />
+                </div>
+                <button
+                  id="p12-inspect-submit"
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+                >
+                  Inspect .p12 file
+                </button>
+              </form>
+            </div>
+
+            <div id="panel-repack" role="tabpanel" aria-labelledby="tab-repack" class="hidden">
+              <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Fix legacy Keychain</p>
+              <h2 class="mt-3 text-2xl font-bold text-white">Fix OpenSSL 3 / macOS Keychain .p12</h2>
+              <p class="mt-3 text-sm leading-7 text-slate-300">
+                Re-encrypt an existing <code class="text-cyan-200">.p12</code> using 3DES + SHA-1 MAC so macOS Keychain, Xcode, fastlane, and CI runners stop rejecting valid
+                passwords.
+              </p>
+
+              <form id="p12-repack-form" class="mt-6 space-y-5">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-repack-file">
+                    Source .p12 file
+                  </label>
+                  <input
+                    id="p12-repack-file"
+                    type="file"
+                    accept=".p12,.pfx"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-400/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-repack-current-password">
+                    Current password
+                  </label>
+                  <input
+                    id="p12-repack-current-password"
+                    type="password"
+                    autocomplete="off"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+                    placeholder="Password to unlock source .p12"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="p12-repack-new-password">
+                    Output password
+                  </label>
+                  <input
+                    id="p12-repack-new-password"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/60"
+                    placeholder="New (or same) password for compatible .p12"
+                  />
+                </div>
+                <button
+                  id="p12-repack-submit"
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+                >
+                  Re-pack compatible .p12
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">Output</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Certificate details &amp; downloads</h2>
+
+            <div id="p12-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+
+            <div id="p12-empty" class="mt-8 rounded-3xl border border-dashed border-white/15 px-6 py-16 text-center text-sm text-slate-300">
+              Run Convert, Inspect, or Fix OpenSSL 3 on the left to display certificate metadata, SHA-1/SHA-256 fingerprints, downloads, and Base64 CI exports here.
+            </div>
+
+            <div id="p12-result" class="mt-8 hidden space-y-6">
+              <div id="p12-notice" class="hidden rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200"></div>
+              <div id="p12-summary" class="rounded-2xl border border-white/10 bg-white/5 p-5"></div>
+              <div id="p12-actions" class="flex flex-wrap gap-3"></div>
+              <div>
+                <label class="mb-2 block text-xs font-semibold tracking-[0.2em] text-cyan-300 uppercase" for="p12-base64-output">
+                  Base64 string for CI secrets
+                </label>
+                <textarea
+                  id="p12-base64-output"
+                  readonly
+                  rows="4"
+                  class="w-full rounded-2xl border border-white/10 bg-slate-950 p-4 font-mono text-xs text-slate-200 outline-none"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ToolNextStepCta
+      accent="cyan"
+      eyebrow="Next step for iOS & Android signing"
+      title="Automate signed builds with Capgo Native Build"
+      description="Upload your verified .p12 certificate once and let Capgo Native Build sign and publish your Capacitor iOS and Android releases straight from CI without managing macOS keychains."
+      primaryLabel="Explore Capgo Native Build"
+      primaryPath="native-build"
+      secondaryAction={{ label: 'Signing credentials docs', path: 'docs/builder/credentials' }}
+      toolSlug="p12-certificate-converter"
+      highlights={['Stores encrypted .p12 once', 'Works on Linux & Windows CI', 'No local Keychain setup']}
+    />
+
+    <ToolHowTo
+      accent="cyan"
+      title="How to convert or repair a .p12 certificate"
+      intro="Generate, inspect, or re-pack PKCS#12 archives for Xcode, fastlane, GitHub Actions, and Capgo Cloud Build."
+      steps={howToSteps}
+    />
+
+    <section id="cli" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-cyan-300 uppercase">CLI equivalent</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Equivalent OpenSSL 3 &amp; Capgo CLI commands</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Need to run the same conversion inside a shell script or offline machine? Use OpenSSL 3 with the <code class="text-cyan-200">-legacy</code> flag so macOS Keychain
+            accepts the output.
+          </p>
+        </div>
+        <div class="mt-8">
+          <ToolCodeBlock label="OpenSSL & Capgo CLI" code={opensslSnippet} />
+        </div>
+      </div>
+    </section>
+
+    <ToolFaq items={faqItems} title=".p12 certificate converter FAQ" intro="Answers on PKCS#12 conversion, OpenSSL 3 legacy compatibility, private key security, and CI secrets." />
+
+    <ToolRelatedLinks title="Certificate and code signing guides" links={relatedLinks} />
+
+    <ToolCatalog current="p12-certificate-converter" />
+  </div>
+</Layout>
+
+<script>
+  import { createToolTranslator } from '@/lib/tools/i18n'
+  import { convertCertificateToP12, inspectP12Bundle, repackLegacyP12 } from '@/lib/tools/p12'
+  import { downloadFile } from '@/scripts/tool-client'
+
+  const { t } = createToolTranslator({
+    working: 'Processing locally in your browser...',
+    convertBtn: 'Build .p12 file',
+    inspectBtn: 'Inspect .p12 file',
+    repackBtn: 'Re-pack compatible .p12',
+    missingCerOrKey: 'Select both the certificate (.cer / .pem) and its matching private key (.key / .pem).',
+    missingP12: 'Select a .p12 or .pfx certificate archive first.',
+    errorFallback: 'Operation failed. Check your files and password and try again.',
+    downloadP12: 'Download {fileName}',
+    copyBase64: 'Copy Base64 for CI secret',
+    copied: 'Copied',
+    fieldCommonName: 'Common name (CN)',
+    fieldTeamId: 'Team ID (OU)',
+    fieldOrganization: 'Organization',
+    fieldIssuer: 'Issuer',
+    fieldExpires: 'Expires',
+    fieldValidFrom: 'Valid from',
+    fieldStatus: 'Status',
+    fieldPrivateKey: 'Private key included',
+    fieldCertCount: 'Certificates in bundle',
+    fieldSha1: 'SHA-1 fingerprint',
+    fieldSha256: 'SHA-256 fingerprint',
+    statusExpired: 'Expired',
+    statusValid: 'Active ({days} days remaining)',
+    yes: 'Yes',
+    no: 'No',
+    repackSuccessNotice: 'Re-packed using 3DES + SHA-1 MAC for full compatibility with macOS Keychain, Xcode, fastlane, and CI runners.',
+  })
+
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-p12-tab]')
+  const panels: Record<string, HTMLElement | null> = {
+    convert: document.getElementById('panel-convert'),
+    inspect: document.getElementById('panel-inspect'),
+    repack: document.getElementById('panel-repack'),
+  }
+
+  const errorBox = document.getElementById('p12-error')
+  const emptyBox = document.getElementById('p12-empty')
+  const resultBox = document.getElementById('p12-result')
+  const noticeBox = document.getElementById('p12-notice')
+  const summaryBox = document.getElementById('p12-summary')
+  const actionsBox = document.getElementById('p12-actions')
+  const base64Textarea = document.getElementById('p12-base64-output') as HTMLTextAreaElement | null
+
+  const activeTabClasses = ['bg-cyan-400', 'text-slate-950']
+  const inactiveTabClasses = ['border', 'border-white/15', 'bg-white/5', 'text-white', 'hover:border-cyan-300/50']
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.p12Tab || 'convert'
+      tabs.forEach((btn) => {
+        const isSelected = btn === tab
+        btn.setAttribute('aria-selected', String(isSelected))
+        btn.classList.remove(...activeTabClasses, ...inactiveTabClasses)
+        btn.classList.add(...(isSelected ? activeTabClasses : inactiveTabClasses))
+      })
+      for (const [key, panel] of Object.entries(panels)) {
+        panel?.classList.toggle('hidden', key !== target)
+      }
+      errorBox?.classList.add('hidden')
+    })
+  })
+
+  const formatDate = (date: Date): string => (Number.isNaN(date.getTime()) ? '—' : date.toISOString().slice(0, 10))
+
+  const showError = (message: string) => {
+    if (!errorBox) return
+    errorBox.textContent = message
+    errorBox.classList.remove('hidden')
+  }
+
+  const renderOutput = (rows: Array<[string, string, boolean?]>, base64: string, downloadMeta?: { fileName: string; base64: string }, notice?: string) => {
+    errorBox?.classList.add('hidden')
+    if (noticeBox) {
+      if (notice) {
+        noticeBox.textContent = notice
+        noticeBox.classList.remove('hidden')
+      } else {
+        noticeBox.classList.add('hidden')
+      }
+    }
+
+    if (summaryBox) {
+      const dl = document.createElement('dl')
+      dl.className = 'grid gap-4 sm:grid-cols-2'
+      for (const [label, value, fullWidth] of rows) {
+        const wrap = document.createElement('div')
+        if (fullWidth) wrap.className = 'sm:col-span-2'
+        const dt = document.createElement('dt')
+        dt.className = 'text-xs font-semibold tracking-[0.2em] text-cyan-300 uppercase'
+        dt.textContent = label
+        const dd = document.createElement('dd')
+        dd.className = 'mt-1 break-all font-mono text-xs leading-6 text-white'
+        dd.textContent = value || '—'
+        wrap.append(dt, dd)
+        dl.append(wrap)
+      }
+      summaryBox.replaceChildren(dl)
+    }
+
+    if (actionsBox) {
+      const buttons: HTMLButtonElement[] = []
+      if (downloadMeta) {
+        const dlBtn = document.createElement('button')
+        dlBtn.type = 'button'
+        dlBtn.className = 'inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300'
+        dlBtn.textContent = t('downloadP12', { fileName: downloadMeta.fileName })
+        dlBtn.addEventListener('click', () => {
+          downloadFile({
+            fileName: downloadMeta.fileName,
+            mimeType: 'application/x-pkcs12',
+            encoding: 'base64',
+            content: downloadMeta.base64,
+          })
+        })
+        buttons.push(dlBtn)
+      }
+
+      const copyBtn = document.createElement('button')
+      copyBtn.type = 'button'
+      copyBtn.className =
+        'inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/60'
+      copyBtn.textContent = t('copyBase64')
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(base64)
+          copyBtn.textContent = t('copied')
+          window.setTimeout(() => {
+            copyBtn.textContent = t('copyBase64')
+          }, 1600)
+        } catch {}
+      })
+      buttons.push(copyBtn)
+      actionsBox.replaceChildren(...buttons)
+    }
+
+    if (base64Textarea) {
+      base64Textarea.value = base64
+    }
+
+    emptyBox?.classList.add('hidden')
+    resultBox?.classList.remove('hidden')
+  }
+
+  // Tab 1: Convert
+  const convertForm = document.getElementById('p12-convert-form') as HTMLFormElement | null
+  const convertSubmit = document.getElementById('p12-convert-submit') as HTMLButtonElement | null
+  convertForm?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const cerFile = (document.getElementById('p12-cer-file') as HTMLInputElement | null)?.files?.[0]
+    const keyFile = (document.getElementById('p12-key-file') as HTMLInputElement | null)?.files?.[0]
+    const password = (document.getElementById('p12-convert-password') as HTMLInputElement | null)?.value ?? ''
+
+    if (!cerFile || !keyFile) {
+      showError(t('missingCerOrKey'))
+      return
+    }
+
+    if (convertSubmit) {
+      convertSubmit.disabled = true
+      convertSubmit.textContent = t('working')
+    }
+
+    try {
+      const [cerBytes, keyText] = await Promise.all([cerFile.arrayBuffer().then((b) => new Uint8Array(b)), keyFile.text()])
+      const converted = await convertCertificateToP12({ certificate: cerBytes, privateKey: keyText, password })
+      const inspected = await inspectP12Bundle(converted.bytes, password)
+      const statusText = inspected.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, inspected.daysRemaining) })
+
+      renderOutput(
+        [
+          [t('fieldCommonName'), inspected.commonName],
+          [t('fieldTeamId'), inspected.teamId],
+          [t('fieldExpires'), formatDate(inspected.expiresAt)],
+          [t('fieldStatus'), statusText],
+          [t('fieldSha1'), inspected.sha1Fingerprint, true],
+          [t('fieldSha256'), inspected.sha256Fingerprint, true],
+        ],
+        converted.base64,
+        { fileName: converted.fileName, base64: converted.base64 },
+      )
+    } catch (error) {
+      showError(error instanceof Error ? error.message : t('errorFallback'))
+    } finally {
+      if (convertSubmit) {
+        convertSubmit.disabled = false
+        convertSubmit.textContent = t('convertBtn')
+      }
+    }
+  })
+
+  // Tab 2: Inspect
+  const inspectForm = document.getElementById('p12-inspect-form') as HTMLFormElement | null
+  const inspectSubmit = document.getElementById('p12-inspect-submit') as HTMLButtonElement | null
+  inspectForm?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const p12File = (document.getElementById('p12-inspect-file') as HTMLInputElement | null)?.files?.[0]
+    const password = (document.getElementById('p12-inspect-password') as HTMLInputElement | null)?.value ?? ''
+
+    if (!p12File) {
+      showError(t('missingP12'))
+      return
+    }
+
+    if (inspectSubmit) {
+      inspectSubmit.disabled = true
+      inspectSubmit.textContent = t('working')
+    }
+
+    try {
+      const bytes = new Uint8Array(await p12File.arrayBuffer())
+      const info = await inspectP12Bundle(bytes, password)
+      const statusText = info.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, info.daysRemaining) })
+
+      renderOutput(
+        [
+          [t('fieldCommonName'), info.commonName],
+          [t('fieldTeamId'), info.teamId],
+          [t('fieldOrganization'), info.organization],
+          [t('fieldIssuer'), info.issuerCommonName],
+          [t('fieldValidFrom'), formatDate(info.validFrom)],
+          [t('fieldExpires'), formatDate(info.expiresAt)],
+          [t('fieldStatus'), statusText],
+          [t('fieldPrivateKey'), info.hasPrivateKey ? t('yes') : t('no')],
+          [t('fieldCertCount'), String(info.certificateCount)],
+          [t('fieldSha1'), info.sha1Fingerprint, true],
+          [t('fieldSha256'), info.sha256Fingerprint, true],
+        ],
+        info.base64,
+      )
+    } catch (error) {
+      showError(error instanceof Error ? error.message : t('errorFallback'))
+    } finally {
+      if (inspectSubmit) {
+        inspectSubmit.disabled = false
+        inspectSubmit.textContent = t('inspectBtn')
+      }
+    }
+  })
+
+  // Tab 3: Repack OpenSSL 3 legacy
+  const repackForm = document.getElementById('p12-repack-form') as HTMLFormElement | null
+  const repackSubmit = document.getElementById('p12-repack-submit') as HTMLButtonElement | null
+  repackForm?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const p12File = (document.getElementById('p12-repack-file') as HTMLInputElement | null)?.files?.[0]
+    const currentPassword = (document.getElementById('p12-repack-current-password') as HTMLInputElement | null)?.value ?? ''
+    const newPassword = (document.getElementById('p12-repack-new-password') as HTMLInputElement | null)?.value ?? ''
+
+    if (!p12File) {
+      showError(t('missingP12'))
+      return
+    }
+
+    if (repackSubmit) {
+      repackSubmit.disabled = true
+      repackSubmit.textContent = t('working')
+    }
+
+    try {
+      const bytes = new Uint8Array(await p12File.arrayBuffer())
+      const repacked = await repackLegacyP12(bytes, currentPassword, newPassword)
+      const info = await inspectP12Bundle(repacked.bytes, newPassword)
+      const statusText = info.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, info.daysRemaining) })
+
+      renderOutput(
+        [
+          [t('fieldCommonName'), info.commonName],
+          [t('fieldTeamId'), info.teamId],
+          [t('fieldExpires'), formatDate(info.expiresAt)],
+          [t('fieldStatus'), statusText],
+          [t('fieldSha1'), info.sha1Fingerprint, true],
+          [t('fieldSha256'), info.sha256Fingerprint, true],
+        ],
+        repacked.base64,
+        { fileName: repacked.fileName, base64: repacked.base64 },
+        t('repackSuccessNotice'),
+      )
+    } catch (error) {
+      showError(error instanceof Error ? error.message : t('errorFallback'))
+    } finally {
+      if (repackSubmit) {
+        repackSubmit.disabled = false
+        repackSubmit.textContent = t('repackBtn')
+      }
+    }
+  })
+</script>
