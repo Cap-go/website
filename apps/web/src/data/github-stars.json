@@ -154,5 +154,15 @@
   "https://github.com/Cap-go/capacitor-light-sensor/": 5,
   "https://github.com/Cap-go/capacitor-video-thumbnails/": 6,
   "https://github.com/Cap-go/capacitor-intent-launcher/": 8,
-  "https://github.com/Cap-go/tailwind-capacitor/": 23
+  "https://github.com/Cap-go/tailwind-capacitor/": 23,
+  "https://github.com/Cap-go/capacitor-secure-storage/": 0,
+  "https://github.com/Cap-go/capacitor-barcode-scanner/": 0,
+  "https://github.com/Cap-go/capacitor-edge-to-edge/": 0,
+  "https://github.com/Cap-go/capacitor-native-settings/": 0,
+  "https://github.com/Cap-go/capacitor-badge/": 0,
+  "https://github.com/Cap-go/capacitor-app-update/": 0,
+  "https://github.com/Cap-go/capacitor-file-opener/": 0,
+  "https://github.com/Cap-go/capacitor-media-saver/": 0,
+  "https://github.com/Cap-go/capacitor-oauth/": 0,
+  "https://github.com/Cap-go/capacitor-ocr/": 0
 }

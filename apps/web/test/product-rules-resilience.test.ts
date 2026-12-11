@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import { checkImageUrl, checkImagesInSrcFolder } from '../../../scripts/check_image_links.js'
+import { checkSitemapUrls } from '../../../scripts/check_sitemap_404.js'
+import { fetchCredits, fetchStoreTop } from '../../../scripts/fetch-build-data'
 import { countPublishedAdvisories, getJson, resolveReleases } from '../../../scripts/fetch-transparency'
 import { collectUrls, parseSinceTimestamp } from '../../../scripts/indexnow'
+import { collectSitemapUrls } from '../../../scripts/lib/sitemapUrls.js'
+import { verifyHtmlElements } from '../../../scripts/verify_missing_html_elements.js'
 import distribWorker from '../../distrib-worker/src/index'
 import outrankWorker from '../../outrank-worker/src/index'
 import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/publicGithubReleases'
@@ -12,6 +17,7 @@ import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, search
 import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
 import { handlePublicMcp } from '../src/worker/public-mcp'
+import { handleReadmeBanner } from '../src/worker/readme-banner'
 
 const originalFetch = globalThis.fetch
 const originalCaches = globalThis.caches
@@ -268,17 +274,15 @@ describe('round 5 worker, API, and script guardrails', () => {
     expect(failed.headers.get('cache-control')).toBe('no-store')
     expect(await failed.json()).toMatchObject({ error: 'temporarily_unavailable' })
 
-    const timedOut = await proxyAgentAuthRequest(
-      new Request('https://capgo.app/oauth2/token', { method: 'POST', body: '{}' }),
-      '/mcp/oauth/token',
-      undefined,
-      (async (_input: RequestInfo | URL, init?: RequestInit) => {
-        expect(init?.signal).toBeInstanceOf(AbortSignal)
-        const err = new Error('timed out')
-        err.name = 'TimeoutError'
-        throw err
-      }) as unknown as typeof fetch,
-    )
+    const timedOut = await proxyAgentAuthRequest(new Request('https://capgo.app/oauth2/token', { method: 'POST', body: '{}' }), '/mcp/oauth/token', undefined, (async (
+      _input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal)
+      const err = new Error('timed out')
+      err.name = 'TimeoutError'
+      throw err
+    }) as unknown as typeof fetch)
     expect(timedOut.status).toBe(504)
     expect(await timedOut.json()).toMatchObject({ error: 'temporarily_unavailable' })
   })
@@ -429,5 +433,91 @@ describe('round 5 worker, API, and script guardrails', () => {
     const storiesSrc = readFileSync(new URL('../src/components/app-store-refusal-stories/AppleRejectionStoriesListing.astro', import.meta.url), 'utf8')
     expect(storiesSrc).toContain("document.readyState === 'loading'")
     expect(storiesSrc).toContain('validTags')
+  })
+})
+
+describe('round 6 readme-banner and operational script guardrails', () => {
+  test('handleReadmeBanner returns 200 SVG even when Cache API match or put throws', async () => {
+    const failingCache = {
+      match: async () => {
+        throw new Error('cache read unavailable')
+      },
+      put: async () => {
+        throw new Error('cache write unavailable')
+      },
+    }
+    globalThis.caches = { default: failingCache } as unknown as CacheStorage
+
+    const response = await handleReadmeBanner(new Request('https://capgo.app/readme-banner.svg?campaign=live-update'))
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/svg+xml; charset=utf-8')
+    expect(await response.text()).toContain('<svg')
+  })
+
+  test('sitemap and image validation scripts fail on empty inputs, attach timeouts, and fall back from HEAD 405/501 to GET', async () => {
+    const emptySitemapFetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal)
+      return new Response('<urlset></urlset>', { status: 200 })
+    }) as unknown as typeof fetch
+
+    await expect(collectSitemapUrls('https://capgo.app/sitemap-0.xml', new Set(), emptySitemapFetch)).rejects.toThrow('No URLs found')
+
+    const prevExitCode = process.exitCode
+    try {
+      process.exitCode = 0
+      await checkSitemapUrls('https://capgo.app/sitemap-0.xml', emptySitemapFetch)
+      expect(process.exitCode).toBe(1)
+
+      process.exitCode = 0
+      await verifyHtmlElements('https://capgo.app/sitemap-0.xml', emptySitemapFetch)
+      expect(process.exitCode).toBe(1)
+
+      process.exitCode = 0
+      await checkImagesInSrcFolder({ extractUrls: async () => [] })
+      expect(process.exitCode).toBe(1)
+    } finally {
+      process.exitCode = prevExitCode ?? 0
+    }
+
+    const methods: string[] = []
+    let canceledBodies = 0
+    const imageFetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal)
+      methods.push(init?.method ?? 'GET')
+      const status = init?.method === 'HEAD' ? 405 : 200
+      return {
+        status,
+        body: {
+          cancel: async () => {
+            canceledBodies += 1
+          },
+        },
+      } as unknown as Response
+    }) as unknown as typeof fetch
+
+    const status = await checkImageUrl('https://capgo.app/example.png', imageFetch)
+    expect(status).toBe(200)
+    expect(methods).toEqual(['HEAD', 'GET'])
+    expect(canceledBodies).toBe(2)
+  })
+
+  test('fetch-build-data rejects empty apps, invalid usage, and bandwidth-only credits', async () => {
+    const bandwidthOnlyFetch = (async () => Response.json([{ type: 'bandwidth', price: 10 }])) as unknown as typeof fetch
+    await expect(fetchCredits(bandwidthOnlyFetch)).rejects.toThrow('credits response is empty after filtering bandwidth')
+
+    const validCreditsFetch = (async () => Response.json([{ type: 'bandwidth' }, { type: 'builds', price: 20 }])) as unknown as typeof fetch
+    expect(await fetchCredits(validCreditsFetch)).toEqual([{ type: 'builds', price: 20 }])
+
+    const badStorePayloads = [
+      { apps: [], usage: 100 },
+      { apps: [{ url: 'https://x', title: 'App' }], usage: null },
+      { apps: [{ url: 'https://x', title: 'App' }], usage: '' },
+      { apps: [{ url: 'https://x', title: 'App' }], usage: 0 },
+      { apps: [{ url: 'https://x', title: 'App' }], usage: -5 },
+    ]
+    for (const payload of badStorePayloads) {
+      const badFetch = (async () => Response.json(payload)) as unknown as typeof fetch
+      await expect(fetchStoreTop(badFetch)).rejects.toThrow('unexpected shape')
+    }
   })
 })
