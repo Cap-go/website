@@ -1,0 +1,1354 @@
+[
+  {
+    "slug": "capacitor-secure-storage",
+    "packageName": "@capgo/capacitor-secure-storage",
+    "docsSlug": "secure-storage",
+    "pluginTitle": "Secure Storage",
+    "metaTitle": "Migrate to @capgo/capacitor-secure-storage | Capgo",
+    "metaDescription": "Migrate from Ionic Secure Storage (EOL Dec 2027), @aparajita, or Capawesome to @capgo/capacitor-secure-storage. Free MPL-2.0, Keychain & Keystore.",
+    "keywords": "capacitor secure storage migration, ionic enterprise secure storage alternative, aparajita capacitor secure storage replacement, capgo capacitor-secure-storage, capacitor 9 keychain keystore",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "Migrate to @capgo/capacitor-secure-storage",
+    "lead": "Replace @ionic-enterprise/secure-storage (EOL December 31, 2027), @aparajita/capacitor-secure-storage, or Capawesome Secure Preferences with a free, open-source Capacitor 9 plugin backed by iOS Keychain and Android Keystore.",
+    "competitors": [
+      "@ionic-enterprise/secure-storage",
+      "@aparajita/capacitor-secure-storage",
+      "@capawesome-team/capacitor-secure-preferences"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License & source access",
+        "capgo": "Free and open-source under MPL-2.0 on GitHub and npm, with full source auditability.",
+        "alternative": "Ionic Secure Storage (EOL Dec 31, 2027) and Capawesome Secure Preferences require commercial contracts or paid tiers; @aparajita is open-source MIT."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with first-class Swift Package Manager (Package.swift) and CocoaPods (.podspec) support.",
+        "alternative": "Ionic Enterprise packages are scheduled for EOL; community alternatives vary in Capacitor 9 and SwiftPM readiness."
+      },
+      {
+        "feature": "Android AGP 9 & 16 KB page size",
+        "capgo": "Uses Android Keystore native APIs compatible with Android Gradle Plugin 9 and 16 KB memory page requirements.",
+        "alternative": "Encrypted SQLite wrappers and older native libraries can require native binary updates for 16 KB page alignment."
+      },
+      {
+        "feature": "iOS Keychain controls",
+        "capgo": "Supports per-call prefix (kSecAttrService), iCloud Keychain sync (kSecAttrSynchronizable), and all five KeychainAccessibility levels.",
+        "alternative": "Keychain accessibility and iCloud sync flags differ across packages or require custom native configuration."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Prefix-scoped window.localStorage fallback for browser development and testing (documented as non-hardware-encrypted).",
+        "alternative": "Enterprise packages often ship stubbed or restricted web implementations; community plugins vary in localStorage fallback behavior."
+      },
+      {
+        "feature": "API ergonomics",
+        "capgo": "Clean async get/set/remove/clear/keys API where get() resolves to { value: null } for missing keys instead of throwing.",
+        "alternative": "Some plugins throw errors on missing keys or require initializing an encrypted SQLite database handle before reading key-value pairs."
+      },
+      {
+        "feature": "Maintenance & support",
+        "capgo": "Maintained by Capgo with public issue tracking and optional enterprise SLA and migration engineering.",
+        "alternative": "Ionic Enterprise ends support on December 31, 2027; solo-maintained community plugins rely on individual contributor availability."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app requires full encrypted relational SQL queries rather than encrypted key-value storage — pair @capgo/capacitor-fast-sql or SQLCipher instead of a key-value Keychain wrapper.",
+      "You already have a frozen Capacitor 6 or 7 build on @aparajita/capacitor-secure-storage with no upcoming Capacitor 9 or iOS/Android upgrade window."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove the previous secure storage plugin",
+        "text": "Uninstall the legacy Ionic, Aparajita, or Capawesome secure storage package from your project dependencies.",
+        "code": "bun remove @ionic-enterprise/secure-storage @aparajita/capacitor-secure-storage"
+      },
+      {
+        "name": "Install @capgo/capacitor-secure-storage",
+        "text": "Add the open-source Capgo package and sync native iOS and Android projects.",
+        "code": "bun add @capgo/capacitor-secure-storage\nbunx cap sync"
+      },
+      {
+        "name": "Configure prefix and update storage calls",
+        "text": "Call setKeyPrefix() if you need to scope keys under a custom iOS Keychain service name, and update get/set/remove calls to use the options object signature."
+      },
+      {
+        "name": "Handle first-launch data migration for existing users",
+        "text": "If your existing users hold refresh tokens in an older Keychain service or legacy storage, read them once during upgrade, write them through SecureStorage.set(), and clear the old entry."
+      }
+    ],
+    "beforeCode": "import { SecureStorage } from '@aparajita/capacitor-secure-storage';\n\nawait SecureStorage.setKeyPrefix('myapp_');\nawait SecureStorage.set('refresh_token', token);\nconst value = await SecureStorage.get('refresh_token');\nawait SecureStorage.remove('refresh_token');",
+    "afterCode": "import { SecureStorage } from '@capgo/capacitor-secure-storage';\n\nawait SecureStorage.setKeyPrefix({ prefix: 'myapp_' });\nawait SecureStorage.set({\n  key: 'refresh_token',\n  value: token,\n  accessibility: 'afterFirstUnlockThisDeviceOnly',\n});\nconst { value } = await SecureStorage.get({ key: 'refresh_token' });\nawait SecureStorage.remove({ key: 'refresh_token' });",
+    "apiMapping": [
+      {
+        "previous": "SecureStorage.set(key, value) / setItem",
+        "capgo": "SecureStorage.set({ key, value, prefix?, sync?, accessibility? })",
+        "notes": "Supports per-call iOS Keychain accessibility and iCloud sync flags."
+      },
+      {
+        "previous": "SecureStorage.get(key) / getItem",
+        "capgo": "SecureStorage.get({ key, prefix?, sync? })",
+        "notes": "Resolves to { value: string | null } without throwing when a key is absent."
+      },
+      {
+        "previous": "SecureStorage.remove(key) / removeItem",
+        "capgo": "SecureStorage.remove({ key, prefix?, sync? })",
+        "notes": "Succeeds silently if the key does not exist."
+      },
+      {
+        "previous": "SecureStorage.keys() / clear()",
+        "capgo": "SecureStorage.keys({ prefix?, sync? }) / SecureStorage.clear({ prefix?, sync? })",
+        "notes": "Scoped to the active default prefix or the per-call prefix override."
+      },
+      {
+        "previous": "SecureStorage.setKeyPrefix(prefix)",
+        "capgo": "SecureStorage.setKeyPrefix({ prefix }) / getKeyPrefix()",
+        "notes": "Maps to kSecAttrService on iOS; defaults to capgo_secure_storage_."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Enterprise Migration & Support",
+      "title": "Planning a full Ionic Enterprise exit before EOL?",
+      "description": "Move off Ionic Enterprise plugins with open-source Capgo replacements, migration reviews, and optional SLA-backed engineering support when production timelines matter.",
+      "primaryLabel": "Explore Ionic Enterprise replacements",
+      "primaryPath": "ionic-enterprise-plugins",
+      "secondaryLabel": "See Capgo Enterprise",
+      "secondaryPath": "enterprise",
+      "highlights": [
+        "Open-source plugins you can audit and ship immediately",
+        "Migration planning for storage, OAuth, biometrics, and MDM",
+        "Optional dedicated support and SLA agreements for regulated teams"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Does @capgo/capacitor-secure-storage replace @ionic-enterprise/secure-storage before its Dec 31, 2027 EOL?",
+        "answer": "For encrypted key-value storage such as auth tokens, API keys, and user secrets, yes. It stores data natively in iOS Keychain and Android Keystore under the MPL-2.0 license with no commercial runtime fee. If you also need full encrypted SQL tables, pair it with a Capgo SQLite plugin."
+      },
+      {
+        "question": "What happens when SecureStorage.get() looks up a key that does not exist?",
+        "answer": "It resolves cleanly to { value: null } instead of throwing an exception, which simplifies token checks and eliminates boilerplate try/catch wrappers."
+      },
+      {
+        "question": "Can I keep reading existing iOS Keychain items after migrating?",
+        "answer": "Yes, if your previous plugin stored plain string values under a known Keychain kSecAttrService, call SecureStorage.setKeyPrefix({ prefix }) or pass prefix per call to target that service name. Always test with an existing build before shipping."
+      },
+      {
+        "question": "Does it support iCloud Keychain synchronization and accessibility levels on iOS?",
+        "answer": "Yes. Pass sync: true to enable kSecAttrSynchronizable and set accessibility to any of the five supported KeychainAccessibility values, such as whenPasscodeSetThisDeviceOnly or afterFirstUnlockThisDeviceOnly."
+      },
+      {
+        "question": "Is the web fallback encrypted?",
+        "answer": "No. The web fallback uses prefix-scoped window.localStorage so your app runs smoothly in browser development and automated tests, and should not be treated as hardware-backed encryption on web."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-barcode-scanner",
+    "packageName": "@capgo/capacitor-barcode-scanner",
+    "docsSlug": "barcode-scanner",
+    "pluginTitle": "Barcode Scanner",
+    "metaTitle": "@capgo/capacitor-barcode-scanner vs ML Kit | Capgo",
+    "metaDescription": "Compare @capgo/capacitor-barcode-scanner with @capacitor-mlkit/barcode-scanning and @capacitor/barcode-scanner. Native scanning, MPL-2.0, Cap 9.",
+    "keywords": "capacitor barcode scanner comparison, capgo capacitor-barcode-scanner vs mlkit, capacitor mlkit barcode scanning alternative, capacitor 9 qr scanner plugin, google code scanner capacitor",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-barcode-scanner vs Alternatives",
+    "lead": "Compare @capgo/capacitor-barcode-scanner against @capacitor-mlkit/barcode-scanning and @capacitor/barcode-scanner. Ship native iOS AVFoundation/Vision and Android Google Code Scanner + ML Kit decoding in one MPL-2.0 package.",
+    "competitors": [
+      "@capacitor-mlkit/barcode-scanning",
+      "@capacitor/barcode-scanner"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0 with full native Swift, Kotlin, and TypeScript source.",
+        "alternative": "@capacitor-mlkit/barcode-scanning and @capacitor/barcode-scanner are open-source MIT."
+      },
+      {
+        "feature": "iOS native engine & binary size",
+        "capgo": "Uses built-in Apple AVFoundation for live scanning and Vision (VNDetectBarcodesRequest) for image decoding — zero Google ML Kit iOS binary bloat.",
+        "alternative": "ML Kit iOS pods add substantial binary size and transitive dependencies; @capacitor/barcode-scanner wraps OutSystems native scanner libraries."
+      },
+      {
+        "feature": "Android scanning & auto-zoom",
+        "capgo": "Uses Google Play Services Code Scanner (GmsBarcodeScanning) with autoZoom for live scans and ML Kit BarcodeScanning for static image decoding.",
+        "alternative": "Requires extra Google module management or custom camera overlay setup depending on the chosen scanner package."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Targets Capacitor 9 with both Swift Package Manager (Package.swift) and CocoaPods (.podspec) out of the box.",
+        "alternative": "ML Kit pods on iOS historically complicate SwiftPM adoption because upstream Google ML Kit distributes via CocoaPods."
+      },
+      {
+        "feature": "Android AGP 9 & 16 KB page size",
+        "capgo": "Configured for Android Gradle Plugin 9 and compliant with Google Play 16 KB native page size rules.",
+        "alternative": "Older native scanner bundles may need manual dependency upgrades to satisfy 16 KB page size checks."
+      },
+      {
+        "feature": "Static image decoding & web fallback",
+        "capgo": "Includes readBarcodesFromImage() supporting file paths and base64 on iOS, Android, and Web (via the browser BarcodeDetector API).",
+        "alternative": "@capacitor/barcode-scanner focuses on camera capture; web BarcodeDetector support varies across community plugins."
+      },
+      {
+        "feature": "Torch & permission helpers",
+        "capgo": "Includes isSupported(), isTorchAvailable(), enableTorch(), disableTorch(), toggleTorch(), checkPermissions(), requestPermissions(), and openSettings().",
+        "alternative": "Feature parity varies; some scanners omit direct settings shortcuts or require separate torch plugins."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "You need a custom HTML/CSS overlay rendered live on top of a transparent WebView camera feed rather than a full-screen native scanner sheet.",
+      "Your app already depends on other @capacitor-mlkit/* plugins on iOS and has standardized its CocoaPods pipeline around Google ML Kit."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove the existing barcode scanner package",
+        "text": "Uninstall @capacitor-mlkit/barcode-scanning or @capacitor/barcode-scanner from your app.",
+        "code": "bun remove @capacitor-mlkit/barcode-scanning @capacitor/barcode-scanner"
+      },
+      {
+        "name": "Install @capgo/capacitor-barcode-scanner",
+        "text": "Install the Capgo plugin and sync your iOS and Android projects so native permissions and dependencies update cleanly.",
+        "code": "bun add @capgo/capacitor-barcode-scanner\nbunx cap sync"
+      },
+      {
+        "name": "Verify camera permission descriptions",
+        "text": "Keep NSCameraUsageDescription in ios/App/App/Info.plist and remove any unused ML Kit iOS pods or custom Gradle overrides that are no longer needed."
+      },
+      {
+        "name": "Switch imports and format enum values",
+        "text": "Update imports to @capgo/capacitor-barcode-scanner and map BarcodeFormat values to uppercase enum members like BarcodeFormat.QR_CODE and BarcodeFormat.EAN_13."
+      }
+    ],
+    "beforeCode": "import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';\n\nconst { camera } = await BarcodeScanner.requestPermissions();\nif (camera === 'granted') {\n  const { barcodes } = await BarcodeScanner.scan({\n    formats: [BarcodeFormat.QrCode, BarcodeFormat.Ean13],\n  });\n  console.log(barcodes[0]?.rawValue);\n}",
+    "afterCode": "import { BarcodeScanner, BarcodeFormat } from '@capgo/capacitor-barcode-scanner';\n\nconst { camera } = await BarcodeScanner.requestPermissions();\nif (camera === 'granted') {\n  const { barcodes } = await BarcodeScanner.scan({\n    formats: [BarcodeFormat.QR_CODE, BarcodeFormat.EAN_13],\n    autoZoom: true,\n  });\n  console.log(barcodes[0]?.rawValue);\n}",
+    "apiMapping": [
+      {
+        "previous": "BarcodeScanner.scan({ formats })",
+        "capgo": "BarcodeScanner.scan({ formats?, lensFacing?, autoZoom? })",
+        "notes": "Opens the native scanner UI and resolves with { barcodes: Barcode[] }."
+      },
+      {
+        "previous": "BarcodeScanner.readBarcodesFromImage({ path, formats })",
+        "capgo": "BarcodeScanner.readBarcodesFromImage({ path?, base64?, formats? })",
+        "notes": "Accepts either a local path/URI or a base64 image string."
+      },
+      {
+        "previous": "BarcodeFormat.QrCode / Ean13 / Code128",
+        "capgo": "BarcodeFormat.QR_CODE / EAN_13 / CODE_128",
+        "notes": "Standardized UPPER_SNAKE_CASE symbology enum across 13 1D and 2D formats."
+      },
+      {
+        "previous": "enableTorch / disableTorch / toggleTorch / isTorchAvailable",
+        "capgo": "enableTorch / disableTorch / toggleTorch / isTorchAvailable",
+        "notes": "Matching async method names with { available: boolean } from isTorchAvailable()."
+      },
+      {
+        "previous": "openSettings() / checkPermissions() / requestPermissions()",
+        "capgo": "openSettings() / checkPermissions() / requestPermissions()",
+        "notes": "Returns { camera: PermissionState } and opens native app settings when denied."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Ship Scanner Flows Faster",
+      "title": "Update barcode parsing & UI without waiting for store review",
+      "description": "Once @capgo/capacitor-barcode-scanner is in your native build, push SKU validation rules, checkout UI changes, and bug fixes straight to users with Capgo Live Updates.",
+      "primaryLabel": "Explore Capgo Live Updates",
+      "primaryPath": "live-update",
+      "secondaryLabel": "See Capgo Native Build",
+      "secondaryPath": "native-build",
+      "highlights": [
+        "Instant JavaScript, HTML, and CSS updates with automatic rollback",
+        "Channel-based rollouts for warehouse, retail, and beta devices",
+        "Cloud iOS and Android builds when native plugins change"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Why does @capgo/capacitor-barcode-scanner use Apple Vision instead of Google ML Kit on iOS?",
+        "answer": "Apple AVFoundation and Vision are built directly into iOS, which eliminates large third-party ML Kit binary downloads, keeps SwiftPM builds fast, and reduces your IPA size while supporting all 13 common 1D and 2D barcode formats."
+      },
+      {
+        "question": "Does scanning work offline on both iOS and Android?",
+        "answer": "Yes. iOS uses on-device AVFoundation and Vision frameworks, and Android decodes on-device using Google Play Services Code Scanner and ML Kit without sending camera frames to external servers."
+      },
+      {
+        "question": "Can I decode barcodes from a base64 image or gallery photo?",
+        "answer": "Yes. Call BarcodeScanner.readBarcodesFromImage({ path }) or BarcodeScanner.readBarcodesFromImage({ base64 }) to decode barcodes from existing photos without launching the camera UI."
+      },
+      {
+        "question": "How does the web implementation behave?",
+        "answer": "On browsers that expose the standard BarcodeDetector API, readBarcodesFromImage() and isSupported() work natively in the browser; unsupported browsers report { supported: false } cleanly."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-edge-to-edge",
+    "packageName": "@capgo/capacitor-edge-to-edge",
+    "docsSlug": "edge-to-edge",
+    "pluginTitle": "Edge to Edge",
+    "metaTitle": "@capgo/capacitor-edge-to-edge vs Alternatives | Capgo",
+    "metaDescription": "Switch from @capawesome/capacitor-android-edge-to-edge-support or safe-area plugins to @capgo/capacitor-edge-to-edge for Android 15/16 & iOS insets.",
+    "keywords": "capacitor edge to edge migration, android 15 edge to edge capacitor, capawesome android edge to edge alternative, capacitor safe area css variables, capgo capacitor-edge-to-edge",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-edge-to-edge Migration Guide",
+    "lead": "Replace @capawesome/capacitor-android-edge-to-edge-support and @capacitor-community/safe-area with one unified plugin that handles Android 15/16 edge-to-edge margins, live CSS safe-area variables, and status/navigation bar icon contrast.",
+    "competitors": [
+      "@capawesome/capacitor-android-edge-to-edge-support",
+      "@capacitor-community/safe-area"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "Existing edge-to-edge and safe-area packages are MIT licensed but split across separate plugins for margins vs CSS inset reading."
+      },
+      {
+        "feature": "Unified Android margins + cross-platform insets",
+        "capgo": "Combines Android WebView safe-area margins (applyMargins), live --safe-area-inset-* CSS variables, and getInsets() on iOS, Android, and Web.",
+        "alternative": "Teams often install both an Android edge-to-edge plugin and a separate safe-area plugin to handle insets and bar styling together."
+      },
+      {
+        "feature": "Status & navigation bar styling",
+        "capgo": "Provides setBackgroundColor(), setStatusBarStyle(), and setNavigationBarStyle() with light/dark icon control.",
+        "alternative": "Safe-area-only plugins do not configure backdrop colors or bar icon contrast; Android-only plugins skip iOS inset helpers."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift and .podspec plus typed plugins.EdgeToEdge config in capacitor.config.ts.",
+        "alternative": "Community safe-area forks vary widely in Capacitor 9 and SwiftPM maintenance."
+      },
+      {
+        "feature": "Android AGP 9 & Android 15/16 readiness",
+        "capgo": "Uses WindowInsetsCompat APIs built for Android 15/16 forced edge-to-edge and AGP 9, including IME keyboard inset updates.",
+        "alternative": "Older safe-area plugins rely on deprecated window flags that conflict with Android 15+ edge-to-edge enforcement."
+      },
+      {
+        "feature": "Live inset change events",
+        "capgo": "Emits insetsChanged events on rotation, split-screen resize, and software keyboard changes while updating :root CSS variables.",
+        "alternative": "Some plugins read insets once on startup and miss orientation or keyboard transitions."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Parses hex colors (#RRGGBB / #AARRGGBB), injects --safe-area-inset-* CSS variables, and returns clean SafeAreaInsets on Web.",
+        "alternative": "Android-only edge-to-edge plugins act as no-ops on Web without CSS variable parity."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app relies exclusively on Ionic Framework components that already consume env(safe-area-inset-*) and only needs minimal Android margin patching on an older Capacitor version.",
+      "You already maintain custom native MainActivity WindowInsetsCompat logic tailored to bespoke multi-window Android hardware."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove legacy edge-to-edge and safe-area plugins",
+        "text": "Uninstall the previous Android edge-to-edge and safe-area packages so only one plugin manages WindowInsets.",
+        "code": "bun remove @capawesome/capacitor-android-edge-to-edge-support @capacitor-community/safe-area"
+      },
+      {
+        "name": "Install @capgo/capacitor-edge-to-edge",
+        "text": "Add the Capgo plugin and sync your native projects.",
+        "code": "bun add @capgo/capacitor-edge-to-edge\nbunx cap sync"
+      },
+      {
+        "name": "Configure plugins.EdgeToEdge in capacitor.config.ts",
+        "text": "Move your default backgroundColor, injectCssVariables, and applyMargins settings under plugins.EdgeToEdge."
+      },
+      {
+        "name": "Update runtime calls and CSS variable listeners",
+        "text": "Switch imports to @capgo/capacitor-edge-to-edge and use EdgeToEdge.getInsets(), setStatusBarStyle(), setNavigationBarStyle(), and the insetsChanged listener."
+      }
+    ],
+    "beforeCode": "import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';\nimport { SafeArea } from '@capacitor-community/safe-area';\n\nawait EdgeToEdge.enable();\nawait EdgeToEdge.setBackgroundColor({ color: '#0F172A' });\nconst { insets } = await SafeArea.getSafeAreaInsets();",
+    "afterCode": "import { EdgeToEdge } from '@capgo/capacitor-edge-to-edge';\n\nawait EdgeToEdge.enable();\nawait EdgeToEdge.setBackgroundColor({ color: '#0F172A' });\nawait EdgeToEdge.setStatusBarStyle({ style: 'light' });\nawait EdgeToEdge.setNavigationBarStyle({ style: 'light' });\nconst insets = await EdgeToEdge.getInsets();",
+    "apiMapping": [
+      {
+        "previous": "EdgeToEdge.enable() / disable()",
+        "capgo": "EdgeToEdge.enable() / EdgeToEdge.disable()",
+        "notes": "Applies or clears Android margins, backdrop color, and injected CSS variables."
+      },
+      {
+        "previous": "EdgeToEdge.setBackgroundColor({ color })",
+        "capgo": "EdgeToEdge.setBackgroundColor({ color })",
+        "notes": "Accepts #RRGGBB or #AARRGGBB hex strings."
+      },
+      {
+        "previous": "SafeArea.getSafeAreaInsets()",
+        "capgo": "EdgeToEdge.getInsets()",
+        "notes": "Resolves directly to { top, right, bottom, left } in CSS pixels."
+      },
+      {
+        "previous": "StatusBar / NavigationBar style calls",
+        "capgo": "EdgeToEdge.setStatusBarStyle({ style }) / setNavigationBarStyle({ style })",
+        "notes": "Uses explicit 'light' or 'dark' BarStyle values."
+      },
+      {
+        "previous": "SafeArea.addListener('safeAreaChanged', ...)",
+        "capgo": "EdgeToEdge.addListener('insetsChanged', (insets) => ...)",
+        "notes": "Fires on rotation, split-screen resize, and IME keyboard updates."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Native-Feeling Capacitor UI",
+      "title": "Pair edge-to-edge insets with tailwind-capacitor & Simulator",
+      "description": "Preview safe-area layouts on iOS and Android devices in the browser with Capgo Simulator, and build native-feeling screens with tailwind-capacitor components.",
+      "primaryLabel": "Try Capgo Simulator",
+      "primaryPath": "simulator",
+      "secondaryLabel": "Explore tailwind-capacitor",
+      "secondaryPath": "plugins/tailwind-capacitor",
+      "highlights": [
+        "Test notch, Dynamic Island, and Android gesture bar layouts faster",
+        "Tailwind CSS v4 components crafted for mobile safe areas",
+        "Consistent CSS custom properties across iOS, Android, and Web"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Why did Android 15 and 16 break older Capacitor status bar and safe-area setups?",
+        "answer": "Starting with Android 15 (API 35), Android enforces edge-to-edge rendering by default for apps targeting modern SDKs, which causes WebViews to draw behind system bars unless WindowInsets margins or safe-area CSS insets are handled properly."
+      },
+      {
+        "question": "Does @capgo/capacitor-edge-to-edge inject CSS variables automatically?",
+        "answer": "Yes. With injectCssVariables enabled (the default), the plugin writes --safe-area-inset-top, --safe-area-inset-right, --safe-area-inset-bottom, and --safe-area-inset-left onto :root and refreshes them whenever insets change."
+      },
+      {
+        "question": "Can I turn off WebView margins and handle all padding in CSS?",
+        "answer": "Yes. Set applyMargins: false under plugins.EdgeToEdge in capacitor.config.ts to let your WebView extend fully behind transparent bars while consuming --safe-area-inset-* variables or EdgeToEdge.getInsets() in your UI."
+      },
+      {
+        "question": "Do I still need @capacitor-community/safe-area alongside this plugin?",
+        "answer": "No. @capgo/capacitor-edge-to-edge provides getInsets(), insetsChanged listeners, and automatic CSS custom property injection on both iOS and Android, replacing separate safe-area plugins."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-native-settings",
+    "packageName": "@capgo/capacitor-native-settings",
+    "docsSlug": "native-settings",
+    "pluginTitle": "Native Settings",
+    "metaTitle": "Migrate to @capgo/capacitor-native-settings | Capgo",
+    "metaDescription": "Compare and migrate from capacitor-native-settings to @capgo/capacitor-native-settings with App Store-safe iOS URLs, Capacitor 9, and SwiftPM.",
+    "keywords": "capacitor native settings migration, capacitor-native-settings alternative, capgo capacitor-native-settings, ios openSettingsURLString capacitor, capacitor 9 native settings",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "Migrate to @capgo/capacitor-native-settings",
+    "lead": "Switch from the community capacitor-native-settings package to @capgo/capacitor-native-settings for Capacitor 9, SwiftPM, Android AGP 9, and App Store-safe iOS settings navigation without private URL schemes.",
+    "competitors": [
+      "capacitor-native-settings"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "Community capacitor-native-settings is MIT licensed."
+      },
+      {
+        "feature": "App Store review safety on iOS",
+        "capgo": "Uses only public Apple APIs (UIApplication.openSettingsURLString and openNotificationSettingsURLString on iOS 16+); other IOSSettings values safely fall back to app settings.",
+        "alternative": "Private App-Prefs: URL schemes can trigger Apple App Store Guideline 2.5.1 rejections if invoked directly."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Maintained for Capacitor 9 with Package.swift (SwiftPM) and .podspec (CocoaPods) support.",
+        "alternative": "Community releases can lag behind new Capacitor major versions and SwiftPM packaging changes."
+      },
+      {
+        "feature": "Android AGP 9 & Intent coverage",
+        "capgo": "Supports 45+ AndroidSettings targets including ApplicationDetails, AppNotification, BatteryOptimization, BiometricEnroll, Location, Wifi, and Bluetooth on AGP 9.",
+        "alternative": "Covers common Android settings intents, with occasional gaps on newer Android 11+ intents like BiometricEnroll."
+      },
+      {
+        "feature": "API compatibility",
+        "capgo": "Drop-in open(), openAndroid(), and openIOS() methods with matching AndroidSettings and IOSSettings enums returning { status: boolean }.",
+        "alternative": "Same core method and enum structure, making migration largely an import swap."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Resolves cleanly with { status: false } on Web instead of throwing unhandled errors.",
+        "alternative": "Web implementations vary between throwing unimplemented errors and returning false."
+      },
+      {
+        "feature": "Maintenance & support",
+        "capgo": "Actively maintained under the Capgo plugin suite with optional commercial support.",
+        "alternative": "Relies on community volunteer maintenance."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "You are maintaining an older Capacitor 5 or 6 app that will not be upgraded and already passes App Store review.",
+      "You only need to open your app settings inside an existing plugin like @capgo/capacitor-barcode-scanner that already exposes openSettings()."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove capacitor-native-settings",
+        "text": "Uninstall the unscoped community package from your dependencies.",
+        "code": "bun remove capacitor-native-settings"
+      },
+      {
+        "name": "Install @capgo/capacitor-native-settings",
+        "text": "Install the Capgo scoped package and sync iOS and Android native projects.",
+        "code": "bun add @capgo/capacitor-native-settings\nbunx cap sync"
+      },
+      {
+        "name": "Update the TypeScript import path",
+        "text": "Change the import specifier from capacitor-native-settings to @capgo/capacitor-native-settings. Prefer IOSSettings.App or IOSSettings.AppNotification on iOS."
+      }
+    ],
+    "beforeCode": "import { NativeSettings, AndroidSettings, IOSSettings } from 'capacitor-native-settings';\n\nawait NativeSettings.open({\n  optionAndroid: AndroidSettings.ApplicationDetails,\n  optionIOS: IOSSettings.App,\n});",
+    "afterCode": "import { NativeSettings, AndroidSettings, IOSSettings } from '@capgo/capacitor-native-settings';\n\nconst { status } = await NativeSettings.open({\n  optionAndroid: AndroidSettings.ApplicationDetails,\n  optionIOS: IOSSettings.AppNotification,\n});",
+    "apiMapping": [
+      {
+        "previous": "NativeSettings.open({ optionAndroid, optionIOS })",
+        "capgo": "NativeSettings.open({ optionAndroid, optionIOS })",
+        "notes": "Drop-in signature returning Promise<{ status: boolean }>."
+      },
+      {
+        "previous": "NativeSettings.openAndroid({ option })",
+        "capgo": "NativeSettings.openAndroid({ option })",
+        "notes": "Launches the matching android.provider.Settings.ACTION_* intent."
+      },
+      {
+        "previous": "NativeSettings.openIOS({ option })",
+        "capgo": "NativeSettings.openIOS({ option })",
+        "notes": "Uses public iOS settings URLs only to prevent App Store rejections."
+      },
+      {
+        "previous": "IOSSettings.Notifications",
+        "capgo": "IOSSettings.AppNotification",
+        "notes": "Opens your app notification settings directly on iOS 16+ via public API."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Ship Permission Flows Faster",
+      "title": "Iterate on onboarding & settings prompts without store delays",
+      "description": "Combine @capgo/capacitor-native-settings with Capgo Live Updates to refine permission recovery UX in minutes, and use Capgo Native Build for signed releases.",
+      "primaryLabel": "Explore Capgo Live Updates",
+      "primaryPath": "live-update",
+      "secondaryLabel": "See Capgo Native Build",
+      "secondaryPath": "native-build",
+      "highlights": [
+        "Push onboarding copy and settings prompt fixes over the air",
+        "Run signed iOS and Android builds in the cloud without maintaining local Macs",
+        "Works with every Capgo Capacitor 9 plugin"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Is migrating from capacitor-native-settings a drop-in swap?",
+        "answer": "Yes. NativeSettings.open(), openAndroid(), openIOS(), AndroidSettings, and IOSSettings keep the same API shape, so most apps only need to swap the package and import path."
+      },
+      {
+        "question": "Why do other IOSSettings enum values open the app settings page on iOS?",
+        "answer": "Apple only documents UIApplication.openSettingsURLString and UIApplication.openNotificationSettingsURLString (iOS 16+) as public APIs. Using private App-Prefs: URLs risks App Store rejection, so Capgo keeps the enum values for API compatibility and falls back safely to your app settings page."
+      },
+      {
+        "question": "Can I open Android notification or battery optimization settings directly?",
+        "answer": "Yes. Pass AndroidSettings.AppNotification for your app notification settings or AndroidSettings.BatteryOptimization for battery optimization settings."
+      },
+      {
+        "question": "What happens if I call NativeSettings.open() in a browser?",
+        "answer": "The web implementation resolves safely to { status: false } without throwing an unhandled exception."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-badge",
+    "packageName": "@capgo/capacitor-badge",
+    "docsSlug": "badge",
+    "pluginTitle": "Badge",
+    "metaTitle": "@capgo/capacitor-badge vs Capawesome Badge | Capgo",
+    "metaDescription": "Migrate from @capawesome/capacitor-badge to @capgo/capacitor-badge. Drop-in API for iOS, Android, and Web app icon badges with MPL-2.0 and Cap 9.",
+    "keywords": "capacitor badge migration, capawesome capacitor badge alternative, capgo capacitor-badge, app icon badge capacitor 9, capacitor badge count ios android",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-badge vs @capawesome/capacitor-badge",
+    "lead": "Switch from @capawesome/capacitor-badge to @capgo/capacitor-badge with a drop-in API for reading, setting, incrementing, and clearing app icon badges on iOS, Android, and Web.",
+    "competitors": [
+      "@capawesome/capacitor-badge"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "@capawesome/capacitor-badge is open-source MIT."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift (SwiftPM) and .podspec (CocoaPods) support.",
+        "alternative": "Requires checking major-version release alignment with Capacitor 9 across the Capawesome plugin matrix."
+      },
+      {
+        "feature": "Android AGP 9 & Android 13+ permissions",
+        "capgo": "Built for AGP 9 with POST_NOTIFICATIONS handling on Android 13+ (API 33+) and SharedPreferences persistence.",
+        "alternative": "Supports Android launcher badges and notification permissions with similar runtime requirements."
+      },
+      {
+        "feature": "Config options (persist & autoClear)",
+        "capgo": "Typed plugins.Badge config in capacitor.config.ts supporting persist (default true) and autoClear (default false).",
+        "alternative": "Supports persist and autoClear configuration with matching semantics."
+      },
+      {
+        "feature": "Web Badging API fallback",
+        "capgo": "Uses navigator.setAppBadge() / navigator.clearAppBadge(), localStorage persistence, and Notification.permission.",
+        "alternative": "Supports standard browser Badging API where available."
+      },
+      {
+        "feature": "Push notification integration",
+        "capgo": "Pairs directly with @capgo/capacitor-notifications and Capgo Notifications for server-driven badge delivery.",
+        "alternative": "Requires wiring up a separate push notification backend or third-party push SDK."
+      },
+      {
+        "feature": "Maintenance & support",
+        "capgo": "Maintained alongside the Capgo plugin suite with public GitHub issues and optional enterprise SLA.",
+        "alternative": "Maintained by Capawesome with separate sponsorship/enterprise support plans."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your team already pays for a Capawesome enterprise support agreement covering @capawesome/capacitor-badge and related plugins.",
+      "Your app is staying on an older Capacitor major version where @capawesome/capacitor-badge is already tested and frozen."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove @capawesome/capacitor-badge",
+        "text": "Uninstall the previous badge package from your project.",
+        "code": "bun remove @capawesome/capacitor-badge"
+      },
+      {
+        "name": "Install @capgo/capacitor-badge",
+        "text": "Install the Capgo plugin and sync your iOS and Android native projects.",
+        "code": "bun add @capgo/capacitor-badge\nbunx cap sync"
+      },
+      {
+        "name": "Swap the import specifier",
+        "text": "Replace @capawesome/capacitor-badge with @capgo/capacitor-badge in your TypeScript files. Existing plugins.Badge config options (persist and autoClear) continue working unchanged."
+      }
+    ],
+    "beforeCode": "import { Badge } from '@capawesome/capacitor-badge';\n\nconst { isSupported } = await Badge.isSupported();\nif (isSupported) {\n  await Badge.requestPermissions();\n  await Badge.set({ count: 3 });\n  await Badge.increase();\n}",
+    "afterCode": "import { Badge } from '@capgo/capacitor-badge';\n\nconst { isSupported } = await Badge.isSupported();\nif (isSupported) {\n  await Badge.requestPermissions();\n  await Badge.set({ count: 3 });\n  await Badge.increase();\n}",
+    "apiMapping": [
+      {
+        "previous": "Badge.get() / Badge.set({ count })",
+        "capgo": "Badge.get() / Badge.set({ count })",
+        "notes": "Identical signatures; passing count: 0 clears the badge."
+      },
+      {
+        "previous": "Badge.increase() / Badge.decrease() / Badge.clear()",
+        "capgo": "Badge.increase() / Badge.decrease() / Badge.clear()",
+        "notes": "decrease() clamps cleanly at 0."
+      },
+      {
+        "previous": "Badge.isSupported()",
+        "capgo": "Badge.isSupported()",
+        "notes": "Returns { isSupported: boolean } across iOS, Android launchers, and Web."
+      },
+      {
+        "previous": "Badge.checkPermissions() / requestPermissions()",
+        "capgo": "Badge.checkPermissions() / requestPermissions()",
+        "notes": "Returns { display: PermissionState } for UNUserNotificationCenter, Android POST_NOTIFICATIONS, and Web Notification."
+      },
+      {
+        "previous": "plugins.Badge ({ persist, autoClear })",
+        "capgo": "plugins.Badge ({ persist, autoClear })",
+        "notes": "Matching capacitor.config.ts configuration keys."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "End-to-End Push & Badges",
+      "title": "Drive app icon badges automatically with Capgo Notifications",
+      "description": "Manage iOS and Android push delivery, user targeting, silent update triggers, and unread badge counts from one Capacitor-native platform.",
+      "primaryLabel": "Explore Capgo Notifications",
+      "primaryPath": "notifications",
+      "secondaryLabel": "See Capgo Live Updates",
+      "secondaryPath": "live-update",
+      "highlights": [
+        "Unified iOS APNs and Android FCM push notifications for Capacitor",
+        "User lookup, delivery stats, and badge synchronization",
+        "Works cleanly alongside @capgo/capacitor-badge and live updates"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Is @capgo/capacitor-badge a drop-in replacement for @capawesome/capacitor-badge?",
+        "answer": "Yes. All methods (get, set, increase, decrease, clear, isSupported, checkPermissions, requestPermissions) and plugins.Badge config options (persist and autoClear) keep identical signatures."
+      },
+      {
+        "question": "Why does Android require notification permissions for badges on Android 13+?",
+        "answer": "Android 13 (API 33) introduced the runtime POST_NOTIFICATIONS permission, which controls whether apps can post notifications and badge counts. Call Badge.requestPermissions() before setting counts on Android 13+."
+      },
+      {
+        "question": "Does the badge count persist across app restarts?",
+        "answer": "Yes. By default persist is true, storing the badge count in UserDefaults on iOS, SharedPreferences on Android, and localStorage on Web. Set autoClear: true in plugins.Badge if you want the badge cleared when the app resumes."
+      },
+      {
+        "question": "Does @capgo/capacitor-badge work in PWAs on the web?",
+        "answer": "Yes. On browsers supporting the Badging API, it calls navigator.setAppBadge() and navigator.clearAppBadge() and reports availability via Badge.isSupported()."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-app-update",
+    "packageName": "@capgo/capacitor-app-update",
+    "docsSlug": "app-update",
+    "pluginTitle": "App Update",
+    "metaTitle": "@capgo/capacitor-app-update vs Capawesome | Capgo",
+    "metaDescription": "Compare @capgo/capacitor-app-update with @capawesome/capacitor-app-update. Google Play in-app updates, App Store checks, and Capgo live updates.",
+    "keywords": "capacitor app update migration, capawesome capacitor app update alternative, capgo capacitor-app-update, google play in app updates capacitor, capacitor ota vs store update",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-app-update Migration Guide",
+    "lead": "Migrate from @capawesome/capacitor-app-update to @capgo/capacitor-app-update for Google Play In-App Updates and Apple App Store version checks, and pair it with @capgo/capacitor-updater to ship JS/CSS updates without store review.",
+    "competitors": [
+      "@capawesome/capacitor-app-update"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "@capawesome/capacitor-app-update is open-source MIT."
+      },
+      {
+        "feature": "Google Play In-App Updates (Android)",
+        "capgo": "Supports immediate updates, flexible background updates, onFlexibleUpdateStateChange progress events, and completeFlexibleUpdate().",
+        "alternative": "Supports Google Play immediate and flexible in-app update flows."
+      },
+      {
+        "feature": "Apple App Store checks (iOS)",
+        "capgo": "Queries the Apple iTunes Lookup API with optional ISO country code, semantic version comparison, release date, minimumOsVersion, and openAppStore().",
+        "alternative": "Supports Apple iTunes Lookup checks and App Store redirection."
+      },
+      {
+        "feature": "Pairing with instant OTA live updates",
+        "capgo": "Designed to pair cleanly with @capgo/capacitor-updater: use AppUpdate for native binary bumps and Capgo Live Updates for instant JS/HTML/CSS fixes.",
+        "alternative": "Store update checks alone still require full App Store and Play Store review cycles for every web-layer change."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift and .podspec support out of the box.",
+        "alternative": "Requires tracking major-version alignment with Capacitor 9."
+      },
+      {
+        "feature": "Android AGP 9 & 16 KB page size",
+        "capgo": "Built for Android Gradle Plugin 9 and Play Core in-app update libraries compliant with 16 KB memory page rules.",
+        "alternative": "Older installations may still reference legacy Play Core artifacts that need upgrading for newer AGP versions."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Resolves safely with AppUpdateResultCode.NOT_AVAILABLE so shared web/mobile code never crashes in browsers.",
+        "alternative": "Throws unimplemented errors or requires platform guards before calling native update methods."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app is already standardized on a Capawesome support plan covering @capawesome/capacitor-app-update on an older Capacitor release.",
+      "You do not need native store prompts at all because every change you ship is web-only — use @capgo/capacitor-updater directly for OTA updates."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove @capawesome/capacitor-app-update",
+        "text": "Uninstall the previous app update plugin from your project.",
+        "code": "bun remove @capawesome/capacitor-app-update"
+      },
+      {
+        "name": "Install @capgo/capacitor-app-update (and optionally @capgo/capacitor-updater)",
+        "text": "Add @capgo/capacitor-app-update for native binary store prompts, and add @capgo/capacitor-updater if you also want instant OTA live updates for JS/HTML/CSS changes.",
+        "code": "bun add @capgo/capacitor-app-update\nbunx cap sync"
+      },
+      {
+        "name": "Update the TypeScript import specifier",
+        "text": "Point imports to @capgo/capacitor-app-update. Methods like getAppUpdateInfo(), performImmediateUpdate(), startFlexibleUpdate(), completeFlexibleUpdate(), and openAppStore() keep drop-in signatures."
+      },
+      {
+        "name": "Separate native binary updates from web OTA updates",
+        "text": "Use @capgo/capacitor-app-update when native plugins, SDK versions, or binary permissions change; ship day-to-day TypeScript, CSS, and UI fixes instantly through @capgo/capacitor-updater."
+      }
+    ],
+    "beforeCode": "import { AppUpdate, AppUpdateAvailability } from '@capawesome/capacitor-app-update';\n\nconst info = await AppUpdate.getAppUpdateInfo();\nif (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE) {\n  if (info.immediateUpdateAllowed) {\n    await AppUpdate.performImmediateUpdate();\n  } else {\n    await AppUpdate.openAppStore();\n  }\n}",
+    "afterCode": "import { AppUpdate, AppUpdateAvailability } from '@capgo/capacitor-app-update';\n\nconst info = await AppUpdate.getAppUpdateInfo({ country: 'US' });\nif (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE) {\n  if (info.immediateUpdateAllowed) {\n    await AppUpdate.performImmediateUpdate();\n  } else {\n    await AppUpdate.openAppStore({ country: 'US' });\n  }\n}",
+    "apiMapping": [
+      {
+        "previous": "AppUpdate.getAppUpdateInfo(options?)",
+        "capgo": "AppUpdate.getAppUpdateInfo({ country? }?)",
+        "notes": "Returns version codes/names, updateAvailability, staleness days, and allowed Android flows."
+      },
+      {
+        "previous": "AppUpdate.performImmediateUpdate()",
+        "capgo": "AppUpdate.performImmediateUpdate()",
+        "notes": "Starts a blocking Google Play update; returns { code: AppUpdateResultCode }."
+      },
+      {
+        "previous": "AppUpdate.startFlexibleUpdate() / completeFlexibleUpdate()",
+        "capgo": "AppUpdate.startFlexibleUpdate() / completeFlexibleUpdate()",
+        "notes": "Downloads in the background and installs once FlexibleUpdateInstallStatus.DOWNLOADED fires."
+      },
+      {
+        "previous": "AppUpdate.addListener('onFlexibleUpdateStateChange', ...)",
+        "capgo": "AppUpdate.addListener('onFlexibleUpdateStateChange', (state) => ...)",
+        "notes": "Reports installStatus, bytesDownloaded, and totalBytesToDownload."
+      },
+      {
+        "previous": "AppUpdate.openAppStore(options?)",
+        "capgo": "AppUpdate.openAppStore({ appId?, country? }?)",
+        "notes": "Uses cached trackId on iOS or current package name on Android when appId is omitted."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Skip App Store Review For JS/CSS Fixes",
+      "title": "Pair @capgo/capacitor-app-update with Capgo Live Updates",
+      "description": "Use @capgo/capacitor-app-update when native binaries change, and let @capgo/capacitor-updater deliver instant JavaScript, HTML, and CSS updates in minutes with automatic rollback.",
+      "primaryLabel": "Explore Capgo Live Updates",
+      "primaryPath": "live-update",
+      "secondaryLabel": "See Capgo Native Build",
+      "secondaryPath": "native-build",
+      "highlights": [
+        "Deliver JS/HTML/CSS fixes in minutes without waiting for App Store review",
+        "Reserve store prompts strictly for native plugin and SDK upgrades",
+        "Automatic rollback, staged channels, and end-to-end bundle encryption"
+      ]
+    },
+    "faq": [
+      {
+        "question": "When should I use @capgo/capacitor-app-update vs @capgo/capacitor-updater?",
+        "answer": "Use @capgo/capacitor-app-update to prompt users to install a new App Store or Google Play binary whenever native code, permissions, or Capacitor plugins change. Use @capgo/capacitor-updater for everything in your web bundle (TypeScript, React/Vue/Angular UI, CSS, and assets) so fixes ship immediately without store review."
+      },
+      {
+        "question": "Does Apple App Store support in-app binary downloads like Google Play?",
+        "answer": "No. Apple does not expose an in-app binary update UI like Google Play. On iOS, getAppUpdateInfo() checks the iTunes Lookup API and openAppStore() takes the user directly to your App Store listing."
+      },
+      {
+        "question": "Must I call getAppUpdateInfo() before performImmediateUpdate() or startFlexibleUpdate()?",
+        "answer": "Yes. On Android, calling performImmediateUpdate() or startFlexibleUpdate() before getAppUpdateInfo() returns AppUpdateResultCode.INFO_MISSING."
+      },
+      {
+        "question": "How do I show a download progress bar for Android flexible updates?",
+        "answer": "Subscribe with AppUpdate.addListener(\"onFlexibleUpdateStateChange\", (state) => ...) to read bytesDownloaded, totalBytesToDownload, and installStatus, then call AppUpdate.completeFlexibleUpdate() when installStatus equals FlexibleUpdateInstallStatus.DOWNLOADED."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-file-opener",
+    "packageName": "@capgo/capacitor-file-opener",
+    "docsSlug": "file-opener",
+    "pluginTitle": "File Opener",
+    "metaTitle": "@capgo/capacitor-file-opener vs Community | Capgo",
+    "metaDescription": "Migrate from @capacitor-community/file-opener to @capgo/capacitor-file-opener. Open PDFs, images, and docs natively on iOS, Android, and Web.",
+    "keywords": "capacitor file opener migration, capacitor-community file-opener alternative, capgo capacitor-file-opener, open pdf capacitor 9, ios quicklook android intent view",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-file-opener Migration Guide",
+    "lead": "Upgrade from @capacitor-community/file-opener to @capgo/capacitor-file-opener for Capacitor 9, SwiftPM, Android AGP 9, automatic MIME/UTI detection, and clean iOS QuickLook and Android FileProvider handling.",
+    "competitors": [
+      "@capacitor-community/file-opener"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "@capacitor-community/file-opener is open-source MIT."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift (SwiftPM) and .podspec (CocoaPods) support.",
+        "alternative": "Community releases can trail Capacitor major upgrades and SwiftPM migration."
+      },
+      {
+        "feature": "Android AGP 9 & FileProvider handling",
+        "capgo": "Supports content:// URIs, file:// URLs, and local paths with Intent.ACTION_VIEW or Intent.createChooser on AGP 9.",
+        "alternative": "Requires verifying FileProvider compatibility and Gradle build updates on newer Android toolchains."
+      },
+      {
+        "feature": "Automatic MIME type & UTI inference",
+        "capgo": "Infers MIME types and Apple UTIs automatically from the file extension when contentType is omitted.",
+        "alternative": "Often requires explicitly passing contentType for reliable viewer matching."
+      },
+      {
+        "feature": "iOS QuickLook & iPad popover anchoring",
+        "capgo": "Opens iOS QuickLook when openWithDefault is true and anchors the \"Open In\" popover via chooserPosition on iPhone and iPad.",
+        "alternative": "Supports UIDocumentInteractionController with similar options."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Opens HTTP(S), blob:, and data: URLs safely in a new tab via window.open(..., \"_blank\", \"noopener,noreferrer\").",
+        "alternative": "Limited or unimplemented web fallback depending on version."
+      },
+      {
+        "feature": "Maintenance & support",
+        "capgo": "Actively maintained by Capgo with public GitHub issues and optional commercial support.",
+        "alternative": "Maintained by community volunteers as time permits."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app is staying on Capacitor 6 or 7 and @capacitor-community/file-opener already works across your target devices.",
+      "You want an embedded in-app PDF viewer inside your WebView layout rather than handing off to the OS viewer — consider @capgo/capacitor-pdf-viewer instead."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove @capacitor-community/file-opener",
+        "text": "Uninstall the community file opener package.",
+        "code": "bun remove @capacitor-community/file-opener"
+      },
+      {
+        "name": "Install @capgo/capacitor-file-opener",
+        "text": "Install the Capgo package and sync native iOS and Android projects.",
+        "code": "bun add @capgo/capacitor-file-opener\nbunx cap sync"
+      },
+      {
+        "name": "Update imports and keep existing FileOpener.open() options",
+        "text": "Point your import to @capgo/capacitor-file-opener. Options like filePath, contentType, openWithDefault, and chooserPosition carry over directly."
+      }
+    ],
+    "beforeCode": "import { FileOpener } from '@capacitor-community/file-opener';\n\nawait FileOpener.open({\n  filePath: localUri,\n  contentType: 'application/pdf',\n  openWithDefault: true,\n});",
+    "afterCode": "import { FileOpener } from '@capgo/capacitor-file-opener';\n\nawait FileOpener.open({\n  filePath: localUri,\n  contentType: 'application/pdf',\n  openWithDefault: true,\n  chooserPosition: { x: 24, y: 80 },\n});",
+    "apiMapping": [
+      {
+        "previous": "FileOpener.open({ filePath, contentType, openWithDefault, chooserPosition })",
+        "capgo": "FileOpener.open({ filePath, contentType?, openWithDefault?, chooserPosition? })",
+        "notes": "Drop-in API with automatic MIME/UTI detection when contentType is omitted."
+      },
+      {
+        "previous": "openWithDefault: false",
+        "capgo": "openWithDefault: false",
+        "notes": "Shows the iOS \"Open In\" sheet or Android Intent.createChooser dialog."
+      },
+      {
+        "previous": "chooserPosition: { x, y }",
+        "capgo": "chooserPosition: { x, y }",
+        "notes": "Anchors the iPadOS/iOS popover menu in screen points."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Deliver Document Workflows Faster",
+      "title": "Ship document UI improvements without waiting on app review",
+      "description": "After shipping @capgo/capacitor-file-opener in your store build, push download flow tweaks and viewer UX updates over the air with Capgo Live Updates.",
+      "primaryLabel": "Explore Capgo Live Updates",
+      "primaryPath": "live-update",
+      "secondaryLabel": "See Capgo Native Build",
+      "secondaryPath": "native-build",
+      "highlights": [
+        "Instant OTA updates for file management screens and error handling",
+        "Cloud iOS and Android builds with automatic signing via Capgo Native Build",
+        "Open-source Capacitor 9 plugins maintained by the same team"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Do I have to pass contentType every time I call FileOpener.open()?",
+        "answer": "No. contentType is optional — when omitted, @capgo/capacitor-file-opener infers the MIME type or Apple UTI automatically from the file extension, though you can still pass an explicit MIME type when opening extensionless files."
+      },
+      {
+        "question": "What is the difference between openWithDefault: true and false?",
+        "answer": "When openWithDefault is true (default), iOS opens a native QuickLook preview (falling back to \"Open In\" if unsupported) and Android launches Intent.ACTION_VIEW directly. When false, iOS shows the \"Open In\" menu and Android presents Intent.createChooser."
+      },
+      {
+        "question": "Can it open files saved by @capacitor/filesystem?",
+        "answer": "Yes. Pass the uri returned by Filesystem.getUri() or Filesystem.writeFile() directly as filePath on iOS and Android."
+      },
+      {
+        "question": "Does FileOpener.open() work in a web browser?",
+        "answer": "Yes. On Web, it accepts HTTP(S), blob:, or data: URLs and opens them in a new browser tab with noopener,noreferrer."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-media-saver",
+    "packageName": "@capgo/capacitor-media-saver",
+    "docsSlug": "media-saver",
+    "pluginTitle": "Media Saver",
+    "metaTitle": "@capgo/capacitor-media-saver vs Community | Capgo",
+    "metaDescription": "Migrate from @capacitor-community/media to @capgo/capacitor-media-saver. Save photos, videos, and animated GIFs to iOS Photos and Android Gallery.",
+    "keywords": "capacitor media saver migration, capacitor-community media alternative, capgo capacitor-media-saver, save photo to gallery capacitor 9, android scoped storage mediastore capacitor",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-media-saver vs Community Media",
+    "lead": "Replace @capacitor-community/media with @capgo/capacitor-media-saver to save photos, videos, and animated GIFs using Android Scoped Storage (MediaStore), iOS Photos (PHAsset), and browser downloads on Web.",
+    "competitors": [
+      "@capacitor-community/media"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "@capacitor-community/media is open-source MIT."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift (SwiftPM) and .podspec (CocoaPods) support.",
+        "alternative": "Community updates can lag behind Capacitor major versions and SwiftPM adoption."
+      },
+      {
+        "feature": "Android Scoped Storage & AGP 9",
+        "capgo": "Writes via Android MediaStore Scoped Storage (no legacy WRITE_EXTERNAL_STORAGE required on Android 10+) and supports AGP 9.",
+        "alternative": "Legacy gallery implementations often require extra permission workarounds across Android 10–15."
+      },
+      {
+        "feature": "Supported input formats",
+        "capgo": "Accepts file:// URLs, absolute paths, Android content:// URIs, data:<mime>;base64,... strings, and plain base64 payloads.",
+        "alternative": "Base64 and content:// URI support differs between savePhoto, saveVideo, and saveGif calls."
+      },
+      {
+        "feature": "Animated GIF preservation",
+        "capgo": "Dedicated saveGif() method preserves GIF animation frames in iOS Photos and Android Pictures.",
+        "alternative": "Saving GIFs through generic image APIs can flatten animation frames unless explicitly handled."
+      },
+      {
+        "feature": "Album & permission APIs",
+        "capgo": "Provides getAlbums(), createAlbum(), checkPermissions(), and requestPermissions() with typed MediaAlbum results.",
+        "alternative": "Covers album listing and creation, with slight differences in return shape and permission helpers."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Triggers a browser file download with inferred file extension and returns { filePath } on Web.",
+        "alternative": "Typically unimplemented on Web."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app relies on reading existing user media assets out of the gallery rather than saving new media — use a media picker plugin for gallery selection.",
+      "Your team is maintaining a frozen Capacitor 6/7 codebase where @capacitor-community/media is already verified across devices."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove @capacitor-community/media",
+        "text": "Uninstall the previous community media package.",
+        "code": "bun remove @capacitor-community/media"
+      },
+      {
+        "name": "Install @capgo/capacitor-media-saver",
+        "text": "Install the Capgo package and run Capacitor sync to update iOS and Android projects.",
+        "code": "bun add @capgo/capacitor-media-saver\nbunx cap sync"
+      },
+      {
+        "name": "Check iOS photo library usage strings",
+        "text": "Keep NSPhotoLibraryAddUsageDescription (and NSPhotoLibraryUsageDescription if listing or creating albums) in ios/App/App/Info.plist."
+      },
+      {
+        "name": "Update imports from Media to MediaSaver",
+        "text": "Replace Media with MediaSaver from @capgo/capacitor-media-saver and inspect the returned { filePath, identifier, uri } result."
+      }
+    ],
+    "beforeCode": "import { Media } from '@capacitor-community/media';\n\nconst { albums } = await Media.getAlbums();\nconst target = albums.find((a) => a.name === 'Exports') ?? (await Media.createAlbum({ name: 'Exports' }));\nawait Media.savePhoto({\n  path: imageBase64,\n  albumIdentifier: target.identifier,\n  fileName: 'receipt.jpg',\n});",
+    "afterCode": "import { MediaSaver } from '@capgo/capacitor-media-saver';\n\nconst { albums } = await MediaSaver.getAlbums();\nconst target = albums.find((a) => a.name === 'Exports') ?? (await MediaSaver.createAlbum({ name: 'Exports' }));\nconst saved = await MediaSaver.savePhoto({\n  path: imageBase64,\n  albumIdentifier: target.identifier,\n  fileName: 'receipt.jpg',\n});",
+    "apiMapping": [
+      {
+        "previous": "Media.savePhoto({ path, albumIdentifier, fileName })",
+        "capgo": "MediaSaver.savePhoto({ path, albumIdentifier?, fileName? })",
+        "notes": "Returns { filePath?, identifier?, uri? } (content:// on Android, ph:// on iOS)."
+      },
+      {
+        "previous": "Media.saveVideo({ path, albumIdentifier, fileName })",
+        "capgo": "MediaSaver.saveVideo({ path, albumIdentifier?, fileName? })",
+        "notes": "Saves video to iOS Photos or Android Movies gallery, or downloads on Web."
+      },
+      {
+        "previous": "Media.saveGif({ path, albumIdentifier, fileName })",
+        "capgo": "MediaSaver.saveGif({ path, albumIdentifier?, fileName? })",
+        "notes": "Preserves GIF animation frames natively."
+      },
+      {
+        "previous": "Media.getAlbums() / Media.createAlbum({ name })",
+        "capgo": "MediaSaver.getAlbums() / MediaSaver.createAlbum({ name })",
+        "notes": "createAlbum() returns the existing album if it already exists."
+      },
+      {
+        "previous": "Platform permission checks",
+        "capgo": "MediaSaver.checkPermissions() / requestPermissions()",
+        "notes": "Returns { photos: PermissionState }; Android 10+ Scoped Storage writes need no legacy storage permission."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Ship Media Features Faster",
+      "title": "Push camera & gallery UX updates without store delays",
+      "description": "Bundle @capgo/capacitor-media-saver into your native release, then iterate on export workflows, watermarks, and album UX immediately with Capgo Live Updates.",
+      "primaryLabel": "Explore Capgo Live Updates",
+      "primaryPath": "live-update",
+      "secondaryLabel": "See Capgo Native Build",
+      "secondaryPath": "native-build",
+      "highlights": [
+        "Instant OTA updates for media editors, filters, and export modals",
+        "Repeatable signed iOS and Android builds via Capgo Native Build",
+        "Consistent MPL-2.0 open-source plugin maintenance"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Does @capgo/capacitor-media-saver require WRITE_EXTERNAL_STORAGE on Android 10+?",
+        "answer": "No. On Android 10 (API 29) and newer, it writes through Android Scoped Storage (MediaStore), so saving photos, videos, and GIFs works without legacy external storage permissions."
+      },
+      {
+        "question": "Can I pass a base64 data URI directly to savePhoto()?",
+        "answer": "Yes. savePhoto(), saveVideo(), and saveGif() accept file:// URLs, absolute filesystem paths, Android content:// URIs, data:<mime>;base64,... URIs, and plain base64 strings."
+      },
+      {
+        "question": "What happens if createAlbum() is called with an album name that already exists?",
+        "answer": "It returns the existing MediaAlbum metadata ({ identifier, name }) instead of creating duplicate albums."
+      },
+      {
+        "question": "How does MediaSaver behave on Web?",
+        "answer": "savePhoto(), saveVideo(), and saveGif() trigger a standard browser download with the resolved filename and extension, while getAlbums() returns an empty list."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-oauth",
+    "packageName": "@capgo/capacitor-oauth",
+    "docsSlug": "oauth",
+    "pluginTitle": "OAuth",
+    "metaTitle": "Migrate to @capgo/capacitor-oauth (PKCE & OIDC) | Capgo",
+    "metaDescription": "Replace Ionic Auth Connect (EOL Dec 2027), Capawesome OAuth, or generic-oauth2 with @capgo/capacitor-oauth. Open-source OIDC & PKCE S256 plugin.",
+    "keywords": "capacitor oauth migration, ionic auth connect alternative, generic-oauth2 replacement, capgo capacitor-oauth, capacitor 9 oidc pkce aswebauthenticationsession",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "Migrate to @capgo/capacitor-oauth (OAuth 2.0 & OIDC)",
+    "lead": "Migrate off @ionic-enterprise/auth (Auth Connect EOL December 31, 2027), @capawesome-team/capacitor-oauth, or @capacitor-community/generic-oauth2 to a free, open-source OAuth 2.0 and OIDC plugin with PKCE (S256).",
+    "competitors": [
+      "@ionic-enterprise/auth",
+      "@capawesome-team/capacitor-oauth",
+      "@capacitor-community/generic-oauth2"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License & source access",
+        "capgo": "Free and open-source under MPL-2.0 with full Swift, Kotlin, and TypeScript source on GitHub.",
+        "alternative": "Ionic Auth Connect (EOL Dec 31, 2027) and Capawesome OAuth require paid commercial licenses/tiers; @capacitor-community/generic-oauth2 is MIT."
+      },
+      {
+        "feature": "Native browser sessions",
+        "capgo": "Uses ASWebAuthenticationSession on iOS (with prefersEphemeralWebBrowserSession option) and Android Custom Tabs on Android.",
+        "alternative": "Native session wrappers differ across providers; older community setups can require manual AppAuth dependency maintenance."
+      },
+      {
+        "feature": "OIDC discovery & PKCE (S256)",
+        "capgo": "Built-in discoverConfiguration() for /.well-known/openid-configuration, PKCE S256 enabled by default, plus CSRF state verification.",
+        "alternative": "generic-oauth2 requires manual endpoint configuration per provider; enterprise wrappers hide discovery logic behind closed SDKs."
+      },
+      {
+        "feature": "Token refresh & OIDC logout",
+        "capgo": "First-class authenticate(), refreshToken(), logout() (end_session_endpoint), and discoverConfiguration() methods.",
+        "alternative": "Some community plugins omit standardized OIDC logout or discovery helpers."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with Package.swift (SwiftPM) and .podspec (CocoaPods) support.",
+        "alternative": "Ionic Auth Connect is approaching EOL; community OAuth plugins vary in Capacitor 9 and SwiftPM readiness."
+      },
+      {
+        "feature": "Android AGP 9 & 16 KB page size",
+        "capgo": "Pure Kotlin Android Custom Tabs implementation built for AGP 9 with zero native C/C++ binaries that conflict with 16 KB page checks.",
+        "alternative": "Heavy third-party auth SDK bundles can introduce transitive dependency conflicts on AGP 9."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Full Web Crypto API PKCE (S256) support with configurable popup (webUsePopup: true) or full-page redirect mode.",
+        "alternative": "Enterprise auth plugins often restrict web execution or require separate SPA libraries."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "You only need native Apple, Google, or Facebook sign-in sheets rather than generic OAuth 2.0 / OIDC (Okta, Auth0, Entra ID, Keycloak, Cognito) — use @capgo/capacitor-social-login instead.",
+      "Your identity vendor mandates its own proprietary native SDK for compliance or device attestation hooks."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove the legacy OAuth plugin",
+        "text": "Uninstall @ionic-enterprise/auth, @capawesome-team/capacitor-oauth, or @capacitor-community/generic-oauth2.",
+        "code": "bun remove @ionic-enterprise/auth @capacitor-community/generic-oauth2"
+      },
+      {
+        "name": "Install @capgo/capacitor-oauth",
+        "text": "Install the Capgo OAuth plugin and sync native projects.",
+        "code": "bun add @capgo/capacitor-oauth\nbunx cap sync"
+      },
+      {
+        "name": "Verify redirect URL scheme registration",
+        "text": "Keep your custom redirect URI scheme (for example com.example.app://callback) registered in AndroidManifest.xml and your OAuth provider allowlist."
+      },
+      {
+        "name": "Switch to OAuth.authenticate(), refreshToken(), and logout()",
+        "text": "Pass discoveryUrl (or explicit authorizationBaseUrl and accessTokenEndpoint) with pkceEnabled: true, and store returned tokens in @capgo/capacitor-secure-storage."
+      }
+    ],
+    "beforeCode": "import { GenericOAuth2 } from '@capacitor-community/generic-oauth2';\n\nconst response = await GenericOAuth2.authenticate({\n  authorizationBaseUrl: 'https://issuer.example.com/authorize',\n  accessTokenEndpoint: 'https://issuer.example.com/oauth/token',\n  appId: 'my-client-id',\n  redirectUrl: 'com.example.app://callback',\n  scope: 'openid profile email offline_access',\n  responseType: 'code',\n  pkceEnabled: true,\n});",
+    "afterCode": "import { OAuth } from '@capgo/capacitor-oauth';\n\nconst tokens = await OAuth.authenticate({\n  discoveryUrl: 'https://issuer.example.com/.well-known/openid-configuration',\n  clientId: 'my-client-id',\n  redirectUrl: 'com.example.app://callback',\n  scope: 'openid profile email offline_access',\n  pkceEnabled: true,\n});\n\nconst refreshed = await OAuth.refreshToken({\n  discoveryUrl: 'https://issuer.example.com/.well-known/openid-configuration',\n  clientId: 'my-client-id',\n  refreshToken: tokens.refreshToken!,\n});",
+    "apiMapping": [
+      {
+        "previous": "AuthConnect.login() / GenericOAuth2.authenticate()",
+        "capgo": "OAuth.authenticate(options)",
+        "notes": "Supports discoveryUrl or explicit endpoints, PKCE S256 by default, and returns typed tokens."
+      },
+      {
+        "previous": "appId (generic-oauth2)",
+        "capgo": "clientId",
+        "notes": "Uses standard OAuth 2.0 clientId naming across authenticate, refreshToken, and logout."
+      },
+      {
+        "previous": "AuthConnect.refreshSession() / GenericOAuth2.refreshToken()",
+        "capgo": "OAuth.refreshToken({ refreshToken, clientId, discoveryUrl?, accessTokenEndpoint? })",
+        "notes": "Returns a fresh AuthenticateResult with updated accessToken and optional refreshToken."
+      },
+      {
+        "previous": "AuthConnect.logout() / GenericOAuth2.logout()",
+        "capgo": "OAuth.logout({ discoveryUrl?, endSessionEndpoint?, idTokenHint?, postLogoutRedirectUri? })",
+        "notes": "Opens the OIDC end_session_endpoint in the native auth browser session."
+      },
+      {
+        "previous": "Manual /.well-known fetch",
+        "capgo": "OAuth.discoverConfiguration({ discoveryUrl })",
+        "notes": "Parses issuer, authorizationEndpoint, tokenEndpoint, endSessionEndpoint, userinfoEndpoint, and jwksUri."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Enterprise Auth Migration",
+      "title": "Migrating off Ionic Auth Connect before December 2027?",
+      "description": "Combine @capgo/capacitor-oauth with @capgo/capacitor-secure-storage and @capgo/capacitor-native-biometric, backed by optional Capgo Enterprise support and migration engineering.",
+      "primaryLabel": "Explore Ionic Enterprise replacements",
+      "primaryPath": "ionic-enterprise-plugins",
+      "secondaryLabel": "See Capgo Enterprise",
+      "secondaryPath": "enterprise",
+      "highlights": [
+        "Works with Okta, Auth0, Microsoft Entra ID, AWS Cognito, and Keycloak",
+        "Auditable MPL-2.0 source code with zero per-seat runtime licensing",
+        "Optional enterprise SLA and security migration reviews"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Which OAuth 2.0 and OIDC providers work with @capgo/capacitor-oauth?",
+        "answer": "Any standards-compliant OAuth 2.0 or OpenID Connect provider works, including Auth0, Okta, Microsoft Entra ID (Azure AD), AWS Cognito, Keycloak, Ping Identity, and custom enterprise identity servers."
+      },
+      {
+        "question": "Does @capgo/capacitor-oauth store tokens automatically like Auth Connect?",
+        "answer": "By design, @capgo/capacitor-oauth focuses on authentication, discovery, token exchange, refresh, and logout, returning tokens to your app so you control storage. Pair it with @capgo/capacitor-secure-storage or @capgo/capacitor-native-biometric to persist tokens in iOS Keychain and Android Keystore."
+      },
+      {
+        "question": "Can I suppress the iOS SSO consent prompt?",
+        "answer": "Yes. Pass prefersEphemeralWebBrowserSession: true to OAuth.authenticate() or OAuth.logout() to run ASWebAuthenticationSession in an ephemeral context without sharing Safari cookies."
+      },
+      {
+        "question": "Does PKCE work on Web too?",
+        "answer": "Yes. The web implementation uses the Web Crypto API to generate SHA-256 PKCE challenges and supports both popup (webUsePopup: true) and full-page redirect callbacks."
+      },
+      {
+        "question": "Can I receive only the authorizationCode and exchange it on my backend?",
+        "answer": "Yes. Omit accessTokenEndpoint and discoveryUrl (or supply authorizationBaseUrl alone), and authenticate() resolves with authorizationCode and state so your server can perform the token exchange."
+      }
+    ]
+  },
+  {
+    "slug": "capacitor-ocr",
+    "packageName": "@capgo/capacitor-ocr",
+    "docsSlug": "ocr",
+    "pluginTitle": "OCR",
+    "metaTitle": "@capgo/capacitor-ocr vs ML Kit Text Recognition | Capgo",
+    "metaDescription": "Compare @capgo/capacitor-ocr with @capacitor-mlkit/text-recognition. Offline Apple Vision on iOS, ML Kit on Android, MPL-2.0, and Capacitor 9.",
+    "keywords": "capacitor ocr comparison, capacitor-mlkit text-recognition alternative, capgo capacitor-ocr, offline ocr capacitor 9, apple vision ml kit capacitor",
+    "eyebrow": "Plugin Migration & Comparison",
+    "heading": "@capgo/capacitor-ocr vs ML Kit Text Recognition",
+    "lead": "Compare @capgo/capacitor-ocr with @capacitor-mlkit/text-recognition. Get offline on-device OCR powered by Apple Vision on iOS and Google ML Kit on Android with structured blocks, lines, word elements, and bounding boxes.",
+    "competitors": [
+      "@capacitor-mlkit/text-recognition"
+    ],
+    "comparisonRows": [
+      {
+        "feature": "License",
+        "capgo": "Free and open-source under MPL-2.0.",
+        "alternative": "@capacitor-mlkit/text-recognition is open-source MIT."
+      },
+      {
+        "feature": "iOS OCR engine & app size",
+        "capgo": "Uses Apple Vision (VNRecognizeTextRequest) built into iOS — zero ML Kit iOS pod bloat and native SwiftPM compatibility.",
+        "alternative": "Bundles Google ML Kit Text Recognition pods on iOS, adding binary size and CocoaPods-only constraints."
+      },
+      {
+        "feature": "Android OCR engine & script packs",
+        "capgo": "Uses Google ML Kit on Android with bundled Latin recognition and optional chinese, devanagari, japanese, and korean script packs.",
+        "alternative": "Uses Google ML Kit on Android with similar optional script dependencies."
+      },
+      {
+        "feature": "Capacitor 9, SwiftPM & CocoaPods",
+        "capgo": "Built for Capacitor 9 with both Swift Package Manager (Package.swift) and CocoaPods (.podspec) support.",
+        "alternative": "Google ML Kit iOS dependencies restrict SwiftPM usage on iOS."
+      },
+      {
+        "feature": "Android AGP 9 & 16 KB page size",
+        "capgo": "Built for AGP 9 and modern ML Kit text-recognition artifacts compatible with 16 KB memory page requirements.",
+        "alternative": "Older installations require updating ML Kit native dependencies for 16 KB page alignment."
+      },
+      {
+        "feature": "Machine-readable text & language tuning",
+        "capgo": "Exposes recognitionLevel (accurate/fast), BCP-47 languages, usesLanguageCorrection (disable for MRZ, serials, SKUs), and getSupportedLanguages().",
+        "alternative": "Focuses primarily on ML Kit script selection without Apple Vision language-correction toggles."
+      },
+      {
+        "feature": "Web fallback",
+        "capgo": "Reports isSupported() -> { supported: false } and getSupportedLanguages() -> { languages: [] } cleanly on Web.",
+        "alternative": "Rejects as unimplemented on Web."
+      }
+    ],
+    "whenToKeepAlternative": [
+      "Your app requires identical Google ML Kit model behavior across both iOS and Android rather than Apple Vision on iOS.",
+      "You need browser-side OCR in a web app — pair a WebAssembly OCR library on web when Ocr.isSupported() returns false."
+    ],
+    "migrationSteps": [
+      {
+        "name": "Remove @capacitor-mlkit/text-recognition",
+        "text": "Uninstall the previous ML Kit text recognition package from your app.",
+        "code": "bun remove @capacitor-mlkit/text-recognition"
+      },
+      {
+        "name": "Install @capgo/capacitor-ocr",
+        "text": "Add @capgo/capacitor-ocr and run Capacitor sync to update iOS and Android projects.",
+        "code": "bun add @capgo/capacitor-ocr\nbunx cap sync"
+      },
+      {
+        "name": "Add optional Android script artifacts only if needed",
+        "text": "Latin text recognition works out of the box on Android. If you recognize Chinese, Devanagari, Japanese, or Korean scripts on Android, add the matching optional ML Kit artifact in android/app/build.gradle."
+      },
+      {
+        "name": "Update OCR calls to Ocr.recognizeText()",
+        "text": "Import Ocr from @capgo/capacitor-ocr and pass path or base64 along with optional recognitionLevel, languages, usesLanguageCorrection, or script."
+      }
+    ],
+    "beforeCode": "import { TextRecognition } from '@capacitor-mlkit/text-recognition';\n\nconst result = await TextRecognition.recognizeText({\n  path: photoPath,\n});\nconsole.log(result.text);",
+    "afterCode": "import { Ocr } from '@capgo/capacitor-ocr';\n\nconst result = await Ocr.recognizeText({\n  path: photoPath,\n  recognitionLevel: 'accurate',\n  languages: ['en-US', 'fr-FR'],\n  usesLanguageCorrection: true,\n  script: 'latin',\n});\nconsole.log(result.text, result.blocks.length);",
+    "apiMapping": [
+      {
+        "previous": "TextRecognition.recognizeText({ path })",
+        "capgo": "Ocr.recognizeText({ path?, base64?, recognitionLevel?, languages?, usesLanguageCorrection?, script? })",
+        "notes": "Supports file paths, Android content:// URIs, or base64 strings."
+      },
+      {
+        "previous": "result.text / result.blocks",
+        "capgo": "result.text / result.blocks (with lines, elements, confidence, boundingBox)",
+        "notes": "Normalized top-left image pixel bounding boxes across iOS and Android."
+      },
+      {
+        "previous": "N/A",
+        "capgo": "Ocr.getSupportedLanguages({ recognitionLevel? }?)",
+        "notes": "Lists BCP-47 language codes supported by the on-device recognizer."
+      },
+      {
+        "previous": "N/A",
+        "capgo": "Ocr.isSupported()",
+        "notes": "Returns { supported: true } on iOS/Android and { supported: false } on Web."
+      }
+    ],
+    "nextStepCta": {
+      "eyebrow": "Build & Iterate Faster",
+      "title": "Compile native OCR releases in the cloud & tune parsing over the air",
+      "description": "Use Capgo Native Build to produce signed iOS and Android binaries after adding @capgo/capacitor-ocr, then ship receipt, ID, and SKU parsing logic instantly with Live Updates.",
+      "primaryLabel": "Explore Capgo Native Build",
+      "primaryPath": "native-build",
+      "secondaryLabel": "See Capgo Live Updates",
+      "secondaryPath": "live-update",
+      "highlights": [
+        "Cloud iOS and Android builds with SwiftPM and AGP 9 support",
+        "Push regex, field-extraction, and UI fixes via Live Updates in minutes",
+        "Zero external OCR API costs — all text recognition stays on-device"
+      ]
+    },
+    "faq": [
+      {
+        "question": "Does @capgo/capacitor-ocr send images to a cloud API?",
+        "answer": "No. Recognition runs completely offline on-device using Apple Vision on iOS and Google ML Kit on Android, which keeps latency low and sensitive documents private."
+      },
+      {
+        "question": "How do I scan serial numbers, passport MRZ lines, or SKUs accurately?",
+        "answer": "Set usesLanguageCorrection: false in Ocr.recognizeText() so Apple Vision on iOS does not autocorrect alphanumeric codes into dictionary words."
+      },
+      {
+        "question": "Can I pass a base64 image directly without writing a temporary file?",
+        "answer": "Yes. Pass base64 (with or without a data:image/...;base64, prefix) directly to Ocr.recognizeText(). If both path and base64 are provided, base64 takes precedence."
+      },
+      {
+        "question": "Does it support non-Latin scripts on Android?",
+        "answer": "Yes. Latin is bundled by default, and you can set script to chinese, devanagari, japanese, or korean after adding the matching optional Google ML Kit script dependency to android/app/build.gradle."
+      }
+    ]
+  }
+]

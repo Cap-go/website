@@ -1,0 +1,65 @@
+---
+title: "Capacitor Edge to Edge Plugin — Android 15/16 Safe Area Insets"
+description: "Fix Android 15 and 16 edge-to-edge WebView overlap in Capacitor 9 with native safe-area insets, CSS variables, status bar styling, and live events."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Android 15/16 edge-to-edge handling, cross-platform safe-area CSS variables, and system bar styling for Capacitor 9"
+  image:
+    file: ~public/icons/plugins/edge-to-edge.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/edge-to-edge/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-edge-to-edge/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+Android 15 (API 35) and Android 16 (API 36) enforce edge-to-edge rendering for apps targeting modern SDKs, which causes Capacitor WebView layouts to slide under the status bar, camera cutouts, gesture navigation bar, and software keyboard unless insets are handled natively.
+
+`@capgo/capacitor-edge-to-edge` solves Android edge-to-edge and cross-platform safe areas in one Capacitor 9 plugin:
+
+- **Android 15/16 native insets:** Uses `WindowCompat.setDecorFitsSystemWindows`, `ViewCompat.setOnApplyWindowInsetsListener` (`systemBars() | displayCutout() | ime()`), and `WindowInsetsControllerCompat` with zero deprecated APIs.
+- **Cross-platform CSS variables:** Injects `--safe-area-inset-top`, `--safe-area-inset-right`, `--safe-area-inset-bottom`, and `--safe-area-inset-left` on `:root` in CSS pixels across Android, iOS (Dynamic Island, notches, home indicator), and Web.
+- **Live inset events & system bar styling:** Emits `insetsChanged` on rotation, split-screen resize, or keyboard changes, and controls backdrop color plus light/dark status and navigation bar icons.
+
+> Migrating from `@capawesome/capacitor-android-edge-to-edge-support` or `@capacitor-community/safe-area`? See the [Migration & Comparison Guide](/migrate/capacitor-edge-to-edge/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| Android | Yes | `WindowCompat` + `WindowInsetsCompat` (`systemBars`, `displayCutout`, `ime`), optional WebView margins (`applyMargins`) |
+| iOS | Yes | Reads `UIWindow.safeAreaInsets` (Dynamic Island, notch, home indicator), injects CSS variables, sets backdrop & status bar style |
+| Web | Yes | Mirrors computed `env(safe-area-inset-*)` to `--safe-area-inset-*`, reacts to viewport resize/orientation |
+
+## Configuration Options (`capacitor.config.ts`)
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `backgroundColor` | `string` | `'#FFFFFF'` | Backdrop color behind system bars and WebView (`#RRGGBB` or `#AARRGGBB`). |
+| `injectCssVariables` | `boolean` | `true` | Inject `--safe-area-inset-*` CSS variables on `:root` whenever insets update. |
+| `applyMargins` | `boolean` | `true` | Android only: apply safe-area margins around the WebView container so content does not overlap system bars or the keyboard. |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `enable()` | Enable edge-to-edge handling, apply configured margins and backdrop color, and inject `--safe-area-inset-*` CSS variables. |
+| `disable()` | Disable edge-to-edge margin and backdrop overrides and clear plugin-injected inline `--safe-area-inset-*` CSS variables. |
+| `getInsets()` | Return current safe-area insets `{ top, right, bottom, left }` in CSS pixels (dp on Android, points on iOS). |
+| `setBackgroundColor(options)` | Set the backdrop color behind system bars and WebView (`#RRGGBB` or `#AARRGGBB`). |
+| `setStatusBarStyle(options)` | Set status bar icon/text appearance to `'light'` (for dark backgrounds) or `'dark'` (for light backgrounds). |
+| `setNavigationBarStyle(options)` | Set Android navigation bar icon appearance (`'light'` or `'dark'`); clean no-op on iOS and Web. |
+| `addListener('insetsChanged', fn)` | Listen for live `SafeAreaInsets` updates on rotation, split-screen resize, or keyboard changes. |
+| `removeAllListeners()` | Remove all registered listeners for this plugin. |
+| `getPluginVersion()` | Return the native or web plugin implementation version string. |
