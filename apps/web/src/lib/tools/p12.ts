@@ -257,10 +257,19 @@ export async function repackLegacyP12(p12Bytes: Uint8Array, currentPassword: str
     throw new P12ConversionError('The source .p12 must contain both a private key and at least one certificate to repack.')
   }
 
-  const leaf = certs[0]
+  const matchingIndex = certs.findIndex((cert: any) => {
+    const pub = cert?.publicKey
+    return Boolean(pub?.n && pub?.e && privateKey?.n && privateKey?.e && pub.n.equals(privateKey.n) && pub.e.equals(privateKey.e))
+  })
+  if (matchingIndex === -1 && privateKey?.n && privateKey?.e) {
+    throw new P12ConversionError('None of the certificates in this .p12 archive match its private key.')
+  }
+  const leafIndex = matchingIndex >= 0 ? matchingIndex : 0
+  const leaf = certs[leafIndex]
+  const orderedCerts = [leaf, ...certs.filter((_: any, index: number) => index !== leafIndex)]
   const commonName = getSubjectField(leaf, 'CN') || 'Apple certificate'
   const teamId = getSubjectField(leaf, 'OU')
-  const repackedAsn1 = forge.pkcs12.toPkcs12Asn1(privateKey, certs, newPassword, {
+  const repackedAsn1 = forge.pkcs12.toPkcs12Asn1(privateKey, orderedCerts, newPassword, {
     algorithm: '3des',
     friendlyName: commonName,
     generateLocalKeyId: true,

@@ -416,9 +416,28 @@ describe('privacyManifest.ts', () => {
 
     const result = validatePrivacyManifestXml(invalidXml)
     expect(result.valid).toBe(false)
-    expect(result.errors.some((e) => e.includes('NSPrivacyCollectedDataTypes'))).toBe(true)
     expect(result.errors.some((e) => e.includes('INVALID.9'))).toBe(true)
     expect(result.warnings.some((w) => w.includes('NSPrivacyTrackingDomains'))).toBe(true)
+
+    const minimalApiOnlyXml = `<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+    <dict>
+      <key>NSPrivacyAccessedAPIType</key>
+      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key>
+      <array>
+        <string>CA92.1</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>`
+    const minimalResult = validatePrivacyManifestXml(minimalApiOnlyXml)
+    expect(minimalResult.valid).toBe(true)
+    expect(minimalResult.errors).toEqual([])
   })
 
   it('rejects malformed XML with unclosed tags and places XML declaration first in entitlements', () => {

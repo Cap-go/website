@@ -389,12 +389,9 @@ export function validatePrivacyManifestXml(xml: string): PrivacyManifestValidati
 
   const dict = parsed as Record<string, unknown>
 
-  const requiredKeys = ['NSPrivacyTracking', 'NSPrivacyTrackingDomains', 'NSPrivacyCollectedDataTypes', 'NSPrivacyAccessedAPITypes'] as const
-
-  for (const key of requiredKeys) {
-    if (!(key in dict)) {
-      errors.push(`Missing required top-level key "${key}".`)
-    }
+  const knownKeys = ['NSPrivacyTracking', 'NSPrivacyTrackingDomains', 'NSPrivacyCollectedDataTypes', 'NSPrivacyAccessedAPITypes'] as const
+  if (!knownKeys.some((key) => key in dict)) {
+    errors.push('Manifest does not declare any Apple privacy keys (NSPrivacyAccessedAPITypes, NSPrivacyTracking, NSPrivacyTrackingDomains, or NSPrivacyCollectedDataTypes).')
   }
 
   let tracking: boolean | null = null

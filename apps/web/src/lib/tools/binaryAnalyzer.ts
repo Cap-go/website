@@ -495,6 +495,7 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
     const permissions = new Set<string>()
 
     let offset = headerSize
+    let sawStartElement = false
     while (offset + 8 <= bytes.length) {
       const chunkType = view.getUint16(offset, true)
       const chunkHeaderSize = view.getUint16(offset + 2, true)
@@ -525,6 +526,7 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
 
       // RES_XML_START_ELEMENT_TYPE = 0x0102
       if (chunkType === 0x0102 && offset + 36 <= bytes.length) {
+        sawStartElement = true
         const elemNameIdx = view.getInt32(offset + 20, true)
         const attrStart = view.getUint16(offset + 24, true)
         const attrSize = view.getUint16(offset + 26, true)
@@ -568,10 +570,12 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
       offset += chunkSize
     }
 
-    // Supplement permissions from string pool if attribute parsing missed any
-    for (const s of strings) {
-      if (s.startsWith('android.permission.') || s.startsWith('com.google.android.gms.permission.')) {
-        permissions.add(s)
+    // Only fall back to scanning string-pool entries when no XML element chunks were present
+    if (!sawStartElement) {
+      for (const s of strings) {
+        if (s.startsWith('android.permission.') || s.startsWith('com.google.android.gms.permission.')) {
+          permissions.add(s)
+        }
       }
     }
 
