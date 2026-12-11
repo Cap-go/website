@@ -11,7 +11,7 @@ import entityTypeImage from './ios-assets/entity-type.png';
 import startEnrollmentImage from './ios-assets/start-enrollment.png';
 import webEnrollmentImage from './ios-assets/web-enrollment.png';
 
-Build and submit iOS apps to TestFlight and the App Store using Capgo's dedicated Mac infrastructure.
+Build iOS apps in the cloud with Capgo's dedicated Mac infrastructure — test on your own iPhone with a free Apple ID or ship to TestFlight and the App Store.
 
 ## What you will learn
 
@@ -22,8 +22,9 @@ Build and submit iOS apps to TestFlight and the App Store using Capgo's dedicate
 
  - A Capgo account (a free trial is enough to get started)
  - Your app already registered in Capgo (run `bunx @capgo/cli@latest app add` if not)
- - No Mac required: Capgo Build compiles and signs your iOS app in the cloud, so you can run this from macOS, Windows, or Linux
- - Valid Apple Developer account ($99/year) (You must have admin or owner rights on the Apple Developer account)
+ - No Mac required: Capgo Build compiles your iOS app in the cloud, so you can run this from macOS, Windows, or Linux
+ - **For personal iPhone testing**: a **free Apple ID** is enough — use [unsigned cloud builds + local re-signing](#test-on-your-iphone-with-a-free-apple-id) (no $99/yr Apple Developer account)
+ - **For TestFlight, App Store, or Ad Hoc OTA links**: a paid Apple Developer Program account ($99/year) with admin or owner rights
  - Your app must build successfully (in Xcode locally, or with Capgo Build)
  - A Capacitor app
  - A configured icon for the app. Apps without an icon cannot be uploaded to the App Store.
@@ -31,6 +32,75 @@ Build and submit iOS apps to TestFlight and the App Store using Capgo's dedicate
  :::note
  I will use the following app for the tutorial: https://github.com/Cap-go/capgo-native-build-tutorial-app
  :::
+
+## Test on your iPhone with a free Apple ID
+
+You do **not** need a paid $99/yr Apple Developer Program account or a Mac just to test your Capacitor app on your own iPhone. Capgo can compile an unsigned `arm64` IPA in the cloud with **zero signing credentials**, and the Capgo CLI re-signs and installs it onto your iPhone over USB or Wi-Fi using a free Apple ID directly from **macOS, Linux, or Windows**.
+
+<Aside type="caution" title="Your Apple ID stays strictly local">
+Your Apple ID email, password, and 2FA code are handled **only on your computer** by the open-source `@capgo/cli-ios-resign-*` helper and are **never sent to Capgo servers** or saved to disk. Capgo only stores non-secret 7-day renewal metadata locally in `~/.capgo-credentials/ios-free-installs.json` (mode `0600`).
+</Aside>
+
+### 1. Prepare your computer and iPhone
+
+- **macOS**: Plug your iPhone in via USB and tap **Trust This Computer** (`usbmuxd` is built in).
+- **Linux**: Make sure `usbmuxd` is installed and running (`sudo systemctl enable --now usbmuxd`). On headless Linux machines or containers without a desktop keyring daemon, pass `--storage-dir <path>` to store generated development certificate state on disk.
+- **Windows**: Install the **Apple Devices** app (Microsoft Store) or **iTunes** so Apple Mobile Device USB drivers are available.
+- **iPhone**: Enable **Developer Mode** (`Settings → Privacy & Security → Developer Mode`). After the first install, trust your Apple ID certificate in `Settings → General → VPN & Device Management`.
+
+Verify your connected iPhone is detected:
+
+```bash
+npx @capgo/cli@latest build ios devices
+```
+
+<Aside type="tip" title="Open-source re-signing helper">
+The CLI automatically resolves the native `@capgo/cli-ios-resign-<platform>-<arch>` helper when installed globally or as an optional dependency. If you run via `npx` and want to pre-install the helper once, install the package for your OS and CPU:
+
+| Platform | Package |
+| --- | --- |
+| macOS (Apple Silicon) | `@capgo/cli-ios-resign-darwin-arm64` |
+| macOS (Intel) | `@capgo/cli-ios-resign-darwin-x64` |
+| Linux (x64) | `@capgo/cli-ios-resign-linux-x64` |
+| Linux (ARM64) | `@capgo/cli-ios-resign-linux-arm64` |
+| Windows (x64) | `@capgo/cli-ios-resign-win32-x64` |
+</Aside>
+
+### 2. Build unsigned in the cloud and install on your iPhone
+
+Run a single command — no `.p12`, `.mobileprovision`, or App Store Connect API key needed:
+
+```bash
+npx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install
+```
+
+If multiple iPhones are connected, pass `--udid <UDID>` (from `build ios devices`).
+
+To download and install a previously completed unsigned cloud build later, or to re-sign a local IPA without installing:
+
+```bash
+# Install from a finished unsigned cloud build job
+npx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
+
+# Re-sign an unsigned IPA locally and save the signed IPA to disk
+npx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa
+```
+
+### 3. Renewing 7-day free signatures
+
+Apple limits free Personal Team signatures to **7 days**, **3 active sideloaded apps** per iPhone, and **10 App IDs per 7 days**. Check remaining validity and renew over USB or Wi-Fi anytime:
+
+```bash
+# Check expiration dates of tracked free-Apple-ID installs
+npx @capgo/cli@latest build ios refresh --list
+
+# Re-sign and re-install apps expiring within 48 hours (or pass --all)
+npx @capgo/cli@latest build ios refresh
+```
+
+<Aside type="note" title="When you need a paid Apple Developer account ($99/yr)">
+Unsigned builds cannot be uploaded to TestFlight, submitted to the App Store, or distributed via Ad Hoc OTA install links (install-link requests intentionally return `409 unsigned_ios_build`). Upgrade to a paid Apple Developer Program membership and switch to `--ios-distribution app_store` or `ad_hoc` when you are ready to share with external testers or publish.
+</Aside>
 
 ## Before you start in Apple's portals
 
@@ -646,7 +716,7 @@ This requires App Store Connect API key credentials (`APPLE_KEY_ID`, `APPLE_ISSU
 By default, Capgo builds iOS apps for App Store distribution (TestFlight + App Store). If you need ad-hoc builds instead (for internal testing or CI artifact collection), you can use the `--ios-distribution` flag.
 
 <Aside type="note">
-Ad-hoc distribution is **not** the same as Enterprise (In-House) distribution. Enterprise distribution requires a separate Apple Developer Enterprise account and uses different provisioning profiles. Capgo currently supports `app_store` and `ad_hoc` modes only.
+Ad-hoc distribution is **not** the same as Enterprise (In-House) distribution. Enterprise distribution requires a separate Apple Developer Enterprise account and uses different provisioning profiles. Capgo supports `app_store`, `ad_hoc`, and `unsigned` modes — use `unsigned` for [personal iPhone testing with a free Apple ID](#test-on-your-iphone-with-a-free-apple-id).
 </Aside>
 
 <Aside type="tip" title="No computer?">

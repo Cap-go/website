@@ -12,7 +12,7 @@ Capgo Build is a cloud-based native app compilation service for Capacitor apps. 
 
 ## Production availability and AI workflows
 
-**Capgo Build is generally available for production iOS and Android releases.** One CLI covers **2 native platforms** from Windows, Linux, macOS, or CI. Build minutes are included in Capgo plans; extra minutes use prepaid credits. See [current pricing](/pricing/) for allowances and rates. Apple and Google developer accounts, signing permissions, and store review requirements still apply.
+**Capgo Build is generally available for production iOS and Android releases.** One CLI covers **2 native platforms** from Windows, Linux, macOS, or CI. Build minutes are included in Capgo plans; extra minutes use prepaid credits. See [current pricing](/pricing/) for allowances and rates. To test on your own iPhone without a paid $99/yr Apple Developer account, run an [unsigned iOS build with a free Apple ID](/docs/builder/ios/#test-on-your-iphone-with-a-free-apple-id); paid Apple and Google developer accounts, signing permissions, and store review requirements apply for TestFlight, App Store, and Google Play publishing.
 
 Use Capgo MCP with Codex, Claude Code, Cursor, or another MCP client to guide signing setup, request builds, inspect status, and diagnose logs. Start the [local MCP](/docs/cli/reference/mcp/) with `npx @capgo/cli@latest mcp`; for first-time signing setup, use `start_capgo_builder_onboarding` and follow its instructions. The [hosted MCP](/docs/ai/mcp/) supports preparing a build, uploading the native archive, starting the build, and reading status and logs. Never put signing secrets in chat.
 
@@ -40,7 +40,7 @@ Capgo Build compiles the **native parts** of your Capacitor app in the cloud:
     Build on the same M4 fleet, with Android Studio 2025 available.
   </Card>
   <Card title="Automatic Code Signing" icon="approve-check">
-    Certificates, provisioning profiles, and keystores are all handled for you.
+    Certificates, provisioning profiles, and keystores are handled for you — or build unsigned iOS IPAs and re-sign locally with a free Apple ID for personal iPhone testing.
   </Card>
   <Card title="Direct Store Submission" icon="rocket">
     Signed apps upload straight to App Store Connect and Google Play.

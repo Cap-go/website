@@ -115,7 +115,9 @@ npx @capgo/cli@latest build request com.example.app --platform ios --path .
 | **--ios-scheme** | <code>string</code> | iOS: Xcode scheme to build (default: App) |
 | **--ios-target** | <code>string</code> | iOS: Xcode target for reading build settings (default: same as scheme) |
 | **--xcode-version** | <code>string</code> | iOS: build on a machine with this Xcode version (e.g. 26, 26.0.1, 27). A major version accepts any minor. Default: any machine. Precedence: CLI > env (CAPGO_IOS_XCODE_VERSION) > saved credentials |
-| **--ios-distribution** | <code>string</code> | iOS: Distribution mode |
+| **--ios-distribution** | <code>string</code> | iOS: Distribution mode (`app_store`, `ad_hoc`, or `unsigned`). `unsigned` compiles an unsigned IPA with no Apple Developer account so you can re-sign and install locally with a free Apple ID (`build ios install`) |
+| **--install** | <code>boolean</code> | iOS (`--ios-distribution unsigned`): after the cloud build finishes, download the unsigned IPA, re-sign locally with a free or paid Apple ID, and install onto a connected iPhone over USB or Wi-Fi |
+| **--udid** | <code>string</code> | iOS (with `--install`): target iPhone UDID when multiple devices are connected |
 | **--ios-provisioning-profile** | <code>string</code> | iOS: Provisioning profile path or bundleId=path mapping (repeatable) |
 | **--android-keystore-file** | <code>string</code> | Android: Base64-encoded keystore file |
 | **--keystore-key-alias** | <code>string</code> | Android: Keystore key alias |
@@ -230,6 +232,117 @@ Examples:
 | **--field** | <code>string</code> | Print a single field (one of: jobId, appId, platform, buildMode, status, outputUrl, qrCodeAscii, qrCodePngPath, finishedAt, schemaVersion) |
 | **--qr** | <code>boolean</code> | Print the rendered ASCII QR code (shortcut for --field qrCodeAscii) |
 
+### <a id="build-ios"></a> 📱 **Ios**
+
+Local iOS IPA re-signing and USB/Wi-Fi device installation using a free or paid Apple ID from macOS, Linux, or Windows. Your Apple ID credentials stay strictly on your machine and are never sent to Capgo servers. Free Apple ID signatures last 7 days (up to 3 active sideloaded apps per iPhone); renew anytime with `build ios refresh`. See the [Free Apple ID iOS guide](/docs/builder/ios/#test-on-your-iphone-with-a-free-apple-id).
+
+#### <a id="build-ios-devices"></a> 🔹 **Devices**
+
+```bash
+npx @capgo/cli@latest build ios devices
+```
+
+List iOS devices visible to this machine over USB or Wi-Fi syncing (`usbmuxd`).
+
+**Options:**
+
+| Param | Type | Description |
+| --- | --- | --- |
+| **-j, --json** | <code>boolean</code> | Output JSON |
+
+#### <a id="build-ios-install"></a> 🔹 **Install**
+
+```bash
+npx @capgo/cli@latest build ios install [ipaPath]
+```
+
+Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID (free Personal Team or paid Apple Developer account) and install it onto a connected iPhone over USB or Wi-Fi.
+
+**Examples:**
+
+```bash
+# Install from a Capgo unsigned cloud build job
+npx @capgo/cli@latest build ios install --job <jobId> --app-id com.example.app
+
+# Install a local .ipa file
+npx @capgo/cli@latest build ios install ./App.ipa --apple-id you@icloud.com
+```
+
+**Options:**
+
+| Param | Type | Description |
+| --- | --- | --- |
+| **--job** | <code>string</code> | Download the unsigned IPA from a finished Capgo cloud build job |
+| **--app-id** | <code>string</code> | Capgo app ID (used with `--job`; defaults to `capacitor.config`) |
+| **--apple-id** | <code>string</code> | Apple ID email (free or paid; stays strictly local, never sent to Capgo) |
+| **--udid** | <code>string</code> | Target iPhone UDID (optional when one device is connected) |
+| **--team-id** | <code>string</code> | Apple team ID when the Apple ID belongs to multiple teams |
+| **--anisette-url** | <code>string</code> | Custom Anisette v3 server URL |
+| **--storage-dir** | <code>string</code> | Store generated development certificate state in a directory instead of the OS keyring (useful on headless Linux) |
+| **--revoke-oldest-cert** | <code>boolean</code> | Automatically revoke the oldest development certificate if Apple's certificate limit is reached |
+| **--no-cache-ipa** | <code>boolean</code> | Do not keep a local copy of the downloaded unsigned IPA for 7-day refresh |
+| **-a, --apikey** | <code>string</code> | API key to link to your account |
+| **--api-host** | <code>string</code> | Custom Capgo API host URL |
+| **-j, --json** | <code>boolean</code> | Output JSON |
+
+#### <a id="build-ios-resign"></a> 🔹 **Resign**
+
+```bash
+npx @capgo/cli@latest build ios resign <ipaPath> --output <file>
+```
+
+Re-sign an unsigned or existing iOS `.ipa` locally using your Apple ID and write the signed `.ipa` to disk without installing.
+
+**Example:**
+
+```bash
+npx @capgo/cli@latest build ios resign ./unsigned.ipa --output ./signed.ipa --apple-id you@icloud.com
+```
+
+**Options:**
+
+| Param | Type | Description |
+| --- | --- | --- |
+| **-o, --output** | <code>string</code> | Destination path for the re-signed `.ipa` archive (required) |
+| **--apple-id** | <code>string</code> | Apple ID email (free or paid; stays strictly local, never sent to Capgo) |
+| **--udid** | <code>string</code> | Optional device UDID to register on the provisioning profile |
+| **--device-name** | <code>string</code> | Optional device name used when registering `--udid` |
+| **--team-id** | <code>string</code> | Apple team ID when the Apple ID belongs to multiple teams |
+| **--anisette-url** | <code>string</code> | Custom Anisette v3 server URL |
+| **--storage-dir** | <code>string</code> | Store generated development certificate state in a directory instead of the OS keyring |
+| **--revoke-oldest-cert** | <code>boolean</code> | Automatically revoke the oldest development certificate if Apple's certificate limit is reached |
+| **-j, --json** | <code>boolean</code> | Output JSON |
+
+#### <a id="build-ios-refresh"></a> 🔹 **Refresh**
+
+```bash
+npx @capgo/cli@latest build ios refresh
+```
+
+List tracked free-Apple-ID iOS installs on this machine and re-sign + re-install apps expiring within 48 hours (or all tracked apps with `--all`) over USB or Wi-Fi.
+
+**Examples:**
+
+```bash
+npx @capgo/cli@latest build ios refresh --list
+npx @capgo/cli@latest build ios refresh
+npx @capgo/cli@latest build ios refresh --bundle-id com.example.app
+```
+
+**Options:**
+
+| Param | Type | Description |
+| --- | --- | --- |
+| **--list** | <code>boolean</code> | List tracked free-Apple-ID installs and their remaining validity without re-signing |
+| **--all** | <code>boolean</code> | Re-sign and re-install all tracked apps regardless of remaining validity |
+| **--bundle-id** | <code>string</code> | Refresh only the app matching this bundle ID |
+| **--udid** | <code>string</code> | Refresh only apps installed on this iPhone UDID |
+| **--apple-id** | <code>string</code> | Override the Apple ID email used for renewal |
+| **--team-id** | <code>string</code> | Override the Apple team ID |
+| **--anisette-url** | <code>string</code> | Custom Anisette v3 server URL |
+| **--storage-dir** | <code>string</code> | Store generated development certificate state in a directory instead of the OS keyring |
+| **--revoke-oldest-cert** | <code>boolean</code> | Automatically revoke the oldest development certificate if Apple's certificate limit is reached |
+
 ### <a id="build-credentials"></a> 🔹 **Credentials**
 
 Manage build credentials stored locally on your machine.
@@ -324,7 +437,7 @@ iOS Example:
 | **--apple-key-id** | <code>string</code> | iOS: App Store Connect API Key ID |
 | **--apple-issuer-id** | <code>string</code> | iOS: App Store Connect Issuer ID |
 | **--apple-team-id** | <code>string</code> | iOS: App Store Connect Team ID |
-| **--ios-distribution** | <code>string</code> | iOS: Distribution mode |
+| **--ios-distribution** | <code>string</code> | iOS: Distribution mode (`app_store` or `ad_hoc`) |
 | **--apple-id** | <code>string</code> | iOS: Apple ID email for app-specific password uploads (alternative to App Store Connect API key) |
 | **--apple-app-specific-password** | <code>string</code> | iOS: App-specific password (xxxx-xxxx-xxxx-xxxx) for TestFlight uploads |
 | **--apple-app-id** | <code>string</code> | iOS: Numeric App Store Connect app id (required together with --apple-id and --apple-app-specific-password) |
@@ -416,7 +529,7 @@ Examples:
 | **--apple-id** | <code>string</code> | iOS: Apple ID email for app-specific password uploads (alternative to App Store Connect API key) |
 | **--apple-app-specific-password** | <code>string</code> | iOS: App-specific password (xxxx-xxxx-xxxx-xxxx) for TestFlight uploads |
 | **--apple-app-id** | <code>string</code> | iOS: Numeric App Store Connect app id (required together with --apple-id and --apple-app-specific-password) |
-| **--ios-distribution** | <code>string</code> | iOS: Distribution mode |
+| **--ios-distribution** | <code>string</code> | iOS: Distribution mode (`app_store` or `ad_hoc`) |
 | **--keystore** | <code>string</code> | Path to keystore file (.keystore or .jks) |
 | **--keystore-alias** | <code>string</code> | Keystore key alias |
 | **--keystore-key-password** | <code>string</code> | Keystore key password |
