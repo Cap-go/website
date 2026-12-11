@@ -75,7 +75,7 @@ All three fields are required together. The numeric `APPLE_APP_ID` (found in App
 |----------|-------------|----------------|---------|-------------|
 | `--ios-scheme <scheme>` | `CAPGO_IOS_SCHEME` | `CAPGO_IOS_SCHEME` | `App` | Xcode scheme to build |
 | `--ios-target <target>` | `CAPGO_IOS_TARGET` | `CAPGO_IOS_TARGET` | `App` | Xcode target for reading build settings |
-| `--ios-distribution <mode>` | `CAPGO_IOS_DISTRIBUTION` | `CAPGO_IOS_DISTRIBUTION` | `app_store` | Distribution mode: `app_store` or `ad_hoc` |
+| `--ios-distribution <mode>` | `CAPGO_IOS_DISTRIBUTION` | `CAPGO_IOS_DISTRIBUTION` | `app_store` | Distribution mode: `app_store`, `ad_hoc`, or `unsigned` ([free Apple ID local re-sign](/docs/builder/ios/#test-on-your-iphone-with-a-free-apple-id); CLI/env only, not stored in credentials) |
 | `--xcode-version <version>` | `CAPGO_IOS_XCODE_VERSION` | `CAPGO_IOS_XCODE_VERSION` | any | Build with this Xcode version, e.g. `26`, `26.0.1` or `27`. A major version accepts any minor. The build fails fast and lists the available versions when none matches. |
 
 ### Xcode 27
