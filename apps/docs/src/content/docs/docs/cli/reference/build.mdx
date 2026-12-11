@@ -14,11 +14,13 @@ Capgo Build is generally available for production iOS and Android Capacitor rele
 
 Build minutes are included in Capgo plans; extra minutes use prepaid credits. See [current pricing](/pricing/), [measured build performance](/builder-data/), and [setup requirements](/docs/builder/). Use local or CI signing credentials, or explicitly save encrypted app credentials for hosted MCP workflows. Build outputs can optionally be uploaded with time-limited download links.
 
-### Save credentials first
+### Save credentials first (signed builds)
+
+For signed builds (`app_store`, `ad_hoc`, or Android release), save your credentials first (unsigned personal-iPhone builds with `--ios-distribution unsigned` do not need saved signing credentials):
 
 ```bash
-npx @capgo/cli@latest build credentials save --appId YOUR_APP_ID --platform ios
-npx @capgo/cli@latest build credentials save --appId YOUR_APP_ID --platform android
+bunx @capgo/cli@latest build credentials save --appId YOUR_APP_ID --platform ios
+bunx @capgo/cli@latest build credentials save --appId YOUR_APP_ID --platform android
 ```
 
 ### Capture an output URL in CI
@@ -84,10 +86,10 @@ npx @capgo/cli@latest build request
 Request a native build from Capgo Cloud.
 This command will zip your project directory and upload it to Capgo for building.
 The build will be processed and sent directly to app stores.
-Credentials are never stored on Capgo servers; they are deleted after the build. Save them before requesting a build:
+Credentials are never stored on Capgo servers; they are deleted after the build. For signed builds (`app_store`, `ad_hoc`, or Android release), save them before requesting a build (skip this for `--ios-distribution unsigned`):
 
 ```bash
-npx @capgo/cli@latest build credentials save --appId APP_ID --platform ios
+bunx @capgo/cli@latest build credentials save --appId APP_ID --platform ios
 ```
 **Example:**
 

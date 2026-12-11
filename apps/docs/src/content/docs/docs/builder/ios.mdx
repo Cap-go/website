@@ -38,13 +38,13 @@ Build iOS apps in the cloud with Capgo's dedicated Mac infrastructure — test o
 You do **not** need a paid $99/yr Apple Developer Program account or a Mac just to test your Capacitor app on your own iPhone. Capgo can compile an unsigned `arm64` IPA in the cloud with **zero signing credentials**, and the Capgo CLI re-signs and installs it onto your iPhone over USB or Wi-Fi using a free Apple ID directly from **macOS, Linux, or Windows**.
 
 <Aside type="caution" title="Your Apple ID stays strictly local">
-Your Apple ID email, password, and 2FA code are handled **only on your computer** by the open-source `@capgo/cli-ios-resign-*` helper and are **never sent to Capgo servers** or saved to disk. Capgo only stores non-secret 7-day renewal metadata locally in `~/.capgo-credentials/ios-free-installs.json` (mode `0600`).
+Your Apple ID email, password, and 2FA code are handled **only on your computer** by the open-source `@capgo/cli-ios-resign-*` helper and are **never sent to Capgo servers**. Your password and 2FA code are never saved to disk. To support 7-day renewals with `build ios refresh`, Capgo writes local non-secret installation metadata (including your Apple ID email, bundle ID, device UDID, and expiration timestamp) to `~/.capgo-credentials/ios-free-installs.json` (mode `0600`).
 </Aside>
 
 ### 1. Prepare your computer and iPhone
 
 - **macOS**: Plug your iPhone in via USB and tap **Trust This Computer** (`usbmuxd` is built in).
-- **Linux**: Make sure `usbmuxd` is installed and running (`sudo systemctl enable --now usbmuxd`). On headless Linux machines or containers without a desktop keyring daemon, pass `--storage-dir <path>` to store generated development certificate state on disk.
+- **Linux**: Make sure `usbmuxd` is installed and running (`sudo systemctl enable --now usbmuxd`). On headless Linux machines or containers without a desktop keyring daemon, keyring certificate storage fails and blocks re-signing/installation unless you pass `--storage-dir <path>` to `build ios install`, `build ios resign`, or `build ios refresh` to store generated development certificate state on disk (`build request` does not accept `--storage-dir` — run `bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned` first, then `bunx @capgo/cli@latest build ios install --job <jobId> --storage-dir <path>`).
 - **Windows**: Install the **Apple Devices** app (Microsoft Store) or **iTunes** so Apple Mobile Device USB drivers are available.
 - **iPhone**: Enable **Developer Mode** (`Settings → Privacy & Security → Developer Mode`). After the first install, trust your Apple ID certificate in `Settings → General → VPN & Device Management`.
 

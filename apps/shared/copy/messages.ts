@@ -4313,7 +4313,7 @@ const messages = {
     'Export your saved credentials as CI secrets with build credentials manage, set CAPGO_TOKEN, and run build request in GitHub Actions, GitLab CI, or any runner.',
   solutions_build_without_mac_how4_title: 'Run the same command in CI',
   solutions_build_without_mac_how_desc:
-    'You need a Capacitor app and a Capgo account. Test on your own iPhone from Windows or Linux with a free Apple ID (--ios-distribution unsigned --install), or add a paid Apple Developer account ($99/yr) for TestFlight and App Store releases. Every command below is from the Capgo CLI docs.',
+    'You need a Capacitor app and a Capgo account. For personal iPhone testing with a free Apple ID (no signing setup), run bunx @capgo/cli@latest build request --platform ios --ios-distribution unsigned --install (see the iOS build guide below). The steps below cover signed TestFlight and App Store releases with a paid Apple Developer account ($99/yr).',
   solutions_build_without_mac_how_title: 'How Windows and Linux developers ship iOS with Capgo',
   solutions_build_without_mac_lead:
     'Capgo Build compiles and signs your Capacitor iOS app on cloud Mac machines. Run one CLI command from Windows, Linux, or CI, and the signed build uploads to App Store Connect for TestFlight.',
@@ -4336,7 +4336,8 @@ const messages = {
   solutions_build_without_mac_normal_lead:
     'Buying a Mac only solves the hardware part. You still need Apple account setup, signing files, and build tooling that someone keeps working.',
   solutions_build_without_mac_normal_title: 'What a release build needs besides a Mac',
-  solutions_build_without_mac_pain1_desc: "Apple's build tools need macOS. A developer on Windows or Linux cannot compile or sign an iOS build on their own machine.",
+  solutions_build_without_mac_pain1_desc:
+    "Apple's build tools need macOS. A developer on Windows or Linux cannot compile an iOS app or produce conventional App Store / TestFlight release builds on their own machine.",
   solutions_build_without_mac_pain1_title: 'No Mac, no iOS build',
   solutions_build_without_mac_pain2_desc: "Certificates and profiles often sit on one person's Mac. When that person is away or a profile expires, the release waits.",
   solutions_build_without_mac_pain2_title: 'Signing lives on one laptop',
