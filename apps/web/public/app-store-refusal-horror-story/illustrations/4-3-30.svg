@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Batch spam rejections, Mac called duplicate of iOS, concealment over screenshot args, termination flag">
+  <title>Batch spam rejections, Mac called duplicate of iOS, concealment over screenshot args, termination flag</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="20" y="28" width="52" height="64" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <rect x="26" y="34" width="40" height="52" rx="6" fill="#1F2937"/>
+  <text x="28" y="62" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5" font-weight="700">SPAM</text>
+  <rect x="34" y="74" width="52" height="58" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5" opacity="0.9"/>
+  <rect x="48" y="80" width="52" height="58" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5" opacity="0.75"/>
+  <text x="56" y="104" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5" font-weight="700">SPAM</text>
+  <rect x="88" y="36" width="72" height="48" rx="8" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="96" y="44" width="56" height="32" rx="4" fill="#1F2937"/>
+  <text x="104" y="58" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Mac app</text>
+  <path d="M164 60 H188" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="170" y="54" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6">dup?</text>
+  <rect x="192" y="44" width="44" height="72" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <rect x="200" y="52" width="28" height="48" rx="5" fill="#1F2937"/>
+  <text x="198" y="92" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">iOS</text>
+  <rect x="244" y="32" width="60" height="52" rx="8" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="252" y="48" fill="#A3E635" font-family="monospace" font-size="4.5">--shots</text>
+  <rect x="252" y="54" width="44" height="6" rx="2" fill="#374151"/>
+  <rect x="252" y="64" width="36" height="6" rx="2" fill="#374151" opacity="0.6"/>
+  <text x="248" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">launch args</text>
+  <rect x="24" y="118" width="130" height="26" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="34" y="134" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5">concealment cited</text>
+  <rect x="168" y="124" width="56" height="44" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <path d="M180 148 L192 136 L204 148" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
+  <text x="174" y="162" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">30m hold</text>
+  <rect x="232" y="100" width="72" height="36" rx="8" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="240" y="116" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5" font-weight="700">terminate</text>
+  <text x="238" y="128" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">account flag</text>
+  <rect x="40" y="158" width="240" height="30" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="52" y="178" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">all pending submissions at once</text>
+</svg>
