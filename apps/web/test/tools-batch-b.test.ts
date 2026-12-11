@@ -204,6 +204,52 @@ describe('binaryAnalyzer.ts ELF64, plist, AXML, and package inspection', () => {
     expect(nonElf).toEqual({ isElf64: false, minLoadAlign: 0, aligned16Kb: false })
   })
 
+  it('decodes protobuf AAB manifests without dropping 50-byte permission strings or misreporting service attributes', () => {
+    const encoder = new TextEncoder()
+    const encodeVarint = (n: number): number[] => {
+      const out: number[] = []
+      let v = n >>> 0
+      while (v >= 0x80) {
+        out.push((v & 0x7f) | 0x80)
+        v >>>= 7
+      }
+      out.push(v)
+      return out
+    }
+    const fieldBytes = (fieldNumber: number, payload: Uint8Array): Uint8Array => {
+      const tag = encodeVarint((fieldNumber << 3) | 2)
+      const len = encodeVarint(payload.length)
+      const buf = new Uint8Array(tag.length + len.length + payload.length)
+      buf.set(tag, 0)
+      buf.set(len, tag.length)
+      buf.set(payload, tag.length + len.length)
+      return buf
+    }
+    const concat = (...parts: Uint8Array[]): Uint8Array => {
+      const total = parts.reduce((acc, p) => acc + p.length, 0)
+      const out = new Uint8Array(total)
+      let offset = 0
+      for (const p of parts) {
+        out.set(p, offset)
+        offset += p.length
+      }
+      return out
+    }
+    const attr = (name: string, value: string) => concat(fieldBytes(2, encoder.encode(name)), fieldBytes(3, encoder.encode(value)))
+    const elem = (name: string, attrs: Uint8Array[], children: Uint8Array[] = []) =>
+      concat(fieldBytes(3, encoder.encode(name)), ...attrs.map((a) => fieldBytes(4, a)), ...children.map((c) => fieldBytes(5, c)))
+    const node = (elementBytes: Uint8Array) => fieldBytes(1, elementBytes)
+
+    const usesPermNode = node(elem('uses-permission', [attr('name', 'android.permission.READ_MEDIA_VISUAL_USER_SELECTED')]))
+    const serviceNode = node(elem('service', [attr('permission', 'android.permission.BIND_JOB_SERVICE')]))
+    const rootManifest = node(elem('manifest', [attr('package', 'app.capgo.proto'), attr('versionName', '3.2.1')], [usesPermNode, serviceNode]))
+
+    const parsed = parseAndroidBinaryXmlStrings(rootManifest)
+    expect(parsed.packageName).toBe('app.capgo.proto')
+    expect(parsed.versionName).toBe('3.2.1')
+    expect(parsed.permissions).toEqual(['android.permission.READ_MEDIA_VISUAL_USER_SELECTED'])
+  })
+
   it('parses both XML plists and Apple binary bplist00 files', () => {
     const encoder = new TextEncoder()
     const xml = `<?xml version="1.0" encoding="UTF-8"?>

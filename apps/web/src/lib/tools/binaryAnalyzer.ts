@@ -590,7 +590,13 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
     }
   }
 
-  // Protobuf AAB manifest fallback: scan UTF-8 tokens
+  // Protobuf AAB manifest (`aapt.pb.XmlNode`): decode wire-format XML elements and attributes first
+  const protoManifest = parseAndroidProtoManifest(bytes)
+  if (protoManifest) {
+    return protoManifest
+  }
+
+  // Fallback for non-standard/truncated binary payloads: scan UTF-8 tokens
   const tokens = extractReadableStrings(bytes)
   const permissions = tokens.filter((token) => token.startsWith('android.permission.') || token.startsWith('com.google.android.gms.permission.')).sort((a, b) => a.localeCompare(b))
 
@@ -615,6 +621,218 @@ export function parseAndroidBinaryXmlStrings(bytes: Uint8Array): AndroidManifest
     minSdkVersion: null,
     targetSdkVersion: null,
     permissions: [...new Set(permissions)],
+  }
+}
+
+function readProtobufVarint(bytes: Uint8Array, start: number, end: number): { value: number; next: number } | null {
+  let result = 0
+  let shift = 0
+  let offset = start
+  while (offset < end && shift <= 49) {
+    const byte = bytes[offset]
+    offset += 1
+    result += (byte & 0x7f) * 2 ** shift
+    if ((byte & 0x80) === 0) return { value: result, next: offset }
+    shift += 7
+  }
+  return null
+}
+
+function skipProtobufField(bytes: Uint8Array, wireType: number, start: number, end: number): number | null {
+  if (wireType === 0) {
+    const v = readProtobufVarint(bytes, start, end)
+    return v ? v.next : null
+  }
+  if (wireType === 1) return start + 8 <= end ? start + 8 : null
+  if (wireType === 2) {
+    const len = readProtobufVarint(bytes, start, end)
+    if (!len || len.next + len.value > end) return null
+    return len.next + len.value
+  }
+  if (wireType === 5) return start + 4 <= end ? start + 4 : null
+  return null
+}
+
+function decodeProtoPrimitiveInt(bytes: Uint8Array, start: number, end: number): string | null {
+  let offset = start
+  while (offset < end) {
+    const tag = readProtobufVarint(bytes, offset, end)
+    if (!tag) return null
+    const fieldNumber = Math.floor(tag.value / 8)
+    const wireType = tag.value & 7
+    offset = tag.next
+    if (fieldNumber === 5 && wireType === 2) {
+      // Item.prim (Primitive)
+      const len = readProtobufVarint(bytes, offset, end)
+      if (!len || len.next + len.value > end) return null
+      let pOff = len.next
+      const pEnd = len.next + len.value
+      while (pOff < pEnd) {
+        const pTag = readProtobufVarint(bytes, pOff, pEnd)
+        if (!pTag) break
+        const pField = Math.floor(pTag.value / 8)
+        const pWire = pTag.value & 7
+        pOff = pTag.next
+        if ((pField === 5 || pField === 6 || pField === 10 || pField === 11) && pWire === 0) {
+          const val = readProtobufVarint(bytes, pOff, pEnd)
+          if (val) return String(val.value)
+        }
+        const nextP = skipProtobufField(bytes, pWire, pOff, pEnd)
+        if (nextP === null) break
+        pOff = nextP
+      }
+      offset = pEnd
+      continue
+    }
+    const next = skipProtobufField(bytes, wireType, offset, end)
+    if (next === null) return null
+    offset = next
+  }
+  return null
+}
+
+function parseProtoXmlAttribute(bytes: Uint8Array, start: number, end: number, decoder: TextDecoder): { name: string; value: string } | null {
+  let offset = start
+  let name = ''
+  let value = ''
+  let compiledValue: string | null = null
+
+  while (offset < end) {
+    const tag = readProtobufVarint(bytes, offset, end)
+    if (!tag) return null
+    const fieldNumber = Math.floor(tag.value / 8)
+    const wireType = tag.value & 7
+    offset = tag.next
+
+    if (wireType === 2 && (fieldNumber === 2 || fieldNumber === 3 || fieldNumber === 5)) {
+      const len = readProtobufVarint(bytes, offset, end)
+      if (!len || len.next + len.value > end) return null
+      const sliceStart = len.next
+      const sliceEnd = len.next + len.value
+      if (fieldNumber === 2) {
+        name = decoder.decode(bytes.subarray(sliceStart, sliceEnd))
+      } else if (fieldNumber === 3) {
+        value = decoder.decode(bytes.subarray(sliceStart, sliceEnd))
+      } else if (fieldNumber === 5) {
+        compiledValue = decodeProtoPrimitiveInt(bytes, sliceStart, sliceEnd)
+      }
+      offset = sliceEnd
+      continue
+    }
+
+    const next = skipProtobufField(bytes, wireType, offset, end)
+    if (next === null) return null
+    offset = next
+  }
+
+  return name ? { name, value: value || compiledValue || '' } : null
+}
+
+function parseAndroidProtoManifest(bytes: Uint8Array): AndroidManifestInfo | null {
+  const decoder = new TextDecoder('utf-8', { fatal: false })
+  const strings: string[] = []
+  const permissions = new Set<string>()
+  let packageName: string | null = null
+  let versionName: string | null = null
+  let versionCode: string | null = null
+  let minSdkVersion: string | null = null
+  let targetSdkVersion: string | null = null
+  let sawElement = false
+
+  const visitElement = (start: number, end: number, depth: number): boolean => {
+    if (depth > 32) return true
+    let offset = start
+    let elemName = ''
+    const attrs: Array<{ name: string; value: string }> = []
+    const childNodes: Array<[number, number]> = []
+
+    while (offset < end) {
+      const tag = readProtobufVarint(bytes, offset, end)
+      if (!tag) return false
+      const fieldNumber = Math.floor(tag.value / 8)
+      const wireType = tag.value & 7
+      offset = tag.next
+
+      if (wireType === 2 && (fieldNumber === 3 || fieldNumber === 4 || fieldNumber === 5)) {
+        const len = readProtobufVarint(bytes, offset, end)
+        if (!len || len.next + len.value > end) return false
+        const sliceStart = len.next
+        const sliceEnd = len.next + len.value
+        if (fieldNumber === 3) {
+          elemName = decoder.decode(bytes.subarray(sliceStart, sliceEnd))
+        } else if (fieldNumber === 4) {
+          const parsedAttr = parseProtoXmlAttribute(bytes, sliceStart, sliceEnd, decoder)
+          if (parsedAttr) attrs.push(parsedAttr)
+        } else if (fieldNumber === 5) {
+          childNodes.push([sliceStart, sliceEnd])
+        }
+        offset = sliceEnd
+        continue
+      }
+
+      const next = skipProtobufField(bytes, wireType, offset, end)
+      if (next === null) return false
+      offset = next
+    }
+
+    if (elemName) {
+      sawElement = true
+      strings.push(elemName)
+      for (const attr of attrs) {
+        if (attr.value) strings.push(attr.value)
+        if (elemName === 'manifest') {
+          if (attr.name === 'package') packageName = attr.value
+          else if (attr.name === 'versionName') versionName = attr.value
+          else if (attr.name === 'versionCode') versionCode = attr.value
+        } else if (elemName === 'uses-sdk') {
+          if (attr.name === 'minSdkVersion') minSdkVersion = attr.value
+          else if (attr.name === 'targetSdkVersion') targetSdkVersion = attr.value
+        } else if (elemName === 'uses-permission' || elemName === 'uses-permission-sdk-23') {
+          if (attr.name === 'name' && attr.value) permissions.add(attr.value)
+        }
+      }
+    }
+
+    for (const [cStart, cEnd] of childNodes) {
+      if (!visitNode(cStart, cEnd, depth + 1)) return false
+    }
+    return true
+  }
+
+  const visitNode = (start: number, end: number, depth: number): boolean => {
+    let offset = start
+    while (offset < end) {
+      const tag = readProtobufVarint(bytes, offset, end)
+      if (!tag) return false
+      const fieldNumber = Math.floor(tag.value / 8)
+      const wireType = tag.value & 7
+      offset = tag.next
+
+      if (fieldNumber === 1 && wireType === 2) {
+        const len = readProtobufVarint(bytes, offset, end)
+        if (!len || len.next + len.value > end) return false
+        if (!visitElement(len.next, len.next + len.value, depth)) return false
+        offset = len.next + len.value
+        continue
+      }
+
+      const next = skipProtobufField(bytes, wireType, offset, end)
+      if (next === null) return false
+      offset = next
+    }
+    return true
+  }
+
+  if (!visitNode(0, bytes.length, 0) || !sawElement) return null
+
+  return {
+    strings,
+    packageName,
+    versionName,
+    versionCode,
+    minSdkVersion,
+    targetSdkVersion,
+    permissions: [...permissions].sort((a, b) => a.localeCompare(b)),
   }
 }
 
