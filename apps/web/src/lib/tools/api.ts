@@ -417,6 +417,9 @@ function isDisallowedValidationHost(hostname: string): boolean {
 function normalizeValidationDomain(raw: string): string {
   const trimmed = raw.trim()
   if (!trimmed) throw new ToolInputError('Enter a domain name such as example.com.')
+  if ((/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) || /^(?:javascript|data|mailto|tel|file):/i.test(trimmed)) {
+    throw new ToolInputError('Only HTTPS domains can be validated for Universal Links and App Links.')
+  }
   const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
   let parsed: URL
   try {
@@ -466,6 +469,9 @@ async function readBoundedResponseText(response: Response, maxBytes: number): Pr
     text += decoder.decode()
     return { status: 'ok', text }
   } catch {
+    try {
+      await reader.cancel()
+    } catch {}
     return { status: 'error' }
   } finally {
     reader.releaseLock()
@@ -484,9 +490,9 @@ async function probeWellKnownEndpoint(url: string): Promise<{
 }> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 8000)
+  let currentUrl = url
+  let redirected = false
   try {
-    let currentUrl = url
-    let redirected = false
     for (let hop = 0; hop < 4; hop += 1) {
       const response = await fetch(currentUrl, {
         method: 'GET',
@@ -499,6 +505,9 @@ async function probeWellKnownEndpoint(url: string): Promise<{
       })
 
       if (response.status >= 300 && response.status < 400) {
+        try {
+          await response.body?.cancel()
+        } catch {}
         const location = response.headers.get('location')
         if (!location) {
           return {
@@ -512,7 +521,21 @@ async function probeWellKnownEndpoint(url: string): Promise<{
             error: 'Received a redirect without a Location header.',
           }
         }
-        const nextUrl = new URL(location, currentUrl)
+        let nextUrl: URL
+        try {
+          nextUrl = new URL(location, currentUrl)
+        } catch {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected: true,
+            finalUrl: currentUrl,
+            contentType: response.headers.get('content-type') || '',
+            body: null,
+            error: 'Received a redirect with an invalid Location header.',
+          }
+        }
         if (nextUrl.protocol !== 'https:' || nextUrl.port || isDisallowedValidationHost(nextUrl.hostname)) {
           return {
             url,
@@ -578,15 +601,20 @@ async function probeWellKnownEndpoint(url: string): Promise<{
       error: 'Too many redirects (more than 3 hops). Apple and Google require direct HTTPS delivery without redirect chains.',
     }
   } catch (error) {
+    const isTimeout = controller.signal.aborted || (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError'))
     return {
       url,
       ok: false,
       status: 0,
-      redirected: false,
-      finalUrl: url,
+      redirected,
+      finalUrl: currentUrl,
       contentType: '',
       body: null,
-      error: error instanceof Error ? error.message : 'Network request failed.',
+      error: isTimeout
+        ? 'Timed out after 8 seconds waiting for the remote server.'
+        : error instanceof Error
+          ? error.message
+          : 'Network request failed.',
     }
   } finally {
     clearTimeout(timeout)
