@@ -278,6 +278,12 @@ describe('binaryAnalyzer.ts ELF64, plist, AXML, and package inspection', () => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
+  <key>UIBackgroundModes</key>
+  <array />
+  <key>UIApplicationSupportsIndirectInputEvents</key>
+  <true />
+  <key>EmptyDict</key>
+  <dict />
   <key>CFBundleIdentifier</key>
   <string>app.capgo.iosdemo</string>
   <key>CFBundleShortVersionString</key>
@@ -292,6 +298,9 @@ describe('binaryAnalyzer.ts ELF64, plist, AXML, and package inspection', () => {
 </plist>`
 
     const parsedXml = parseBinaryPlist(encoder.encode(xml))
+    expect(parsedXml.UIBackgroundModes).toEqual([])
+    expect(parsedXml.UIApplicationSupportsIndirectInputEvents).toBe(true)
+    expect(parsedXml.EmptyDict).toEqual({})
     expect(parsedXml.CFBundleIdentifier).toBe('app.capgo.iosdemo')
     expect(parsedXml.CFBundleShortVersionString).toBe('3.2.1')
     expect(parsedXml.NSCameraUsageDescription).toBe('Scan QR codes with your camera.')

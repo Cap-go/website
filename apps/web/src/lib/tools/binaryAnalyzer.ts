@@ -131,7 +131,7 @@ function parseXmlPlist(xmlText: string): Record<string, PlistValue> {
     .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')
 
-  const tagRegex = /<\/?([A-Za-z0-9:_-]+)(?:\s[^>]*)?\s*(\/?)>/g
+  const tagRegex = /<\/?([A-Za-z0-9:_-]+)(?:\s[^<>]*?)?\s*(\/?)>/g
   interface Token {
     type: 'open' | 'close' | 'self'
     name: string
@@ -144,7 +144,7 @@ function parseXmlPlist(xmlText: string): Record<string, PlistValue> {
     const raw = match[0]
     const name = match[1]
     const isClose = raw.startsWith('</')
-    const isSelf = !isClose && match[2] === '/'
+    const isSelf = !isClose && raw.endsWith('/>')
     tokens.push({
       type: isClose ? 'close' : isSelf ? 'self' : 'open',
       name,
