@@ -628,10 +628,12 @@ function readProtobufVarint(bytes: Uint8Array, start: number, end: number): { va
   let result = 0
   let shift = 0
   let offset = start
-  while (offset < end && shift <= 49) {
+  while (offset < end && offset - start < 10) {
     const byte = bytes[offset]
     offset += 1
-    result += (byte & 0x7f) * 2 ** shift
+    if (shift <= 49) {
+      result += (byte & 0x7f) * 2 ** shift
+    }
     if ((byte & 0x80) === 0) return { value: result, next: offset }
     shift += 7
   }
@@ -653,7 +655,7 @@ function skipProtobufField(bytes: Uint8Array, wireType: number, start: number, e
   return null
 }
 
-function decodeProtoPrimitiveInt(bytes: Uint8Array, start: number, end: number): string | null {
+function decodeProtoSingleString(bytes: Uint8Array, start: number, end: number, decoder: TextDecoder): string | null {
   let offset = start
   while (offset < end) {
     const tag = readProtobufVarint(bytes, offset, end)
@@ -661,8 +663,38 @@ function decodeProtoPrimitiveInt(bytes: Uint8Array, start: number, end: number):
     const fieldNumber = Math.floor(tag.value / 8)
     const wireType = tag.value & 7
     offset = tag.next
-    if (fieldNumber === 5 && wireType === 2) {
-      // Item.prim (Primitive)
+    if (fieldNumber === 1 && wireType === 2) {
+      const len = readProtobufVarint(bytes, offset, end)
+      if (!len || len.next + len.value > end) return null
+      return decoder.decode(bytes.subarray(len.next, len.next + len.value))
+    }
+    const next = skipProtobufField(bytes, wireType, offset, end)
+    if (next === null) return null
+    offset = next
+  }
+  return null
+}
+
+function decodeProtoCompiledItem(bytes: Uint8Array, start: number, end: number, decoder: TextDecoder): string | null {
+  // AOSP aapt2 Resources.proto:
+  // Item.str = 2, Item.raw_str = 3, Item.prim = 7
+  // Primitive.int_decimal_value = 6 (int32), Primitive.int_hexadecimal_value = 7 (uint32), Primitive.boolean_value = 8
+  let offset = start
+  while (offset < end) {
+    const tag = readProtobufVarint(bytes, offset, end)
+    if (!tag) return null
+    const fieldNumber = Math.floor(tag.value / 8)
+    const wireType = tag.value & 7
+    offset = tag.next
+    if ((fieldNumber === 2 || fieldNumber === 3) && wireType === 2) {
+      const len = readProtobufVarint(bytes, offset, end)
+      if (!len || len.next + len.value > end) return null
+      const decoded = decodeProtoSingleString(bytes, len.next, len.next + len.value, decoder)
+      if (decoded !== null) return decoded
+      offset = len.next + len.value
+      continue
+    }
+    if (fieldNumber === 7 && wireType === 2) {
       const len = readProtobufVarint(bytes, offset, end)
       if (!len || len.next + len.value > end) return null
       let pOff = len.next
@@ -673,9 +705,13 @@ function decodeProtoPrimitiveInt(bytes: Uint8Array, start: number, end: number):
         const pField = Math.floor(pTag.value / 8)
         const pWire = pTag.value & 7
         pOff = pTag.next
-        if ((pField === 5 || pField === 6 || pField === 10 || pField === 11) && pWire === 0) {
+        if ((pField === 6 || pField === 7 || pField === 8) && pWire === 0) {
           const val = readProtobufVarint(bytes, pOff, pEnd)
-          if (val) return String(val.value)
+          if (val) {
+            if (pField === 6) return String(val.value | 0)
+            if (pField === 7) return String(val.value >>> 0)
+            return val.value ? 'true' : 'false'
+          }
         }
         const nextP = skipProtobufField(bytes, pWire, pOff, pEnd)
         if (nextP === null) break
@@ -692,6 +728,7 @@ function decodeProtoPrimitiveInt(bytes: Uint8Array, start: number, end: number):
 }
 
 function parseProtoXmlAttribute(bytes: Uint8Array, start: number, end: number, decoder: TextDecoder): { name: string; value: string } | null {
+  // AOSP aapt2 Resources.proto: XmlAttribute.name = 2, value = 3, resource_id = 5, compiled_item = 6
   let offset = start
   let name = ''
   let value = ''
@@ -704,7 +741,7 @@ function parseProtoXmlAttribute(bytes: Uint8Array, start: number, end: number, d
     const wireType = tag.value & 7
     offset = tag.next
 
-    if (wireType === 2 && (fieldNumber === 2 || fieldNumber === 3 || fieldNumber === 5)) {
+    if (wireType === 2 && (fieldNumber === 2 || fieldNumber === 3 || fieldNumber === 6)) {
       const len = readProtobufVarint(bytes, offset, end)
       if (!len || len.next + len.value > end) return null
       const sliceStart = len.next
@@ -713,8 +750,8 @@ function parseProtoXmlAttribute(bytes: Uint8Array, start: number, end: number, d
         name = decoder.decode(bytes.subarray(sliceStart, sliceEnd))
       } else if (fieldNumber === 3) {
         value = decoder.decode(bytes.subarray(sliceStart, sliceEnd))
-      } else if (fieldNumber === 5) {
-        compiledValue = decodeProtoPrimitiveInt(bytes, sliceStart, sliceEnd)
+      } else if (fieldNumber === 6) {
+        compiledValue = decodeProtoCompiledItem(bytes, sliceStart, sliceEnd, decoder)
       }
       offset = sliceEnd
       continue

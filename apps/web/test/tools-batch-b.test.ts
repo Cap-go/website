@@ -235,18 +235,41 @@ describe('binaryAnalyzer.ts ELF64, plist, AXML, and package inspection', () => {
       }
       return out
     }
+    const fieldVarint = (fieldNumber: number, value: number): Uint8Array => {
+      const tag = encodeVarint((fieldNumber << 3) | 0)
+      const val = encodeVarint(value)
+      return new Uint8Array([...tag, ...val])
+    }
     const attr = (name: string, value: string) => concat(fieldBytes(2, encoder.encode(name)), fieldBytes(3, encoder.encode(value)))
+    const compiledIntAttr = (name: string, resourceId: number, intValue: number) => {
+      // XmlAttribute.name = 2, resource_id = 5, compiled_item = 6 -> Item.prim = 7 -> Primitive.int_decimal_value = 6
+      const prim = fieldVarint(6, intValue)
+      const item = fieldBytes(7, prim)
+      return concat(fieldBytes(2, encoder.encode(name)), fieldVarint(5, resourceId), fieldBytes(6, item))
+    }
     const elem = (name: string, attrs: Uint8Array[], children: Uint8Array[] = []) =>
       concat(fieldBytes(3, encoder.encode(name)), ...attrs.map((a) => fieldBytes(4, a)), ...children.map((c) => fieldBytes(5, c)))
     const node = (elementBytes: Uint8Array) => fieldBytes(1, elementBytes)
 
+    const usesSdkNode = node(
+      elem('uses-sdk', [compiledIntAttr('minSdkVersion', 0x0101020c, 24), compiledIntAttr('targetSdkVersion', 0x01010270, 35)]),
+    )
     const usesPermNode = node(elem('uses-permission', [attr('name', 'android.permission.READ_MEDIA_VISUAL_USER_SELECTED')]))
     const serviceNode = node(elem('service', [attr('permission', 'android.permission.BIND_JOB_SERVICE')]))
-    const rootManifest = node(elem('manifest', [attr('package', 'app.capgo.proto'), attr('versionName', '3.2.1')], [usesPermNode, serviceNode]))
+    const rootManifest = node(
+      elem(
+        'manifest',
+        [attr('package', 'app.capgo.proto'), attr('versionName', '3.2.1'), compiledIntAttr('versionCode', 0x0101021b, 42)],
+        [usesSdkNode, usesPermNode, serviceNode],
+      ),
+    )
 
     const parsed = parseAndroidBinaryXmlStrings(rootManifest)
     expect(parsed.packageName).toBe('app.capgo.proto')
     expect(parsed.versionName).toBe('3.2.1')
+    expect(parsed.versionCode).toBe('42')
+    expect(parsed.minSdkVersion).toBe('24')
+    expect(parsed.targetSdkVersion).toBe('35')
     expect(parsed.permissions).toEqual(['android.permission.READ_MEDIA_VISUAL_USER_SELECTED'])
   })
 
