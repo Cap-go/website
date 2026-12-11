@@ -127,13 +127,13 @@ Your Cloudflare deployment keeps the server build, so a plain `npm run build` do
 
 ```bash
 # local only: get the latest code from GitHub, then log in if this computer is not logged in yet
-git pull
-npx @capgo/cli@latest login
-# 1. Run the mobile static build from Step 4 (it writes the webDir folder)
-# 2. Upload that folder to the production channel
-# once, before the first upload: create the production channel and make it the default
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
-npx @capgo/cli@latest bundle upload --channel production --auto-bump
+if git pull && npx @capgo/cli@latest login; then
+  # 1. Run the mobile static build from Step 4 (it writes the webDir folder)
+  # 2. Upload that folder to the production channel
+  # once, before the first upload: create the production channel and make it the default
+  npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+  npx @capgo/cli@latest bundle upload --channel production --auto-bump
+fi
 ```
 
 If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production --auto-bump`.

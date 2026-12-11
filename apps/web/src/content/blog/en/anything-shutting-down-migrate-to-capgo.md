@@ -140,12 +140,11 @@ Once the app is live, web changes ship without a new review:
 
 ```bash
 # local only: get the latest code from GitHub, then log in if this computer is not logged in yet
-git pull
-npx @capgo/cli@latest login
-npm run build
-# once, before the first upload: create the production channel and make it the default
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
-npx @capgo/cli@latest bundle upload --channel production --auto-bump
+if git pull && npx @capgo/cli@latest login && npm run build; then
+  # once, before the first upload: create the production channel and make it the default
+  npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+  npx @capgo/cli@latest bundle upload --channel production --auto-bump
+fi
 ```
 
 The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
