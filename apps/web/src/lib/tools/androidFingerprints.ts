@@ -117,6 +117,19 @@ function buildFingerprintFromDerBytes(forge: any, derBytes: Uint8Array, extra: {
   }
 }
 
+function isX509CertificateDer(forge: any, bytes: Uint8Array): boolean {
+  try {
+    const asn1 = forge.asn1.fromDer(forge.util.createBuffer(bytesToBinaryString(bytes)))
+    if (!asn1 || asn1.tagClass !== forge.asn1.Class.UNIVERSAL || asn1.type !== forge.asn1.Type.SEQUENCE || !Array.isArray(asn1.value) || asn1.value.length !== 3) {
+      return false
+    }
+    const [tbsCert, sigAlg, sigVal] = asn1.value
+    return tbsCert?.type === forge.asn1.Type.SEQUENCE && sigAlg?.type === forge.asn1.Type.SEQUENCE && sigVal?.type === forge.asn1.Type.BITSTRING
+  } catch {
+    return false
+  }
+}
+
 export async function extractFingerprintsFromCertificate(bytes: Uint8Array): Promise<AndroidCertificateFingerprint> {
   if (!bytes || bytes.length === 0) {
     throw new AndroidFingerprintError('The certificate file is empty.')
@@ -136,7 +149,9 @@ export async function extractFingerprintsFromCertificate(bytes: Uint8Array): Pro
         const rawBinary = forge.util.decode64(match[1].replace(/\s+/g, ''))
         const rawBytes = new Uint8Array(rawBinary.length)
         for (let i = 0; i < rawBinary.length; i += 1) rawBytes[i] = rawBinary.charCodeAt(i)
-        return buildFingerprintFromDerBytes(forge, rawBytes, { source: 'PEM certificate' })
+        if (isX509CertificateDer(forge, rawBytes)) {
+          return buildFingerprintFromDerBytes(forge, rawBytes, { source: 'PEM certificate' })
+        }
       }
       throw new AndroidFingerprintError('Could not parse this PEM certificate file.')
     }
@@ -148,8 +163,8 @@ export async function extractFingerprintsFromCertificate(bytes: Uint8Array): Pro
     const cert = forge.pki.certificateFromAsn1(asn1)
     return buildFingerprintFromForgeCert(forge, cert, { source: 'DER certificate' })
   } catch {
-    // Check if it looks like an ASN.1 SEQUENCE (0x30) for non-RSA DER certificate
-    if (bytes[0] === 0x30) {
+    // Allow non-RSA (e.g. ECDSA/Ed25519) X.509 DER certificates, while rejecting PKCS#12 archives or other ASN.1 objects
+    if (isX509CertificateDer(forge, bytes)) {
       return buildFingerprintFromDerBytes(forge, bytes, { source: 'DER certificate' })
     }
     throw new AndroidFingerprintError('Could not read this certificate. Provide a DER (.cer/.der) or PEM (.pem/.crt) X.509 certificate.')

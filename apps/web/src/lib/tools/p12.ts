@@ -194,12 +194,21 @@ export async function inspectP12Bundle(p12Bytes: Uint8Array, password: string): 
     ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
   ]
 
-  const firstCertBag = certBags.find((bag: any) => Boolean(bag?.cert))
-  if (!firstCertBag?.cert) {
+  const validCertBags = certBags.filter((bag: any) => Boolean(bag?.cert))
+  const privateKey = keyBags.find((bag: any) => Boolean(bag?.key))?.key
+  const matchedCertBag =
+    (privateKey?.n && privateKey?.e
+      ? validCertBags.find((bag: any) => {
+          const pub = bag.cert?.publicKey
+          return Boolean(pub?.n && pub?.e && pub.n.equals(privateKey.n) && pub.e.equals(privateKey.e))
+        })
+      : undefined) ?? validCertBags[0]
+
+  if (!matchedCertBag?.cert) {
     throw new P12ConversionError('This .p12 archive does not contain an X.509 certificate.')
   }
 
-  const cert = firstCertBag.cert
+  const cert = matchedCertBag.cert
   const commonName = getSubjectField(cert, 'CN') || 'Certificate'
   const organization = getSubjectField(cert, 'O')
   const teamId = getSubjectField(cert, 'OU')
@@ -209,7 +218,7 @@ export async function inspectP12Bundle(p12Bytes: Uint8Array, password: string): 
   const expiresAt: Date = cert.validity.notAfter
   const daysRemaining = Math.floor((expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
   const { sha1, sha256 } = fingerprintCertificate(forge, cert)
-  const friendlyNameAttr = firstCertBag.attributes?.friendlyName?.[0]
+  const friendlyNameAttr = matchedCertBag.attributes?.friendlyName?.[0]
   const friendlyName = typeof friendlyNameAttr === 'string' ? friendlyNameAttr : commonName
 
   return {
