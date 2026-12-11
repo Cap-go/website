@@ -1,18 +1,16 @@
 export const REG_EXP_TOOLS_CTA = 'reg_tools_cloud_build_cta'
-export const REG_EXP_HERO_PRICING = 'reg_hero_pricing_fast_start'
 export const REG_EXP_PASSWORD_ASSIST = 'reg_password_instant_assist'
 
-export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA | typeof REG_EXP_HERO_PRICING | typeof REG_EXP_PASSWORD_ASSIST
+export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA | typeof REG_EXP_PASSWORD_ASSIST
 
 export type ConversionExperimentVariant = 'control' | 'treatment'
 
-export type ExperimentShortCode = 'r1' | 'r2' | 'r3'
+export type ExperimentShortCode = 'r1' | 'r3'
 export type ExperimentShortFlag = 'T' | 'C'
 export type ExposedExperimentsMap = Partial<Record<ExperimentShortCode, ExperimentShortFlag>>
 
 const SHORT_CODES: Record<ConversionExperimentKey, ExperimentShortCode> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
-  [REG_EXP_HERO_PRICING]: 'r2',
   [REG_EXP_PASSWORD_ASSIST]: 'r3',
 }
 
@@ -98,7 +96,7 @@ function persistVisitorCookie(visitorId: string): void {
   } catch {}
 }
 
-const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1', 'r2', 'r3']
+const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1', 'r3']
 
 export function readExposedExperimentsMap(): ExposedExperimentsMap {
   if (typeof window === 'undefined') return {}
@@ -190,28 +188,4 @@ export function generateCompliantStrongPassword(fillRandomBytes: (buf: Uint8Arra
     chars[swapIdx] = tmp
   }
   return chars.join('')
-}
-
-export const PREFILL_EMAIL_SESSION_KEY = 'capgo_prefill_email'
-export const SELECTED_PLAN_SESSION_KEY = 'capgo_selected_plan'
-
-export type PlanBillingInterval = 'yearly' | 'monthly'
-
-export interface SelectedPlanContext {
-  plan: string
-  billing: PlanBillingInterval
-}
-
-export function savePrefillEmailForRegister(email: string): void {
-  const trimmed = email.trim()
-  if (!trimmed || trimmed.length > 320) return
-  try {
-    window.sessionStorage?.setItem(PREFILL_EMAIL_SESSION_KEY, trimmed)
-  } catch {}
-}
-
-export function saveSelectedPlanForRegister(selection: SelectedPlanContext): void {
-  try {
-    window.sessionStorage?.setItem(SELECTED_PLAN_SESSION_KEY, JSON.stringify(selection))
-  } catch {}
 }
