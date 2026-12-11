@@ -20,14 +20,14 @@
   <rect x="252" y="54" width="44" height="6" rx="2" fill="#374151"/>
   <rect x="252" y="64" width="36" height="6" rx="2" fill="#374151" opacity="0.6"/>
   <text x="248" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">launch args</text>
-  <rect x="24" y="118" width="130" height="26" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
-  <text x="34" y="134" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5">concealment cited</text>
-  <rect x="168" y="124" width="56" height="44" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <rect x="24" y="142" width="130" height="26" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="34" y="158" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5">concealment cited</text>
+  <rect x="168" y="122" width="56" height="44" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
   <path d="M180 148 L192 136 L204 148" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
   <text x="174" y="162" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">30m hold</text>
-  <rect x="232" y="100" width="72" height="36" rx="8" fill="#111827" stroke="#EF4444" stroke-width="2"/>
-  <text x="240" y="116" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5" font-weight="700">terminate</text>
-  <text x="238" y="128" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">account flag</text>
-  <rect x="40" y="158" width="240" height="30" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
-  <text x="52" y="178" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">all pending submissions at once</text>
+  <rect x="244" y="100" width="64" height="36" rx="8" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="250" y="116" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5" font-weight="700">terminate</text>
+  <text x="250" y="128" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">account flag</text>
+  <rect x="40" y="174" width="240" height="20" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="52" y="188" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">all pending submissions at once</text>
 </svg>
