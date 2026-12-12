@@ -32,7 +32,7 @@ export default defineConfig(({ mode, isPreview }) => {
       compatibilityDate: '2026-03-29',
       compatibilityFlags: ['nodejs_compat', 'disable_nodejs_process_v2'],
       workersDev: false,
-      triggers: paths.map((path) =>
+      triggers: isPreview ? undefined : paths.map((path) =>
         triggers.fetch({
           pattern: (development ? 'development.capgo.app' : 'capgo.app') + path,
           zone: 'capgo.app',

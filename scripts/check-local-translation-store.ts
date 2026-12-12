@@ -24,15 +24,15 @@ const key = await translationReadinessManifestKey(manifestUrl)
 const config = Bun.JSONC.parse(await Bun.file('apps/translation-worker/wrangler.jsonc').text()) as { r2_buckets: { binding: string; bucket_name: string }[] }
 const bucket = config.r2_buckets.find((entry) => entry.binding === 'TRANSLATION_STORE')?.bucket_name
 if (!bucket) throw new Error('Missing translation bucket')
-const vite = spawn(
-  resolve('node_modules/.bin/vite'),
-  ['--config', '../shared/worker.vite.config.ts', '--mode', 'production', '--host', localUrl.hostname, '--port', localUrl.port, '--strictPort'],
-  {
-    cwd: 'apps/' + app,
-    env: { ...process.env, __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: workerHost },
+function startWorker(script: string, ...args: string[]) {
+  return spawn('bun', ['run', 'dev:' + script, ...args], {
+    cwd: 'apps/translation-worker',
+    detached: true,
     stdio: 'inherit',
-  },
-)
+  })
+}
+const vite = startWorker(app, '--host', localUrl.hostname, '--strictPort')
+const servers = [vite]
 try {
   mkdirSync(fixture, { recursive: true })
   writeFileSync(fixture + '/index.html', '<!doctype html><html><head></head><body>Translation check</body></html>')
@@ -42,23 +42,31 @@ try {
     input: JSON.stringify({ locales: ['fr'], updatedAt: Date.now() }),
   })
   if (result.status !== 0) throw result.error ?? new Error(result.stderr.toString())
-  const html = await requestFixture(60)
-  if (!html.includes('hreflang="fr"')) throw new Error(app + ' did not read the local translation manifest')
+  const direct = await requestFixture(localUrl, 60)
+  if (!direct.includes('hreflang="fr"')) throw new Error(app + ' did not read the local translation manifest')
+  // Go through Wrangler so the check exercises the WEB / DOCS service binding too.
+  const translationUrl = new URL(localUrl)
+  translationUrl.port = '8796'
+  servers.push(startWorker('translation', '--local', '--ip', localUrl.hostname, '--port', translationUrl.port))
+  const html = await requestFixture(translationUrl, 60)
+  if (!html.includes('Translation check')) throw new Error('Translation Worker did not reach ' + app)
 } finally {
-  if (vite.exitCode === null && vite.signalCode === null) {
-    const stopped = once(vite, 'exit')
-    vite.kill()
+  // Each Bun script starts descendants. Stop the entire process group on the CI runner.
+  await Promise.all(servers.map(async (server) => {
+    if (!server.pid || server.exitCode !== null || server.signalCode !== null) return
+    const stopped = once(server, 'exit')
+    process.kill(-server.pid, 'SIGTERM')
     await stopped
-  }
+  }))
   rmSync(fixture, { recursive: true, force: true })
 }
 
-// Retry connection refusal only while Vite starts. HTTP failures must fail the check immediately.
-async function requestFixture(retries: number): Promise<string> {
-  if (vite.exitCode !== null || vite.signalCode !== null) throw new Error('Vite exited before the check')
+// Retry connection refusal only while the dev servers start. HTTP failures must fail the check immediately.
+async function requestFixture(url: URL, retries: number): Promise<string> {
+  if (servers.some(server => server.exitCode !== null || server.signalCode !== null)) throw new Error('Dev server exited before the check')
   try {
     return await new Promise<string>((accept, reject) => {
-      get(localUrl, { headers: { Host: workerHost }, signal: AbortSignal.timeout(15000) }, (response) => {
+      get(url, { headers: { Host: workerHost }, signal: AbortSignal.timeout(15000) }, (response) => {
         if (response.statusCode !== 200) {
           response.resume()
           reject(new Error('Unexpected status ' + response.statusCode))
@@ -74,6 +82,6 @@ async function requestFixture(retries: number): Promise<string> {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ECONNREFUSED' || retries === 0) throw error
     await Bun.sleep(250)
-    return requestFixture(retries - 1)
+    return requestFixture(url, retries - 1)
   }
 }

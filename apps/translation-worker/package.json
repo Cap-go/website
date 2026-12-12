@@ -9,9 +9,9 @@
     "test": "bun run test:real",
     "test:real": "bun run scripts/verify-real-ai.ts",
     "dev": "bun run --parallel dev:translation dev:web dev:docs",
-    "dev:translation": "wrangler dev",
-    "dev:web": "cd ../web && bun run preview:worker --port 5181",
-    "dev:docs": "cd ../docs && bun run preview:worker --port 5182",
+    "dev:translation": "WRANGLER_REGISTRY_PATH=$PWD/.wrangler/registry wrangler dev",
+    "dev:web": "cd ../web && CLOUDFLARE_DEV_REGISTRY_PATH=$PWD/../translation-worker/.wrangler/registry __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=capgo.app bun run preview:worker --port 5181",
+    "dev:docs": "cd ../docs && CLOUDFLARE_DEV_REGISTRY_PATH=$PWD/../translation-worker/.wrangler/registry __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=capgo.app bun run preview:worker --port 5182",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

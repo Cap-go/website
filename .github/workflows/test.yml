@@ -43,6 +43,7 @@ jobs:
             web:
               - 'apps/web/**'
               - 'apps/translation-worker/wrangler.jsonc'
+              - 'apps/translation-worker/package.json'
               - 'apps/shared/**'
               - 'scripts/**'
               - 'configs.json'
@@ -55,6 +56,7 @@ jobs:
             docs:
               - 'apps/docs/**'
               - 'apps/translation-worker/wrangler.jsonc'
+              - 'apps/translation-worker/package.json'
               - 'scripts/check-local-translation-store.ts'
               - 'scripts/repair_sitemap*'
               - 'apps/shared/**'

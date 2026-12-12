@@ -82,6 +82,10 @@ test('llms.txt injector adds a when-to-use section once', () => {
   expect(twice).toBe(once)
 })
 
+test('docs previews omit deployment triggers', () => {
+  expect(docsConfig({ mode: 'production', isPreview: true }).worker.triggers).toBeUndefined()
+})
+
 test('docs worker publishes the minified llms file used for training', () => {
   for (const mode of ['production', 'development']) {
     const { worker } = docsConfig({ mode, isPreview: false })
