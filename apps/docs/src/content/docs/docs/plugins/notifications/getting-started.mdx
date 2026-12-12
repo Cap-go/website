@@ -45,7 +45,7 @@ Capgo shows the exact environment secret name that must exist in the API worker 
 
 ## 2. Install
 
-The fastest setup is to run the Capgo CLI from your app project. It works on Capacitor 9, 8 and 7:
+The fastest setup is to run the Capgo CLI from your app project. It works on Capacitor 9, Capacitor 8 (8.4.2 or newer) and Capacitor 7. Install your project dependencies first, so the CLI can detect your Capacitor version:
 
 <PackageManagers type="dlx" pkg="@capgo/cli@latest" args="notifications setup com.example.app" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
@@ -79,7 +79,7 @@ To wire everything yourself instead, sync the native projects and continue with 
 
 ### Fix an ERESOLVE error
 
-If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for an older Capacitor app. Run the setup command above with `@capgo/cli@latest`, which selects the matching major, or install both packages with the suffix for your Capacitor major. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
+If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for an older Capacitor app. An older Capgo CLI, installed globally or in your project, can cause this. Run the setup command above with `@capgo/cli@latest`, which selects the matching major, or install both packages with the suffix for your Capacitor major. If the error mentions `peer @capacitor/core@"^8.4.2"`, update Capacitor to 8.4.2 or newer first. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
 
 ## 3. Configure The Plugin
 

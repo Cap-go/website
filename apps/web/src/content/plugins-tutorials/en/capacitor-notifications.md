@@ -9,7 +9,7 @@ The plugin is built for the Capgo notification pipeline. Capgo stores platform c
 
 ## Install
 
-Use the Capgo CLI for a guided setup. It works on Capacitor 9, 8 and 7, and installs the plugin major that matches your app:
+Use the Capgo CLI for a guided setup. It works on Capacitor 9, Capacitor 8 (8.4.2 or newer) and Capacitor 7, and installs the plugin major that matches your app. Install your project dependencies first, so the CLI can detect your Capacitor version:
 
 ```bash
 # npm
