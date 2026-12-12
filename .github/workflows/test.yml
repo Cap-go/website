@@ -42,6 +42,7 @@ jobs:
           filters: |
             web:
               - 'apps/web/**'
+              - 'apps/translation-worker/wrangler.jsonc'
               - 'apps/shared/**'
               - 'scripts/**'
               - 'configs.json'
@@ -53,6 +54,8 @@ jobs:
               - '.github/workflows/deploy-web.yml'
             docs:
               - 'apps/docs/**'
+              - 'apps/translation-worker/wrangler.jsonc'
+              - 'scripts/check-local-translation-store.ts'
               - 'scripts/repair_sitemap*'
               - 'apps/shared/**'
               - 'apps/web/public/**'
