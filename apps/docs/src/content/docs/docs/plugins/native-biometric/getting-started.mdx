@@ -71,6 +71,27 @@ try {
 }
 ```
 
+## Example: skip the face unlock confirm tap (Android)
+
+On Android, face unlock usually asks the user to tap a confirm button after their face is recognized. Pass `confirmationRequired: false` to hint that the prompt can finish as soon as the face matches, with no extra tap. Fingerprint and device credential flows are unaffected.
+
+```typescript
+await NativeBiometric.verifyIdentity({
+  title: 'Log in',
+  confirmationRequired: false,
+});
+
+// Also accepted by setCredentials(), getSecureCredentials(), setData() and getSecureData()
+const credentials = await NativeBiometric.getSecureCredentials({
+  server: 'https://api.example.com',
+  confirmationRequired: false,
+});
+```
+
+- **Default:** `true`, so the confirm step stays unless you opt out.
+- **Only a hint:** the system may ignore it.
+- **Android only:** ignored on iOS, where Face ID has no separate confirm tap.
+
 ## Example: logout clears the vault entry
 
 ```typescript
@@ -268,6 +289,16 @@ export interface BiometricOptions {
    * @example [BiometryType.FINGERPRINT, BiometryType.FACE_AUTHENTICATION]
    */
   allowedBiometryTypes?: BiometryType[];
+  /**
+   * Only for Android.
+   * When `false`, successful biometric authentication may complete without an extra
+   * confirmation step (for example tapping "Done" on face unlock). Fingerprint and
+   * device credential flows are unaffected. The system may ignore this hint.
+   * Ignored on iOS (Face ID has no separate confirm tap).
+   *
+   * @default true
+   */
+  confirmationRequired?: boolean;
 }
 ```
 
@@ -305,6 +336,13 @@ export interface SetCredentialOptions {
    * @since 8.4.0
    */
   accessControl?: AccessControl;
+  /**
+   * Only for Android.
+   * Passed to BiometricPrompt when protecting credentials. See `BiometricOptions.confirmationRequired`.
+   *
+   * @default true
+   */
+  confirmationRequired?: boolean;
 }
 ```
 
@@ -344,6 +382,13 @@ export interface GetSecureCredentialsOptions {
    * Only for Android.
    */
   negativeButtonText?: string;
+  /**
+   * Only for Android.
+   * See `BiometricOptions.confirmationRequired`.
+   *
+   * @default true
+   */
+  confirmationRequired?: boolean;
 }
 ```
 
