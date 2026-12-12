@@ -9,17 +9,46 @@ The plugin is built for the Capgo notification pipeline. Capgo stores platform c
 
 ## Install
 
-Use the Capgo CLI for a guided setup:
+On Capacitor 9, use the Capgo CLI for a guided setup:
 
 ```bash
+# npm
 npx @capgo/cli@latest notifications setup com.example.app
+
+# Bun
+bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
-Manual install:
+On Capacitor 8, or for a manual install, use the plugin major that matches your Capacitor major. Install with the package manager your project already uses, so its lockfile stays up to date.
+
+With npm:
 
 ```bash
-npm install @capgo/capacitor-notifications @capgo/capacitor-updater
-npx cap sync
+# Capacitor 9
+npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+
+# Capacitor 8 (8.4.2 or newer)
+npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+```
+
+With Bun:
+
+```bash
+# Capacitor 9
+bun add @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+
+# Capacitor 8 (8.4.2 or newer)
+bun add @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+```
+
+Then create the config and helper file without installing the packages again:
+
+```bash
+# npm
+npx @capgo/cli@latest notifications setup com.example.app --no-install
+
+# Bun
+bunx @capgo/cli@latest notifications setup com.example.app --no-install
 ```
 
 ## Configure
@@ -87,7 +116,8 @@ Run `npx cap sync android`, configure Android platform credentials in Capgo, req
 
 ## Debugging Checklist
 
-- Run `npx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
+- Run `npx` or `bunx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
+- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8, install the matching packages first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
 - Search the recipient in Capgo by external customer ID.
 - Confirm the device has platform `android` or `ios` and permission is granted.
 - Add temporary listeners for `registrationChanged`, `notificationReceived`, `notificationOpened`, and `backgroundNotification`.
