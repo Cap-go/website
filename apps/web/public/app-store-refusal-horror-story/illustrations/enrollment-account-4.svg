@@ -5,11 +5,11 @@
   <text x="36" y="58" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">enrollment</text>
   <rect x="36" y="68" width="104" height="22" rx="6" fill="#1F2937" stroke="#374151" stroke-width="1"/>
   <text x="44" y="83" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">2 weeks</text>
-  <rect x="36" y="98" width="104" height="28" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
-  <text x="44" y="116" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="600">final decision</text>
-  <text x="44" y="128" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">no reason</text>
-  <rect x="36" y="132" width="72" height="20" rx="6" fill="#374151"/>
-  <text x="44" y="146" fill="#6B7280" font-family="system-ui,sans-serif" font-size="5">support x2</text>
+  <rect x="36" y="96" width="104" height="32" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="44" y="110" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="600">final decision</text>
+  <text x="44" y="121" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">no reason</text>
+  <rect x="36" y="136" width="72" height="18" rx="6" fill="#374151"/>
+  <text x="44" y="148" fill="#D1D5DB" font-family="system-ui,sans-serif" font-size="5">support x2</text>
   <path d="M164 100 H196" fill="none" stroke="#44BCFF" stroke-width="2" stroke-dasharray="5 4"/>
   <path d="M188 92 L196 100 L188 108" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
   <rect x="200" y="44" width="96" height="112" rx="12" fill="#111827" stroke="#A3E635" stroke-width="2"/>

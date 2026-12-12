@@ -12,10 +12,10 @@
   <path d="M160 56 L172 68 L196 48" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
   <text x="156" y="82" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">verified 1d</text>
   <rect x="148" y="102" width="76" height="66" rx="10" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
-  <rect x="160" y="114" width="52" height="12" rx="4" fill="#1F2937"/>
-  <rect x="160" y="132" width="52" height="12" rx="4" fill="#1F2937" opacity="0.7"/>
-  <rect x="160" y="150" width="52" height="12" rx="4" fill="#1F2937" opacity="0.4"/>
-  <text x="156" y="168" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5">0 replies</text>
+  <rect x="160" y="112" width="52" height="10" rx="4" fill="#1F2937"/>
+  <rect x="160" y="126" width="52" height="10" rx="4" fill="#1F2937" opacity="0.7"/>
+  <rect x="160" y="140" width="52" height="10" rx="4" fill="#1F2937" opacity="0.4"/>
+  <text x="160" y="160" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5">0 replies</text>
   <rect x="236" y="48" width="56" height="120" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
   <text x="244" y="66" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5" font-weight="600">forums</text>
   <rect x="246" y="76" width="36" height="10" rx="3" fill="#374151"/>
