@@ -12,7 +12,20 @@ export function getStoryPrimaryIllustrationTag(story: AppleRejectionStory): Appl
   return story.tags[0]
 }
 
+const storyIllustrationAltById: Partial<Record<string, string>> = {
+  'enrollment-rejected-final-decision-no-reason-reapplied-different-apple-account-approved-in-a-day':
+    'Abstract illustration of enrollment rejected as final decision with no reason, then approved on a new Apple Account in a day',
+  'company-enrollment-in-review-three-weeks-three-support-emails-no-reply':
+    'Abstract illustration of organization enrollment stuck in review over three weeks with unanswered Developer Support emails',
+}
+
 export function storyIllustrationAlt(story: AppleRejectionStory): string {
+  const customAlt = storyIllustrationAltById[story.id]
+  if (customAlt) return customAlt
+  if (story.platform === 'Apple Developer Program') {
+    const issue = /enrollment/i.test(story.guidelineLabel) ? 'enrollment issue' : 'account issue'
+    return `Abstract illustration for an Apple Developer Program ${issue} about ${story.guidelineLabel}`
+  }
   return `Abstract illustration for an App Store rejection about ${story.guidelineLabel}`
 }
 
