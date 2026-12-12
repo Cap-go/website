@@ -1,12 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import cloudflare from '../../cloudflare.config'
 import worker, { resolveDocsRedirect } from './index'
-
-function parseJsonc(content: string): Record<string, any> {
-  const withoutComments = content.replace(/^\s*\/\/.*$/gm, '')
-  const withoutTrailingCommas = withoutComments.replace(/,\s*([}\]])/g, '$1')
-  return JSON.parse(withoutTrailingCommas)
-}
 
 function globToRegExp(rule: string): RegExp {
   const escaped = rule
@@ -85,9 +79,9 @@ describe('docs worker SEO & redirects', () => {
     expect(notFound.headers.get('Cache-Control')).toBe('no-store')
   })
 
-  test('wrangler run_worker_first bypasses the Worker for pure hashed assets while keeping worker-managed routes', () => {
-    const config = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'))
-    const rules = config.assets.run_worker_first as string[]
+  test('Cloudflare runWorkerFirst bypasses the Worker for pure hashed assets while keeping worker-managed routes', () => {
+    const config = cloudflare({ mode: 'production', isPreview: false }).worker
+    const rules = config.assets.runWorkerFirst as string[]
     expect(Array.isArray(rules)).toBe(true)
 
     // Must still run through the Worker:
@@ -112,6 +106,6 @@ describe('docs worker SEO & redirects', () => {
     }
 
     // Development keeps Worker-first so withDevHostNoindex applies X-Robots-Tag: noindex, nofollow.
-    expect(config.env.development.assets.run_worker_first).toBe(true)
+    expect(cloudflare({ mode: 'development', isPreview: false }).worker.assets.runWorkerFirst).toBe(true)
   })
 })

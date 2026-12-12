@@ -24,12 +24,12 @@ or `abtest`. When `abtest` has commits that `main` does not have and
 `ABTEST_PERCENT` is between 1 and 99, the workflow does these steps:
 
 1. It builds `main` and `abtest` in parallel.
-2. It uploads each build with `wrangler versions upload`. The upload sets the
+2. It uploads each build with `cf workers versions create --prebuilt`. The Worker build sets the
    `AB_FLAG` and `AB_VARIANT` vars on each version.
-3. It runs `wrangler versions deploy <main>@<100-percent> <abtest>@<percent>`
-   and then `wrangler triggers deploy`.
+3. It applies the control build's routes with `cf workers triggers deploy --prebuilt`
+   and splits traffic with `cf workers deployments create`.
 
-Otherwise, the workflow deploys `main` to 100% with `wrangler deploy`, as usual.
+Otherwise, the workflow deploys `main` to 100% with `cf deploy --prebuilt`.
 
 Both versions are rebuilt and uploaded on each deploy. Gradual deployments can
 only use the last 100 uploaded versions, so the workflow does not reuse an old
@@ -41,7 +41,7 @@ only use the last 100 uploaded versions, so the workflow does not reuse an old
   does not have, so the next deploy puts `main` at 100%.
 - **Drop:** reset `abtest` to `main` (`git push -f origin main:abtest`), or set
   `ABTEST_PERCENT` to `0`. Then re-run `Deploy Web`.
-- **Emergency:** run `bunx wrangler versions deploy <main-version-id>@100 -y`
+- **Emergency:** run `bunx cf workers deployments create --worker capgo-website --strategy percentage --versions '[{"version_id":"<main-version-id>","percentage":100}]'`
   from `apps/web`, or use Workers > `capgo-website` > Deployments in the
   Cloudflare dashboard.
 

@@ -25,7 +25,9 @@
     "check": "bun run validate:agent-skills && astro check",
     "preview": "bun run build && bun run preview:worker",
     "preview:astro": "astro preview",
-    "preview:worker": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "preview:worker": "vite --config ../shared/worker.vite.config.ts --mode production",
+    "build:worker": "vite build --config ../shared/worker.vite.config.ts",
+    "check:worker": "bun run build:worker && cf deploy --prebuilt --dry-run",
+    "deploy": "bun run build:worker && cf deploy --prebuilt"
   }
 }
