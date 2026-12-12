@@ -9,7 +9,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2022-01-13T00:00:00.000Z
-updated_at: 2026-11-05T09:22:33.000Z
+updated_at: 2026-12-10T10:00:00.000Z
 head_image: /blog-images/do-apple-allow-live-updates.png
 head_image_alt: "Does Apple Allow Live Updates Without App Store Review? Capgo blog illustration"
 keywords: Apple, App Store, live updates, OTA updates, guideline 2.5.2, Capacitor, React Native, Flutter, Swift, Cordova, Ionic, interpreted code, app review
@@ -81,7 +81,7 @@ Capgo only ships the left column. It replaces the web bundle inside your app. An
 
 ## How Apple enforces it
 
-Apple judges substance, not technology. Nobody gets pulled for fixing a typo over the air. The pattern Apple goes after is an app that passes review as one thing and becomes another thing afterwards. That is guideline 2.3.1 (no hidden or undocumented features) as much as 2.5.2.
+Apple judges substance, not technology. Nobody gets pulled for fixing a typo over the air. The pattern Apple goes after is an app that passes review as one thing and becomes another thing afterwards. That is guideline 2.5.19 (no hidden, dormant, or undocumented features, [added on October 16, 2026](https://developer.apple.com/news/?id=92th7e5i) from what used to be 2.3.1) as much as 2.5.2.
 
 In practice:
 
@@ -89,6 +89,7 @@ In practice:
 - Keep every update within the purpose described in your App Store listing.
 - Send big feature launches through App Review, and use live updates for fixes and iteration between releases.
 - Never use a live update to switch on behavior that reviewers did not see.
+- Say that the app uses live updates, in the app (a Settings or About line) and in the App Review notes on every submission. This is Capgo's recommended way to address guideline 2.5.19, and Capgo gives you the text in [Disclose live updates to App Review](/docs/live-updates/app-review-disclosure/).
 
 If you follow that, live updates are a normal part of shipping an iOS app. React Native teams have done it for years with CodePush and Expo Updates, and Capacitor teams do it with Capgo.
 
