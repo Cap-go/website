@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import { PackageManagers } from 'starlight-package-managers'
+
 `@capgo/capacitor-notifications` is the first-party Capgo plugin for native iOS and Android push notifications. It is built for Capgo's dashboard, public API, Analytics Engine device registry, campaign stats, badge updates, and silent live-update checks.
 
 ## Requirements
@@ -47,37 +49,31 @@ On Capacitor 8, follow [Manual install](#manual-install) so you get plugin 8.
 
 On Capacitor 9, the fastest setup is to run the Capgo CLI from your app project:
 
-```bash
-bunx @capgo/cli@latest notifications setup com.example.app
-```
+<PackageManagers type="dlx" pkg="@capgo/cli@latest" args="notifications setup com.example.app" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 The command installs the notification and updater packages, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
 
 ### Manual install
 
-The plugin major must match your Capacitor major. Check the `@capacitor/core` version in your `package.json`, then install both packages at the same major.
+The plugin major must match your Capacitor major. Check the `@capacitor/core` version in your `package.json`, then install both packages at the same major. Use the package manager your project already uses, so its lockfile stays up to date.
 
 Capacitor 9:
 
-```bash
-bun add @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
-```
+<PackageManagers pkg="@capgo/capacitor-notifications@9 @capgo/capacitor-updater@9" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 Capacitor 8 (8.4.2 or newer):
 
-```bash
-bun add @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
-```
+<PackageManagers pkg="@capgo/capacitor-notifications@8 @capgo/capacitor-updater@8" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 If you are not using silent Capgo update checks, you can omit `@capgo/capacitor-updater`.
 
 Then let the CLI save the config, create the helper file, and run Capacitor sync without installing packages again:
 
-```bash
-bunx @capgo/cli@latest notifications setup com.example.app --no-install
-```
+<PackageManagers type="dlx" pkg="@capgo/cli@latest" args="notifications setup com.example.app --no-install" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
-To wire everything yourself instead, run `bunx cap sync` and continue with the next step.
+To wire everything yourself instead, sync the native projects and continue with the next step:
+
+<PackageManagers type="exec" pkg="cap" args="sync" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 ### Fix an ERESOLVE error
 
@@ -193,9 +189,7 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 
 Then run:
 
-```bash
-bunx cap sync ios
-```
+<PackageManagers type="exec" pkg="cap" args="sync ios" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 Use a physical iOS device when testing background notifications. Simulators are useful for UI work but do not represent production background push behavior.
 
@@ -203,9 +197,7 @@ Use a physical iOS device when testing background notifications. Simulators are 
 
 Run:
 
-```bash
-bunx cap sync android
-```
+<PackageManagers type="exec" pkg="cap" args="sync android" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
 Then verify:
 
