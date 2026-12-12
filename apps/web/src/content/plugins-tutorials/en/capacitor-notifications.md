@@ -12,23 +12,23 @@ The plugin is built for the Capgo notification pipeline. Capgo stores platform c
 Use the Capgo CLI for a guided setup:
 
 ```bash
-npx @capgo/cli@latest notifications setup com.example.app
+bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
 For a manual install, use the plugin major that matches your Capacitor major:
 
 ```bash
 # Capacitor 9
-npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+bun add @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
 
 # Capacitor 8 (8.4.2 or newer)
-npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+bun add @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
 ```
 
 Then create the config and helper file without installing the packages again:
 
 ```bash
-npx @capgo/cli@latest notifications setup com.example.app --no-install
+bunx @capgo/cli@latest notifications setup com.example.app --no-install
 ```
 
 ## Configure
@@ -96,7 +96,7 @@ Run `npx cap sync android`, configure Android platform credentials in Capgo, req
 
 ## Debugging Checklist
 
-- Run `npx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
+- Run `bunx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
 - Search the recipient in Capgo by external customer ID.
 - Confirm the device has platform `android` or `ios` and permission is granted.
 - Add temporary listeners for `registrationChanged`, `notificationReceived`, `notificationOpened`, and `backgroundNotification`.

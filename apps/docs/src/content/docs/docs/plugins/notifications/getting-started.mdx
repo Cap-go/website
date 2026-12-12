@@ -46,25 +46,25 @@ Capgo shows the exact environment secret name that must exist in the API worker 
 For the fastest setup, run the Capgo CLI from your app project:
 
 ```bash
-npx @capgo/cli@latest notifications setup com.example.app
+bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
 The command installs the notification and updater packages, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
 
 ### Manual install
 
-The plugin major must match your Capacitor major. Run `npm ls @capacitor/core` to check yours, then install both packages at the same major.
+The plugin major must match your Capacitor major. Check the `@capacitor/core` version in your `package.json`, then install both packages at the same major.
 
 Capacitor 9:
 
 ```bash
-npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+bun add @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
 ```
 
 Capacitor 8 (8.4.2 or newer):
 
 ```bash
-npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+bun add @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
 ```
 
 If you are not using silent Capgo update checks, you can omit `@capgo/capacitor-updater`.
@@ -72,14 +72,14 @@ If you are not using silent Capgo update checks, you can omit `@capgo/capacitor-
 Then let the CLI save the config, create the helper file, and run Capacitor sync without installing packages again:
 
 ```bash
-npx @capgo/cli@latest notifications setup com.example.app --no-install
+bunx @capgo/cli@latest notifications setup com.example.app --no-install
 ```
 
-To wire everything yourself instead, run `npx cap sync` and continue with the next step.
+To wire everything yourself instead, run `bunx cap sync` and continue with the next step.
 
 ### Fix an ERESOLVE error
 
-If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for a Capacitor 8 app. Use the Capacitor 8 commands above, then run the setup command with `--no-install`. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
+If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for a Capacitor 8 app. Install both packages with the `@8` suffix shown above, then run the setup command with `--no-install`. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
 
 ## 3. Configure The Plugin
 
