@@ -6272,23 +6272,20 @@ const messages = {
   support_policy_configuration_issues_3: 'General questions about the Capgo stack',
   support_policy_configuration_issues_title: 'Configuration Issues',
   support_policy_description: 'Capgo customer support policy and response times. Learn about our support channels, SLA, and how we help you succeed with live updates.',
-  support_policy_intro:
-    'Capgo is committed to delivering an outstanding customer experience. As part of this commitment, we offer limited technical support for all paid projects using our Capgo platform. Our technical support is defined by the following scope, hours, contacts, and channels.',
-  support_policy_limited_support_1: 'The request is made through one of our official support channels',
-  support_policy_limited_support_2: 'The request comes from a registered Capgo account email address',
+  support_policy_intro: 'Technical support depends on your plan. Solo includes community support on Discord. Maker, Team and Enterprise include help from Capgo staff.',
+  support_policy_limited_support_1: 'Include the project name and a description of the issue',
+  support_policy_limited_support_2: 'For email requests, use the email address registered to your Capgo account',
   support_policy_limited_support_3: 'The requester has Developer or higher access to any specific Capgo projects related to the request',
-  support_policy_limited_support_intro:
-    'Limited technical support is available for Capgo customers using paid Capgo resources and/or paid Capgo Add-Ons. Support requests will only be processed if:',
+  support_policy_limited_support_intro: 'For technical help from Capgo staff, use the channels listed below for your plan. To help us verify your access:',
   support_policy_not_covered_1: 'General debugging of user applications',
   support_policy_not_covered_2: 'Rewriting application code for compatibility with Capgo',
   support_policy_not_covered_3: 'Modifying and/or patching third-party or Open Source software for Capgo compatibility',
   support_policy_not_covered_intro: 'Capgo technical support services do not include:',
   support_policy_not_covered_title: 'Not Covered',
-  support_policy_official_channels_1: 'Web and Dashboard: Support is available exclusively through the Capgo help feature in the dashboard or our website',
-  support_policy_official_channels_2:
-    "Email: If you can't access the dashboard or ticket system, contact support by emailing support@capgo.app from a registered Capgo account email address",
+  support_policy_official_channels_1: 'For billing and account questions on any plan, use the help feature in the dashboard or on our website.',
+  support_policy_official_channels_2: 'If you cannot sign in, email support@capgo.app from your registered account address.',
   support_policy_official_channels_note:
-    'Capgo support staff will only address requests received through these official channels. Community channels may exist for peer-to-peer support and discussions, provided by volunteers contributing to the Capgo community.',
+    'For technical questions, use the support channels listed for your plan above. Keep private account information out of public Discord channels.',
   support_policy_official_channels_title: 'Official Support Channels',
   support_policy_premium_support_desc: 'To learn about our Premium Support options for Team Plan and Enterprise customers, please contact us using the form below:',
   support_policy_premium_support_title: 'Premium Support',
@@ -6300,8 +6297,7 @@ const messages = {
   support_policy_sla_desc:
     'Service Level Agreements are only available to Enterprise customers. You can find SLA details, including support response times, on our dedicated SLA page:',
   support_policy_sla_title: 'Service Level Agreement',
-  support_policy_team_participation:
-    "Note that Capgo team members may participate in community channels at their discretion, but there's no guarantee of response unless submitted through official channels.",
+  support_policy_team_participation: 'Solo users can ask other developers for help on Discord. Capgo staff may join those discussions, but a staff response is not guaranteed.',
   support_policy_service_disruption_if_billing_stopped:
     '<strong>If payment is stopped or billing is canceled:</strong> the last successfully installed update remains on each device, but no new updates are downloaded.',
   support_policy_service_disruption_if_capgo_down:

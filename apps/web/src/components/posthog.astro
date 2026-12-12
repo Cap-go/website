@@ -122,7 +122,7 @@
           if (signupSource) props.signup_source = signupSource
           // Paid-ads offer, only while unexpired (180 days after capture, see lib/attribution.ts).
           var offerAt = typeof data.offer_at === 'string' ? Date.parse(data.offer_at) : NaN
-          if (data.offer === 'direct' && isFinite(offerAt) && Date.now() - offerAt < 180 * 24 * 60 * 60 * 1000) props.signup_offer = 'direct'
+          if ((data.offer === 'trial_card' || data.offer === 'direct') && isFinite(offerAt) && Date.now() - offerAt < 180 * 24 * 60 * 60 * 1000) props.signup_offer = 'trial_card'
           return props
         } catch (e) {
           return {}
