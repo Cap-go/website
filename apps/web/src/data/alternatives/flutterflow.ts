@@ -58,7 +58,7 @@ export const flutterflow: AlternativeCompetitor = {
   },
   capgoRows: {
     pricing:
-      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial and no credit card.',
+      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial.',
     frameworks:
       'Code-first. Any web framework (React, Vue, Angular, Svelte, Ionic) runs on iOS and Android through Capacitor, so the same codebase also serves your website.',
     open_source:

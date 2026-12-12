@@ -57,7 +57,7 @@ export const flutter: AlternativeCompetitor = {
   },
   capgoRows: {
     pricing:
-      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds from $12/month billed yearly or $14 monthly. 14-day free trial, no credit card.',
+      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds from $12/month billed yearly or $14 monthly. 14-day free trial.',
     frameworks:
       'Capacitor runs any web app: React, Vue, Angular, Svelte, or plain JS, in HTML, CSS, and TypeScript. The same code ships to web, iOS, and Android. Capgo does not update Flutter apps.',
   },

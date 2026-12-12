@@ -120,3 +120,13 @@ test('pricing copy never advertises a money-back guarantee and aligns support, S
   expect(pricingExplainer).not.toContain('trialOnly: true')
   expect(plans).not.toContain("? 'monthly' : null")
 })
+
+test('solo pricing distinguishes standard signup from paid-ad trials throughout the page', async () => {
+  const { readFileSync } = await import('node:fs')
+  const solo = readFileSync(new URL('../src/pages/solutions/solo-developers.astro', import.meta.url), 'utf8')
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  for (const key of ['solutions_solo_highlight', 'solutions_solo_reason2_desc']) {
+    expect(solo).toContain(`<OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.${key}({}, { locale })}</OfferText>`)
+  }
+  expect(messages).toMatch(/solutions_solo_faq1_a: .*Standard signups.*without a card.*Paid-ad offers require a card.*unless you cancel/)
+})

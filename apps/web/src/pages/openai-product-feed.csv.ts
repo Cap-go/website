@@ -64,7 +64,7 @@ export const GET: APIRoute = async () => {
       `Capgo ${plan.name} plan: live (OTA) updates and native iOS/Android builds for Capacitor apps.`,
       summary,
       `Includes ${limits}.`,
-      '14-day free trial, no credit card required.',
+      '14-day free trial.',
     ]
       .filter(Boolean)
       .join(' ')
