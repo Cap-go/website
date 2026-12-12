@@ -22,11 +22,9 @@ const storyIllustrationAltById: Partial<Record<string, string>> = {
 export function storyIllustrationAlt(story: AppleRejectionStory): string {
   const customAlt = storyIllustrationAltById[story.id]
   if (customAlt) return customAlt
-  if (story.tags.includes('enrollment-account')) {
-    return `Abstract illustration for an Apple Developer Program enrollment issue about ${story.guidelineLabel}`
-  }
   if (story.platform === 'Apple Developer Program') {
-    return `Abstract illustration for an Apple Developer Program account issue about ${story.guidelineLabel}`
+    const issue = /enrollment/i.test(story.guidelineLabel) ? 'enrollment issue' : 'account issue'
+    return `Abstract illustration for an Apple Developer Program ${issue} about ${story.guidelineLabel}`
   }
   return `Abstract illustration for an App Store rejection about ${story.guidelineLabel}`
 }
