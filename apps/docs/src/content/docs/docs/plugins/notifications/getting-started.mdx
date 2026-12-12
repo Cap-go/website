@@ -9,7 +9,7 @@ sidebar:
 
 ## Requirements
 
-- A Capacitor app already added to Capgo.
+- A Capacitor app already added to Capgo, on Capacitor 9, or Capacitor 8.4.2 or newer.
 - Access to the Capgo app's Notifications tab.
 - A Capgo API key with write access for backend proof minting and API sends.
 - iOS and/or Android platform push authority for the app.
@@ -17,14 +17,16 @@ sidebar:
 
 ## Quick start
 
-```typescript
-import { CapacitorNotifications } from '@capgo/capacitor-notifications';
-await CapacitorNotifications.register({ customerUserId: 'signed-id' });
-```
+1. [Configure platform credentials](#1-configure-capgo-platform-credentials) in the Capgo dashboard.
+2. [Install the plugin](#2-install) at the major that matches your Capacitor version.
+3. [Configure the plugin](#3-configure-the-plugin) when your app starts.
+4. [Mint an identity proof](#4-mint-an-identity-proof) from your backend.
+5. [Register the device](#5-register-the-device) with `externalId` and `identityProof`. Copy the registration example from that step.
 
 ## Common pitfalls
 
-- Use signed customerUserId values from your backend.
+- Install the plugin major that matches your Capacitor major. Plugin 9 does not install on Capacitor 8.
+- Mint the `identityProof` for each `externalId` on your backend, never in the app.
 - Request notification permission before registering.
 - Verify Capgo credentials in the dashboard.
 
@@ -47,16 +49,37 @@ For the fastest setup, run the Capgo CLI from your app project:
 npx @capgo/cli@latest notifications setup com.example.app
 ```
 
-The command installs the notification package, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
+The command installs the notification and updater packages, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
 
-Manual install:
+### Manual install
+
+The plugin major must match your Capacitor major. Run `npm ls @capacitor/core` to check yours, then install both packages at the same major.
+
+Capacitor 9:
 
 ```bash
-bun add @capgo/capacitor-notifications @capgo/capacitor-updater
-bunx cap sync
+npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+```
+
+Capacitor 8 (8.4.2 or newer):
+
+```bash
+npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
 ```
 
 If you are not using silent Capgo update checks, you can omit `@capgo/capacitor-updater`.
+
+Then let the CLI save the config, create the helper file, and run Capacitor sync without installing packages again:
+
+```bash
+npx @capgo/cli@latest notifications setup com.example.app --no-install
+```
+
+To wire everything yourself instead, run `npx cap sync` and continue with the next step.
+
+### Fix an ERESOLVE error
+
+If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for a Capacitor 8 app. Use the Capacitor 8 commands above, then run the setup command with `--no-install`. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
 
 ## 3. Configure The Plugin
 

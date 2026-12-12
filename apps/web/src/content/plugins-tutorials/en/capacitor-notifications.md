@@ -15,11 +15,20 @@ Use the Capgo CLI for a guided setup:
 npx @capgo/cli@latest notifications setup com.example.app
 ```
 
-Manual install:
+For a manual install, use the plugin major that matches your Capacitor major:
 
 ```bash
-npm install @capgo/capacitor-notifications @capgo/capacitor-updater
-npx cap sync
+# Capacitor 9
+npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
+
+# Capacitor 8 (8.4.2 or newer)
+npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+```
+
+Then create the config and helper file without installing the packages again:
+
+```bash
+npx @capgo/cli@latest notifications setup com.example.app --no-install
 ```
 
 ## Configure

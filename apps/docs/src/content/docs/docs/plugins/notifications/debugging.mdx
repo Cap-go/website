@@ -98,6 +98,8 @@ npx @capgo/cli@latest notifications setup com.example.app
 
 If the command cannot infer your app ID, pass it explicitly as shown above. If package installation fails, confirm the package name is `@capgo/capacitor-notifications`, verify your npm registry is `https://registry.npmjs.org`, check network access, then rerun the command.
 
+If npm reports `ERESOLVE` with `peer @capacitor/core@"^9.0.0"`, plugin 9 was selected for a Capacitor 8 app. Install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install), then rerun the command with `--no-install`.
+
 ### Device Does Not Appear In Recipient Lookup
 
 Check:
