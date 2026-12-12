@@ -96,11 +96,13 @@ Run the setup command from the folder that contains `capacitor.config.*`:
 npx @capgo/cli@latest notifications setup com.example.app
 ```
 
+On Capacitor 8 or 7, install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install) first, then run this command with `--no-install`.
+
 If the command cannot infer your app ID, pass it explicitly as shown above. If package installation fails, confirm the package name is `@capgo/capacitor-notifications`, verify your npm registry is `https://registry.npmjs.org`, check network access, then rerun the command.
 
-If npm reports `ERESOLVE` with `peer @capacitor/core@"^9.0.0"`, plugin 9 was selected for a Capacitor 8 app. Install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install), then rerun the command with `--no-install`.
+If npm reports `ERESOLVE` with `peer @capacitor/core@"^9.0.0"`, plugin 9 was selected for a Capacitor 8 or 7 app. Install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install), then rerun the command with `--no-install`.
 
-If the command stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. The `--force` option replaces that file, so save your edits first. Then rerun the same command with `--force` added and reapply your edits. On Capacitor 8, install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install) first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
+If the command stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. The `--force` option replaces that file, so save your edits first. Then rerun the same command with `--force` added and reapply your edits. On Capacitor 8 or 7, install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install) first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
 
 ### Device Does Not Appear In Recipient Lookup
 

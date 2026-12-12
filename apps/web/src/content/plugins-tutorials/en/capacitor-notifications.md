@@ -19,7 +19,7 @@ npx @capgo/cli@latest notifications setup com.example.app
 bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
-On Capacitor 8, or for a manual install, use the plugin major that matches your Capacitor major. Install with the package manager your project already uses, so its lockfile stays up to date.
+On Capacitor 8 or 7, or for a manual install, use the plugin major that matches your Capacitor major. Install with the package manager your project already uses, so its lockfile stays up to date.
 
 With npm:
 
@@ -29,6 +29,9 @@ npm install @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
 
 # Capacitor 8 (8.4.2 or newer)
 npm install @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+
+# Capacitor 7
+npm install @capgo/capacitor-notifications@7 @capgo/capacitor-updater@7
 ```
 
 With Bun:
@@ -39,6 +42,9 @@ bun add @capgo/capacitor-notifications@9 @capgo/capacitor-updater@9
 
 # Capacitor 8 (8.4.2 or newer)
 bun add @capgo/capacitor-notifications@8 @capgo/capacitor-updater@8
+
+# Capacitor 7
+bun add @capgo/capacitor-notifications@7 @capgo/capacitor-updater@7
 ```
 
 Then create the config and helper file without installing the packages again:
@@ -117,7 +123,7 @@ Run `npx cap sync android`, configure Android platform credentials in Capgo, req
 ## Debugging Checklist
 
 - Run `npx` or `bunx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
-- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8, install the matching packages first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
+- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8 or 7, install the matching packages first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
 - Search the recipient in Capgo by external customer ID.
 - Confirm the device has platform `android` or `ios` and permission is granted.
 - Add temporary listeners for `registrationChanged`, `notificationReceived`, `notificationOpened`, and `backgroundNotification`.
