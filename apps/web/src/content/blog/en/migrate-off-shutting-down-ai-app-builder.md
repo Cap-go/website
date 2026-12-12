@@ -118,7 +118,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, set `MOBILE_BUILD` to your mobile build command (same value as in the snippet), run the empty check, then run from `npm install` through the upload chain (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, set `MOBILE_BUILD` to your mobile build command (same value as in the snippet), run the empty check, then run `npm install`, then `sh -c "$MOBILE_BUILD"`, then the two upload commands, each as its own cloud-terminal call and only if the previous step succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -128,7 +128,10 @@ After the first store release, web changes do not need a new review. Build the w
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
 # local clone: run the chained commands below
-# cloud terminal: capgo_terminal_git_pull first, set MOBILE_BUILD above, run the guard line, then only: npm install && sh -c "$MOBILE_BUILD" && the two npx lines (omit git pull and login; the session sets CAPGO_TOKEN)
+# cloud terminal: capgo_terminal_git_pull first, set MOBILE_BUILD above, run the guard line, then three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
+#   npm install
+#   sh -c "$MOBILE_BUILD"
+#   npx @capgo/cli@latest channel add ... && npx @capgo/cli@latest bundle upload ...
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
