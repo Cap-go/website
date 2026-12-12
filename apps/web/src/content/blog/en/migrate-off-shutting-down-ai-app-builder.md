@@ -1,0 +1,160 @@
+---
+slug: migrate-off-shutting-down-ai-app-builder
+title: "AI App Builder Shutting Down? Move Your App to GitHub, Cloudflare and Capgo"
+description: "Anything and Rocket.new are closing. Export your code, keep it on GitHub, host front and back on Cloudflare, and build and update your iOS and Android app with Capgo."
+author: Martin Donadieu
+author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
+author_url: https://github.com/riderx
+created_at: 2026-12-07T09:00:00.000Z
+updated_at: 2026-12-07T09:00:00.000Z
+head_image: /capacitor-guide.webp
+head_image_alt: "Moving an app off a closing AI app builder to GitHub, Cloudflare and Capgo"
+keywords: ai app builder shutting down, migrate ai app builder, anything app builder shutdown, rocket.new shutdown, export vibe coded app, vibe coding alternative, host app on cloudflare, capgo cloud terminal, publish app to app store
+tag: Migration, Tutorial, Mobile
+published: true
+locale: en
+origin: human
+next_blog: ''
+takeaways:
+  - "Anything turns off its editor on December 11, 2026 and its hosting on January 4, 2027. Rocket.new closes on December 31, 2026."
+  - "Export the full project now, including database, assets and secrets, and put the code in a private GitHub repository."
+  - "Host the web front end and the API on Cloudflare, connected to the GitHub repository, so every push deploys."
+  - "Open the repository in the Capgo cloud terminal from a chat app, then build signed iOS and Android apps with Capgo Build and ship web changes with Capgo live updates."
+faq:
+  - question: "Which AI app builders are shutting down?"
+    answer: "Anything announced on its closure page that its editor turns off on December 11, 2026, hosting ends on January 4, 2027 and unexported projects are deleted on March 4, 2027. Rocket.new told users it closes on December 31, 2026. Earlier in 2026, Mocha closed on August 1 and Orchids and Bud closed on July 18."
+  - question: "Do I need to know how to code to move my app?"
+    answer: "It helps, but you can do most of it from a chat. Connect the Capgo hosted MCP server to Claude, ChatGPT or Cursor and the assistant can work in the Capgo cloud terminal, a Linux workspace with Node.js and git. You still create the GitHub, Cloudflare, Apple and Google accounts yourself."
+  - question: "Can Capgo turn a React Native or Flutter project into an app?"
+    answer: "No. Capgo builds Capacitor apps, which run your web app inside a native shell. If your builder exported a separate React Native or Flutter mobile project, use the web app from the same export as the starting point."
+  - question: "Can I update the app after it is in the stores?"
+    answer: "Yes, for web code. Capgo live updates replace the JavaScript bundle on installed apps through channels. Changes to native code, such as adding a plugin, still need a new store build."
+cta:
+  title: "Moving off a closing AI builder?"
+  text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
+  href: "https://capgo.app/register/"
+  label: "Start with Capgo"
+---
+
+Several AI app builders are closing in late 2026. If your app lives on one of them, you have a few weeks to get your code, your data and your users onto infrastructure you control. This guide shows one path that keeps you independent: your code on GitHub, your web front end and API on Cloudflare, and your iOS and Android apps built and updated with Capgo.
+
+## Which builders are closing
+
+| Builder | What closes | Key dates | Official or press source | Guide |
+|---|---|---|---|---|
+| Anything | App building and hosting | Editor off December 11, 2026. Hosting off January 4, 2027. Unexported data deleted March 4, 2027. | [Anything closure page](https://www.anything.com/docs/closure), [TechCrunch](https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/) | [Move off Anything](/blog/anything-shutting-down-migrate-to-capgo/) |
+| Rocket.new | The whole platform | Building stopped December 6, 2026. Platform closes December 31, 2026. | [YourStory](https://yourstory.com/2026/11/ai-app-builder-rocketnew-to-shut-down-december-31), [Moneycontrol](https://www.moneycontrol.com/news/business/startup/ai-vibe-coding-startup-rocket-new-informs-users-it-is-shutting-down-by-end-of-year-14091142.html) | [Move off Rocket.new](/blog/rocket-new-shutting-down-migrate-to-capgo/) |
+| Mocha | The app builder | Closed August 1, 2026 | [Mocha blog](https://getmocha.com/blog/mocha-shutdown/) | Already closed. If you kept an export, the steps below apply. |
+| Orchids and Bud | Both products | Closed July 18, 2026 | [Bud blog](https://www.bud.app/blog/bud-is-joining-figma) | Already closed. If you saved to GitHub, the steps below apply. |
+
+Mocha pointed its users to Anything, which is now closing too. That is a good reason to land somewhere you own this time.
+
+## The target setup
+
+- **GitHub** holds your code. It is the source for every deploy and build.
+- **Cloudflare** serves the web front end and runs your API as Workers, deployed from GitHub on every push.
+- **Capgo** wraps the web app with Capacitor, builds signed iOS and Android apps in the cloud with [Capgo Build](/docs/builder/), and pushes web changes to installed apps with [live updates](/docs/live-updates/).
+- **The Capgo cloud terminal** lets an AI assistant do the code work from a chat. No Mac or Xcode is needed, only a one-time credentials setup on your computer.
+
+## Step 1: Export everything before the deadline
+
+Export the full project, not only the code. You need:
+
+- Source code
+- Database export
+- Uploaded files and assets
+- Secrets and environment variables (API keys, OAuth client IDs, payment keys). Rocket.new exports contain placeholder values only, so copy the real keys from each service.
+- Your custom domain, if you bought it through the builder
+
+Each builder's guide lists its exact export path. Keep the zip somewhere safe and do not commit secrets to git.
+
+## Step 2: Put the code on GitHub
+
+1. Create a new **private** repository on GitHub.
+2. Unzip the export locally (not inside the repository).
+3. Add a `.gitignore` that excludes `.env` files, `node_modules`, and any secrets file from the export.
+4. Remove secret files from the folder you will commit. Keep database dumps and large assets outside git when they do not belong in the repo.
+5. Make the first commit and push only the sanitized project files (not the zip). You add secrets to Cloudflare and Capgo later.
+
+## Step 3: Host the front end and the API on Cloudflare
+
+1. In the Cloudflare dashboard, create a Worker and connect it to your GitHub repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Every push to the main branch then deploys.
+2. Serve the built front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). For Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
+3. Move the API routes or backend functions into a Worker. Add secrets in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
+4. For the database, if it lives on the builder's own servers, restore your export to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export to restore, so no data written after the first export is lost. If your app is on Anything and has no read-only mode, you cannot add one after the editor turns off on December 11, so take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until that export is restored, since your domain already points at it and a restore would overwrite newer writes.
+5. Upload exported files and assets to storage you control (for example [R2](https://developers.cloudflare.com/r2/)) and update their URLs in the app before the old host closes. Repeat this with the assets from the final export in step 4 and reconcile the two copies, because files uploaded after your first export are only in the final export, and the restored database can reference them.
+6. Point your domain at Cloudflare and check the site before the old host goes offline.
+
+The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version. Respond to OPTIONS preflight for those origins so the app can read API responses. If your web app signs users in with cookies, calling the API at its full URL makes those requests cross-origin, and `fetch` does not send cookies on cross-origin requests by default. Where cookies still work in the browser, send them with `credentials: 'include'`, set the session cookie to `SameSite=None; Secure`, and return `Access-Control-Allow-Credentials: true` with the exact app origin, since credentialed CORS cannot use `*`. For the Capacitor app, especially on iOS, WKWebView often blocks cross-site session cookies even with those settings; sign in with a token the app stores and sends in the `Authorization` header instead, as in our [Better Auth in Capacitor](/blog/how-to-use-better-auth-in-capacitor-apps/) guide. If you keep cookie auth for the API after moving to `SameSite=None`, add CSRF protection on state-changing routes (including cookie-authenticated form POSTs). CORS origin checks alone do not stop a hostile site from submitting those requests with the user's cookie.
+
+## Step 4: Open the project in the Capgo cloud terminal
+
+The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux workspace with Node.js 24, npm and git that an AI assistant drives from a chat.
+
+1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
+2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
+3. Under that app's **Builds > Credentials**, save your GitHub repository and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
+4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
+5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output. In the mobile build, call the API at https://api.yourapp.com for every request, including relative paths such as /api/. Add Capacitor and the Capgo updater, and push the changes back." Replace `https://api.yourapp.com` with your deployed API URL before you send it.
+
+If the assistant adds a separate mobile static build, use it wherever this guide says `npm run build` for the mobile app. The Cloudflare deployment keeps its own build.
+
+The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_terminal_git_push`. Files in the terminal are deleted when the session ends, so it pushes to GitHub before stopping. Cloudflare deploys each push from GitHub through Workers Builds (Step 3), so the assistant only needs to push. The [web app to mobile app guide](/docs/ai/webapp-to-mobile/) lists every step the assistant follows.
+
+## Step 5: Build and ship iOS and Android with Capgo Build
+
+[Capgo Build](/docs/builder/) compiles the native app on hosted Mac mini M4 machines, so you do not need a Mac. Signed apps upload to App Store Connect and Google Play.
+
+1. Enroll in the Apple Developer Program and create a Google Play developer account.
+2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below. Never put signing secrets in a chat.
+3. Ask the assistant to run `npm install`, the mobile build (`npm run build`, or the separate mobile static build if the app has server routes), and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile build (`npm run build`, or the separate mobile static build if the app has server routes) and `npx cap sync` so the native projects have the latest web files, then request the builds:
+
+```bash
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
+```
+
+Apple rejects apps that are only a website in a frame (guideline 4.2), so add native value such as push notifications, biometrics or offline support. The [App Store guide](/blog/how-to-put-a-web-app-on-the-app-store/) covers the review rules.
+
+## Step 6: Push updates with Capgo live updates
+
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, set `MOBILE_BUILD` to your mobile build command (same value as in the snippet), run the empty check, then run `npm install`, then `sh -c "$MOBILE_BUILD"`, then the two upload commands, each as its own cloud-terminal call and only if the previous step succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
+
+After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
+
+```bash
+# Mobile build: keep npm run build if the app has no server routes.
+# If it has server routes, set this to the separate mobile static build command that writes webDir.
+MOBILE_BUILD="npm run build"
+[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
+# local clone: run the chained commands below
+# cloud terminal: capgo_terminal_git_pull first, set MOBILE_BUILD above, run the guard line, then three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
+#   npm install
+#   sh -c "$MOBILE_BUILD"
+#   npx @capgo/cli@latest channel add ... && npx @capgo/cli@latest bundle upload ...
+git pull && \
+npx @capgo/cli@latest login && \
+npm install && \
+sh -c "$MOBILE_BUILD" && \
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default && \
+npx @capgo/cli@latest bundle upload --channel production --auto-bump
+```
+
+The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. Native changes, such as adding a plugin, still need a new store build. See [live updates](/docs/live-updates/).
+
+## Checklist before your builder goes dark
+
+- [ ] Full export downloaded (code, database, assets, secrets)
+- [ ] Code in a private GitHub repository, no secrets committed
+- [ ] Front end and API live on Cloudflare
+- [ ] Domain pointed at Cloudflare and tested
+- [ ] Payments moved to the new app before you release them from the old builder
+- [ ] Capacitor app built with Capgo Build and submitted to TestFlight and Google Play testing
+- [ ] Live updates connected for future fixes
+
+## Guides per builder
+
+- [Anything is shutting down: move your app to GitHub, Cloudflare and Capgo](/blog/anything-shutting-down-migrate-to-capgo/)
+- [Rocket.new is shutting down: move your app to GitHub, Cloudflare and Capgo](/blog/rocket-new-shutting-down-migrate-to-capgo/)
+
+**Capgo builds your web app into iOS and Android apps and updates them live. [Create your account](https://capgo.app/register/).**
