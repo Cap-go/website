@@ -188,14 +188,14 @@ jobs:
           AFFONSO_API_KEY: ${{ secrets.AFFONSO_API_KEY }}
         run: |
           set -euo pipefail
-          bunx cf workers secrets delete SUPABASE_SERVICE_ROLE_KEY --worker capgo-website --force || true
-          bunx cf workers secrets delete BUILDER_DATABASE_URL --worker capgo-website --force || true
+          ../../node_modules/.bin/cf workers secrets delete SUPABASE_SERVICE_ROLE_KEY --worker capgo-website --force || true
+          ../../node_modules/.bin/cf workers secrets delete BUILDER_DATABASE_URL --worker capgo-website --force || true
           secrets_file=$(mktemp "$RUNNER_TEMP/web-secrets.XXXXXX.json")
           trap 'rm -f "$secrets_file"' EXIT
           : "${PERSONAL_ACCESS_TOKEN:?Missing GitHub access token}"
           jq -n '{PERSONAL_ACCESS_TOKEN: env.PERSONAL_ACCESS_TOKEN, AFFONSO_API_KEY: env.AFFONSO_API_KEY} | with_entries(select(.value != ""))' > "$secrets_file"
           # The plan selected main at 100%, including when ending an active split.
-          bunx cf deploy --prebuilt --force --secrets-file "$secrets_file"
+          ../../node_modules/.bin/cf deploy --prebuilt --force --secrets-file "$secrets_file"
       - name: Upload Worker version
         if: needs.plan.outputs.abtest == 'true'
         working-directory: apps/web
@@ -208,7 +208,7 @@ jobs:
           set -euo pipefail
           # cf 1.1 uses Wrangler's structured output file for version uploads.
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/upload-$AB_VARIANT.jsonl"
-          bunx cf workers versions create --prebuilt --tag "$AB_REF" --message "$AB_REF $(git rev-parse --short HEAD)"
+          ../../node_modules/.bin/cf workers versions create --prebuilt --tag "$AB_REF" --message "$AB_REF $(git rev-parse --short HEAD)"
           version=$(jq -ers '[.[] | select(.type == "version-upload")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
           echo "$version" > "$RUNNER_TEMP/version-$AB_VARIANT.txt"
       # Only main owns routes. Use its prebuilt configuration before activating the split.
@@ -218,7 +218,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx cf workers triggers deploy --prebuilt
+        run: ../../node_modules/.bin/cf workers triggers deploy --prebuilt
       - if: needs.plan.outputs.abtest == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -262,4 +262,4 @@ jobs:
           test_version=$(cat "$RUNNER_TEMP/versions/version-test.txt")
           versions=$(jq -cn --arg control "$control" --arg test "$test_version" --argjson percent "$PERCENT" \
             '[{version_id: $control, percentage: (100 - $percent)}, {version_id: $test, percentage: $percent}]')
-          bunx cf workers deployments create --worker capgo-website --strategy percentage --versions "$versions"
+          ../../node_modules/.bin/cf workers deployments create --worker capgo-website --strategy percentage --versions "$versions"
