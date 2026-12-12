@@ -6402,7 +6402,7 @@ export const messageContexts = {
   subprocessors_title: 'Page/area: Capgo marketing website. Role: Section or page heading. Seen in: page subprocessors.astro. Message key `subprocessors_title` (Subprocessors Title).',
   supercharge_your_app: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page plugins.astro. Message key `supercharge_your_app` (Supercharge Your App).',
   support: 'Navigation/section label for customer support. Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `support` (Support).',
-  support_desc: 'Page/area: Support / premium support page or footer support section. Role: Website copy sentence. Seen in: page sla.astro. Preserve Capgo product/brand and developer terms exactly. Message key `support_desc` (Support Desc).',
+  support_desc: 'Page/area: Support / premium support page or footer support section. Role: Website copy sentence. Seen in: page sla.astro. Message key `support_desc` (Support Desc).',
   support_policy: 'Page/area: Support / premium support page or footer support section. Role: Short UI label or navigation item. Seen in: site footer. Message key `support_policy` (Support Policy).',
   support_policy_billing_support: 'Page/area: Support / premium support page or footer support section. Role: Website copy sentence. Seen in: page support-policy.astro. Message key `support_policy_billing_support` (Support Policy Billing Support).',
   support_policy_code_debugging: 'Page/area: Support / premium support page or footer support section. Role: Long marketing or legal paragraph. Seen in: page support-policy.astro. Preserve Capgo product/brand and developer terms exactly. Message key `support_policy_code_debugging` (Support Policy Code Debugging).',

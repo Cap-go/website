@@ -201,3 +201,10 @@ test('auth.md documents the service_auth registration flow with the real endpoin
   // Escaped backticks must render as Markdown code, not as literal backslashes.
   expect(AUTH_MD_MARKDOWN).not.toContain('\\`')
 })
+
+test('agent pricing and signup guidance distinguish standard and paid-ad trials', () => {
+  for (const guide of [WHEN_TO_USE_MARKDOWN, AUTH_MD_MARKDOWN]) {
+    expect(guide).toContain('Standard signups get a 14-day free trial without a card')
+    expect(guide).toContain('Paid-ad offers require a card upfront, charge $0 today and start billing after 14 days unless canceled')
+  }
+})

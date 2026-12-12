@@ -6260,7 +6260,7 @@ const messages = {
   subprocessors_title: 'Subprocessors',
   supercharge_your_app: 'Ship Native Features Without the Native Rewrite',
   support: 'Support',
-  support_desc: 'Capgo provides Support Service Level Agreements for Enterprise customers and Priority Plus subscribers.',
+  support_desc: 'The response times below apply to Team and Enterprise customers. The 99.9% platform uptime SLA applies only to Enterprise.',
   support_policy: 'Support Policy',
   support_policy_billing_support: 'Billing and account management support is available to all customers.',
   support_policy_code_debugging:
@@ -6295,7 +6295,7 @@ const messages = {
   support_policy_scope_intro: "Capgo's support offering is available only for technologies supported by the Capgo Platform and is limited to:",
   support_policy_scope_title: 'Scope',
   support_policy_sla_desc:
-    'Service Level Agreements are only available to Enterprise customers. You can find SLA details, including support response times, on our dedicated SLA page:',
+    'Team and Enterprise have support response targets. Only Enterprise includes the 99.9% platform uptime SLA. See the full terms at',
   support_policy_sla_title: 'Service Level Agreement',
   support_policy_team_participation: 'Solo users can ask other developers for help on Discord. Capgo staff may join those discussions, but a staff response is not guaranteed.',
   support_policy_service_disruption_if_billing_stopped:

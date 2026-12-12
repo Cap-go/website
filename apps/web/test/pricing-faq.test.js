@@ -107,6 +107,8 @@ test('pricing copy never advertises a money-back guarantee and aligns support, S
   const registerPage = readFileSync(new URL('../src/pages/register.astro', import.meta.url), 'utf8')
   const pricingExplainer = readFileSync(new URL('../src/components/pricing/PricingExplainer.astro', import.meta.url), 'utf8')
 
+  expect(messages).toMatch(/support_desc: 'The response times below apply to Team and Enterprise customers\./)
+  expect(messages).toContain('Only Enterprise includes the 99.9% platform uptime SLA')
   expect(slaPage).not.toContain('m.priority_plus_plan')
   expect(slaPage).toContain('m.team_plan')
   expect(slaPage).toContain('m.pay_as_you_go_plan')
