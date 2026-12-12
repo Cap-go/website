@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Company enrollment in review over three weeks, three support emails with no reply">
+  <title>Company enrollment in review over three weeks, three support emails with no reply</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="28" y="32" width="104" height="136" rx="12" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="44" y="48" width="48" height="32" rx="6" fill="#374151"/>
+  <rect x="44" y="88" width="72" height="8" rx="4" fill="#6B7280"/>
+  <rect x="44" y="102" width="56" height="8" rx="4" fill="#6B7280" opacity="0.6"/>
+  <text x="44" y="128" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="600">org enroll</text>
+  <rect x="44" y="136" width="72" height="20" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="52" y="150" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="8" font-weight="700">3+ wk</text>
+  <rect x="148" y="40" width="76" height="52" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <path d="M160 56 L172 68 L196 48" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+  <text x="156" y="82" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">verified 1d</text>
+  <rect x="148" y="102" width="76" height="66" rx="10" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <rect x="160" y="114" width="52" height="12" rx="4" fill="#1F2937"/>
+  <rect x="160" y="132" width="52" height="12" rx="4" fill="#1F2937" opacity="0.7"/>
+  <rect x="160" y="150" width="52" height="12" rx="4" fill="#1F2937" opacity="0.4"/>
+  <text x="156" y="168" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5">0 replies</text>
+  <rect x="236" y="48" width="56" height="120" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="244" y="66" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5" font-weight="600">forums</text>
+  <rect x="246" y="76" width="36" height="10" rx="3" fill="#374151"/>
+  <rect x="246" y="92" width="36" height="10" rx="3" fill="#374151"/>
+  <rect x="246" y="108" width="36" height="10" rx="3" fill="#374151"/>
+  <text x="242" y="132" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">template</text>
+  <text x="242" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">only</text>
+  <circle cx="160" cy="178" r="4" fill="#FBBF24"/>
+  <path d="M56 178 H264" fill="none" stroke="#374151" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="104" y="188" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">in review, no status</text>
+</svg>
