@@ -155,6 +155,7 @@ The hosted server exposes account tools in these areas:
 | Devices                   | List and inspect devices, set or remove channel overrides                                                             |
 | Statistics and Observe    | App, organization, and account statistics, update health from [Observe](/docs/webapp/observe/)                        |
 | Native builds             | Request, upload and start builds, manage stored credentials, read status and bounded log snapshots, cancel a build    |
+| Docs                      | Search the Capgo docs (`capgo_search_docs`) and [send docs feedback](#send-docs-feedback) (`capgo_submit_doc_feedback`)          |
 | Webhooks                  | Create, update, test, and delete webhooks, inspect and retry deliveries                                               |
 | MCP Events                | Subscribe to build, bundle, and updater failure spike events via signed HTTPS webhooks ([MCP Events](/docs/ai/mcp-events/)) |
 | Push notifications        | Notification settings, providers, campaigns, sending notifications, stats                                             |
@@ -203,6 +204,21 @@ Responses include `diagnostic`, `poll_after_seconds: 15`, queue fields, and the 
 - `timeout_warning` with guidance to call `capgo_cancel_build` if you need to stop the job, or wait for Capgo reconciliation (`cron_reconcile_build_status`) to finish the job and record build time.
 
 After a build succeeds, use the CLI or console if you need billing and history synced.
+
+### Send docs feedback
+
+`capgo_submit_doc_feedback` lets an agent report a confusing, missing or wrong docs page to the Capgo docs team while it implements. It is a write tool (`readOnlyHint: false`, `destructiveHint: false`, `openWorldHint: true`), and the local CLI server exposes the same tool.
+
+| Input | Required | Description |
+| ----- | -------- | ----------- |
+| `page` | Yes | capgo.app docs page URL or `/docs/...` path. Other hosts or paths are rejected. |
+| `kind` | Yes | `question`, `frustration`, `bug` or `suggestion` |
+| `message` | Yes | The technical note, up to 4000 characters. Do not include API keys, tokens, passwords or customer emails. |
+| `context` | No | What you were trying to do, which command failed, or which API was unclear, up to 2000 characters |
+| `orgId` | No | Organization UUID when the feedback is org-specific. The session key needs read access to that organization, otherwise the call fails with 403. |
+| `cliVersion`, `sdkVersion` | No | Versions involved, up to 64 characters each |
+
+The result in `structuredContent.data` is `{ id, deduplicated, repeatCount }`. Identical notes for the same page within 7 days are merged and increase `repeatCount`. Capgo scrubs known secret shapes (Capgo API keys, JWTs, emails, `password=` style values) before storage, and limits submissions per API key. Ask the user before sending a note that could contain private details. The CLI equivalent is [`docs feedback`](/docs/cli/reference/docs/).
 
 ### Example prompts
 

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import {
+  AGENT_DOC_FEEDBACK_INVITE,
   AGENT_NOT_FOUND_MARKDOWN,
   AUTH_MD_MARKDOWN,
   HOSTED_MCP_TOOL_GROUPS,
@@ -69,6 +70,10 @@ test('llms.txt injector adds a when-to-use section once', () => {
   const twice = withLlmsWhenToUse(once)
   expect(once).toContain('## When to use Capgo')
   expect(once).toContain('npx @capgo/cli@latest mcp')
+  expect(once).toContain(AGENT_DOC_FEEDBACK_INVITE)
+  expect(WHEN_TO_USE_MARKDOWN).toContain('capgo_submit_doc_feedback')
+  expect(AGENT_DOC_FEEDBACK_INVITE).not.toContain('this doc')
+  expect(AGENT_DOC_FEEDBACK_INVITE).toContain('capgo.app/docs')
   expect(once).toContain('updates are blocked until the billing cycle ends')
   expect(once).toContain('non-refundable')
   expect(once).toContain('cannot cause an Apple remote code execution rejection')

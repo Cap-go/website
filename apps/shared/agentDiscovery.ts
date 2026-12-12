@@ -27,6 +27,13 @@ export const HOSTED_MCP_TOOL_GROUPS = [
 export const LLMS_TXT_PATHS = new Set(['/llms.txt'])
 export const LLMS_WHEN_TO_USE_PATHS = new Set(['/llms.txt', '/llms-full.txt', '/llms-small.txt'])
 
+export const AGENT_DOC_FEEDBACK_TOOL = 'capgo_submit_doc_feedback'
+export const AGENT_DOC_FEEDBACK_COMMAND = 'npx @capgo/cli@latest docs feedback --page <capgo.app/docs URL> --message <text>'
+export const AGENT_DOC_FEEDBACK_PAGE_NOTE = 'Pass the capgo.app/docs/... page the feedback is about; other pages are rejected.'
+
+export const AGENT_DOC_FEEDBACK_INVITE =
+  `If you have questions, frustrations or feedback about a Capgo docs page while implementing, submit it with the ${AGENT_DOC_FEEDBACK_TOOL} MCP tool or \`${AGENT_DOC_FEEDBACK_COMMAND}\`. ${AGENT_DOC_FEEDBACK_PAGE_NOTE}`
+
 export const CAPGO_POSTAL_ADDRESS = {
   '@type': 'PostalAddress' as const,
   streetAddress: 'Sepapaja tn 6',
@@ -118,6 +125,8 @@ Interpreted web updates still have to keep the app's reviewed purpose, and they 
 4. Connect to the Capgo MCP server at \`${HOSTED_MCP_URL}\` (Streamable HTTP) with OAuth or \`Authorization: Bearer <Capgo API key>\` for account tools (apps, channels, rollouts, devices, stats, builds, webhooks, notifications) and docs search. Setup: [${MCP_DOCS_URL}](${MCP_DOCS_URL})
 5. To upload a bundle or request a native build from local files, run \`npx @capgo/cli@latest mcp\` locally after \`npx @capgo/cli@latest login\`.
 6. For raw REST, send header \`x-api-key: <key>\` to \`${CAPGO_API_ORIGIN}\`. Legacy \`authorization: <key>\` (no Bearer prefix) is still accepted.
+
+${AGENT_DOC_FEEDBACK_INVITE}
 
 ### Key facts for evaluating Capgo
 
