@@ -117,7 +117,7 @@ Run `npx cap sync android`, configure Android platform credentials in Capgo, req
 ## Debugging Checklist
 
 - Run `npx` or `bunx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
-- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8, install the matching packages first and keep `--no-install`.
+- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8, install the matching packages first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
 - Search the recipient in Capgo by external customer ID.
 - Confirm the device has platform `android` or `ios` and permission is granted.
 - Add temporary listeners for `registrationChanged`, `notificationReceived`, `notificationOpened`, and `backgroundNotification`.
