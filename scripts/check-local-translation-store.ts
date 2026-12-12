@@ -25,7 +25,7 @@ const config = Bun.JSONC.parse(await Bun.file('apps/translation-worker/wrangler.
 const bucket = config.r2_buckets.find((entry) => entry.binding === 'TRANSLATION_STORE')?.bucket_name
 if (!bucket) throw new Error('Missing translation bucket')
 function startWorker(script: string, ...args: string[]) {
-  return spawn('bun', ['run', 'dev:' + script, ...args], {
+  return spawn(process.execPath, ['run', 'dev:' + script, ...args], {
     cwd: 'apps/translation-worker',
     detached: true,
     stdio: 'inherit',
