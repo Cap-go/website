@@ -27,8 +27,8 @@ The repo is now a `bun` workspace with two Astro apps:
 
 Both apps keep the current public URL structure on `capgo.app`, but they deploy as two different Cloudflare Workers:
 
-- `apps/web/wrangler.jsonc`: handles the main site
-- `apps/docs/wrangler.jsonc`: handles `/docs*`, `/{locale}/docs*`, and `/_docs*`
+- `apps/web/cloudflare.config.ts`: handles the main site
+- `apps/docs/cloudflare.config.ts`: handles `/docs*`, `/_docs*`, LLM files, and docs sitemaps
 
 The docs worker uses a dedicated asset prefix (`/_docs`) so both Workers can coexist on the same domain without asset collisions.
 
@@ -60,7 +60,9 @@ bun run dev:docs
 
 ## Deployment
 
-Deployments are handled with [`wrangler deploy`](https://developers.cloudflare.com/workers/wrangler/commands/#deploy).
+Web and docs use the [Cloudflare CLI](https://developers.cloudflare.com/cf/). Astro generates static HTML in `dist`. Each app's `bun run build:worker` uses the Cloudflare Vite plugin to bundle its custom Worker with those assets and the settings from `cloudflare.config.ts`. The deploy scripts then run `cf deploy --prebuilt`.
+
+After building the site, run `bun run check:worker` inside the app to validate the production package without uploading it. For the development Worker, run `bun run build:worker --mode development` followed by `bunx cf deploy --prebuilt --mode development --dry-run`. PR previews use `CLOUDFLARE_PREVIEW_BUILD=true` when packaging and `cf previews deploy --prebuilt` when uploading.
 
 - `bun run deploy:web` deploys the main website worker
 - `bun run deploy:docs` deploys the documentation worker
@@ -91,7 +93,7 @@ Key folders and files in this repo:
 │   │   │   ├── config/
 │   │   │   └── content.config.ts
 │   │   ├── astro.config.mjs
-│   │   └── wrangler.jsonc
+│   │   └── cloudflare.config.ts
 │   ├── docs/
 │   │   ├── public -> ../web/public
 │   │   ├── src/
@@ -101,7 +103,7 @@ Key folders and files in this repo:
 │   │   │   ├── css/
 │   │   │   └── content.config.ts
 │   │   ├── astro.config.mjs
-│   │   └── wrangler.jsonc
+│   │   └── cloudflare.config.ts
 │   └── translation-worker/
 ├── scripts/
 └── package.json

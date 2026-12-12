@@ -1,3 +1,4 @@
+import docsConfig from '../../docs/cloudflare.config'
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import {
@@ -81,10 +82,16 @@ test('llms.txt injector adds a when-to-use section once', () => {
   expect(twice).toBe(once)
 })
 
+test('docs previews omit deployment triggers', () => {
+  expect(docsConfig({ mode: 'production', isPreview: true }).worker.triggers).toBeUndefined()
+})
+
 test('docs worker publishes the minified llms file used for training', () => {
-  const wrangler = readFileSync(new URL('../../docs/wrangler.jsonc', import.meta.url), 'utf8')
-  expect(wrangler).toContain('capgo.app/llms-small.txt')
-  expect(wrangler).toContain('development.capgo.app/llms-small.txt')
+  for (const mode of ['production', 'development']) {
+    const { worker } = docsConfig({ mode, isPreview: false })
+    const host = mode === 'development' ? 'development.capgo.app' : 'capgo.app'
+    expect(worker.triggers.map(route => route.pattern)).toContain(host + '/llms-small.txt')
+  }
 })
 
 test('OpenAPI aliases include the conventional audit paths', () => {

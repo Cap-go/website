@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-
-function parseJsonc(content) {
-  const withoutComments = content.replace(/^\s*\/\/.*$/gm, '')
-  const withoutTrailingCommas = withoutComments.replace(/,\s*([}\]])/g, '$1')
-  return JSON.parse(withoutTrailingCommas)
-}
+import cloudflare from '../cloudflare.config'
 
 function globToRegExp(rule) {
   const escaped = rule
@@ -22,9 +17,26 @@ function routesToUserWorker(rules, pathname) {
   return userWorkerRules.some((rule) => globToRegExp(rule).test(pathname))
 }
 
-describe('capgo-website wrangler run_worker_first static routing', () => {
-  const config = parseJsonc(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))
-  const rules = config.assets.run_worker_first
+describe('capgo-website Cloudflare runWorkerFirst static routing', () => {
+  const config = cloudflare({ mode: 'production', isPreview: false }).worker
+  const rules = config.assets.runWorkerFirst
+
+  test('isolates preview and development bindings from production', () => {
+    expect(config.env.CAPGO_API.worker).toBe('capgo_api-prod')
+    expect(config.env.TRANSLATION_STORE.name).toBe('capgo-translation-cache')
+    expect(config.env.PUBLIC_MCP_RATE_LIMITER.namespace).toBe('1001')
+    for (const ctx of [
+      { mode: 'development', isPreview: false },
+      { mode: 'production', isPreview: true },
+    ]) {
+      const worker = cloudflare(ctx).worker
+      expect(worker.name).toBe(ctx.isPreview ? 'capgo-website' : 'capgo-website-development')
+      expect(worker.env.CAPGO_API).toBeUndefined()
+      expect(worker.env.TRANSLATION_STORE.name).toBe('capgo-translation-cache-development')
+      expect(worker.env.PUBLIC_MCP_RATE_LIMITER.namespace).toBe('1002')
+      expect(worker.env.BUILDER_METRICS_URL.value).toBe('https://builder-preprod.capgo.app/stats/public')
+    }
+  })
 
   test('routes every Worker-managed path through the Worker', () => {
     expect(Array.isArray(rules)).toBe(true)
@@ -94,7 +106,7 @@ describe('capgo-website wrangler run_worker_first static routing', () => {
   })
 
   test('preserves non-production noindex headers for bypassed assets', () => {
-    expect(config.env.development.assets.run_worker_first).toBe(true)
+    expect(cloudflare({ mode: 'development', isPreview: false }).worker.assets.runWorkerFirst).toBe(true)
     const headersFile = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')
     expect(headersFile).toContain('https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: noindex, nofollow')
     expect(headersFile).toContain('https://development.capgo.app/*\n  X-Robots-Tag: noindex, nofollow')
