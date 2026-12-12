@@ -45,13 +45,11 @@ Capgo shows the exact environment secret name that must exist in the API worker 
 
 ## 2. Install
 
-On Capacitor 8 or 7, follow [Manual install](#manual-install) so you get the matching plugin.
-
-On Capacitor 9, the fastest setup is to run the Capgo CLI from your app project:
+The fastest setup is to run the Capgo CLI from your app project. It works on Capacitor 9, 8 and 7:
 
 <PackageManagers type="dlx" pkg="@capgo/cli@latest" args="notifications setup com.example.app" pkgManagers={['npm', 'pnpm', 'yarn', 'bun']} />
 
-The command installs the notification and updater packages, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
+The command installs the notification and updater packages at the major that matches your Capacitor version, saves the Capacitor plugin config, creates a small helper file, and runs Capacitor sync. Use this path for new apps unless you need to wire every file manually.
 
 ### Manual install
 
@@ -81,7 +79,7 @@ To wire everything yourself instead, sync the native projects and continue with 
 
 ### Fix an ERESOLVE error
 
-If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for an older Capacitor app. Install both packages with the suffix for your Capacitor major shown above, then run the setup command with `--no-install`. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
+If npm stops with `ERESOLVE` and `peer @capacitor/core@"^9.0.0"`, the install picked plugin 9 for an older Capacitor app. Run the setup command above with `@capgo/cli@latest`, which selects the matching major, or install both packages with the suffix for your Capacitor major. Do not use `--force` or `--legacy-peer-deps`: they install a plugin built for another Capacitor major.
 
 ## 3. Configure The Plugin
 

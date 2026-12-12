@@ -9,7 +9,7 @@ The plugin is built for the Capgo notification pipeline. Capgo stores platform c
 
 ## Install
 
-On Capacitor 9, use the Capgo CLI for a guided setup:
+Use the Capgo CLI for a guided setup. It works on Capacitor 9, 8 and 7, and installs the plugin major that matches your app:
 
 ```bash
 # npm
@@ -19,7 +19,7 @@ npx @capgo/cli@latest notifications setup com.example.app
 bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
-On Capacitor 8 or 7, or for a manual install, use the plugin major that matches your Capacitor major. Install with the package manager your project already uses, so its lockfile stays up to date.
+For a manual install, use the plugin major that matches your Capacitor major. Install with the package manager your project already uses, so its lockfile stays up to date.
 
 With npm:
 
@@ -123,7 +123,7 @@ Run `npx cap sync android`, configure Android platform credentials in Capgo, req
 ## Debugging Checklist
 
 - Run `npx` or `bunx @capgo/cli@latest notifications setup com.example.app` from the folder that contains `capacitor.config.*`.
-- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. On Capacitor 8 or 7, install the matching packages first and keep `--no-install`. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
+- If setup stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. Save your edits to that file, rerun the same command with `--force` added, then reapply your edits. If you use a custom API server, also pass its URL with `--server-url`, or the rerun resets it to the default.
 - Search the recipient in Capgo by external customer ID.
 - Confirm the device has platform `android` or `ios` and permission is granted.
 - Add temporary listeners for `registrationChanged`, `notificationReceived`, `notificationOpened`, and `backgroundNotification`.
