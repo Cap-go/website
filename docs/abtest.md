@@ -26,8 +26,8 @@ or `abtest`. When `abtest` has commits that `main` does not have and
 1. It builds `main` and `abtest` in parallel.
 2. It uploads each build with `cf workers versions create --prebuilt`. The Worker build sets the
    `AB_FLAG` and `AB_VARIANT` vars on each version.
-3. It applies the control build's routes with `cf workers triggers deploy --prebuilt`
-   and splits traffic with `cf workers deployments create`.
+3. It splits traffic with `cf workers deployments create`. Once that succeeds, it
+   applies the control build's routes with `cf workers triggers deploy --prebuilt`.
 
 Otherwise, the workflow deploys `main` to 100% with `cf deploy --prebuilt`.
 

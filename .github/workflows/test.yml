@@ -130,6 +130,7 @@ jobs:
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       - run: cd apps/web && bun run check:worker
+      - run: bun scripts/check-local-translation-store.ts web
 
   docs:
     name: Docs Build
@@ -167,6 +168,7 @@ jobs:
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       - run: cd apps/docs && bun run check:worker
+      - run: bun scripts/check-local-translation-store.ts docs
 
   translation:
     name: Translation Worker Check

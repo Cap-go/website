@@ -8,5 +8,12 @@ if (!existsSync('dist/404.html')) throw new Error('Build the Astro site before p
 export default defineConfig({
   publicDir: 'dist',
   build: { outDir: '.cloudflare/vite' },
-  plugins: [cloudflare({ types: { generate: false }, inspectorPort: false })],
+  plugins: [
+    cloudflare({
+      // Share the translation Worker's local R2 manifests across all three dev servers.
+      persistState: { path: '../translation-worker/.wrangler/state' },
+      types: { generate: false },
+      inspectorPort: false,
+    }),
+  ],
 })

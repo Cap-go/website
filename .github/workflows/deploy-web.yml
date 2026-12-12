@@ -211,14 +211,19 @@ jobs:
           ../../node_modules/.bin/cf workers versions create --prebuilt --tag "$AB_REF" --message "$AB_REF $(git rev-parse --short HEAD)"
           version=$(jq -ers '[.[] | select(.type == "version-upload")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
           echo "$version" > "$RUNNER_TEMP/version-$AB_VARIANT.txt"
-      # Only main owns routes. Use its prebuilt configuration before activating the split.
-      - name: Sync Worker triggers
+      # Keep the control bundle and config for trigger sync. Static assets are already uploaded.
+      - name: Save control Worker for trigger sync
         if: needs.plan.outputs.abtest == 'true' && matrix.target.variant == 'control'
-        working-directory: apps/web
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: ../../node_modules/.bin/cf workers triggers deploy --prebuilt
+        uses: actions/upload-artifact@v4
+        with:
+          name: control-worker
+          path: |
+            apps/web/.cloudflare/output/v1/config.json
+            apps/web/.cloudflare/output/v1/workers/default/worker.config.json
+            apps/web/.cloudflare/output/v1/workers/default/bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
       - if: needs.plan.outputs.abtest == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -250,6 +255,10 @@ jobs:
           pattern: version-*
           merge-multiple: true
           path: ${{ runner.temp }}/versions
+      - uses: actions/download-artifact@v4
+        with:
+          name: control-worker
+          path: apps/web/.cloudflare/output/v1
       - name: Deploy split
         working-directory: apps/web
         env:
@@ -263,3 +272,5 @@ jobs:
           versions=$(jq -cn --arg control "$control" --arg test "$test_version" --argjson percent "$PERCENT" \
             '[{version_id: $control, percentage: (100 - $percent)}, {version_id: $test, percentage: $percent}]')
           ../../node_modules/.bin/cf workers deployments create --worker capgo-website --strategy percentage --versions "$versions"
+          # Only apply main's routes after both uploads and the traffic split succeed.
+          ../../node_modules/.bin/cf workers triggers deploy --prebuilt
