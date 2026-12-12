@@ -3,11 +3,13 @@ import { buildExposedExperimentsUtmTerm } from './conversionExperiments'
 
 export type FirstTouchType = 'blog' | 'docs' | 'plugin' | 'pricing' | 'home' | 'solutions' | 'console' | 'cli' | 'other'
 
-/** Paid-ads offer: visitors landing with `?offer=direct` get a pay-first plan (no free trial). */
-export type CapgoOffer = 'direct'
+/** Paid-ads offer: visitors landing with `?offer=trial_card` (or legacy `?offer=direct`) get a 14-day free trial with credit card required ($0 today, auto-starts after 14 days unless canceled). */
+export type CapgoOffer = 'trial_card'
 
 export const OFFER_QUERY_PARAM = 'offer'
-export const DIRECT_OFFER: CapgoOffer = 'direct'
+export const TRIAL_CARD_OFFER: CapgoOffer = 'trial_card'
+export const LEGACY_DIRECT_OFFER = 'direct'
+export const DIRECT_OFFER: CapgoOffer = TRIAL_CARD_OFFER
 
 export type CapgoAttribution = {
   ref?: string
@@ -39,9 +41,9 @@ const TRACKED_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_co
 /** Keys forwarded to register/console links. `offer_at` stays client-side: the offer is re-stamped when it is captured from a URL. */
 const LINK_PARAM_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'oppref', 'first_touch_type', 'first_touch_path', 'offer'] as const
 
-/** Only the exact value `direct` is a recognised offer; anything else (including padded or upper-case variants) is ignored. */
+/** Only the exact values `trial_card` or legacy `direct` are recognised offers; anything else (including padded or upper-case variants) is ignored. */
 export function normalizeOffer(value: unknown): CapgoOffer | undefined {
-  return value === DIRECT_OFFER ? DIRECT_OFFER : undefined
+  return value === TRIAL_CARD_OFFER || value === LEGACY_DIRECT_OFFER ? TRIAL_CARD_OFFER : undefined
 }
 
 /** Tolerated clock skew for a capture timestamp that is slightly in the future. */
@@ -210,7 +212,8 @@ export function toPostHogAttributionProps(data: CapgoAttribution): Record<string
   if (data.first_touch_path) props.first_touch_path = data.first_touch_path
   const signupSource = deriveSignupSource(data)
   if (signupSource) props.signup_source = signupSource
-  if (data.offer) props.signup_offer = data.offer
+  const offer = normalizeOffer(data.offer)
+  if (offer) props.signup_offer = offer
   return props
 }
 
@@ -324,7 +327,7 @@ export function isRegisterOrConsoleLink(href: string, baseUrl = 'https://capgo.a
 export function attributionLinkParams(data: CapgoAttribution): Record<string, string> {
   const params: Record<string, string> = {}
   for (const key of LINK_PARAM_KEYS) {
-    const value = data[key]
+    const value = key === 'offer' ? normalizeOffer(data.offer) : data[key]
     if (value) params[key] = value
   }
   const signupSource = deriveSignupSource(data)
@@ -529,7 +532,7 @@ export function startAttributionLinkDecoration(): void {
 }
 
 export function hasDirectOffer(data: CapgoAttribution | null | undefined): boolean {
-  return data?.offer === DIRECT_OFFER
+  return normalizeOffer(data?.offer) === DIRECT_OFFER
 }
 
 export const __attributionQueryParamKeys = QUERY_PARAM_KEYS

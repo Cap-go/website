@@ -220,7 +220,7 @@ const comparisonRows = [
   {
     label: copy('native_build_v2_comp_try_l'),
     hook: copy('native_build_v2_comp_try_capgo_hook'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('native_build_v2_comp_try_l_direct'),
     hookDirect: copy('native_build_v2_comp_try_capgo_hook_direct'),
     capgo: copy('native_build_v2_comp_try_capgo'),

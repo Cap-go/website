@@ -182,17 +182,22 @@ const NOW_ISO = new Date(NOW).toISOString()
 const DAY_MS = 24 * 60 * 60 * 1000
 const RECENT_ISO = new Date(Date.now() - DAY_MS).toISOString()
 
-test('parseAttributionFromSearch only accepts offer=direct and stamps the capture time', () => {
-  expect(parseAttributionFromSearch('?offer=direct&utm_source=google', NOW)).toEqual({ utm_source: 'google', offer: 'direct', offer_at: NOW_ISO })
+test('parseAttributionFromSearch accepts offer=trial_card and legacy offer=direct and stamps the capture time', () => {
+  expect(parseAttributionFromSearch('?offer=trial_card&utm_source=google', NOW)).toEqual({ utm_source: 'google', offer: 'trial_card', offer_at: NOW_ISO })
+  expect(parseAttributionFromSearch('?offer=direct&utm_source=google', NOW)).toEqual({ utm_source: 'google', offer: 'trial_card', offer_at: NOW_ISO })
   expect(parseAttributionFromSearch('?offer=%20direct%20')).toEqual({})
+  expect(parseAttributionFromSearch('?offer=%20trial_card%20')).toEqual({})
   expect(parseAttributionFromSearch('?offer=free')).toEqual({})
   expect(parseAttributionFromSearch('?offer=DIRECT')).toEqual({})
+  expect(parseAttributionFromSearch('?offer=TRIAL_CARD')).toEqual({})
   expect(parseAttributionFromSearch('?offer=')).toEqual({})
 })
 
-test('normalizeOffer ignores anything but direct', () => {
-  expect(normalizeOffer('direct')).toBe('direct')
+test('normalizeOffer accepts trial_card and legacy direct and ignores everything else', () => {
+  expect(normalizeOffer('trial_card')).toBe('trial_card')
+  expect(normalizeOffer('direct')).toBe('trial_card')
   expect(normalizeOffer(' direct ')).toBeUndefined()
+  expect(normalizeOffer(' trial_card ')).toBeUndefined()
   expect(normalizeOffer('Direct')).toBeUndefined()
   expect(normalizeOffer('trial')).toBeUndefined()
   expect(normalizeOffer(undefined)).toBeUndefined()
@@ -200,7 +205,9 @@ test('normalizeOffer ignores anything but direct', () => {
 })
 
 test('offer alone counts as attribution worth persisting', () => {
+  expect(hasAttributionValues({ offer: 'trial_card' })).toBe(true)
   expect(hasAttributionValues({ offer: 'direct' })).toBe(true)
+  expect(hasDirectOffer({ offer: 'trial_card' })).toBe(true)
   expect(hasDirectOffer({ offer: 'direct' })).toBe(true)
   expect(hasDirectOffer({ ref: 'x' })).toBe(false)
   expect(hasDirectOffer(null)).toBe(false)
@@ -215,14 +222,17 @@ test('isOfferFresh expires offers 180 days after capture', () => {
   expect(isOfferFresh('not-a-date', NOW)).toBe(false)
 })
 
-test('deserializeAttribution keeps a fresh direct offer and drops unknown, untimestamped or expired offers', () => {
-  const stored = { offer: 'direct', offer_at: NOW_ISO, first_touch_type: 'solutions', first_touch_path: '/solutions/build-without-mac/' }
+test('deserializeAttribution keeps a fresh offer and normalizes legacy direct, dropping unknown, untimestamped or expired offers', () => {
+  const stored = { offer: 'trial_card', offer_at: NOW_ISO, first_touch_type: 'solutions', first_touch_path: '/solutions/build-without-mac/' }
+  const legacyStored = { offer: 'direct', offer_at: NOW_ISO, first_touch_type: 'solutions', first_touch_path: '/solutions/build-without-mac/' }
   expect(deserializeAttribution(JSON.stringify(stored), NOW)).toEqual(stored)
+  expect(deserializeAttribution(JSON.stringify(legacyStored), NOW)).toEqual(stored)
   expect(deserializeAttribution(JSON.stringify(stored), NOW + 181 * DAY_MS)).toEqual({
     first_touch_type: 'solutions',
     first_touch_path: '/solutions/build-without-mac/',
   })
   expect(deserializeAttribution('{"offer":"direct"}', NOW)).toBeNull()
+  expect(deserializeAttribution('{"offer":"trial_card"}', NOW)).toBeNull()
   expect(deserializeAttribution('{"offer":"free","ref":"x"}')).toEqual({ ref: 'x' })
   expect(deserializeAttribution('{"offer":"free"}')).toBeNull()
 })
@@ -230,11 +240,12 @@ test('deserializeAttribution keeps a fresh direct offer and drops unknown, untim
 test('mergeAttribution keeps first-touch fields and survives navigation to /register', () => {
   const landing = buildFirstTouchAttribution('?offer=direct&utm_source=google', '/live-update/', NOW)
   const stored = mergeAttribution(null, landing, NOW)
-  expect(stored).toEqual({ offer: 'direct', offer_at: NOW_ISO, utm_source: 'google', first_touch_type: 'other', first_touch_path: '/live-update/' })
+  expect(stored).toEqual({ offer: 'trial_card', offer_at: NOW_ISO, utm_source: 'google', first_touch_type: 'other', first_touch_path: '/live-update/' })
   // Second page view on /register/ without query params keeps the stored offer.
   expect(mergeAttribution(stored, buildFirstTouchAttribution('', '/register/', NOW + DAY_MS), NOW + DAY_MS)).toEqual(stored)
-  // Revisiting with ?offer=direct does not renew the capture time.
+  // Revisiting with ?offer=direct or ?offer=trial_card does not renew the capture time.
   expect(mergeAttribution(stored, buildFirstTouchAttribution('?offer=direct', '/', NOW + 100 * DAY_MS), NOW + 100 * DAY_MS).offer_at).toBe(NOW_ISO)
+  expect(mergeAttribution(stored, buildFirstTouchAttribution('?offer=trial_card', '/', NOW + 100 * DAY_MS), NOW + 100 * DAY_MS).offer_at).toBe(NOW_ISO)
   // Past 180 days the stored offer is dropped; a new ad click starts a new window.
   const later = NOW + 200 * DAY_MS
   expect(mergeAttribution(stored, buildFirstTouchAttribution('', '/', later), later).offer).toBeUndefined()
@@ -243,7 +254,7 @@ test('mergeAttribution keeps first-touch fields and survives navigation to /regi
   expect(mergeAttribution({ first_touch_type: 'home', first_touch_path: '/' }, { offer: 'direct', offer_at: NOW_ISO }, NOW)).toEqual({
     first_touch_type: 'home',
     first_touch_path: '/',
-    offer: 'direct',
+    offer: 'trial_card',
     offer_at: NOW_ISO,
   })
   // Garbage incoming offers are ignored.
@@ -251,22 +262,22 @@ test('mergeAttribution keeps first-touch fields and survives navigation to /regi
 })
 
 test('mergeStoredAttributionSlices reads offer from either cookie or localStorage', () => {
-  expect(mergeStoredAttributionSlices(null, { offer: 'direct', offer_at: RECENT_ISO })).toEqual({ offer: 'direct', offer_at: RECENT_ISO })
-  expect(mergeStoredAttributionSlices({ offer: 'direct', offer_at: RECENT_ISO }, null)).toEqual({ offer: 'direct', offer_at: RECENT_ISO })
+  expect(mergeStoredAttributionSlices(null, { offer: 'trial_card', offer_at: RECENT_ISO })).toEqual({ offer: 'trial_card', offer_at: RECENT_ISO })
+  expect(mergeStoredAttributionSlices({ offer: 'direct', offer_at: RECENT_ISO }, null)).toEqual({ offer: 'trial_card', offer_at: RECENT_ISO })
 })
 
 test('toPostHogAttributionProps exposes signup_offer', () => {
   expect(toPostHogAttributionProps({ offer: 'direct', utm_source: 'google' })).toEqual({
     first_utm_source: 'google',
     signup_source: 'google',
-    signup_offer: 'direct',
+    signup_offer: 'trial_card',
   })
 })
 
-test('appendAttributionToUrl forwards offer=direct to register and console links', () => {
-  expect(appendAttributionToUrl('/register/', { offer: 'direct', offer_at: NOW_ISO })).toBe('/register/?offer=direct')
-  expect(appendAttributionToUrl('https://console.capgo.app/login/', { offer: 'direct', utm_source: 'google' })).toBe(
-    'https://console.capgo.app/login/?utm_source=google&offer=direct&signup_source=google',
+test('appendAttributionToUrl forwards offer=trial_card to register and console links', () => {
+  expect(appendAttributionToUrl('/register/', { offer: 'direct', offer_at: NOW_ISO })).toBe('/register/?offer=trial_card')
+  expect(appendAttributionToUrl('https://console.capgo.app/login/', { offer: 'trial_card', utm_source: 'google' })).toBe(
+    'https://console.capgo.app/login/?utm_source=google&offer=trial_card&signup_source=google',
   )
 })
 
@@ -279,7 +290,8 @@ function runAttributionInlineScript(search, pathname, cookie, store) {
     storageKey: 'capgo_attribution',
     maxAge: 180 * 86400,
     offerParam: 'offer',
-    directOffer: 'direct',
+    directOffer: 'trial_card',
+    legacyDirectOffer: 'direct',
     URLSearchParams,
     location: { search, pathname, hostname: 'capgo.app', protocol: 'https:' },
     document,
@@ -291,22 +303,22 @@ function runAttributionInlineScript(search, pathname, cookie, store) {
   return { document, store }
 }
 
-test('/why/plugins/ without query persists direct offer before register', () => {
+test('/why/plugins/ without query persists trial_card offer before register', () => {
   const store = new Map()
   const { document } = runAttributionInlineScript('', '/why/plugins/', '', store)
   const stored = deserializeAttribution(store.get('capgo_attribution'))
-  expect(stored?.offer).toBe('direct')
+  expect(stored?.offer).toBe('trial_card')
   expect(stored?.offer_at).toBeTruthy()
   expect(isOfferFresh(stored.offer_at)).toBe(true)
   expect(stored?.first_touch_path).toBe('/why/plugins/')
 
   withBrowserGlobals('', '/register/', document.cookie, () => {
-    expect(getSignupUserMetadataForRegistration().offer).toBe('direct')
-    expect(getSignupAttributionForEvents().signup_offer).toBe('direct')
+    expect(getSignupUserMetadataForRegistration().offer).toBe('trial_card')
+    expect(getSignupAttributionForEvents().signup_offer).toBe('trial_card')
   })
 
   const registerHref = appendAttributionToUrl('/register/', stored)
-  expect(registerHref).toContain('offer=direct')
+  expect(registerHref).toContain('offer=trial_card')
 })
 
 function withBrowserGlobals(search, pathname, cookie, run) {
@@ -338,22 +350,26 @@ test('getSignupUserMetadataForRegistration and events include the stored direct 
       first_touch_type: 'other',
       first_touch_path: '/live-update/',
       utm_source: 'google',
-      offer: 'direct',
+      offer: 'trial_card',
     })
     expect(getSignupAttributionForEvents()).toEqual({
       signup_source: 'google',
       first_touch_type: 'other',
       first_touch_path: '/live-update/',
-      signup_offer: 'direct',
+      signup_offer: 'trial_card',
       first_utm_source: 'google',
     })
   })
 })
 
-test('registration metadata reads offer=direct straight from the register URL and ignores other values', () => {
+test('registration metadata reads offer=trial_card or legacy offer=direct straight from the register URL and ignores other values', () => {
+  withBrowserGlobals('?offer=trial_card', '/register/', '', () => {
+    expect(getSignupUserMetadataForRegistration().offer).toBe('trial_card')
+    expect(getSignupAttributionForEvents().signup_offer).toBe('trial_card')
+  })
   withBrowserGlobals('?offer=direct', '/register/', '', () => {
-    expect(getSignupUserMetadataForRegistration().offer).toBe('direct')
-    expect(getSignupAttributionForEvents().signup_offer).toBe('direct')
+    expect(getSignupUserMetadataForRegistration().offer).toBe('trial_card')
+    expect(getSignupAttributionForEvents().signup_offer).toBe('trial_card')
   })
   withBrowserGlobals('?offer=trial', '/register/', '', () => {
     expect(getSignupUserMetadataForRegistration().offer).toBeUndefined()
@@ -383,14 +399,15 @@ test('ad creative and click reference survive first capture, storage, links and 
     storageKey: 'capgo_attribution',
     maxAge: 180 * 86400,
     offerParam: 'offer',
-    directOffer: 'direct',
+    directOffer: 'trial_card',
+    legacyDirectOffer: 'direct',
     URLSearchParams,
     location: { search, pathname: '/security/', hostname: 'capgo.app', protocol: 'https:' },
     document,
     localStorage: { getItem: (key) => store.get(key), setItem: (key, value) => store.set(key, value) },
   })
   const stored = deserializeAttribution(store.get('capgo_attribution'))
-  expect(stored).toMatchObject({ utm_content: 'security-a', utm_term: 'capacitor', oppref, offer: 'direct' })
+  expect(stored).toMatchObject({ utm_content: 'security-a', utm_term: 'capacitor', oppref, offer: 'trial_card' })
   const linked = new URL(appendAttributionToUrl('https://console.capgo.app/login/', stored))
   expect(linked.searchParams.get('oppref')).toBe(oppref)
   expect(linked.searchParams.get('utm_content')).toBe('security-a')
@@ -421,7 +438,7 @@ test('direct-offer hero uses Start shipping now without step copy and preserves 
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
 
   expect(messages).toContain("direct_offer_cta_start_shipping: 'Start shipping now'")
-  expect(messages).toContain("direct_offer_price_guarantee_note: 'From {price}/month billed monthly. 14-day money-back guarantee. Cancel anytime.'")
+  expect(messages).toContain("direct_offer_price_guarantee_note: 'From {price}/month after 14-day free trial. Credit card required · $0 today · Cancel anytime.'")
 
   expect(signupCta).toContain('m.direct_offer_cta_start_shipping')
   expect(signupCta).toContain('m.direct_offer_price_guarantee_note')
@@ -440,7 +457,7 @@ test('direct-offer hero uses Start shipping now without step copy and preserves 
   expect(header).not.toContain('navCtaDirectLabel')
   expect(header).not.toContain('direct_offer_cta_get_started')
 
-  // Verify SignupCta register link retains utm_content, oppref, and offer=direct through capture + decorateAttributionLinks
+  // Verify SignupCta register link retains utm_content, oppref, and normalized offer=trial_card through capture + decorateAttributionLinks
   expect(signupCta).toContain("const registerUrl = getRelativeLocaleUrl(locale, 'register')")
   expect(signupCta).toContain('href={isTeam ? inquiryUrl : registerUrl}')
 
@@ -469,6 +486,6 @@ test('direct-offer hero uses Start shipping now without step copy and preserves 
   expect(url.pathname).toBe('/register/')
   expect(url.searchParams.get('utm_content')).toBe('hero-direct-v2')
   expect(url.searchParams.get('oppref')).toBe('click-ref-987')
-  expect(url.searchParams.get('offer')).toBe('direct')
+  expect(url.searchParams.get('offer')).toBe('trial_card')
   expect(heroAnchorAttrs.rel).toContain('nofollow')
 })

@@ -6,7 +6,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
-const pricingUrl = `${getRelativeLocaleUrl(locale, 'pricing')}?billing=monthly&offer=direct`
+const pricingUrl = `${getRelativeLocaleUrl(locale, 'pricing')}?offer=trial_card`
 ---
 
 <div data-direct-copy data-nosnippet class="max-w-md space-y-2 text-sm leading-6" data-testid="direct-offer-details">
