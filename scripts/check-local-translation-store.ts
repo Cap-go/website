@@ -13,16 +13,23 @@ if (app !== 'web' && app !== 'docs') throw new Error('Expected web or docs')
 const port = app === 'web' ? 5181 : 5182
 const path = (app === 'web' ? '/' : '/docs/') + 'translation-check-' + crypto.randomUUID() + '/'
 const fixture = resolve('apps', app, 'dist' + path)
-const key = await translationReadinessManifestKey(new URL('http://capgo.app' + path))
+const localUrl = new URL(path, 'http://127.0.0.1')
+localUrl.port = String(port)
+// Match the URL seen by the Worker after the Host override, solely for the R2 key.
+const workerHost = 'capgo.app'
+const manifestUrl = new URL(localUrl)
+manifestUrl.hostname = workerHost
+manifestUrl.port = ''
+const key = await translationReadinessManifestKey(manifestUrl)
 const config = Bun.JSONC.parse(await Bun.file('apps/translation-worker/wrangler.jsonc').text()) as { r2_buckets: { binding: string; bucket_name: string }[] }
 const bucket = config.r2_buckets.find((entry) => entry.binding === 'TRANSLATION_STORE')?.bucket_name
 if (!bucket) throw new Error('Missing translation bucket')
 const vite = spawn(
   resolve('node_modules/.bin/vite'),
-  ['--config', '../shared/worker.vite.config.ts', '--mode', 'production', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+  ['--config', '../shared/worker.vite.config.ts', '--mode', 'production', '--host', localUrl.hostname, '--port', localUrl.port, '--strictPort'],
   {
     cwd: 'apps/' + app,
-    env: { ...process.env, __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: 'capgo.app' },
+    env: { ...process.env, __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: workerHost },
     stdio: 'inherit',
   },
 )
@@ -40,7 +47,7 @@ try {
     try {
       // Only the production Host runs the readiness rewrite. Keep the connection on loopback.
       const html = await new Promise<string>((accept, reject) => {
-        get({ hostname: '127.0.0.1', port, path, headers: { Host: 'capgo.app' }, signal: AbortSignal.timeout(15000) }, (response) => {
+        get(localUrl, { headers: { Host: workerHost }, signal: AbortSignal.timeout(15000) }, (response) => {
           if (response.statusCode !== 200) {
             response.resume()
             reject(new Error('Unexpected status ' + response.statusCode))
