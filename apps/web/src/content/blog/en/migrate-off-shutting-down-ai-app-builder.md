@@ -118,7 +118,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` and then run from `npm install` (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, set `MOBILE_BUILD` to your mobile build command (same value as in the snippet), run the empty check, then run from `npm install` through the upload chain (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -126,16 +126,15 @@ After the first store release, web changes do not need a new review. Build the w
 # Mobile build: keep npm run build if the app has no server routes.
 # If it has server routes, set this to the separate mobile static build command that writes webDir.
 MOBILE_BUILD="npm run build"
-# local clone: get the latest code from GitHub, then log in if this computer is not logged in yet
-# cloud terminal: restore the code with capgo_terminal_git_pull first, then run from npm install (omit git pull and login; the session sets CAPGO_TOKEN)
-git pull
-npx @capgo/cli@latest login
-npm install
-if sh -c "$MOBILE_BUILD"; then
-  # once, before the first upload: create the production channel and make it the default
-  npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
-  npx @capgo/cli@latest bundle upload --channel production --auto-bump
-fi
+[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
+# local clone: run the chained commands below
+# cloud terminal: capgo_terminal_git_pull first, set MOBILE_BUILD above, run the guard line, then only: npm install && sh -c "$MOBILE_BUILD" && the two npx lines (omit git pull and login; the session sets CAPGO_TOKEN)
+git pull && \
+npx @capgo/cli@latest login && \
+npm install && \
+sh -c "$MOBILE_BUILD" && \
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default && \
+npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
 The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. Native changes, such as adding a plugin, still need a new store build. See [live updates](/docs/live-updates/).
