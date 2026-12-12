@@ -1,10 +1,11 @@
-// Exercise both Vite dev servers against the translation Worker's local Wrangler bucket.
+// Exercise the site and translation Vite servers against their shared local R2 bucket.
 // Only run on an ephemeral runner, after the deployment dry run.
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:http'
 import { resolve } from 'node:path'
+import translationConfig from '../apps/translation-worker/cloudflare.config'
 import { translationReadinessManifestKey } from '../apps/shared/translationReadiness'
 
 if (process.env.CI !== 'true') throw new Error('Run on a disposable CI checkout only')
@@ -21,9 +22,7 @@ const manifestUrl = new URL(localUrl)
 manifestUrl.hostname = workerHost
 manifestUrl.port = ''
 const key = await translationReadinessManifestKey(manifestUrl)
-const config = Bun.JSONC.parse(await Bun.file('apps/translation-worker/wrangler.jsonc').text()) as { r2_buckets: { binding: string; bucket_name: string }[] }
-const bucket = config.r2_buckets.find((entry) => entry.binding === 'TRANSLATION_STORE')?.bucket_name
-if (!bucket) throw new Error('Missing translation bucket')
+const bucket = translationConfig({ mode: 'production', isPreview: false }).worker.env.TRANSLATION_STORE.name
 function startWorker(script: string, ...args: string[]) {
   return spawn(process.execPath, ['run', 'dev:' + script, ...args], {
     cwd: 'apps/translation-worker',
@@ -31,23 +30,24 @@ function startWorker(script: string, ...args: string[]) {
     stdio: 'inherit',
   })
 }
+// Seed R2 before Vite opens the same SQLite store for recovery.
+const result = spawnSync(resolve('node_modules/.bin/wrangler'), ['r2', 'object', 'put', bucket + '/' + key, '--local', '--pipe'], {
+  cwd: 'apps/translation-worker',
+  timeout: 30000,
+  input: JSON.stringify({ locales: ['fr'], updatedAt: Date.now() }),
+})
+if (result.status !== 0) throw result.error ?? new Error(result.stderr.toString())
 const vite = startWorker(app, '--host', localUrl.hostname, '--strictPort')
 const servers = [vite]
 try {
   mkdirSync(fixture, { recursive: true })
   writeFileSync(fixture + '/index.html', '<!doctype html><html><head></head><body>Translation check</body></html>')
-  const result = spawnSync(resolve('node_modules/.bin/wrangler'), ['r2', 'object', 'put', bucket + '/' + key, '--local', '--pipe'], {
-    cwd: 'apps/translation-worker',
-    timeout: 30000,
-    input: JSON.stringify({ locales: ['fr'], updatedAt: Date.now() }),
-  })
-  if (result.status !== 0) throw result.error ?? new Error(result.stderr.toString())
   const direct = await requestFixture(localUrl, 60)
   if (!direct.includes('hreflang="fr"')) throw new Error(app + ' did not read the local translation manifest')
-  // Go through Wrangler so the check exercises the WEB / DOCS service binding too.
+  // Go through the translation Worker so the check exercises the WEB / DOCS service binding too.
   const translationUrl = new URL(localUrl)
   translationUrl.port = '8796'
-  servers.push(startWorker('translation', '--local', '--ip', localUrl.hostname, '--port', translationUrl.port))
+  servers.push(startWorker('translation', '--host', localUrl.hostname, '--port', translationUrl.port, '--strictPort'))
   const html = await requestFixture(translationUrl, 60)
   if (!html.includes('Translation check')) throw new Error('Translation Worker did not reach ' + app)
 } finally {

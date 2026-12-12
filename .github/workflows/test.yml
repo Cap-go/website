@@ -42,7 +42,7 @@ jobs:
           filters: |
             web:
               - 'apps/web/**'
-              - 'apps/translation-worker/wrangler.jsonc'
+              - 'apps/translation-worker/cloudflare.config.ts'
               - 'apps/translation-worker/package.json'
               - 'apps/shared/**'
               - 'scripts/**'
@@ -55,7 +55,7 @@ jobs:
               - '.github/workflows/deploy-web.yml'
             docs:
               - 'apps/docs/**'
-              - 'apps/translation-worker/wrangler.jsonc'
+              - 'apps/translation-worker/cloudflare.config.ts'
               - 'apps/translation-worker/package.json'
               - 'scripts/check-local-translation-store.ts'
               - 'scripts/repair_sitemap*'
@@ -79,12 +79,16 @@ jobs:
               - '.github/workflows/deploy-translation.yml'
             outrank:
               - 'apps/outrank-worker/**'
+              - 'apps/shared/service.vite.config.ts'
+              - 'apps/shared/webhook.config.ts'
               - 'package.json'
               - 'bun.lock'
               - '.github/workflows/test.yml'
               - '.github/workflows/deploy-outrank-worker.yml'
             distrib:
               - 'apps/distrib-worker/**'
+              - 'apps/shared/service.vite.config.ts'
+              - 'apps/shared/webhook.config.ts'
               - 'package.json'
               - 'bun.lock'
               - '.github/workflows/test.yml'

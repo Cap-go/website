@@ -34,7 +34,7 @@
     "ci:verify:docs": "bun test scripts/repair_sitemap.test.ts apps/docs/src/lib/seoMetadata.test.ts apps/docs/src/lib/docBreadcrumbs.test.ts apps/docs/src/worker/index.test.ts apps/shared/translationReadiness.test.ts apps/shared/clipboard.client.test.ts apps/shared/tailwindCapacitorInstallTabs.client.test.ts apps/docs/test/product-rules-docs.test.ts && bun run check:docs-mirror && cd apps/docs && bun run check && cd ../.. && bun run build:docs && bun test apps/docs/test/hero-plugin-breadcrumbs.test.ts",
     "generate:message-contexts": "bun run scripts/generate-message-contexts.ts",
     "check:why-plugins-contexts": "bun run scripts/generate-message-contexts.ts --check-why-plugins",
-    "ci:verify:translation": "bun test apps/shared/translationReadiness.test.ts && cd apps/translation-worker && bun run check",
+    "ci:verify:translation": "bun test apps/shared/service-config.test.ts apps/shared/translationReadiness.test.ts && cd apps/translation-worker && bun run check",
     "ci:verify:outrank": "cd apps/outrank-worker && bun run check",
     "verify:real-translation": "cd apps/translation-worker && bun run test:real",
     "check:docs-mirror": "bun run scripts/check-plugin-doc-mirrors.ts",

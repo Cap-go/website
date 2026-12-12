@@ -11,6 +11,8 @@ on:
       - main
     paths:
       - 'apps/distrib-worker/**'
+      - 'apps/shared/service.vite.config.ts'
+      - 'apps/shared/webhook.config.ts'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/deploy-distrib-worker.yml'
@@ -54,12 +56,12 @@ jobs:
           }
 
           for (const [key, value] of Object.entries(secrets)) {
-            if (!value) throw new Error(`${key} is required`)
+            if (!value) throw new Error(key + " is required")
           }
 
           await Bun.write(process.env.DISTRIB_SECRETS_FILE, JSON.stringify(secrets))'
 
-      - run: cd apps/distrib-worker && bunx wrangler deploy --secrets-file "$DISTRIB_SECRETS_FILE"
+      - run: cd apps/distrib-worker && bun run deploy --secrets-file "$DISTRIB_SECRETS_FILE"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
