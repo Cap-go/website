@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit && bun run check:worker",
+    "check": "bun test ../shared/service-config.test.ts && tsc --noEmit && bun run check:worker",
     "dev": "vite --config ../shared/service.vite.config.ts",
     "build:worker": "vite build --config ../shared/service.vite.config.ts",
     "check:worker": "bun run build:worker --mode development && cf deploy --prebuilt --mode development --dry-run && bun run build:worker && cf deploy --prebuilt --dry-run",
