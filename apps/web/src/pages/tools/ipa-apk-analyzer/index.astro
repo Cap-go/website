@@ -698,14 +698,20 @@ const content = {
     }
   }
 
-  async function inspectBytes(fileName: string, bytes: Uint8Array, customStatus?: string) {
+  let analysisSeq = 0
+
+  async function inspectBytes(fileName: string, bytes: Uint8Array, customStatus?: string, requestSeq = ++analysisSeq) {
     errorEl?.classList.add('hidden')
     if (statusEl) statusEl.textContent = t('analyzing')
     try {
       const result = await analyzeMobilePackage(fileName, bytes)
+      if (requestSeq !== analysisSeq) return
       renderAnalysis(result)
       if (statusEl) statusEl.textContent = customStatus ?? ''
     } catch (err) {
+      if (requestSeq !== analysisSeq) return
+      resultsEl?.classList.add('hidden')
+      emptyEl?.classList.remove('hidden')
       if (statusEl) statusEl.textContent = ''
       if (errorEl) {
         errorEl.textContent = err instanceof Error ? err.message : t('invalidFile')
@@ -715,13 +721,29 @@ const content = {
   }
 
   async function handleFile(file: File) {
-    const buffer = await file.arrayBuffer()
-    await inspectBytes(file.name, new Uint8Array(buffer))
+    const requestSeq = ++analysisSeq
+    errorEl?.classList.add('hidden')
+    if (statusEl) statusEl.textContent = t('analyzing')
+    try {
+      const buffer = await file.arrayBuffer()
+      if (requestSeq !== analysisSeq) return
+      await inspectBytes(file.name, new Uint8Array(buffer), undefined, requestSeq)
+    } catch (err) {
+      if (requestSeq !== analysisSeq) return
+      resultsEl?.classList.add('hidden')
+      emptyEl?.classList.remove('hidden')
+      if (statusEl) statusEl.textContent = ''
+      if (errorEl) {
+        errorEl.textContent = err instanceof Error ? err.message : t('invalidFile')
+        errorEl.classList.remove('hidden')
+      }
+    }
   }
 
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0]
     if (file) void handleFile(file)
+    fileInput.value = ''
   })
 
   dropzone?.addEventListener('dragover', (event) => {

@@ -450,6 +450,7 @@ const content = {
 </Layout>
 
 <script>
+  import { copyTextToClipboard } from '../../../../../shared/clipboard.client'
   import { createToolTranslator } from '@/lib/tools/i18n'
   import { generateSafeAreaCode, getSafeAreaPreset } from '@/lib/tools/safeAreaPresets'
 
@@ -680,7 +681,7 @@ const content = {
     const text = codeOutput?.textContent || ''
     if (!text) return
     try {
-      await navigator.clipboard.writeText(text)
+      await copyTextToClipboard(text)
       if (copyStatus) copyStatus.textContent = t('copiedCode')
     } catch {
       if (copyStatus) copyStatus.textContent = t('copyFailed')
