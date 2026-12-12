@@ -1,8 +1,50 @@
+import { copyTextToClipboard } from '../../../shared/clipboard.client'
+
 export interface DownloadableFile {
   fileName: string
   mimeType: string
   encoding: 'text' | 'base64'
   content: string
+}
+
+export interface CopyButtonFeedbackOptions {
+  copiedLabel: string
+  defaultLabel: string
+  failedLabel?: string
+  resetMs?: number
+}
+
+const copyFeedbackTimers = new WeakMap<HTMLButtonElement, number>()
+
+export async function copyTextWithButtonFeedback(
+  text: string,
+  button: HTMLButtonElement | null,
+  { copiedLabel, defaultLabel, failedLabel = 'Copy failed', resetMs = 1600 }: CopyButtonFeedbackOptions,
+): Promise<boolean> {
+  let succeeded = false
+  try {
+    await copyTextToClipboard(text)
+    succeeded = true
+  } catch {
+    succeeded = false
+  }
+
+  if (button) {
+    const existingTimer = copyFeedbackTimers.get(button)
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer)
+    }
+    button.textContent = succeeded ? copiedLabel : failedLabel
+    const nextTimer = window.setTimeout(() => {
+      if (copyFeedbackTimers.get(button) === nextTimer) {
+        copyFeedbackTimers.delete(button)
+        button.textContent = defaultLabel
+      }
+    }, resetMs)
+    copyFeedbackTimers.set(button, nextTimer)
+  }
+
+  return succeeded
 }
 
 export function escapeHtml(value: string): string {

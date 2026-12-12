@@ -477,11 +477,14 @@ const content = {
 <script>
   import { createToolTranslator } from '@/lib/tools/i18n'
   import { matchCertificateWithProfile, parseMobileProvision, type MobileProvisionProfile } from '@/lib/tools/mobileprovision'
+  import { copyTextWithButtonFeedback } from '@/scripts/tool-client'
 
   const { t } = createToolTranslator({
     invalidFile: 'Could not decode this .mobileprovision file. Select a valid Apple provisioning profile.',
+    parsingProfile: 'Decoding {name}...',
     noProfileLoaded: 'Upload a .mobileprovision file first before matching a certificate.',
     matchingCert: 'Checking certificate...',
+    matchBtn: 'Verify certificate match',
     matchSuccessTitle: 'Certificate matches this provisioning profile',
     matchFailTitle: 'Certificate does not match this provisioning profile',
     matchErrorFallback: 'Could not read the certificate file. Check the file format and password.',
@@ -516,6 +519,7 @@ const content = {
     udidsNone: 'No device UDIDs embedded (App Store distribution profiles do not restrict devices).',
     udidsCount: '{shown} of {total} provisioned UDID(s)',
     copied: 'Copied',
+    copyFailed: 'Copy failed',
     copyUdid: 'Copy',
     copyAllUdids: 'Copy all UDIDs',
     copyRawPlist: 'Copy XML plist',
@@ -544,28 +548,26 @@ const content = {
   const rawPlistEl = document.getElementById('mp-raw-plist')
 
   const matchForm = document.getElementById('mp-match-form') as HTMLFormElement | null
+  const matchBtn = document.getElementById('mp-match-btn') as HTMLButtonElement | null
   const certInput = document.getElementById('mp-cert-input') as HTMLInputElement | null
   const p12PasswordInput = document.getElementById('mp-p12-password') as HTMLInputElement | null
   const matchResultEl = document.getElementById('mp-match-result')
 
   let currentProfile: MobileProvisionProfile | null = null
+  let profileSeq = 0
+  let matchSeq = 0
 
   const formatDate = (date: Date | null): string => {
     if (!date || Number.isNaN(date.getTime()) || date.getTime() === 0) return '—'
     return date.toISOString().slice(0, 10)
   }
 
-  const copyText = async (value: string, button: HTMLButtonElement | null, defaultLabel: string) => {
-    try {
-      await navigator.clipboard.writeText(value)
-      if (button) {
-        button.textContent = t('copied')
-        window.setTimeout(() => {
-          button.textContent = defaultLabel
-        }, 1600)
-      }
-    } catch {}
-  }
+  const copyText = (value: string, button: HTMLButtonElement | null, defaultLabel: string) =>
+    copyTextWithButtonFeedback(value, button, {
+      copiedLabel: t('copied'),
+      defaultLabel,
+      failedLabel: t('copyFailed'),
+    })
 
   const renderUdids = (profile: MobileProvisionProfile, query = '') => {
     if (!udidsEl || !udidSearchWrap || !udidCountEl || !copyAllUdidsBtn) return
@@ -756,13 +758,26 @@ const content = {
   }
 
   const handleProfileFile = async (file: File) => {
+    const requestSeq = ++profileSeq
+    matchSeq += 1
+    if (matchBtn) {
+      matchBtn.disabled = false
+      matchBtn.textContent = t('matchBtn')
+    }
     errorBox?.classList.add('hidden')
+    if (fileLabel) fileLabel.textContent = t('parsingProfile', { name: file.name })
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
       const profile = await parseMobileProvision(bytes)
+      if (requestSeq !== profileSeq) return
       if (fileLabel) fileLabel.textContent = t('fileLoaded', { name: file.name })
       renderProfile(profile)
     } catch (error) {
+      if (requestSeq !== profileSeq) return
+      currentProfile = null
+      resultBox?.classList.add('hidden')
+      matchResultEl?.classList.add('hidden')
+      emptyBox?.classList.remove('hidden')
       if (errorBox) {
         errorBox.textContent = error instanceof Error ? error.message : t('invalidFile')
         errorBox.classList.remove('hidden')
@@ -773,6 +788,7 @@ const content = {
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0]
     if (file) void handleProfileFile(file)
+    fileInput.value = ''
   })
 
   dropzone?.addEventListener('dragover', (event) => {
@@ -809,9 +825,10 @@ const content = {
 
   matchForm?.addEventListener('submit', async (event) => {
     event.preventDefault()
-    if (!matchResultEl) return
+    if (!matchResultEl || matchBtn?.disabled) return
 
-    if (!currentProfile) {
+    const profile = currentProfile
+    if (!profile) {
       matchResultEl.className = 'mt-5 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-200'
       matchResultEl.textContent = t('noProfileLoaded')
       matchResultEl.classList.remove('hidden')
@@ -826,13 +843,20 @@ const content = {
       return
     }
 
+    const requestSeq = ++matchSeq
+    const password = p12PasswordInput?.value ?? ''
+    if (matchBtn) {
+      matchBtn.disabled = true
+      matchBtn.textContent = t('matchingCert')
+    }
     matchResultEl.className = 'mt-5 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm text-slate-200'
     matchResultEl.textContent = t('matchingCert')
     matchResultEl.classList.remove('hidden')
 
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
-      const match = await matchCertificateWithProfile(currentProfile, bytes, p12PasswordInput?.value ?? '')
+      const match = await matchCertificateWithProfile(profile, bytes, password)
+      if (requestSeq !== matchSeq || currentProfile !== profile) return
       const heading = document.createElement('p')
       heading.className = 'font-semibold'
       heading.textContent = match.matched ? t('matchSuccessTitle') : t('matchFailTitle')
@@ -848,8 +872,14 @@ const content = {
         : 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-200'
       matchResultEl.replaceChildren(heading, detail, fp)
     } catch (error) {
+      if (requestSeq !== matchSeq) return
       matchResultEl.className = 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-200'
       matchResultEl.textContent = error instanceof Error ? error.message : t('matchErrorFallback')
+    } finally {
+      if (requestSeq === matchSeq && matchBtn) {
+        matchBtn.disabled = false
+        matchBtn.textContent = t('matchBtn')
+      }
     }
   })
 </script>
