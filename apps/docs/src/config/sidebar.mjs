@@ -100,7 +100,7 @@ const pluginEntries = [
   ['File Compressor', 'file-compressor'],
   ['File Opener', 'file-opener'],
   ['File Sharer', 'file-sharer'],
-  ['File Picker', 'file-picker'],
+  ['File Picker', 'file-picker', [linkItem('Cloud files and partial failures', '/docs/plugins/file-picker/cloud-files/')]],
   ['Flash', 'flash'],
   ['Facebook Analytics', 'facebook-analytics'],
   ['Firebase Analytics', 'firebase-analytics'],
