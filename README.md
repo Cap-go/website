@@ -60,15 +60,15 @@ bun run dev:docs
 
 ## Deployment
 
-All five website Workers use the [Cloudflare CLI](https://developers.cloudflare.com/cf/). For web and docs, Astro generates static HTML in `dist`. Each app's `bun run build:worker` uses the Cloudflare Vite plugin to bundle its custom Worker with those assets and the settings from `cloudflare.config.ts`. The deploy scripts then run `cf deploy --prebuilt`.
+All three website Workers use the [Cloudflare CLI](https://developers.cloudflare.com/cf/). For web and docs, Astro generates static HTML in `dist`. Each app's `bun run build:worker` uses the Cloudflare Vite plugin to bundle its custom Worker with those assets and the settings from `cloudflare.config.ts`. The deploy scripts then run `cf deploy --prebuilt`.
 
 After building the site, run `bun run check:worker` inside the app to validate the production package without uploading it. For the development Worker, run `bun run build:worker --mode development` followed by `bunx cf deploy --prebuilt --mode development --dry-run`. PR previews use `CLOUDFLARE_PREVIEW_BUILD=true` when packaging and `cf previews deploy --prebuilt` when uploading.
 
-Translation, Distrib, and Outrank use the same typed configuration and Vite packaging without static assets. Run `bun run check:worker` inside any of those apps to dry-run both development and production. Only the web Worker has an automated preview.
+The translation Worker uses the same typed configuration and Vite packaging without static assets. Run `bun run check:worker` in `apps/translation-worker` to dry-run both development and production. Only the web Worker has an automated preview.
 
 To run the translation stack locally, build web and docs first, then run `bun run dev` in `apps/translation-worker`. The three Vite servers share local R2 state and service discovery. The separate real-AI probe still uses Wrangler with `wrangler.real-test.jsonc` for remote execution. Wrangler also handles queue and bucket provisioning and local R2 fixture writes.
 
-- `bun run deploy:translation`, `bun run deploy:distrib`, and `bun run deploy:outrank` deploy the corresponding service Worker
+- `bun run deploy:translation` deploys the translation Worker
 - `bun run deploy:web` deploys the main website worker
 - `bun run deploy:docs` deploys the documentation worker
 - `bun run deploy` is intentionally disabled so docs and web cannot be published together

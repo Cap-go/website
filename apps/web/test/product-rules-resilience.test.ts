@@ -7,8 +7,6 @@ import { countPublishedAdvisories, getJson, resolveReleases } from '../../../scr
 import { collectUrls, parseSinceTimestamp } from '../../../scripts/indexnow'
 import { collectSitemapUrls } from '../../../scripts/lib/sitemapUrls.js'
 import { verifyHtmlElements } from '../../../scripts/verify_missing_html_elements.js'
-import distribWorker from '../../distrib-worker/src/index'
-import outrankWorker from '../../outrank-worker/src/index'
 import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/publicGithubReleases'
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
@@ -61,66 +59,6 @@ describe('cached-json resilience', () => {
       'builder metrics unavailable',
     )
     expect(response.status).toBe(503)
-  })
-})
-
-type WebhookWorkerEnv = {
-  GITHUB_OWNER: string
-  GITHUB_REPO: string
-  PERSONAL_ACCESS_TOKEN?: string
-  DISTRIB_ACCESS_TOKEN?: string
-  OUTRANK_ACCESS_TOKEN?: string
-}
-
-async function assertWebhookWorkerResilience(
-  worker: { fetch: (request: Request, env: WebhookWorkerEnv) => Promise<Response> },
-  url: string,
-  tokenEnvKey: 'DISTRIB_ACCESS_TOKEN' | 'OUTRANK_ACCESS_TOKEN',
-) {
-  const env: WebhookWorkerEnv = {
-    [tokenEnvKey]: 'secret-token',
-    PERSONAL_ACCESS_TOKEN: 'gh-token',
-    GITHUB_OWNER: 'Cap-go',
-    GITHUB_REPO: 'website',
-  }
-  const oversizedReq = new Request(url, {
-    method: 'POST',
-    headers: {
-      authorization: 'Bearer secret-token',
-      'content-type': 'application/json',
-    },
-    body: 'x'.repeat(1_000_005),
-  })
-  expect((await worker.fetch(oversizedReq, env)).status).toBe(413)
-
-  let receivedSignal: AbortSignal | null | undefined
-  globalThis.fetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
-    receivedSignal = init?.signal
-    return new Response(null, { status: 204 })
-  }) as unknown as typeof fetch
-
-  const validReq = new Request(url, {
-    method: 'POST',
-    headers: {
-      authorization: 'Bearer secret-token',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      event_type: 'publish_articles',
-      data: { articles: [{ title: 'Hello', content_markdown: 'Body text' }] },
-    }),
-  })
-  expect((await worker.fetch(validReq, env)).status).toBe(202)
-  expect(receivedSignal).toBeInstanceOf(AbortSignal)
-}
-
-describe('webhook workers resilience', () => {
-  test('distrib-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    await assertWebhookWorkerResilience(distribWorker, 'https://distrib.example/webhook', 'DISTRIB_ACCESS_TOKEN')
-  })
-
-  test('outrank-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    await assertWebhookWorkerResilience(outrankWorker, 'https://outrank.example/webhook', 'OUTRANK_ACCESS_TOKEN')
   })
 })
 
