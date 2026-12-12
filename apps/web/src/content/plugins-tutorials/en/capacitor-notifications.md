@@ -9,13 +9,13 @@ The plugin is built for the Capgo notification pipeline. Capgo stores platform c
 
 ## Install
 
-Use the Capgo CLI for a guided setup:
+On Capacitor 9, use the Capgo CLI for a guided setup:
 
 ```bash
 bunx @capgo/cli@latest notifications setup com.example.app
 ```
 
-For a manual install, use the plugin major that matches your Capacitor major:
+On Capacitor 8, or for a manual install, use the plugin major that matches your Capacitor major:
 
 ```bash
 # Capacitor 9
