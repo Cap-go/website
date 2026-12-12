@@ -100,7 +100,7 @@ If the command cannot infer your app ID, pass it explicitly as shown above. If p
 
 If npm reports `ERESOLVE` with `peer @capacitor/core@"^9.0.0"`, plugin 9 was selected for a Capacitor 8 app. Install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install), then rerun the command with `--no-install`.
 
-If the command stops because `src/capgo-notifications.ts` already exists, an earlier run created the helper. Keep the file and run Capacitor sync. Pass `--force` only to replace it, which discards any changes you made to it.
+If the command stops because `src/capgo-notifications.ts` already exists, nothing was installed or updated. The `--force` option replaces that file, so save your edits first. Then rerun the same command with `--force` added and reapply your edits. On Capacitor 8, install the [matching plugin major](/docs/plugins/notifications/getting-started/#manual-install) first and keep `--no-install`.
 
 ### Device Does Not Appear In Recipient Lookup
 
