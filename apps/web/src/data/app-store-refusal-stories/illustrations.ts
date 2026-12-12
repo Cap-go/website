@@ -13,6 +13,9 @@ export function getStoryPrimaryIllustrationTag(story: AppleRejectionStory): Appl
 }
 
 export function storyIllustrationAlt(story: AppleRejectionStory): string {
+  if (story.platform === 'Apple Developer Program') {
+    return `Abstract illustration for an Apple Developer Program enrollment issue about ${story.guidelineLabel}`
+  }
   return `Abstract illustration for an App Store rejection about ${story.guidelineLabel}`
 }
 
