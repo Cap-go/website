@@ -42,36 +42,38 @@ try {
     input: JSON.stringify({ locales: ['fr'], updatedAt: Date.now() }),
   })
   if (result.status !== 0) throw result.error ?? new Error(result.stderr.toString())
-  for (let attempt = 0; ; attempt++) {
-    if (vite.exitCode !== null) throw new Error('Vite exited before the check')
-    try {
-      // Only the production Host runs the readiness rewrite. Keep the connection on loopback.
-      const html = await new Promise<string>((accept, reject) => {
-        get(localUrl, { headers: { Host: workerHost }, signal: AbortSignal.timeout(15000) }, (response) => {
-          if (response.statusCode !== 200) {
-            response.resume()
-            reject(new Error('Unexpected status ' + response.statusCode))
-            return
-          }
-          let body = ''
-          response.setEncoding('utf8')
-          response.on('data', (chunk) => (body += chunk))
-          response.on('error', reject)
-          response.on('end', () => accept(body))
-        }).on('error', reject)
-      })
-      if (!html.includes('hreflang="fr"')) throw new Error(app + ' did not read the local translation manifest')
-      break
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ECONNREFUSED' || attempt >= 60) throw error
-      await Bun.sleep(250)
-    }
-  }
+  const html = await requestFixture(60)
+  if (!html.includes('hreflang="fr"')) throw new Error(app + ' did not read the local translation manifest')
 } finally {
-  if (vite.exitCode === null) {
+  if (vite.exitCode === null && vite.signalCode === null) {
     const stopped = once(vite, 'exit')
     vite.kill()
     await stopped
   }
   rmSync(fixture, { recursive: true, force: true })
+}
+
+// Retry connection refusal only while Vite starts. HTTP failures must fail the check immediately.
+async function requestFixture(retries: number): Promise<string> {
+  if (vite.exitCode !== null || vite.signalCode !== null) throw new Error('Vite exited before the check')
+  try {
+    return await new Promise<string>((accept, reject) => {
+      get(localUrl, { headers: { Host: workerHost }, signal: AbortSignal.timeout(15000) }, (response) => {
+        if (response.statusCode !== 200) {
+          response.resume()
+          reject(new Error('Unexpected status ' + response.statusCode))
+          return
+        }
+        let body = ''
+        response.setEncoding('utf8')
+        response.on('data', (chunk) => (body += chunk))
+        response.on('error', reject)
+        response.on('end', () => accept(body))
+      }).on('error', reject)
+    })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ECONNREFUSED' || retries === 0) throw error
+    await Bun.sleep(250)
+    return requestFixture(retries - 1)
+  }
 }
