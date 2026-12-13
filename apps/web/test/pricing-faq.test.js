@@ -162,3 +162,20 @@ test('card trial cancellation follows the scheduled billing date', () => {
   expect(answers.some(({ answer }) => answer.includes('before the scheduled start date shown in Billing'))).toBe(true)
   expect(messages).not.toMatch(/(?:before|on) day 14\b/i)
 })
+
+test('search and ad feed describes both signup paths only on eligible plan rows', async () => {
+  const { GET } = await import('../src/pages/openai-product-feed.csv.ts')
+  const rows = (await (await GET()).text()).trim().split('\n').slice(1)
+  for (const name of ['Solo', 'Maker', 'Team', 'Enterprise']) {
+    for (const cadence of ['monthly', 'yearly']) {
+      const row = rows.find(line => line.includes(`Capgo ${name} plan — ${cadence} billing`))
+      expect(row).toBeDefined()
+      if (name === 'Enterprise') {
+        expect(row).not.toContain('free trial')
+      } else {
+        expect(row).toContain('14-day free trial. Standard signups need no card.')
+        expect(row).toContain('start billing automatically when the trial ends unless canceled')
+      }
+    }
+  }
+})
