@@ -7788,7 +7788,7 @@ const messages = {
     'Yes, for the web layer: JavaScript, HTML, CSS, and assets. Native code, new permissions, and new plugins still need a store release, which Capgo Build can make for you.',
   agents_page_faq_price_q: 'What does it cost to use Capgo from {agent}?',
   agents_page_faq_price_a:
-    'The MCP servers, skills, and CLI are free to use. You need a Capgo plan, and every plan starts with a 14-day free trial. Builds, live updates, and Observe are in every plan.',
+    'The MCP servers, skills, and CLI are free to use. Standard signups get a 14-day free trial without a credit card. If you sign up through an ad, you can try Solo, Maker, or Team with a credit card. Your card is charged after 14 days unless you cancel. Builds, live updates, and Observe are in every plan.',
   agents_page_cta_title: 'Ship your next release from {agent}',
   agents_page_cta_body: 'Create a Capgo account, connect {agent}, and push your first build or live update today.',
   agents_page_cta_docs_title: 'Docs',

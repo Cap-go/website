@@ -147,5 +147,8 @@ test('Enterprise signup distinguishes self-service card trials from custom billi
   const markdown = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
   expect(plans).toContain("showEligiblePlans={plan.name === 'Enterprise'}")
   expect(markdown).toContain('Paid-ad trials are available on Solo, Maker, and Team only.')
-  expect(markdown).not.toContain('Every plan starts with a 14-day free trial')
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  for (const copy of [markdown, messages]) {
+    expect(copy).not.toMatch(/(?:every plan|all plans) starts? with a 14-day free trial/i)
+  }
 })
