@@ -131,7 +131,8 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
     }
 
     const signup = one<HTMLAnchorElement>('[data-pricing-calculator-signup]')
-    if (plan) signup?.setAttribute('aria-describedby', 'calculator-trial-note')
+    const isAdOffer = document.documentElement.dataset.offer === 'direct'
+    if (plan && isAdOffer) signup?.setAttribute('aria-describedby', 'calculator-trial-note')
     else signup?.removeAttribute('aria-describedby')
     all<HTMLElement>('[data-pricing-calculator-cta-plan]').forEach((label) => (label.hidden = !plan))
     all<HTMLElement>('[data-pricing-calculator-enterprise]').forEach((note) => (note.hidden = plan?.name !== 'Enterprise'))

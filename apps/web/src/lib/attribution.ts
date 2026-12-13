@@ -508,6 +508,15 @@ export function decorateAttributionLinks(root: ParentNode = document): void {
   const data = readStoredAttribution()
   if (!hasAttributionValues(data)) return
 
+  if (hasDirectOffer(data)) {
+    root.querySelectorAll('[data-ad-describedby]').forEach((node) => {
+      const id = node.getAttribute('data-ad-describedby')
+      if (id && !node.getAttribute('aria-describedby')) {
+        node.setAttribute('aria-describedby', id)
+      }
+    })
+  }
+
   root.querySelectorAll('a[href]').forEach((anchor) => {
     const el = anchor as HTMLAnchorElement
     const href = el.getAttribute('href')

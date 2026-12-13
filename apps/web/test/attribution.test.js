@@ -524,3 +524,50 @@ test('signup keeps existing production CTAs unchanged and varies only trial subt
   expect(url.searchParams.get('offer')).toBe('trial_card')
   expect(heroAnchorAttrs.rel).toContain('nofollow')
 })
+
+test('ad-only aria-describedby attaches only for paid-ad offers, never for organic visits', () => {
+  const makeNode = () => {
+    const attrs = { 'data-ad-describedby': 'plan-trial-note-solo' }
+    return {
+      attrs,
+      getAttribute: (name) => (name in attrs ? attrs[name] : null),
+      setAttribute: (name, value) => {
+        attrs[name] = value
+      },
+    }
+  }
+
+  // Organic visitor with attribution (ref only, no ad offer): must NOT get aria-describedby pointing at hidden ad note
+  const organicNode = makeNode()
+  withBrowserGlobals('?ref=blog', '/pricing/', '', () => {
+    const prevDoc = globalThis.document
+    globalThis.document = {
+      cookie: prevDoc.cookie,
+      querySelectorAll: (selector) => (selector === '[data-ad-describedby]' ? [organicNode] : []),
+    }
+    try {
+      captureFirstTouchFromLocation()
+      decorateAttributionLinks(globalThis.document)
+    } finally {
+      globalThis.document = prevDoc
+    }
+  })
+  expect(organicNode.attrs['aria-describedby']).toBeUndefined()
+
+  // Paid-ad visitor: gets aria-describedby pointing at the visible ad note
+  const adNode = makeNode()
+  withBrowserGlobals('?offer=trial_card', '/pricing/', '', () => {
+    const prevDoc = globalThis.document
+    globalThis.document = {
+      cookie: prevDoc.cookie,
+      querySelectorAll: (selector) => (selector === '[data-ad-describedby]' ? [adNode] : []),
+    }
+    try {
+      captureFirstTouchFromLocation()
+      decorateAttributionLinks(globalThis.document)
+    } finally {
+      globalThis.document = prevDoc
+    }
+  })
+  expect(adNode.attrs['aria-describedby']).toBe('plan-trial-note-solo')
+})
