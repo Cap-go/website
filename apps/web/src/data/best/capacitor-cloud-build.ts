@@ -79,7 +79,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
         'Capgo Builder is the native build service from Capgo, the most widely used Capacitor live update platform. It is made only for Capacitor apps, so it already knows how to build, sign, and upload them: you build your web app and run bunx cap sync as usual, then run one command, for example bunx @capgo/cli@latest build request --platform ios, and the build runs on M4 Mac runners with Xcode, Gradle, and Fastlane.',
         'Signing is handled for you. The build init command walks you through App Store Connect API keys, certificates, provisioning profiles, and Android keystores, and stores them encrypted. iOS builds upload to App Store Connect and TestFlight by default, Android builds go to Google Play, and a QR install option skips both stores for internal testing. No local Mac is required, so Windows and Linux developers can ship iOS apps.',
         'Builds can start from your laptop, any CI (GitHub Actions, GitLab, Bitbucket), or an AI agent through the Capgo MCP server. The console shows every build with its status, duration, failure reason, and minutes used. Typical Capacitor builds finish in a few minutes.',
-        'Build time is included in every plan: 60 minutes on Solo ($12 per month billed yearly, $14 monthly), 120 on Maker ($39), 600 on Team ($99), and 20,000 on Enterprise. Extra minutes cost $0.08 each, falling to $0.04 at volume. The same plan includes live updates with channels, progressive rollouts, and automatic rollback, so most fixes never need a new build. The trial lasts 14 days.',
+        'Build time is included in every plan: 60 minutes on Solo ($12 per month billed yearly, $14 monthly), 120 on Maker ($39), 600 on Team ($99), and 20,000 on Enterprise. Extra minutes cost $0.08 each, falling to $0.04 at volume. The same plan includes live updates with channels, progressive rollouts, and automatic rollback, so most fixes never need a new build. The trial lasts 14 days with no credit card.',
       ],
       facts: [
         { label: 'Price', value: 'From $12/month billed yearly, with 60 build minutes' },
@@ -207,7 +207,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       },
       {
         label: 'Free plan or trial',
-        cells: ['14-day trial', 'Free for individuals', 'Free Hobby plan', '14-day trial', 'Free minutes on GitHub plans', 'None'],
+        cells: ['14-day trial, no credit card', 'Free for individuals', 'Free Hobby plan', '14-day trial', 'Free minutes on GitHub plans', 'None'],
       },
       {
         label: 'Capacitor setup',
@@ -309,7 +309,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
     },
   ],
   cta: {
-    title: 'Try Capgo Builder for free',
+    title: 'Try Capgo Builder for free (no credit card required)',
     sentences: [
       'Setup takes one command and about 10 minutes.',
       'Your first signed iOS build can reach TestFlight the same day.',
@@ -342,7 +342,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       height: 1350,
       alt: 'Capgo live release dashboard with installs, failed attempts, adoption, and success rate for the current release',
       title: 'Build once, then ship fixes without the store',
-      text: 'Native builds and live updates in one account.',
+      text: '14-day free trial. No credit card. Native builds and live updates in one account.',
       button: { label: 'Try Capgo for free', href: 'register' },
     },
   },

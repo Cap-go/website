@@ -58,7 +58,7 @@ export const dotnetMaui: AlternativeCompetitor = {
   },
   capgoRows: {
     pricing:
-      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial.',
+      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial and no credit card.',
     frameworks:
       'HTML, CSS, and TypeScript with any web framework: React, Vue, Angular, Svelte, or Ionic. The same code runs on the web, iOS, and Android.',
     open_source:

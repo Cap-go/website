@@ -1,7 +1,7 @@
 ---
 import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
-import TrialNote from '@/components/TrialNote.astro'
+import OfferText from '@/components/OfferText.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import HeroWorldMap from '@/components/HeroWorldMap.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -9,6 +9,8 @@ import { getRelativeLocaleUrl } from '@/services/links'
 const locale = Astro.locals.locale
 const appflowUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
 const demoUrl = 'https://book.capgo.app/demo/'
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 ---
 
 <section>
@@ -27,7 +29,7 @@ const demoUrl = 'https://book.capgo.app/demo/'
         </p>
         <div class="mt-10 flex flex-col items-center gap-4 xl:mt-12">
           <div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <SignupCta id="hero-signup-cta" externalNoteId="hero-trial-note" />
+            <SignupCta id="hero-signup-cta" hideNote />
             <a
               id="hero-demo-cta"
               href={demoUrl}
@@ -38,8 +40,8 @@ const demoUrl = 'https://book.capgo.app/demo/'
               Book a Demo
             </a>
           </div>
-          <p id="hero-trial-note" class="font-inter m-0 text-sm leading-6 text-gray-300">
-            <TrialNote />
+          <p class="font-inter m-0 text-sm leading-6 text-gray-300">
+            <OfferText direct={directNote}>{trialNote}</OfferText>
           </p>
           <p class="font-inter m-0 text-sm text-gray-400">
             Migrating from Appflow?{' '}

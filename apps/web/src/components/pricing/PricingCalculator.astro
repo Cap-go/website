@@ -1,5 +1,4 @@
 ---
-import TrialNote from '@/components/TrialNote.astro'
 import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 import type { Database } from '@/services/supabase.types'
@@ -301,26 +300,18 @@ const choiceClass =
 
             <a
               href={getRelativeLocaleUrl(locale, 'register')}
-              data-pricing-calculator-signup
-              aria-describedby="calculator-trial-note"
               class="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition-colors hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#111214] focus:outline-none"
             >
-              <span data-pricing-calculator-cta-plan>
-                {m.nav_cta_start_free({}, { locale })}
-              </span>
+              <span data-pricing-calculator-cta-plan>{m.pricing_start_trial_cta({}, { locale })}</span>
               <span data-pricing-calculator-cta-payg hidden>
                 {m.pricing_prepaid_cta({}, { locale })}
               </span>
             </a>
-            <p data-pricing-calculator-cta-plan id="calculator-trial-note" class="mt-2 text-center text-xs text-gray-300">
-              <TrialNote />
-              <span data-pricing-calculator-enterprise hidden><span data-direct-copy data-nosnippet> · {m.card_trial_eligible_plans({}, { locale })}</span></span>
-            </p>
           </aside>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 bg-[#0b0c0e] px-5 py-3 text-white md:hidden" aria-hidden="true">
+      <div class="flex items-center justify-between gap-4 border-t border-white/10 bg-[#0b0c0e] px-5 py-3 text-white md:hidden" aria-hidden="true">
         <div>
           <p class="text-[11px] text-gray-400">
             <span data-pricing-calculator-plan-name>—</span>
@@ -337,17 +328,11 @@ const choiceClass =
           tabindex="-1"
           class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-gray-950"
         >
-          <span data-pricing-calculator-cta-plan>
-            {m.nav_cta_start_free({}, { locale })}
-          </span>
+          <span data-pricing-calculator-cta-plan>{m.pricing_start_trial_cta({}, { locale })}</span>
           <span data-pricing-calculator-cta-payg hidden>
             {m.pricing_prepaid_cta({}, { locale })}
           </span>
         </a>
-        <p data-pricing-calculator-cta-plan class="w-full text-center text-xs text-gray-300">
-          <TrialNote />
-          <span data-pricing-calculator-enterprise hidden><span data-direct-copy data-nosnippet> · {m.card_trial_eligible_plans({}, { locale })}</span></span>
-        </p>
       </div>
     </div>
   </dialog>

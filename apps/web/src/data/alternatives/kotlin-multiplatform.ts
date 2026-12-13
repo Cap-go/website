@@ -59,7 +59,7 @@ export const kotlinMultiplatform: AlternativeCompetitor = {
   },
   capgoRows: {
     pricing:
-      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds from $12/month billed yearly or $14 monthly. 14-day free trial.',
+      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds from $12/month billed yearly or $14 monthly. 14-day free trial, no credit card.',
     frameworks:
       'Capacitor runs any web app: React, Vue, Angular, Svelte, or plain JS. One codebase ships to web, iOS, and Android. Native Swift or Kotlin code can live in Capacitor plugins.',
     native_builds:

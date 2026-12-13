@@ -144,6 +144,7 @@ const messages = {
   about_who_icp_midmarket: 'Mid-market product teams replacing slow store-only release cycles with staged rollouts',
   about_who_intro: 'Capgo is for teams that ship Capacitor or Ionic apps and need reliable OTA without rebuilding their release stack.',
   about_who_title: 'Who uses Capgo',
+  agent_onboarding_cta: 'Get started with your AI agent',
   agent_onboarding_eyebrow: 'AI-agent onboarding',
   agent_onboarding_manual_note: 'Prefer to do it yourself? The console always keeps a manual setup button.',
   agent_onboarding_step1_desc:
@@ -1085,7 +1086,7 @@ const messages = {
     'Capacitor, Ionic, or Cordova app: move to Capgo for hosted live updates with channels and rollback. React Native app: Capgo is not the fit; use EAS Update or self-host the archived server.',
   compare_col_area: 'Area',
   compare_cta_start_trial: 'Start free trial',
-  compare_cta_subtitle: 'Start a 14-day free trial. After the trial, plans start at $12/month billed yearly or $14 billed monthly.',
+  compare_cta_subtitle: 'Start a 14-day free trial with no credit card. After the trial, plans start at $12/month billed yearly or $14 billed monthly.',
   compare_cta_title: 'Try Capgo on your own app',
   compare_expo_better_1_text: 'Expo and EAS are built for React Native. If your mobile UI is already React Native, keep EAS; Capgo does not update React Native apps.',
   compare_expo_better_1_title: 'Your app is React Native',
@@ -3879,8 +3880,8 @@ const messages = {
   register: 'Register',
   nav_cta_start_free: 'Start for free',
   direct_offer_monthly_start: 'Plans from {price} USD/month billed monthly after a 14-day free trial ($0 today).',
-  card_trial_eligible_plans: 'Solo, Maker, or Team only. Contact us for Enterprise.',
-  direct_offer_payment_step: 'Create your account, choose Solo, Maker, or Team, and add a card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
+  direct_offer_payment_step:
+    'Create your account, choose Solo, Maker, or Team, and add a card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
   direct_offer_monthly_plans: 'See all plans',
   direct_offer_mobile_setup: 'On your phone? You can create your account and choose a plan here. Then sign in with the same account on your computer to connect your app.',
   direct_offer_account_step: 'Create your account, pick a plan, and add a card',
@@ -4099,7 +4100,7 @@ const messages = {
   solution_chat_whats_status: "What's the app status?",
   solutions: 'Solutions',
   solutions_agencies_badge: 'For agencies',
-  solutions_agencies_cta_note: '14-day free trial. Each organization has its own plan.',
+  solutions_agencies_cta_note: '14-day free trial, no credit card. Each organization has its own plan.',
   solutions_agencies_cta_subtitle: 'During the trial, create an organization for one client and run a staging-to-production release on their app.',
   solutions_agencies_cta_title: 'Set up your next client on Capgo',
   solutions_agencies_description:
@@ -5367,8 +5368,7 @@ const messages = {
   solutions_healthcare_cert3_title: 'Open source you can audit',
   solutions_healthcare_commit_desc: 'Add a comment and a link to each bundle at upload time with --comment and --link, so you can trace a deployed bundle back to its source.',
   solutions_healthcare_commit_title: 'Link bundles to commits',
-  solutions_healthcare_cta_note:
-    '14-day free trial. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
+  solutions_healthcare_cta_note: '14-day free trial. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
   solutions_healthcare_cta_subtitle: 'Set up a staging channel, encrypted bundles, and the updater config your review needs on your own app during the trial.',
   solutions_healthcare_cta_title: 'Give patient app fixes a faster path',
   solutions_healthcare_description:
@@ -5874,7 +5874,8 @@ const messages = {
   solutions_solo_cta_title: 'Try it on your app',
   solutions_solo_description:
     'Live updates and cloud builds for solo Capacitor developers: one CLI, a GitHub Actions step, automatic rollback, iOS builds without a Mac, and an MCP server for your AI assistant. From $12/month billed yearly.',
-  solutions_solo_faq1_a: 'Plans start at $12/month billed yearly, or $14 billed monthly. There is no free plan. Standard signups get a 14-day free trial without a card. Paid-ad offers require a card and start billing after 14 days unless you cancel.',
+  solutions_solo_faq1_a:
+    'Plans start at $12/month billed yearly, or $14 billed monthly. There is no free plan. Standard signups get a 14-day free trial without a card. Paid-ad offers require a card and start billing after 14 days unless you cancel.',
   solutions_solo_faq1_q: 'How much does Capgo cost for one developer?',
   solutions_solo_faq2_a:
     "No. Capgo Build runs iOS builds on Capgo's Mac machines and can upload the result to App Store Connect. You save your signing credentials once with the CLI.",
@@ -5972,7 +5973,7 @@ const messages = {
   solutions_startups_advantage_subtitle: 'The parts of a release pipeline a small team would otherwise build and maintain.',
   solutions_startups_advantage_title: 'Live updates, native builds, and CI in one tool',
   solutions_startups_badge: 'For startups',
-  solutions_startups_cta_note: '14-day free trial. From $12/month billed yearly after that.',
+  solutions_startups_cta_note: '14-day free trial, no credit card. From $12/month billed yearly after that.',
   solutions_startups_cta_subtitle: 'During the 14-day trial, run init, upload a bundle from CI, and request a cloud build.',
   solutions_startups_cta_title: 'Try the full pipeline on your app',
   solutions_startups_description:
@@ -6021,7 +6022,7 @@ const messages = {
   solutions_startups_pain2_title: 'Nobody owns the build machine',
   solutions_startups_pain3_desc: 'Without a rollback path, a broken screen stays live until the next binary is approved and installed.',
   solutions_startups_pain3_title: 'A bad release is hard to undo',
-  solutions_startups_pricing_highlight: 'From $12/month billed yearly. 14-day free trial.',
+  solutions_startups_pricing_highlight: 'From $12/month billed yearly. 14-day free trial, no credit card.',
   solutions_startups_reality_label: 'Where startup time goes',
   solutions_startups_reality_title: 'Release work competes with product work',
   solutions_startups_see_pricing: 'See pricing',
@@ -6058,7 +6059,7 @@ const messages = {
   solutions_version_targeting_appflow_step4: 'Keep --auto-min-update-version on uploads so a bundle that needs newer native code skips older builds.',
   solutions_version_targeting_appflow_title: 'Coming from Ionic Appflow?',
   solutions_version_targeting_code_label: 'Channel per native line',
-  solutions_version_targeting_cta_subtitle: 'Set up the metadata strategy and a compatibility check in CI during the 14-day free trial.',
+  solutions_version_targeting_cta_subtitle: 'Set up the metadata strategy and a compatibility check in CI during the 14-day free trial. No credit card needed.',
   solutions_version_targeting_cta_title: 'Keep every native version on a bundle it can run',
   solutions_version_targeting_description:
     'Keep live updates compatible across native app versions: native compatibility checks, --auto-min-update-version, semver update rules, and a channel per native version.',
@@ -6290,8 +6291,7 @@ const messages = {
   support_policy_proactive_monitoring_title: 'Proactive Monitoring',
   support_policy_scope_intro: "Capgo's support offering is available only for technologies supported by the Capgo Platform and is limited to:",
   support_policy_scope_title: 'Scope',
-  support_policy_sla_desc:
-    'Team and Enterprise have support response targets. Only Enterprise includes the 99.9% platform uptime SLA. See the full terms at',
+  support_policy_sla_desc: 'Team and Enterprise have support response targets. Only Enterprise includes the 99.9% platform uptime SLA. See the full terms at',
   support_policy_sla_title: 'Service Level Agreement',
   support_policy_team_participation: 'Solo users can ask other developers for help on Discord. Capgo staff may join those discussions, but a staff response is not guaranteed.',
   support_policy_service_disruption_if_billing_stopped:
@@ -6711,6 +6711,7 @@ const messages = {
   when_down_review:
     "When an application works too slow or gets down (even for a few minutes), it can damage users' satisfaction and decrease the revenue. To avoid such situations, review the code to find areas for improvement.",
   when_its_good_to_ask_for_cordova_and_capacitorjs_consulting_services: "When it's good to ask for Cordova and CapacitorJS consulting services",
+  why_capgo_build_commercial: '14-day free trial · Credit card required ($0 today). From {price}/month after trial. Cancel anytime.',
   why_capgo_build_compare_html:
     'Expo Application Services targets React Native, while Capgo Build is built for Capacitor apps with signed iOS and Android binaries and store uploads on the same plan as live updates. Ionic Appflow is winding down, and Codemagic is a general mobile CI platform you configure with YAML. For honest side-by-side notes, see our <a href="{appflowUrl}">Ionic Appflow alternative page</a>, <a href="{expoUrl}">Expo EAS alternative page</a>, and <a href="{codemagicUrl}">Codemagic alternative page</a>.',
   why_capgo_build_compare_title: 'How this compares to Appflow, EAS, and Codemagic',
@@ -6735,6 +6736,7 @@ const messages = {
     'Every Capgo plan includes Native Builds alongside live updates, notifications, and Observe; plans differ by usage limits such as included native build minutes, not by locking builds behind a separate product tier. The Solo plan includes 60 minutes of native build time per month on the public pricing table. See the <a href="{nativeBuildUrl}">Capgo native build product page</a> and <a href="{buildDocsUrl}">Capgo CLI build reference</a> for setup and commands.',
   why_capgo_build_reason5_title: 'Native builds on the same subscription as live updates',
   why_capgo_build_seo_title: '5 reasons to build Capacitor apps with Capgo Build',
+  why_live_updates_commercial: '14-day free trial · Credit card required ($0 today). From $14/month billed monthly after trial. Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
   why_live_updates_description: 'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
@@ -6758,6 +6760,7 @@ const messages = {
     'Stay inside store rules by updating only the Capacitor web layer while native code still follows the normal release path. Web-layer changes that add material functionality still need a normal store release, the same limit described in Capgo store compliance FAQs. Read how OTA fits alongside store review on the <a href="{liveUpdateUrl}">Capgo Live Update product page</a> and in the <a href="{updaterDocsUrl}">Capacitor updater plugin documentation</a>. The open-source updater plugin and Capgo plugins are free under MPL-2.0.',
   why_live_updates_reason5_title: 'Web-layer updates that respect store policy',
   why_live_updates_seo_title: '5 reasons to ship Capacitor live updates with Capgo',
+  why_plugins_commercial: '14-day free trial · Credit card required ($0 today). From {price}/month after trial. Cancel anytime.',
   why_plugins_compare_html:
     'Capacitor community plugins and Capawesome packages are solid choices when they already match your stack. Ionic still sells enterprise plugins for some teams, often with proprietary terms. Capgo focuses on open source MPL\u20112.0 Capacitor packages maintained alongside live updates. For honest notes, see our <a href="{capawesomeUrl}">Capawesome alternative page</a> and <a href="{ionicPluginsUrl}">Ionic enterprise plugins migration page</a>.',
   why_plugins_compare_title: 'How this compares to community plugins, Ionic, and Capawesome',

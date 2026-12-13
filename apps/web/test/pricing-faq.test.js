@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
 const testUrls = {
@@ -129,13 +129,13 @@ test('solo pricing distinguishes standard signup from paid-ad trials throughout 
   for (const key of ['solutions_solo_highlight', 'solutions_solo_reason2_desc']) {
     expect(solo).toContain(`<OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.${key}({}, { locale })}</OfferText>`)
   }
-  expect(messages).toMatch(/solutions_solo_faq1_a: .*Standard signups.*without a card.*Paid-ad offers require a card.*unless you cancel/)
+  expect(messages).toMatch(/solutions_solo_faq1_a:\s*'[^']*Standard signups[^']*without a card[^']*Paid-ad offers require a card[^']*unless you cancel/)
 })
 
 test('both bank transfer answers specify yearly billing and supported currencies', () => {
-  const items = buildPricingFaqSections('en', testUrls).flatMap(section => section.items)
+  const items = buildPricingFaqSections('en', testUrls).flatMap((section) => section.items)
   for (const id of ['faq-annual-ach', 'faq-payment-methods']) {
-    const answer = items.find(item => item.id === id)?.answer
+    const answer = items.find((item) => item.id === id)?.answer
     expect(answer).toContain('yearly plans')
     expect(answer).toContain('EUR, GBP, JPY, MXN, or USD')
     expect(answer).toContain('Bank transfers cannot activate a card-required trial')
@@ -143,12 +143,7 @@ test('both bank transfer answers specify yearly billing and supported currencies
 })
 
 test('Enterprise signup distinguishes self-service card trials from custom billing', () => {
-  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
   const markdown = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
-  const nativeBuild = readFileSync(new URL('../src/pages/native-build.astro', import.meta.url), 'utf8')
-  for (const grid of [plans, nativeBuild]) {
-    expect(grid).toContain("showEligiblePlans={plan.name === 'Enterprise'}")
-  }
   expect(markdown).toContain('Paid-ad trials are available on Solo, Maker, and Team only.')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   for (const copy of [markdown, messages]) {
@@ -168,7 +163,7 @@ test('search and ad feed describes both signup paths only on eligible plan rows'
   const rows = (await (await GET()).text()).trim().split('\n').slice(1)
   for (const name of ['Solo', 'Maker', 'Team', 'Enterprise']) {
     for (const cadence of ['monthly', 'yearly']) {
-      const row = rows.find(line => line.includes(`Capgo ${name} plan — ${cadence} billing`))
+      const row = rows.find((line) => line.includes(`Capgo ${name} plan — ${cadence} billing`))
       expect(row).toBeDefined()
       if (name === 'Enterprise') {
         expect(row).not.toContain('free trial')

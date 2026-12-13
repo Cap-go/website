@@ -1,5 +1,4 @@
 ---
-import TrialNote from '@/components/TrialNote.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import m from '@/copy/messages'
@@ -307,12 +306,12 @@ const relatedLinks = [
           Open Builds &gt; Simulators in the Capgo console or connect the hosted MCP server to test builds without a Mac.
         </p>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col">
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
         <a
           href={registerUrl}
           class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:bg-emerald-400"
         >
-          {m.nav_cta_start_free({}, { locale })}
+          Start a free trial
         </a>
         <a
           href={pricingUrl}
@@ -320,7 +319,6 @@ const relatedLinks = [
         >
           See plans
         </a>
-        <p class="w-full text-center text-xs text-slate-300"><TrialNote /></p>
       </div>
     </div>
   </section>

@@ -130,11 +130,7 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
       all<HTMLElement>(`[data-pricing-calculator-best-fit="${candidate.id}"]`).forEach((badge) => (badge.hidden = candidate.id !== recommended?.id))
     }
 
-    const signup = one<HTMLAnchorElement>('[data-pricing-calculator-signup]')
-    if (plan) signup?.setAttribute('aria-describedby', 'calculator-trial-note')
-    else signup?.removeAttribute('aria-describedby')
     all<HTMLElement>('[data-pricing-calculator-cta-plan]').forEach((label) => (label.hidden = !plan))
-    all<HTMLElement>('[data-pricing-calculator-enterprise]').forEach((note) => (note.hidden = plan?.name !== 'Enterprise'))
     all<HTMLElement>('[data-pricing-calculator-cta-payg]').forEach((label) => (label.hidden = !!plan))
     setText('[data-pricing-calculator-total]', steps.length || !plan ? formatAmount(estimate.totalMonthly) : '—')
     const paygName = one<HTMLInputElement>('[data-pricing-calculator-plan][value="credits"]')?.dataset.planName ?? ''

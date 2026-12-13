@@ -1,5 +1,4 @@
 ---
-import TrialNote from '@/components/TrialNote.astro'
 import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
@@ -67,14 +66,12 @@ const stats = [
       <div class="mt-8 flex flex-col gap-4">
         <SignupCta lead={m.signup_cta_lead_enterprise({}, { locale })} id="enterprise-details-signup-cta" variant="team" align="start" tone="light" />
         <a
-          aria-describedby="enterprise-details-trial-note"
           href={getRelativeLocaleUrl(locale, 'register')}
           class="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          {m.nav_cta_start_free({}, { locale })}
+          {m.pricing_start_trial_cta({}, { locale })}
           <span aria-hidden="true">→</span>
         </a>
-        <p id="enterprise-details-trial-note" class="text-sm text-gray-600"><TrialNote showEligiblePlans /></p>
       </div>
 
       <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-gray-600">

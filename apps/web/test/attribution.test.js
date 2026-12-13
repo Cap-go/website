@@ -432,9 +432,7 @@ test('ignores oversized or malformed optional click references', () => {
   }
 })
 
-test('registration notes stay visible in the calculator footer and contextual blog cards', () => {
-  const calculator = readFileSync(new URL('../src/components/pricing/PricingCalculator.astro', import.meta.url), 'utf8')
-  expect(calculator.match(/<p data-pricing-calculator-cta-plan[^>]*>\s*<TrialNote \/>\s*<span data-pricing-calculator-enterprise/g)).toHaveLength(2)
+test('isRegistrationLink distinguishes Capgo register links from external or non-register URLs', () => {
   for (const href of ['/register/', '/fr/register', 'https://capgo.app/register/', 'https://www.capgo.app/register/?offer=trial_card']) {
     expect(isRegistrationLink(href)).toBe(true)
   }
@@ -443,50 +441,55 @@ test('registration notes stay visible in the calculator footer and contextual bl
   }
 })
 
-test('signup uses one CTA with offer-specific trial terms and preserves attribution', () => {
+test('signup keeps existing production CTAs unchanged and varies only trial subtitles for paid ads', () => {
   const signupCta = readFileSync(new URL('../src/components/SignupCta.astro', import.meta.url), 'utf8')
+  const hero = readFileSync(new URL('../src/components/Hero.astro', import.meta.url), 'utf8')
+  const onboarding = readFileSync(new URL('../src/components/AgentOnboardingSection.astro', import.meta.url), 'utf8')
+  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
+  const calculator = readFileSync(new URL('../src/components/pricing/PricingCalculator.astro', import.meta.url), 'utf8')
+  const tools = readFileSync(new URL('../src/components/tools/ToolNativeBuildCta.astro', import.meta.url), 'utf8')
   const directOfferDetails = readFileSync(new URL('../src/components/DirectOfferDetails.astro', import.meta.url), 'utf8')
   const header = readFileSync(new URL('../src/components/Header.astro', import.meta.url), 'utf8')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
 
-  const note = readFileSync(new URL('../src/components/TrialNote.astro', import.meta.url), 'utf8')
-  const why = readFileSync(new URL('../src/components/why/WhyLandingLayout.astro', import.meta.url), 'utf8')
+  expect(messages).toContain("hero_cta_try_free: 'Get started for free'")
   expect(messages).toContain("nav_cta_start_free: 'Start for free'")
+  expect(messages).toContain("pricing_start_trial_cta: 'Start 14-day free trial'")
+  expect(messages).toContain("agent_onboarding_cta: 'Get started with your AI agent'")
   expect(messages).toContain("days_free_trial: '14-day free trial'")
   expect(messages).toContain("credit_card_required: 'Credit card required'")
   expect(messages).toContain("no_credit_card_required: 'No credit card required'")
-  expect(signupCta).toContain('m.nav_cta_start_free({}, { locale })')
-  expect(signupCta).not.toContain('directOnly')
-  expect(signupCta).toContain('<TrialNote />')
-  expect(note).toContain('m.days_free_trial')
-  expect(note).toContain('<OfferText direct={m.credit_card_required({}, { locale })}>{m.no_credit_card_required({}, { locale })}</OfferText>')
-  const tools = readFileSync(new URL('../src/components/tools/ToolNativeBuildCta.astro', import.meta.url), 'utf8')
-  expect(tools).toContain('m.nav_cta_start_free({}, { locale })')
-  expect(tools).toContain('<TrialNote />')
-  const onboarding = readFileSync(new URL('../src/components/AgentOnboardingSection.astro', import.meta.url), 'utf8')
-  expect(onboarding).toContain('<SignupCta id="agent-onboarding-signup-cta" />')
-  expect(onboarding).not.toContain('no_credit_card_required')
-  expect(why).not.toContain('hideNote')
-  expect(why).not.toContain('directOnly')
-  expect(directOfferDetails).toContain('formatStartingMonthlyPrice(getPlans(), locale)')
-  expect(signupCta).not.toContain('DirectOfferDetails')
+
+  // CTA buttons stay identical to non-ad production across both offers
+  expect(signupCta).toContain('m.hero_cta_try_free({}, { locale })')
+  expect(signupCta).not.toContain('direct_offer_cta_start_shipping')
   expect(signupCta).not.toContain('direct_offer_cta_get_started')
-  expect(signupCta).not.toContain('No free trial')
-  expect(signupCta).not.toContain('See monthly plans')
+  expect(signupCta).not.toContain('DirectOfferDetails')
+  expect(signupCta).toContain('m.credit_card_required({}, { locale })')
+  expect(signupCta).toContain('m.no_credit_card_required({}, { locale })')
+
+  expect(hero).toContain('<SignupCta id="hero-signup-cta" hideNote />')
+  expect(hero).toContain('m.credit_card_required({}, { locale })')
+  expect(hero).toContain('m.no_credit_card_required({}, { locale })')
+
+  expect(onboarding).toContain('m.agent_onboarding_cta({}, { locale })')
+  expect(onboarding).toContain('<OfferText direct={directNote}>{trialNote}</OfferText>')
+
+  expect(plans).toContain('m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })')
+  expect(plans).not.toContain('direct_offer_cta_get_started')
+  expect(plans).not.toContain('TrialNote')
+
+  expect(calculator).toContain('m.pricing_start_trial_cta({}, { locale })')
+  expect(calculator).not.toContain('direct_offer_cta_get_started')
+  expect(calculator).not.toContain('TrialNote')
+
+  expect(tools).toContain('Start building in the cloud')
+  expect(tools).toContain('m.credit_card_required({}, { locale })')
 
   expect(header).not.toContain('isWhyLandingPage')
+  expect(header).not.toContain('TrialNote')
   expect(header).toContain('m.nav_cta_start_free({}, { locale })')
-  const signupLinks = header.match(/<a\s[^>]*href=\{navCtaHref\}[^>]*>[\s\S]*?<\/a>/g) ?? []
-  expect(signupLinks).toHaveLength(2)
-  for (const link of signupLinks) {
-    expect(link).toContain('{navCtaLabel}')
-    expect(link).toContain('aria-describedby=')
-  }
-  expect(header.match(/<TrialNote \/>/g)).toHaveLength(2)
-  expect(header).toContain('id="nav-trial-note"')
-  expect(header).toContain('id="mobile-nav-trial-note"')
-  expect(header).not.toContain('navCtaDirectLabel')
-  expect(header).not.toContain('direct_offer_cta_get_started')
+  expect(directOfferDetails).toContain('formatStartingMonthlyPrice(getPlans(), locale)')
 
   // Verify SignupCta register link retains utm_content, oppref, and normalized offer=trial_card through capture + decorateAttributionLinks
   expect(signupCta).toContain("const registerUrl = getRelativeLocaleUrl(locale, 'register')")
@@ -519,20 +522,4 @@ test('signup uses one CTA with offer-specific trial terms and preserves attribut
   expect(url.searchParams.get('oppref')).toBe('click-ref-987')
   expect(url.searchParams.get('offer')).toBe('trial_card')
   expect(heroAnchorAttrs.rel).toContain('nofollow')
-})
-
-test('signup buttons reference their visible trial terms when the note sits outside the button group', () => {
-  for (const component of ['Hero', 'comparison/ComparisonPage']) {
-    const source = readFileSync(new URL(`../src/components/${component}.astro`, import.meta.url), 'utf8')
-    const noteId = source.match(/externalNoteId="([^"]+)"/)?.[1]
-    expect(noteId).toBeTruthy()
-    expect(source).toContain(`<p id="${noteId}"`)
-  }
-  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
-  const signupLinks = plans.match(/<a\s[^>]*data-plan-cta[^>]*>/g) ?? []
-  expect(signupLinks).toHaveLength(2)
-  for (const link of signupLinks) {
-    expect(link).toContain('aria-describedby={`plan-trial-note-${plan.stripe_id}`}')
-  }
-  expect(plans).toContain('<p id={`plan-trial-note-${plan.stripe_id}`}')
 })

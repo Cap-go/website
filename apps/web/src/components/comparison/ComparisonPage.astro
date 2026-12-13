@@ -3,7 +3,7 @@ import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import SignupCta from '@/components/SignupCta.astro'
-import TrialNote from '@/components/TrialNote.astro'
+import OfferText from '@/components/OfferText.astro'
 import HeroProof from '@/components/HeroProof.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
@@ -113,6 +113,8 @@ const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
 
 const heroMeta = [m.compare_meta_updates({}, { locale }), m.compare_meta_apps({}, { locale }), m.compare_meta_founded({}, { locale })]
 const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[n - 1]?.label ?? '' }, { locale })
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 ---
 
 <div class="lu bg-ad cmp">
@@ -136,7 +138,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
         {secondaryCta ? (
           <>
             <div class="hero-cta-buttons">
-              <SignupCta id="compare-hero-signup-cta" externalNoteId="compare-hero-trial-note" />
+              <SignupCta id="compare-hero-signup-cta" hideNote />
               <a
                 id="compare-hero-secondary-cta"
                 href={secondaryCta.href}
@@ -146,8 +148,8 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
                 {secondaryCta.label}
               </a>
             </div>
-            <p id="compare-hero-trial-note" class="hero-cta-note">
-              <TrialNote />
+            <p class="hero-cta-note">
+              <OfferText direct={directNote}>{trialNote}</OfferText>
             </p>
           </>
         ) : (

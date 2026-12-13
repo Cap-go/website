@@ -59,7 +59,7 @@ export const cordova: AlternativeCompetitor = {
   },
   capgoRows: {
     pricing:
-      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial.',
+      'Capacitor is free and MIT-licensed. Capgo live updates and cloud builds start at $12/month billed yearly or $14 monthly, with a 14-day free trial and no credit card.',
     frameworks:
       'Capacitor apps built with any web framework, and Capacitor runs most Cordova plugins. Capgo live updates also work for Cordova and Electron apps.',
   },

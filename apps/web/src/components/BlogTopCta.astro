@@ -1,7 +1,6 @@
 ---
-import TrialNote from '@/components/TrialNote.astro'
+import OfferText from '@/components/OfferText.astro'
 import m from '@/copy/messages'
-import { isRegistrationLink } from '@/lib/attribution'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 type Cta = { title: string; text: string; href?: string | null; label?: string | null; external?: boolean }
@@ -97,8 +96,9 @@ const mapped = resolveContextualCta()
 const ctaId = cta ? 'frontmatter' : (mapped?.id ?? 'default')
 const chosen = cta ?? mapped
 const title = chosen?.title ?? m.blog_sidebar_cta_lead({}, { locale })
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 const href = chosen?.href ?? register
-const isSignup = isRegistrationLink(href)
 const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 ---
 
@@ -110,8 +110,7 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 >
   <div>
     <p class="text-lg font-semibold text-white">{title}</p>
-    {chosen?.text && <p class="mt-1 text-gray-300">{chosen.text}</p>}
-    {isSignup && <p class="mt-1 text-gray-300"><TrialNote /></p>}
+    <p class="mt-1 text-gray-300">{chosen?.text ?? <OfferText direct={directNote}>{trialNote}</OfferText>}</p>
   </div>
   <a
     id="blog-top-cta-link"
@@ -120,6 +119,6 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
     rel={isExternal ? 'noopener noreferrer' : undefined}
     class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400"
   >
-    {isSignup ? m.nav_cta_start_free({}, { locale }) : chosen?.label ?? title}
+    {chosen?.label ?? m.solutions_start_free_trial({}, { locale })}
   </a>
 </aside>

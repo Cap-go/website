@@ -77,11 +77,11 @@ export const capacitorLiveUpdates: BestShortlistPage = {
         'Capgo is an independent, bootstrapped live update platform for Capacitor, founded in 2021 by Martin Donadieu. It is the most widely used dedicated Capacitor live update service: more than 9,400 teams and 5,700 apps use it, reaching over 90 million devices and more than 1 billion updates per month. The @capgo/capacitor-updater plugin has 870+ GitHub stars and is free under MPL-2.0.',
         'Releases run from one CLI command, so they fit any CI. Capgo ships delta downloads (only changed files), end-to-end encryption, dynamic channels, per-device overrides, progressive rollouts, and automatic rollback when a bundle fails to start. Before upload it checks that the bundle is compatible with the native code already on devices, which prevents a common class of broken updates.',
         'Capgo also covers what happens after a release. Devices report downloads, installs, failures, rollbacks, launches, and crashes, so you can see adoption and failure causes by version and pause a bad rollout automatically. Capgo Builder builds and signs iOS and Android binaries in the cloud, typically in 2 to 3 minutes, and build time is included in every plan.',
-        'Pricing starts at $12 per month billed yearly ($14 monthly) for 2,000 MAU, with tiers at $39, $99, and $249 per month for 10,000, 100,000, and 1 million MAU. There is a 14-day free trial, but no free plan. Enterprise adds SOC 2 Type II, ISO 27001, and licensed self-hosting. Customers include Tellent, drivolino, and NuTriQ.',
+        'Pricing starts at $12 per month billed yearly ($14 monthly) for 2,000 MAU, with tiers at $39, $99, and $249 per month for 10,000, 100,000, and 1 million MAU. There is a 14-day free trial with no credit card, but no free plan. Enterprise adds SOC 2 Type II, ISO 27001, and licensed self-hosting. Customers include Tellent, drivolino, and NuTriQ.',
       ],
       facts: [
         { label: 'Price', value: '$12/month billed yearly for 2K MAU; $39/month for 10K MAU' },
-        { label: 'Trial', value: '14 days' },
+        { label: 'Trial', value: '14 days, no credit card' },
         { label: 'Scale', value: '1B+ updates/month, 5.7K+ apps, 9.4K+ teams' },
         { label: 'Founded', value: '2021, by Martin Donadieu' },
         { label: 'License', value: 'Plugin MPL-2.0, backend AGPL-3.0' },
@@ -206,7 +206,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       },
       {
         label: 'Free plan or trial',
-        cells: ['14-day trial', '14-day trial', 'Free for 1K devices/month', 'Free tier: 5K updates/month', 'None', 'Free software'],
+        cells: ['14-day trial, no credit card', '14-day trial', 'Free for 1K devices/month', 'Free tier: 5K updates/month', 'None', 'Free software'],
       },
       {
         label: 'Channels',
@@ -307,7 +307,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     },
   ],
   cta: {
-    title: 'Try Capgo for free',
+    title: 'Try Capgo for free (no credit card required)',
     sentences: [
       'Setup takes one command and about 10 minutes.',
       'Your first live update can reach devices the same day.',
@@ -340,7 +340,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       height: 1350,
       alt: 'Capgo live release dashboard with installs, failed attempts, adoption, and success rate for the current release',
       title: 'Ship your next fix today, not next week',
-      text: 'Live updates and native builds in one account.',
+      text: '14-day free trial. No credit card. Live updates and native builds in one account.',
       button: { label: 'Try Capgo for free', href: 'register' },
     },
   },
