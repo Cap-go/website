@@ -30,8 +30,8 @@ function applyVariantToDom(variant: CtaVariant): void {
     })
   }
   if (variant.style && variant.style !== 'default') {
-    document.querySelectorAll('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]').forEach((el) => {
-      el.setAttribute('data-cta-exp-style', variant.style!)
+    document.querySelectorAll<HTMLElement>('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]').forEach((el) => {
+      el.dataset.ctaExpStyle = variant.style!
     })
   }
 }
@@ -49,7 +49,7 @@ function persistCtaExposure(roundId: string, variantId: string): void {
 export function initCtaExperimentClient(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   // Never run for paid-ad direct / trial_card visitors.
-  if (document.documentElement.hasAttribute('data-offer')) return
+  if (document.documentElement.dataset.offer) return
 
   let roundId = readMeta(CTA_EXP_ROUND_META)
   let variantId = readMeta(CTA_EXP_VARIANT_META)
@@ -88,7 +88,7 @@ export function initCtaExperimentClient(): void {
           $feature_flag: CTA_EXP_TRACKING_FLAG,
           cta_exp_round: activeRound,
           cta_exp_variant: activeVariant,
-          cta_slot: button.getAttribute('data-cta-exp-button') ?? 'unknown',
+          cta_slot: button.dataset.ctaExpButton ?? 'unknown',
           cta_id: button.id || undefined,
           cta_text: button.textContent?.trim().slice(0, 80) || undefined,
           page_path: window.location.pathname,

@@ -9,16 +9,19 @@ import {
   parseCtaRoundConfig,
   pickCtaVariant,
   type CtaRoundConfig,
+  type CtaVariant,
 } from '../lib/ctaExperimentConfig'
 import { workerCache } from './cached-json'
 import type { BackgroundContext } from './types'
 
 export interface CtaExperimentEnv {
   CTA_EXP_DISABLED?: string
+  POSTHOG_LANDING_PROJECT?: string
 }
 
 const POSTHOG_FLAGS_URL = 'https://eu.i.posthog.com/flags/?v=2'
-const POSTHOG_PUBLIC_API_KEY = 'phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce'
+// Public browser project identifier (same client token embedded in posthog.astro).
+const DEFAULT_LANDING_PROJECT_ID = 'phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce'
 const REMOTE_CONFIG_CACHE_URL = 'https://capgo.app/__internal/cta-experiment-config'
 const REMOTE_CONFIG_STALE_URL = 'https://capgo.app/__internal/cta-experiment-config?stale'
 const CONFIG_FRESH_TTL_SECONDS = 60
@@ -53,15 +56,25 @@ function hasPaidAdOffer(url: URL, cookieHeader: string | null): boolean {
   if (queryOffer && PAID_OFFERS.has(queryOffer)) return true
 
   const attributionRaw = readCookie(cookieHeader, 'capgo_attribution')
-  if (attributionRaw) {
-    try {
-      const parsed = JSON.parse(attributionRaw) as { offer?: unknown }
-      if (typeof parsed.offer === 'string' && PAID_OFFERS.has(parsed.offer)) return true
-    } catch {
-      // Ignore malformed third-party or legacy cookies
-    }
+  if (!attributionRaw) return false
+  try {
+    const parsed = JSON.parse(attributionRaw) as { offer?: unknown }
+    return typeof parsed.offer === 'string' && PAID_OFFERS.has(parsed.offer)
+  } catch {
+    return false
   }
-  return false
+}
+
+function isEligibleForCtaExperiment(request: Request, response: Response, url: URL, env: CtaExperimentEnv): boolean {
+  if (env.CTA_EXP_DISABLED === '1' || env.CTA_EXP_DISABLED === 'true') return false
+  if (request.method !== 'GET') return false
+  if (!response.headers.get('content-type')?.includes('text/html')) return false
+  // Never alter HTML fetched by the translation Worker into the shared R2 translation cache.
+  if (request.headers.has('X-Capgo-Translation-Origin')) return false
+  // Keep localized pages in their translated language; run CTA copy variants on English routes only.
+  if (splitLocalePath(url.pathname).localePrefix !== '') return false
+  // Paid-ad visitors keep their exact legal/card-required offer copy untouched.
+  return !hasPaidAdOffer(url, request.headers.get('cookie'))
 }
 
 function visitorCookieHeader(visitorId: string, url: URL): string {
@@ -70,12 +83,12 @@ function visitorCookieHeader(visitorId: string, url: URL): string {
   return `${EXP_VISITOR_STORAGE_KEY}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
 }
 
-async function fetchRemoteCtaConfig(fetchImpl: typeof fetch): Promise<CtaRoundConfig | null> {
+async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string): Promise<CtaRoundConfig | null> {
   const response = await fetchImpl(POSTHOG_FLAGS_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      api_key: POSTHOG_PUBLIC_API_KEY,
+      api_key: projectId,
       distinct_id: 'capgo-cta-exp-config',
     }),
     signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS),
@@ -92,55 +105,51 @@ async function fetchRemoteCtaConfig(fetchImpl: typeof fetch): Promise<CtaRoundCo
   return parseCtaRoundConfig(flag.metadata?.payload)
 }
 
-async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined): Promise<CtaRoundConfig> {
+async function readCachedConfig(cache: Cache | undefined, key: Request): Promise<CtaRoundConfig | null> {
+  if (!cache) return null
+  try {
+    const cached = await cache.match(key)
+    return cached ? parseCtaRoundConfig(await cached.text()) : null
+  } catch {
+    return null
+  }
+}
+
+async function writeCachedConfig(cache: Cache | undefined, freshKey: Request, staleKey: Request, config: CtaRoundConfig): Promise<void> {
+  if (!cache) return
+  const serialized = JSON.stringify(config)
+  await Promise.allSettled([
+    cache.put(
+      freshKey,
+      new Response(serialized, {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FRESH_TTL_SECONDS}` },
+      }),
+    ),
+    cache.put(
+      staleKey,
+      new Response(serialized, {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_STALE_TTL_SECONDS}` },
+      }),
+    ),
+  ])
+}
+
+async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined, projectId: string): Promise<CtaRoundConfig> {
   const freshKey = new Request(REMOTE_CONFIG_CACHE_URL, { method: 'GET' })
   const staleKey = new Request(REMOTE_CONFIG_STALE_URL, { method: 'GET' })
 
-  if (cache) {
-    try {
-      const cached = await cache.match(freshKey)
-      if (cached) {
-        const parsed = parseCtaRoundConfig(await cached.text())
-        if (parsed) return parsed
-      }
-    } catch {
-      // Continue to stale/origin fallback
-    }
-  }
+  const fresh = await readCachedConfig(cache, freshKey)
+  if (fresh) return fresh
 
-  let staleConfig: CtaRoundConfig | null = null
-  if (cache) {
-    try {
-      const stale = await cache.match(staleKey)
-      if (stale) staleConfig = parseCtaRoundConfig(await stale.text())
-    } catch {
-      // Ignore stale cache error
-    }
-  }
+  const staleConfig = await readCachedConfig(cache, staleKey)
 
   const refresh = () => {
     if (inFlightConfigRefresh) return inFlightConfigRefresh
     const promise = (async () => {
       try {
-        const remote = await fetchRemoteCtaConfig(fetchImpl)
+        const remote = await fetchRemoteCtaConfig(fetchImpl, projectId)
         const resolved = remote ?? staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
-        if (cache) {
-          const serialized = JSON.stringify(resolved)
-          await Promise.allSettled([
-            cache.put(
-              freshKey,
-              new Response(serialized, {
-                headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FRESH_TTL_SECONDS}` },
-              }),
-            ),
-            cache.put(
-              staleKey,
-              new Response(serialized, {
-                headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_STALE_TTL_SECONDS}` },
-              }),
-            ),
-          ])
-        }
+        await writeCachedConfig(cache, freshKey, staleKey, resolved)
         return resolved
       } catch {
         return staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
@@ -160,6 +169,48 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
   return refresh()
 }
 
+function resolveCache(cacheOption: Cache | null | undefined): Cache | undefined {
+  if (cacheOption === null) return undefined
+  if (cacheOption !== undefined) return cacheOption
+  return typeof caches === 'undefined' ? undefined : workerCache()
+}
+
+function buildCtaRewriter(roundId: string, variant: CtaVariant): HTMLRewriter {
+  const metaTags = `<meta name="${CTA_EXP_ROUND_META}" content="${roundId}"><meta name="${CTA_EXP_VARIANT_META}" content="${variant.id}">`
+  const rewriter = new HTMLRewriter().on('head', {
+    element(element) {
+      element.prepend(metaTags, { html: true })
+    },
+  })
+
+  if (variant.id === 'control') return rewriter
+
+  const slotMap: Record<string, string | undefined> = {
+    'signup-primary': variant.primaryLabel,
+    'nav-primary': variant.navLabel,
+    'pricing-primary': variant.pricingLabel,
+    'register-submit': variant.registerLabel,
+    'signup-note': variant.note,
+  }
+  for (const [slot, text] of Object.entries(slotMap)) {
+    if (!text) continue
+    rewriter.on(`[data-cta-exp-slot="${slot}"]`, {
+      element(element) {
+        element.setInnerContent(text)
+      },
+    })
+  }
+  if (variant.style && variant.style !== 'default') {
+    const style = variant.style
+    rewriter.on('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]', {
+      element(element) {
+        element.setAttribute('data-cta-exp-style', style)
+      },
+    })
+  }
+  return rewriter
+}
+
 export async function withCtaExperiment(
   request: Request,
   response: Response,
@@ -167,28 +218,16 @@ export async function withCtaExperiment(
   ctx?: BackgroundContext,
   options?: { fetchImpl?: typeof fetch; cache?: Cache | null; configOverride?: CtaRoundConfig },
 ): Promise<Response> {
-  if (env.CTA_EXP_DISABLED === '1' || env.CTA_EXP_DISABLED === 'true') return response
-  if (request.method !== 'GET') return response
-  if (!response.headers.get('content-type')?.includes('text/html')) return response
-  // Never alter HTML fetched by the translation Worker into the shared R2 translation cache.
-  if (request.headers.has('X-Capgo-Translation-Origin')) return response
-
   const url = new URL(request.url)
-  // Keep localized pages in their translated language; run CTA copy variants on English routes only.
-  if (splitLocalePath(url.pathname).localePrefix !== '') return response
+  if (!isEligibleForCtaExperiment(request, response, url, env)) return response
 
-  const cookieHeader = request.headers.get('cookie')
-  // Paid-ad visitors keep their exact legal/card-required offer copy untouched.
-  if (hasPaidAdOffer(url, cookieHeader)) return response
-
-  const cache = options?.cache === null ? undefined : (options?.cache ?? (typeof caches === 'undefined' ? undefined : workerCache()))
-  const config = options?.configOverride ?? (await loadActiveCtaConfig(ctx, options?.fetchImpl ?? fetch, cache))
+  const cache = resolveCache(options?.cache)
+  const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID
+  const config = options?.configOverride ?? (await loadActiveCtaConfig(ctx, options?.fetchImpl ?? fetch, cache, projectId))
   if (!config.enabled) return response
 
-  const overrideParam = url.searchParams.get('cta_override')
-  const overrideVariant = findCtaVariant(config, overrideParam)
-
-  const existingVidRaw = readCookie(cookieHeader, EXP_VISITOR_STORAGE_KEY)
+  const overrideVariant = findCtaVariant(config, url.searchParams.get('cta_override'))
+  const existingVidRaw = readCookie(request.headers.get('cookie'), EXP_VISITOR_STORAGE_KEY)
   const existingVid = existingVidRaw && SAFE_VID.test(existingVidRaw) ? existingVidRaw : undefined
   const visitorId = existingVid ?? crypto.randomUUID()
   const variant = overrideVariant ?? pickCtaVariant(visitorId, config)
@@ -203,38 +242,5 @@ export async function withCtaExperiment(
     headers.append('Set-Cookie', visitorCookieHeader(visitorId, url))
   }
 
-  const metaTags = `<meta name="${CTA_EXP_ROUND_META}" content="${config.roundId}"><meta name="${CTA_EXP_VARIANT_META}" content="${variant.id}">`
-  const rewriter = new HTMLRewriter().on('head', {
-    element(element) {
-      element.prepend(metaTags, { html: true })
-    },
-  })
-
-  if (variant.id !== 'control') {
-    const slotMap: Record<string, string | undefined> = {
-      'signup-primary': variant.primaryLabel,
-      'nav-primary': variant.navLabel,
-      'pricing-primary': variant.pricingLabel,
-      'register-submit': variant.registerLabel,
-      'signup-note': variant.note,
-    }
-    for (const [slot, text] of Object.entries(slotMap)) {
-      if (!text) continue
-      rewriter.on(`[data-cta-exp-slot="${slot}"]`, {
-        element(element) {
-          element.setInnerContent(text)
-        },
-      })
-    }
-    if (variant.style && variant.style !== 'default') {
-      const style = variant.style
-      rewriter.on('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]', {
-        element(element) {
-          element.setAttribute('data-cta-exp-style', style)
-        },
-      })
-    }
-  }
-
-  return rewriter.transform(new Response(response.body, { status: response.status, statusText: response.statusText, headers }))
+  return buildCtaRewriter(config.roundId, variant).transform(new Response(response.body, { status: response.status, statusText: response.statusText, headers }))
 }

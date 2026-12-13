@@ -16,7 +16,7 @@ describe('ctaExperimentConfig', () => {
       expect(pickCtaVariant(vid, DEFAULT_CTA_ROUND_CONFIG).id).toBe(picked.id)
       counts[picked.id] = (counts[picked.id] ?? 0) + 1
     }
-    expect(Object.keys(counts).length).toBe(DEFAULT_CTA_ROUND_CONFIG.variants.length)
+    expect(Object.keys(counts)).toHaveLength(DEFAULT_CTA_ROUND_CONFIG.variants.length)
     for (const variant of DEFAULT_CTA_ROUND_CONFIG.variants) {
       expect(counts[variant.id]).toBeGreaterThan(850)
       expect(counts[variant.id]).toBeLessThan(1150)

@@ -11,7 +11,7 @@ export type ExposedExperimentsMap = {
   cta?: string
 }
 
-const VALID_CTA_EXPOSED = /^r[1-9][0-9]?(?:_[a-z0-9]{1,12})?:(?:control|v(?:0[1-9]|[1-4][0-9]|50))$/
+const VALID_CTA_EXPOSED = /^r[1-9]\d?(?:_[a-z0-9]{1,12})?:(?:control|v(?:0[1-9]|[1-4]\d|50))$/
 
 const SHORT_CODES: Record<ConversionExperimentKey, 'r1'> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
