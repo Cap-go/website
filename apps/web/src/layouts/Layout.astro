@@ -47,6 +47,11 @@ const enableThirdPartyScripts = !isLocalhost && !disableThirdPartyScripts
       {!hideChrome && <Footer />}
     </div>
     <WebMcpTools />
+    <script>
+      import { initCtaExperimentClient } from '@/lib/ctaExperimentClient'
+
+      initCtaExperimentClient()
+    </script>
     {enableThirdPartyScripts && <script is:inline>
       window.capgoThirdParty.load('https://pls.digitalshift-ee.workers.dev/js/script.outbound-links.js', {
         'data-domain': 'capgo.app',

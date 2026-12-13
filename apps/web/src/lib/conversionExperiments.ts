@@ -4,11 +4,16 @@ export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA
 
 export type ConversionExperimentVariant = 'control' | 'treatment'
 
-export type ExperimentShortCode = 'r1'
+export type ExperimentShortCode = 'r1' | 'cta'
 export type ExperimentShortFlag = 'T' | 'C'
-export type ExposedExperimentsMap = Partial<Record<ExperimentShortCode, ExperimentShortFlag>>
+export type ExposedExperimentsMap = {
+  r1?: ExperimentShortFlag
+  cta?: string
+}
 
-const SHORT_CODES: Record<ConversionExperimentKey, ExperimentShortCode> = {
+const VALID_CTA_EXPOSED = /^r[1-9][0-9]?(?:_[a-z0-9]{1,12})?:(?:control|v(?:0[1-9]|[1-4][0-9]|50))$/
+
+const SHORT_CODES: Record<ConversionExperimentKey, 'r1'> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
 }
 
@@ -94,8 +99,6 @@ function persistVisitorCookie(visitorId: string): void {
   } catch {}
 }
 
-const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1']
-
 export function readExposedExperimentsMap(): ExposedExperimentsMap {
   if (typeof window === 'undefined') return {}
   try {
@@ -103,9 +106,8 @@ export function readExposedExperimentsMap(): ExposedExperimentsMap {
     if (!raw) return {}
     const parsed = JSON.parse(raw) as Record<string, unknown>
     const result: ExposedExperimentsMap = {}
-    for (const code of ORDERED_SHORT_CODES) {
-      if (parsed[code] === 'T' || parsed[code] === 'C') result[code] = parsed[code]
-    }
+    if (parsed.r1 === 'T' || parsed.r1 === 'C') result.r1 = parsed.r1
+    if (typeof parsed.cta === 'string' && VALID_CTA_EXPOSED.test(parsed.cta)) result.cta = parsed.cta
     return result
   } catch {
     return {}
@@ -114,10 +116,8 @@ export function readExposedExperimentsMap(): ExposedExperimentsMap {
 
 export function buildExposedExperimentsUtmTerm(exposed: ExposedExperimentsMap = readExposedExperimentsMap()): string | undefined {
   const parts: string[] = []
-  for (const code of ORDERED_SHORT_CODES) {
-    const val = exposed[code]
-    if (val === 'T' || val === 'C') parts.push(`${code}=${val}`)
-  }
+  if (exposed.r1 === 'T' || exposed.r1 === 'C') parts.push(`r1=${exposed.r1}`)
+  if (typeof exposed.cta === 'string' && VALID_CTA_EXPOSED.test(exposed.cta)) parts.push(`cta=${exposed.cta}`)
   return parts.length > 0 ? `exp:${parts.join(',')}` : undefined
 }
 

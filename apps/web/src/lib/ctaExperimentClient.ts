@@ -1,0 +1,102 @@
+import { EXP_EXPOSED_STORAGE_KEY, readExposedExperimentsMap } from './conversionExperiments'
+import {
+  CTA_EXP_ROUND_META,
+  CTA_EXP_TRACKING_FLAG,
+  CTA_EXP_VARIANT_META,
+  DEFAULT_CTA_ROUND_CONFIG,
+  findCtaVariant,
+  isValidCtaRoundId,
+  isValidCtaVariantId,
+  type CtaVariant,
+} from './ctaExperimentConfig'
+
+function readMeta(name: string): string | null {
+  return document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? null
+}
+
+function applyVariantToDom(variant: CtaVariant): void {
+  if (variant.id === 'control') return
+  const slotMap: Record<string, string | undefined> = {
+    'signup-primary': variant.primaryLabel,
+    'nav-primary': variant.navLabel,
+    'pricing-primary': variant.pricingLabel,
+    'register-submit': variant.registerLabel,
+    'signup-note': variant.note,
+  }
+  for (const [slot, text] of Object.entries(slotMap)) {
+    if (!text) continue
+    document.querySelectorAll(`[data-cta-exp-slot="${slot}"]`).forEach((el) => {
+      el.textContent = text
+    })
+  }
+  if (variant.style && variant.style !== 'default') {
+    document.querySelectorAll('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]').forEach((el) => {
+      el.setAttribute('data-cta-exp-style', variant.style!)
+    })
+  }
+}
+
+function persistCtaExposure(roundId: string, variantId: string): void {
+  try {
+    const current = readExposedExperimentsMap()
+    current.cta = `${roundId}:${variantId}`
+    window.localStorage?.setItem(EXP_EXPOSED_STORAGE_KEY, JSON.stringify(current))
+  } catch {
+    // Storage unavailable (private browsing / sandbox)
+  }
+}
+
+export function initCtaExperimentClient(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  // Never run for paid-ad direct / trial_card visitors.
+  if (document.documentElement.hasAttribute('data-offer')) return
+
+  let roundId = readMeta(CTA_EXP_ROUND_META)
+  let variantId = readMeta(CTA_EXP_VARIANT_META)
+
+  // Local Astro dev fallback when the Cloudflare Worker middleware is not in front of HTML.
+  if (!roundId || !variantId) {
+    try {
+      const override = new URLSearchParams(window.location.search).get('cta_override')
+      const localVariant = findCtaVariant(DEFAULT_CTA_ROUND_CONFIG, override)
+      if (localVariant) {
+        roundId = DEFAULT_CTA_ROUND_CONFIG.roundId
+        variantId = localVariant.id
+        applyVariantToDom(localVariant)
+      }
+    } catch {
+      return
+    }
+  }
+
+  if (!isValidCtaRoundId(roundId) || !isValidCtaVariantId(variantId)) return
+
+  persistCtaExposure(roundId, variantId)
+
+  const activeRound = roundId
+  const activeVariant = variantId
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target as Element | null
+      const button = target?.closest?.('[data-cta-exp-button]') as HTMLElement | null
+      if (!button) return
+      try {
+        const ph = (window as unknown as { posthog?: { capture?: (event: string, props: Record<string, unknown>) => void } }).posthog
+        ph?.capture?.('cta_experiment_click', {
+          $feature_flag: CTA_EXP_TRACKING_FLAG,
+          cta_exp_round: activeRound,
+          cta_exp_variant: activeVariant,
+          cta_slot: button.getAttribute('data-cta-exp-button') ?? 'unknown',
+          cta_id: button.id || undefined,
+          cta_text: button.textContent?.trim().slice(0, 80) || undefined,
+          page_path: window.location.pathname,
+        })
+      } catch {
+        // Never block navigation on analytics errors
+      }
+    },
+    { passive: true },
+  )
+}

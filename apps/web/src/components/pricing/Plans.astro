@@ -214,12 +214,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <a
                   href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                   data-plan-cta
+                  data-cta-exp-button="pricing"
                   class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-gray-200 bg-[#f1f5f9] px-3 py-3 text-center text-sm font-semibold text-[#0f172a] transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                   role="button"
                 >
                   <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
                   <span data-trial-copy>
-                    <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
+                    <span aria-hidden="true" data-cta-exp-slot="pricing-primary">
+                      {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
+                    </span>
                     <span class="sr-only">{`Start ${plan.name} free trial`}</span>
                   </span>
                   <span data-direct-copy data-nosnippet>
@@ -233,12 +236,15 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                 data-primary-cta
                 data-plan-cta
+                data-cta-exp-button="pricing"
                 class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                 role="button"
               >
                 <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
                 <span data-trial-copy>
-                  <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
+                  <span aria-hidden="true" data-cta-exp-slot="pricing-primary">
+                    {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
+                  </span>
                   <span class="sr-only">{`Start ${plan.name} free trial`}</span>
                 </span>
                 <span data-direct-copy data-nosnippet>

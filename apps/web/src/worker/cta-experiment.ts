@@ -1,0 +1,240 @@
+import { splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
+import { EXP_VISITOR_STORAGE_KEY } from '../lib/conversionExperiments'
+import {
+  CTA_EXP_REMOTE_CONFIG_KEY,
+  CTA_EXP_ROUND_META,
+  CTA_EXP_VARIANT_META,
+  DEFAULT_CTA_ROUND_CONFIG,
+  findCtaVariant,
+  parseCtaRoundConfig,
+  pickCtaVariant,
+  type CtaRoundConfig,
+} from '../lib/ctaExperimentConfig'
+import { workerCache } from './cached-json'
+import type { BackgroundContext } from './types'
+
+export interface CtaExperimentEnv {
+  CTA_EXP_DISABLED?: string
+}
+
+const POSTHOG_FLAGS_URL = 'https://eu.i.posthog.com/flags/?v=2'
+const POSTHOG_PUBLIC_API_KEY = 'phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce'
+const REMOTE_CONFIG_CACHE_URL = 'https://capgo.app/__internal/cta-experiment-config'
+const REMOTE_CONFIG_STALE_URL = 'https://capgo.app/__internal/cta-experiment-config?stale'
+const CONFIG_FRESH_TTL_SECONDS = 60
+const CONFIG_STALE_TTL_SECONDS = 7 * 24 * 60 * 60
+const REMOTE_FETCH_TIMEOUT_MS = 500
+const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
+const SAFE_VID = /^[\w-]{8,64}$/
+const PAID_OFFERS = new Set(['direct', 'trial_card'])
+
+let inFlightConfigRefresh: Promise<CtaRoundConfig> | null = null
+
+function readCookie(cookieHeader: string | null, name: string): string | undefined {
+  if (!cookieHeader) return undefined
+  const prefix = `${name}=`
+  for (const rawPart of cookieHeader.split(';')) {
+    const part = rawPart.trim()
+    if (!part.startsWith(prefix)) continue
+    try {
+      return decodeURIComponent(part.slice(prefix.length))
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
+function hasPaidAdOffer(url: URL, cookieHeader: string | null): boolean {
+  const pathLower = url.pathname.toLowerCase()
+  if (pathLower === '/why' || pathLower.startsWith('/why/')) return true
+
+  const queryOffer = url.searchParams.get('offer')
+  if (queryOffer && PAID_OFFERS.has(queryOffer)) return true
+
+  const attributionRaw = readCookie(cookieHeader, 'capgo_attribution')
+  if (attributionRaw) {
+    try {
+      const parsed = JSON.parse(attributionRaw) as { offer?: unknown }
+      if (typeof parsed.offer === 'string' && PAID_OFFERS.has(parsed.offer)) return true
+    } catch {
+      // Ignore malformed third-party or legacy cookies
+    }
+  }
+  return false
+}
+
+function visitorCookieHeader(visitorId: string, url: URL): string {
+  const secure = url.protocol === 'https:' ? '; Secure' : ''
+  // Intentionally non-HttpOnly so client-side conversionExperiments.ts shares the exact same visitor id.
+  return `${EXP_VISITOR_STORAGE_KEY}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
+}
+
+async function fetchRemoteCtaConfig(fetchImpl: typeof fetch): Promise<CtaRoundConfig | null> {
+  const response = await fetchImpl(POSTHOG_FLAGS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      api_key: POSTHOG_PUBLIC_API_KEY,
+      distinct_id: 'capgo-cta-exp-config',
+    }),
+    signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS),
+  })
+  if (!response.ok) return null
+  const json = (await response.json()) as {
+    flags?: Record<string, { enabled?: boolean; metadata?: { payload?: unknown } }>
+  }
+  const flag = json?.flags?.[CTA_EXP_REMOTE_CONFIG_KEY]
+  if (!flag) return null
+  if (flag.enabled === false) {
+    return { ...DEFAULT_CTA_ROUND_CONFIG, enabled: false }
+  }
+  return parseCtaRoundConfig(flag.metadata?.payload)
+}
+
+async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined): Promise<CtaRoundConfig> {
+  const freshKey = new Request(REMOTE_CONFIG_CACHE_URL, { method: 'GET' })
+  const staleKey = new Request(REMOTE_CONFIG_STALE_URL, { method: 'GET' })
+
+  if (cache) {
+    try {
+      const cached = await cache.match(freshKey)
+      if (cached) {
+        const parsed = parseCtaRoundConfig(await cached.text())
+        if (parsed) return parsed
+      }
+    } catch {
+      // Continue to stale/origin fallback
+    }
+  }
+
+  let staleConfig: CtaRoundConfig | null = null
+  if (cache) {
+    try {
+      const stale = await cache.match(staleKey)
+      if (stale) staleConfig = parseCtaRoundConfig(await stale.text())
+    } catch {
+      // Ignore stale cache error
+    }
+  }
+
+  const refresh = () => {
+    if (inFlightConfigRefresh) return inFlightConfigRefresh
+    const promise = (async () => {
+      try {
+        const remote = await fetchRemoteCtaConfig(fetchImpl)
+        const resolved = remote ?? staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
+        if (cache) {
+          const serialized = JSON.stringify(resolved)
+          await Promise.allSettled([
+            cache.put(
+              freshKey,
+              new Response(serialized, {
+                headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FRESH_TTL_SECONDS}` },
+              }),
+            ),
+            cache.put(
+              staleKey,
+              new Response(serialized, {
+                headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_STALE_TTL_SECONDS}` },
+              }),
+            ),
+          ])
+        }
+        return resolved
+      } catch {
+        return staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
+      }
+    })().finally(() => {
+      inFlightConfigRefresh = null
+    })
+    inFlightConfigRefresh = promise
+    return promise
+  }
+
+  if (staleConfig && ctx) {
+    ctx.waitUntil(refresh())
+    return staleConfig
+  }
+
+  return refresh()
+}
+
+export async function withCtaExperiment(
+  request: Request,
+  response: Response,
+  env: CtaExperimentEnv = {},
+  ctx?: BackgroundContext,
+  options?: { fetchImpl?: typeof fetch; cache?: Cache | null; configOverride?: CtaRoundConfig },
+): Promise<Response> {
+  if (env.CTA_EXP_DISABLED === '1' || env.CTA_EXP_DISABLED === 'true') return response
+  if (request.method !== 'GET') return response
+  if (!response.headers.get('content-type')?.includes('text/html')) return response
+  // Never alter HTML fetched by the translation Worker into the shared R2 translation cache.
+  if (request.headers.has('X-Capgo-Translation-Origin')) return response
+
+  const url = new URL(request.url)
+  // Keep localized pages in their translated language; run CTA copy variants on English routes only.
+  if (splitLocalePath(url.pathname).localePrefix !== '') return response
+
+  const cookieHeader = request.headers.get('cookie')
+  // Paid-ad visitors keep their exact legal/card-required offer copy untouched.
+  if (hasPaidAdOffer(url, cookieHeader)) return response
+
+  const cache = options?.cache === null ? undefined : (options?.cache ?? (typeof caches === 'undefined' ? undefined : workerCache()))
+  const config = options?.configOverride ?? (await loadActiveCtaConfig(ctx, options?.fetchImpl ?? fetch, cache))
+  if (!config.enabled) return response
+
+  const overrideParam = url.searchParams.get('cta_override')
+  const overrideVariant = findCtaVariant(config, overrideParam)
+
+  const existingVidRaw = readCookie(cookieHeader, EXP_VISITOR_STORAGE_KEY)
+  const existingVid = existingVidRaw && SAFE_VID.test(existingVidRaw) ? existingVidRaw : undefined
+  const visitorId = existingVid ?? crypto.randomUUID()
+  const variant = overrideVariant ?? pickCtaVariant(visitorId, config)
+
+  const headers = new Headers(response.headers)
+  headers.delete('Content-Length')
+  // Per-visitor variant & cookie must never be stored in a shared CDN cache.
+  headers.set('Cache-Control', 'private, no-store')
+  headers.set('X-Capgo-Cta-Round', config.roundId)
+  headers.set('X-Capgo-Cta-Variant', variant.id)
+  if (!existingVid && !overrideVariant) {
+    headers.append('Set-Cookie', visitorCookieHeader(visitorId, url))
+  }
+
+  const metaTags = `<meta name="${CTA_EXP_ROUND_META}" content="${config.roundId}"><meta name="${CTA_EXP_VARIANT_META}" content="${variant.id}">`
+  const rewriter = new HTMLRewriter().on('head', {
+    element(element) {
+      element.prepend(metaTags, { html: true })
+    },
+  })
+
+  if (variant.id !== 'control') {
+    const slotMap: Record<string, string | undefined> = {
+      'signup-primary': variant.primaryLabel,
+      'nav-primary': variant.navLabel,
+      'pricing-primary': variant.pricingLabel,
+      'register-submit': variant.registerLabel,
+      'signup-note': variant.note,
+    }
+    for (const [slot, text] of Object.entries(slotMap)) {
+      if (!text) continue
+      rewriter.on(`[data-cta-exp-slot="${slot}"]`, {
+        element(element) {
+          element.setInnerContent(text)
+        },
+      })
+    }
+    if (variant.style && variant.style !== 'default') {
+      const style = variant.style
+      rewriter.on('[data-cta-exp-button="signup"], [data-cta-exp-button="nav"]', {
+        element(element) {
+          element.setAttribute('data-cta-exp-style', style)
+        },
+      })
+    }
+  }
+
+  return rewriter.transform(new Response(response.body, { status: response.status, statusText: response.statusText, headers }))
+}

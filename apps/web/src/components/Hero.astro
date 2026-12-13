@@ -44,7 +44,9 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
             </a>
           </div>
           <p class="font-inter m-0 text-sm leading-6 text-gray-300">
-            <OfferText direct={directNote}>{trialNote}</OfferText>
+            <OfferText direct={directNote}>
+              <span data-cta-exp-slot="signup-note">{trialNote}</span>
+            </OfferText>
           </p>
           <p class="font-inter m-0 text-sm text-gray-400">
             Migrating from Appflow?{' '}

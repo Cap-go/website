@@ -21,6 +21,7 @@ import { agentAuthUpstreamPath, proxyAgentAuthRequest } from './agent-auth-proxy
 import { BUILDER_METRICS_PATH, handleBuilderMetrics } from './builder-metrics'
 import { BUILDER_VARIANTS_PATH, handleBuilderVariants } from './builder-variants'
 import { workerCache } from './cached-json'
+import { withCtaExperiment, type CtaExperimentEnv } from './cta-experiment'
 import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
@@ -33,7 +34,7 @@ import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -564,7 +565,8 @@ export default {
         typeof caches === 'undefined' ? undefined : workerCache(),
       ),
     )
-    // Outermost so the per-visitor cookie never reaches the translation cache.
-    return withAffonsoClick(request, response, env)
+    // Outermost so per-visitor cookies and CTA variants never reach the translation cache.
+    const withCta = await withCtaExperiment(request, response, env, ctx)
+    return withAffonsoClick(request, withCta, env)
   },
 }
