@@ -1,0 +1,8 @@
+---
+import m from '@/copy/messages'
+import OfferText from '@/components/OfferText.astro'
+
+const locale = Astro.locals.locale
+---
+
+{m.days_free_trial({}, { locale })} · <OfferText direct={m.credit_card_required({}, { locale })}>{m.no_credit_card_required({}, { locale })}</OfferText>

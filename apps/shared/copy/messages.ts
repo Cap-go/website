@@ -3387,6 +3387,7 @@ const messages = {
   network_connections: 'Network connections',
   next: 'Next',
   no_commitment_required: 'No commitment required',
+  credit_card_required: 'Credit card required',
   no_credit_card_required: 'No credit card required',
   no_discounts_available_at_this_time: 'No, we do not offer discounts at this time.',
   no_responsibility_disclaimer_text:
@@ -3878,9 +3879,6 @@ const messages = {
   real_time_statistics: 'Real-Time Statistics',
   register: 'Register',
   nav_cta_start_free: 'Start for free',
-  direct_offer_cta_get_started: 'Start 14-day free trial',
-  direct_offer_cta_start_shipping: 'Start shipping now',
-  direct_offer_price_guarantee_note: 'From {price}/month billed monthly after 14-day free trial. Credit card required · $0 today · Cancel anytime.',
   direct_offer_monthly_start: 'Plans from {price} USD/month billed monthly after a 14-day free trial ($0 today).',
   direct_offer_payment_step: 'Create your account, choose a plan, and add a card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
   direct_offer_monthly_plans: 'See all plans',
@@ -3891,7 +3889,6 @@ const messages = {
   direct_offer_guarantee: '14-day free trial ($0 today)',
   direct_offer_guarantee_note: 'Credit card required · $0 today · Auto-starts after 14 days unless canceled.',
   direct_offer_cancel_anytime: 'Cancel anytime before day 14',
-  direct_offer_plan_cta_aria_label: 'Start 14-day free trial with the {plan} plan',
   pricing_faq_trial_support_title_direct: 'Trial & Support',
   pricing_faq_trial_support_subtitle_direct: 'Card-backed 14-day free trial, discounts, and getting help',
   pricing_auto_billing_trial_card: 'Card-backed 14-day free trial: $0 today, auto-starts after 14 days unless canceled.',
@@ -6715,7 +6712,6 @@ const messages = {
   when_down_review:
     "When an application works too slow or gets down (even for a few minutes), it can damage users' satisfaction and decrease the revenue. To avoid such situations, review the code to find areas for improvement.",
   when_its_good_to_ask_for_cordova_and_capacitorjs_consulting_services: "When it's good to ask for Cordova and CapacitorJS consulting services",
-  why_capgo_build_commercial: 'From {price}/month. Cancel anytime.',
   why_capgo_build_compare_html:
     'Expo Application Services targets React Native, while Capgo Build is built for Capacitor apps with signed iOS and Android binaries and store uploads on the same plan as live updates. Ionic Appflow is winding down, and Codemagic is a general mobile CI platform you configure with YAML. For honest side-by-side notes, see our <a href="{appflowUrl}">Ionic Appflow alternative page</a>, <a href="{expoUrl}">Expo EAS alternative page</a>, and <a href="{codemagicUrl}">Codemagic alternative page</a>.',
   why_capgo_build_compare_title: 'How this compares to Appflow, EAS, and Codemagic',
@@ -6740,7 +6736,6 @@ const messages = {
     'Every Capgo plan includes Native Builds alongside live updates, notifications, and Observe; plans differ by usage limits such as included native build minutes, not by locking builds behind a separate product tier. The Solo plan includes 60 minutes of native build time per month on the public pricing table. See the <a href="{nativeBuildUrl}">Capgo native build product page</a> and <a href="{buildDocsUrl}">Capgo CLI build reference</a> for setup and commands.',
   why_capgo_build_reason5_title: 'Native builds on the same subscription as live updates',
   why_capgo_build_seo_title: '5 reasons to build Capacitor apps with Capgo Build',
-  why_live_updates_commercial: 'From $14/month billed monthly after a 14-day free trial (credit card required, $0 today). Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
   why_live_updates_description: 'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
@@ -6764,7 +6759,6 @@ const messages = {
     'Stay inside store rules by updating only the Capacitor web layer while native code still follows the normal release path. Web-layer changes that add material functionality still need a normal store release, the same limit described in Capgo store compliance FAQs. Read how OTA fits alongside store review on the <a href="{liveUpdateUrl}">Capgo Live Update product page</a> and in the <a href="{updaterDocsUrl}">Capacitor updater plugin documentation</a>. The open-source updater plugin and Capgo plugins are free under MPL-2.0.',
   why_live_updates_reason5_title: 'Web-layer updates that respect store policy',
   why_live_updates_seo_title: '5 reasons to ship Capacitor live updates with Capgo',
-  why_plugins_commercial: 'From {price}/month. Cancel anytime.',
   why_plugins_compare_html:
     'Capacitor community plugins and Capawesome packages are solid choices when they already match your stack. Ionic still sells enterprise plugins for some teams, often with proprietary terms. Capgo focuses on open source MPL\u20112.0 Capacitor packages maintained alongside live updates. For honest notes, see our <a href="{capawesomeUrl}">Capawesome alternative page</a> and <a href="{ionicPluginsUrl}">Ionic enterprise plugins migration page</a>.',
   why_plugins_compare_title: 'How this compares to community plugins, Ionic, and Capawesome',

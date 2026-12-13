@@ -431,27 +431,32 @@ test('ignores oversized or malformed optional click references', () => {
   }
 })
 
-test('direct-offer hero uses Start shipping now without step copy and preserves attribution', () => {
+test('signup uses one CTA with offer-specific trial terms and preserves attribution', () => {
   const signupCta = readFileSync(new URL('../src/components/SignupCta.astro', import.meta.url), 'utf8')
   const directOfferDetails = readFileSync(new URL('../src/components/DirectOfferDetails.astro', import.meta.url), 'utf8')
   const header = readFileSync(new URL('../src/components/Header.astro', import.meta.url), 'utf8')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
 
-  expect(messages).toContain("direct_offer_cta_start_shipping: 'Start shipping now'")
-  expect(messages).toContain("direct_offer_price_guarantee_note: 'From {price}/month billed monthly after 14-day free trial. Credit card required · $0 today · Cancel anytime.'")
-
-  expect(signupCta).toContain('m.direct_offer_cta_start_shipping')
-  expect(signupCta).toContain('m.direct_offer_price_guarantee_note')
-  expect(signupCta).toContain('formatStartingMonthlyPrice(getPlans(), locale)')
+  const note = readFileSync(new URL('../src/components/TrialNote.astro', import.meta.url), 'utf8')
+  const why = readFileSync(new URL('../src/components/why/WhyLandingLayout.astro', import.meta.url), 'utf8')
+  expect(messages).toContain("nav_cta_start_free: 'Start for free'")
+  expect(messages).toContain("days_free_trial: '14-day free trial'")
+  expect(messages).toContain("credit_card_required: 'Credit card required'")
+  expect(messages).toContain("no_credit_card_required: 'No credit card required'")
+  expect(signupCta).toContain('m.nav_cta_start_free({}, { locale })')
+  expect(signupCta).not.toContain('directOnly')
+  expect(signupCta).toContain('<TrialNote />')
+  expect(note).toContain('m.days_free_trial')
+  expect(note).toContain('<OfferText direct={m.credit_card_required({}, { locale })}>{m.no_credit_card_required({}, { locale })}</OfferText>')
+  expect(why).not.toContain('hideNote')
+  expect(why).not.toContain('directOnly')
   expect(directOfferDetails).toContain('formatStartingMonthlyPrice(getPlans(), locale)')
   expect(signupCta).not.toContain('DirectOfferDetails')
   expect(signupCta).not.toContain('direct_offer_cta_get_started')
   expect(signupCta).not.toContain('No free trial')
   expect(signupCta).not.toContain('See monthly plans')
 
-  // /why/* landings use paid-ads CTA in the header; other pages keep Start for free
-  expect(header).toContain('isWhyLandingPage')
-  expect(header).toContain('m.direct_offer_cta_start_shipping({}, { locale })')
+  expect(header).not.toContain('isWhyLandingPage')
   expect(header).toContain('m.nav_cta_start_free({}, { locale })')
   expect(header.match(/<a[\s\S]{0,600}href=\{navCtaHref\}[\s\S]{0,600}\{navCtaLabel\}[\s\S]{0,40}<\/a>/g)?.length).toBe(2)
   expect(header).not.toContain('navCtaDirectLabel')

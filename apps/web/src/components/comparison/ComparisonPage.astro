@@ -3,7 +3,7 @@ import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import SignupCta from '@/components/SignupCta.astro'
-import OfferText from '@/components/OfferText.astro'
+import TrialNote from '@/components/TrialNote.astro'
 import HeroProof from '@/components/HeroProof.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
@@ -12,8 +12,6 @@ import type { ProductTestimonial } from '@/config/productTestimonials'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import m from '@/copy/messages'
 import { formatPageDate } from '@/data/pageDates'
-import { formatStartingMonthlyPrice } from '@/lib/planCopy'
-import { getPlans } from '@/lib/siteData'
 import { buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
@@ -115,9 +113,6 @@ const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
 
 const heroMeta = [m.compare_meta_updates({}, { locale }), m.compare_meta_apps({}, { locale }), m.compare_meta_founded({}, { locale })]
 const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[n - 1]?.label ?? '' }, { locale })
-const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
-const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
-const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
 ---
 
 <div class="lu bg-ad cmp">
@@ -152,7 +147,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
               </a>
             </div>
             <p class="hero-cta-note">
-              <OfferText direct={directNote}>{trialNote}</OfferText>
+              <TrialNote />
             </p>
           </>
         ) : (

@@ -16,9 +16,8 @@ const CONFIG_PATH = path.join(ROOT, 'visual-diff.config.json')
 const PORT = 4175
 const CTA_RATIO = 4.5
 const GHOST_RATIO = 2
-// Plan CTAs render a trial label and a paid-ads (offer=direct) label; CSS shows one of them.
-// Measure the visible variant so both the normal and direct pricing pages are covered.
-const PRICING_CTA = '[data-plan] a[data-plan-cta] > span:visible'
+// Measure the shared button label, excluding the screen-reader-only plan name.
+const PRICING_CTA = '[data-plan] a[data-plan-cta] > span:not(.sr-only):visible'
 
 function installChromium() {
   const playwrightCli = path.join(ROOT, 'node_modules', 'playwright', 'cli.js')

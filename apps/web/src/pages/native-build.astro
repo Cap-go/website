@@ -1,4 +1,5 @@
 ---
+import TrialNote from '@/components/TrialNote.astro'
 import { getCredits, getPlans } from '@/lib/siteData'
 import CommandCode from '@/components/CommandCode.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
@@ -1319,8 +1320,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
                   {monthlyPrice(plan)}
                 </p>
                 <a class:list={['btn btn-md', plan.name === 'Maker' ? 'btn-primary' : 'btn-ghost']} href={registerUrl}>
-                  <OfferText direct={copy('direct_offer_cta_get_started')}>{copy('native_build_builder_plan_trial')}</OfferText>
+                  {copy('nav_cta_start_free')}
                 </a>
+                <p class="tier-billing"><TrialNote /></p>
                 <ul>
                   <li>{buildTimeDisplay(plan.build_time_unit, plan.name)}</li>
                   <li>{copy('native_build_v2_plan_ota')}</li>

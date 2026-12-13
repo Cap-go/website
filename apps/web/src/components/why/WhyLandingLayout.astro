@@ -19,14 +19,13 @@ interface Props {
   }
   h1: string
   heroAnswer: string
-  commercialLine: string
   reasons: WhyReason[]
   comparisonHtml: string
   locale: string
   compareTitle?: string
 }
 
-const { content, h1, heroAnswer, commercialLine, reasons, comparisonHtml, locale, compareTitle } = Astro.props
+const { content, h1, heroAnswer, reasons, comparisonHtml, locale, compareTitle } = Astro.props
 const compareHeading = compareTitle ?? m.why_page_compare_title({}, { locale })
 
 const ctaMidId = 'why-landing-signup-cta-mid'
@@ -43,8 +42,7 @@ const reasonsAfterMidCta = reasons.slice(3)
         <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl">{h1}</h1>
         <p class="mt-5 text-xl leading-8 text-gray-200">{heroAnswer}</p>
         <div class="mt-8 flex flex-col items-center gap-3">
-          <SignupCta id="why-landing-signup-cta-hero" directOnly hideNote />
-          <p class="font-inter m-0 text-sm text-gray-300">{commercialLine}</p>
+          <SignupCta id="why-landing-signup-cta-hero" />
         </div>
       </header>
 
@@ -67,7 +65,7 @@ const reasonsAfterMidCta = reasons.slice(3)
       </ol>
 
       <div class="py-6">
-        <SignupCta id={ctaMidId} directOnly hideNote class="mx-auto max-w-md" />
+        <SignupCta id={ctaMidId} class="mx-auto max-w-md" />
       </div>
 
       <ol class="space-y-8" start="4">
@@ -99,8 +97,7 @@ const reasonsAfterMidCta = reasons.slice(3)
       </aside>
 
       <div class="mt-12 rounded-2xl border border-gray-700 bg-gray-800/60 px-6 py-10 text-center sm:px-10">
-        <SignupCta id={ctaFinalId} directOnly hideNote class="mx-auto" />
-        <p class="font-inter mx-auto mt-4 max-w-md text-sm text-gray-300">{commercialLine}</p>
+        <SignupCta id={ctaFinalId} class="mx-auto" />
       </div>
     </div>
   </section>

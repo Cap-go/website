@@ -1,19 +1,14 @@
 ---
 import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
-import OfferText from '@/components/OfferText.astro'
+import TrialNote from '@/components/TrialNote.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import HeroWorldMap from '@/components/HeroWorldMap.astro'
-import { formatStartingMonthlyPrice } from '@/lib/planCopy'
-import { getPlans } from '@/lib/siteData'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 const appflowUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
 const demoUrl = 'https://book.capgo.app/demo/'
-const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
-const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
-const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
 ---
 
 <section>
@@ -44,7 +39,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
             </a>
           </div>
           <p class="font-inter m-0 text-sm leading-6 text-gray-300">
-            <OfferText direct={directNote}>{trialNote}</OfferText>
+            <TrialNote />
           </p>
           <p class="font-inter m-0 text-sm text-gray-400">
             Migrating from Appflow?{' '}
