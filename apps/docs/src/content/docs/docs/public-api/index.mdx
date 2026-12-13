@@ -62,7 +62,8 @@ res = requests.get(
         "User-Agent": "my-app/1.0 (contact@example.com)",
     },
 )
-print(res.json())
+# print the raw body: a Cloudflare block returns HTML or plain text, not JSON
+print(res.status_code, res.text)
 ```
 
 <Aside type="tip">
