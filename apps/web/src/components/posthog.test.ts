@@ -83,6 +83,8 @@ test('queues CTA experiment registration and exposure on the stub before fast qu
   })
   // Simulate a fast signup queued on the stub before array.js finishes loading.
   window.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
+  // Session deduplication must NOT be committed while exposure exists only in the stub.
+  expect(storage.get('capgo_cta_exposed:r1:v03')).toBeUndefined()
 
   const properties: Record<string, unknown> = {}
   const events: Array<Record<string, unknown>> = []
@@ -101,6 +103,8 @@ test('queues CTA experiment registration and exposure on the stub before fast qu
     ;(ph[method] as (...a: unknown[]) => void)(...args)
   }
   window.posthog._i[0][1].loaded(ph)
+  // Once the real SDK finishes loading, session deduplication is committed.
+  expect(storage.get('capgo_cta_exposed:r1:v03')).toBe('1')
 
   expect(events).toEqual([
     {

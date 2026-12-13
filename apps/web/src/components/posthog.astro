@@ -151,6 +151,14 @@
         } catch {}
         if (!exposed) ph.capture('$feature_flag_called', { $feature_flag: flag, $feature_flag_response: variant })
       }
+      // Commit CTA exposure deduplication only after the real PostHog SDK has loaded and replayed the stub queue.
+      const loadedCtaRound = read('capgo-cta-round')
+      const loadedCtaVariant = read('capgo-cta-variant')
+      if (loadedCtaRound && loadedCtaVariant && !document.documentElement?.hasAttribute?.('data-offer')) {
+        try {
+          sessionStorage.setItem('capgo_cta_exposed:' + loadedCtaRound + ':' + loadedCtaVariant, '1')
+        } catch {}
+      }
       ph.capture('$pageview')
     },
   })
@@ -173,7 +181,6 @@
       let ctaExposed = false
       try {
         ctaExposed = sessionStorage.getItem(ctaExposedKey) === '1'
-        sessionStorage.setItem(ctaExposedKey, '1')
       } catch {}
       if (!ctaExposed) {
         posthog.capture('$feature_flag_called', {

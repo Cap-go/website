@@ -50,9 +50,10 @@ const enableThirdPartyScripts = !isLocalhost && !disableThirdPartyScripts
     </div>
     <script is:inline>
       // If a returning paid-ad visitor's offer survived only in localStorage (without cookie),
-      // Attribution.astro already set data-offer in <head>: restore default labels synchronously
-      // before first paint and before deferred page scripts (e.g. register.ts) read button text.
-      if (document.documentElement.hasAttribute('data-offer')) {
+      // Attribution.astro already set data-offer in <head>. Only restore default labels when the
+      // Worker actually tagged this English response with capgo-cta-variant (never overwrite
+      // translated copy on localized pages, which have no capgo-cta-variant meta tag).
+      if (document.documentElement.hasAttribute('data-offer') && document.querySelector('meta[name="capgo-cta-variant"]')) {
         document.querySelectorAll('[data-cta-exp-default]').forEach(function (el) {
           var fallback = el.getAttribute('data-cta-exp-default')
           if (fallback) el.textContent = fallback

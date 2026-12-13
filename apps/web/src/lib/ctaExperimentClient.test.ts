@@ -133,7 +133,7 @@ describe('ctaExperimentClient', () => {
     }
   })
 
-  test('Layout.astro inline script restores default labels and strips style when data-offer is set from localStorage', () => {
+  test('Layout.astro inline script restores default labels only when capgo-cta-variant meta is present (preserving localized pages)', () => {
     const layout = readFileSync(new URL('../layouts/Layout.astro', import.meta.url), 'utf8')
     const match = layout.match(/<script is:inline>([\s\S]*?data-cta-exp-default[\s\S]*?)<\/script>/)
     expect(match).not.toBeNull()
@@ -151,6 +151,7 @@ describe('ctaExperimentClient', () => {
     runInNewContext(match![1], {
       document: {
         documentElement: { hasAttribute: (name: string) => name === 'data-offer' },
+        querySelector: (selector: string) => (selector === 'meta[name="capgo-cta-variant"]' ? { content: 'v03' } : null),
         querySelectorAll: (selector: string) => {
           if (selector === '[data-cta-exp-default]') return [submitLabel]
           if (selector === '[data-cta-exp-style]') return [styledButton]
@@ -161,6 +162,20 @@ describe('ctaExperimentClient', () => {
 
     expect(submitLabel.textContent).toBe('Create free account')
     expect(styledButton.removed).toEqual(['data-cta-exp-style'])
+
+    // Localized page (/fr/register/?offer=trial_card) has no capgo-cta-variant meta -> translated label stays untouched.
+    const frenchSubmitLabel = {
+      textContent: 'Créer un compte gratuit',
+      getAttribute: (name: string) => (name === 'data-cta-exp-default' ? 'Create free account' : null),
+    }
+    runInNewContext(match![1], {
+      document: {
+        documentElement: { hasAttribute: (name: string) => name === 'data-offer' },
+        querySelector: () => null,
+        querySelectorAll: (selector: string) => (selector === '[data-cta-exp-default]' ? [frenchSubmitLabel] : []),
+      },
+    })
+    expect(frenchSubmitLabel.textContent).toBe('Créer un compte gratuit')
   })
 
   test('Attribution.astro inline script persists capgo_cta_excl=1 on localized ?offer=trial_card landings', () => {
