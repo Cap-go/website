@@ -517,3 +517,19 @@ test('signup uses one CTA with offer-specific trial terms and preserves attribut
   expect(url.searchParams.get('offer')).toBe('trial_card')
   expect(heroAnchorAttrs.rel).toContain('nofollow')
 })
+
+test('signup buttons reference their visible trial terms when the note sits outside the button group', () => {
+  for (const component of ['Hero', 'comparison/ComparisonPage']) {
+    const source = readFileSync(new URL(`../src/components/${component}.astro`, import.meta.url), 'utf8')
+    const noteId = source.match(/externalNoteId="([^"]+)"/)?.[1]
+    expect(noteId).toBeTruthy()
+    expect(source).toContain(`<p id="${noteId}"`)
+  }
+  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
+  const signupLinks = plans.match(/<a\s[^>]*data-plan-cta[^>]*>/g) ?? []
+  expect(signupLinks).toHaveLength(2)
+  for (const link of signupLinks) {
+    expect(link).toContain('aria-describedby={`plan-trial-note-${plan.stripe_id}`}')
+  }
+  expect(plans).toContain('<p id={`plan-trial-note-${plan.stripe_id}`}')
+})

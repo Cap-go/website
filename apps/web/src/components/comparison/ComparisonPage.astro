@@ -136,7 +136,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
         {secondaryCta ? (
           <>
             <div class="hero-cta-buttons">
-              <SignupCta id="compare-hero-signup-cta" hideNote />
+              <SignupCta id="compare-hero-signup-cta" externalNoteId="compare-hero-trial-note" />
               <a
                 id="compare-hero-secondary-cta"
                 href={secondaryCta.href}
@@ -146,7 +146,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
                 {secondaryCta.label}
               </a>
             </div>
-            <p class="hero-cta-note">
+            <p id="compare-hero-trial-note" class="hero-cta-note">
               <TrialNote />
             </p>
           </>
