@@ -431,6 +431,14 @@ test('ignores oversized or malformed optional click references', () => {
   }
 })
 
+test('registration notes stay visible in the calculator footer and contextual blog cards', () => {
+  const calculator = readFileSync(new URL('../src/components/pricing/PricingCalculator.astro', import.meta.url), 'utf8')
+  const blog = readFileSync(new URL('../src/components/BlogTopCta.astro', import.meta.url), 'utf8')
+  expect(calculator.match(/<p data-pricing-calculator-cta-plan[^>]*><TrialNote \/><\/p>/g)).toHaveLength(2)
+  expect(blog).toContain('href === register && <p class="mt-1 text-gray-300"><TrialNote />')
+  expect(blog).not.toContain('chosen?.text ?? <TrialNote')
+})
+
 test('signup uses one CTA with offer-specific trial terms and preserves attribution', () => {
   const signupCta = readFileSync(new URL('../src/components/SignupCta.astro', import.meta.url), 'utf8')
   const directOfferDetails = readFileSync(new URL('../src/components/DirectOfferDetails.astro', import.meta.url), 'utf8')

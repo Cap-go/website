@@ -108,7 +108,8 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 >
   <div>
     <p class="text-lg font-semibold text-white">{title}</p>
-    <p class="mt-1 text-gray-300">{chosen?.text ?? <TrialNote />}</p>
+    {chosen?.text && <p class="mt-1 text-gray-300">{chosen.text}</p>}
+    {href === register && <p class="mt-1 text-gray-300"><TrialNote /></p>}
   </div>
   <a
     id="blog-top-cta-link"
@@ -117,6 +118,6 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
     rel={isExternal ? 'noopener noreferrer' : undefined}
     class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400"
   >
-    {chosen?.label ?? m.nav_cta_start_free({}, { locale })}
+    {href === register ? m.nav_cta_start_free({}, { locale }) : chosen?.label ?? title}
   </a>
 </aside>
