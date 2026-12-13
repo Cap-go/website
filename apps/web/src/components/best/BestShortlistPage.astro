@@ -3,6 +3,8 @@
 // AI-search listicle structure; content comes from src/data/best/*.ts.
 import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
+import m from '@/copy/messages'
+import TrialNote from '@/components/TrialNote.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import type { BestShortlistLink, BestShortlistPage } from '@/data/best/types'
@@ -31,6 +33,7 @@ const linkAttrs = (link: BestShortlistLink) => ({
 const formatDate = (iso: string) => new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
 const wasUpdated = page.updatedAt !== page.publishedAt
 
+const signupLabel = m.nav_cta_start_free({}, { locale })
 const registerHref = getRelativeLocaleUrl(locale, 'register')
 const demoHref = 'https://book.capgo.app/demo/'
 const top = page.products[0]
@@ -52,14 +55,14 @@ const toc = [
   <div class="bsl-topbar" data-bsl-topbar aria-hidden="true" inert>
     <div class="bsl-topbar-inner">
       <p>
-        <strong>#1 pick: {top.name}.</strong> <span class="bsl-hide-sm">14-day free trial.</span>
+        <strong class="bsl-hide-sm">#1 pick: {top.name}.</strong> <TrialNote />
       </p>
       <div class="bsl-topbar-actions">
         <a class="bsl-btn bsl-btn-ghost bsl-hide-sm" href={demoHref} target="_blank" rel="noopener noreferrer">
           Book a demo
         </a>
         <a class="bsl-btn bsl-btn-primary" id="best-topbar-signup-cta" href={registerHref}>
-          Try {top.name} free
+          {signupLabel}
         </a>
       </div>
     </div>
@@ -133,8 +136,9 @@ const toc = [
           <p class="bsl-imgcta-title">{page.imageCtas.early.title}</p>
           <p>{page.imageCtas.early.text}</p>
           <a class="bsl-btn bsl-btn-primary" id="best-early-signup-cta" {...linkAttrs(page.imageCtas.early.button)}>
-            {page.imageCtas.early.button.label}
+            {page.imageCtas.early.button.href === 'register' ? signupLabel : page.imageCtas.early.button.label}
           </a>
+          {page.imageCtas.early.button.href === 'register' && <p><TrialNote /></p>}
         </div>
       </aside>
 
@@ -197,10 +201,11 @@ const toc = [
               {product.compareLink && <a {...linkAttrs(product.compareLink)}>{product.compareLink.label}</a>}
               {index === 0 && (
                 <a href={registerHref} id="best-top-pick-signup-cta">
-                  Start a free trial
+                  {signupLabel}
                 </a>
               )}
             </p>
+            {index === 0 && <p class="text-sm"><TrialNote /></p>}
           </section>
         ))}
       </section>
@@ -302,6 +307,7 @@ const toc = [
           </a>
           {page.closing.after}
         </p>
+        {page.closing.link.href === 'register' && <p class="text-sm"><TrialNote /></p>}
       </section>
 
       <nav class="bsl-related" aria-label="Related pages">
@@ -330,8 +336,9 @@ const toc = [
           <p class="bsl-imgcta-title">{page.imageCtas.final.title}</p>
           <p>{page.imageCtas.final.text}</p>
           <a class="bsl-btn bsl-btn-primary bsl-btn-lg" id="best-final-signup-cta" {...linkAttrs(page.imageCtas.final.button)}>
-            {page.imageCtas.final.button.label}
+            {page.imageCtas.final.button.href === 'register' ? signupLabel : page.imageCtas.final.button.label}
           </a>
+          {page.imageCtas.final.button.href === 'register' && <p><TrialNote /></p>}
         </div>
       </aside>
     </article>
@@ -351,10 +358,11 @@ const toc = [
         <div class="bsl-side-cta">
           <p class="bsl-side-title">Our #1 pick</p>
           <p class="bsl-side-name">{top.name}</p>
-          <p>Best for {top.bestFor}. 14-day free trial.</p>
+          <p>Best for {top.bestFor}.</p>
           <a class="bsl-btn bsl-btn-primary" id="best-side-signup-cta" href={registerHref}>
-            Try {top.name} free
+            {signupLabel}
           </a>
+          <p><TrialNote /></p>
           <a class="bsl-btn bsl-btn-ghost" href={demoHref} target="_blank" rel="noopener noreferrer">
             Book a 15-min demo
           </a>
@@ -859,6 +867,10 @@ const toc = [
     gap: 8px;
   }
   @media (max-width: 640px) {
+    .bsl-topbar-inner p {
+      font-size: 13px;
+      line-height: 1.4;
+    }
     .bsl-hide-sm {
       display: none;
     }

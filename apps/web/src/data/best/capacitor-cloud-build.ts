@@ -342,7 +342,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       height: 1350,
       alt: 'Capgo live release dashboard with installs, failed attempts, adoption, and success rate for the current release',
       title: 'Build once, then ship fixes without the store',
-      text: '14-day free trial. Native builds and live updates in one account.',
+      text: 'Native builds and live updates in one account.',
       button: { label: 'Try Capgo for free', href: 'register' },
     },
   },
