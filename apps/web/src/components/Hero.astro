@@ -4,16 +4,13 @@ import SignupCta from '@/components/SignupCta.astro'
 import OfferText from '@/components/OfferText.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import HeroWorldMap from '@/components/HeroWorldMap.astro'
-import { formatStartingMonthlyPrice } from '@/lib/planCopy'
-import { getPlans } from '@/lib/siteData'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 const appflowUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
 const demoUrl = 'https://book.capgo.app/demo/'
-const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
-const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 ---
 
 <section>
@@ -32,7 +29,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
         </p>
         <div class="mt-10 flex flex-col items-center gap-4 xl:mt-12">
           <div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <SignupCta id="hero-signup-cta" hideNote />
+            <SignupCta id="hero-signup-cta" hideNote externalNoteId="hero-trial-note" />
             <a
               id="hero-demo-cta"
               href={demoUrl}
@@ -43,7 +40,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
               Book a Demo
             </a>
           </div>
-          <p class="font-inter m-0 text-sm leading-6 text-gray-300">
+          <p id="hero-trial-note" class="font-inter m-0 text-sm leading-6 text-gray-300">
             <OfferText direct={directNote}>{trialNote}</OfferText>
           </p>
           <p class="font-inter m-0 text-sm text-gray-400">

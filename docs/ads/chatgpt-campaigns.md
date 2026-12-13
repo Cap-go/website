@@ -3,7 +3,7 @@
 Import file built from the OpenAI Ads campaign workbook template. One campaign per landing page, one ad group, three ads.
 Every campaign: 15/day, Clicks objective (max CPC 3), launch 2026-10-21, countries US, CA, GB, AU, NZ, IE.
 
-Every link carries `offer=direct`. With it, the site replaces the free trial copy with a 14-day money-back guarantee, and the signup gets no trial (backend reads `offer` from the signup metadata).
+Every link carries `offer=direct` (legacy alias normalized to `trial_card`). With it, the site shows the card-required 14-day free trial ($0 today, auto-starts after 14 days unless canceled), and signup requires adding a card to activate the trial (backend reads `offer` from the signup metadata).
 
 Limits: title ≤ 24, copy ≤ 48. Images are 1080×1080 PNG in `apps/web/public/ads/chatgpt/`, one per ad, served at `https://capgo.app/ads/chatgpt/{campaign}-{variant}.png`.
 

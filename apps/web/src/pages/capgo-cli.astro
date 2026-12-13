@@ -2,6 +2,7 @@
 import '@/styles/cli-product.css'
 import CliFeatureAtlas from '@/components/cli/CliFeatureAtlas.astro'
 import CommandCode from '@/components/CommandCode.astro'
+import OfferText from '@/components/OfferText.astro'
 import ProductAppExamples from '@/components/ProductAppExamples.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
 import ProductScreenTour from '@/components/ProductScreenTour.astro'
@@ -162,6 +163,7 @@ const comparisonRows = [
     label: copy('cli_v2_comp_try_l'),
     hook: copy('cli_v2_comp_try_capgo_hook'),
     capgo: copy('cli_v2_comp_try_capgo'),
+    capgoDirect: copy('cli_v2_comp_try_capgo_direct'),
     diy: copy('cli_v2_comp_try_diy'),
     capa: copy('cli_v2_comp_try_capa'),
   },
@@ -288,7 +290,7 @@ const comparisonRows = [
                 <tr>
                   <td class="label">{row.label}</td>
                   <td class="us">
-                    <span class="hook">{row.hook}</span> {row.capgo}
+                    <span class="hook">{row.hook}</span> {row.capgoDirect ? <OfferText direct={row.capgoDirect}>{row.capgo}</OfferText> : row.capgo}
                   </td>
                   <td>{row.diy}</td>
                   <td>{row.capa}</td>

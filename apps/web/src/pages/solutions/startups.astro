@@ -1,4 +1,5 @@
 ---
+import OfferText from '@/components/OfferText.astro'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
@@ -116,9 +117,9 @@ const content = { title, description, ldJSON }
 
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
-        <div class="mb-6 flex justify-start sm:justify-center">
-          <PageBreadcrumbs items={breadcrumbCrumbs} />
-        </div>
+          <div class="mb-6 flex justify-start sm:justify-center">
+            <PageBreadcrumbs items={breadcrumbCrumbs} />
+          </div>
 
           <div class="mb-8 inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200">
             <svg aria-hidden="true" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -143,7 +144,7 @@ const content = { title, description, ldJSON }
                 clip-rule="evenodd"
               ></path>
             </svg>
-            {m.solutions_startups_pricing_highlight({}, { locale })}
+            <OfferText direct={m.solutions_startups_pricing_highlight_direct({}, { locale })}>{m.solutions_startups_pricing_highlight({}, { locale })}</OfferText>
           </div>
         </div>
       </div>

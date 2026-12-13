@@ -2,6 +2,7 @@
 import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
+import OfferText from '@/components/OfferText.astro'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import SignupCta from '@/components/SignupCta.astro'
 import HeroProof from '@/components/HeroProof.astro'
@@ -356,8 +357,7 @@ const content = {
             Capgo is not always the lowest list price. Paid Capgo plans include native builds, store publishing, Capgo Observe, and notifications per{' '}
             <a href="https://capgo.app/pricing/">capgo.app/pricing</a>. Compare included-in-the-price tables on{' '}
             <a href={getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates/')}>live update pricing</a>,{' '}
-            <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush/')}>HotCodePush</a>, and{' '}
-            <a href={getRelativeLocaleUrl(locale, 'alternatives/otakit/')}>OtaKit</a>.
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush/')}>HotCodePush</a>, and <a href={getRelativeLocaleUrl(locale, 'alternatives/otakit/')}>OtaKit</a>.
           </p>
         </div>
         <div class="comp-wrap cmp-wrap-scroll">
@@ -454,7 +454,9 @@ const content = {
     <section class="section final bg-grid grain" id="cta">
       <div class="shell">
         <h2>{m.compare_cta_title({}, { locale })}</h2>
-        <p class="tagline">{m.compare_cta_subtitle({}, { locale })}</p>
+        <p class="tagline">
+          <OfferText direct={m.compare_cta_subtitle_direct({}, { locale })}>{m.compare_cta_subtitle({}, { locale })}</OfferText>
+        </p>
         <SignupCta id="alternatives-final-signup-cta" humanSupport />
         <ul class="cmp-meta">
           <li>{m.compare_meta_teams({}, { locale })}</li>

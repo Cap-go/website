@@ -191,7 +191,7 @@ const comparisonRows = [
     label: copy('live_update_v2_comp_try_l'),
     hook: copy('live_update_v2_comp_try_capgo_hook'),
     capgo: copy('live_update_v2_comp_try_capgo'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('live_update_v2_comp_try_l_direct'),
     capgoDirect: copy('direct_offer_guarantee_note'),
     diy: copy('live_update_v2_comp_try_diy'),
@@ -412,7 +412,14 @@ const featureTiles = [
         <div class="section-head section-head--wide">
           <div class="eyebrow eyebrow--blue">Release control</div>
           <h2 class="h2-section">Control Capacitor OTA updates: channels, staged rollouts, and rollback</h2>
-          <p class="lead">Channels, staged (progressive) rollouts to a percentage of devices, native dependency checks, and per-device history, all in the console. Real screens from the Capgo demo app. New to rollouts? Read the <a href="/blog/capacitor-staged-rollouts/" style="text-decoration: underline; text-underline-offset: 3px;">Capacitor staged rollouts guide</a>.</p>
+          <p class="lead">
+            Channels, staged (progressive) rollouts to a percentage of devices, native dependency checks, and per-device history, all in the console. Real screens from the Capgo
+            demo app. New to rollouts? Read the{' '}
+            <a href="/blog/capacitor-staged-rollouts/" style="text-decoration: underline; text-underline-offset: 3px;">
+              Capacitor staged rollouts guide
+            </a>
+            .
+          </p>
         </div>
         <div style="margin-top: 44px;">
           <ProductScreenTour screens={controlScreens} label="Capgo release control views" />

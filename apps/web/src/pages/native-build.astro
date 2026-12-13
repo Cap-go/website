@@ -220,7 +220,7 @@ const comparisonRows = [
   {
     label: copy('native_build_v2_comp_try_l'),
     hook: copy('native_build_v2_comp_try_capgo_hook'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('native_build_v2_comp_try_l_direct'),
     hookDirect: copy('native_build_v2_comp_try_capgo_hook_direct'),
     capgo: copy('native_build_v2_comp_try_capgo'),
@@ -1307,20 +1307,21 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
                 <div>
                   <div class="name">{plan.name === 'Maker' ? `${plan.name} · ${copy('most_popular')}` : plan.name}</div>
                   <div class="price">
-                    <OfferText direct={`$${plan.price_m}${plan.name === 'Enterprise' ? '+' : ''}`}>{annualMonthlyPrice(plan)}</OfferText>
+                    {annualMonthlyPrice(plan)}
                     <small> / mo</small>
                   </div>
                 </div>
                 <p class="what">{planDescription(plan)}</p>
-                <p class="tier-billing">
-                  <OfferText direct={copy('direct_offer_billed_monthly')}>{yearlyBilling(plan)}</OfferText>
-                </p>
-                <p class="tier-billing" data-trial-copy>
-                  {monthlyPrice(plan)}
-                </p>
+                <p class="tier-billing">{yearlyBilling(plan)}</p>
+                <p class="tier-billing">{monthlyPrice(plan)}</p>
                 <a class:list={['btn btn-md', plan.name === 'Maker' ? 'btn-primary' : 'btn-ghost']} href={registerUrl}>
-                  <OfferText direct={copy('direct_offer_cta_get_started')}>{copy('native_build_builder_plan_trial')}</OfferText>
+                  {copy('native_build_builder_plan_trial')}
                 </a>
+                {plan.name === 'Enterprise' && (
+                  <div data-direct-copy data-nosnippet class="tier-billing">
+                    {copy('card_trial_eligible_plans')}
+                  </div>
+                )}
                 <ul>
                   <li>{buildTimeDisplay(plan.build_time_unit, plan.name)}</li>
                   <li>{copy('native_build_v2_plan_ota')}</li>
