@@ -3332,7 +3332,7 @@ const messages = {
   native_build_builder_pricing_eyebrow: 'Pricing',
   native_build_builder_pricing_text: 'Capgo plans include native build minutes. Start with a 14-day free trial, then pick monthly or annual billing.',
   native_build_builder_pricing_text_direct:
-    'Capgo plans include native build minutes. Pick monthly or annual billing and start with a 14-day free trial (credit card required, $0 today).',
+    'Capgo plans include native build minutes. Try Solo, Maker, or Team free for 14 days with monthly or annual billing (credit card required, $0 today).',
   native_build_builder_pricing_title: "Pay for build minutes. That's it.",
   native_build_builder_security_credentials_text: 'Signing material is used during the build and is not kept as stored Capgo data.',
   native_build_builder_security_credentials_title: 'Credentials stay runtime-only',

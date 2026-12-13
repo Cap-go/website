@@ -434,7 +434,7 @@ test('ignores oversized or malformed optional click references', () => {
 
 test('registration notes stay visible in the calculator footer and contextual blog cards', () => {
   const calculator = readFileSync(new URL('../src/components/pricing/PricingCalculator.astro', import.meta.url), 'utf8')
-  expect(calculator.match(/<p data-pricing-calculator-cta-plan[^>]*><TrialNote \/><\/p>/g)).toHaveLength(2)
+  expect(calculator.match(/<p data-pricing-calculator-cta-plan[^>]*>\s*<TrialNote \/>\s*<span data-pricing-calculator-enterprise/g)).toHaveLength(2)
   for (const href of ['/register/', '/fr/register', 'https://capgo.app/register/', 'https://www.capgo.app/register/?offer=trial_card']) {
     expect(isRegistrationLink(href)).toBe(true)
   }

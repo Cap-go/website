@@ -310,7 +310,10 @@ const choiceClass =
                 {m.pricing_prepaid_cta({}, { locale })}
               </span>
             </a>
-            <p data-pricing-calculator-cta-plan class="mt-2 text-center text-xs text-gray-300"><TrialNote /></p>
+            <p data-pricing-calculator-cta-plan class="mt-2 text-center text-xs text-gray-300">
+              <TrialNote />
+              <span data-pricing-calculator-enterprise hidden><span data-direct-copy data-nosnippet> · {m.card_trial_eligible_plans({}, { locale })}</span></span>
+            </p>
           </aside>
         </div>
       </div>
@@ -339,7 +342,10 @@ const choiceClass =
             {m.pricing_prepaid_cta({}, { locale })}
           </span>
         </a>
-        <p data-pricing-calculator-cta-plan class="w-full text-center text-xs text-gray-300"><TrialNote /></p>
+        <p data-pricing-calculator-cta-plan class="w-full text-center text-xs text-gray-300">
+          <TrialNote />
+          <span data-pricing-calculator-enterprise hidden><span data-direct-copy data-nosnippet> · {m.card_trial_eligible_plans({}, { locale })}</span></span>
+        </p>
       </div>
     </div>
   </dialog>

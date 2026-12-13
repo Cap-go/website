@@ -145,7 +145,10 @@ test('both bank transfer answers specify yearly billing and supported currencies
 test('Enterprise signup distinguishes self-service card trials from custom billing', () => {
   const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
   const markdown = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
-  expect(plans).toContain("showEligiblePlans={plan.name === 'Enterprise'}")
+  const nativeBuild = readFileSync(new URL('../src/pages/native-build.astro', import.meta.url), 'utf8')
+  for (const grid of [plans, nativeBuild]) {
+    expect(grid).toContain("showEligiblePlans={plan.name === 'Enterprise'}")
+  }
   expect(markdown).toContain('Paid-ad trials are available on Solo, Maker, and Team only.')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   for (const copy of [markdown, messages]) {
