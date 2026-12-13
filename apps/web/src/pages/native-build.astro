@@ -1308,17 +1308,13 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
                 <div>
                   <div class="name">{plan.name === 'Maker' ? `${plan.name} · ${copy('most_popular')}` : plan.name}</div>
                   <div class="price">
-                    <OfferText direct={`$${plan.price_m}${plan.name === 'Enterprise' ? '+' : ''}`}>{annualMonthlyPrice(plan)}</OfferText>
+                    {annualMonthlyPrice(plan)}
                     <small> / mo</small>
                   </div>
                 </div>
                 <p class="what">{planDescription(plan)}</p>
-                <p class="tier-billing">
-                  <OfferText direct={plan.name === 'Enterprise' ? copy('custom_pricing') : copy('direct_offer_billed_monthly')}>{yearlyBilling(plan)}</OfferText>
-                </p>
-                <p class="tier-billing" data-trial-copy>
-                  {monthlyPrice(plan)}
-                </p>
+                <p class="tier-billing">{yearlyBilling(plan)}</p>
+                <p class="tier-billing">{monthlyPrice(plan)}</p>
                 <a aria-describedby={`build-trial-${plan.name}`} class:list={['btn btn-md', plan.name === 'Maker' ? 'btn-primary' : 'btn-ghost']} href={registerUrl}>
                   {copy('nav_cta_start_free')}
                 </a>

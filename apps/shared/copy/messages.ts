@@ -3885,7 +3885,6 @@ const messages = {
   direct_offer_mobile_setup: 'On your phone? You can create your account and choose a plan here. Then sign in with the same account on your computer to connect your app.',
   direct_offer_account_step: 'Create your account, pick a plan, and add a card',
   direct_offer_account_body: 'Choose monthly or annual billing and add a credit card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
-  direct_offer_billed_monthly: 'Monthly or annual billing after your 14-day trial.',
   direct_offer_guarantee: '14-day free trial ($0 today)',
   direct_offer_guarantee_note: 'Credit card required · $0 today · Auto-starts after 14 days unless canceled.',
   direct_offer_cancel_anytime: 'Cancel anytime before day 14',
