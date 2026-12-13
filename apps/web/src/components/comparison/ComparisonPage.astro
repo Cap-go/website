@@ -262,7 +262,11 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
                   {(() => {
                     const override = capgoRows[row.id]
                     const capgoText = override ?? row.capgo
-                    const capgoDirect = override ? (row.id === 'pricing' ? override.replace(/\band no credit card\b/i, '(credit card required)') : undefined) : row.capgoDirect
+                    const capgoDirect = override
+                      ? row.id === 'pricing'
+                        ? override.replace(/(?:,\s*|\s+and\s+)no credit card\b/i, ' (credit card required)')
+                        : undefined
+                      : row.capgoDirect
                     return capgoDirect && capgoDirect !== capgoText ? <OfferText direct={capgoDirect}>{capgoText}</OfferText> : capgoText
                   })()}
                 </td>

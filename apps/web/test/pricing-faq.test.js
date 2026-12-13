@@ -174,3 +174,14 @@ test('search and ad feed describes both signup paths only on eligible plan rows'
     }
   }
 })
+
+test('comparison pricing override replacement handles both comma and conjunction forms for ad offers', () => {
+  const comparison = readFileSync(new URL('../src/components/comparison/ComparisonPage.astro', import.meta.url), 'utf8')
+  expect(comparison).toContain("override.replace(/(?:,\\s*|\\s+and\\s+)no credit card\\b/i, ' (credit card required)')")
+  const samples = ['with a 14-day free trial and no credit card.', '14-day free trial, no credit card.']
+  for (const sample of samples) {
+    const transformed = sample.replace(/(?:,\s*|\s+and\s+)no credit card\b/i, ' (credit card required)')
+    expect(transformed).not.toMatch(/no credit card/i)
+    expect(transformed).toContain('14-day free trial (credit card required).')
+  }
+})
