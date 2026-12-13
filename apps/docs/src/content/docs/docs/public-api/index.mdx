@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-import { LinkCard } from '@astrojs/starlight/components'
+import { Aside, LinkCard } from '@astrojs/starlight/components'
 
 This is the documentation of the public API of Capgo cloud. The API allows you to programmatically manage your Capgo resources, including organizations, devices, channels, and bundles. It's designed to be RESTful and uses standard HTTP methods.
 
@@ -24,6 +24,45 @@ curl -H "x-api-key: YOUR_API_KEY" https://api.capgo.app/organization/
 The `authorization` header with the raw key (no `Bearer` prefix) is still accepted for legacy integrations, but `x-api-key` is the recommended header for all key types, including secure hashed keys.
 
 AI agents and other OAuth clients can get a key through OAuth 2.0 (authorization code with PKCE and dynamic client registration). The issuer is `https://capgo.app`, with metadata at `https://capgo.app/.well-known/oauth-authorization-server`. The user picks which organizations to grant, and the access token is a Capgo API key sent as a Bearer token.
+
+### Set a User-Agent header
+
+Requests to `api.capgo.app` pass through Cloudflare, which blocks some default client signatures. Plain Python scripts that use `urllib` without a custom User-Agent get `HTTP 403` with `error code: 1010` (`browser_signature_banned`). Send a descriptive `User-Agent` header that names your app and a contact, for example `my-app/1.0 (contact@example.com)`.
+
+With `urllib`:
+
+```python
+import urllib.request
+
+req = urllib.request.Request(
+    "https://api.capgo.app/organization/",
+    headers={
+        "x-api-key": "YOUR_API_KEY",
+        "User-Agent": "my-app/1.0 (contact@example.com)",
+    },
+)
+with urllib.request.urlopen(req) as res:
+    print(res.read().decode())
+```
+
+With `requests`:
+
+```python
+import requests
+
+res = requests.get(
+    "https://api.capgo.app/organization/",
+    headers={
+        "x-api-key": "YOUR_API_KEY",
+        "User-Agent": "my-app/1.0 (contact@example.com)",
+    },
+)
+print(res.json())
+```
+
+<Aside type="tip">
+  If you get a 403 with error 1010 from `api.capgo.app`, check the User-Agent first. A rejected or missing API key returns 401 with a JSON `error` body, not error 1010.
+</Aside>
 
 ## Versioning
 
