@@ -6,6 +6,7 @@ import ProductsMegaMenu from '@/components/ProductsMegaMenu.astro'
 import SolutionsMegaMenu from '@/components/SolutionsMegaMenu.astro'
 import { productIconPaths } from '@/config/productIcons'
 import { getRelativeLocaleUrl } from '@/services/links'
+import TrialNote from '@/components/TrialNote.astro'
 import TeamAvatars from '@/components/TeamAvatars.astro'
 
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -340,7 +341,7 @@ const mobileLinks = [
           </a>
         </nav>
       </div>
-      <div class="hidden shrink-0 items-center md:flex">
+      <div class="relative hidden shrink-0 items-center md:flex">
         {!isRegisterPage && (
           <a
             data-guest-auth-link
@@ -348,12 +349,22 @@ const mobileLinks = [
             target={navCtaTarget}
             rel={navCtaRel}
             aria-label={isEnterprisePage ? navCtaLabel : undefined}
-            class="font-pj flex h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-gray-950 shadow-lg shadow-black/30 transition-colors hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:outline-none"
+            aria-describedby={isEnterprisePage ? undefined : 'nav-trial-note'}
+            class="peer/nav-signup font-pj flex h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-gray-950 shadow-lg shadow-black/30 transition-colors hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:outline-none"
             role="button"
           >
             {isEnterprisePage && <TeamAvatars loading={false} />}
             {navCtaLabel}
           </a>
+        )}
+        {!isRegisterPage && !isEnterprisePage && (
+          <span
+            data-guest-auth-link
+            id="nav-trial-note"
+            class="pointer-events-none absolute top-full right-0 mt-2 w-max max-w-72 rounded-xl border border-white/10 bg-gray-950 px-3 py-2 text-center text-sm text-gray-200 opacity-0 shadow-lg peer-focus/nav-signup:opacity-100 peer-hover/nav-signup:opacity-100"
+          >
+            <TrialNote />
+          </span>
         )}
         <a
           data-console-auth-link
@@ -499,11 +510,17 @@ const mobileLinks = [
               href={navCtaHref}
               target={navCtaTarget}
               rel={navCtaRel}
+              aria-describedby={isEnterprisePage ? undefined : 'mobile-nav-trial-note'}
               class="font-pj flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-[15px] font-semibold text-gray-950 transition-colors hover:bg-slate-200"
             >
               {isEnterprisePage && <TeamAvatars loading={false} />}
               {navCtaLabel}
             </a>
+          )}
+          {!isRegisterPage && !isEnterprisePage && (
+            <p data-guest-auth-link id="mobile-nav-trial-note" class="col-span-2 text-center text-xs text-gray-300">
+              <TrialNote />
+            </p>
           )}
           <a
             data-console-auth-link

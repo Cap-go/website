@@ -470,7 +470,15 @@ test('signup uses one CTA with offer-specific trial terms and preserves attribut
 
   expect(header).not.toContain('isWhyLandingPage')
   expect(header).toContain('m.nav_cta_start_free({}, { locale })')
-  expect(header.match(/<a[\s\S]{0,600}href=\{navCtaHref\}[\s\S]{0,600}\{navCtaLabel\}[\s\S]{0,40}<\/a>/g)?.length).toBe(2)
+  const signupLinks = header.match(/<a\s[^>]*href=\{navCtaHref\}[^>]*>[\s\S]*?<\/a>/g) ?? []
+  expect(signupLinks).toHaveLength(2)
+  for (const link of signupLinks) {
+    expect(link).toContain('{navCtaLabel}')
+    expect(link).toContain('aria-describedby=')
+  }
+  expect(header.match(/<TrialNote \/>/g)).toHaveLength(2)
+  expect(header).toContain('id="nav-trial-note"')
+  expect(header).toContain('id="mobile-nav-trial-note"')
   expect(header).not.toContain('navCtaDirectLabel')
   expect(header).not.toContain('direct_offer_cta_get_started')
 
