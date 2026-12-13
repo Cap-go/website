@@ -1,7 +1,7 @@
 import channelVideoSizes from './channel-video-sizes.json'
 
 /** Add seekable byte ranges to the static binding's full channel-video responses. */
-export async function withVideoRange(request: Request, response: Response): Promise<Response> {
+export function withVideoRange(request: Request, response: Response): Response {
   const path = new URL(request.url).pathname as keyof typeof channelVideoSizes
   // ASSETS omits Content-Length internally; this manifest is verified against the files in CI.
   const size = contentLength(response.headers) ?? channelVideoSizes[path] ?? null
