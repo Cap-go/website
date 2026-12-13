@@ -1318,9 +1318,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
                   {copy('native_build_builder_plan_trial')}
                 </a>
                 {plan.name === 'Enterprise' && (
-                  <p data-direct-copy data-nosnippet class="tier-billing">
+                  <div data-direct-copy data-nosnippet class="tier-billing">
                     {copy('card_trial_eligible_plans')}
-                  </p>
+                  </div>
                 )}
                 <ul>
                   <li>{buildTimeDisplay(plan.build_time_unit, plan.name)}</li>

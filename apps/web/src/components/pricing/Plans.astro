@@ -210,7 +210,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
         </div>
 
         <div class="flex min-w-0 flex-col">
-          <div class="mt-6 space-y-3">
+          <div class="mt-6 flex flex-col gap-3">
             {plan.name === 'Enterprise' ? (
               <>
                 <a
@@ -251,10 +251,10 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <span class="sr-only">{`Start ${plan.name} free trial`}</span>
               </a>
             )}
-            <p id={`plan-trial-note-${plan.stripe_id}`} data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-gray-600">
+            <div id={`plan-trial-note-${plan.stripe_id}`} data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-gray-600">
               {m.credit_card_required({}, { locale: Astro.locals.locale })}
               {plan.name === 'Enterprise' ? ` · ${m.card_trial_eligible_plans({}, { locale: Astro.locals.locale })}` : ''}
-            </p>
+            </div>
           </div>
 
           {plan.name === 'Enterprise' && enterpriseScale && (
