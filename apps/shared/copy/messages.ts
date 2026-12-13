@@ -144,7 +144,6 @@ const messages = {
   about_who_icp_midmarket: 'Mid-market product teams replacing slow store-only release cycles with staged rollouts',
   about_who_intro: 'Capgo is for teams that ship Capacitor or Ionic apps and need reliable OTA without rebuilding their release stack.',
   about_who_title: 'Who uses Capgo',
-  agent_onboarding_cta: 'Get started with your AI agent',
   agent_onboarding_eyebrow: 'AI-agent onboarding',
   agent_onboarding_manual_note: 'Prefer to do it yourself? The console always keeps a manual setup button.',
   agent_onboarding_step1_desc:
