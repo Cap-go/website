@@ -545,7 +545,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   }
   if (isGlobalCssPath(pathname)) return trackAICrawler(request, withGlobalCssCacheHeaders(assetResponse), ctx)
   if (pathname.startsWith('/channel-videos/') && pathname.endsWith('.mp4')) {
-    return trackAICrawler(request, await withVideoRange(request, assetResponse), ctx)
+    return trackAICrawler(request, withVideoRange(request, assetResponse), ctx)
   }
   if (pathname === '/' || pathname === '/index.html') {
     return trackAICrawler(request, withLinkHeaders(assetResponse, HOMEPAGE_LINK_HEADERS), ctx)
