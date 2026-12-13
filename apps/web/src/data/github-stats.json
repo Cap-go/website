@@ -1,12 +1,12 @@
 {
   "repositoryCount": 155,
   "contributorCount": 623,
-  "versionCount": 17567,
-  "releaseCount": 8899,
+  "versionCount": 17579,
+  "releaseCount": 8911,
   "closedIssueCount": 1844,
-  "mergedPullRequestCount": 11124,
-  "resolvedItemCount": 12968,
-  "totalStars": 3263,
+  "mergedPullRequestCount": 11133,
+  "resolvedItemCount": 12977,
+  "totalStars": 3266,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -19,12 +19,12 @@
     },
     "Cap-go/capacitor-native-navigation": {
       "url": "https://github.com/Cap-go/capacitor-native-navigation",
-      "stars": 48,
+      "stars": 49,
       "contributors": 5,
-      "versionTags": 85,
-      "releases": 81,
+      "versionTags": 86,
+      "releases": 82,
       "closedIssues": 18,
-      "mergedPullRequests": 85
+      "mergedPullRequests": 86
     },
     "Cap-go/capacitor-native-map": {
       "url": "https://github.com/Cap-go/capacitor-native-map",
@@ -147,10 +147,10 @@
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6209,
-      "releases": 1953,
+      "versionTags": 6220,
+      "releases": 1964,
       "closedIssues": 424,
-      "mergedPullRequests": 3208
+      "mergedPullRequests": 3216
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -397,7 +397,7 @@
     },
     "Cap-go/capacitor-passkey": {
       "url": "https://github.com/Cap-go/capacitor-passkey",
-      "stars": 5,
+      "stars": 6,
       "contributors": 6,
       "versionTags": 30,
       "releases": 28,
@@ -487,7 +487,7 @@
     },
     "Cap-go/capacitor-app-attest": {
       "url": "https://github.com/Cap-go/capacitor-app-attest",
-      "stars": 9,
+      "stars": 10,
       "contributors": 3,
       "versionTags": 40,
       "releases": 37,
