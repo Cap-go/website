@@ -155,3 +155,10 @@ test('Enterprise signup distinguishes self-service card trials from custom billi
     expect(copy).not.toMatch(/(?:every plan|all plans) starts? with a 14-day free trial/i)
   }
 })
+
+test('card trial cancellation follows the scheduled billing date', () => {
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  const answers = buildPricingFaqLdJsonQuestions('en', testUrls)
+  expect(answers.some(({ answer }) => answer.includes('before the scheduled start date shown in Billing'))).toBe(true)
+  expect(messages).not.toMatch(/(?:before|on) day 14\b/i)
+})

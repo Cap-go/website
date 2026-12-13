@@ -877,7 +877,7 @@ const messages = {
   cancellation_link: 'By visiting this page on our website:',
   cancellation_period: 'You are entitled to cancel Your Order within 14 days without giving any reason for doing so.',
   cancellation_policy_details:
-    'Yes. You can cancel your subscription anytime in Billing settings (before day 14 on card-required trials to avoid being billed, or before your next renewal). When you cancel a paid subscription, you keep access through the end of your current billing period and will not be billed again. Paid subscription fees are non-refundable except where required by law.',
+    'Yes. You can cancel your subscription anytime in Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. When you cancel a paid subscription, you keep access through the end of your current billing period and will not be billed again. Paid subscription fees are non-refundable except where required by law.',
   canonical: 'Canonical',
   cant_find_what_you_need: "Can't Find What You Need?",
   capacitor_config_changes_answer:
@@ -3887,7 +3887,7 @@ const messages = {
   direct_offer_account_body: 'Choose monthly or annual billing and add a credit card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
   direct_offer_guarantee: '14-day free trial ($0 today)',
   direct_offer_guarantee_note: 'Credit card required · $0 today · Auto-starts after 14 days unless canceled.',
-  direct_offer_cancel_anytime: 'Cancel anytime before day 14',
+  direct_offer_cancel_anytime: 'Cancel before the trial ends',
   pricing_faq_trial_support_title_direct: 'Trial & Support',
   pricing_faq_trial_support_subtitle_direct: 'Card-backed 14-day free trial, discounts, and getting help',
   pricing_auto_billing_trial_card: 'Card-backed 14-day free trial: $0 today, auto-starts after 14 days unless canceled.',
@@ -3916,13 +3916,13 @@ const messages = {
   return_address: 'Sepapaja tn 6\nTallinn, 15551\nEstonia',
   return_eligibility: 'In order for the Goods to be eligible for a return, please make sure that:',
   refund_policy_cancellation_body:
-    'You can cancel your subscription anytime in Organization Billing settings (before day 14 on card-required trials to avoid being billed, or before your next renewal). Once canceled, a paid subscription stays active through the end of the paid period and will not renew.',
+    'You can cancel your subscription anytime in Organization Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. Once canceled, a paid subscription stays active through the end of the paid period and will not renew.',
   refund_policy_cancellation_title: 'Cancellations',
   refund_policy_intro: 'Capgo provides software-as-a-service subscriptions and prepaid usage credits. Please review our free trial, cancellation, and refund terms below.',
   refund_policy_refunds_title: 'Refunds',
   refund_policy_tos_note: 'For complete legal terms, see our',
   refund_policy_trials_card_required:
-    'Card-required ad trials: $0 is due today when you enter your card to start the 14-day free trial. Your chosen plan automatically starts on day 14 unless you cancel in Billing beforehand.',
+    'For a card-required trial, you pay $0 when you add your card. You get at least 14 full days free. Your chosen plan starts automatically on the scheduled start date shown in Billing unless you cancel beforehand.',
   refund_policy_trials_standard: 'Standard signups: 14-day free trial with no credit card required. You are never billed automatically unless you subscribe.',
   refund_policy_trials_title: '14-Day Free Trials',
   return_policy: 'Refund & Cancellation Policy',
