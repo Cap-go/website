@@ -126,8 +126,14 @@ describe('withCtaExperiment', () => {
     ).toBe(orig)
   })
 
-  test('persists exclusion cookie for ?offer=trial_card, ?offer=direct, and /why/ across subsequent pages', async () => {
-    for (const url of ['https://capgo.app/?offer=trial_card', 'https://capgo.app/?offer=direct', 'https://capgo.app/why/live-updates/']) {
+  test('persists exclusion cookie for ?offer=trial_card, ?offer=direct, /why/, and localized paid landings across subsequent pages', async () => {
+    for (const url of [
+      'https://capgo.app/?offer=trial_card',
+      'https://capgo.app/?offer=direct',
+      'https://capgo.app/why/live-updates/',
+      'https://capgo.app/fr/?offer=trial_card',
+      'https://capgo.app/fr/why/live-updates/',
+    ]) {
       const res = await withCtaExperiment(new Request(url), sampleHtml(), {}, undefined, {
         cache: null,
         configOverride: DEFAULT_CTA_ROUND_CONFIG,
@@ -137,6 +143,59 @@ describe('withCtaExperiment', () => {
       expect(res.headers.get('Cache-Control')).toBe('private, no-store')
       expect(await res.text()).not.toContain('capgo-cta-variant')
     }
+  })
+
+  test('stale cache disables immediately when remote flag is deleted and backs off without extending stale TTL on outage', async () => {
+    const store = new Map<string, Response>()
+    const puts: Array<{ url: string; cacheControl: string | null }> = []
+    const mockCache = {
+      match: async (req: Request) => store.get(req.url)?.clone(),
+      put: async (req: Request, res: Response) => {
+        puts.push({ url: req.url, cacheControl: res.headers.get('Cache-Control') })
+        store.set(req.url, res.clone())
+      },
+    } as unknown as Cache
+
+    const staleUrl = 'https://capgo.app/__internal/cta-experiment-config?stale'
+    store.set(
+      staleUrl,
+      new Response(JSON.stringify(DEFAULT_CTA_ROUND_CONFIG), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
+      }),
+    )
+
+    // Transient error serves staleConfig and caches only freshKey for 30s without renewing staleKey.
+    resetCtaConfigBackoffForTests()
+    let calls = 0
+    const failingFetch = (async () => {
+      calls++
+      throw new Error('upstream down')
+    }) as unknown as typeof fetch
+
+    const res1 = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v03'), sampleHtml(), {}, undefined, {
+      cache: mockCache,
+      fetchImpl: failingFetch,
+    })
+    expect(res1.headers.get('X-Capgo-Cta-Variant')).toBe('v03')
+    expect(calls).toBe(1)
+    expect(puts).toEqual([{ url: 'https://capgo.app/__internal/cta-experiment-config', cacheControl: 'public, max-age=30' }])
+
+    // Clear fresh cache + backoff, then simulate deleted flag in valid PostHog response -> disables immediately.
+    store.delete('https://capgo.app/__internal/cta-experiment-config')
+    resetCtaConfigBackoffForTests()
+    const deletedFlagFetch = (async () =>
+      new Response(JSON.stringify({ flags: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as unknown as typeof fetch
+
+    const orig = sampleHtml()
+    const res2 = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v03'), orig, {}, undefined, {
+      cache: mockCache,
+      fetchImpl: deletedFlagFetch,
+    })
+    expect(res2).toBe(orig)
+    resetCtaConfigBackoffForTests()
   })
 
   test('fetches remote PostHog config, respects remote kill switch, and fails closed with backoff on cold failure', async () => {

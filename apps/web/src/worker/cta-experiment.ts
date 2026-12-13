@@ -26,7 +26,7 @@ const REMOTE_CONFIG_CACHE_URL = 'https://capgo.app/__internal/cta-experiment-con
 const REMOTE_CONFIG_STALE_URL = 'https://capgo.app/__internal/cta-experiment-config?stale'
 const CONFIG_FRESH_TTL_SECONDS = 60
 const CONFIG_FAILURE_FALLBACK_TTL_SECONDS = 30
-const CONFIG_STALE_TTL_SECONDS = 7 * 24 * 60 * 60
+const CONFIG_STALE_TTL_SECONDS = 300
 const REMOTE_FETCH_TIMEOUT_MS = 500
 const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
 const EXCLUSION_COOKIE_NAME = 'capgo_cta_excl'
@@ -62,8 +62,8 @@ function readCookie(cookieHeader: string | null, name: string): string | undefin
   return undefined
 }
 
-function hasQueryPaidOffer(url: URL): boolean {
-  const pathLower = url.pathname.toLowerCase()
+function hasQueryPaidOffer(url: URL, normalizedPath: string): boolean {
+  const pathLower = normalizedPath.toLowerCase()
   if (pathLower === '/why' || pathLower.startsWith('/why/')) return true
   const queryOffer = url.searchParams.get('offer')
   return Boolean(queryOffer && PAID_OFFERS.has(queryOffer))
@@ -81,16 +81,14 @@ function hasCookiePaidOffer(cookieHeader: string | null): boolean {
   }
 }
 
-function isBaseHtmlEligible(request: Request, response: Response, url: URL, env: CtaExperimentEnv): boolean {
+function isHtmlDocumentResponse(request: Request, response: Response, env: CtaExperimentEnv): boolean {
   if (env.CTA_EXP_DISABLED === '1' || env.CTA_EXP_DISABLED === 'true') return false
   if (request.method !== 'GET') return false
-  // Only rewrite complete 200 HTML responses; never tag 304 Not Modified or error/redirect responses.
+  // Only inspect complete 200 HTML responses; never tag 304 Not Modified or error/redirect responses.
   if (response.status !== 200) return false
   if (!response.headers.get('content-type')?.includes('text/html')) return false
   // Never alter HTML fetched by the translation Worker into the shared R2 translation cache.
-  if (request.headers.has('X-Capgo-Translation-Origin')) return false
-  // Keep localized pages in their translated language; run CTA copy variants on English routes only.
-  return splitLocalePath(url.pathname).localePrefix === ''
+  return !request.headers.has('X-Capgo-Translation-Origin')
 }
 
 function visitorCookieHeader(visitorId: string, url: URL): string {
@@ -125,9 +123,10 @@ async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string):
   const json = (await response.json()) as {
     flags?: Record<string, { enabled?: boolean; metadata?: { payload?: unknown } }>
   }
-  const flag = json?.flags?.[CTA_EXP_REMOTE_CONFIG_KEY]
-  if (!flag) return null
-  if (flag.enabled === false) {
+  if (!json || typeof json !== 'object' || !json.flags || typeof json.flags !== 'object') return null
+  const flag = json.flags[CTA_EXP_REMOTE_CONFIG_KEY]
+  // A missing or disabled flag in a valid PostHog response explicitly turns the experiment off.
+  if (!flag || flag.enabled === false) {
     return DISABLED_CTA_CONFIG
   }
   return parseCtaRoundConfig(flag.metadata?.payload)
@@ -162,13 +161,13 @@ async function writeCachedConfig(cache: Cache | undefined, freshKey: Request, st
   ])
 }
 
-async function writeFailureFallback(cache: Cache | undefined, freshKey: Request): Promise<void> {
+async function writeFailureFallback(cache: Cache | undefined, freshKey: Request, fallbackConfig: CtaRoundConfig): Promise<void> {
   coldFailureBackoffUntilMs = Date.now() + CONFIG_FAILURE_FALLBACK_TTL_SECONDS * 1000
   if (!cache) return
   try {
     await cache.put(
       freshKey,
-      new Response(JSON.stringify(DISABLED_CTA_CONFIG), {
+      new Response(JSON.stringify(fallbackConfig), {
         headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FAILURE_FALLBACK_TTL_SECONDS}` },
       }),
     )
@@ -192,16 +191,14 @@ async function resolveRemoteRefresh(
       await writeCachedConfig(cache, freshKey, staleKey, remote)
       return remote
     }
-    if (staleConfig) {
-      await writeCachedConfig(cache, freshKey, staleKey, staleConfig)
-      return staleConfig
-    }
-    await writeFailureFallback(cache, freshKey)
-    return DISABLED_CTA_CONFIG
+    const fallback = staleConfig ?? DISABLED_CTA_CONFIG
+    // Never extend staleKey TTL on a transient failure; only back off freshKey for 30s.
+    await writeFailureFallback(cache, freshKey, fallback)
+    return fallback
   } catch {
-    if (staleConfig) return staleConfig
-    await writeFailureFallback(cache, freshKey)
-    return DISABLED_CTA_CONFIG
+    const fallback = staleConfig ?? DISABLED_CTA_CONFIG
+    await writeFailureFallback(cache, freshKey, fallback)
+    return fallback
   }
 }
 
@@ -213,8 +210,8 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
   if (fresh) return fresh
 
   const staleConfig = await readCachedConfig(cache, staleKey)
-  if (!staleConfig && Date.now() < coldFailureBackoffUntilMs) {
-    return DISABLED_CTA_CONFIG
+  if (Date.now() < coldFailureBackoffUntilMs) {
+    return staleConfig ?? DISABLED_CTA_CONFIG
   }
 
   const refresh = () => {
@@ -283,17 +280,19 @@ export async function withCtaExperiment(
   ctx?: BackgroundContext,
   options?: { fetchImpl?: typeof fetch; cache?: Cache | null; configOverride?: CtaRoundConfig },
 ): Promise<Response> {
-  const url = new URL(request.url)
-  if (!isBaseHtmlEligible(request, response, url, env)) return response
+  if (!isHtmlDocumentResponse(request, response, env)) return response
 
+  const url = new URL(request.url)
+  const { localePrefix, path: normalizedPath } = splitLocalePath(url.pathname)
   const cookieHeader = request.headers.get('cookie')
-  const queryPaid = hasQueryPaidOffer(url)
+  const queryPaid = hasQueryPaidOffer(url, normalizedPath)
   const cookiePaid = hasCookiePaidOffer(cookieHeader)
   if (queryPaid) {
-    // Persist exclusion across subsequent navigations (including ?offer=trial_card before Attribution persists it).
+    // Persist exclusion across subsequent navigations (including localized landings such as /fr/?offer=trial_card).
     return cookiePaid ? response : persistPaidExclusion(response, url)
   }
-  if (cookiePaid) return response
+  // Keep localized pages in their translated language; run CTA copy variants on English routes only.
+  if (localePrefix !== '' || cookiePaid) return response
 
   const cache = resolveCache(options?.cache)
   const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID

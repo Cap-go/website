@@ -139,7 +139,8 @@ function makeVariant(id: string, primaryLabel: string, navLabel: string, pricing
 
 /**
  * Round 1 baseline exploration config (8 orthogonal conversion levers + control anchor).
- * Used as the immediate fallback when PostHog remote config is unavailable or cold.
+ * Used for local Astro dev fallback (`import.meta.env.DEV`) and unit tests; production Worker
+ * loads the active round from PostHog remote config and fails closed on cold-cache fetch failure.
  */
 export const DEFAULT_CTA_ROUND_CONFIG: CtaRoundConfig = {
   enabled: true,
