@@ -3884,6 +3884,7 @@ const messages = {
   register: 'Register',
   nav_cta_start_free: 'Start for free',
   direct_offer_monthly_start: 'Plans from {price} USD/month billed monthly after a 14-day free trial ($0 today).',
+  card_trial_eligible_plans: 'Solo, Maker, or Team only. Contact us for Enterprise.',
   direct_offer_payment_step:
     'Create your account, choose Solo, Maker, or Team, and add a card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
   direct_offer_monthly_plans: 'See all plans',

@@ -468,7 +468,8 @@ test('signup keeps existing production CTAs unchanged and varies only trial subt
   expect(signupCta).toContain('m.credit_card_required({}, { locale })')
   expect(signupCta).toContain('m.no_credit_card_required({}, { locale })')
 
-  expect(hero).toContain('<SignupCta id="hero-signup-cta" hideNote />')
+  expect(hero).toContain('<SignupCta id="hero-signup-cta" hideNote externalNoteId="hero-trial-note" />')
+  expect(hero).toContain('id="hero-trial-note"')
   expect(hero).toContain('m.credit_card_required({}, { locale })')
   expect(hero).toContain('m.no_credit_card_required({}, { locale })')
 

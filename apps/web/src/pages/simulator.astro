@@ -306,9 +306,10 @@ const relatedLinks = [
           Open Builds &gt; Simulators in the Capgo console or connect the hosted MCP server to test builds without a Mac.
         </p>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col">
         <a
           href={registerUrl}
+          aria-describedby="simulator-trial-note"
           class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:bg-emerald-400"
         >
           Start a free trial
@@ -319,6 +320,9 @@ const relatedLinks = [
         >
           See plans
         </a>
+        <p id="simulator-trial-note" data-direct-copy data-nosnippet class="w-full text-center text-xs text-slate-300">
+          {m.days_free_trial({}, { locale })} · {m.credit_card_required({}, { locale })}
+        </p>
       </div>
     </div>
   </section>

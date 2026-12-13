@@ -230,6 +230,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <a
                   href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                   data-plan-cta
+                  aria-describedby={`plan-trial-note-${plan.stripe_id}`}
                   class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-gray-200 bg-[#f1f5f9] px-3 py-3 text-center text-sm font-semibold text-[#0f172a] transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                   role="button"
                 >
@@ -242,6 +243,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                 data-primary-cta
                 data-plan-cta
+                aria-describedby={`plan-trial-note-${plan.stripe_id}`}
                 class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                 role="button"
               >
@@ -249,6 +251,10 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <span class="sr-only">{`Start ${plan.name} free trial`}</span>
               </a>
             )}
+            <p id={`plan-trial-note-${plan.stripe_id}`} data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-gray-600">
+              {m.credit_card_required({}, { locale: Astro.locals.locale })}
+              {plan.name === 'Enterprise' ? ` · ${m.card_trial_eligible_plans({}, { locale: Astro.locals.locale })}` : ''}
+            </p>
           </div>
 
           {plan.name === 'Enterprise' && enterpriseScale && (

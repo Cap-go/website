@@ -700,6 +700,7 @@ const secondaryButtonClass =
         <div class="flex shrink-0 flex-wrap items-center gap-3">
           <a
             href={getRelativeLocaleUrl(locale, 'register')}
+            aria-describedby="plugin-footer-trial-note"
             class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             Start free trial
@@ -707,6 +708,9 @@ const secondaryButtonClass =
           <a href={getRelativeLocaleUrl(locale, 'docs/getting-started/quickstart/')} class={secondaryButtonClass}>
             Read quickstart
           </a>
+          <p id="plugin-footer-trial-note" data-direct-copy data-nosnippet class="w-full text-xs text-gray-300">
+            {m.days_free_trial({}, { locale })} · {m.credit_card_required({}, { locale })}
+          </p>
         </div>
       </div>
     </section>
