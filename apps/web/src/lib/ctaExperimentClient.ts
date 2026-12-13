@@ -54,8 +54,8 @@ export function initCtaExperimentClient(): void {
   let roundId = readMeta(CTA_EXP_ROUND_META)
   let variantId = readMeta(CTA_EXP_VARIANT_META)
 
-  // Local Astro dev fallback when the Cloudflare Worker middleware is not in front of HTML.
-  if (!roundId || !variantId) {
+  // Local Astro dev fallback only: production overrides stay strictly in the Worker after eligibility/enabled checks.
+  if (import.meta.env.DEV && (!roundId || !variantId)) {
     try {
       const override = new URLSearchParams(window.location.search).get('cta_override')
       const localVariant = findCtaVariant(DEFAULT_CTA_ROUND_CONFIG, override)

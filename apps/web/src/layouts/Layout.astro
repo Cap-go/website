@@ -48,6 +48,20 @@ const enableThirdPartyScripts = !isLocalhost && !disableThirdPartyScripts
       </main>
       {!hideChrome && <Footer />}
     </div>
+    <script is:inline>
+      // If a returning paid-ad visitor's offer survived only in localStorage (without cookie),
+      // Attribution.astro already set data-offer in <head>: restore default labels synchronously
+      // before first paint and before deferred page scripts (e.g. register.ts) read button text.
+      if (document.documentElement.hasAttribute('data-offer')) {
+        document.querySelectorAll('[data-cta-exp-default]').forEach(function (el) {
+          var fallback = el.getAttribute('data-cta-exp-default')
+          if (fallback) el.textContent = fallback
+        })
+        document.querySelectorAll('[data-cta-exp-style]').forEach(function (el) {
+          el.removeAttribute('data-cta-exp-style')
+        })
+      }
+    </script>
     <WebMcpTools />
     <script>
       import { initCtaExperimentClient } from '@/lib/ctaExperimentClient'

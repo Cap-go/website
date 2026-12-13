@@ -27,6 +27,7 @@ const navCtaLabel = isEnterprisePage
     : m.nav_cta_start_free({}, { locale })
 const navCtaExpButton = isEnterprisePage || isWhyLandingPage ? undefined : 'nav'
 const ctaSlot = isEnterprisePage || isWhyLandingPage ? undefined : 'nav-primary'
+const ctaDef = ctaSlot ? navCtaLabel : undefined
 const brandLogoSvgUrl = '/brand/capgo-lockup-white-transparent.svg'
 const brandLogoPngUrl = '/brand/capgo-lockup-white-transparent.png'
 
@@ -358,7 +359,9 @@ const mobileLinks = [
             role="button"
           >
             {isEnterprisePage && <TeamAvatars loading={false} />}
-            <span data-cta-exp-slot={ctaSlot}>{navCtaLabel}</span>
+            <span data-cta-exp-slot={ctaSlot} data-cta-exp-default={ctaDef}>
+              {navCtaLabel}
+            </span>
           </a>
         )}
         <a
@@ -509,7 +512,9 @@ const mobileLinks = [
               class="font-pj flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-[15px] font-semibold text-gray-950 transition-colors hover:bg-slate-200"
             >
               {isEnterprisePage && <TeamAvatars loading={false} />}
-              <span data-cta-exp-slot={ctaSlot}>{navCtaLabel}</span>
+              <span data-cta-exp-slot={ctaSlot} data-cta-exp-default={ctaDef}>
+                {navCtaLabel}
+              </span>
             </a>
           )}
           <a

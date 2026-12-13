@@ -25,6 +25,7 @@ const DEFAULT_LANDING_PROJECT_ID = 'phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0
 const REMOTE_CONFIG_CACHE_URL = 'https://capgo.app/__internal/cta-experiment-config'
 const REMOTE_CONFIG_STALE_URL = 'https://capgo.app/__internal/cta-experiment-config?stale'
 const CONFIG_FRESH_TTL_SECONDS = 60
+const CONFIG_FAILURE_FALLBACK_TTL_SECONDS = 30
 const CONFIG_STALE_TTL_SECONDS = 7 * 24 * 60 * 60
 const REMOTE_FETCH_TIMEOUT_MS = 500
 const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
@@ -32,6 +33,11 @@ const SAFE_VID = /^[\w-]{8,64}$/
 const PAID_OFFERS = new Set(['direct', 'trial_card'])
 
 let inFlightConfigRefresh: Promise<CtaRoundConfig> | null = null
+let coldFailureBackoffUntilMs = 0
+
+export function resetCtaConfigBackoffForTests(): void {
+  coldFailureBackoffUntilMs = 0
+}
 
 function readCookie(cookieHeader: string | null, name: string): string | undefined {
   if (!cookieHeader) return undefined
@@ -134,6 +140,49 @@ async function writeCachedConfig(cache: Cache | undefined, freshKey: Request, st
   ])
 }
 
+async function writeFailureFallback(cache: Cache | undefined, freshKey: Request): Promise<void> {
+  coldFailureBackoffUntilMs = Date.now() + CONFIG_FAILURE_FALLBACK_TTL_SECONDS * 1000
+  if (!cache) return
+  try {
+    await cache.put(
+      freshKey,
+      new Response(JSON.stringify(DEFAULT_CTA_ROUND_CONFIG), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FAILURE_FALLBACK_TTL_SECONDS}` },
+      }),
+    )
+  } catch {
+    // Backoff timestamp still protects this isolate when Cache API is unavailable.
+  }
+}
+
+async function resolveRemoteRefresh(
+  fetchImpl: typeof fetch,
+  projectId: string,
+  cache: Cache | undefined,
+  freshKey: Request,
+  staleKey: Request,
+  staleConfig: CtaRoundConfig | null,
+): Promise<CtaRoundConfig> {
+  try {
+    const remote = await fetchRemoteCtaConfig(fetchImpl, projectId)
+    if (remote) {
+      coldFailureBackoffUntilMs = 0
+      await writeCachedConfig(cache, freshKey, staleKey, remote)
+      return remote
+    }
+    if (staleConfig) {
+      await writeCachedConfig(cache, freshKey, staleKey, staleConfig)
+      return staleConfig
+    }
+    await writeFailureFallback(cache, freshKey)
+    return DEFAULT_CTA_ROUND_CONFIG
+  } catch {
+    if (staleConfig) return staleConfig
+    await writeFailureFallback(cache, freshKey)
+    return DEFAULT_CTA_ROUND_CONFIG
+  }
+}
+
 async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined, projectId: string): Promise<CtaRoundConfig> {
   const freshKey = new Request(REMOTE_CONFIG_CACHE_URL, { method: 'GET' })
   const staleKey = new Request(REMOTE_CONFIG_STALE_URL, { method: 'GET' })
@@ -142,19 +191,13 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
   if (fresh) return fresh
 
   const staleConfig = await readCachedConfig(cache, staleKey)
+  if (!staleConfig && Date.now() < coldFailureBackoffUntilMs) {
+    return DEFAULT_CTA_ROUND_CONFIG
+  }
 
   const refresh = () => {
     if (inFlightConfigRefresh) return inFlightConfigRefresh
-    const promise = (async () => {
-      try {
-        const remote = await fetchRemoteCtaConfig(fetchImpl, projectId)
-        const resolved = remote ?? staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
-        await writeCachedConfig(cache, freshKey, staleKey, resolved)
-        return resolved
-      } catch {
-        return staleConfig ?? DEFAULT_CTA_ROUND_CONFIG
-      }
-    })().finally(() => {
+    const promise = resolveRemoteRefresh(fetchImpl, projectId, cache, freshKey, staleKey, staleConfig).finally(() => {
       inFlightConfigRefresh = null
     })
     inFlightConfigRefresh = promise

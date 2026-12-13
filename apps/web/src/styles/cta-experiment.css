@@ -1,97 +1,98 @@
 /*
  * CTA evolutionary experiment style presets (applied server-side by the Worker on organic English routes).
- * Every preset preserves WCAG AA+ (>= 4.5:1) contrast on both dark and light surfaces with zero height change.
+ * Gated with html:not([data-offer]) so paid-ad visitors whose offer survived only in localStorage never see
+ * experimental styles even for a single frame. Every preset preserves WCAG AA+ (>= 4.5:1) contrast.
  */
-[data-cta-exp-button='signup'][data-cta-exp-style='blue-arrow']::after,
-[data-cta-exp-button='signup'][data-cta-exp-style='indigo-gradient']::after,
-[data-cta-exp-button='signup'][data-cta-exp-style='high-contrast-white']::after {
+html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='blue-arrow']::after,
+html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='indigo-gradient']::after,
+html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='high-contrast-white']::after {
   content: '→';
   display: inline-block;
   margin-left: 0.125rem;
   font-weight: 700;
 }
 
-.signup-cta .signup-cta-button[data-cta-exp-style='emerald'] {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emerald'] {
   background-color: #047857;
   color: #ffffff;
   box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.35);
 }
-.signup-cta .signup-cta-button[data-cta-exp-style='emerald']:hover {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emerald']:hover {
   background-color: #065f46;
   color: #ffffff;
 }
 
-.signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow'] {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow'] {
   background-color: #0369a1;
   color: #ffffff;
   box-shadow:
     0 0 0 1px rgba(56, 189, 248, 0.55),
     0 10px 25px -5px rgba(14, 165, 233, 0.45);
 }
-.signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow']:hover {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow']:hover {
   background-color: #075985;
   color: #ffffff;
 }
 
-.signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient'] {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient'] {
   background-image: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
   color: #ffffff;
   box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
 }
-.signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient']:hover {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient']:hover {
   background-image: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
   color: #ffffff;
 }
 
-.signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
   background-color: #ffffff;
   color: #0f172a;
   box-shadow: 0 10px 28px -5px rgba(255, 255, 255, 0.25);
 }
-.signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
   background-color: #e2e8f0;
   color: #0f172a;
 }
-.signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
+html:not([data-offer]) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
   background-color: #0f172a;
   color: #ffffff;
   box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.35);
 }
-.signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
+html:not([data-offer]) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
   background-color: #1e293b;
   color: #ffffff;
 }
 
-[data-cta-exp-button='nav'][data-cta-exp-style='emerald'] {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='emerald'] {
   background-color: #047857;
   color: #ffffff;
 }
-[data-cta-exp-button='nav'][data-cta-exp-style='emerald']:hover {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='emerald']:hover {
   background-color: #065f46;
   color: #ffffff;
 }
 
-[data-cta-exp-button='nav'][data-cta-exp-style='blue-arrow'],
-[data-cta-exp-button='nav'][data-cta-exp-style='cyan-glow'] {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='blue-arrow'],
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='cyan-glow'] {
   background-color: #2563eb;
   color: #ffffff;
 }
-[data-cta-exp-button='nav'][data-cta-exp-style='blue-arrow']:hover,
-[data-cta-exp-button='nav'][data-cta-exp-style='cyan-glow']:hover {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='blue-arrow']:hover,
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='cyan-glow']:hover {
   background-color: #1d4ed8;
   color: #ffffff;
 }
 
-[data-cta-exp-button='nav'][data-cta-exp-style='indigo-gradient'] {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='indigo-gradient'] {
   background-image: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
   color: #ffffff;
 }
-[data-cta-exp-button='nav'][data-cta-exp-style='indigo-gradient']:hover {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='indigo-gradient']:hover {
   background-image: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
   color: #ffffff;
 }
 
-[data-cta-exp-button='nav'][data-cta-exp-style='high-contrast-white'] {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='high-contrast-white'] {
   box-shadow:
     0 0 0 2px #3b82f6,
     0 10px 20px -5px rgba(59, 130, 246, 0.35);

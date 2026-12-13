@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { EXP_VISITOR_STORAGE_KEY } from '../lib/conversionExperiments'
 import { DEFAULT_CTA_ROUND_CONFIG, type CtaRoundConfig } from '../lib/ctaExperimentConfig'
-import { withCtaExperiment } from './cta-experiment'
+import { resetCtaConfigBackoffForTests, withCtaExperiment } from './cta-experiment'
 
 const sampleHtml = () =>
   new Response(
@@ -148,15 +148,28 @@ describe('withCtaExperiment', () => {
     expect(res.headers.get('X-Capgo-Cta-Variant')).toBe('v09')
     expect(await res.text()).toContain('Launch live updates free')
 
+    let failCalls = 0
     const failingFetch = (async () => {
+      failCalls++
       throw new Error('network error')
     }) as unknown as typeof fetch
 
+    resetCtaConfigBackoffForTests()
     const fallback = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v01'), sampleHtml(), {}, undefined, {
       cache: null,
       fetchImpl: failingFetch,
     })
     expect(fallback.headers.get('X-Capgo-Cta-Round')).toBe('r1')
     expect(fallback.headers.get('X-Capgo-Cta-Variant')).toBe('v01')
+    expect(failCalls).toBe(1)
+
+    // Subsequent request during cold-failure backoff reuses fallback immediately without re-hitting upstream.
+    const backedOff = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v02'), sampleHtml(), {}, undefined, {
+      cache: null,
+      fetchImpl: failingFetch,
+    })
+    expect(backedOff.headers.get('X-Capgo-Cta-Variant')).toBe('v02')
+    expect(failCalls).toBe(1)
+    resetCtaConfigBackoffForTests()
   })
 })
