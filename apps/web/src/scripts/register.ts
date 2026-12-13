@@ -1,5 +1,4 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
-import { exposeConversionExperiment, generateCompliantStrongPassword, REG_EXP_PASSWORD_ASSIST } from '@/lib/conversionExperiments'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
@@ -71,39 +70,6 @@ password?.addEventListener?.('blur', () => {
 })
 
 const passwordToggle = document.getElementById('password-toggle') as HTMLButtonElement | null
-const passwordGenerateBtn = document.getElementById('password-generate-btn') as HTMLButtonElement | null
-const passwordGeneratedHint = document.getElementById('password-generated-hint') as HTMLElement | null
-
-// Exp R3: upfront password rule pills on focus + 1-click strong password generator
-const passwordAssistVariant =
-  typeof exposeConversionExperiment === 'function' && typeof REG_EXP_PASSWORD_ASSIST === 'string' ? exposeConversionExperiment(REG_EXP_PASSWORD_ASSIST) : 'control'
-
-if (passwordAssistVariant === 'treatment') {
-  if (passwordGenerateBtn) passwordGenerateBtn.hidden = false
-  password?.addEventListener?.('focus', () => {
-    if (!passwordRulesMet()) revealPasswordRules()
-  })
-  if (document?.activeElement === password && !passwordRulesMet()) revealPasswordRules()
-  passwordGenerateBtn?.addEventListener?.('click', () => {
-    if (!password || typeof generateCompliantStrongPassword !== 'function') return
-    password.value = generateCompliantStrongPassword()
-    password.removeAttribute?.('aria-invalid')
-    if (password.type === 'password') {
-      password.type = 'text'
-      passwordToggle?.setAttribute?.('aria-pressed', 'true')
-      passwordToggle?.setAttribute?.('aria-label', passwordToggle?.dataset?.labelHide ?? '')
-      passwordToggle?.querySelector?.('[data-eye-open]')?.classList?.add('hidden')
-      passwordToggle?.querySelector?.('[data-eye-closed]')?.classList?.remove('hidden')
-    }
-    syncPasswordRules()
-    if (passwordGeneratedHint) {
-      passwordGeneratedHint.hidden = false
-    }
-    try {
-      ;(window as any).posthog?.capture('website_signup_password_generated')
-    } catch {}
-  })
-}
 passwordToggle?.addEventListener('click', () => {
   const show = password.type === 'password'
   password.type = show ? 'text' : 'password'

@@ -1,17 +1,15 @@
 export const REG_EXP_TOOLS_CTA = 'reg_tools_cloud_build_cta'
-export const REG_EXP_PASSWORD_ASSIST = 'reg_password_instant_assist'
 
-export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA | typeof REG_EXP_PASSWORD_ASSIST
+export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA
 
 export type ConversionExperimentVariant = 'control' | 'treatment'
 
-export type ExperimentShortCode = 'r1' | 'r3'
+export type ExperimentShortCode = 'r1'
 export type ExperimentShortFlag = 'T' | 'C'
 export type ExposedExperimentsMap = Partial<Record<ExperimentShortCode, ExperimentShortFlag>>
 
 const SHORT_CODES: Record<ConversionExperimentKey, ExperimentShortCode> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
-  [REG_EXP_PASSWORD_ASSIST]: 'r3',
 }
 
 export const EXP_VISITOR_STORAGE_KEY = 'capgo_exp_vid'
@@ -96,7 +94,7 @@ function persistVisitorCookie(visitorId: string): void {
   } catch {}
 }
 
-const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1', 'r3']
+const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1']
 
 export function readExposedExperimentsMap(): ExposedExperimentsMap {
   if (typeof window === 'undefined') return {}
@@ -166,26 +164,4 @@ function recordExposure(experimentKey: ConversionExperimentKey, variant: Convers
       }
     }
   } catch {}
-}
-
-const LOWER = 'abcdefghijkmnopqrstuvwxyz'
-const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-const DIGITS = '23456789'
-const SPECIAL = '!@#$%^&*_-+=?'
-const ALL_CHARS = LOWER + UPPER + DIGITS + SPECIAL
-
-export function generateCompliantStrongPassword(fillRandomBytes: (buf: Uint8Array) => Uint8Array = (buf) => crypto.getRandomValues(buf)): string {
-  const bytes = fillRandomBytes(new Uint8Array(20))
-  const chars = [LOWER[bytes[0]! % LOWER.length]!, UPPER[bytes[1]! % UPPER.length]!, DIGITS[bytes[2]! % DIGITS.length]!, SPECIAL[bytes[3]! % SPECIAL.length]!]
-  for (let i = 4; i < 16; i++) {
-    chars.push(ALL_CHARS[bytes[i]! % ALL_CHARS.length]!)
-  }
-  // Fisher-Yates shuffle using remaining random bytes
-  for (let i = chars.length - 1; i > 0; i--) {
-    const swapIdx = bytes[16 + (i % 4)]! % (i + 1)
-    const tmp = chars[i]!
-    chars[i] = chars[swapIdx]!
-    chars[swapIdx] = tmp
-  }
-  return chars.join('')
 }
