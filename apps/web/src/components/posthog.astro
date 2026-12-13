@@ -192,9 +192,8 @@
       ph.capture('$pageview')
     },
   })
-  // The stub can replay a queued signup before the loaded callback captures the pageview.
+  // Keep retired-flag cleanup and CTA super-property sync on the stub as well so queued
+  // signups carry up-to-date properties regardless of SDK loaded/replay ordering.
   posthog.unregister(retiredPasswordFlag)
-  // Register or clear CTA experiment properties synchronously on the stub so fast signups on slow
-  // connections always carry up-to-date CTA super-properties regardless of SDK replay order.
   syncCtaExperimentProps(posthog)
 </script>
