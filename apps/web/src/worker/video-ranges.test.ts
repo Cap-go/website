@@ -173,6 +173,51 @@ describe('channel video byte ranges', () => {
     expect(canceled).toBe(true)
   })
 
+  test('returns 416 before upstream cancellation finishes', async () => {
+    let finish!: () => void
+    const cleanup = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    let canceled = false
+    const source = new ReadableStream<Uint8Array>({
+      cancel() {
+        canceled = true
+        return cleanup
+      },
+    })
+    const pending = withVideoRange(
+      new Request(url, { headers: { Range: 'bytes=100-' } }),
+      new Response(source, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' } }),
+    )
+    try {
+      const result = await Promise.race([pending, Bun.sleep(100).then(() => null)])
+      expect(result?.status).toBe(416)
+      expect(canceled).toBe(true)
+    } finally {
+      finish()
+    }
+  })
+
+  test('keeps the requested bytes when discarding the tail fails', async () => {
+    let cancellations = 0
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes)
+      },
+      cancel() {
+        cancellations++
+        return Promise.reject(new Error('Source already disconnected'))
+      },
+    })
+    const response = await withVideoRange(
+      new Request(url, { headers: { Range: 'bytes=10-19' } }),
+      new Response(source, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' } }),
+    )
+    expect(response.status).toBe(206)
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes.slice(10, 20))
+    expect(cancellations).toBe(1)
+  })
+
   test('streams a range across chunk boundaries', async () => {
     let offset = 0
     const body = new ReadableStream<Uint8Array>(

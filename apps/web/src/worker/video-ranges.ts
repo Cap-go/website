@@ -21,7 +21,9 @@ export async function withVideoRange(request: Request, response: Response): Prom
   const end = match[1] && match[2] ? Math.min(boundedPosition(match[2], size), size - 1) : size - 1
   const headers = full.headers
   if (start >= size || end < start) {
-    await full.body?.cancel().catch(() => {})
+    // A shared source can defer cancellation until its other reader finishes.
+    // The client already has everything it needs to retry the seek.
+    void full.body?.cancel().catch(() => {})
     headers.set('Content-Range', `bytes */${size}`)
     headers.set('Content-Length', '0')
     return new Response(null, { status: 416, headers })
@@ -82,7 +84,7 @@ function rangeStream(body: ReadableStream<Uint8Array>, start: number, end: numbe
             controller.enqueue(value.subarray(from, to))
             if (offset > end) {
               controller.close()
-              await reader.cancel()
+              void reader.cancel().catch(() => {})
             }
             return
           }
