@@ -844,6 +844,7 @@ export const messageContexts = {
   capwesome_nav_label: 'Page/area: Capawesome comparison page. Role: UI label. Seen in: site footer. Preserve Capgo product/brand and developer terms exactly. Message key `capwesome_nav_label` (Capwesome Nav Label).',
   capwesome_title: 'Page/area: Capawesome comparison page. Role: Section or page heading. Seen in: page alternatives/capawesome.astro, page migrate/from-capawesome.astro, page reviews/capawesome.astro. Preserve Capgo product/brand and developer terms exactly. Message key `capwesome_title` (Capwesome Title).',
   carbon_removal: 'Page/area: Capgo marketing website. Role: Website copy sentence. Message key `carbon_removal` (Carbon Removal).',
+  card_trial_eligible_plans: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: component TrialNote.astro. Message key `card_trial_eligible_plans` (Card Trial Eligible Plans).',
   centralized_management: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `centralized_management` (Centralized Management).',
   channel_management: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `channel_management` (Channel Management).',
   chat: 'Short label for live chat / Discord support entry. Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: site footer. Message key `chat` (Chat).',

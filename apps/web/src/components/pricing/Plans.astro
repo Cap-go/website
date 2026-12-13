@@ -236,7 +236,6 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   role="button"
                 >
                   <span>{m.nav_cta_start_free({}, { locale: Astro.locals.locale })}</span>
-                  <span class="sr-only"> — {plan.name}</span>
                 </a>
               </>
             ) : (
@@ -252,7 +251,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <span class="sr-only"> — {plan.name}</span>
               </a>
             )}
-            <p id={`plan-trial-note-${plan.stripe_id}`} class="text-center text-xs leading-5 text-gray-600"><TrialNote /></p>
+            <p id={`plan-trial-note-${plan.stripe_id}`} class="text-center text-xs leading-5 text-gray-600"><TrialNote showEligiblePlans={plan.name === 'Enterprise'} /></p>
           </div>
 
           {plan.name === 'Enterprise' && enterpriseScale && (

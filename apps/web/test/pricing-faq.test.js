@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'bun:test'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
@@ -70,8 +71,7 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).not.toContain('`')
 })
 
-test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', async () => {
-  const { readFileSync } = await import('node:fs')
+test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', () => {
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
   const comparePlans = readFileSync(new URL('../src/components/pricing/ComparePlans.astro', import.meta.url), 'utf8')
@@ -123,8 +123,7 @@ test('pricing copy never advertises a money-back guarantee and aligns support, S
   expect(plans).not.toContain("? 'monthly' : null")
 })
 
-test('solo pricing distinguishes standard signup from paid-ad trials throughout the page', async () => {
-  const { readFileSync } = await import('node:fs')
+test('solo pricing distinguishes standard signup from paid-ad trials throughout the page', () => {
   const solo = readFileSync(new URL('../src/pages/solutions/solo-developers.astro', import.meta.url), 'utf8')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   for (const key of ['solutions_solo_highlight', 'solutions_solo_reason2_desc']) {
@@ -139,5 +138,14 @@ test('both bank transfer answers specify yearly billing and supported currencies
     const answer = items.find(item => item.id === id)?.answer
     expect(answer).toContain('yearly plans')
     expect(answer).toContain('EUR, GBP, JPY, MXN, or USD')
+    expect(answer).toContain('Bank transfers cannot activate a card-required trial')
   }
+})
+
+test('Enterprise signup distinguishes self-service card trials from custom billing', () => {
+  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
+  const markdown = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
+  expect(plans).toContain("showEligiblePlans={plan.name === 'Enterprise'}")
+  expect(markdown).toContain('Paid-ad trials are available on Solo, Maker, and Team only.')
+  expect(markdown).not.toContain('Every plan starts with a 14-day free trial')
 })
