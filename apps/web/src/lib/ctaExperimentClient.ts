@@ -1,6 +1,7 @@
 import { EXP_EXPOSED_STORAGE_KEY, readExposedExperimentsMap } from './conversionExperiments'
 import {
   CTA_EXP_ROUND_META,
+  CTA_EXP_STATUS_META,
   CTA_EXP_TRACKING_FLAG,
   CTA_EXP_VARIANT_META,
   DEFAULT_CTA_ROUND_CONFIG,
@@ -97,7 +98,10 @@ export function initCtaExperimentClient(isDev = import.meta.env.DEV): void {
   }
 
   if (!isValidCtaRoundId(roundId) || !isValidCtaVariantId(variantId)) {
-    clearCtaExposure()
+    // Preserve prior organic exposure when the Worker transiently failed closed; still clear when disabled/localized.
+    if (readMeta(CTA_EXP_STATUS_META) !== 'unavailable') {
+      clearCtaExposure()
+    }
     return
   }
 

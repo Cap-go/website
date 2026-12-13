@@ -72,6 +72,31 @@ describe('ctaExperimentClient', () => {
     }
   })
 
+  test('initCtaExperimentClient preserves prior CTA exposure during transient Worker config outage', () => {
+    const storage = createStorageMock({
+      [EXP_EXPOSED_STORAGE_KEY]: JSON.stringify({ cta: 'r1:v03' }),
+    })
+    const prevWindow = (globalThis as { window?: unknown }).window
+    const prevDocument = (globalThis as { document?: unknown }).document
+    ;(globalThis as { window?: unknown }).window = {
+      localStorage: storage,
+      location: { search: '', pathname: '/register/' },
+    }
+    ;(globalThis as { document?: unknown }).document = {
+      documentElement: { dataset: {} },
+      querySelector: (selector: string) => (selector === 'meta[name="capgo-cta-status"]' ? { getAttribute: () => 'unavailable' } : null),
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+    }
+    try {
+      initCtaExperimentClient(false)
+      expect(JSON.parse(storage.getItem(EXP_EXPOSED_STORAGE_KEY)!)).toEqual({ cta: 'r1:v03' })
+    } finally {
+      ;(globalThis as { window?: unknown }).window = prevWindow
+      ;(globalThis as { document?: unknown }).document = prevDocument
+    }
+  })
+
   test('initCtaExperimentClient persists Worker meta variant and tracks clean cta_experiment_click payload', () => {
     const storage = createStorageMock()
     const captured: Array<{ event: string; props: Record<string, unknown> }> = []

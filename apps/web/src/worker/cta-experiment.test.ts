@@ -239,7 +239,7 @@ describe('withCtaExperiment', () => {
       }),
     ).toBe(origKill)
 
-    // Cold-cache fetch failure fails closed (untouched control) and backs off subsequent requests
+    // Cold-cache fetch failure fails closed (untouched CTA copy, unavailable status meta) and backs off subsequent requests
     let failCalls = 0
     const failingFetch = (async () => {
       failCalls++
@@ -247,22 +247,25 @@ describe('withCtaExperiment', () => {
     }) as unknown as typeof fetch
 
     resetCtaConfigBackoffForTests()
-    const origFail1 = sampleHtml()
-    expect(
-      await withCtaExperiment(new Request('https://capgo.app/?cta_override=v01'), origFail1, {}, undefined, {
-        cache: null,
-        fetchImpl: failingFetch,
-      }),
-    ).toBe(origFail1)
+    const resFail1 = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v01'), sampleHtml(), {}, undefined, {
+      cache: null,
+      fetchImpl: failingFetch,
+    })
+    expect(resFail1.headers.get('X-Capgo-Cta-Variant')).toBeNull()
+    expect(resFail1.headers.get('Set-Cookie')).toBeNull()
+    expect(resFail1.headers.get('Cache-Control')).toBe('private, no-store')
+    const failBody1 = await resFail1.text()
+    expect(failBody1).toContain('<meta name="capgo-cta-status" content="unavailable">')
+    expect(failBody1).toContain('<span data-cta-exp-slot="signup-primary">Get started for free</span>')
     expect(failCalls).toBe(1)
 
-    const origFail2 = sampleHtml()
-    expect(
-      await withCtaExperiment(new Request('https://capgo.app/?cta_override=v02'), origFail2, {}, undefined, {
-        cache: null,
-        fetchImpl: failingFetch,
-      }),
-    ).toBe(origFail2)
+    const resFail2 = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v02'), sampleHtml(), {}, undefined, {
+      cache: null,
+      fetchImpl: failingFetch,
+    })
+    expect(resFail2.headers.get('X-Capgo-Cta-Variant')).toBeNull()
+    expect(resFail2.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(await resFail2.text()).toContain('<meta name="capgo-cta-status" content="unavailable">')
     expect(failCalls).toBe(1)
     resetCtaConfigBackoffForTests()
   })

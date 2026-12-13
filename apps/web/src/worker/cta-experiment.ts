@@ -2,6 +2,7 @@ import { splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
 import {
   CTA_EXP_REMOTE_CONFIG_KEY,
   CTA_EXP_ROUND_META,
+  CTA_EXP_STATUS_META,
   CTA_EXP_VARIANT_META,
   DEFAULT_CTA_ROUND_CONFIG,
   findCtaVariant,
@@ -23,6 +24,7 @@ const POSTHOG_FLAGS_URL = 'https://eu.i.posthog.com/flags/?v=2'
 const DEFAULT_LANDING_PROJECT_ID = 'phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce'
 const REMOTE_CONFIG_CACHE_URL = 'https://capgo.app/__internal/cta-experiment-config'
 const REMOTE_CONFIG_STALE_URL = 'https://capgo.app/__internal/cta-experiment-config?stale'
+const CONFIG_UNAVAILABLE_HEADER = 'X-Capgo-Cta-Unavailable'
 const CONFIG_FRESH_TTL_SECONDS = 60
 const CONFIG_FAILURE_FALLBACK_TTL_SECONDS = 30
 const CONFIG_STALE_TTL_SECONDS = 300
@@ -131,11 +133,19 @@ async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string):
   return parseCtaRoundConfig(flag.metadata?.payload)
 }
 
-async function readCachedConfig(cache: Cache | undefined, key: Request): Promise<CtaRoundConfig | null> {
+interface LoadedCtaConfig {
+  config: CtaRoundConfig
+  unavailable: boolean
+}
+
+async function readCachedConfig(cache: Cache | undefined, key: Request): Promise<LoadedCtaConfig | null> {
   if (!cache) return null
   try {
     const cached = await cache.match(key)
-    return cached ? parseCtaRoundConfig(await cached.text()) : null
+    if (!cached) return null
+    const parsed = parseCtaRoundConfig(await cached.text())
+    if (!parsed) return null
+    return { config: parsed, unavailable: cached.headers.get(CONFIG_UNAVAILABLE_HEADER) === '1' }
   } catch {
     return null
   }
@@ -160,16 +170,18 @@ async function writeCachedConfig(cache: Cache | undefined, freshKey: Request, st
   ])
 }
 
-async function writeFailureFallback(cache: Cache | undefined, freshKey: Request, fallbackConfig: CtaRoundConfig): Promise<void> {
+async function writeFailureFallback(cache: Cache | undefined, freshKey: Request, fallbackConfig: CtaRoundConfig, unavailable: boolean): Promise<void> {
   coldFailureBackoffUntilMs = Date.now() + CONFIG_FAILURE_FALLBACK_TTL_SECONDS * 1000
   if (!cache) return
   try {
-    await cache.put(
-      freshKey,
-      new Response(JSON.stringify(fallbackConfig), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FAILURE_FALLBACK_TTL_SECONDS}` },
-      }),
-    )
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Cache-Control': `public, max-age=${CONFIG_FAILURE_FALLBACK_TTL_SECONDS}`,
+    }
+    if (unavailable) {
+      headers[CONFIG_UNAVAILABLE_HEADER] = '1'
+    }
+    await cache.put(freshKey, new Response(JSON.stringify(fallbackConfig), { headers }))
   } catch {
     // Backoff timestamp still protects this isolate when Cache API is unavailable.
   }
@@ -182,35 +194,38 @@ async function resolveRemoteRefresh(
   freshKey: Request,
   staleKey: Request,
   staleConfig: CtaRoundConfig | null,
-): Promise<CtaRoundConfig> {
+): Promise<LoadedCtaConfig> {
   try {
     const remote = await fetchRemoteCtaConfig(fetchImpl, projectId)
     if (remote) {
       coldFailureBackoffUntilMs = 0
       await writeCachedConfig(cache, freshKey, staleKey, remote)
-      return remote
+      return { config: remote, unavailable: false }
     }
+    const unavailable = !staleConfig
     const fallback = staleConfig ?? DISABLED_CTA_CONFIG
     // Never extend staleKey TTL on a transient failure; only back off freshKey for 30s.
-    await writeFailureFallback(cache, freshKey, fallback)
-    return fallback
+    await writeFailureFallback(cache, freshKey, fallback, unavailable)
+    return { config: fallback, unavailable }
   } catch {
+    const unavailable = !staleConfig
     const fallback = staleConfig ?? DISABLED_CTA_CONFIG
-    await writeFailureFallback(cache, freshKey, fallback)
-    return fallback
+    await writeFailureFallback(cache, freshKey, fallback, unavailable)
+    return { config: fallback, unavailable }
   }
 }
 
-async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined, projectId: string): Promise<CtaRoundConfig> {
+async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl: typeof fetch, cache: Cache | undefined, projectId: string): Promise<LoadedCtaConfig> {
   const freshKey = new Request(REMOTE_CONFIG_CACHE_URL, { method: 'GET' })
   const staleKey = new Request(REMOTE_CONFIG_STALE_URL, { method: 'GET' })
 
   const fresh = await readCachedConfig(cache, freshKey)
   if (fresh) return fresh
 
-  const staleConfig = await readCachedConfig(cache, staleKey)
+  const stale = await readCachedConfig(cache, staleKey)
+  const staleConfig = stale?.config ?? null
   if (Date.now() < coldFailureBackoffUntilMs) {
-    return staleConfig ?? DISABLED_CTA_CONFIG
+    return staleConfig ? { config: staleConfig, unavailable: false } : { config: DISABLED_CTA_CONFIG, unavailable: true }
   }
 
   // Never share an outbound fetch promise across Worker requests: if the initiating request is cancelled,
@@ -219,7 +234,7 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
 
   if (staleConfig && ctx) {
     ctx.waitUntil(refresh())
-    return staleConfig
+    return { config: staleConfig, unavailable: false }
   }
 
   return refresh()
@@ -267,6 +282,21 @@ function buildCtaRewriter(roundId: string, variant: CtaVariant): HTMLRewriter {
   return rewriter
 }
 
+function tagConfigUnavailable(response: Response): Response {
+  const headers = new Headers(response.headers)
+  headers.delete('Content-Length')
+  // Never cache a transient fail-closed marker in a shared CDN cache.
+  headers.set('Cache-Control', 'private, no-store')
+  const metaTag = `<meta name="${CTA_EXP_STATUS_META}" content="unavailable">`
+  return new HTMLRewriter()
+    .on('head', {
+      element(element) {
+        element.prepend(metaTag, { html: true })
+      },
+    })
+    .transform(new Response(response.body, { status: response.status, statusText: response.statusText, headers }))
+}
+
 export async function withCtaExperiment(
   request: Request,
   response: Response,
@@ -290,8 +320,11 @@ export async function withCtaExperiment(
 
   const cache = resolveCache(options?.cache)
   const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID
-  const config = options?.configOverride ?? (await loadActiveCtaConfig(ctx, options?.fetchImpl ?? fetch, cache, projectId))
-  if (!config.enabled) return response
+  const loaded = options?.configOverride ? { config: options.configOverride, unavailable: false } : await loadActiveCtaConfig(ctx, options?.fetchImpl ?? fetch, cache, projectId)
+  const config = loaded.config
+  if (!config.enabled) {
+    return loaded.unavailable ? tagConfigUnavailable(response) : response
+  }
 
   const overrideVariant = findCtaVariant(config, url.searchParams.get('cta_override'))
   const existingVidRaw = readCookie(cookieHeader, VISITOR_COOKIE_NAME)

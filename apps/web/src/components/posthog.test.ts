@@ -135,3 +135,59 @@ test('captures CTA exposure in loaded before stub replay and commits dedup only 
     },
   ])
 })
+
+test('preserves prior CTA super-properties when Worker marks config transiently unavailable', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const window = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window,
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => (selector === 'meta[name="capgo-cta-status"]' ? { content: 'unavailable' } : null),
+    },
+    get posthog() {
+      return window.posthog
+    },
+  })
+  window.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
+  const properties: Record<string, unknown> = {
+    '$feature/cta_reg_experiment': 'v03',
+    cta_exp_round: 'r1',
+    cta_exp_variant: 'v03',
+  }
+  const events: Array<Record<string, unknown>> = []
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  window.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of window.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+  expect(events).toEqual([
+    {
+      event: '$pageview',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+    },
+    {
+      event: 'user_signed_up',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+      signup_confirmation: 'client',
+    },
+  ])
+})

@@ -57,6 +57,11 @@
       })
       return { ctaRound: ctaRound, ctaVariant: ctaVariant }
     }
+    // Preserve prior organic CTA super-properties during a transient Worker config outage;
+    // still clear them immediately for paid offers or when the experiment is genuinely disabled.
+    if (!hasPaidOffer && readMeta('capgo-cta-status') === 'unavailable') {
+      return null
+    }
     client.unregister('$feature/cta_reg_experiment')
     client.unregister('cta_exp_round')
     client.unregister('cta_exp_variant')

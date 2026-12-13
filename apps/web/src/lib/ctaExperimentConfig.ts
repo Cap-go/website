@@ -4,6 +4,7 @@ export const CTA_EXP_REMOTE_CONFIG_KEY = 'cta_reg_evolution_config'
 export const CTA_EXP_TRACKING_FLAG = 'cta_reg_experiment'
 export const CTA_EXP_ROUND_META = 'capgo-cta-round'
 export const CTA_EXP_VARIANT_META = 'capgo-cta-variant'
+export const CTA_EXP_STATUS_META = 'capgo-cta-status'
 
 export const CTA_STYLE_PRESETS = ['default', 'blue-arrow', 'emerald', 'cyan-glow', 'indigo-gradient', 'high-contrast-white'] as const
 
