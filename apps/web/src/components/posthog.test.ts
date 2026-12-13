@@ -52,7 +52,7 @@ test('returning visitors lose the retired password label before queued signups a
   ])
 })
 
-test('queues CTA experiment registration and exposure on the stub before fast queued signups', () => {
+test('captures CTA exposure in loaded before stub replay and commits dedup only after capture', () => {
   type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
     capture: (event: string, props?: Record<string, unknown>) => void
     _i: [string, { loaded: (client: typeof ph) => void }][]
@@ -83,11 +83,12 @@ test('queues CTA experiment registration and exposure on the stub before fast qu
   })
   // Simulate a fast signup queued on the stub before array.js finishes loading.
   window.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
-  // Session deduplication must NOT be committed while exposure exists only in the stub.
+  // Session deduplication must NOT be committed while array.js has not loaded yet.
   expect(storage.get('capgo_cta_exposed:r1:v03')).toBeUndefined()
 
   const properties: Record<string, unknown> = {}
   const events: Array<Record<string, unknown>> = []
+  let markerAtExposureCapture: string | undefined = 'not-called'
   const ph = {
     unregister(key: string) {
       delete properties[key]
@@ -96,15 +97,19 @@ test('queues CTA experiment registration and exposure on the stub before fast qu
       Object.assign(properties, props)
     },
     capture(event: string, props?: Record<string, unknown>) {
+      if (event === '$feature_flag_called') {
+        markerAtExposureCapture = storage.get('capgo_cta_exposed:r1:v03')
+      }
       events.push({ event, ...properties, ...props })
     },
   }
+  // Model posthog-js@1.458.10 bootstrap order: config.loaded(ph) runs BEFORE _execute_array(stub).
+  window.posthog._i[0][1].loaded(ph)
+  expect(markerAtExposureCapture).toBeUndefined()
+  expect(storage.get('capgo_cta_exposed:r1:v03')).toBe('1')
   for (const [method, ...args] of window.posthog) {
     ;(ph[method] as (...a: unknown[]) => void)(...args)
   }
-  window.posthog._i[0][1].loaded(ph)
-  // Once the real SDK finishes loading, session deduplication is committed.
-  expect(storage.get('capgo_cta_exposed:r1:v03')).toBe('1')
 
   expect(events).toEqual([
     {
@@ -116,17 +121,17 @@ test('queues CTA experiment registration and exposure on the stub before fast qu
       $feature_flag_response: 'v03',
     },
     {
+      event: '$pageview',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+    },
+    {
       event: 'user_signed_up',
       '$feature/cta_reg_experiment': 'v03',
       cta_exp_round: 'r1',
       cta_exp_variant: 'v03',
       signup_confirmation: 'client',
-    },
-    {
-      event: '$pageview',
-      '$feature/cta_reg_experiment': 'v03',
-      cta_exp_round: 'r1',
-      cta_exp_variant: 'v03',
     },
   ])
 })
