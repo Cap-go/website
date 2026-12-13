@@ -493,5 +493,13 @@
     "height": 1024
   },
   "enrollment-rejected-final-decision-no-reason-reapplied-different-apple-account-approved-in-a-day": null,
-  "company-enrollment-in-review-three-weeks-three-support-emails-no-reply": null
+  "company-enrollment-in-review-three-weeks-three-support-emails-no-reply": null,
+  "subscription-rejected-2-1-b-sandbox-account-temporarily-unavailable-18-days-in-review": {
+    "src": "/app-store-refusal-horror-story/screenshots/subscription-rejected-2-1-b-sandbox-account-temporarily-unavailable-18-days-in-review.webp",
+    "alt": "App Review rejection message under Guideline 2.1(b) saying an error message appeared after tapping the In-App Purchase products, reviewed on an iPad Air",
+    "width": 1200,
+    "height": 658
+  },
+  "ten-year-developer-first-4-3-a-spam-game-stuck-in-extended-review-call-with-app-review": null,
+  "google-play-badge-hidden-at-runtime-but-baked-into-469-static-html-pages": null
 }

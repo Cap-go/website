@@ -43,6 +43,7 @@
       }),
       (e.__SV = 1))
   })(document, window.posthog || [])
+  const retiredPasswordFlag = '$feature/reg_password_instant_assist'
   posthog.init('phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce', {
     // PostHog managed reverse proxy (EU) on our own domain, see docs/posthog-proxy-setup.md
     api_host: 'https://psthg.capgo.app',
@@ -55,6 +56,7 @@
     // The Cloudflare version split owns assignment; avoid a second independent flag evaluation.
     advanced_disable_feature_flags: true,
     loaded: function (ph) {
+      ph.unregister(retiredPasswordFlag)
       function signupSourceFromAttribution(data) {
         if (data.ref) return data.ref
         if (data.utm_source) return data.utm_source
@@ -152,4 +154,6 @@
       ph.capture('$pageview')
     },
   })
+  // The stub can replay a queued signup before the loaded callback captures the pageview.
+  posthog.unregister(retiredPasswordFlag)
 </script>
