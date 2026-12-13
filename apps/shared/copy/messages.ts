@@ -7928,8 +7928,6 @@ const messages = {
   cplus_sec_nav_label: 'Capacitor+ security',
   cplus_sec_nav_tagline: 'Patched Capacitor fork and advisories',
   cplus_sec_platform_desc: 'Stay on supported Capacitor builds with Capgo security review and public audit notes.',
-  register_suggest_password: 'Generate strong password',
-  register_password_generated_hint: 'Strong password generated — save it in your password manager.',
   tool_cloud_build_next_kicker: 'Next step · No Mac needed',
   tool_cloud_build_next_title: 'Sign and build your iOS app in the cloud',
   tool_cloud_build_next_desc: 'Upload this certificate once and ship signed TestFlight and App Store builds from Windows, Linux, or CI.',

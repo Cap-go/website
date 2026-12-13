@@ -327,6 +327,8 @@ test('the password rules stay hidden until the password is wrong', async () => {
     password.value = value
     listeners.input()
   }
+  listeners.focus?.()
+  expect(list.hidden).toBe(true)
   type('abc')
   expect(list.hidden).toBe(true)
   listeners.blur()
@@ -415,84 +417,6 @@ test('a tracker that throws after signup still sends the new account to the cons
   // Screen readers hear the same progress through the live region.
   expect((values.registerStatus as { textContent: string }).textContent).toBe('Account created. Opening Capgo…')
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
-})
-
-test('register reveals password rules on focus and generates a compliant strong password in R3 treatment', () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
-  let generateClick: (() => void) | undefined
-  let passwordFocus: (() => void) | undefined
-  let focused = false
-  const captures: string[] = []
-  const passwordEl = {
-    value: '',
-    type: 'password',
-    addEventListener: (name: string, fn: () => void) => {
-      if (name === 'focus') passwordFocus = fn
-    },
-    removeAttribute() {},
-    setAttribute() {},
-    focus: () => {
-      focused = true
-      passwordFocus?.()
-    },
-  }
-  const generateBtn = {
-    hidden: true,
-    addEventListener: (name: string, fn: () => void) => {
-      if (name === 'click') generateClick = fn
-    },
-  }
-  const generatedHint = { hidden: true }
-  const passwordRequirements = { hidden: true }
-  const values: Record<string, unknown> = {
-    registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
-    email: { value: '' },
-    password: passwordEl,
-    'password-generate-btn': generateBtn,
-    'password-generated-hint': generatedHint,
-    'password-requirements': passwordRequirements,
-  }
-  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
-    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
-    exposeConversionExperiment: () => 'treatment',
-    REG_EXP_PASSWORD_ASSIST: 'reg_password_instant_assist',
-    generateCompliantStrongPassword: () => 'Abcdef123456!@#$',
-    getPasswordRequirementErrors: () => [],
-    getPasswordRuleStatus: (val: string) => ({
-      length: val.length >= 6,
-      lowercase: /[a-z]/.test(val),
-      uppercase: /[A-Z]/.test(val),
-      number: /\d/.test(val),
-      special: /[!@#$]/.test(val),
-    }),
-    formatPasswordRequirementErrors: () => '',
-    getSignupUserMetadataForRegistration: () => ({}),
-    getSignupAttributionForEvents: () => ({}),
-    getRegistrationDevice: () => ({}),
-    registerUser: async () => ({}),
-    RegisterApiError: Error,
-    window: {
-      location: { search: '' },
-      posthog: { capture: (ev: string) => captures.push(ev) },
-    },
-    navigator: {},
-    URLSearchParams,
-    setTimeout: (cb: () => void) => cb(),
-  })
-
-  expect(generateBtn.hidden).toBe(false)
-  expect(passwordRequirements.hidden).toBe(true)
-
-  passwordEl.focus()
-  expect(focused).toBe(true)
-  expect(passwordRequirements.hidden).toBe(false)
-
-  generateClick?.()
-  expect(passwordEl.value).toBe('Abcdef123456!@#$')
-  expect(passwordEl.type).toBe('text')
-  expect(generatedHint.hidden).toBe(false)
-  expect(passwordRequirements.hidden).toBe(true)
-  expect(captures).toContain('website_signup_password_generated')
 })
 
 test('a Turnstile timeout loop is reported once and points at the checkbox instead of resetting', () => {
