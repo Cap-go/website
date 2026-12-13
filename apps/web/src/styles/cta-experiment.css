@@ -1,7 +1,8 @@
 /*
  * CTA evolutionary experiment style presets (applied server-side by the Worker on organic English routes).
  * Gated with html:not([data-offer]) so paid-ad visitors whose offer survived only in localStorage never see
- * experimental styles even for a single frame. Every preset preserves WCAG AA+ (>= 4.5:1) contrast.
+ * experimental styles even for a single frame. Every preset preserves WCAG AA+ (>= 4.5:1) contrast and
+ * keeps a visible keyboard focus outline on :focus-visible.
  */
 html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='blue-arrow']::after,
 html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='indigo-gradient']::after,
@@ -12,9 +13,16 @@ html:not([data-offer]) [data-cta-exp-button='signup'][data-cta-exp-style='high-c
   font-weight: 700;
 }
 
+html:not([data-offer]) [data-cta-exp-button][data-cta-exp-style]:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emerald'] {
   background-color: #047857;
   color: #ffffff;
+}
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emerald']:not(:focus-visible) {
   box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.35);
 }
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emerald']:hover {
@@ -25,6 +33,8 @@ html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='emeral
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow'] {
   background-color: #0369a1;
   color: #ffffff;
+}
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='cyan-glow']:not(:focus-visible) {
   box-shadow:
     0 0 0 1px rgba(56, 189, 248, 0.55),
     0 10px 25px -5px rgba(14, 165, 233, 0.45);
@@ -37,6 +47,8 @@ html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='cyan-g
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient'] {
   background-image: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
   color: #ffffff;
+}
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient']:not(:focus-visible) {
   box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
 }
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo-gradient']:hover {
@@ -47,6 +59,8 @@ html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='indigo
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
   background-color: #ffffff;
   color: #0f172a;
+}
+html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white']:not(:focus-visible) {
   box-shadow: 0 10px 28px -5px rgba(255, 255, 255, 0.25);
 }
 html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
@@ -56,6 +70,8 @@ html:not([data-offer]) .signup-cta .signup-cta-button[data-cta-exp-style='high-c
 html:not([data-offer]) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
   background-color: #0f172a;
   color: #ffffff;
+}
+html:not([data-offer]) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white']:not(:focus-visible) {
   box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.35);
 }
 html:not([data-offer]) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
@@ -92,7 +108,7 @@ html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='indigo-gr
   color: #ffffff;
 }
 
-html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='high-contrast-white'] {
+html:not([data-offer]) [data-cta-exp-button='nav'][data-cta-exp-style='high-contrast-white']:not(:focus-visible) {
   box-shadow:
     0 0 0 2px #3b82f6,
     0 10px 20px -5px rgba(59, 130, 246, 0.35);

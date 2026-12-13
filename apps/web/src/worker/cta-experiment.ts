@@ -29,8 +29,16 @@ const CONFIG_FAILURE_FALLBACK_TTL_SECONDS = 30
 const CONFIG_STALE_TTL_SECONDS = 7 * 24 * 60 * 60
 const REMOTE_FETCH_TIMEOUT_MS = 500
 const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
+const EXCLUSION_COOKIE_NAME = 'capgo_cta_excl'
+const EXCLUSION_COOKIE_MAX_AGE = 30 * 24 * 60 * 60
 const SAFE_VID = /^[\w-]{8,64}$/
 const PAID_OFFERS = new Set(['direct', 'trial_card'])
+
+// Fail closed when PostHog is unreachable on a cold cache so an outage never undoes a kill switch or mixes rounds.
+const DISABLED_CTA_CONFIG: CtaRoundConfig = {
+  ...DEFAULT_CTA_ROUND_CONFIG,
+  enabled: false,
+}
 
 let inFlightConfigRefresh: Promise<CtaRoundConfig> | null = null
 let coldFailureBackoffUntilMs = 0
@@ -54,13 +62,15 @@ function readCookie(cookieHeader: string | null, name: string): string | undefin
   return undefined
 }
 
-function hasPaidAdOffer(url: URL, cookieHeader: string | null): boolean {
+function hasQueryPaidOffer(url: URL): boolean {
   const pathLower = url.pathname.toLowerCase()
   if (pathLower === '/why' || pathLower.startsWith('/why/')) return true
-
   const queryOffer = url.searchParams.get('offer')
-  if (queryOffer && PAID_OFFERS.has(queryOffer)) return true
+  return Boolean(queryOffer && PAID_OFFERS.has(queryOffer))
+}
 
+function hasCookiePaidOffer(cookieHeader: string | null): boolean {
+  if (readCookie(cookieHeader, EXCLUSION_COOKIE_NAME) === '1') return true
   const attributionRaw = readCookie(cookieHeader, 'capgo_attribution')
   if (!attributionRaw) return false
   try {
@@ -71,22 +81,34 @@ function hasPaidAdOffer(url: URL, cookieHeader: string | null): boolean {
   }
 }
 
-function isEligibleForCtaExperiment(request: Request, response: Response, url: URL, env: CtaExperimentEnv): boolean {
+function isBaseHtmlEligible(request: Request, response: Response, url: URL, env: CtaExperimentEnv): boolean {
   if (env.CTA_EXP_DISABLED === '1' || env.CTA_EXP_DISABLED === 'true') return false
   if (request.method !== 'GET') return false
+  // Only rewrite complete 200 HTML responses; never tag 304 Not Modified or error/redirect responses.
+  if (response.status !== 200) return false
   if (!response.headers.get('content-type')?.includes('text/html')) return false
   // Never alter HTML fetched by the translation Worker into the shared R2 translation cache.
   if (request.headers.has('X-Capgo-Translation-Origin')) return false
   // Keep localized pages in their translated language; run CTA copy variants on English routes only.
-  if (splitLocalePath(url.pathname).localePrefix !== '') return false
-  // Paid-ad visitors keep their exact legal/card-required offer copy untouched.
-  return !hasPaidAdOffer(url, request.headers.get('cookie'))
+  return splitLocalePath(url.pathname).localePrefix === ''
 }
 
 function visitorCookieHeader(visitorId: string, url: URL): string {
   const secure = url.protocol === 'https:' ? '; Secure' : ''
   // Intentionally non-HttpOnly so client-side conversionExperiments.ts shares the exact same visitor id.
   return `${EXP_VISITOR_STORAGE_KEY}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
+}
+
+function exclusionCookieHeader(url: URL): string {
+  const secure = url.protocol === 'https:' ? '; Secure' : ''
+  return `${EXCLUSION_COOKIE_NAME}=1; Path=/; Max-Age=${EXCLUSION_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
+}
+
+function persistPaidExclusion(response: Response, url: URL): Response {
+  const headers = new Headers(response.headers)
+  headers.append('Set-Cookie', exclusionCookieHeader(url))
+  headers.set('Cache-Control', 'private, no-store')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
 async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string): Promise<CtaRoundConfig | null> {
@@ -106,7 +128,7 @@ async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string):
   const flag = json?.flags?.[CTA_EXP_REMOTE_CONFIG_KEY]
   if (!flag) return null
   if (flag.enabled === false) {
-    return { ...DEFAULT_CTA_ROUND_CONFIG, enabled: false }
+    return DISABLED_CTA_CONFIG
   }
   return parseCtaRoundConfig(flag.metadata?.payload)
 }
@@ -146,7 +168,7 @@ async function writeFailureFallback(cache: Cache | undefined, freshKey: Request)
   try {
     await cache.put(
       freshKey,
-      new Response(JSON.stringify(DEFAULT_CTA_ROUND_CONFIG), {
+      new Response(JSON.stringify(DISABLED_CTA_CONFIG), {
         headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CONFIG_FAILURE_FALLBACK_TTL_SECONDS}` },
       }),
     )
@@ -175,11 +197,11 @@ async function resolveRemoteRefresh(
       return staleConfig
     }
     await writeFailureFallback(cache, freshKey)
-    return DEFAULT_CTA_ROUND_CONFIG
+    return DISABLED_CTA_CONFIG
   } catch {
     if (staleConfig) return staleConfig
     await writeFailureFallback(cache, freshKey)
-    return DEFAULT_CTA_ROUND_CONFIG
+    return DISABLED_CTA_CONFIG
   }
 }
 
@@ -192,7 +214,7 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
 
   const staleConfig = await readCachedConfig(cache, staleKey)
   if (!staleConfig && Date.now() < coldFailureBackoffUntilMs) {
-    return DEFAULT_CTA_ROUND_CONFIG
+    return DISABLED_CTA_CONFIG
   }
 
   const refresh = () => {
@@ -262,7 +284,16 @@ export async function withCtaExperiment(
   options?: { fetchImpl?: typeof fetch; cache?: Cache | null; configOverride?: CtaRoundConfig },
 ): Promise<Response> {
   const url = new URL(request.url)
-  if (!isEligibleForCtaExperiment(request, response, url, env)) return response
+  if (!isBaseHtmlEligible(request, response, url, env)) return response
+
+  const cookieHeader = request.headers.get('cookie')
+  const queryPaid = hasQueryPaidOffer(url)
+  const cookiePaid = hasCookiePaidOffer(cookieHeader)
+  if (queryPaid) {
+    // Persist exclusion across subsequent navigations (including ?offer=trial_card before Attribution persists it).
+    return cookiePaid ? response : persistPaidExclusion(response, url)
+  }
+  if (cookiePaid) return response
 
   const cache = resolveCache(options?.cache)
   const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID
@@ -270,7 +301,7 @@ export async function withCtaExperiment(
   if (!config.enabled) return response
 
   const overrideVariant = findCtaVariant(config, url.searchParams.get('cta_override'))
-  const existingVidRaw = readCookie(request.headers.get('cookie'), EXP_VISITOR_STORAGE_KEY)
+  const existingVidRaw = readCookie(cookieHeader, EXP_VISITOR_STORAGE_KEY)
   const existingVid = existingVidRaw && SAFE_VID.test(existingVidRaw) ? existingVidRaw : undefined
   const visitorId = existingVid ?? crypto.randomUUID()
   const variant = overrideVariant ?? pickCtaVariant(visitorId, config)

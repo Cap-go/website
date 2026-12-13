@@ -151,33 +151,41 @@
         } catch {}
         if (!exposed) ph.capture('$feature_flag_called', { $feature_flag: flag, $feature_flag_response: variant })
       }
-      // CTA evolutionary registration experiment: edge Worker tags organic English HTML pages.
-      const ctaRound = read('capgo-cta-round')
-      const ctaVariant = read('capgo-cta-variant')
-      const hasPaidOffer = document.documentElement?.hasAttribute?.('data-offer')
-      if (ctaRound && ctaVariant && !hasPaidOffer) {
-        ph.register({
-          '$feature/cta_reg_experiment': ctaVariant,
-          cta_exp_round: ctaRound,
-          cta_exp_variant: ctaVariant,
-        })
-        const ctaExposedKey = 'capgo_cta_exposed:' + ctaRound + ':' + ctaVariant
-        let ctaExposed = false
-        try {
-          ctaExposed = sessionStorage.getItem(ctaExposedKey) === '1'
-          sessionStorage.setItem(ctaExposedKey, '1')
-        } catch {}
-        if (!ctaExposed) {
-          ph.capture('$feature_flag_called', {
-            $feature_flag: 'cta_reg_experiment',
-            $feature_flag_response: ctaVariant,
-            cta_exp_round: ctaRound,
-          })
-        }
-      }
       ph.capture('$pageview')
     },
   })
   // The stub can replay a queued signup before the loaded callback captures the pageview.
   posthog.unregister(retiredPasswordFlag)
+  // Register or clear CTA experiment properties synchronously on the stub so fast signups on slow connections
+  // always replay CTA super-properties and exposure before queued user_signed_up events.
+  ;(function () {
+    const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
+    const ctaRound = readMeta('capgo-cta-round')
+    const ctaVariant = readMeta('capgo-cta-variant')
+    const hasPaidOffer = document.documentElement?.hasAttribute?.('data-offer')
+    if (ctaRound && ctaVariant && !hasPaidOffer) {
+      posthog.register({
+        '$feature/cta_reg_experiment': ctaVariant,
+        cta_exp_round: ctaRound,
+        cta_exp_variant: ctaVariant,
+      })
+      const ctaExposedKey = 'capgo_cta_exposed:' + ctaRound + ':' + ctaVariant
+      let ctaExposed = false
+      try {
+        ctaExposed = sessionStorage.getItem(ctaExposedKey) === '1'
+        sessionStorage.setItem(ctaExposedKey, '1')
+      } catch {}
+      if (!ctaExposed) {
+        posthog.capture('$feature_flag_called', {
+          $feature_flag: 'cta_reg_experiment',
+          $feature_flag_response: ctaVariant,
+          cta_exp_round: ctaRound,
+        })
+      }
+    } else {
+      posthog.unregister('$feature/cta_reg_experiment')
+      posthog.unregister('cta_exp_round')
+      posthog.unregister('cta_exp_variant')
+    }
+  })()
 </script>

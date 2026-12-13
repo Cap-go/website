@@ -3,16 +3,18 @@ import { EXP_VISITOR_STORAGE_KEY } from '../lib/conversionExperiments'
 import { DEFAULT_CTA_ROUND_CONFIG, type CtaRoundConfig } from '../lib/ctaExperimentConfig'
 import { resetCtaConfigBackoffForTests, withCtaExperiment } from './cta-experiment'
 
-const sampleHtml = () =>
+const sampleHtml = (status = 200) =>
   new Response(
-    `<!doctype html><html lang="en"><head><title>Capgo</title></head><body>
+    status === 304
+      ? null
+      : `<!doctype html><html lang="en"><head><title>Capgo</title></head><body>
       <a data-cta-exp-button="nav" href="/register/"><span data-cta-exp-slot="nav-primary">Start for free</span></a>
       <a data-cta-exp-button="signup" href="/register/"><span data-trial-copy><span data-cta-exp-slot="signup-primary">Get started for free</span></span><span data-direct-copy>Start shipping now</span></a>
       <p><span data-trial-copy><span data-cta-exp-slot="signup-note">14-day free trial. No credit card required</span></span></p>
       <a data-cta-exp-button="pricing" href="/register/"><span data-cta-exp-slot="pricing-primary">Start 14-day free trial</span></a>
       <button type="submit"><span data-cta-exp-slot="register-submit">Create account</span></button>
     </body></html>`,
-    { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+    { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   )
 
 describe('withCtaExperiment', () => {
@@ -83,23 +85,21 @@ describe('withCtaExperiment', () => {
     expect(repeat.headers.get('X-Capgo-Cta-Variant')).toBe(existing.headers.get('X-Capgo-Cta-Variant'))
   })
 
-  test('skips paid-ad visitors (URL, cookie, /why/), localized routes, translation origin, and disabled config', async () => {
-    const cases = [
-      new Request('https://capgo.app/?offer=direct'),
-      new Request('https://capgo.app/?offer=trial_card'),
-      new Request('https://capgo.app/why/live-updates/'),
+  test('skips paid-ad cookies, localized routes, translation origin, 304 responses, and disabled config', async () => {
+    const passThroughCases = [
       new Request('https://capgo.app/', {
         headers: { cookie: `capgo_attribution=${encodeURIComponent(JSON.stringify({ offer: 'direct' }))}` },
       }),
       new Request('https://capgo.app/', {
         headers: { cookie: `capgo_attribution=${encodeURIComponent(JSON.stringify({ offer: 'trial_card' }))}` },
       }),
+      new Request('https://capgo.app/pricing/', { headers: { cookie: 'capgo_cta_excl=1' } }),
       new Request('https://capgo.app/fr/'),
       new Request('https://capgo.app/zh/tools/ios-certificate-generator/'),
       new Request('https://capgo.app/', { headers: { 'X-Capgo-Translation-Origin': 'english' } }),
     ]
 
-    for (const req of cases) {
+    for (const req of passThroughCases) {
       const orig = sampleHtml()
       const res = await withCtaExperiment(req, orig, {}, undefined, {
         cache: null,
@@ -107,6 +107,14 @@ describe('withCtaExperiment', () => {
       })
       expect(res).toBe(orig)
     }
+
+    const notModified = sampleHtml(304)
+    expect(
+      await withCtaExperiment(new Request('https://capgo.app/'), notModified, {}, undefined, {
+        cache: null,
+        configOverride: DEFAULT_CTA_ROUND_CONFIG,
+      }),
+    ).toBe(notModified)
 
     const disabledConfig: CtaRoundConfig = { ...DEFAULT_CTA_ROUND_CONFIG, enabled: false }
     const orig = sampleHtml()
@@ -118,7 +126,20 @@ describe('withCtaExperiment', () => {
     ).toBe(orig)
   })
 
-  test('fetches remote PostHog config and falls back safely when PostHog fails', async () => {
+  test('persists exclusion cookie for ?offer=trial_card, ?offer=direct, and /why/ across subsequent pages', async () => {
+    for (const url of ['https://capgo.app/?offer=trial_card', 'https://capgo.app/?offer=direct', 'https://capgo.app/why/live-updates/']) {
+      const res = await withCtaExperiment(new Request(url), sampleHtml(), {}, undefined, {
+        cache: null,
+        configOverride: DEFAULT_CTA_ROUND_CONFIG,
+      })
+      expect(res.headers.get('X-Capgo-Cta-Variant')).toBeNull()
+      expect(res.headers.get('Set-Cookie')).toContain('capgo_cta_excl=1;')
+      expect(res.headers.get('Cache-Control')).toBe('private, no-store')
+      expect(await res.text()).not.toContain('capgo-cta-variant')
+    }
+  })
+
+  test('fetches remote PostHog config, respects remote kill switch, and fails closed with backoff on cold failure', async () => {
     const remoteConfig: CtaRoundConfig = {
       enabled: true,
       roundId: 'r2',
@@ -140,6 +161,7 @@ describe('withCtaExperiment', () => {
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       )) as unknown as typeof fetch
 
+    resetCtaConfigBackoffForTests()
     const res = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v09'), sampleHtml(), {}, undefined, {
       cache: null,
       fetchImpl: okFetch,
@@ -148,6 +170,25 @@ describe('withCtaExperiment', () => {
     expect(res.headers.get('X-Capgo-Cta-Variant')).toBe('v09')
     expect(await res.text()).toContain('Launch live updates free')
 
+    // Remote kill switch disables the experiment cleanly
+    const killFetch = (async () =>
+      new Response(
+        JSON.stringify({
+          flags: {
+            cta_reg_evolution_config: { enabled: false, metadata: { payload: null } },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )) as unknown as typeof fetch
+    const origKill = sampleHtml()
+    expect(
+      await withCtaExperiment(new Request('https://capgo.app/?cta_override=v09'), origKill, {}, undefined, {
+        cache: null,
+        fetchImpl: killFetch,
+      }),
+    ).toBe(origKill)
+
+    // Cold-cache fetch failure fails closed (untouched control) and backs off subsequent requests
     let failCalls = 0
     const failingFetch = (async () => {
       failCalls++
@@ -155,20 +196,22 @@ describe('withCtaExperiment', () => {
     }) as unknown as typeof fetch
 
     resetCtaConfigBackoffForTests()
-    const fallback = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v01'), sampleHtml(), {}, undefined, {
-      cache: null,
-      fetchImpl: failingFetch,
-    })
-    expect(fallback.headers.get('X-Capgo-Cta-Round')).toBe('r1')
-    expect(fallback.headers.get('X-Capgo-Cta-Variant')).toBe('v01')
+    const origFail1 = sampleHtml()
+    expect(
+      await withCtaExperiment(new Request('https://capgo.app/?cta_override=v01'), origFail1, {}, undefined, {
+        cache: null,
+        fetchImpl: failingFetch,
+      }),
+    ).toBe(origFail1)
     expect(failCalls).toBe(1)
 
-    // Subsequent request during cold-failure backoff reuses fallback immediately without re-hitting upstream.
-    const backedOff = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v02'), sampleHtml(), {}, undefined, {
-      cache: null,
-      fetchImpl: failingFetch,
-    })
-    expect(backedOff.headers.get('X-Capgo-Cta-Variant')).toBe('v02')
+    const origFail2 = sampleHtml()
+    expect(
+      await withCtaExperiment(new Request('https://capgo.app/?cta_override=v02'), origFail2, {}, undefined, {
+        cache: null,
+        fetchImpl: failingFetch,
+      }),
+    ).toBe(origFail2)
     expect(failCalls).toBe(1)
     resetCtaConfigBackoffForTests()
   })

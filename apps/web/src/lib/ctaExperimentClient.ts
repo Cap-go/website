@@ -46,16 +46,43 @@ function persistCtaExposure(roundId: string, variantId: string): void {
   }
 }
 
-export function initCtaExperimentClient(): void {
+export function clearCtaExposure(): void {
+  try {
+    const current = readExposedExperimentsMap()
+    if (!current.cta) return
+    delete current.cta
+    if (Object.keys(current).length === 0) {
+      window.localStorage?.removeItem(EXP_EXPOSED_STORAGE_KEY)
+    } else {
+      window.localStorage?.setItem(EXP_EXPOSED_STORAGE_KEY, JSON.stringify(current))
+    }
+  } catch {
+    // Storage unavailable (private browsing / sandbox)
+  }
+}
+
+export function extractVisibleCtaText(button: HTMLElement): string | undefined {
+  const slotText = button.querySelector('[data-cta-exp-slot]')?.textContent?.trim()
+  if (slotText) return slotText.slice(0, 80)
+  const trialText = button.querySelector('[data-trial-copy]')?.textContent?.trim()
+  if (trialText) return trialText.slice(0, 80)
+  const fallback = button.textContent?.trim()
+  return fallback ? fallback.slice(0, 80) : undefined
+}
+
+export function initCtaExperimentClient(isDev = import.meta.env.DEV): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
-  // Never run for paid-ad direct / trial_card visitors.
-  if (document.documentElement.dataset.offer) return
+  // Never attribute or run for paid-ad direct / trial_card visitors; clear any prior organic CTA exposure.
+  if (document.documentElement.dataset.offer) {
+    clearCtaExposure()
+    return
+  }
 
   let roundId = readMeta(CTA_EXP_ROUND_META)
   let variantId = readMeta(CTA_EXP_VARIANT_META)
 
   // Local Astro dev fallback only: production overrides stay strictly in the Worker after eligibility/enabled checks.
-  if (import.meta.env.DEV && (!roundId || !variantId)) {
+  if (isDev && (!roundId || !variantId)) {
     try {
       const override = new URLSearchParams(window.location.search).get('cta_override')
       const localVariant = findCtaVariant(DEFAULT_CTA_ROUND_CONFIG, override)
@@ -69,7 +96,10 @@ export function initCtaExperimentClient(): void {
     }
   }
 
-  if (!isValidCtaRoundId(roundId) || !isValidCtaVariantId(variantId)) return
+  if (!isValidCtaRoundId(roundId) || !isValidCtaVariantId(variantId)) {
+    clearCtaExposure()
+    return
+  }
 
   persistCtaExposure(roundId, variantId)
 
@@ -90,7 +120,7 @@ export function initCtaExperimentClient(): void {
           cta_exp_variant: activeVariant,
           cta_slot: button.dataset.ctaExpButton ?? 'unknown',
           cta_id: button.id || undefined,
-          cta_text: button.textContent?.trim().slice(0, 80) || undefined,
+          cta_text: extractVisibleCtaText(button),
           page_path: window.location.pathname,
         })
       } catch {
