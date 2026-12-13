@@ -308,6 +308,15 @@ function isCapgoMarketingHost(hostname: string): boolean {
   return hostname === 'capgo.app' || hostname === 'www.capgo.app' || hostname === 'localhost' || hostname.endsWith('.localhost')
 }
 
+export function isRegistrationLink(href: string): boolean {
+  try {
+    const url = new URL(href, 'https://capgo.app/')
+    return ['https:', 'http:'].includes(url.protocol) && isCapgoMarketingHost(url.hostname) && /\/register\/?$/.test(url.pathname)
+  } catch {
+    return false
+  }
+}
+
 export function isRegisterOrConsoleLink(href: string, baseUrl = 'https://capgo.app/'): boolean {
   if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
     return false
