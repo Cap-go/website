@@ -132,7 +132,7 @@ export const GET: APIRoute = async () => {
     '- Usage above a plan allowance is billed with the pay-as-you-go tiers below, or you can move to a bigger plan.',
     `- Enterprise (SSO, 99.9% Uptime SLA, SOC 2 Type II, ISO 27001, self-hosting options, dedicated Slack/Teams channel, custom limits): talk to the team at https://book.capgo.app/enterprise-inquiry/ or see ${baseUrl}/enterprise/`,
     '- Support tiers: Solo includes Community support (Discord); Maker includes Discord & email support; Team includes Priority email & Discord support; Enterprise includes a dedicated Slack or Teams channel.',
-    '- Billing options: All major cards are accepted on monthly and yearly plans; annual bank transfer via Stripe is available on all yearly plans; procurement, POs, and custom invoicing are included in Enterprise and available as an optional Procurement add-on on other plans.',
+    '- Billing options: All major cards are accepted on monthly and yearly plans; bank transfer via Stripe is available on yearly plans billed in EUR, GBP, JPY, MXN, or USD; procurement, POs, and custom invoicing are included in Enterprise and available as an optional Procurement add-on on other plans.',
     '',
     '## Plans',
     '',

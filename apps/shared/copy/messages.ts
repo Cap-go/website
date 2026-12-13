@@ -454,7 +454,7 @@ const messages = {
   signup_cta_lead_security_fixes: 'Ship your next security fix to every user the same day.',
   access_maintain_enterprise_plugins: 'Access and maintain our enterprise-grade Capacitor plugins with priority support and dedicated maintenance.',
   ach_available_for_enterprise_annual_payments:
-    'Annual bank transfer (ACH, SEPA, or wire via Stripe) is available on all yearly plans (Solo, Maker, Team, and Enterprise). Procurement workflows, purchase orders, and custom invoicing are included in Enterprise and available via the Procurement add-on on all plans.',
+    'All yearly plans support bank transfers via Stripe when billed in EUR, GBP, JPY, MXN, or USD. Available transfer methods, such as ACH, SEPA, or wire, depend on the currency. Procurement workflows, purchase orders, and custom invoicing are included in Enterprise and available via the Procurement add-on on all plans.',
   active_users_up_to_date: 'of active users receive updates within 24 hours',
   actual_availability: 'Actual Availability',
   actual_availability_desc: '"Actual Availability" means Scheduled Availability less Unscheduled Downtime.',
@@ -6705,7 +6705,7 @@ const messages = {
   what_happens_if_i_reach_the_storage_limit_answer:
     "You'll receive email notifications at 50%, 70%, 90%, and 100% of the storage GB-hours your plan includes for the billing cycle. When you reach the limit, you won't be able to upload new bundles until the end of your billing cycle, you upgrade your plan, or you purchase credits to cover the additional usage. GB-hours only grow during a cycle: deleting bundles stops them from adding more hours, but it does not lower the hours already used. Existing updates will continue to work normally.",
   what_payment_methods_answer:
-    'We accept all major credit and debit cards (Visa, Mastercard, American Express, Discover) on monthly and annual plans, plus bank transfer via Stripe on all yearly plans. Enterprise includes procurement and custom invoicing, which are also available via the Procurement add-on on other plans. All payments are processed securely through Stripe.',
+    'We accept all major credit and debit cards (Visa, Mastercard, American Express, Discover) on monthly and annual plans. You can also pay by bank transfer on yearly plans billed in EUR, GBP, JPY, MXN, or USD. Enterprise includes procurement and custom invoicing, which are also available via the Procurement add-on on other plans. All payments are processed securely through Stripe.',
   what_payment_methods_do_you_accept: 'What payment methods do you accept?',
   when_developing_a_capacitorjs_app_as_a_beginner_it_s_good_to_have_an_experienced_consultant_by_your_side:
     "When developing a CapacitorJS app as a beginner, it's good to have an experienced consultant by your side.",

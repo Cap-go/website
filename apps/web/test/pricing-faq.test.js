@@ -96,7 +96,7 @@ test('pricing copy never advertises a money-back guarantee and aligns support, S
   // Uptime SLA is Enterprise-only and Billing rows match payment & procurement FAQs
   expect(comparePlans).toContain("value: (plan: Database['public']['Tables']['plans']['Row']) => (plan.name === 'Enterprise' ? '99.9%' : false)")
   expect(comparePlans).toContain("value: () => 'All major cards'")
-  expect(comparePlans).toContain("value: () => 'Available on yearly plans'")
+  expect(comparePlans).toContain("value: () => 'EUR, GBP, JPY, MXN, or USD'")
   expect(comparePlans).toContain("value: (plan: Database['public']['Tables']['plans']['Row']) => (plan.name === 'Enterprise' ? 'Included' : 'Optional add-on')")
 
   // SLA, Support Policy, Return/Refund Policy, PricingExplainer, register, and pricing.md stay aligned
@@ -131,4 +131,13 @@ test('solo pricing distinguishes standard signup from paid-ad trials throughout 
     expect(solo).toContain(`<OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.${key}({}, { locale })}</OfferText>`)
   }
   expect(messages).toMatch(/solutions_solo_faq1_a: .*Standard signups.*without a card.*Paid-ad offers require a card.*unless you cancel/)
+})
+
+test('both bank transfer answers specify yearly billing and supported currencies', () => {
+  const items = buildPricingFaqSections('en', testUrls).flatMap(section => section.items)
+  for (const id of ['faq-annual-ach', 'faq-payment-methods']) {
+    const answer = items.find(item => item.id === id)?.answer
+    expect(answer).toContain('yearly plans')
+    expect(answer).toContain('EUR, GBP, JPY, MXN, or USD')
+  }
 })
