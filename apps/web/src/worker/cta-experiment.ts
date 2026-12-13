@@ -122,10 +122,17 @@ async function fetchRemoteCtaConfig(fetchImpl: typeof fetch, projectId: string):
   })
   if (!response.ok) return null
   const json = (await response.json()) as {
-    flags?: Record<string, { enabled?: boolean; metadata?: { payload?: unknown } }>
+    flags?: Record<string, { enabled?: boolean; failed?: boolean; metadata?: { payload?: unknown } }>
+    errorsWhileComputingFlags?: boolean
+    quotaLimited?: unknown
   }
   if (!json || typeof json !== 'object' || !json.flags || typeof json.flags !== 'object') return null
   const flag = json.flags[CTA_EXP_REMOTE_CONFIG_KEY]
+  const quotaLimited = Array.isArray(json.quotaLimited) && json.quotaLimited.includes('feature_flags')
+  // Treat PostHog quota limits or failed flag evaluation as transient unavailability, not an intentional disable.
+  if (quotaLimited || flag?.failed === true || (!flag && json.errorsWhileComputingFlags === true)) {
+    return null
+  }
   // A missing or disabled flag in a valid PostHog response explicitly turns the experiment off.
   if (!flag || flag.enabled === false) {
     return DISABLED_CTA_CONFIG

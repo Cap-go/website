@@ -267,6 +267,21 @@ describe('withCtaExperiment', () => {
     expect(resFail2.headers.get('Cache-Control')).toBe('private, no-store')
     expect(await resFail2.text()).toContain('<meta name="capgo-cta-status" content="unavailable">')
     expect(failCalls).toBe(1)
+
+    // PostHog 200 quota-limited or failed-evaluation responses are treated as transient unavailability, not disabled.
+    for (const payload of [
+      { flags: {}, quotaLimited: ['feature_flags'] },
+      { flags: { cta_reg_evolution_config: { enabled: false, failed: true } }, errorsWhileComputingFlags: true },
+    ]) {
+      resetCtaConfigBackoffForTests()
+      const degradedFetch = (async () => new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': 'application/json' } })) as unknown as typeof fetch
+      const degradedRes = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v03'), sampleHtml(), {}, undefined, {
+        cache: null,
+        fetchImpl: degradedFetch,
+      })
+      expect(degradedRes.headers.get('X-Capgo-Cta-Variant')).toBeNull()
+      expect(await degradedRes.text()).toContain('<meta name="capgo-cta-status" content="unavailable">')
+    }
     resetCtaConfigBackoffForTests()
   })
 
