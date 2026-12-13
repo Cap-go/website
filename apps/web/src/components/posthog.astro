@@ -44,6 +44,29 @@
       (e.__SV = 1))
   })(document, window.posthog || [])
   const retiredPasswordFlag = '$feature/reg_password_instant_assist'
+  const syncCtaExperimentProps = function (client) {
+    const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
+    const ctaRound = readMeta('capgo-cta-round')
+    const ctaVariant = readMeta('capgo-cta-variant')
+    const hasPaidOffer = document.documentElement?.hasAttribute?.('data-offer')
+    if (ctaRound && ctaVariant && !hasPaidOffer) {
+      client.register({
+        '$feature/cta_reg_experiment': ctaVariant,
+        cta_exp_round: ctaRound,
+        cta_exp_variant: ctaVariant,
+      })
+      return { ctaRound: ctaRound, ctaVariant: ctaVariant }
+    }
+    // Preserve prior organic CTA super-properties during a transient Worker config outage;
+    // still clear them immediately for paid offers or when the experiment is genuinely disabled.
+    if (!hasPaidOffer && readMeta('capgo-cta-status') === 'unavailable') {
+      return null
+    }
+    client.unregister('$feature/cta_reg_experiment')
+    client.unregister('cta_exp_round')
+    client.unregister('cta_exp_variant')
+    return null
+  }
   posthog.init('phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce', {
     // PostHog managed reverse proxy (EU) on our own domain, see docs/posthog-proxy-setup.md
     api_host: 'https://psthg.capgo.app',
@@ -151,9 +174,31 @@
         } catch {}
         if (!exposed) ph.capture('$feature_flag_called', { $feature_flag: flag, $feature_flag_response: variant })
       }
+      // Capture CTA exposure inside loaded() on the real SDK before $pageview and stub queue replay,
+      // and commit session deduplication strictly after ph.capture('$feature_flag_called') executes.
+      const ctaState = syncCtaExperimentProps(ph)
+      if (ctaState) {
+        const ctaExposedKey = 'capgo_cta_exposed:' + ctaState.ctaRound + ':' + ctaState.ctaVariant
+        let ctaExposed = false
+        try {
+          ctaExposed = sessionStorage.getItem(ctaExposedKey) === '1'
+        } catch {}
+        if (!ctaExposed) {
+          ph.capture('$feature_flag_called', {
+            $feature_flag: 'cta_reg_experiment',
+            $feature_flag_response: ctaState.ctaVariant,
+            cta_exp_round: ctaState.ctaRound,
+          })
+          try {
+            sessionStorage.setItem(ctaExposedKey, '1')
+          } catch {}
+        }
+      }
       ph.capture('$pageview')
     },
   })
-  // The stub can replay a queued signup before the loaded callback captures the pageview.
+  // Keep retired-flag cleanup and CTA super-property sync on the stub as well so queued
+  // signups carry up-to-date properties regardless of SDK loaded/replay ordering.
   posthog.unregister(retiredPasswordFlag)
+  syncCtaExperimentProps(posthog)
 </script>

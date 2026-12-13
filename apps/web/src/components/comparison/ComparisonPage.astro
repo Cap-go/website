@@ -154,7 +154,9 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
               </a>
             </div>
             <p id="compare-hero-trial-note" class="hero-cta-note">
-              <OfferText direct={directNote}>{trialNote}</OfferText>
+              <OfferText direct={directNote}>
+                <span data-cta-exp-slot="signup-note">{trialNote}</span>
+              </OfferText>
             </p>
           </>
         ) : (

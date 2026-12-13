@@ -117,8 +117,13 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
     href={href}
     target={isExternal ? '_blank' : undefined}
     rel={isExternal ? 'noopener noreferrer' : undefined}
+    data-cta-exp-button={!chosen?.label && href === register ? 'blog-top' : undefined}
     class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400"
   >
-    {chosen?.label ?? m.solutions_start_free_trial({}, { locale })}
+    {chosen?.label ?? (
+      <span data-cta-exp-slot="signup-primary" data-cta-exp-default={m.solutions_start_free_trial({}, { locale })}>
+        {m.solutions_start_free_trial({}, { locale })}
+      </span>
+    )}
   </a>
 </aside>

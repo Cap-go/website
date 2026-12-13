@@ -20,6 +20,9 @@ const navCtaHref = isEnterprisePage ? 'https://book.capgo.app/enterprise-inquiry
 const navCtaTarget = isEnterprisePage ? '_blank' : undefined
 const navCtaRel = isEnterprisePage ? 'noopener noreferrer' : undefined
 const navCtaLabel = isEnterprisePage ? m.enterprise_talk_to_team({}, { locale }) : m.nav_cta_start_free({}, { locale })
+const navCtaExpButton = isEnterprisePage ? undefined : 'nav'
+const ctaSlot = isEnterprisePage ? undefined : 'nav-primary'
+const ctaDef = ctaSlot ? navCtaLabel : undefined
 const brandLogoSvgUrl = '/brand/capgo-lockup-white-transparent.svg'
 const brandLogoPngUrl = '/brand/capgo-lockup-white-transparent.png'
 
@@ -342,15 +345,18 @@ const mobileLinks = [
         {!isRegisterPage && (
           <a
             data-guest-auth-link
+            data-cta-exp-button={navCtaExpButton}
+            aria-label={isEnterprisePage ? navCtaLabel : undefined}
+            class="font-pj flex h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-gray-950 shadow-lg shadow-black/30 transition-colors hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:outline-none"
             href={navCtaHref}
             target={navCtaTarget}
             rel={navCtaRel}
-            aria-label={isEnterprisePage ? navCtaLabel : undefined}
-            class="font-pj flex h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-gray-950 shadow-lg shadow-black/30 transition-colors hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:outline-none"
             role="button"
           >
             {isEnterprisePage && <TeamAvatars loading={false} />}
-            {navCtaLabel}
+            <span data-cta-exp-slot={ctaSlot} data-cta-exp-default={ctaDef}>
+              {navCtaLabel}
+            </span>
           </a>
         )}
         <a
@@ -494,13 +500,16 @@ const mobileLinks = [
           {!isRegisterPage && (
             <a
               data-guest-auth-link
+              data-cta-exp-button={navCtaExpButton}
               href={navCtaHref}
               target={navCtaTarget}
               rel={navCtaRel}
               class="font-pj flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-[15px] font-semibold text-gray-950 transition-colors hover:bg-slate-200"
             >
               {isEnterprisePage && <TeamAvatars loading={false} />}
-              {navCtaLabel}
+              <span data-cta-exp-slot={ctaSlot} data-cta-exp-default={ctaDef}>
+                {navCtaLabel}
+              </span>
             </a>
           )}
           <a

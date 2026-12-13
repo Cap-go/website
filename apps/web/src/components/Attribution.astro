@@ -103,7 +103,12 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       var params = new URLSearchParams(location.search)
       var urlOffer = isRecognisedOffer(params.get(offerParam))
       var isWhyLanding = path.indexOf('/why/') === 0
-      if (urlOffer || isWhyLanding) markDirectOffer()
+      if (urlOffer || isWhyLanding) {
+        markDirectOffer()
+        // Persist CTA experiment exclusion for paid-ad offers even on localized pages served by the translation Worker cache.
+        var exclSecure = location.protocol === 'https:' ? '; secure' : ''
+        document.cookie = 'capgo_cta_excl=1; path=/; max-age=2592000; samesite=lax' + exclSecure
+      }
       var incoming = {
         first_touch_type: classifyTouchType(path),
         first_touch_path: path,
