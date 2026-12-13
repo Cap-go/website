@@ -576,6 +576,8 @@ const messages = {
     'Yes. Capgo Builder builds and signs iOS and Android binaries in the cloud, with live build logs. Trigger it from the CLI or from your existing CI; Capgo does not replace your CI/CD pipeline.',
   appflow_faq_a3:
     'Appflow Live Updates started at $499/month and is no longer sold to new customers. Capgo starts at $12/month billed yearly ($14 billed monthly), with a 14-day free trial and no credit card required.',
+  appflow_faq_a3_direct:
+    'Appflow Live Updates started at $499/month and is no longer sold to new customers. Capgo starts at $12/month billed yearly ($14 billed monthly), with a 14-day free trial (credit card required, $0 today).',
   appflow_faq_a4: 'Capgo delivers 1B+ updates per month to 90M+ devices. Live status and incident history are public at status.capgo.app.',
   appflow_faq_q1: 'Do I need to change my CI/CD setup?',
   appflow_faq_q2: 'What about native builds?',
@@ -1047,6 +1049,7 @@ const messages = {
     'Updater plugin and Capgo plugins are free under MPL-2.0. Backend source is on GitHub under AGPL-3.0. Run your own update server, or use licensed self-hosting on Enterprise.',
   compare_capgo_ota: 'Ships JavaScript, HTML, CSS, and asset changes without waiting for store review, with delta downloads and end-to-end encryption. 1B+ updates per month.',
   compare_capgo_pricing: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial, no credit card required. No free plan.',
+  compare_capgo_pricing_direct: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial (credit card required, $0 today). No free plan.',
   compare_capgo_rollback:
     'Dynamic channels, device and channel overrides, progressive rollouts, automatic rollback when a bundle fails to start, and one-click revert to a previous bundle.',
   compare_capgo_support: 'Discord and email with the engineers who build Capgo. Priority plugin fixes on any plan, and Premium Support for production deadlines.',
@@ -4222,6 +4225,8 @@ const messages = {
   solutions_beta_testing_compare_upload_capgo: 'Upload a bundle with the CLI. Testers get it on the next update check',
   solutions_beta_testing_compare_upload_tf: 'Build, sign, upload, and wait for store processing',
   solutions_beta_testing_cta_subtitle: 'Create a channel testers can join, add the switch, and send your first bundle during the 14-day free trial. No credit card needed.',
+  solutions_beta_testing_cta_subtitle_direct:
+    'Create a channel testers can join, add the switch, and send your first bundle during the 14-day free trial (credit card required, $0 today).',
   solutions_beta_testing_cta_title: 'Set up a beta channel on your own app',
   solutions_beta_testing_description:
     'Send JavaScript changes to Capacitor beta testers through a channel. Testers opt in from the app, QR previews share a build, and native changes still use TestFlight.',
@@ -4644,6 +4649,7 @@ const messages = {
   solutions_cordova_to_capacitor_benefits_subtitle: 'Use only what you need. The plugins are free, the platform has a 14-day trial, and our team can run the migration.',
   solutions_cordova_to_capacitor_benefits_title: 'Plugins, builds, and live updates for the new stack',
   solutions_cordova_to_capacitor_cta_note: '14-day free trial, no credit card. Capgo plugins are free under MPL-2.0.',
+  solutions_cordova_to_capacitor_cta_note_direct: '14-day free trial, credit card required ($0 today). Capgo plugins are free under MPL-2.0.',
   solutions_cordova_to_capacitor_cta_subtitle: 'Try Capgo live updates and Capgo Build on your app, or book a call to scope a migration with our team.',
   solutions_cordova_to_capacitor_cta_title: 'Plan your move off Cordova',
   solutions_cordova_to_capacitor_deliverable1: 'Capacitor iOS and Android projects in your repo that build in Xcode and Android Studio',
@@ -4901,6 +4907,7 @@ const messages = {
   solutions_direct_faq_desc: 'When to use them, how to set them up, and what they cost at launch.',
   solutions_direct_faq_title: 'Questions about direct updates',
   solutions_direct_final_cta_note: '14-day free trial. No credit card required.',
+  solutions_direct_final_cta_note_direct: '14-day free trial. Credit card required ($0 today).',
   solutions_direct_final_cta_subtitle: 'Try a direct update mode on a test build during the trial and measure the launch wait on your own app.',
   solutions_direct_final_cta_title: 'Put your next fix on the first screen',
   solutions_direct_how1_body: 'Install @capacitor/splash-screen, then set autoUpdate, autoSplashscreen, and launchAutoHide in capacitor.config.ts.',
@@ -5269,6 +5276,8 @@ const messages = {
   solutions_fintech_cert3_desc: 'Bundles are encrypted with your key before upload and verified on the device. Capgo, storage providers, and CDNs only see ciphertext.',
   solutions_fintech_cert3_title: 'End-to-end encryption',
   solutions_fintech_cta_note: '14-day free trial, no credit card. A second year of SOC 2 in 2026, ISO 27001 in 2026, and SSO come with the Enterprise plan.',
+  solutions_fintech_cta_note_direct:
+    '14-day free trial, credit card required ($0 today). A second year of SOC 2 in 2026, ISO 27001 in 2026, and SSO come with the Enterprise plan.',
   solutions_fintech_cta_subtitle: 'Set up encrypted bundles, a staging channel, and a progressive rollout on your own app during the trial.',
   solutions_fintech_cta_title: 'Give your security fixes a faster path',
   solutions_fintech_description:
@@ -5371,6 +5380,8 @@ const messages = {
   solutions_healthcare_commit_title: 'Link bundles to commits',
   solutions_healthcare_cta_note:
     '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
+  solutions_healthcare_cta_note_direct:
+    '14-day free trial, credit card required ($0 today). A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
   solutions_healthcare_cta_subtitle: 'Set up a staging channel, encrypted bundles, and the updater config your review needs on your own app during the trial.',
   solutions_healthcare_cta_title: 'Give patient app fixes a faster path',
   solutions_healthcare_description:
@@ -5596,6 +5607,7 @@ const messages = {
   solutions_pr_faq_desc: 'Straight answers for the people who set up CI and the people who review.',
   solutions_pr_faq_title: 'Questions teams ask about PR previews',
   solutions_pr_final_cta_note: '14-day free trial, no credit card. Native changes still need a new build.',
+  solutions_pr_final_cta_note_direct: '14-day free trial, credit card required ($0 today). Native changes still need a new build.',
   solutions_pr_final_cta_subtitle: 'Add the upload, QR, and cleanup steps to your CI and try them on your own app during the free trial.',
   solutions_pr_final_cta_title: 'Preview your next pull request on a phone',
   solutions_pr_how1_body:
@@ -7147,6 +7159,7 @@ const messages = {
   cli_v2_comp_try_l: 'Try before you pay',
   cli_v2_comp_try_capgo_hook: 'Yes.',
   cli_v2_comp_try_capgo: '14-day unlimited free trial. No credit card required.',
+  cli_v2_comp_try_capgo_direct: '14-day free trial. Credit card required ($0 today).',
   cli_v2_comp_try_diy: 'Cheap until you count the hours keeping scripts alive.',
   cli_v2_comp_try_capa: 'Tiered plans. Trials vary by vendor.',
   cli_v2_comp_callout: 'Capgo CLI keeps releases scriptable from laptop, CI, or an AI agent without living in a dashboard.',
@@ -7648,6 +7661,7 @@ const messages = {
   codepush_alt_faq_a3: 'No. Capgo is built for Capacitor, Ionic, Cordova, and Electron apps. React Native teams can use EAS Update instead.',
   codepush_alt_faq_q4: 'How much does Capgo cost?',
   codepush_alt_faq_a4: 'From $12/month billed yearly or $14 billed monthly, with a 14-day free trial and no credit card required.',
+  codepush_alt_faq_a4_direct: 'From $12/month billed yearly or $14 billed monthly, with a 14-day free trial (credit card required, $0 today).',
   voltbuilder_alt_faq_q1: 'Does VoltBuilder offer live updates?',
   voltbuilder_alt_faq_a1: 'No. VoltBuilder builds, signs, and uploads binaries. Every change still ships as a new store build.',
   voltbuilder_alt_faq_q2: 'Can I use VoltBuilder and Capgo together?',

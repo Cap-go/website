@@ -46,7 +46,7 @@ interface Props {
     steps: Array<{ title: string; html: string }>
     links: ComparisonLink[]
   }
-  faq?: Array<{ question: string; answer: string }>
+  faq?: Array<{ question: string; answer: string; answerDirect?: string }>
   /** Last content update, YYYY-MM-DD. Shown under the hero so readers and AI search can judge freshness. */
   updatedAt?: string
   testimonials: ProductTestimonial[]
@@ -100,8 +100,13 @@ const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
 const pathname = Astro.url.pathname
 const breadcrumbs = buildAlternativesPageBreadcrumbs(locale, baseUrl, competitor, pathname.replace(/^\//, ''))
 
-const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
-  { id: 'pricing', label: m.compare_row_pricing({}, { locale }), capgo: m.compare_capgo_pricing({}, { locale }) },
+const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string; capgoDirect?: string }> = [
+  {
+    id: 'pricing',
+    label: m.compare_row_pricing({}, { locale }),
+    capgo: m.compare_capgo_pricing({}, { locale }),
+    capgoDirect: m.compare_capgo_pricing_direct({}, { locale }),
+  },
   { id: 'ota', label: m.compare_row_ota({}, { locale }), capgo: m.compare_capgo_ota({}, { locale }) },
   { id: 'native_builds', label: m.compare_row_native_builds({}, { locale }), capgo: m.compare_capgo_native_builds({}, { locale }) },
   { id: 'frameworks', label: m.compare_row_frameworks({}, { locale }), capgo: m.compare_capgo_frameworks({}, { locale }) },
@@ -254,7 +259,12 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
                 <th scope="row">{row.label}</th>
                 <td class="us">
                   <span class="cmp-cell-label">Capgo</span>
-                  {capgoRows[row.id] ?? row.capgo}
+                  {(() => {
+                    const override = capgoRows[row.id]
+                    const capgoText = override ?? row.capgo
+                    const capgoDirect = override ? (row.id === 'pricing' ? override.replace(/\band no credit card\b/i, '(credit card required)') : undefined) : row.capgoDirect
+                    return capgoDirect && capgoDirect !== capgoText ? <OfferText direct={capgoDirect}>{capgoText}</OfferText> : capgoText
+                  })()}
                 </td>
                 <td class="them">
                   <span class="cmp-cell-label">{competitor}</span>
@@ -400,7 +410,7 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
           {faq.map((item) => (
             <div>
               <dt>{item.question}</dt>
-              <dd>{item.answer}</dd>
+              <dd>{item.answerDirect ? <OfferText direct={item.answerDirect}>{item.answer}</OfferText> : item.answer}</dd>
             </div>
           ))}
         </dl>
