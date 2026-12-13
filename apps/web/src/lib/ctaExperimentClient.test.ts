@@ -162,4 +162,40 @@ describe('ctaExperimentClient', () => {
     expect(submitLabel.textContent).toBe('Create free account')
     expect(styledButton.removed).toEqual(['data-cta-exp-style'])
   })
+
+  test('Attribution.astro inline script persists capgo_cta_excl=1 on localized ?offer=trial_card landings', () => {
+    const attribution = readFileSync(new URL('../components/Attribution.astro', import.meta.url), 'utf8')
+    const match = attribution.match(/<script[\s\S]*?is:inline[\s\S]*?>([\s\S]*?)<\/script>/)
+    expect(match).not.toBeNull()
+
+    const cookies: string[] = []
+    const doc = {
+      documentElement: { setAttribute() {} },
+      get cookie() {
+        return cookies.join('; ')
+      },
+      set cookie(val: string) {
+        cookies.push(val)
+      },
+    }
+    runInNewContext(match![1], {
+      cookieName: 'capgo_attribution',
+      storageKey: 'capgo_attribution',
+      maxAge: 15552000,
+      offerParam: 'offer',
+      directOffer: 'direct',
+      document: doc,
+      localStorage: createStorageMock(),
+      location: { pathname: '/fr/', search: '?offer=trial_card', hostname: 'capgo.app', protocol: 'https:' },
+      URLSearchParams,
+      Date,
+      JSON,
+      RegExp,
+      isFinite,
+      encodeURIComponent,
+      decodeURIComponent,
+    })
+
+    expect(cookies.some((c) => c.startsWith('capgo_cta_excl=1; path=/; max-age=2592000; samesite=lax; secure'))).toBe(true)
+  })
 })
