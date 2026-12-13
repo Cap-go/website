@@ -116,12 +116,10 @@ describe('channel video byte ranges', () => {
   })
 
   test('returns headers before EOF and cancels the source after the requested window', async () => {
-    let controller!: ReadableStreamDefaultController<Uint8Array>
     let canceled = false
     const body = new ReadableStream<Uint8Array>(
       {
         start(value) {
-          controller = value
           value.enqueue(bytes.slice(0, 30))
         },
         cancel() {
@@ -130,23 +128,18 @@ describe('channel video byte ranges', () => {
       },
       { highWaterMark: 0 },
     )
-    const pending = withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=10-19' } }),
       new Response(body, {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' },
       }),
     )
-    const response = await Promise.race([pending, new Promise<null>((resolve) => setTimeout(() => resolve(null), 200))])
-    if (!response) {
-      controller.close()
-      throw new Error('Range response waited for the full source body')
-    }
     expect(response.status).toBe(206)
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes.slice(10, 20))
     expect(canceled).toBe(true)
   })
 
-  test('rejects an unsatisfiable range without reading the source', async () => {
+  test('rejects an unsatisfiable range without reading the source', () => {
     let reads = 0
     let canceled = false
     const body = new ReadableStream<Uint8Array>(
@@ -162,7 +155,7 @@ describe('channel video byte ranges', () => {
       },
       { highWaterMark: 0 },
     )
-    const response = await withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=100-' } }),
       new Response(body, {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' },
@@ -171,6 +164,50 @@ describe('channel video byte ranges', () => {
     expect(response.status).toBe(416)
     expect(reads).toBe(0)
     expect(canceled).toBe(true)
+  })
+
+  test('returns 416 before upstream cancellation finishes', () => {
+    let finish!: () => void
+    const cleanup = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    let canceled = false
+    const source = new ReadableStream<Uint8Array>({
+      cancel() {
+        canceled = true
+        return cleanup
+      },
+    })
+    const response = withVideoRange(
+      new Request(url, { headers: { Range: 'bytes=100-' } }),
+      new Response(source, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' } }),
+    )
+    try {
+      expect(response.status).toBe(416)
+      expect(canceled).toBe(true)
+    } finally {
+      finish()
+    }
+  })
+
+  test('keeps the requested bytes when discarding the tail fails', async () => {
+    let cancellations = 0
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes)
+      },
+      cancel() {
+        cancellations++
+        return Promise.reject(new Error('Source already disconnected'))
+      },
+    })
+    const response = withVideoRange(
+      new Request(url, { headers: { Range: 'bytes=10-19' } }),
+      new Response(source, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' } }),
+    )
+    expect(response.status).toBe(206)
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes.slice(10, 20))
+    expect(cancellations).toBe(1)
   })
 
   test('streams a range across chunk boundaries', async () => {
@@ -185,7 +222,7 @@ describe('channel video byte ranges', () => {
       },
       { highWaterMark: 0 },
     )
-    const response = await withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=10-29' } }),
       new Response(body, {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' },
@@ -205,7 +242,7 @@ describe('channel video byte ranges', () => {
       },
       { highWaterMark: 0 },
     )
-    const response = await withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=10-19' } }),
       new Response(source, {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' },
@@ -216,7 +253,7 @@ describe('channel video byte ranges', () => {
   })
 
   test('errors on a source shorter than its advertised range', async () => {
-    const response = await withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=0-19' } }),
       new Response(bytes.slice(0, 5), {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '100' },
@@ -225,8 +262,8 @@ describe('channel video byte ranges', () => {
     await expect(response.arrayBuffer()).rejects.toThrow('ended before the requested range')
   })
 
-  test('rejects a range against an empty video without a body', async () => {
-    const response = await withVideoRange(
+  test('rejects a range against an empty video without a body', () => {
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=0-' } }),
       new Response(null, {
         headers: { 'Content-Type': 'video/mp4', 'Content-Length': '0' },
@@ -240,14 +277,14 @@ describe('channel video byte ranges', () => {
     const headers: Record<string, string> = { 'Content-Type': 'video/mp4' }
     if (size !== undefined) headers['Content-Length'] = size
     const original = new Response(bytes, { headers })
-    const response = await withVideoRange(new Request('https://capgo.app/channel-videos/unknown.mp4', { headers: { Range: 'bytes=10-19' } }), original)
+    const response = withVideoRange(new Request('https://capgo.app/channel-videos/unknown.mp4', { headers: { Range: 'bytes=10-19' } }), original)
     expect(response).toBe(original)
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes)
   })
 
   test('uses shipped asset metadata when the binding omits Content-Length', async () => {
     const data = await Bun.file(new URL('../../public/channel-videos/default-routing.mp4', import.meta.url)).arrayBuffer()
-    const response = await withVideoRange(
+    const response = withVideoRange(
       new Request(url, { headers: { Range: 'bytes=10-19' } }),
       new Response(data, {
         headers: { 'Content-Type': 'video/mp4' },

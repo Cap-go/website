@@ -97,6 +97,7 @@ const ctaId = cta ? 'frontmatter' : (mapped?.id ?? 'default')
 const chosen = cta ?? mapped
 const title = chosen?.title ?? m.blog_sidebar_cta_lead({}, { locale })
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 const href = chosen?.href ?? register
 const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 ---
@@ -109,7 +110,7 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 >
   <div>
     <p class="text-lg font-semibold text-white">{title}</p>
-    <p class="mt-1 text-gray-300">{chosen?.text ?? <OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{trialNote}</OfferText>}</p>
+    <p class="mt-1 text-gray-300">{chosen?.text ?? <OfferText direct={directNote}>{trialNote}</OfferText>}</p>
   </div>
   <a
     id="blog-top-cta-link"
@@ -120,9 +121,9 @@ const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
     class="inline-flex shrink-0 items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white hover:bg-azure-400"
   >
     {chosen?.label ?? (
-      <OfferText direct={m.direct_offer_cta_get_started({}, { locale })}>
-        <span data-cta-exp-slot="signup-primary">{m.solutions_start_free_trial({}, { locale })}</span>
-      </OfferText>
+      <span data-cta-exp-slot="signup-primary" data-cta-exp-default={m.solutions_start_free_trial({}, { locale })}>
+        {m.solutions_start_free_trial({}, { locale })}
+      </span>
     )}
   </a>
 </aside>

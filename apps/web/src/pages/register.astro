@@ -83,7 +83,7 @@ const content = {
       <div class="relative mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
         <div class="rounded-3xl border border-white/10 bg-[#101216]/90 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
           <h1 class="text-3xl font-bold tracking-tight text-white">{m.register_title({}, { locale: Astro.locals.locale })}</h1>
-          <!-- One value line instead of badges. Paid-ads visitors (offer=direct) pay first, backed by a money-back guarantee. -->
+          <!-- One value line instead of badges. Paid-ads visitors (offer=trial_card or legacy offer=direct) start a 14-day card-required free trial ($0 today). -->
           <p class="mt-2 text-[15px] text-slate-300">
             <span data-trial-copy>
               <span class="whitespace-nowrap">{m.days_free_trial({}, { locale: Astro.locals.locale })}</span>
@@ -100,9 +100,7 @@ const content = {
               <span class="whitespace-nowrap">{m.direct_offer_cancel_anytime({}, { locale: Astro.locals.locale })}</span>
             </span>
           </p>
-          <p data-trial-copy class="mt-1 text-[13px] text-slate-400">
-            {m.trial_builder_minutes_note({}, { locale: Astro.locals.locale })}
-          </p>
+          <p class="mt-1 text-[13px] text-slate-400">{m.trial_builder_minutes_note({}, { locale: Astro.locals.locale })}</p>
 
           <div data-direct-copy data-nosnippet class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
             <DirectOfferDetails />

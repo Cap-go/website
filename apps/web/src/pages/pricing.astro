@@ -225,7 +225,9 @@ if (plans.length > 0) {
         {credits && credits.length > 0 && <CreditPricing credits={credits} />}
 
         <p class="font-pj mx-auto mb-8 max-w-md text-center text-base text-gray-400 md:mt-16">
-          {m.we_don_t_bill_you_automatically_until_your_confirmation({}, { locale: Astro.locals.locale })}
+          <OfferText direct={m.pricing_auto_billing_trial_card({}, { locale: Astro.locals.locale })}>
+            {m.we_don_t_bill_you_automatically_until_your_confirmation({}, { locale: Astro.locals.locale })}
+          </OfferText>
           <br />
           {m.we_don_t_store_or_sell_your_data_to_anyone({}, { locale: Astro.locals.locale })}
         </p>

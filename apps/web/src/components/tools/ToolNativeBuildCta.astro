@@ -37,7 +37,7 @@ const locale = Astro.locals.locale
 const nativeBuildHref = getRelativeLocaleUrl(locale, 'native-build')
 const registerHref = getRelativeLocaleUrl(locale, 'register')
 const trialNote = `${m.days_free_trial({}, { locale })} · ${m.no_credit_card_required({}, { locale })}`
-const directNote = m.direct_offer_guarantee_note({}, { locale })
+const directNote = `${m.days_free_trial({}, { locale })} · ${m.credit_card_required({}, { locale })}`
 ---
 
 <section class="border-y border-white/10 bg-slate-950 py-12 sm:py-16" aria-labelledby="tool-native-build-cta-heading">
