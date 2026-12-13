@@ -32,6 +32,7 @@ Requests to `api.capgo.app` pass through Cloudflare, which blocks some default c
 With `urllib`:
 
 ```python
+import urllib.error
 import urllib.request
 
 req = urllib.request.Request(
@@ -41,8 +42,12 @@ req = urllib.request.Request(
         "User-Agent": "my-app/1.0 (contact@example.com)",
     },
 )
-with urllib.request.urlopen(req) as res:
-    print(res.read().decode())
+try:
+    with urllib.request.urlopen(req) as res:
+        print(res.read().decode())
+except urllib.error.HTTPError as err:
+    # urlopen raises on 4xx, so print the body to see the JSON error or "error code: 1010"
+    print(err.code, err.read().decode())
 ```
 
 With `requests`:
@@ -61,7 +66,7 @@ print(res.json())
 ```
 
 <Aside type="tip">
-  If you get a 403 with error 1010 from `api.capgo.app`, check the User-Agent first. A rejected or missing API key returns 401 with a JSON `error` body, not error 1010.
+  If you get a 403 with error 1010 from `api.capgo.app`, check the User-Agent first. Cloudflare checks the User-Agent before the API checks your key, so a blocked request returns error 1010 even without a key. Once a request reaches API authentication, a missing or rejected API key returns 401 with a JSON `error` body.
 </Aside>
 
 ## Versioning
