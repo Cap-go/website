@@ -13,13 +13,13 @@
   <rect x="136" y="70" width="48" height="40" rx="8" fill="#1F2937"/>
   <path d="M148 78 L164 94 L176 72" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
   <text x="132" y="118" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">extended</text>
-  <circle cx="218" cy="100" r="40" fill="none" stroke="#374151" stroke-width="2"/>
-  <path d="M218 60 V100 L248 116" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M252 88 A40 40 0 0 1 218 140" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
-  <rect x="248" y="132" width="64" height="52" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
-  <path d="M264 148 C264 142 276 140 280 146 C284 152 278 162 272 166 C266 170 256 168 254 160 C252 152 258 146 264 148 Z" fill="none" stroke="#44BCFF" stroke-width="1.8"/>
-  <rect x="268" y="168" width="28" height="6" rx="3" fill="#44BCFF" opacity="0.5"/>
-  <text x="252" y="188" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">~20 min call</text>
+  <circle cx="244" cy="84" r="34" fill="none" stroke="#374151" stroke-width="2"/>
+  <path d="M244 50 V84 L268 97" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M271 63 A34 34 0 0 1 244 118" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <rect x="236" y="128" width="68" height="44" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <path transform="translate(-4 -8)" d="M264 148 C264 142 276 140 280 146 C284 152 278 162 272 166 C266 170 256 168 254 160 C252 152 258 146 264 148 Z" fill="none" stroke="#44BCFF" stroke-width="1.8"/>
+  <rect x="264" y="160" width="28" height="6" rx="3" fill="#44BCFF" opacity="0.5"/>
+  <text x="244" y="186" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">~20 min call</text>
   <path d="M140 156 H200" fill="none" stroke="#374151" stroke-width="1" stroke-dasharray="4 3"/>
   <text x="108" y="176" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">trigger hidden</text>
   <text x="108" y="188" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">from reviewers</text>
