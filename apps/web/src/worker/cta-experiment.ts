@@ -1,5 +1,4 @@
 import { splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
-import { EXP_VISITOR_STORAGE_KEY } from '../lib/conversionExperiments'
 import {
   CTA_EXP_REMOTE_CONFIG_KEY,
   CTA_EXP_ROUND_META,
@@ -28,6 +27,7 @@ const CONFIG_FRESH_TTL_SECONDS = 60
 const CONFIG_FAILURE_FALLBACK_TTL_SECONDS = 30
 const CONFIG_STALE_TTL_SECONDS = 300
 const REMOTE_FETCH_TIMEOUT_MS = 500
+const VISITOR_COOKIE_NAME = 'capgo_cta_vid'
 const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
 const EXCLUSION_COOKIE_NAME = 'capgo_cta_excl'
 const EXCLUSION_COOKIE_MAX_AGE = 30 * 24 * 60 * 60
@@ -40,7 +40,6 @@ const DISABLED_CTA_CONFIG: CtaRoundConfig = {
   enabled: false,
 }
 
-let inFlightConfigRefresh: Promise<CtaRoundConfig> | null = null
 let coldFailureBackoffUntilMs = 0
 
 export function resetCtaConfigBackoffForTests(): void {
@@ -93,8 +92,8 @@ function isHtmlDocumentResponse(request: Request, response: Response, env: CtaEx
 
 function visitorCookieHeader(visitorId: string, url: URL): string {
   const secure = url.protocol === 'https:' ? '; Secure' : ''
-  // Intentionally non-HttpOnly so client-side conversionExperiments.ts shares the exact same visitor id.
-  return `${EXP_VISITOR_STORAGE_KEY}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
+  // Dedicated CTA bucketing cookie so it never collides with client-side capgo_exp_vid used by other experiments.
+  return `${VISITOR_COOKIE_NAME}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax; HttpOnly${secure}`
 }
 
 function exclusionCookieHeader(url: URL): string {
@@ -214,14 +213,9 @@ async function loadActiveCtaConfig(ctx: BackgroundContext | undefined, fetchImpl
     return staleConfig ?? DISABLED_CTA_CONFIG
   }
 
-  const refresh = () => {
-    if (inFlightConfigRefresh) return inFlightConfigRefresh
-    const promise = resolveRemoteRefresh(fetchImpl, projectId, cache, freshKey, staleKey, staleConfig).finally(() => {
-      inFlightConfigRefresh = null
-    })
-    inFlightConfigRefresh = promise
-    return promise
-  }
+  // Never share an outbound fetch promise across Worker requests: if the initiating request is cancelled,
+  // workerd drops its I/O context and any request awaiting a shared promise would hang indefinitely.
+  const refresh = () => resolveRemoteRefresh(fetchImpl, projectId, cache, freshKey, staleKey, staleConfig)
 
   if (staleConfig && ctx) {
     ctx.waitUntil(refresh())
@@ -300,7 +294,7 @@ export async function withCtaExperiment(
   if (!config.enabled) return response
 
   const overrideVariant = findCtaVariant(config, url.searchParams.get('cta_override'))
-  const existingVidRaw = readCookie(cookieHeader, EXP_VISITOR_STORAGE_KEY)
+  const existingVidRaw = readCookie(cookieHeader, VISITOR_COOKIE_NAME)
   const existingVid = existingVidRaw && SAFE_VID.test(existingVidRaw) ? existingVidRaw : undefined
   const visitorId = existingVid ?? crypto.randomUUID()
   const variant = overrideVariant ?? pickCtaVariant(visitorId, config)

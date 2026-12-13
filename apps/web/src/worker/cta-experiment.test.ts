@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { EXP_VISITOR_STORAGE_KEY } from '../lib/conversionExperiments'
 import { DEFAULT_CTA_ROUND_CONFIG, type CtaRoundConfig } from '../lib/ctaExperimentConfig'
 import { resetCtaConfigBackoffForTests, withCtaExperiment } from './cta-experiment'
 
@@ -63,25 +62,18 @@ describe('withCtaExperiment', () => {
       configOverride: DEFAULT_CTA_ROUND_CONFIG,
     })
     const setCookie = first.headers.get('Set-Cookie')
-    expect(setCookie).toContain(`${EXP_VISITOR_STORAGE_KEY}=`)
-    expect(setCookie).toContain('SameSite=Lax; Secure')
-    expect(setCookie).not.toContain('HttpOnly')
+    expect(setCookie).toContain('capgo_cta_vid=')
+    expect(setCookie).toContain('SameSite=Lax; HttpOnly; Secure')
 
-    const existing = await withCtaExperiment(
-      new Request('https://capgo.app/', { headers: { cookie: `${EXP_VISITOR_STORAGE_KEY}=visitor-stable-1234` } }),
-      sampleHtml(),
-      {},
-      undefined,
-      { cache: null, configOverride: DEFAULT_CTA_ROUND_CONFIG },
-    )
+    const existing = await withCtaExperiment(new Request('https://capgo.app/', { headers: { cookie: 'capgo_cta_vid=visitor-stable-1234' } }), sampleHtml(), {}, undefined, {
+      cache: null,
+      configOverride: DEFAULT_CTA_ROUND_CONFIG,
+    })
     expect(existing.headers.get('Set-Cookie')).toBeNull()
-    const repeat = await withCtaExperiment(
-      new Request('https://capgo.app/pricing/', { headers: { cookie: `${EXP_VISITOR_STORAGE_KEY}=visitor-stable-1234` } }),
-      sampleHtml(),
-      {},
-      undefined,
-      { cache: null, configOverride: DEFAULT_CTA_ROUND_CONFIG },
-    )
+    const repeat = await withCtaExperiment(new Request('https://capgo.app/pricing/', { headers: { cookie: 'capgo_cta_vid=visitor-stable-1234' } }), sampleHtml(), {}, undefined, {
+      cache: null,
+      configOverride: DEFAULT_CTA_ROUND_CONFIG,
+    })
     expect(repeat.headers.get('X-Capgo-Cta-Variant')).toBe(existing.headers.get('X-Capgo-Cta-Variant'))
   })
 
@@ -273,5 +265,42 @@ describe('withCtaExperiment', () => {
     ).toBe(origFail2)
     expect(failCalls).toBe(1)
     resetCtaConfigBackoffForTests()
+  })
+
+  test('does not share config refresh promises across requests so a cancelled first fetch never hangs later requests', async () => {
+    resetCtaConfigBackoffForTests()
+    let callCount = 0
+    const fetchWithCancelledFirst = (async () => {
+      callCount++
+      if (callCount === 1) {
+        // Simulate a cancelled request whose I/O promise never settles in workerd.
+        return new Promise<Response>(() => {})
+      }
+      return new Response(
+        JSON.stringify({
+          flags: {
+            cta_reg_evolution_config: {
+              enabled: true,
+              metadata: { payload: JSON.stringify(DEFAULT_CTA_ROUND_CONFIG) },
+            },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )
+    }) as unknown as typeof fetch
+
+    // Start first request without awaiting it (simulating client cancellation mid-fetch).
+    void withCtaExperiment(new Request('https://capgo.app/?cta_override=v03'), sampleHtml(), {}, undefined, {
+      cache: null,
+      fetchImpl: fetchWithCancelledFirst,
+    })
+
+    // Second request must complete independently instead of hanging on the first request's promise.
+    const second = await withCtaExperiment(new Request('https://capgo.app/?cta_override=v03'), sampleHtml(), {}, undefined, {
+      cache: null,
+      fetchImpl: fetchWithCancelledFirst,
+    })
+    expect(callCount).toBe(2)
+    expect(second.headers.get('X-Capgo-Cta-Variant')).toBe('v03')
   })
 })
