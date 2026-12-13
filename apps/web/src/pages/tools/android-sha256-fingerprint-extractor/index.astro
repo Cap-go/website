@@ -398,6 +398,7 @@ const content = {
   } from '@/lib/tools/androidFingerprints'
   import { buildAssetLinksJson } from '@/lib/tools/deepLinkValidator'
   import { createToolTranslator } from '@/lib/tools/i18n'
+  import { copyTextWithButtonFeedback } from '@/scripts/tool-client'
 
   const { t } = createToolTranslator({
     working: 'Extracting fingerprints locally...',
@@ -415,6 +416,7 @@ const content = {
     statusValid: 'Valid',
     copy: 'Copy',
     copied: 'Copied',
+    copyFailed: 'Copy failed',
     certHeading: 'Certificate #{index}',
   })
 
@@ -434,16 +436,14 @@ const content = {
 
   let selectedFile: File | null = null
   let lastFingerprints: AndroidCertificateFingerprint[] = []
+  let extractionSeq = 0
 
-  const copyWithFeedback = async (text: string, button: HTMLButtonElement) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      button.textContent = t('copied')
-      window.setTimeout(() => {
-        button.textContent = t('copy')
-      }, 1600)
-    } catch {}
-  }
+  const copyWithFeedback = (text: string, button: HTMLButtonElement) =>
+    copyTextWithButtonFeedback(text, button, {
+      copiedLabel: t('copied'),
+      defaultLabel: t('copy'),
+      failedLabel: t('copyFailed'),
+    })
 
   const updateAssetLinksSnippet = () => {
     if (!assetLinksCode || lastFingerprints.length === 0) return
@@ -538,7 +538,8 @@ const content = {
   }
 
   const runExtraction = async () => {
-    if (!selectedFile) {
+    const file = selectedFile
+    if (!file) {
       if (errorBox) {
         errorBox.textContent = t('missingFile')
         errorBox.classList.remove('hidden')
@@ -546,6 +547,8 @@ const content = {
       return
     }
 
+    const requestSeq = ++extractionSeq
+    const password = passwordInput?.value ?? ''
     errorBox?.classList.add('hidden')
     if (submitBtn) {
       submitBtn.disabled = true
@@ -553,14 +556,15 @@ const content = {
     }
 
     try {
-      const bytes = new Uint8Array(await selectedFile.arrayBuffer())
-      const lower = selectedFile.name.toLowerCase()
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (requestSeq !== extractionSeq) return
+      const lower = file.name.toLowerCase()
       let results: AndroidCertificateFingerprint[]
 
       if (lower.endsWith('.apk') || lower.endsWith('.aab')) {
         results = await extractFingerprintsFromAndroidPackage(bytes)
       } else if (lower.endsWith('.p12') || lower.endsWith('.pfx')) {
-        results = await extractFingerprintsFromP12(bytes, passwordInput?.value ?? '')
+        results = await extractFingerprintsFromP12(bytes, password)
       } else if (lower.endsWith('.pem') || lower.endsWith('.cer') || lower.endsWith('.crt') || lower.endsWith('.der')) {
         results = [await extractFingerprintsFromCertificate(bytes)]
       } else {
@@ -571,19 +575,24 @@ const content = {
           try {
             results = [await extractFingerprintsFromCertificate(bytes)]
           } catch {
-            results = await extractFingerprintsFromP12(bytes, passwordInput?.value ?? '')
+            results = await extractFingerprintsFromP12(bytes, password)
           }
         }
       }
 
+      if (requestSeq !== extractionSeq) return
       renderFingerprints(results)
     } catch (error) {
+      if (requestSeq !== extractionSeq) return
+      lastFingerprints = []
+      resultBox?.classList.add('hidden')
+      emptyBox?.classList.remove('hidden')
       if (errorBox) {
         errorBox.textContent = error instanceof Error ? error.message : t('errorFallback')
         errorBox.classList.remove('hidden')
       }
     } finally {
-      if (submitBtn) {
+      if (requestSeq === extractionSeq && submitBtn) {
         submitBtn.disabled = false
         submitBtn.textContent = t('extractBtn')
       }
@@ -603,6 +612,7 @@ const content = {
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0]
     if (file) selectFile(file)
+    fileInput.value = ''
   })
 
   dropzone?.addEventListener('dragover', (event) => {

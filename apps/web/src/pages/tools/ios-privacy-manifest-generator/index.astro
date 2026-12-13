@@ -477,11 +477,12 @@ const content = {
 <script>
   import { createToolTranslator } from '@/lib/tools/i18n'
   import { PRIVACY_SDK_PRESETS, generatePrivacyManifestXml, validatePrivacyManifestXml, type PrivacyCollectedDataType } from '@/lib/tools/privacyManifest'
-  import { downloadFile } from '@/scripts/tool-client'
+  import { copyTextWithButtonFeedback, downloadFile } from '@/scripts/tool-client'
 
   const { t } = createToolTranslator({
     copyXml: 'Copy XML',
     copied: 'Copied',
+    copyFailed: 'Copy failed',
     downloadXml: 'Download PrivacyInfo.xcprivacy',
     validatePass: 'Valid PrivacyInfo.xcprivacy manifest ({apis} API categories, {domains} tracking domains, {dataTypes} data types).',
     validateFail: 'Validation found {count} issue(s):',
@@ -550,7 +551,7 @@ const content = {
     })
 
     const domains = (trackingDomainsInput?.value ?? '')
-      .split('\n')
+      .split(/[\n,]+/)
       .map((line) => line.trim())
       .filter(Boolean)
 
@@ -654,15 +655,13 @@ const content = {
     renderXml()
   })
 
-  copyBtn?.addEventListener('click', async () => {
+  copyBtn?.addEventListener('click', () => {
     if (!xmlPreview?.textContent || !copyBtn) return
-    try {
-      await navigator.clipboard.writeText(xmlPreview.textContent)
-      copyBtn.textContent = t('copied')
-      window.setTimeout(() => {
-        copyBtn.textContent = t('copyXml')
-      }, 1600)
-    } catch {}
+    void copyTextWithButtonFeedback(xmlPreview.textContent, copyBtn, {
+      copiedLabel: t('copied'),
+      defaultLabel: t('copyXml'),
+      failedLabel: t('copyFailed'),
+    })
   })
 
   downloadBtn?.addEventListener('click', () => {

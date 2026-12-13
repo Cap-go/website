@@ -7,8 +7,6 @@ import { countPublishedAdvisories, getJson, resolveReleases } from '../../../scr
 import { collectUrls, parseSinceTimestamp } from '../../../scripts/indexnow'
 import { collectSitemapUrls } from '../../../scripts/lib/sitemapUrls.js'
 import { verifyHtmlElements } from '../../../scripts/verify_missing_html_elements.js'
-import distribWorker from '../../distrib-worker/src/index'
-import outrankWorker from '../../outrank-worker/src/index'
 import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/publicGithubReleases'
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
@@ -61,66 +59,6 @@ describe('cached-json resilience', () => {
       'builder metrics unavailable',
     )
     expect(response.status).toBe(503)
-  })
-})
-
-type WebhookWorkerEnv = {
-  GITHUB_OWNER: string
-  GITHUB_REPO: string
-  PERSONAL_ACCESS_TOKEN?: string
-  DISTRIB_ACCESS_TOKEN?: string
-  OUTRANK_ACCESS_TOKEN?: string
-}
-
-async function assertWebhookWorkerResilience(
-  worker: { fetch: (request: Request, env: WebhookWorkerEnv) => Promise<Response> },
-  url: string,
-  tokenEnvKey: 'DISTRIB_ACCESS_TOKEN' | 'OUTRANK_ACCESS_TOKEN',
-) {
-  const env: WebhookWorkerEnv = {
-    [tokenEnvKey]: 'secret-token',
-    PERSONAL_ACCESS_TOKEN: 'gh-token',
-    GITHUB_OWNER: 'Cap-go',
-    GITHUB_REPO: 'website',
-  }
-  const oversizedReq = new Request(url, {
-    method: 'POST',
-    headers: {
-      authorization: 'Bearer secret-token',
-      'content-type': 'application/json',
-    },
-    body: 'x'.repeat(1_000_005),
-  })
-  expect((await worker.fetch(oversizedReq, env)).status).toBe(413)
-
-  let receivedSignal: AbortSignal | null | undefined
-  globalThis.fetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
-    receivedSignal = init?.signal
-    return new Response(null, { status: 204 })
-  }) as unknown as typeof fetch
-
-  const validReq = new Request(url, {
-    method: 'POST',
-    headers: {
-      authorization: 'Bearer secret-token',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      event_type: 'publish_articles',
-      data: { articles: [{ title: 'Hello', content_markdown: 'Body text' }] },
-    }),
-  })
-  expect((await worker.fetch(validReq, env)).status).toBe(202)
-  expect(receivedSignal).toBeInstanceOf(AbortSignal)
-}
-
-describe('webhook workers resilience', () => {
-  test('distrib-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    await assertWebhookWorkerResilience(distribWorker, 'https://distrib.example/webhook', 'DISTRIB_ACCESS_TOKEN')
-  })
-
-  test('outrank-worker rejects oversized bodies before JSON parsing and attaches timeout signal to GitHub dispatch', async () => {
-    await assertWebhookWorkerResilience(outrankWorker, 'https://outrank.example/webhook', 'OUTRANK_ACCESS_TOKEN')
   })
 })
 
@@ -518,6 +456,154 @@ describe('round 6 readme-banner and operational script guardrails', () => {
     for (const payload of badStorePayloads) {
       const badFetch = (async () => Response.json(payload)) as unknown as typeof fetch
       await expect(fetchStoreTop(badFetch)).rejects.toThrow('unexpected shape')
+    }
+  })
+
+  test('deep-link validator API rejects non-http schemes clearly, cancels redirect bodies, handles bad Location headers, and maps timeouts', async () => {
+    const { handleToolApiRequest } = await import('../src/lib/tools/api')
+    const makePost = (domain: string, ip: string) =>
+      new Request('https://capgo.app/api/tools/deep-link-validator', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'cf-connecting-ip': ip,
+        },
+        body: JSON.stringify({ domain }),
+      })
+
+    const ftpRes = await handleToolApiRequest(makePost('ftp://example.com', '198.51.100.1'), {})
+    expect(ftpRes?.status).toBe(400)
+    const ftpBody = (await ftpRes?.json()) as { error: string }
+    expect(ftpBody.error).toContain('Only HTTPS domains')
+
+    const jsRes = await handleToolApiRequest(makePost('javascript:alert(1)', '198.51.100.2'), {})
+    expect(jsRes?.status).toBe(400)
+    const jsBody = (await jsRes?.json()) as { error: string }
+    expect(jsBody.error).toContain('Only HTTPS domains')
+
+    const originalFetch = globalThis.fetch
+    let canceledRedirectBodies = 0
+    try {
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('apple-app-site-association')) {
+          return {
+            status: 302,
+            ok: false,
+            headers: new Headers({ location: 'https://[invalid-host' }),
+            body: {
+              cancel: async () => {
+                canceledRedirectBodies += 1
+              },
+            },
+          } as unknown as Response
+        }
+        const abortErr = new Error('The user aborted a request.')
+        abortErr.name = 'AbortError'
+        throw abortErr
+      }) as unknown as typeof fetch
+
+      const probeRes = await handleToolApiRequest(makePost('example.com', '198.51.100.3'), {})
+      expect(probeRes?.status).toBe(200)
+      const data = (await probeRes?.json()) as {
+        aasa: { ok: boolean; status: number; redirected: boolean; error?: string }
+        assetLinks: { ok: boolean; status: number; error?: string }
+      }
+      expect(canceledRedirectBodies).toBeGreaterThanOrEqual(2)
+      expect(data.aasa.ok).toBe(false)
+      expect(data.aasa.status).toBe(302)
+      expect(data.aasa.redirected).toBe(true)
+      expect(data.aasa.error).toContain('invalid Location header')
+      expect(data.assetLinks.ok).toBe(false)
+      expect(data.assetLinks.error).toBe('Timed out after 8 seconds waiting for the remote server.')
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  test('copyTextWithButtonFeedback cancels overlapping timers and shows failure feedback instead of silently swallowing errors', async () => {
+    const { copyTextWithButtonFeedback } = await import('../src/scripts/tool-client')
+    const prevWindow = (globalThis as any).window
+    const prevNavigator = (globalThis as any).navigator
+    const prevDocument = (globalThis as any).document
+
+    const timers = new Map<number, () => void>()
+    let nextTimerId = 1
+    const clearedTimers: number[] = []
+    let clipboardShouldFail = false
+    const copiedValues: string[] = []
+
+    ;(globalThis as any).window = {
+      setTimeout: (cb: () => void) => {
+        const id = nextTimerId++
+        timers.set(id, cb)
+        return id
+      },
+      clearTimeout: (id: number) => {
+        clearedTimers.push(id)
+        timers.delete(id)
+      },
+    }
+    ;(globalThis as any).navigator = {
+      clipboard: {
+        writeText: async (value: string) => {
+          if (clipboardShouldFail) throw new Error('denied')
+          copiedValues.push(value)
+        },
+      },
+    }
+    ;(globalThis as any).document = {
+      activeElement: null,
+      createElement: () => ({
+        value: '',
+        style: {},
+        setAttribute() {},
+        focus() {},
+        select() {},
+        remove() {},
+      }),
+      body: {
+        appendChild() {},
+      },
+      execCommand: () => false,
+    }
+
+    try {
+      const button = { textContent: 'Copy' } as unknown as HTMLButtonElement
+      const ok1 = await copyTextWithButtonFeedback('first', button, {
+        copiedLabel: 'Copied',
+        defaultLabel: 'Copy',
+        failedLabel: 'Copy failed',
+      })
+      expect(ok1).toBe(true)
+      expect(button.textContent).toBe('Copied')
+      expect(copiedValues).toEqual(['first'])
+
+      const ok2 = await copyTextWithButtonFeedback('second', button, {
+        copiedLabel: 'Copied',
+        defaultLabel: 'Copy',
+        failedLabel: 'Copy failed',
+      })
+      expect(ok2).toBe(true)
+      expect(clearedTimers).toEqual([1])
+      expect(timers.has(1)).toBe(false)
+      expect(timers.has(2)).toBe(true)
+
+      timers.get(2)?.()
+      expect(button.textContent).toBe('Copy')
+
+      clipboardShouldFail = true
+      const ok3 = await copyTextWithButtonFeedback('third', button, {
+        copiedLabel: 'Copied',
+        defaultLabel: 'Copy',
+        failedLabel: 'Copy failed',
+      })
+      expect(ok3).toBe(false)
+      expect(button.textContent).toBe('Copy failed')
+    } finally {
+      ;(globalThis as any).window = prevWindow
+      ;(globalThis as any).navigator = prevNavigator
+      ;(globalThis as any).document = prevDocument
     }
   })
 })

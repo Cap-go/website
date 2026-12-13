@@ -540,7 +540,7 @@ const content = {
 <script>
   import { createToolTranslator } from '@/lib/tools/i18n'
   import { convertCertificateToP12, inspectP12Bundle, repackLegacyP12 } from '@/lib/tools/p12'
-  import { downloadFile } from '@/scripts/tool-client'
+  import { copyTextWithButtonFeedback, downloadFile } from '@/scripts/tool-client'
 
   const { t } = createToolTranslator({
     working: 'Processing locally in your browser...',
@@ -553,6 +553,7 @@ const content = {
     downloadP12: 'Download {fileName}',
     copyBase64: 'Copy Base64 for CI secret',
     copied: 'Copied',
+    copyFailed: 'Copy failed',
     fieldCommonName: 'Common name (CN)',
     fieldTeamId: 'Team ID (OU)',
     fieldOrganization: 'Organization',
@@ -588,9 +589,11 @@ const content = {
 
   const activeTabClasses = ['bg-cyan-400', 'text-slate-950']
   const inactiveTabClasses = ['border', 'border-white/15', 'bg-white/5', 'text-white', 'hover:border-cyan-300/50']
+  let operationSeq = 0
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
+      operationSeq += 1
       const target = tab.dataset.p12Tab || 'convert'
       tabs.forEach((btn) => {
         const isSelected = btn === tab
@@ -608,6 +611,9 @@ const content = {
   const formatDate = (date: Date): string => (Number.isNaN(date.getTime()) ? '—' : date.toISOString().slice(0, 10))
 
   const showError = (message: string) => {
+    resultBox?.classList.add('hidden')
+    emptyBox?.classList.remove('hidden')
+    if (base64Textarea) base64Textarea.value = ''
     if (!errorBox) return
     errorBox.textContent = message
     errorBox.classList.remove('hidden')
@@ -665,14 +671,12 @@ const content = {
       copyBtn.className =
         'inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/60'
       copyBtn.textContent = t('copyBase64')
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(base64)
-          copyBtn.textContent = t('copied')
-          window.setTimeout(() => {
-            copyBtn.textContent = t('copyBase64')
-          }, 1600)
-        } catch {}
+      copyBtn.addEventListener('click', () => {
+        void copyTextWithButtonFeedback(base64, copyBtn, {
+          copiedLabel: t('copied'),
+          defaultLabel: t('copyBase64'),
+          failedLabel: t('copyFailed'),
+        })
       })
       buttons.push(copyBtn)
       actionsBox.replaceChildren(...buttons)
@@ -691,6 +695,7 @@ const content = {
   const convertSubmit = document.getElementById('p12-convert-submit') as HTMLButtonElement | null
   convertForm?.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (convertSubmit?.disabled) return
     const cerFile = (document.getElementById('p12-cer-file') as HTMLInputElement | null)?.files?.[0]
     const keyFile = (document.getElementById('p12-key-file') as HTMLInputElement | null)?.files?.[0]
     const password = (document.getElementById('p12-convert-password') as HTMLInputElement | null)?.value ?? ''
@@ -700,6 +705,8 @@ const content = {
       return
     }
 
+    const requestSeq = ++operationSeq
+    errorBox?.classList.add('hidden')
     if (convertSubmit) {
       convertSubmit.disabled = true
       convertSubmit.textContent = t('working')
@@ -709,6 +716,7 @@ const content = {
       const [cerBytes, keyText] = await Promise.all([cerFile.arrayBuffer().then((b) => new Uint8Array(b)), keyFile.text()])
       const converted = await convertCertificateToP12({ certificate: cerBytes, privateKey: keyText, password })
       const inspected = await inspectP12Bundle(converted.bytes, password)
+      if (requestSeq !== operationSeq) return
       const statusText = inspected.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, inspected.daysRemaining) })
 
       renderOutput(
@@ -724,6 +732,7 @@ const content = {
         { fileName: converted.fileName, base64: converted.base64 },
       )
     } catch (error) {
+      if (requestSeq !== operationSeq) return
       showError(error instanceof Error ? error.message : t('errorFallback'))
     } finally {
       if (convertSubmit) {
@@ -738,6 +747,7 @@ const content = {
   const inspectSubmit = document.getElementById('p12-inspect-submit') as HTMLButtonElement | null
   inspectForm?.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (inspectSubmit?.disabled) return
     const p12File = (document.getElementById('p12-inspect-file') as HTMLInputElement | null)?.files?.[0]
     const password = (document.getElementById('p12-inspect-password') as HTMLInputElement | null)?.value ?? ''
 
@@ -746,6 +756,8 @@ const content = {
       return
     }
 
+    const requestSeq = ++operationSeq
+    errorBox?.classList.add('hidden')
     if (inspectSubmit) {
       inspectSubmit.disabled = true
       inspectSubmit.textContent = t('working')
@@ -754,6 +766,7 @@ const content = {
     try {
       const bytes = new Uint8Array(await p12File.arrayBuffer())
       const info = await inspectP12Bundle(bytes, password)
+      if (requestSeq !== operationSeq) return
       const statusText = info.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, info.daysRemaining) })
 
       renderOutput(
@@ -773,6 +786,7 @@ const content = {
         info.base64,
       )
     } catch (error) {
+      if (requestSeq !== operationSeq) return
       showError(error instanceof Error ? error.message : t('errorFallback'))
     } finally {
       if (inspectSubmit) {
@@ -787,6 +801,7 @@ const content = {
   const repackSubmit = document.getElementById('p12-repack-submit') as HTMLButtonElement | null
   repackForm?.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (repackSubmit?.disabled) return
     const p12File = (document.getElementById('p12-repack-file') as HTMLInputElement | null)?.files?.[0]
     const currentPassword = (document.getElementById('p12-repack-current-password') as HTMLInputElement | null)?.value ?? ''
     const newPassword = (document.getElementById('p12-repack-new-password') as HTMLInputElement | null)?.value ?? ''
@@ -796,6 +811,8 @@ const content = {
       return
     }
 
+    const requestSeq = ++operationSeq
+    errorBox?.classList.add('hidden')
     if (repackSubmit) {
       repackSubmit.disabled = true
       repackSubmit.textContent = t('working')
@@ -805,6 +822,7 @@ const content = {
       const bytes = new Uint8Array(await p12File.arrayBuffer())
       const repacked = await repackLegacyP12(bytes, currentPassword, newPassword)
       const info = await inspectP12Bundle(repacked.bytes, newPassword)
+      if (requestSeq !== operationSeq) return
       const statusText = info.expired ? t('statusExpired') : t('statusValid', { days: Math.max(0, info.daysRemaining) })
 
       renderOutput(
@@ -821,6 +839,7 @@ const content = {
         t('repackSuccessNotice'),
       )
     } catch (error) {
+      if (requestSeq !== operationSeq) return
       showError(error instanceof Error ? error.message : t('errorFallback'))
     } finally {
       if (repackSubmit) {

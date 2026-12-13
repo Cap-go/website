@@ -28,8 +28,6 @@ jobs:
       web: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.web == 'true' }}
       docs: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docs == 'true' }}
       translation: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.translation == 'true' }}
-      outrank: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.outrank == 'true' }}
-      distrib: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.distrib == 'true' }}
     steps:
       # Pull requests are diffed through the GitHub API, so only pushes need a checkout.
       - if: github.event_name == 'push'
@@ -42,6 +40,8 @@ jobs:
           filters: |
             web:
               - 'apps/web/**'
+              - 'apps/translation-worker/cloudflare.config.ts'
+              - 'apps/translation-worker/package.json'
               - 'apps/shared/**'
               - 'scripts/**'
               - 'configs.json'
@@ -53,6 +53,9 @@ jobs:
               - '.github/workflows/deploy-web.yml'
             docs:
               - 'apps/docs/**'
+              - 'apps/translation-worker/cloudflare.config.ts'
+              - 'apps/translation-worker/package.json'
+              - 'scripts/check-local-translation-store.ts'
               - 'scripts/repair_sitemap*'
               - 'apps/shared/**'
               - 'apps/web/public/**'
@@ -72,18 +75,6 @@ jobs:
               - 'bun.lock'
               - '.github/workflows/test.yml'
               - '.github/workflows/deploy-translation.yml'
-            outrank:
-              - 'apps/outrank-worker/**'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/test.yml'
-              - '.github/workflows/deploy-outrank-worker.yml'
-            distrib:
-              - 'apps/distrib-worker/**'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/test.yml'
-              - '.github/workflows/deploy-distrib-worker.yml'
 
   web:
     name: Web Build + SEO + Contrast
@@ -129,6 +120,8 @@ jobs:
           ORAMA_CLOUD_API_KEY: ${{ secrets.ORAMA_CLOUD_API_KEY }}
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
+      - run: cd apps/web && bun run check:worker
+      - run: bun scripts/check-local-translation-store.ts web
 
   docs:
     name: Docs Build
@@ -165,6 +158,8 @@ jobs:
           ORAMA_CLOUD_API_KEY: ${{ secrets.ORAMA_CLOUD_API_KEY }}
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
+      - run: cd apps/docs && bun run check:worker
+      - run: bun scripts/check-local-translation-store.ts docs
 
   translation:
     name: Translation Worker Check
@@ -182,38 +177,3 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run ci:verify:translation
-
-  outrank:
-    name: Outrank Worker Check
-    needs: changes
-    if: needs.changes.outputs.outrank == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
-      - run: bun run ci:verify:outrank
-
-  distrib:
-    name: Distrib Worker Check
-    needs: changes
-    if: needs.changes.outputs.distrib == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
-      - run: bun run ci:verify:distrib
-

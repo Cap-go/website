@@ -600,7 +600,7 @@ const content = {
 <script>
   import { buildAasaJson, buildAssetLinksJson, buildNativeDeepLinkSnippets, validateAasaContent, validateAssetLinksContent } from '@/lib/tools/deepLinkValidator'
   import { createToolTranslator } from '@/lib/tools/i18n'
-  import { downloadFile, postJson } from '@/scripts/tool-client'
+  import { copyTextWithButtonFeedback, downloadFile, postJson } from '@/scripts/tool-client'
 
   interface EndpointProbe {
     url: string
@@ -623,6 +623,7 @@ const content = {
   const { t } = createToolTranslator({
     checking: 'Checking live HTTPS endpoints...',
     checkBtn: 'Validate live domain',
+    missingDomain: 'Enter a public domain name such as example.com.',
     errorFallback: 'Could not validate this domain. Confirm the hostname is publicly reachable over HTTPS.',
     statusPass: 'Valid',
     statusWarn: 'Valid with warnings',
@@ -643,6 +644,7 @@ const content = {
     offlineValidAssetLinks: 'assetlinks.json is valid ({count} Android package(s) found).',
     generateError: 'Check your Team ID, Bundle ID, Android package name, and SHA-256 fingerprint.',
     copied: 'Copied',
+    copyFailed: 'Copy failed',
     copy: 'Copy',
   })
 
@@ -767,11 +769,23 @@ const content = {
   const liveError = document.getElementById('dl-live-error')
   const liveResults = document.getElementById('dl-live-results')
 
+  let liveCheckSeq = 0
+
   liveForm?.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (liveSubmit?.disabled) return
     const domain = (domainInput?.value || '').trim()
-    if (!domain) return
+    if (!domain) {
+      liveResults?.classList.add('hidden')
+      if (liveError) {
+        liveError.textContent = t('missingDomain')
+        liveError.classList.remove('hidden')
+      }
+      domainInput?.focus()
+      return
+    }
 
+    const requestSeq = ++liveCheckSeq
     liveError?.classList.add('hidden')
     if (liveSubmit) {
       liveSubmit.disabled = true
@@ -780,6 +794,7 @@ const content = {
 
     try {
       const data = await postJson<LiveCheckResponse>('/api/tools/deep-link-validator', { domain })
+      if (requestSeq !== liveCheckSeq) return
       const aasaVal = data.aasa.ok && data.aasa.body !== null ? validateAasaContent(data.aasa.body) : { valid: false, errors: [], warnings: [], appIds: [] }
       const assetVal =
         data.assetLinks.ok && data.assetLinks.body !== null ? validateAssetLinksContent(data.assetLinks.body) : { valid: false, errors: [], warnings: [], packages: [] }
@@ -800,12 +815,14 @@ const content = {
       liveResults?.replaceChildren(aasaCard, assetCard)
       liveResults?.classList.remove('hidden')
     } catch (error) {
+      if (requestSeq !== liveCheckSeq) return
+      liveResults?.classList.add('hidden')
       if (liveError) {
         liveError.textContent = error instanceof Error ? error.message : t('errorFallback')
         liveError.classList.remove('hidden')
       }
     } finally {
-      if (liveSubmit) {
+      if (requestSeq === liveCheckSeq && liveSubmit) {
         liveSubmit.disabled = false
         liveSubmit.textContent = t('checkBtn')
       }
@@ -877,14 +894,20 @@ const content = {
       const aasa = buildAasaJson({
         teamId,
         bundleId,
-        paths: pathsRaw.split('\n').filter(Boolean),
+        paths: pathsRaw
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
         includeWebCredentials,
         includeAppClips,
       })
 
       const assetLinks = buildAssetLinksJson({
         packageName,
-        sha256Fingerprints: shaRaw.split('\n').filter(Boolean),
+        sha256Fingerprints: shaRaw
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
       })
 
       const snippets = buildNativeDeepLinkSnippets({ domain, scheme, bundleId, packageName })
@@ -894,6 +917,10 @@ const content = {
       if (outIos) outIos.textContent = snippets.iosEntitlements
       if (outAndroid) outAndroid.textContent = snippets.androidManifest
     } catch (error) {
+      if (outAasa) outAasa.textContent = ''
+      if (outAssetLinks) outAssetLinks.textContent = ''
+      if (outIos) outIos.textContent = ''
+      if (outAndroid) outAndroid.textContent = ''
       if (genError) {
         genError.textContent = error instanceof Error ? error.message : t('generateError')
         genError.classList.remove('hidden')
@@ -908,15 +935,13 @@ const content = {
 
   const bindCopy = (buttonId: string, sourceEl: HTMLElement | null) => {
     const btn = document.getElementById(buttonId) as HTMLButtonElement | null
-    btn?.addEventListener('click', async () => {
+    btn?.addEventListener('click', () => {
       if (!sourceEl?.textContent) return
-      try {
-        await navigator.clipboard.writeText(sourceEl.textContent)
-        btn.textContent = t('copied')
-        window.setTimeout(() => {
-          btn.textContent = t('copy')
-        }, 1600)
-      } catch {}
+      void copyTextWithButtonFeedback(sourceEl.textContent, btn, {
+        copiedLabel: t('copied'),
+        defaultLabel: t('copy'),
+        failedLabel: t('copyFailed'),
+      })
     })
   }
 

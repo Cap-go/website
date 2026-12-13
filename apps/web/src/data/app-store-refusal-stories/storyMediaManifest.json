@@ -485,5 +485,13 @@
   },
   "testflight-build-rejected-twice-missing-export-compliance-key-one-line-fix-two-days-lost": null,
   "submissions-rejected-as-spam-at-once-mac-apps-called-duplicates-concealment-over-screenshot-launch-arguments-termination-flag": null,
-  "react-native-app-one-rejection-three-reasons-google-sign-in-without-apple-google-play-mention-prices-for-unsold-items": null
+  "react-native-app-one-rejection-three-reasons-google-sign-in-without-apple-google-play-mention-prices-for-unsold-items": null,
+  "first-app-three-rejections-in-three-days-preview-video-frame-same-plan-image-screen-time-button-label": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-three-rejections-in-three-days-preview-video-frame-same-plan-image-screen-time-button-label.webp",
+    "alt": "App Store Connect status history for a new app over two days, showing repeated Ready for Review, Waiting for Review, In Review and Rejected steps, with submitter email addresses redacted",
+    "width": 472,
+    "height": 1024
+  },
+  "enrollment-rejected-final-decision-no-reason-reapplied-different-apple-account-approved-in-a-day": null,
+  "company-enrollment-in-review-three-weeks-three-support-emails-no-reply": null
 }

@@ -569,7 +569,7 @@ const content = {
   }
 
   function getSettings() {
-    const bgHex = normalizeHexColor(bgHexInput?.value || bgColorInput?.value || '#0F172A')
+    const bgHex = normalizeHexColor(bgHexInput?.value || '', '') || normalizeHexColor(bgColorInput?.value || '#0F172A')
     const tintHex = normalizeHexColor(tintColorInput?.value || '#38BDF8', '#38BDF8')
     const paddingPercent = Number.parseInt(paddingSlider?.value || '18', 10)
     const includeDarkTinted = darkTintedToggle?.checked ?? true
@@ -587,9 +587,10 @@ const content = {
     target: HTMLCanvasElement,
     mode: 'light' | 'dark' | 'tinted' | 'foreground' | 'monochrome' | 'background' | 'splash-light' | 'splash-dark',
     opts: { bgHex: string; tintHex: string; paddingPercent: number; drawSafeZone?: boolean; previewTint?: boolean },
+    image: CanvasImageSource | null = sourceImage,
   ) {
     const ctx = target.getContext('2d')
-    if (!ctx || !sourceImage) return
+    if (!ctx || !image) return
     const size = target.width
     ctx.clearRect(0, 0, size, size)
 
@@ -602,14 +603,14 @@ const content = {
     if (mode === 'light') {
       ctx.fillStyle = opts.bgHex
       ctx.fillRect(0, 0, size, size)
-      drawContained(ctx, sourceImage, size, Math.round(opts.paddingPercent * 0.45))
+      drawContained(ctx, image, size, Math.round(opts.paddingPercent * 0.45))
     } else if (mode === 'dark') {
       const grad = ctx.createLinearGradient(0, 0, 0, size)
       grad.addColorStop(0, '#1E293B')
       grad.addColorStop(1, '#020617')
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, size, size)
-      drawContained(ctx, sourceImage, size, Math.max(10, Math.round(opts.paddingPercent * 0.65)))
+      drawContained(ctx, image, size, Math.max(10, Math.round(opts.paddingPercent * 0.65)))
     } else if (mode === 'tinted' || mode === 'monochrome') {
       if (mode === 'tinted') {
         ctx.fillStyle = '#0F172A'
@@ -621,7 +622,7 @@ const content = {
       const offCtx = offscreen.getContext('2d')
       if (offCtx) {
         const padPct = mode === 'monochrome' ? opts.paddingPercent : Math.max(10, Math.round(opts.paddingPercent * 0.65))
-        drawContained(offCtx, sourceImage, size, padPct)
+        drawContained(offCtx, image, size, padPct)
         const imgData = offCtx.getImageData(0, 0, size, size)
         const d = imgData.data
         if (mode === 'monochrome') {
@@ -685,13 +686,13 @@ const content = {
         ctx.drawImage(offscreen, 0, 0)
       }
     } else if (mode === 'foreground') {
-      drawContained(ctx, sourceImage, size, opts.paddingPercent)
+      drawContained(ctx, image, size, opts.paddingPercent)
     } else if (mode === 'splash-light' || mode === 'splash-dark') {
       ctx.fillStyle = mode === 'splash-dark' ? '#020617' : opts.bgHex
       ctx.fillRect(0, 0, size, size)
       const logoSize = Math.round(size * 0.26)
       const offset = Math.round((size - logoSize) / 2)
-      ctx.drawImage(sourceImage, offset, offset, logoSize, logoSize)
+      ctx.drawImage(image, offset, offset, logoSize, logoSize)
     }
 
     if (opts.drawSafeZone) {
@@ -760,6 +761,7 @@ const content = {
     mode: 'light' | 'dark' | 'tinted' | 'foreground' | 'monochrome' | 'background' | 'splash-light' | 'splash-dark',
     opts: { bgHex: string; tintHex: string; paddingPercent: number },
     clipCircle = false,
+    image: CanvasImageSource | null = sourceImage,
   ): Promise<Uint8Array> {
     const canvas = document.createElement('canvas')
     canvas.width = size
@@ -770,11 +772,14 @@ const content = {
       ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
       ctx.clip()
     }
-    renderIconCanvas(canvas, mode, { ...opts, drawSafeZone: false, previewTint: false })
+    renderIconCanvas(canvas, mode, { ...opts, drawSafeZone: false, previewTint: false }, image)
     return canvasToPngBytes(canvas)
   }
 
+  let imageLoadSeq = 0
+
   async function handleFile(file: File) {
+    const requestSeq = ++imageLoadSeq
     errorBox?.classList.add('hidden')
     if (!file.type.startsWith('image/')) {
       if (errorBox) {
@@ -791,6 +796,7 @@ const content = {
         img.onerror = () => reject(new Error('Image decode failed'))
         img.src = url
       })
+      if (requestSeq !== imageLoadSeq) return
       sourceImage = img
       if (sourceStatus) {
         const key = img.naturalWidth < 1024 || img.naturalHeight < 1024 ? 'smallImageWarning' : 'loadedImage'
@@ -802,6 +808,7 @@ const content = {
       }
       renderAllPreviews()
     } catch {
+      if (requestSeq !== imageLoadSeq) return
       if (errorBox) {
         errorBox.textContent = t('invalidFileError')
         errorBox.classList.remove('hidden')
@@ -814,6 +821,7 @@ const content = {
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0]
     if (file) void handleFile(file)
+    fileInput.value = ''
   })
 
   dropzone?.addEventListener('dragover', (event) => {
@@ -852,6 +860,7 @@ const content = {
 
   exportBtn?.addEventListener('click', async () => {
     if (!exportBtn || exportBtn.disabled || !sourceImage) return
+    const activeSource = sourceImage
     const opts = getSettings()
     const encoder = new TextEncoder()
 
@@ -870,16 +879,16 @@ const content = {
       })
       entries.push({
         name: 'ios/AppIcon.appiconset/AppIcon-1024.png',
-        data: await renderSizedPng(1024, 'light', opts),
+        data: await renderSizedPng(1024, 'light', opts, false, activeSource),
       })
       if (opts.includeDarkTinted) {
         entries.push({
           name: 'ios/AppIcon.appiconset/AppIcon-1024-dark.png',
-          data: await renderSizedPng(1024, 'dark', opts),
+          data: await renderSizedPng(1024, 'dark', opts, false, activeSource),
         })
         entries.push({
           name: 'ios/AppIcon.appiconset/AppIcon-1024-tinted.png',
-          data: await renderSizedPng(1024, 'tinted', opts),
+          data: await renderSizedPng(1024, 'tinted', opts, false, activeSource),
         })
       }
 
@@ -894,20 +903,20 @@ const content = {
       // Android mipmap densities
       for (const spec of ANDROID_MIPMAP_SPECS) {
         entries.push(
-          { name: spec.legacyPath, data: await renderSizedPng(spec.legacySize, 'light', opts) },
-          { name: spec.roundPath, data: await renderSizedPng(spec.legacySize, 'light', opts, true) },
-          { name: spec.foregroundPath, data: await renderSizedPng(spec.adaptiveSize, 'foreground', opts) },
-          { name: spec.monochromePath, data: await renderSizedPng(spec.adaptiveSize, 'monochrome', opts) },
+          { name: spec.legacyPath, data: await renderSizedPng(spec.legacySize, 'light', opts, false, activeSource) },
+          { name: spec.roundPath, data: await renderSizedPng(spec.legacySize, 'light', opts, true, activeSource) },
+          { name: spec.foregroundPath, data: await renderSizedPng(spec.adaptiveSize, 'foreground', opts, false, activeSource) },
+          { name: spec.monochromePath, data: await renderSizedPng(spec.adaptiveSize, 'monochrome', opts, false, activeSource) },
         )
       }
 
       // @capacitor/assets directory
       entries.push(
-        { name: 'assets/icon-only.png', data: await renderSizedPng(1024, 'light', opts) },
-        { name: 'assets/icon-foreground.png', data: await renderSizedPng(1024, 'foreground', opts) },
-        { name: 'assets/icon-background.png', data: await renderSizedPng(1024, 'background', opts) },
-        { name: 'assets/splash.png', data: await renderSizedPng(2732, 'splash-light', opts) },
-        { name: 'assets/splash-dark.png', data: await renderSizedPng(2732, 'splash-dark', opts) },
+        { name: 'assets/icon-only.png', data: await renderSizedPng(1024, 'light', opts, false, activeSource) },
+        { name: 'assets/icon-foreground.png', data: await renderSizedPng(1024, 'foreground', opts, false, activeSource) },
+        { name: 'assets/icon-background.png', data: await renderSizedPng(1024, 'background', opts, false, activeSource) },
+        { name: 'assets/splash.png', data: await renderSizedPng(2732, 'splash-light', opts, false, activeSource) },
+        { name: 'assets/splash-dark.png', data: await renderSizedPng(2732, 'splash-dark', opts, false, activeSource) },
       )
 
       const zipBytes = createZipArchive(entries)

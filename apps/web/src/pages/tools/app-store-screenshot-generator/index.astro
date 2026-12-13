@@ -1030,16 +1030,24 @@ const content = {
     })
   }
 
+  let uploadSeq = 0
+
   uploadInput?.addEventListener('change', async () => {
     const files = Array.from(uploadInput.files ?? []).slice(0, 5)
     if (files.length === 0) return
+    const requestSeq = ++uploadSeq
+    const targetSlide = slides[activeSlideIdx]
     errorBox?.classList.add('hidden')
     try {
       if (files.length === 1) {
-        slides[activeSlideIdx].image = await loadImageFile(files[0])
+        const img = await loadImageFile(files[0])
+        if (requestSeq !== uploadSeq || !targetSlide || !slides.includes(targetSlide)) return
+        targetSlide.image = img
       } else {
-        for (let i = 0; i < files.length; i += 1) {
-          const img = await loadImageFile(files[i])
+        const loadedImages = await Promise.all(files.map((file) => loadImageFile(file)))
+        if (requestSeq !== uploadSeq) return
+        for (let i = 0; i < loadedImages.length; i += 1) {
+          const img = loadedImages[i]
           if (i < slides.length) {
             slides[i].image = img
           } else {
@@ -1058,6 +1066,7 @@ const content = {
       renderSlideTabs()
       renderPreview()
     } catch {
+      if (requestSeq !== uploadSeq) return
       if (errorBox) {
         errorBox.textContent = t('invalidImage')
         errorBox.classList.remove('hidden')
@@ -1068,13 +1077,17 @@ const content = {
   })
 
   downloadCurrentBtn?.addEventListener('click', async () => {
+    if (!downloadCurrentBtn || downloadCurrentBtn.disabled) return
     const preset = PRESETS[activePresetId] ?? PRESETS['iphone-69']
-    const slide = slides[activeSlideIdx]
+    const slideIndex = activeSlideIdx
+    const slide = slides[slideIndex] ? { ...slides[slideIndex] } : null
     if (!slide) return
+    downloadCurrentBtn.disabled = true
+    downloadCurrentBtn.textContent = t('exportingZip')
     errorBox?.classList.add('hidden')
     try {
       const pngBytes = await renderFullResPng(slide, preset)
-      const fileName = `${preset.name}-slide-${activeSlideIdx + 1}.png`
+      const fileName = `${preset.name}-slide-${slideIndex + 1}.png`
       triggerDownload(pngBytes, fileName, 'image/png')
       if (exportStatus) {
         exportStatus.textContent = t('downloadedSingle', { fileName, width: preset.width, height: preset.height })
@@ -1084,20 +1097,24 @@ const content = {
         errorBox.textContent = t('exportFailed')
         errorBox.classList.remove('hidden')
       }
+    } finally {
+      downloadCurrentBtn.disabled = false
+      downloadCurrentBtn.textContent = t('downloadCurrentBtn')
     }
   })
 
   downloadZipBtn?.addEventListener('click', async () => {
     if (!downloadZipBtn || downloadZipBtn.disabled) return
     const preset = PRESETS[activePresetId] ?? PRESETS['iphone-69']
+    const exportSlides = slides.map((slide) => ({ ...slide }))
     downloadZipBtn.disabled = true
     downloadZipBtn.textContent = t('exportingZip')
     errorBox?.classList.add('hidden')
 
     try {
       const entries: ZipWriteEntry[] = []
-      for (let i = 0; i < slides.length; i += 1) {
-        const pngBytes = await renderFullResPng(slides[i], preset)
+      for (let i = 0; i < exportSlides.length; i += 1) {
+        const pngBytes = await renderFullResPng(exportSlides[i], preset)
         entries.push({
           name: `${preset.name}-slide-${i + 1}.png`,
           data: pngBytes,

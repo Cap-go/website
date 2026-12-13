@@ -351,6 +351,7 @@ const content = {
 </Layout>
 
 <script>
+  import { copyTextToClipboard } from '../../../../../shared/clipboard.client'
   import { createToolTranslator } from '@/lib/tools/i18n'
   import { generatePermissionSnippets, MOBILE_CAPABILITIES } from '@/lib/tools/permissionsGenerator'
 
@@ -535,7 +536,7 @@ const content = {
 
   async function copySnippet(text: string, successKey: string) {
     try {
-      await navigator.clipboard.writeText(text)
+      await copyTextToClipboard(text)
       if (copyStatusEl) copyStatusEl.textContent = t(successKey)
     } catch {
       if (copyStatusEl) copyStatusEl.textContent = t('copyFailed')

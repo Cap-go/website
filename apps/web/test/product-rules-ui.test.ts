@@ -1002,3 +1002,62 @@ describe('CLI demo terminal, blog CTA, AskAiSection, and YouTubeFacade', () => {
     expect(facade.children[0].focused).toBe(true)
   })
 })
+
+describe('Product rules round 7: new mobile developer tools UI guards', () => {
+  it('deep-link validator shows validation error on empty submit, hides stale results on error, trims lines, and uses copyTextWithButtonFeedback', () => {
+    const scriptSource = extractLastScript('src/pages/tools/deep-link-validator/index.astro')
+    expect(scriptSource).toContain('copyTextWithButtonFeedback')
+    expect(scriptSource).toContain("t('missingDomain')")
+    expect(scriptSource).toContain('liveCheckSeq')
+    expect(scriptSource).toContain("liveResults?.classList.add('hidden')")
+    expect(scriptSource).toContain('.map((line) => line.trim())')
+    expect(scriptSource).not.toMatch(/catch\s*\{\s*\}/)
+  })
+
+  it('ios-privacy-manifest-generator splits comma-separated tracking domains when rendering XML and uses copyTextWithButtonFeedback', () => {
+    const scriptSource = extractLastScript('src/pages/tools/ios-privacy-manifest-generator/index.astro')
+    expect(scriptSource).toContain('copyTextWithButtonFeedback')
+    expect(scriptSource).toContain('.split(/[\\n,]+/)')
+    expect(scriptSource).not.toMatch(/\.split\('\\n'\)/)
+    expect(scriptSource).not.toMatch(/catch\s*\{\s*\}/)
+  })
+
+  it('binary, fingerprint, p12, profile, icon, and screenshot tools guard async races, hide stale results on error, and avoid silent clipboard catches', () => {
+    const fpScript = extractLastScript('src/pages/tools/android-sha256-fingerprint-extractor/index.astro')
+    expect(fpScript).toContain('extractionSeq')
+    expect(fpScript).toContain('copyTextWithButtonFeedback')
+    expect(fpScript).toContain("fileInput.value = ''")
+
+    const p12Script = extractLastScript('src/pages/tools/p12-certificate-converter/index.astro')
+    expect(p12Script).toContain('operationSeq')
+    expect(p12Script).toContain('copyTextWithButtonFeedback')
+    expect(p12Script).toContain("resultBox?.classList.add('hidden')")
+
+    const analyzerScript = extractLastScript('src/pages/tools/ipa-apk-analyzer/index.astro')
+    expect(analyzerScript).toContain('analysisSeq')
+    expect(analyzerScript).toContain("resultsEl?.classList.add('hidden')")
+    expect(analyzerScript).toContain("fileInput.value = ''")
+
+    const mpScript = extractLastScript('src/pages/tools/ios-provisioning-profile-inspector/index.astro')
+    expect(mpScript).toContain('profileSeq')
+    expect(mpScript).toContain('matchSeq')
+    expect(mpScript).toContain('copyTextWithButtonFeedback')
+    expect(mpScript).toContain('matchBtn.disabled = true')
+
+    const iconScript = extractLastScript('src/pages/tools/app-icon-splash-generator/index.astro')
+    expect(iconScript).toContain('imageLoadSeq')
+    expect(iconScript).toContain('const activeSource = sourceImage')
+    expect(iconScript).toContain("fileInput.value = ''")
+
+    const screenshotScript = extractLastScript('src/pages/tools/app-store-screenshot-generator/index.astro')
+    expect(screenshotScript).toContain('uploadSeq')
+    expect(screenshotScript).toContain('const exportSlides = slides.map')
+    expect(screenshotScript).toContain('downloadCurrentBtn.disabled = true')
+
+    const permsScript = extractLastScript('src/pages/tools/mobile-permissions-generator/index.astro')
+    expect(permsScript).toContain('copyTextToClipboard')
+
+    const safeAreaScript = extractLastScript('src/pages/tools/mobile-safe-area-simulator/index.astro')
+    expect(safeAreaScript).toContain('copyTextToClipboard')
+  })
+})
