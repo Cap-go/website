@@ -355,7 +355,9 @@ const toc = [
         <div class="bsl-side-cta">
           <p class="bsl-side-title">Our #1 pick</p>
           <p class="bsl-side-name">{top.name}</p>
-          <p>Best for {top.bestFor}. 14-day free trial, no credit card.</p>
+          <p>
+            Best for {top.bestFor}. <OfferText direct="14-day free trial, credit card required.">14-day free trial, no credit card.</OfferText>
+          </p>
           <a class="bsl-btn bsl-btn-primary" id="best-side-signup-cta" href={registerHref}>
             Try {top.name} free
           </a>

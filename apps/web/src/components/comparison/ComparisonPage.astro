@@ -411,7 +411,9 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
   <section class="section final bg-grid grain" id="cta">
     <div class="shell">
       <h2>{m.compare_cta_title({}, { locale })}</h2>
-      <p class="tagline">{m.compare_cta_subtitle({}, { locale })}</p>
+      <p class="tagline">
+        <OfferText direct={m.compare_cta_subtitle_direct({}, { locale })}>{m.compare_cta_subtitle({}, { locale })}</OfferText>
+      </p>
       <SignupCta id="compare-final-signup-cta" humanSupport />
       {secondaryCta && (
         <div class="mt-4 flex justify-center">
