@@ -96,6 +96,26 @@ const secondaryButtonClass =
         </div>
       </div>
 
+      <div id="result-error" hidden>
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Could not read your device details</h1>
+        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
+          The request to load your device details failed or timed out. Your device details may still be waiting for up to five minutes after the profile install. Try again, or
+          start over in Safari.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            id="retry-lookup"
+            class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-fuchsia-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300"
+          >
+            Try again
+          </button>
+          <a href={toolHref} class={secondaryButtonClass}>
+            Start again in Safari
+          </a>
+        </div>
+      </div>
+
       <nav class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm" aria-label="Next steps">
         <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={toolHref}>
           Back to the UDID finder
@@ -125,17 +145,28 @@ const secondaryButtonClass =
   type Payload = Record<(typeof fields)[number][1], string>
 
   /** A new attempt that arrived without a UDID must not fall back to an older saved result. */
-  type LoadResult = { payload: Payload | null; freshAttemptFailed: boolean }
+  type LoadResult = {
+    status: 'ready' | 'empty' | 'error'
+    payload: Payload | null
+    freshAttemptFailed: boolean
+    persistSession: boolean
+  }
+  type ViewState = 'loading' | 'ready' | 'empty' | 'error'
 
   let current: Payload | null = null
   // False when storage refused a write, so the saved entry may belong to an older device. Memory survives a back-forward
   // cache restore, so pageshow can refuse to trust storage even if it becomes readable again.
   let sessionTrusted = true
+  let lastState: ViewState = 'loading'
+  let pendingFreshAttempt = false
+  let lookupSeq = 0
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
   const ready = document.querySelector<HTMLElement>('#result-ready')
   const empty = document.querySelector<HTMLElement>('#result-empty')
+  const errorView = document.querySelector<HTMLElement>('#result-error')
+  const retryLookupButton = document.querySelector<HTMLButtonElement>('#retry-lookup')
   const udidValue = document.querySelector<HTMLElement>('#udid-value')
   const rowsRoot = document.querySelector<HTMLElement>('#result-rows')
 
@@ -178,7 +209,8 @@ const secondaryButtonClass =
       const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal })
       if (!response.ok) return { ok: false, payload: null }
       const data = (await response.json()) as { payload?: unknown } | null
-      return { ok: true, payload: data?.payload ?? null }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, payload: null }
+      return { ok: true, payload: data.payload ?? null }
     } catch {
       return { ok: false, payload: null }
     } finally {
@@ -202,18 +234,53 @@ const secondaryButtonClass =
     if (queryValue !== null) {
       url.searchParams.delete('p')
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-      // The result endpoint clears the backup cookie, so call it even when the link carried the data.
-      void fetchResultEndpoint()
       const payload = decodeQueryPayload(queryValue)
-      return { payload, freshAttemptFailed: !payload }
+      if (payload) {
+        // The result endpoint clears the backup cookie, so call it even when the link carried the data.
+        void fetchResultEndpoint()
+        return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
+      }
+
+      pendingFreshAttempt = true
+      const fromEndpoint = await fetchResultEndpoint()
+      if (!fromEndpoint.ok) {
+        return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
+      }
+      const backupPayload = normalizePayload(fromEndpoint.payload)
+      if (backupPayload) {
+        return { status: 'ready', payload: backupPayload, freshAttemptFailed: false, persistSession: true }
+      }
+      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
     }
 
     const fromEndpoint = await fetchResultEndpoint()
-    if (fromEndpoint.payload) {
-      const payload = normalizePayload(fromEndpoint.payload)
-      return { payload, freshAttemptFailed: !payload }
+    if (!fromEndpoint.ok) {
+      if (!pendingFreshAttempt) {
+        const sessionPayload = sessionTrusted ? readSession() : null
+        if (sessionPayload) {
+          return { status: 'ready', payload: sessionPayload, freshAttemptFailed: false, persistSession: false }
+        }
+      }
+      return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
     }
-    return { payload: readSession(), freshAttemptFailed: false }
+
+    if (fromEndpoint.payload != null) {
+      const payload = normalizePayload(fromEndpoint.payload)
+      if (payload) {
+        return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
+      }
+      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+    }
+
+    if (pendingFreshAttempt) {
+      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+    }
+
+    const sessionPayload = sessionTrusted ? readSession() : null
+    if (sessionPayload) {
+      return { status: 'ready', payload: sessionPayload, freshAttemptFailed: false, persistSession: false }
+    }
+    return { status: 'empty', payload: null, freshAttemptFailed: false, persistSession: false }
   }
 
   async function copyText(value: string): Promise<void> {
@@ -291,9 +358,36 @@ const secondaryButtonClass =
     return row
   }
 
+  function showLoading(): void {
+    lastState = 'loading'
+    current = null
+    if (loading) loading.hidden = false
+    if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = true
+    if (retryLookupButton) retryLookupButton.disabled = true
+  }
+
+  function renderError(): void {
+    lastState = 'error'
+    current = null
+    if (loading) loading.hidden = true
+    if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = false
+    if (retryLookupButton) retryLookupButton.disabled = false
+    if (udidValue) udidValue.textContent = ''
+    rowsRoot?.replaceChildren()
+    document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
+    document.title = 'Could not read device details | iOS UDID Finder'
+  }
+
   function render(payload: Payload | null): void {
+    lastState = payload ? 'ready' : 'empty'
     current = payload
     if (loading) loading.hidden = true
+    if (errorView) errorView.hidden = true
+    if (retryLookupButton) retryLookupButton.disabled = false
 
     if (!payload) {
       if (ready) ready.hidden = true
@@ -356,6 +450,8 @@ const secondaryButtonClass =
    * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
    */
   async function clearAllDetails(): Promise<void> {
+    lookupSeq += 1
+    pendingFreshAttempt = false
     const tabCleared = writeSession(null)
     if (!tabCleared) sessionTrusted = false
     render(null)
@@ -378,32 +474,64 @@ const secondaryButtonClass =
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
   document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
 
+  async function runLookup(): Promise<void> {
+    const seq = ++lookupSeq
+    const result = await loadPayload()
+    if (seq !== lookupSeq) return
+
+    if (result.status === 'error') {
+      renderError()
+      announce('Could not read your device details. Try again.')
+      return
+    }
+
+    pendingFreshAttempt = false
+    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
+    if (result.payload && result.persistSession && !writeSession(result.payload)) {
+      writeSession(null)
+      sessionTrusted = false
+    } else if (!result.payload && result.freshAttemptFailed && !writeSession(null)) {
+      sessionTrusted = false
+    }
+    render(result.payload)
+    announce(result.payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
+  }
+
+  retryLookupButton?.addEventListener('click', () => {
+    showLoading()
+    announce('Reading your device details.')
+    void runLookup()
+  })
+
   // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
   // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) return
+    lookupSeq += 1
     current = null
     if (udidValue) udidValue.textContent = ''
     rowsRoot?.replaceChildren()
     document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
     if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = true
     if (loading) loading.hidden = false
   })
 
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) render(sessionTrusted ? readSession() : null)
+    if (!event.persisted) return
+    if (lastState === 'error') {
+      renderError()
+      return
+    }
+    if (lastState === 'loading') {
+      showLoading()
+      void runLookup()
+      return
+    }
+    render(sessionTrusted ? readSession() : null)
   })
 
-  void loadPayload().then(({ payload, freshAttemptFailed }) => {
-    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
-    if (payload && !writeSession(payload)) {
-      writeSession(null)
-      sessionTrusted = false
-    } else if (!payload && freshAttemptFailed && !writeSession(null)) {
-      sessionTrusted = false
-    }
-    render(payload)
-    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
-  })
+  void runLookup()
 </script>

@@ -1061,3 +1061,366 @@ describe('Product rules round 7: new mobile developer tools UI guards', () => {
     expect(safeAreaScript).toContain('copyTextToClipboard')
   })
 })
+
+describe('ios-udid-finder result lookup and backup cookie fallback', () => {
+  async function flushMicrotasks() {
+    for (let i = 0; i < 8; i += 1) {
+      await Promise.resolve()
+    }
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 0))
+    for (let i = 0; i < 8; i += 1) {
+      await Promise.resolve()
+    }
+  }
+
+  function encodeQueryPayload(payload: Record<string, string>) {
+    return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
+  }
+
+  function createUdidResultHarness(options: {
+    href?: string
+    initialSession?: Record<string, string> | null
+    sessionWritable?: boolean
+    fetchImpl: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
+  }) {
+    const astroSource = readFileSync(resolve(webRoot, 'src/pages/tools/ios-udid-finder/result.astro'), 'utf8')
+    const scriptSource = extractLastScript('src/pages/tools/ios-udid-finder/result.astro')
+    const js = transpiler.transformSync(scriptSource)
+
+    const statusRegion = new FakeDomElement()
+    const loading = new FakeDomElement()
+    const ready = new FakeDomElement()
+    ready.hidden = true
+    const empty = new FakeDomElement()
+    empty.hidden = true
+    const udidValue = new FakeDomElement()
+    const rowsRoot = new FakeDomElement()
+    const emailDetails = new FakeDomElement()
+    emailDetails.href = 'mailto:'
+    const clearWarning = new FakeDomElement()
+    clearWarning.hidden = true
+    const clearWarningText = new FakeDomElement()
+    const copyUdid = new FakeDomElement()
+    const copyAll = new FakeDomElement()
+    const shareDetails = new FakeDomElement()
+    const clearDetails = new FakeDomElement()
+    const retryClear = new FakeDomElement()
+
+    const errorView = astroSource.includes('id="result-error"') ? new FakeDomElement() : null
+    if (errorView) errorView.hidden = true
+    const retryLookup = astroSource.includes('id="retry-lookup"') ? new FakeDomElement() : null
+
+    const bySelector = new Map<string, FakeDomElement>([
+      ['#copy-status', statusRegion],
+      ['#result-loading', loading],
+      ['#result-ready', ready],
+      ['#result-empty', empty],
+      ['#udid-value', udidValue],
+      ['#result-rows', rowsRoot],
+      ['#email-details', emailDetails],
+      ['#clear-warning', clearWarning],
+      ['#clear-warning-text', clearWarningText],
+      ['#copy-udid', copyUdid],
+      ['#copy-all', copyAll],
+      ['#share-details', shareDetails],
+      ['#clear-details', clearDetails],
+      ['#retry-clear', retryClear],
+    ])
+    if (errorView) bySelector.set('#result-error', errorView)
+    if (retryLookup) bySelector.set('#retry-lookup', retryLookup)
+
+    const sessionMap = new Map<string, string>()
+    if (options.initialSession) {
+      sessionMap.set('capgo-udid-result', JSON.stringify(options.initialSession))
+    }
+    const sessionWritable = options.sessionWritable ?? true
+
+    const timers = new Map<number, { cb: () => void; ms: number }>()
+    let nextTimerId = 1
+    const windowListeners = new Map<string, Listener[]>()
+    const replaceStateCalls: string[] = []
+    let currentHref = options.href ?? 'https://capgo.app/tools/ios-udid-finder/result/'
+
+    const fakeDocument = {
+      title: 'Your iPhone UDID',
+      querySelector: (selector: string) => bySelector.get(selector) ?? null,
+      createElement: () => new FakeDomElement(),
+      body: { append: () => {} },
+    }
+
+    const fakeWindow = {
+      location: {
+        get href() {
+          return currentHref
+        },
+        set href(value: string) {
+          currentHref = value
+        },
+      },
+      history: {
+        replaceState: (_data: unknown, _unused: string, nextUrl?: string | URL | null) => {
+          if (nextUrl != null) {
+            currentHref = new URL(String(nextUrl), currentHref).toString()
+            replaceStateCalls.push(currentHref)
+          }
+        },
+      },
+      sessionStorage: {
+        getItem: (key: string) => sessionMap.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          if (!sessionWritable) throw new Error('storage blocked')
+          sessionMap.set(key, value)
+        },
+        removeItem: (key: string) => {
+          if (!sessionWritable) throw new Error('storage blocked')
+          sessionMap.delete(key)
+        },
+      },
+      setTimeout: (cb: () => void, ms = 0) => {
+        const id = nextTimerId++
+        timers.set(id, { cb, ms })
+        return id
+      },
+      clearTimeout: (id?: number) => {
+        if (id != null) timers.delete(id)
+      },
+      addEventListener: (type: string, fn: Listener) => {
+        const list = windowListeners.get(type) ?? []
+        list.push(fn)
+        windowListeners.set(type, list)
+      },
+    }
+
+    const fakeNavigator = {
+      clipboard: { writeText: async () => {} },
+    }
+
+    new Function('document', 'window', 'fetch', 'navigator', js)(fakeDocument, fakeWindow, options.fetchImpl, fakeNavigator)
+
+    return {
+      fakeDocument,
+      fakeWindow,
+      statusRegion,
+      loading,
+      ready,
+      empty,
+      errorView,
+      retryLookup,
+      udidValue,
+      rowsRoot,
+      sessionMap,
+      replaceStateCalls,
+      timers,
+      runTimerByMs: (ms: number) => {
+        for (const [id, entry] of Array.from(timers.entries())) {
+          if (entry.ms === ms) {
+            timers.delete(id)
+            entry.cb()
+          }
+        }
+      },
+      dispatchWindow: async (type: string, event: Record<string, unknown> = {}) => {
+        for (const fn of (windowListeners.get(type) ?? []).slice()) {
+          await fn(event)
+        }
+      },
+    }
+  }
+
+  it('shows a distinct error state with working retry on non-ok and timeout responses without painting empty', async () => {
+    let fetchCalls = 0
+    let shouldSucceed = false
+    const failed = createUdidResultHarness({
+      fetchImpl: async () => {
+        fetchCalls += 1
+        if (!shouldSucceed) {
+          return new Response(JSON.stringify({ error: 'upstream error' }), { status: 500 })
+        }
+        return new Response(
+          JSON.stringify({
+            payload: {
+              udid: '00008110-RETRY',
+              deviceName: 'QA iPhone',
+              product: 'iPhone16,1',
+              version: '18.2',
+              serial: '',
+              imei: '',
+              meid: '',
+            },
+          }),
+          { status: 200 },
+        )
+      },
+    })
+
+    await flushMicrotasks()
+
+    expect(fetchCalls).toBe(1)
+    expect(failed.loading.hidden).toBe(true)
+    expect(failed.ready.hidden).toBe(true)
+    expect(failed.empty.hidden).toBe(true)
+    expect(failed.errorView).not.toBeNull()
+    expect(failed.errorView!.hidden).toBe(false)
+    expect(failed.retryLookup).not.toBeNull()
+    expect(failed.statusRegion.textContent).not.toBe('No device details found. Start again in Safari.')
+    expect(failed.fakeDocument.title).not.toBe('No device details yet | iOS UDID Finder')
+
+    // Retrying after recovery displays the device and stores it in sessionStorage
+    shouldSucceed = true
+    await failed.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+
+    expect(fetchCalls).toBe(2)
+    expect(failed.errorView!.hidden).toBe(true)
+    expect(failed.empty.hidden).toBe(true)
+    expect(failed.ready.hidden).toBe(false)
+    expect(failed.udidValue.textContent).toBe('00008110-RETRY')
+    expect(JSON.parse(failed.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-RETRY')
+
+    // 4000ms AbortController timeout also shows failed-lookup state instead of empty state
+    const timedOut = createUdidResultHarness({
+      fetchImpl: (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'))
+          })
+        }),
+    })
+
+    await flushMicrotasks()
+    expect([...timedOut.timers.values()].some((entry) => entry.ms === 4000)).toBe(true)
+    timedOut.runTimerByMs(4000)
+    await flushMicrotasks()
+
+    expect(timedOut.loading.hidden).toBe(true)
+    expect(timedOut.empty.hidden).toBe(true)
+    expect(timedOut.ready.hidden).toBe(true)
+    expect(timedOut.errorView).not.toBeNull()
+    expect(timedOut.errorView!.hidden).toBe(false)
+  })
+
+  it('keeps the existing empty state on successful ok:true with payload:null and no session', async () => {
+    const emptyRun = createUdidResultHarness({
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+
+    await flushMicrotasks()
+
+    expect(emptyRun.loading.hidden).toBe(true)
+    expect(emptyRun.ready.hidden).toBe(true)
+    expect(emptyRun.empty.hidden).toBe(false)
+    if (emptyRun.errorView) expect(emptyRun.errorView.hidden).toBe(true)
+    expect(emptyRun.statusRegion.textContent).toBe('No device details found. Start again in Safari.')
+    expect(emptyRun.fakeDocument.title).toBe('No device details yet | iOS UDID Finder')
+  })
+
+  it('uses the backup cookie payload when ?p is present but corrupt instead of discarding it unread', async () => {
+    let fetchCalls = 0
+    const badQuery = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=not-valid-base64!!!',
+      fetchImpl: async () => {
+        fetchCalls += 1
+        return new Response(
+          JSON.stringify({
+            payload: {
+              udid: '00008110-BACKUP',
+              deviceName: 'Backup iPhone',
+              product: 'iPhone15,2',
+              version: '18.1',
+              serial: '',
+              imei: '',
+              meid: '',
+            },
+          }),
+          { status: 200 },
+        )
+      },
+    })
+
+    await flushMicrotasks()
+
+    expect(fetchCalls).toBe(1)
+    expect(badQuery.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(badQuery.ready.hidden).toBe(false)
+    expect(badQuery.empty.hidden).toBe(true)
+    if (badQuery.errorView) expect(badQuery.errorView.hidden).toBe(true)
+    expect(badQuery.udidValue.textContent).toBe('00008110-BACKUP')
+    expect(JSON.parse(badQuery.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-BACKUP')
+  })
+
+  it('uses valid ?p immediately and still calls the result endpoint to clear the backup cookie', async () => {
+    let fetchCalls = 0
+    const validParam = encodeQueryPayload({
+      udid: '00008110-QUERY',
+      deviceName: 'Query iPhone',
+      product: 'iPhone16,2',
+      version: '18.2',
+      serial: '',
+      imei: '',
+      meid: '',
+    })
+
+    const validQuery = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${validParam}`,
+      fetchImpl: async () => {
+        fetchCalls += 1
+        return new Response(JSON.stringify({ error: 'temporary' }), { status: 500 })
+      },
+    })
+
+    await flushMicrotasks()
+
+    expect(fetchCalls).toBe(1)
+    expect(validQuery.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(validQuery.ready.hidden).toBe(false)
+    expect(validQuery.empty.hidden).toBe(true)
+    if (validQuery.errorView) expect(validQuery.errorView.hidden).toBe(true)
+    expect(validQuery.udidValue.textContent).toBe('00008110-QUERY')
+    expect(JSON.parse(validQuery.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-QUERY')
+  })
+
+  it('does not wipe a readable session on failed endpoint reads, and only clears stale session once a fresh attempt confirms empty', async () => {
+    // 1. Bad ?p + failing endpoint: show error state, keep readable session intact, do not show empty or stale device
+    let retryEmpty = false
+    const badQueryFailed = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      initialSession: { udid: '00008110-OLDER', deviceName: 'Older iPhone' },
+      fetchImpl: async () => {
+        if (!retryEmpty) return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503 })
+        return new Response(JSON.stringify({ payload: null }), { status: 200 })
+      },
+    })
+
+    await flushMicrotasks()
+
+    expect(badQueryFailed.ready.hidden).toBe(true)
+    expect(badQueryFailed.empty.hidden).toBe(true)
+    expect(badQueryFailed.errorView).not.toBeNull()
+    expect(badQueryFailed.errorView!.hidden).toBe(false)
+    expect(JSON.parse(badQueryFailed.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-OLDER')
+
+    // Retrying when endpoint confirms empty (ok:true, payload:null) now clears the stale session and shows empty
+    retryEmpty = true
+    await badQueryFailed.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+
+    expect(badQueryFailed.errorView!.hidden).toBe(true)
+    expect(badQueryFailed.ready.hidden).toBe(true)
+    expect(badQueryFailed.empty.hidden).toBe(false)
+    expect(badQueryFailed.sessionMap.has('capgo-udid-result')).toBe(false)
+
+    // 2. No ?p + failing endpoint with an existing readable session keeps and displays the saved session
+    const savedSessionFallback = createUdidResultHarness({
+      initialSession: { udid: '00008110-SAVED', deviceName: 'Saved iPhone' },
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'unavailable' }), { status: 500 }),
+    })
+
+    await flushMicrotasks()
+
+    expect(savedSessionFallback.ready.hidden).toBe(false)
+    expect(savedSessionFallback.empty.hidden).toBe(true)
+    if (savedSessionFallback.errorView) expect(savedSessionFallback.errorView.hidden).toBe(true)
+    expect(savedSessionFallback.udidValue.textContent).toBe('00008110-SAVED')
+    expect(JSON.parse(savedSessionFallback.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-SAVED')
+  })
+})
