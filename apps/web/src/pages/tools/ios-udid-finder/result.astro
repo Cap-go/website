@@ -222,6 +222,21 @@ const secondaryButtonClass =
     }
   }
 
+  function isSessionConfirmedEmpty(): boolean {
+    let stored: string | null
+    try {
+      stored = window.sessionStorage.getItem(SESSION_KEY)
+    } catch {
+      return false
+    }
+    if (!stored) return true
+    try {
+      return normalizePayload(JSON.parse(stored)) === null
+    } catch {
+      return true
+    }
+  }
+
   /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
   function writeSession(payload: Payload | null): boolean {
     try {
@@ -311,7 +326,7 @@ const secondaryButtonClass =
   }
 
   function hasExternalSessionChange(): boolean {
-    if (!knownSnapshot.readable && !sessionTrusted) return false
+    if (!knownSnapshot.readable) return false
     const snapshot = readSessionSnapshot()
     if (!snapshot.readable) return false
     return snapshot.rev !== knownSnapshot.rev || snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint || snapshot.pending !== knownSnapshot.pending
@@ -320,16 +335,20 @@ const secondaryButtonClass =
   function syncFromExternalSession(): void {
     lookupSeq += 1
     lookupInFlight = false
-    pendingFreshAttempt = readPendingAttempt()
-    knownSnapshot = readSessionSnapshot()
-    sessionTrusted = true
+    const previousFingerprint = knownSnapshot.payloadFingerprint
+    const nextSnapshot = readSessionSnapshot()
+    pendingFreshAttempt = nextSnapshot.pending
+    knownSnapshot = nextSnapshot
+    if (nextSnapshot.readable && (nextSnapshot.payloadFingerprint !== previousFingerprint || nextSnapshot.payloadFingerprint === null)) {
+      sessionTrusted = true
+    }
     if (pendingFreshAttempt) {
       lastState = 'error'
       if (!pageHidden) presentOutcome('error', null)
       return
     }
-    stripQueryParam()
-    const latest = readSession()
+    if (sessionTrusted) stripQueryParam()
+    const latest = sessionTrusted ? readSession() : null
     lastState = latest ? 'ready' : 'empty'
     if (!pageHidden) presentOutcome(lastState, latest)
   }
@@ -609,13 +628,14 @@ const secondaryButtonClass =
    * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
    */
   async function clearAllDetails(): Promise<void> {
-    lookupSeq += 1
+    const seq = ++lookupSeq
     lookupInFlight = false
     pendingFreshAttempt = false
     const hadPending = readPendingAttempt()
     const pendingCleared = !hadPending || writePendingAttempt(false)
     const tabCleared = writeSession(null)
-    if (tabCleared || readSession() === null) stripQueryParam()
+    if (tabCleared || isSessionConfirmedEmpty()) stripQueryParam()
+    else setUrlFreshMarker()
     if (tabCleared || (hadPending && pendingCleared)) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
@@ -623,6 +643,7 @@ const secondaryButtonClass =
     sessionTrusted = tabCleared && pendingCleared
     render(null)
     const serverCleared = (await fetchResultEndpoint()).ok
+    if (seq !== lookupSeq) return
 
     let message = 'Device details cleared.'
     if (!tabCleared && !serverCleared) {
@@ -635,7 +656,7 @@ const secondaryButtonClass =
 
     if (clearWarningText && message !== 'Device details cleared.') clearWarningText.textContent = message
     if (clearWarning) clearWarning.hidden = tabCleared && serverCleared
-    announce(message)
+    if (!pageHidden) announce(message)
   }
 
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
@@ -677,7 +698,7 @@ const secondaryButtonClass =
         if (pendingCleared) sessionTrusted = true
       } else {
         if (writeSession(null)) storageMutated = true
-        else if (readSession() !== null) keepUrlFreshMarker = true
+        else if (!isSessionConfirmedEmpty()) keepUrlFreshMarker = true
         sessionTrusted = false
       }
     } else if (!result.payload && result.freshAttemptFailed) {
@@ -686,7 +707,7 @@ const secondaryButtonClass =
         if (pendingCleared) sessionTrusted = true
       } else {
         sessionTrusted = false
-        if (readSession() !== null) keepUrlFreshMarker = true
+        if (!isSessionConfirmedEmpty()) keepUrlFreshMarker = true
       }
     }
 
@@ -697,6 +718,8 @@ const secondaryButtonClass =
     }
     if (storageMutated) {
       bumpSessionRev()
+      knownSnapshot = readSessionSnapshot()
+    } else if (!knownSnapshot.readable && sessionTrusted) {
       knownSnapshot = readSessionSnapshot()
     }
 
@@ -741,6 +764,12 @@ const secondaryButtonClass =
     if (lastState === 'loading') {
       showLoading()
       void runLookup()
+      return
+    }
+    if (readPendingAttempt()) {
+      pendingFreshAttempt = true
+      knownSnapshot = readSessionSnapshot()
+      presentOutcome('error', null)
       return
     }
     if (sessionTrusted && !pendingFreshAttempt) stripQueryParam()

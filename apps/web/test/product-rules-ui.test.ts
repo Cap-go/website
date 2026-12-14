@@ -1082,7 +1082,7 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     initialSession?: Record<string, string> | null
     sessionMap?: Map<string, string>
     sessionReadable?: boolean | (() => boolean)
-    sessionWritable?: boolean | (() => boolean)
+    sessionWritable?: boolean | ((key: string) => boolean)
     fetchImpl: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
   }) {
     const astroSource = readFileSync(resolve(webRoot, 'src/pages/tools/ios-udid-finder/result.astro'), 'utf8')
@@ -1142,7 +1142,7 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
       sessionMap.set('capgo-udid-result', JSON.stringify(options.initialSession))
     }
     const isReadable = () => (typeof options.sessionReadable === 'function' ? options.sessionReadable() : (options.sessionReadable ?? true))
-    const isWritable = () => (typeof options.sessionWritable === 'function' ? options.sessionWritable() : (options.sessionWritable ?? true))
+    const isWritable = (key: string) => (typeof options.sessionWritable === 'function' ? options.sessionWritable(key) : (options.sessionWritable ?? true))
 
     const timers = new Map<number, { cb: () => void; ms: number }>()
     let nextTimerId = 1
@@ -1180,11 +1180,11 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
           return sessionMap.get(key) ?? null
         },
         setItem: (key: string, value: string) => {
-          if (!isWritable()) throw new Error('storage blocked')
+          if (!isWritable(key)) throw new Error('storage blocked')
           sessionMap.set(key, value)
         },
         removeItem: (key: string) => {
-          if (!isWritable()) throw new Error('storage blocked')
+          if (!isWritable(key)) throw new Error('storage blocked')
           sessionMap.delete(key)
         },
       },
@@ -1222,6 +1222,8 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
       emptyHeading,
       errorHeading,
       clearDetails,
+      retryClear,
+      clearWarning,
       udidValue,
       rowsRoot,
       sessionMap,
@@ -2078,6 +2080,7 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     await flushMicrotasks()
     expect(blockedValid.ready.hidden).toBe(false)
     expect(blockedValid.udidValue.textContent).toBe('00008110-NEW')
+    expect(blockedValid.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
     await blockedValid.dispatchWindow('pagehide', { persisted: true })
     readable1 = true
     writable1 = true
@@ -2086,7 +2089,19 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(blockedValid.empty.hidden).toBe(false)
     expect(blockedValid.statusRegion.textContent).toBe('No device details found. Start again in Safari.')
 
-    // 2. Blocked storage during ?p=corrupt + empty unlocks before pageshow -> empty, never OLD
+    const reloadBlockedValid = createUdidResultHarness({
+      href: blockedValid.fakeWindow.location.href,
+      sessionMap: blockedValidStorage,
+      sessionReadable: true,
+      sessionWritable: true,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadBlockedValid.ready.hidden).toBe(true)
+    expect(reloadBlockedValid.empty.hidden).toBe(false)
+    expect(blockedValidStorage.has('capgo-udid-result')).toBe(false)
+
+    // 2. Blocked storage during ?p=corrupt + empty unlocks before pageshow -> empty, keeps ?p=, and reload clears OLD
     let readable2 = false
     let writable2 = false
     const blockedEmptyStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
@@ -2099,12 +2114,108 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     })
     await flushMicrotasks()
     expect(blockedEmpty.empty.hidden).toBe(false)
+    expect(blockedEmpty.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
     await blockedEmpty.dispatchWindow('pagehide', { persisted: true })
     readable2 = true
     writable2 = true
     await blockedEmpty.dispatchWindow('pageshow', { persisted: true })
     expect(blockedEmpty.ready.hidden).toBe(true)
     expect(blockedEmpty.empty.hidden).toBe(false)
+
+    const reloadBlockedEmpty = createUdidResultHarness({
+      href: blockedEmpty.fakeWindow.location.href,
+      sessionMap: blockedEmptyStorage,
+      sessionReadable: true,
+      sessionWritable: true,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadBlockedEmpty.ready.hidden).toBe(true)
+    expect(reloadBlockedEmpty.empty.hidden).toBe(false)
+    expect(blockedEmptyStorage.has('capgo-udid-result')).toBe(false)
+
+    // 2b. Blocked storage with pre-existing OLD: ?p=corrupt -> 500 -> retry returning NEW while still blocked keeps ?p= so reload after unlock does not show OLD
+    let readable2b = false
+    let writable2b = false
+    let fail2b = true
+    const blockedRetryStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const blockedRetry = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: blockedRetryStorage,
+      sessionReadable: () => readable2b,
+      sessionWritable: () => writable2b,
+      fetchImpl: async () => {
+        if (fail2b) return new Response(JSON.stringify({ error: 'down' }), { status: 500 })
+        return new Response(JSON.stringify({ payload: { udid: '00008110-NEW', deviceName: 'New iPhone' } }), { status: 200 })
+      },
+    })
+    await flushMicrotasks()
+    expect(blockedRetry.errorView!.hidden).toBe(false)
+    expect(blockedRetry.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    fail2b = false
+    await blockedRetry.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(blockedRetry.ready.hidden).toBe(false)
+    expect(blockedRetry.udidValue.textContent).toBe('00008110-NEW')
+    expect(blockedRetry.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    readable2b = true
+    writable2b = true
+    const reloadAfterBlockedRetry = createUdidResultHarness({
+      href: blockedRetry.fakeWindow.location.href,
+      sessionMap: blockedRetryStorage,
+      sessionReadable: true,
+      sessionWritable: true,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadAfterBlockedRetry.ready.hidden).toBe(true)
+    expect(reloadAfterBlockedRetry.empty.hidden).toBe(false)
+    expect(blockedRetryStorage.has('capgo-udid-result')).toBe(false)
+
+    // 2c. Blocked storage with pre-existing OLD: failed clearAllDetails preserves ?p= for reload, and retryClear after unlock restores trust & clears cleanly
+    let readable2c = true
+    let writable2c = true
+    const clearBlockedStorage = new Map<string, string>()
+    const clearBlockedPage = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: clearBlockedStorage,
+      sessionReadable: () => readable2c,
+      sessionWritable: () => writable2c,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(clearBlockedPage.ready.hidden).toBe(false)
+    clearBlockedStorage.set('capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' }))
+
+    readable2c = false
+    writable2c = false
+    await clearBlockedPage.clearDetails.dispatch('click')
+    await flushMicrotasks()
+    expect(clearBlockedPage.empty.hidden).toBe(false)
+    expect(clearBlockedPage.clearWarning.hidden).toBe(false)
+    expect(clearBlockedPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    readable2c = true
+    const reloadAfterBlockedClear = createUdidResultHarness({
+      href: clearBlockedPage.fakeWindow.location.href,
+      sessionMap: clearBlockedStorage,
+      sessionReadable: true,
+      sessionWritable: () => writable2c,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadAfterBlockedClear.ready.hidden).toBe(true)
+    expect(reloadAfterBlockedClear.empty.hidden).toBe(false)
+
+    writable2c = true
+    await clearBlockedPage.retryClear.dispatch('click')
+    await flushMicrotasks()
+    expect(clearBlockedPage.clearWarning.hidden).toBe(true)
+    expect(clearBlockedPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(clearBlockedPage.statusRegion.textContent).toBe('Device details cleared.')
+    expect(clearBlockedStorage.has('capgo-udid-result')).toBe(false)
 
     // 3. Blocked storage during ?p=corrupt + 500 unlocks before pageshow -> keeps error + ?p=, never OLD
     let readable3 = false
@@ -2177,5 +2288,130 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     await recoverPage.dispatchWindow('pageshow', { persisted: true })
     expect(recoverPage.ready.hidden).toBe(false)
     expect(recoverPage.udidValue.textContent).toBe('00008110-NEW')
+
+    // 6. No ?p, OLD saved, storage blocked at load unlocks during pending lookup -> shows & saves NEW instead of reverting to OLD
+    let readable6 = false
+    let writable6 = false
+    let resolveUnlockDuringLookup!: (res: Response) => void
+    const unlockLookupStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const unlockDuringLookup = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/',
+      sessionMap: unlockLookupStorage,
+      sessionReadable: () => readable6,
+      sessionWritable: () => writable6,
+      fetchImpl: () =>
+        new Promise((resolve) => {
+          resolveUnlockDuringLookup = resolve
+        }),
+    })
+    readable6 = true
+    writable6 = true
+    resolveUnlockDuringLookup(new Response(JSON.stringify({ payload: { udid: '00008110-NEW', deviceName: 'New iPhone' } }), { status: 200 }))
+    await flushMicrotasks()
+    expect(unlockDuringLookup.ready.hidden).toBe(false)
+    expect(unlockDuringLookup.udidValue.textContent).toBe('00008110-NEW')
+    expect(JSON.parse(unlockLookupStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // 7. No ?p, OLD saved, storage blocked at load fails 500 -> unlocks before retry -> retry shows & saves NEW
+    let readable7 = false
+    let writable7 = false
+    let fail7 = true
+    const unlockRetryStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const unlockBeforeRetry = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/',
+      sessionMap: unlockRetryStorage,
+      sessionReadable: () => readable7,
+      sessionWritable: () => writable7,
+      fetchImpl: async () => {
+        if (fail7) return new Response(JSON.stringify({ error: 'down' }), { status: 500 })
+        return new Response(JSON.stringify({ payload: { udid: '00008110-NEW', deviceName: 'New iPhone' } }), { status: 200 })
+      },
+    })
+    await flushMicrotasks()
+    expect(unlockBeforeRetry.errorView!.hidden).toBe(false)
+    readable7 = true
+    writable7 = true
+    fail7 = false
+    await unlockBeforeRetry.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(unlockBeforeRetry.ready.hidden).toBe(false)
+    expect(unlockBeforeRetry.udidValue.textContent).toBe('00008110-NEW')
+    expect(JSON.parse(unlockRetryStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // 8. Per-key write failure: capgo-udid-result refuses writes while other keys succeed; external rev bump must not make OLD trusted again
+    const partialKeyStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const partialPage = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: partialKeyStorage,
+      sessionWritable: (key) => key !== 'capgo-udid-result',
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(partialPage.ready.hidden).toBe(false)
+    expect(partialPage.udidValue.textContent).toBe('00008110-NEW')
+    expect(partialPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await partialPage.dispatchWindow('pagehide', { persisted: true })
+
+    createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: partialKeyStorage,
+      sessionWritable: (key) => key !== 'capgo-udid-result',
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+
+    await partialPage.dispatchWindow('pageshow', { persisted: true })
+    expect(partialPage.ready.hidden).toBe(true)
+    expect(partialPage.empty.hidden).toBe(false)
+    expect(partialPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    const reloadAfterPartialSync = createUdidResultHarness({
+      href: partialPage.fakeWindow.location.href,
+      sessionMap: partialKeyStorage,
+      sessionWritable: (key) => key !== 'capgo-udid-result',
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadAfterPartialSync.ready.hidden).toBe(true)
+    expect(reloadAfterPartialSync.empty.hidden).toBe(false)
+
+    // 9. Late Clear server-response race: if bfcache restores a newer device from another page, stale Clear response must not show warnings or overwrite status
+    const lateClearStorage = new Map<string, string>()
+    let resolveLateClearServer!: (res: Response) => void
+    let lateClearFetchCount = 0
+    const lateClearPage = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: lateClearStorage,
+      fetchImpl: () => {
+        lateClearFetchCount += 1
+        if (lateClearFetchCount === 1) return Promise.resolve(new Response(JSON.stringify({ payload: null }), { status: 200 }))
+        return new Promise((resolve) => {
+          resolveLateClearServer = resolve
+        })
+      },
+    })
+    await flushMicrotasks()
+    expect(lateClearPage.ready.hidden).toBe(false)
+
+    const lateClearPromise = lateClearPage.clearDetails.dispatch('click')
+    await lateClearPage.dispatchWindow('pagehide', { persisted: true })
+
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: lateClearStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+
+    await lateClearPage.dispatchWindow('pageshow', { persisted: true })
+    expect(lateClearPage.ready.hidden).toBe(false)
+    expect(lateClearPage.udidValue.textContent).toBe('00008110-NEW')
+    expect(lateClearPage.statusRegion.textContent).toBe('Your UDID is ready.')
+
+    resolveLateClearServer(new Response(JSON.stringify({ error: 'down' }), { status: 500 }))
+    await lateClearPromise
+    await flushMicrotasks()
+    expect(lateClearPage.clearWarning.hidden).toBe(true)
+    expect(lateClearPage.statusRegion.textContent).toBe('Your UDID is ready.')
   })
 })
