@@ -118,25 +118,28 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use the same value as in the snippet), then the two upload commands, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use the same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump`, because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
 ```bash
+# Once, before your first bundle upload:
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+
 # Mobile build: keep npm run build if the app has no server routes.
 # If it has server routes, set this to the separate mobile static build command that writes webDir.
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
-# local clone: run the chained commands below
-# cloud terminal: capgo_terminal_git_pull first, then three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
+# local clone: run the chained commands below on each update (channel add is not part of this chain)
+# cloud terminal: capgo_terminal_git_pull first. Run channel add once before the first upload only.
+# Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
 #   1) npm install
 #   2) MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }; sh -c "$MOBILE_BUILD"
-#   3) npx @capgo/cli@latest channel add ... && npx @capgo/cli@latest bundle upload ...
+#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
 sh -c "$MOBILE_BUILD" && \
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default && \
 npx @capgo/cli@latest bundle upload --channel production --auto-bump
 ```
 
