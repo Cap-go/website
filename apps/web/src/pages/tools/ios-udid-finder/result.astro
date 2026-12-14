@@ -152,6 +152,7 @@ const secondaryButtonClass =
   const SESSION_KEY = 'capgo-udid-result'
   const PENDING_ATTEMPT_KEY = 'capgo-udid-pending-attempt'
   const SESSION_REV_KEY = 'capgo-udid-session-rev'
+  const SESSION_COMMIT_KEY = 'capgo-udid-session-commit'
   const fields = [
     ['UDID', 'udid'],
     ['Device name', 'deviceName'],
@@ -175,6 +176,7 @@ const secondaryButtonClass =
   type SessionSnapshot = {
     readable: boolean
     rev: string | null
+    commitRev: string | null
     payloadFingerprint: string | null
     pending: boolean
   }
@@ -189,6 +191,7 @@ const secondaryButtonClass =
   let lookupSeq = 0
   let pageHidden = false
   let lookupInFlight = false
+  let unverifiedInFlightLookup = false
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
@@ -201,6 +204,8 @@ const secondaryButtonClass =
   const retryLookupButton = document.querySelector<HTMLButtonElement>('#retry-lookup')
   const udidValue = document.querySelector<HTMLElement>('#udid-value')
   const rowsRoot = document.querySelector<HTMLElement>('#result-rows')
+  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
+  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
 
   function announce(message: string): void {
     if (statusRegion) statusRegion.textContent = message
@@ -234,6 +239,17 @@ const secondaryButtonClass =
       return normalizePayload(JSON.parse(stored)) === null
     } catch {
       return true
+    }
+  }
+
+  function readSessionIfNoPending(): { pending: boolean; payload: Payload | null } {
+    try {
+      const pending = window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1'
+      if (pending) return { pending: true, payload: null }
+      const stored = window.sessionStorage.getItem(SESSION_KEY)
+      return { pending: false, payload: stored ? normalizePayload(JSON.parse(stored)) : null }
+    } catch {
+      return { pending: false, payload: null }
     }
   }
 
@@ -304,11 +320,12 @@ const secondaryButtonClass =
       return {
         readable: true,
         rev: window.sessionStorage.getItem(SESSION_REV_KEY),
+        commitRev: window.sessionStorage.getItem(SESSION_COMMIT_KEY),
         payloadFingerprint: fingerprintPayload(window.sessionStorage.getItem(SESSION_KEY)),
         pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
       }
     } catch {
-      return { readable: false, rev: null, payloadFingerprint: null, pending: false }
+      return { readable: false, rev: null, commitRev: null, payloadFingerprint: null, pending: false }
     }
   }
 
@@ -325,36 +342,58 @@ const secondaryButtonClass =
     writeSessionRev(nextSessionRev())
   }
 
+  function bumpSessionCommit(): void {
+    try {
+      window.sessionStorage.setItem(SESSION_COMMIT_KEY, nextSessionRev())
+    } catch {
+      // Storage unavailable; payloadFingerprint and sessionTrusted handle fallback checks.
+    }
+  }
+
   function hasExternalSessionChange(): boolean {
     if (!knownSnapshot.readable) return false
     const snapshot = readSessionSnapshot()
     if (!snapshot.readable) return false
-    return snapshot.rev !== knownSnapshot.rev || snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint || snapshot.pending !== knownSnapshot.pending
+    return (
+      snapshot.rev !== knownSnapshot.rev ||
+      snapshot.commitRev !== knownSnapshot.commitRev ||
+      snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint ||
+      snapshot.pending !== knownSnapshot.pending
+    )
   }
 
   function syncFromExternalSession(): void {
     lookupSeq += 1
     lookupInFlight = false
+    unverifiedInFlightLookup = false
+    const hadPending = pendingFreshAttempt
     const previousFingerprint = knownSnapshot.payloadFingerprint
+    const previousCommitRev = knownSnapshot.commitRev
     const nextSnapshot = readSessionSnapshot()
     pendingFreshAttempt = nextSnapshot.pending
     knownSnapshot = nextSnapshot
-    if (nextSnapshot.readable && (nextSnapshot.payloadFingerprint !== previousFingerprint || nextSnapshot.payloadFingerprint === null)) {
+    const payloadCommitted =
+      nextSnapshot.readable && (nextSnapshot.commitRev !== previousCommitRev || nextSnapshot.payloadFingerprint !== previousFingerprint || nextSnapshot.payloadFingerprint === null)
+    if (payloadCommitted) {
       sessionTrusted = true
+    } else if (hadPending && nextSnapshot.payloadFingerprint !== null) {
+      sessionTrusted = false
     }
+    if (clearWarning) clearWarning.hidden = true
     if (pendingFreshAttempt) {
       lastState = 'error'
       if (!pageHidden) presentOutcome('error', null)
       return
     }
     if (sessionTrusted) stripQueryParam()
+    else setUrlFreshMarker()
     const latest = sessionTrusted ? readSession() : null
     lastState = latest ? 'ready' : 'empty'
     if (!pageHidden) presentOutcome(lastState, latest)
   }
 
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
-  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
+  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: Payload | null }> {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), RESULT_LOOKUP_TIMEOUT_MS)
     try {
@@ -364,7 +403,10 @@ const secondaryButtonClass =
       if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.prototype.hasOwnProperty.call(data, 'payload')) {
         return { ok: false, payload: null }
       }
-      return { ok: true, payload: data.payload ?? null }
+      if (data.payload === null) return { ok: true, payload: null }
+      const payload = normalizePayload(data.payload)
+      if (!payload) return { ok: false, payload: null }
+      return { ok: true, payload }
     } catch {
       return { ok: false, payload: null }
     } finally {
@@ -412,39 +454,43 @@ const secondaryButtonClass =
       if (!fromEndpoint.ok) {
         return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
       }
-      const backupPayload = normalizePayload(fromEndpoint.payload)
-      if (backupPayload) {
-        return { status: 'ready', payload: backupPayload, freshAttemptFailed: false, persistSession: true }
+      if (fromEndpoint.payload) {
+        return { status: 'ready', payload: fromEndpoint.payload, freshAttemptFailed: false, persistSession: true }
       }
       return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
     }
 
     const fromEndpoint = await fetchResultEndpoint()
+    if (readPendingAttempt()) pendingFreshAttempt = true
     if (!fromEndpoint.ok) {
-      if (!pendingFreshAttempt) {
-        const sessionPayload = sessionTrusted ? readSession() : null
-        if (sessionPayload) {
-          return { status: 'ready', payload: sessionPayload, freshAttemptFailed: false, persistSession: false }
+      if (!pendingFreshAttempt && sessionTrusted) {
+        const fallback = readSessionIfNoPending()
+        if (fallback.pending) {
+          pendingFreshAttempt = true
+        } else if (fallback.payload) {
+          return { status: 'ready', payload: fallback.payload, freshAttemptFailed: false, persistSession: false }
         }
       }
       return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
     }
 
-    if (fromEndpoint.payload != null) {
-      const payload = normalizePayload(fromEndpoint.payload)
-      if (payload) {
-        return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
-      }
-      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+    if (fromEndpoint.payload) {
+      return { status: 'ready', payload: fromEndpoint.payload, freshAttemptFailed: false, persistSession: true }
     }
 
     if (pendingFreshAttempt) {
       return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
     }
 
-    const sessionPayload = sessionTrusted ? readSession() : null
-    if (sessionPayload) {
-      return { status: 'ready', payload: sessionPayload, freshAttemptFailed: false, persistSession: false }
+    if (sessionTrusted) {
+      const fallback = readSessionIfNoPending()
+      if (fallback.pending) {
+        pendingFreshAttempt = true
+        return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+      }
+      if (fallback.payload) {
+        return { status: 'ready', payload: fallback.payload, freshAttemptFailed: false, persistSession: false }
+      }
     }
     return { status: 'empty', payload: null, freshAttemptFailed: false, persistSession: false }
   }
@@ -565,7 +611,7 @@ const secondaryButtonClass =
     }
 
     document.title = 'Your UDID is ready | iOS UDID Finder'
-    document.querySelector<HTMLElement>('#clear-warning')?.setAttribute('hidden', '')
+    if (clearWarning) clearWarning.hidden = true
     if (empty) empty.hidden = true
     if (ready) ready.hidden = false
     if (udidValue) udidValue.textContent = payload.udid
@@ -619,10 +665,6 @@ const secondaryButtonClass =
     }
   })
 
-  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
-
-  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
-
   /**
    * Deletes both copies: the tab's saved entry and the five-minute backup cookie (the result endpoint expires it).
    * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
@@ -630,12 +672,14 @@ const secondaryButtonClass =
   async function clearAllDetails(): Promise<void> {
     const seq = ++lookupSeq
     lookupInFlight = false
+    unverifiedInFlightLookup = false
     pendingFreshAttempt = false
     const hadPending = readPendingAttempt()
     const pendingCleared = !hadPending || writePendingAttempt(false)
     const tabCleared = writeSession(null)
     if (tabCleared || isSessionConfirmedEmpty()) stripQueryParam()
     else setUrlFreshMarker()
+    if (tabCleared) bumpSessionCommit()
     if (tabCleared || (hadPending && pendingCleared)) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
@@ -665,6 +709,7 @@ const secondaryButtonClass =
   async function runLookup(options: { focusHeading?: boolean } = {}): Promise<void> {
     const seq = ++lookupSeq
     lookupInFlight = true
+    unverifiedInFlightLookup = false
     let result: LoadResult
     try {
       result = await loadPayload()
@@ -683,9 +728,30 @@ const secondaryButtonClass =
       return
     }
 
+    const lookupUnverified = unverifiedInFlightLookup
+    unverifiedInFlightLookup = false
+    const liveSnapshot = lookupUnverified ? readSessionSnapshot() : null
+    const storageHasExternalRisk = liveSnapshot !== null && liveSnapshot.readable && (liveSnapshot.pending || liveSnapshot.rev !== null || liveSnapshot.commitRev !== null)
+
+    if (storageHasExternalRisk) {
+      sessionTrusted = false
+      if (liveSnapshot.pending) {
+        pendingFreshAttempt = true
+        lastState = 'error'
+        if (!pageHidden) presentOutcome('error', null, options)
+        return
+      }
+      if (liveSnapshot.commitRev !== null || isSessionConfirmedEmpty()) stripQueryParam()
+      else setUrlFreshMarker()
+      lastState = result.payload ? 'ready' : 'empty'
+      if (!pageHidden) presentOutcome(lastState, result.payload, options)
+      return
+    }
+
     const hadPendingMarker = readPendingAttempt()
     const pendingCleared = !hadPendingMarker || writePendingAttempt(false)
-    let storageMutated = hadPendingMarker && pendingCleared
+    const attemptMutated = hadPendingMarker && pendingCleared
+    let payloadMutated = false
     let keepUrlFreshMarker = false
 
     pendingFreshAttempt = false
@@ -694,16 +760,16 @@ const secondaryButtonClass =
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
     if (result.payload && result.persistSession) {
       if (writeSession(result.payload)) {
-        storageMutated = true
+        payloadMutated = true
         if (pendingCleared) sessionTrusted = true
       } else {
-        if (writeSession(null)) storageMutated = true
+        if (writeSession(null)) payloadMutated = true
         else if (!isSessionConfirmedEmpty()) keepUrlFreshMarker = true
         sessionTrusted = false
       }
     } else if (!result.payload && result.freshAttemptFailed) {
       if (writeSession(null)) {
-        storageMutated = true
+        payloadMutated = true
         if (pendingCleared) sessionTrusted = true
       } else {
         sessionTrusted = false
@@ -716,7 +782,8 @@ const secondaryButtonClass =
     } else {
       stripQueryParam()
     }
-    if (storageMutated) {
+    if (payloadMutated) bumpSessionCommit()
+    if (payloadMutated || attemptMutated) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
     } else if (!knownSnapshot.readable && sessionTrusted) {
@@ -738,6 +805,7 @@ const secondaryButtonClass =
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) return
     pageHidden = true
+    if (lookupInFlight && !knownSnapshot.readable) unverifiedInFlightLookup = true
     current = null
     if (udidValue) udidValue.textContent = ''
     rowsRoot?.replaceChildren()
