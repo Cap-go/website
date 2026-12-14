@@ -254,9 +254,9 @@ const secondaryButtonClass =
   }
 
   /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
-  function writeSession(payload: Payload | null): boolean {
+  function writeSession(payload: Payload | null, commitRev?: string): boolean {
     try {
-      if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload))
+      if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(commitRev ? { ...payload, _commitRev: commitRev } : payload))
       else window.sessionStorage.removeItem(SESSION_KEY)
       return true
     } catch {
@@ -289,11 +289,21 @@ const secondaryButtonClass =
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
-  function setUrlFreshMarker(): void {
+  function readFreshMarkerAt(): number | null {
+    try {
+      const state = window.history.state as { capgoUdidFreshMarkerAt?: unknown } | null
+      return state && typeof state.capgoUdidFreshMarkerAt === 'number' && Number.isFinite(state.capgoUdidFreshMarkerAt) ? state.capgoUdidFreshMarkerAt : null
+    } catch {
+      return null
+    }
+  }
+
+  function setUrlFreshMarker(attemptAt = pageOpenedAt): void {
     const url = new URL(window.location.href)
-    if (url.searchParams.get('p') === '') return
+    const existingAt = readFreshMarkerAt()
+    if (url.searchParams.get('p') === '' && existingAt !== null) return
     url.searchParams.set('p', '')
-    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+    window.history.replaceState({ capgoUdidFreshMarkerAt: existingAt ?? attemptAt }, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
   function revisionNow(): number {
@@ -321,6 +331,24 @@ const secondaryButtonClass =
     return ts !== null && ts >= since
   }
 
+  function readEmbeddedCommitRev(raw: string | null): string | null {
+    if (!raw) return null
+    try {
+      const parsed = JSON.parse(raw) as { _commitRev?: unknown } | null
+      return parsed && typeof parsed._commitRev === 'string' ? parsed._commitRev : null
+    } catch {
+      return null
+    }
+  }
+
+  function pickLatestCommitRev(a: string | null, b: string | null): string | null {
+    const tsA = revisionTimestamp(a)
+    const tsB = revisionTimestamp(b)
+    if (tsA === null) return b
+    if (tsB === null) return a
+    return tsA >= tsB ? a : b
+  }
+
   function fingerprintPayload(raw: string | null): string | null {
     if (raw === null) return null
     let h1 = 0x811c9dc5
@@ -335,11 +363,14 @@ const secondaryButtonClass =
 
   function readSessionSnapshot(): SessionSnapshot {
     try {
+      const storedPayload = window.sessionStorage.getItem(SESSION_KEY)
+      const storedCommitRev = window.sessionStorage.getItem(SESSION_COMMIT_KEY)
+      const embeddedCommitRev = readEmbeddedCommitRev(storedPayload)
       return {
         readable: true,
         rev: window.sessionStorage.getItem(SESSION_REV_KEY),
-        commitRev: window.sessionStorage.getItem(SESSION_COMMIT_KEY),
-        payloadFingerprint: fingerprintPayload(window.sessionStorage.getItem(SESSION_KEY)),
+        commitRev: pickLatestCommitRev(embeddedCommitRev, storedCommitRev),
+        payloadFingerprint: fingerprintPayload(storedPayload),
         pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
       }
     } catch {
@@ -360,11 +391,11 @@ const secondaryButtonClass =
     writeSessionRev(nextSessionRev())
   }
 
-  function bumpSessionCommit(): void {
+  function bumpSessionCommit(rev = nextSessionRev()): void {
     try {
-      window.sessionStorage.setItem(SESSION_COMMIT_KEY, nextSessionRev())
+      window.sessionStorage.setItem(SESSION_COMMIT_KEY, rev)
     } catch {
-      // Storage unavailable; payloadFingerprint and sessionTrusted handle fallback checks.
+      // Storage unavailable; embedded _commitRev or payloadFingerprint handles fallback checks.
     }
   }
 
@@ -382,7 +413,7 @@ const secondaryButtonClass =
     )
   }
 
-  function syncFromExternalSession(): void {
+  function syncFromExternalSession(options: { focusHeading?: boolean } = {}): void {
     lookupSeq += 1
     lookupInFlight = false
     const hadReadableBaseline = knownSnapshot.readable
@@ -399,14 +430,14 @@ const secondaryButtonClass =
     if (clearWarning) clearWarning.hidden = true
     if (pendingFreshAttempt) {
       lastState = 'error'
-      if (!pageHidden) presentOutcome('error', null)
+      if (!pageHidden) presentOutcome('error', null, options)
       return
     }
     if (sessionTrusted) stripQueryParam()
     else setUrlFreshMarker()
     const latest = sessionTrusted ? readSession() : null
     lastState = latest ? 'ready' : 'empty'
-    if (!pageHidden) presentOutcome(lastState, latest)
+    if (!pageHidden) presentOutcome(lastState, latest, options)
   }
 
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
@@ -442,13 +473,23 @@ const secondaryButtonClass =
 
   async function loadPayload(): Promise<LoadResult> {
     const url = new URL(window.location.href)
-    const queryValue = url.searchParams.get('p')
+    let queryValue = url.searchParams.get('p')
+
+    if (queryValue === '') {
+      const markerAt = readFreshMarkerAt()
+      if (markerAt !== null) {
+        const snapshot = readSessionSnapshot()
+        if (snapshot.readable && (isRevisionSince(snapshot.commitRev, markerAt) || (snapshot.pending && isRevisionSince(snapshot.rev, markerAt)))) {
+          stripQueryParam()
+          queryValue = null
+        }
+      }
+    }
 
     if (queryValue !== null) {
       const payload = decodeQueryPayload(queryValue)
       if (payload) {
-        url.searchParams.delete('p')
-        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+        stripQueryParam()
         // The result endpoint clears the backup cookie, so call it even when the link carried the data.
         void fetchResultEndpoint()
         return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
@@ -459,13 +500,12 @@ const secondaryButtonClass =
       if (markerSaved) {
         bumpSessionRev()
         knownSnapshot = readSessionSnapshot()
-        url.searchParams.delete('p')
+        stripQueryParam()
       } else {
         // Keep a blank marker in the URL when storage refuses writes so reloading does not fall back to an older device.
         sessionTrusted = false
-        url.searchParams.set('p', '')
+        setUrlFreshMarker()
       }
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 
       const fromEndpoint = await fetchResultEndpoint()
       if (!fromEndpoint.ok) {
@@ -694,7 +734,7 @@ const secondaryButtonClass =
     const pendingCleared = !hadPending || writePendingAttempt(false)
     const tabCleared = writeSession(null)
     if (tabCleared || isSessionConfirmedEmpty()) stripQueryParam()
-    else setUrlFreshMarker()
+    else setUrlFreshMarker(revisionNow())
     if (tabCleared) bumpSessionCommit()
     if (tabCleared || (hadPending && pendingCleared) || !isSessionConfirmedEmpty()) {
       bumpSessionRev()
@@ -723,6 +763,10 @@ const secondaryButtonClass =
   document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
 
   async function runLookup(options: { focusHeading?: boolean } = {}): Promise<void> {
+    if (hasExternalSessionChange()) {
+      syncFromExternalSession(options)
+      return
+    }
     const seq = ++lookupSeq
     lookupInFlight = true
     let result: LoadResult
@@ -733,7 +777,7 @@ const secondaryButtonClass =
     }
     if (seq !== lookupSeq) return
     if (hasExternalSessionChange()) {
-      syncFromExternalSession()
+      syncFromExternalSession(options)
       return
     }
 
@@ -747,6 +791,7 @@ const secondaryButtonClass =
     const pendingCleared = !hadPendingMarker || writePendingAttempt(false)
     const attemptMutated = hadPendingMarker && pendingCleared
     let payloadMutated = false
+    let committedRev: string | null = null
     let keepUrlFreshMarker = false
 
     pendingFreshAttempt = false
@@ -754,8 +799,10 @@ const secondaryButtonClass =
 
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
     if (result.payload && result.persistSession) {
-      if (writeSession(result.payload)) {
+      const nextCommitRev = nextSessionRev()
+      if (writeSession(result.payload, nextCommitRev)) {
         payloadMutated = true
+        committedRev = nextCommitRev
         if (pendingCleared) sessionTrusted = true
       } else {
         if (writeSession(null)) payloadMutated = true
@@ -777,7 +824,7 @@ const secondaryButtonClass =
     } else {
       stripQueryParam()
     }
-    if (payloadMutated) bumpSessionCommit()
+    if (payloadMutated) bumpSessionCommit(committedRev ?? nextSessionRev())
     if (payloadMutated || attemptMutated || keepUrlFreshMarker) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
