@@ -27,7 +27,13 @@ const secondaryButtonClass =
       </div>
 
       <div id="result-ready" hidden>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your UDID is ready</h1>
+        <h1
+          id="result-ready-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          Your UDID is ready
+        </h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
           Copy it and send it to the person who builds the app. They add it in Apple Developer and send you a new build.
         </p>
@@ -72,7 +78,13 @@ const secondaryButtonClass =
       </div>
 
       <div id="result-empty" hidden>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">No device details here yet</h1>
+        <h1
+          id="result-empty-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          No device details here yet
+        </h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
           This page fills in after you install the UDID profile from Safari on the iPhone or iPad. If you opened it another way, or more than five minutes have passed, start again.
         </p>
@@ -97,7 +109,13 @@ const secondaryButtonClass =
       </div>
 
       <div id="result-error" hidden>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Could not read your device details</h1>
+        <h1
+          id="result-error-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          Could not read your device details
+        </h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
           The request to load your device details failed or timed out. Your device details may still be waiting for up to five minutes after the profile install. Try again, or
           start over in Safari.
@@ -132,6 +150,7 @@ const secondaryButtonClass =
   const UDID_RESULT_ENDPOINT = '/api/tools/ios-udid-finder/result'
   const RESULT_LOOKUP_TIMEOUT_MS = 4000
   const SESSION_KEY = 'capgo-udid-result'
+  const PENDING_ATTEMPT_KEY = 'capgo-udid-pending-attempt'
   const fields = [
     ['UDID', 'udid'],
     ['Device name', 'deviceName'],
@@ -158,14 +177,19 @@ const secondaryButtonClass =
   // cache restore, so pageshow can refuse to trust storage even if it becomes readable again.
   let sessionTrusted = true
   let lastState: ViewState = 'loading'
-  let pendingFreshAttempt = false
+  let pendingFreshAttempt = readPendingAttempt()
   let lookupSeq = 0
+  let pageHidden = false
+  let lookupInFlight = false
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
   const ready = document.querySelector<HTMLElement>('#result-ready')
   const empty = document.querySelector<HTMLElement>('#result-empty')
   const errorView = document.querySelector<HTMLElement>('#result-error')
+  const readyHeading = document.querySelector<HTMLElement>('#result-ready-heading')
+  const emptyHeading = document.querySelector<HTMLElement>('#result-empty-heading')
+  const errorHeading = document.querySelector<HTMLElement>('#result-error-heading')
   const retryLookupButton = document.querySelector<HTMLButtonElement>('#retry-lookup')
   const udidValue = document.querySelector<HTMLElement>('#udid-value')
   const rowsRoot = document.querySelector<HTMLElement>('#result-rows')
@@ -201,6 +225,31 @@ const secondaryButtonClass =
     }
   }
 
+  function readPendingAttempt(): boolean {
+    try {
+      return window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1'
+    } catch {
+      return false
+    }
+  }
+
+  function writePendingAttempt(pending: boolean): boolean {
+    try {
+      if (pending) window.sessionStorage.setItem(PENDING_ATTEMPT_KEY, '1')
+      else window.sessionStorage.removeItem(PENDING_ATTEMPT_KEY)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function stripQueryParam(): void {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('p')) return
+    url.searchParams.delete('p')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
   async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
     const controller = new AbortController()
@@ -232,16 +281,25 @@ const secondaryButtonClass =
     const queryValue = url.searchParams.get('p')
 
     if (queryValue !== null) {
-      url.searchParams.delete('p')
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
       const payload = decodeQueryPayload(queryValue)
       if (payload) {
+        url.searchParams.delete('p')
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
         // The result endpoint clears the backup cookie, so call it even when the link carried the data.
         void fetchResultEndpoint()
         return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
       }
 
       pendingFreshAttempt = true
+      const markerSaved = writePendingAttempt(true)
+      if (markerSaved) {
+        url.searchParams.delete('p')
+      } else {
+        // Keep a blank marker in the URL when storage refuses writes so reloading does not fall back to an older device.
+        url.searchParams.set('p', '')
+      }
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+
       const fromEndpoint = await fetchResultEndpoint()
       if (!fromEndpoint.ok) {
         return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
@@ -451,9 +509,12 @@ const secondaryButtonClass =
    */
   async function clearAllDetails(): Promise<void> {
     lookupSeq += 1
+    lookupInFlight = false
     pendingFreshAttempt = false
+    const pendingCleared = writePendingAttempt(false)
     const tabCleared = writeSession(null)
-    if (!tabCleared) sessionTrusted = false
+    stripQueryParam()
+    if (!tabCleared || !pendingCleared) sessionTrusted = false
     render(null)
     const serverCleared = (await fetchResultEndpoint()).ok
 
@@ -474,18 +535,31 @@ const secondaryButtonClass =
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
   document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
 
-  async function runLookup(): Promise<void> {
+  async function runLookup(options: { focusHeading?: boolean } = {}): Promise<void> {
     const seq = ++lookupSeq
-    const result = await loadPayload()
+    lookupInFlight = true
+    let result: LoadResult
+    try {
+      result = await loadPayload()
+    } finally {
+      if (seq === lookupSeq) lookupInFlight = false
+    }
     if (seq !== lookupSeq) return
 
     if (result.status === 'error') {
-      renderError()
-      announce('Could not read your device details. Try again.')
+      lastState = 'error'
+      if (!pageHidden) {
+        renderError()
+        announce('Could not read your device details. Try again.')
+        if (options.focusHeading) errorHeading?.focus()
+      }
       return
     }
 
     pendingFreshAttempt = false
+    if (!writePendingAttempt(false)) sessionTrusted = false
+    stripQueryParam()
+
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
     if (result.payload && result.persistSession && !writeSession(result.payload)) {
       writeSession(null)
@@ -493,21 +567,25 @@ const secondaryButtonClass =
     } else if (!result.payload && result.freshAttemptFailed && !writeSession(null)) {
       sessionTrusted = false
     }
-    render(result.payload)
-    announce(result.payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
+    lastState = result.payload ? 'ready' : 'empty'
+    if (!pageHidden) {
+      render(result.payload)
+      announce(result.payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
+      if (options.focusHeading) (result.payload ? readyHeading : emptyHeading)?.focus()
+    }
   }
 
   retryLookupButton?.addEventListener('click', () => {
     showLoading()
     announce('Reading your device details.')
-    void runLookup()
+    void runLookup({ focusHeading: true })
   })
 
   // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
   // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) return
-    lookupSeq += 1
+    pageHidden = true
     current = null
     if (udidValue) udidValue.textContent = ''
     rowsRoot?.replaceChildren()
@@ -521,6 +599,8 @@ const secondaryButtonClass =
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return
+    pageHidden = false
+    if (lookupInFlight) return
     if (lastState === 'error') {
       renderError()
       return

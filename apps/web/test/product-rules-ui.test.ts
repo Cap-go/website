@@ -1080,6 +1080,7 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
   function createUdidResultHarness(options: {
     href?: string
     initialSession?: Record<string, string> | null
+    sessionMap?: Map<string, string>
     sessionWritable?: boolean
     fetchImpl: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
   }) {
@@ -1109,6 +1110,9 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     const errorView = astroSource.includes('id="result-error"') ? new FakeDomElement() : null
     if (errorView) errorView.hidden = true
     const retryLookup = astroSource.includes('id="retry-lookup"') ? new FakeDomElement() : null
+    const readyHeading = astroSource.includes('id="result-ready-heading"') ? new FakeDomElement() : null
+    const emptyHeading = astroSource.includes('id="result-empty-heading"') ? new FakeDomElement() : null
+    const errorHeading = astroSource.includes('id="result-error-heading"') ? new FakeDomElement() : null
 
     const bySelector = new Map<string, FakeDomElement>([
       ['#copy-status', statusRegion],
@@ -1128,8 +1132,11 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     ])
     if (errorView) bySelector.set('#result-error', errorView)
     if (retryLookup) bySelector.set('#retry-lookup', retryLookup)
+    if (readyHeading) bySelector.set('#result-ready-heading', readyHeading)
+    if (emptyHeading) bySelector.set('#result-empty-heading', emptyHeading)
+    if (errorHeading) bySelector.set('#result-error-heading', errorHeading)
 
-    const sessionMap = new Map<string, string>()
+    const sessionMap = options.sessionMap ?? new Map<string, string>()
     if (options.initialSession) {
       sessionMap.set('capgo-udid-result', JSON.stringify(options.initialSession))
     }
@@ -1206,6 +1213,10 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
       empty,
       errorView,
       retryLookup,
+      readyHeading,
+      emptyHeading,
+      errorHeading,
+      clearDetails,
       udidValue,
       rowsRoot,
       sessionMap,
@@ -1422,5 +1433,259 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     if (savedSessionFallback.errorView) expect(savedSessionFallback.errorView.hidden).toBe(true)
     expect(savedSessionFallback.udidValue.textContent).toBe('00008110-SAVED')
     expect(JSON.parse(savedSessionFallback.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-SAVED')
+  })
+
+  it('persists pending fresh-attempt state across reloads with writable or read-only storage without showing an older device', async () => {
+    // 1. Writable sessionStorage: corrupt ?p + 500 keeps OLD stored, persists pending marker, and strips ?p
+    const sharedStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const firstLoad = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: sharedStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'temporary' }), { status: 500 }),
+    })
+
+    await flushMicrotasks()
+
+    expect(firstLoad.errorView!.hidden).toBe(false)
+    expect(firstLoad.ready.hidden).toBe(true)
+    expect(firstLoad.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(sharedStorage.get('capgo-udid-pending-attempt')).toBe('1')
+    expect(JSON.parse(sharedStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-OLD')
+
+    // Reloading while endpoint still fails must remain in error state and never expose OLD
+    const reloadFails = createUdidResultHarness({
+      href: firstLoad.fakeWindow.location.href,
+      sessionMap: sharedStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'still down' }), { status: 502 }),
+    })
+    await flushMicrotasks()
+    expect(reloadFails.errorView!.hidden).toBe(false)
+    expect(reloadFails.ready.hidden).toBe(true)
+    expect(reloadFails.empty.hidden).toBe(true)
+
+    // Reloading when endpoint confirms empty clears both the pending marker and OLD, showing empty state
+    const reloadEmpty = createUdidResultHarness({
+      href: firstLoad.fakeWindow.location.href,
+      sessionMap: sharedStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadEmpty.empty.hidden).toBe(false)
+    expect(reloadEmpty.ready.hidden).toBe(true)
+    expect(sharedStorage.has('capgo-udid-pending-attempt')).toBe(false)
+    expect(sharedStorage.has('capgo-udid-result')).toBe(false)
+
+    // Reloading when endpoint returns the new device saves NEW and clears pending marker
+    sharedStorage.set('capgo-udid-result', JSON.stringify({ udid: '00008110-OLD' }))
+    sharedStorage.set('capgo-udid-pending-attempt', '1')
+    const reloadRecovers = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/',
+      sessionMap: sharedStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: { udid: '00008110-NEW', deviceName: 'New iPhone' } }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadRecovers.ready.hidden).toBe(false)
+    expect(reloadRecovers.udidValue.textContent).toBe('00008110-NEW')
+    expect(sharedStorage.has('capgo-udid-pending-attempt')).toBe(false)
+    expect(JSON.parse(sharedStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // 2. Refused storage writes: URL retains sanitized ?p= marker across reload until resolved
+    const readOnlyStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD' })]])
+    const readOnlyFirst = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'unavailable' }), { status: 503 }),
+    })
+    await flushMicrotasks()
+    expect(readOnlyFirst.errorView!.hidden).toBe(false)
+    expect(readOnlyFirst.ready.hidden).toBe(true)
+    expect(readOnlyFirst.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    const readOnlyReloadFail = createUdidResultHarness({
+      href: readOnlyFirst.fakeWindow.location.href,
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'unavailable' }), { status: 503 }),
+    })
+    await flushMicrotasks()
+    expect(readOnlyReloadFail.errorView!.hidden).toBe(false)
+    expect(readOnlyReloadFail.ready.hidden).toBe(true)
+
+    const readOnlyReloadRecover = createUdidResultHarness({
+      href: readOnlyFirst.fakeWindow.location.href,
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: { udid: '00008110-RO-NEW', deviceName: 'RO iPhone' } }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(readOnlyReloadRecover.ready.hidden).toBe(false)
+    expect(readOnlyReloadRecover.udidValue.textContent).toBe('00008110-RO-NEW')
+    expect(readOnlyReloadRecover.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+
+    // Refused write prevents bfcache pageshow from restoring OLD
+    await readOnlyReloadRecover.dispatchWindow('pagehide', { persisted: true })
+    await readOnlyReloadRecover.dispatchWindow('pageshow', { persisted: true })
+    expect(readOnlyReloadRecover.ready.hidden).toBe(true)
+    expect(readOnlyReloadRecover.empty.hidden).toBe(false)
+  })
+
+  it('preserves pending backup lookups across bfcache pagehide/pageshow and restores settled view states', async () => {
+    // 1. Response settles while page is hidden in bfcache: saved without rendering hidden DOM, then shown on pageshow without re-fetching
+    let resolveHiddenFetch!: (res: Response) => void
+    let hiddenFetchCalls = 0
+    const hiddenSettle = createUdidResultHarness({
+      fetchImpl: () => {
+        hiddenFetchCalls += 1
+        return new Promise((resolve) => {
+          resolveHiddenFetch = resolve
+        })
+      },
+    })
+
+    await hiddenSettle.dispatchWindow('pagehide', { persisted: true })
+    resolveHiddenFetch(new Response(JSON.stringify({ payload: { udid: '00008110-BFCACHE', deviceName: 'Cached iPhone' } }), { status: 200 }))
+    await flushMicrotasks()
+
+    expect(hiddenSettle.ready.hidden).toBe(true)
+    expect(hiddenSettle.udidValue.textContent).toBe('')
+    expect(JSON.parse(hiddenSettle.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-BFCACHE')
+
+    await hiddenSettle.dispatchWindow('pageshow', { persisted: true })
+    expect(hiddenFetchCalls).toBe(1)
+    expect(hiddenSettle.ready.hidden).toBe(false)
+    expect(hiddenSettle.udidValue.textContent).toBe('00008110-BFCACHE')
+
+    // Settled ready -> pagehide wipes DOM -> pageshow restores ready
+    await hiddenSettle.dispatchWindow('pagehide', { persisted: true })
+    expect(hiddenSettle.ready.hidden).toBe(true)
+    expect(hiddenSettle.udidValue.textContent).toBe('')
+    expect(hiddenSettle.loading.hidden).toBe(false)
+    await hiddenSettle.dispatchWindow('pageshow', { persisted: true })
+    expect(hiddenSettle.ready.hidden).toBe(false)
+    expect(hiddenSettle.udidValue.textContent).toBe('00008110-BFCACHE')
+
+    // 2. Response arrives after pageshow restores: no duplicate fetch, renders when active lookup completes
+    let resolveRestoreFetch!: (res: Response) => void
+    let restoreFetchCalls = 0
+    const afterRestore = createUdidResultHarness({
+      fetchImpl: () => {
+        restoreFetchCalls += 1
+        return new Promise((resolve) => {
+          resolveRestoreFetch = resolve
+        })
+      },
+    })
+
+    await afterRestore.dispatchWindow('pagehide', { persisted: true })
+    await afterRestore.dispatchWindow('pageshow', { persisted: true })
+    expect(restoreFetchCalls).toBe(1)
+    expect(afterRestore.loading.hidden).toBe(false)
+
+    resolveRestoreFetch(new Response(JSON.stringify({ payload: { udid: '00008110-AFTER', deviceName: 'Restored iPhone' } }), { status: 200 }))
+    await flushMicrotasks()
+    expect(afterRestore.ready.hidden).toBe(false)
+    expect(afterRestore.udidValue.textContent).toBe('00008110-AFTER')
+
+    // 3. Settled empty and settled error states restore cleanly across pagehide/pageshow
+    const emptyRestore = createUdidResultHarness({
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    await emptyRestore.dispatchWindow('pagehide', { persisted: true })
+    expect(emptyRestore.empty.hidden).toBe(true)
+    await emptyRestore.dispatchWindow('pageshow', { persisted: true })
+    expect(emptyRestore.empty.hidden).toBe(false)
+
+    const errorRestore = createUdidResultHarness({
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    await errorRestore.dispatchWindow('pagehide', { persisted: true })
+    expect(errorRestore.errorView!.hidden).toBe(true)
+    await errorRestore.dispatchWindow('pageshow', { persisted: true })
+    expect(errorRestore.errorView!.hidden).toBe(false)
+  })
+
+  it('invalidates in-flight lookups on clearAllDetails, treats non-object JSON as error, and restores heading focus on retry', async () => {
+    // 1. Non-object JSON bodies (array and null with 200) render error state, not empty
+    for (const rawBody of ['[]', 'null']) {
+      const badJson = createUdidResultHarness({
+        fetchImpl: async () => new Response(rawBody, { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      })
+      await flushMicrotasks()
+      expect(badJson.errorView!.hidden).toBe(false)
+      expect(badJson.empty.hidden).toBe(true)
+      expect(badJson.ready.hidden).toBe(true)
+    }
+
+    // 2. Focus is NOT moved on initial load, and moves to the resulting heading on retry
+    let retryPhase: 'fail' | 'ready' | 'empty' = 'fail'
+    const focusRun = createUdidResultHarness({
+      fetchImpl: async () => {
+        if (retryPhase === 'fail') return new Response(JSON.stringify({ error: 'down' }), { status: 500 })
+        if (retryPhase === 'ready') return new Response(JSON.stringify({ payload: { udid: '00008110-FOCUS', deviceName: 'Focus iPhone' } }), { status: 200 })
+        return new Response(JSON.stringify({ payload: null }), { status: 200 })
+      },
+    })
+    await flushMicrotasks()
+    expect(focusRun.errorView!.hidden).toBe(false)
+    expect(focusRun.errorHeading!.focused).toBe(false)
+
+    await focusRun.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(focusRun.errorHeading!.focused).toBe(true)
+
+    retryPhase = 'ready'
+    await focusRun.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(focusRun.ready.hidden).toBe(false)
+    expect(focusRun.readyHeading!.focused).toBe(true)
+
+    // 3. Clearing while a retry lookup is in flight prevents the stale response from reviving details
+    let resolveInFlight!: (res: Response) => void
+    let callCount = 0
+    const raceClear = createUdidResultHarness({
+      fetchImpl: () => {
+        callCount += 1
+        if (callCount === 1) return Promise.resolve(new Response(JSON.stringify({ error: 'fail' }), { status: 500 }))
+        if (callCount === 2) {
+          return new Promise((resolve) => {
+            resolveInFlight = resolve
+          })
+        }
+        return Promise.resolve(new Response(JSON.stringify({ payload: null }), { status: 200 }))
+      },
+    })
+    await flushMicrotasks()
+
+    await raceClear.retryLookup!.dispatch('click')
+    const clearPromise = raceClear.clearDetails.dispatch('click')
+    resolveInFlight(new Response(JSON.stringify({ payload: { udid: '00008110-STALE', deviceName: 'Stale iPhone' } }), { status: 200 }))
+    await clearPromise
+    await flushMicrotasks()
+
+    expect(raceClear.ready.hidden).toBe(true)
+    expect(raceClear.empty.hidden).toBe(false)
+    expect(raceClear.sessionMap.has('capgo-udid-result')).toBe(false)
+
+    // Retry resulting in empty moves focus to emptyHeading (while initial load did not move focus)
+    let seenFirstFail = false
+    const retryToEmpty = createUdidResultHarness({
+      fetchImpl: async () => {
+        if (!seenFirstFail) {
+          seenFirstFail = true
+          return new Response(JSON.stringify({ error: 'first' }), { status: 500 })
+        }
+        return new Response(JSON.stringify({ payload: null }), { status: 200 })
+      },
+    })
+    await flushMicrotasks()
+    expect(retryToEmpty.errorHeading!.focused).toBe(false)
+    expect(retryToEmpty.emptyHeading!.focused).toBe(false)
+    await retryToEmpty.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(retryToEmpty.empty.hidden).toBe(false)
+    expect(retryToEmpty.emptyHeading!.focused).toBe(true)
   })
 })
