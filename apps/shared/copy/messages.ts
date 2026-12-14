@@ -365,7 +365,7 @@ const messages = {
   solutions_builder_to_mobile_badge: 'For {builder} builders: no Mac, no Xcode',
   solutions_builder_to_mobile_cta_subtitle: 'Start the 14-day free trial, export your {builder} project, and request your first iOS and Android builds from the CLI.',
   solutions_builder_to_mobile_cta_subtitle_direct:
-    'Pick a plan with a 14-day money-back guarantee, export your {builder} project, and request your first iOS and Android builds from the CLI.',
+    'Start your 14-day free trial (credit card required, $0 today), export your {builder} project, and request your first iOS and Android builds from the CLI.',
   solutions_builder_to_mobile_cta_title: 'Put your {builder} app in the stores',
   solutions_builder_to_mobile_description:
     'Turn your {builder} app into iOS and Android apps. Export the code, wrap it with Capacitor, build store apps without a Mac, and ship live updates.',
@@ -453,7 +453,8 @@ const messages = {
   signup_cta_lead_webapp_to_mobile: 'Turn your web app into iOS and Android apps with Capgo Build.',
   signup_cta_lead_security_fixes: 'Ship your next security fix to every user the same day.',
   access_maintain_enterprise_plugins: 'Access and maintain our enterprise-grade Capacitor plugins with priority support and dedicated maintenance.',
-  ach_available_for_enterprise_annual_payments: 'ACH is available only for annual payments from Enterprise plan customers. Contact us for more information.',
+  ach_available_for_enterprise_annual_payments:
+    'All yearly plans support bank transfers via Stripe when billed in EUR, GBP, JPY, MXN, or USD. Bank transfers cannot activate a card-required trial. Available transfer methods, such as ACH, SEPA, or wire, depend on the currency. Procurement workflows, purchase orders, and custom invoicing are included in Enterprise and available via the Procurement add-on on other plans.',
   active_users_up_to_date: 'of active users receive updates within 24 hours',
   actual_availability: 'Actual Availability',
   actual_availability_desc: '"Actual Availability" means Scheduled Availability less Unscheduled Downtime.',
@@ -575,6 +576,8 @@ const messages = {
     'Yes. Capgo Builder builds and signs iOS and Android binaries in the cloud, with live build logs. Trigger it from the CLI or from your existing CI; Capgo does not replace your CI/CD pipeline.',
   appflow_faq_a3:
     'Appflow Live Updates started at $499/month and is no longer sold to new customers. Capgo starts at $12/month billed yearly ($14 billed monthly), with a 14-day free trial and no credit card required.',
+  appflow_faq_a3_direct:
+    'Appflow Live Updates started at $499/month and is no longer sold to new customers. Capgo starts at $12/month billed yearly ($14 billed monthly), with a 14-day free trial (credit card required, $0 today).',
   appflow_faq_a4: 'Capgo delivers 1B+ updates per month to 90M+ devices. Live status and incident history are public at status.capgo.app.',
   appflow_faq_q1: 'Do I need to change my CI/CD setup?',
   appflow_faq_q2: 'What about native builds?',
@@ -877,7 +880,7 @@ const messages = {
   cancellation_link: 'By visiting this page on our website:',
   cancellation_period: 'You are entitled to cancel Your Order within 14 days without giving any reason for doing so.',
   cancellation_policy_details:
-    "Yes. You can cancel your subscription at any time. When you cancel, you'll retain access to your plan throughout the rest of your billing period. If you have outstanding usage-based charges, you'll be charged for those immediately upon cancellation. After that, you won't be charged again.",
+    'Yes. You can cancel your subscription anytime in Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. When you cancel a paid subscription, you keep access through the end of your current billing period and will not be billed again. Paid subscription fees are non-refundable except where required by law.',
   canonical: 'Canonical',
   cant_find_what_you_need: "Can't Find What You Need?",
   capacitor_config_changes_answer:
@@ -1046,6 +1049,7 @@ const messages = {
     'Updater plugin and Capgo plugins are free under MPL-2.0. Backend source is on GitHub under AGPL-3.0. Run your own update server, or use licensed self-hosting on Enterprise.',
   compare_capgo_ota: 'Ships JavaScript, HTML, CSS, and asset changes without waiting for store review, with delta downloads and end-to-end encryption. 1B+ updates per month.',
   compare_capgo_pricing: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial, no credit card required. No free plan.',
+  compare_capgo_pricing_direct: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial (credit card required, $0 today). No free plan.',
   compare_capgo_rollback:
     'Dynamic channels, device and channel overrides, progressive rollouts, automatic rollback when a bundle fails to start, and one-click revert to a previous bundle.',
   compare_capgo_support: 'Discord and email with the engineers who build Capgo. Priority plugin fixes on any plan, and Premium Support for production deadlines.',
@@ -1086,6 +1090,7 @@ const messages = {
   compare_col_area: 'Area',
   compare_cta_start_trial: 'Start free trial',
   compare_cta_subtitle: 'Start a 14-day free trial with no credit card. After the trial, plans start at $12/month billed yearly or $14 billed monthly.',
+  compare_cta_subtitle_direct: 'Start a 14-day free trial (credit card required, $0 today). After the trial, plans start at $12/month billed yearly or $14 billed monthly.',
   compare_cta_title: 'Try Capgo on your own app',
   compare_expo_better_1_text: 'Expo and EAS are built for React Native. If your mobile UI is already React Native, keep EAS; Capgo does not update React Native apps.',
   compare_expo_better_1_title: 'Your app is React Native',
@@ -1571,7 +1576,7 @@ const messages = {
   pricing_explainer_title: 'No seats. No surprise bills.',
   pricing_explainer_trial: '14-day free trial, no credit card',
   trial_builder_minutes_note: "Build time follows your chosen plan's limits during the trial.",
-  pricing_explainer_trial_direct: '14-day money-back guarantee',
+  pricing_explainer_trial_direct: '14-day free trial (credit card required, $0 today)',
   pricing_pay_as_you_go: 'Pay as you go',
   pricing_payment_options: 'Prepaid credits for light usage. Monthly or yearly plans as you grow.',
   pricing_prepaid_description: 'For small apps and occasional usage.',
@@ -2554,7 +2559,7 @@ const messages = {
   free_trial_explanation:
     "If you're unsure about the number of active users you have and worried about reaching your plan limit, take advantage of Capgo's free trial. It's a great way to test our service, find the right plan, avoid unexpected charges, and ensure everything works smoothly. Build time follows your chosen plan's limits during the trial.",
   free_trial_explanation_direct:
-    "If you're unsure about the number of active users you have and worried about reaching your plan limit, pick the plan that matches your best estimate. Every plan comes with a 14-day money-back guarantee, so you can test Capgo on your app, check your real usage, and switch plans or get a refund if it is not the right fit.",
+    "If you're unsure about the number of active users you have and worried about reaching your plan limit, pick the plan that matches your best estimate and add your card to start a 14-day free trial ($0 today). Your subscription starts automatically after 14 days unless you cancel beforehand, and you can switch plans anytime.",
   from_95_percent_users: 'From 95% of users',
   frontend_for_official_deno_webpage: 'Frontend for official Deno webpage',
   full_api_access: 'Full API Access',
@@ -2845,7 +2850,7 @@ const messages = {
   live_update_v2_comp_logs_diy: 'Custom analytics or server-side download counts.',
   live_update_v2_comp_logs_capa: 'Dashboard aggregates, less per-device depth.',
   live_update_v2_comp_try_l: 'Try before you pay',
-  live_update_v2_comp_try_l_direct: 'Money-back guarantee',
+  live_update_v2_comp_try_l_direct: '14-day free trial (card required)',
   live_update_v2_comp_try_capgo_hook: 'Yes.',
   live_update_v2_comp_try_capgo: '14-day unlimited free trial. No credit card required.',
   live_update_v2_comp_try_diy: 'Cheap hosting until traffic grows.',
@@ -3331,7 +3336,8 @@ const messages = {
   native_build_builder_plan_trial: '14-day free trial',
   native_build_builder_pricing_eyebrow: 'Pricing',
   native_build_builder_pricing_text: 'Capgo plans include native build minutes. Start with a 14-day free trial, then pick monthly or annual billing.',
-  native_build_builder_pricing_text_direct: 'Capgo plans include native build minutes. Pick monthly or annual billing, with a 14-day money-back guarantee.',
+  native_build_builder_pricing_text_direct:
+    'Capgo plans include native build minutes. Try Solo, Maker, or Team free for 14 days with monthly or annual billing (credit card required, $0 today).',
   native_build_builder_pricing_title: "Pay for build minutes. That's it.",
   native_build_builder_security_credentials_text: 'Signing material is used during the build and is not kept as stored Capgo data.',
   native_build_builder_security_credentials_title: 'Credentials stay runtime-only',
@@ -3385,6 +3391,7 @@ const messages = {
   network_connections: 'Network connections',
   next: 'Next',
   no_commitment_required: 'No commitment required',
+  credit_card_required: 'Credit card required',
   no_credit_card_required: 'No credit card required',
   no_discounts_available_at_this_time: 'No, we do not offer discounts at this time.',
   no_responsibility_disclaimer_text:
@@ -3492,7 +3499,7 @@ const messages = {
   plan_solo_desc: 'For indie developers shipping their first app',
   plan_team_desc: 'For product teams shipping to 100,000 users',
   plans_that_scale_with_your_business: '14 days free, no credit card. Scale to millions.',
-  plans_that_scale_with_your_business_direct: '14-day money-back guarantee. Scale to millions.',
+  plans_that_scale_with_your_business_direct: '14-day free trial ($0 today, card required). Scale to millions.',
   plans_that_scale_with_your_business_description: "Every dollar saved extends your runway. No credit card required. Upgrade when you're ready.",
   platform_compliance: 'Platform compliance.',
   platform_compliance_desc: 'Any activities that are deemed unacceptable by the platforms used by the Capgo Site and Services.',
@@ -3836,7 +3843,7 @@ const messages = {
   read_our_disclaimer: 'Read our disclaimer',
   read_our_eula: 'Read our End-User License Agreement',
   read_our_privacy_policy_description: 'Capgo Privacy Policy - Learn how we protect your data and respect user privacy in our live update service for Capacitor apps.',
-  read_our_return_policy: 'Read our Return Policy',
+  read_our_return_policy: 'Read Capgo’s refund, free trial, and subscription cancellation policy.',
   read_our_security_policy: 'Review our Security Policy outlining how we protect your data and ensure service integrity.',
   read_our_sla_policy: 'Read our SLA Policy outlining uptime standards and service commitments.',
   read_our_terms_of_service: 'We invite you to read our comprehensive Terms of Service, which outlines the terms and conditions we adhere to in delivering our services.',
@@ -3876,22 +3883,24 @@ const messages = {
   real_time_statistics: 'Real-Time Statistics',
   register: 'Register',
   nav_cta_start_free: 'Start for free',
-  direct_offer_cta_get_started: 'Choose a paid plan',
-  direct_offer_cta_start_shipping: 'Start shipping now',
-  direct_offer_price_guarantee_note: 'From {price}/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
-  direct_offer_monthly_start: 'Paid plans from {price} USD/month, billed monthly.',
-  direct_offer_payment_step: 'Create your account, then choose a plan and pay. No free trial.',
-  direct_offer_monthly_plans: 'See monthly plans',
+  direct_offer_monthly_start: 'Plans from {price} USD/month billed monthly after a 14-day free trial ($0 today).',
+  card_trial_eligible_plans: 'Solo, Maker, or Team only. Contact us for Enterprise.',
+  direct_offer_payment_step:
+    'Create your account, choose Solo, Maker, or Team, and add a card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
+  direct_offer_monthly_plans: 'See all plans',
   direct_offer_mobile_setup: 'On your phone? You can create your account and choose a plan here. Then sign in with the same account on your computer to connect your app.',
-  direct_offer_account_step: 'Create your account and choose a plan',
-  direct_offer_account_body: 'Choose monthly or annual billing and complete payment before connecting your app.',
-  direct_offer_billed_monthly: 'Billed monthly. Annual billing is optional.',
-  direct_offer_guarantee: '14-day money-back guarantee',
-  direct_offer_guarantee_note: '14-day money-back guarantee. Cancel anytime.',
-  direct_offer_cancel_anytime: 'Cancel anytime',
-  direct_offer_plan_cta_aria_label: 'Get started with the {plan} plan',
-  pricing_faq_trial_support_title_direct: 'Guarantee & Support',
-  pricing_faq_trial_support_subtitle_direct: 'Money-back guarantee, discounts, and getting help',
+  direct_offer_account_step: 'Create your account, pick a plan, and add a card',
+  direct_offer_account_body: 'Choose monthly or annual billing and add a credit card to start your 14-day free trial ($0 today; auto-starts after 14 days unless canceled).',
+  direct_offer_guarantee: '14-day free trial ($0 today)',
+  direct_offer_guarantee_note: 'Credit card required · $0 today · Auto-starts after 14 days unless canceled.',
+  direct_offer_cancel_anytime: 'Cancel before the trial ends',
+  pricing_faq_trial_support_title_direct: 'Trial & Support',
+  pricing_faq_trial_support_subtitle_direct: 'Card-backed 14-day free trial, discounts, and getting help',
+  pricing_auto_billing_trial_card: 'Card-backed 14-day free trial: $0 today, auto-starts after 14 days unless canceled.',
+  community_discord_support: 'Community support (Discord)',
+  discord_and_email_support: 'Discord & email support',
+  priority_email_and_discord_support: 'Priority email & Discord support',
+  dedicated_slack_or_teams_support: 'Dedicated Slack or Teams channel',
   register_code: 'Register code',
   register_description: 'Create your free Capgo account and start deploying live updates to your Capacitor apps in minutes.',
   register_title: 'Sign up to Capgo',
@@ -3912,8 +3921,18 @@ const messages = {
   requires_capgo_account: 'Requires a Capgo account',
   return_address: 'Sepapaja tn 6\nTallinn, 15551\nEstonia',
   return_eligibility: 'In order for the Goods to be eligible for a return, please make sure that:',
-  return_policy: 'Return Policy',
-  return_policy_title: 'Return and Refund Policy',
+  refund_policy_cancellation_body:
+    'You can cancel your subscription anytime in Organization Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. Once canceled, a paid subscription stays active through the end of the paid period and will not renew.',
+  refund_policy_cancellation_title: 'Cancellations',
+  refund_policy_intro: 'Capgo provides software-as-a-service subscriptions and prepaid usage credits. Please review our free trial, cancellation, and refund terms below.',
+  refund_policy_refunds_title: 'Refunds',
+  refund_policy_tos_note: 'For complete legal terms, see our',
+  refund_policy_trials_card_required:
+    'For a card-required trial, you pay $0 when you add your card. You get at least 14 full days free. Your chosen plan starts automatically on the scheduled start date shown in Billing unless you cancel beforehand.',
+  refund_policy_trials_standard: 'Standard signups: 14-day free trial with no credit card required. You are never billed automatically unless you subscribe.',
+  refund_policy_trials_title: '14-Day Free Trials',
+  return_policy: 'Refund & Cancellation Policy',
+  return_policy_title: 'Refund and Cancellation Policy',
   return_responsibility: 'You are responsible for the cost and risk of returning the Goods to Us. You should send the Goods at the following address:',
   return_shipping_disclaimer:
     'We cannot be held responsible for Goods damaged or lost in return shipment. Therefore, We recommend an insured and trackable mail service. We are unable to issue a refund without actual receipt of the Goods or proof of received return delivery.',
@@ -4207,6 +4226,8 @@ const messages = {
   solutions_beta_testing_compare_upload_capgo: 'Upload a bundle with the CLI. Testers get it on the next update check',
   solutions_beta_testing_compare_upload_tf: 'Build, sign, upload, and wait for store processing',
   solutions_beta_testing_cta_subtitle: 'Create a channel testers can join, add the switch, and send your first bundle during the 14-day free trial. No credit card needed.',
+  solutions_beta_testing_cta_subtitle_direct:
+    'Create a channel testers can join, add the switch, and send your first bundle during the 14-day free trial (credit card required, $0 today).',
   solutions_beta_testing_cta_title: 'Set up a beta channel on your own app',
   solutions_beta_testing_description:
     'Send JavaScript changes to Capacitor beta testers through a channel. Testers opt in from the app, QR previews share a build, and native changes still use TestFlight.',
@@ -4285,7 +4306,8 @@ const messages = {
   solutions_build_without_mac_cap_lead: 'Native builds run in the cloud when native code changes. Web changes keep shipping as live updates between store releases.',
   solutions_build_without_mac_cap_title: 'What Capgo Build handles for you',
   solutions_build_without_mac_cta_subtitle: 'Run your first signed iOS build during the 14-day free trial, then add Android, CI, and live updates when you need them.',
-  solutions_build_without_mac_cta_subtitle_direct: 'Run your first signed iOS build with a 14-day money-back guarantee, then add Android, CI, and live updates when you need them.',
+  solutions_build_without_mac_cta_subtitle_direct:
+    'Run your first signed iOS build during your 14-day free trial (credit card required, $0 today), then add Android, CI, and live updates when you need them.',
   solutions_build_without_mac_cta_title: 'Ship iOS without buying a Mac',
   solutions_build_without_mac_description:
     'Build, sign, and upload Capacitor iOS apps from Windows, Linux, or CI with Capgo Build. Cloud Mac machines, guided signing, TestFlight upload, and live build logs.',
@@ -4408,7 +4430,7 @@ const messages = {
   solutions_webapp_to_mobile_cta_primary: 'See the steps',
   solutions_webapp_to_mobile_cta_subtitle: 'Start the 14-day free trial, connect the Capgo MCP, and let your AI agent take your web app to its first iOS and Android builds.',
   solutions_webapp_to_mobile_cta_subtitle_direct:
-    'Pick a plan with a 14-day money-back guarantee, connect the Capgo MCP, and let your AI agent take your web app to its first iOS and Android builds.',
+    'Start your 14-day free trial (credit card required, $0 today), connect the Capgo MCP, and let your AI agent take your web app to its first iOS and Android builds.',
   solutions_webapp_to_mobile_cta_title: 'Put your web app in the stores',
   solutions_webapp_to_mobile_description:
     'Wrap your existing web app with Capacitor, build signed iOS and Android apps with Capgo Build, publish to the App Store and Google Play, and ship web changes as live updates.',
@@ -4628,6 +4650,7 @@ const messages = {
   solutions_cordova_to_capacitor_benefits_subtitle: 'Use only what you need. The plugins are free, the platform has a 14-day trial, and our team can run the migration.',
   solutions_cordova_to_capacitor_benefits_title: 'Plugins, builds, and live updates for the new stack',
   solutions_cordova_to_capacitor_cta_note: '14-day free trial, no credit card. Capgo plugins are free under MPL-2.0.',
+  solutions_cordova_to_capacitor_cta_note_direct: '14-day free trial, credit card required ($0 today). Capgo plugins are free under MPL-2.0.',
   solutions_cordova_to_capacitor_cta_subtitle: 'Try Capgo live updates and Capgo Build on your app, or book a call to scope a migration with our team.',
   solutions_cordova_to_capacitor_cta_title: 'Plan your move off Cordova',
   solutions_cordova_to_capacitor_deliverable1: 'Capacitor iOS and Android projects in your repo that build in Xcode and Android Studio',
@@ -4885,6 +4908,7 @@ const messages = {
   solutions_direct_faq_desc: 'When to use them, how to set them up, and what they cost at launch.',
   solutions_direct_faq_title: 'Questions about direct updates',
   solutions_direct_final_cta_note: '14-day free trial. No credit card required.',
+  solutions_direct_final_cta_note_direct: '14-day free trial. Credit card required ($0 today).',
   solutions_direct_final_cta_subtitle: 'Try a direct update mode on a test build during the trial and measure the launch wait on your own app.',
   solutions_direct_final_cta_title: 'Put your next fix on the first screen',
   solutions_direct_how1_body: 'Install @capacitor/splash-screen, then set autoUpdate, autoSplashscreen, and launchAutoHide in capacitor.config.ts.',
@@ -5051,7 +5075,8 @@ const messages = {
     'Go back to the previous bundle from the dashboard or the CLI. You can also send the fix to a small group first with a channel, then to everyone.',
   solutions_security_fixes_cta_title: 'Be ready before the next security hole',
   solutions_security_fixes_cta_subtitle: 'Set up Capgo during the 14-day free trial, so your next security fix takes minutes to ship, not days.',
-  solutions_security_fixes_cta_subtitle_direct: 'Set up Capgo with a 14-day money-back guarantee, so your next security fix takes minutes to ship, not days.',
+  solutions_security_fixes_cta_subtitle_direct:
+    'Set up Capgo with a 14-day free trial (credit card required, $0 today), so your next security fix takes minutes to ship, not days.',
   solutions_set_and_forget: 'Set & Forget',
   solutions_set_and_forget_boundary_1: 'Use this for private enterprise distribution through MDM, Apple Business Manager, Android Enterprise, or an internal enterprise store.',
   solutions_set_and_forget_boundary_2: 'Capgo updates JavaScript, HTML, CSS, and assets. Native plugin changes still require a new signed native package.',
@@ -5252,6 +5277,8 @@ const messages = {
   solutions_fintech_cert3_desc: 'Bundles are encrypted with your key before upload and verified on the device. Capgo, storage providers, and CDNs only see ciphertext.',
   solutions_fintech_cert3_title: 'End-to-end encryption',
   solutions_fintech_cta_note: '14-day free trial, no credit card. A second year of SOC 2 in 2026, ISO 27001 in 2026, and SSO come with the Enterprise plan.',
+  solutions_fintech_cta_note_direct:
+    '14-day free trial, credit card required ($0 today). A second year of SOC 2 in 2026, ISO 27001 in 2026, and SSO come with the Enterprise plan.',
   solutions_fintech_cta_subtitle: 'Set up encrypted bundles, a staging channel, and a progressive rollout on your own app during the trial.',
   solutions_fintech_cta_title: 'Give your security fixes a faster path',
   solutions_fintech_description:
@@ -5354,6 +5381,8 @@ const messages = {
   solutions_healthcare_commit_title: 'Link bundles to commits',
   solutions_healthcare_cta_note:
     '14-day free trial, no credit card. A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
+  solutions_healthcare_cta_note_direct:
+    '14-day free trial, credit card required ($0 today). A BAA, a second year of SOC 2 in 2026, ISO 27001 in 2026, SSO, and self-hosting options come with the Enterprise plan.',
   solutions_healthcare_cta_subtitle: 'Set up a staging channel, encrypted bundles, and the updater config your review needs on your own app during the trial.',
   solutions_healthcare_cta_title: 'Give patient app fixes a faster path',
   solutions_healthcare_description:
@@ -5579,6 +5608,7 @@ const messages = {
   solutions_pr_faq_desc: 'Straight answers for the people who set up CI and the people who review.',
   solutions_pr_faq_title: 'Questions teams ask about PR previews',
   solutions_pr_final_cta_note: '14-day free trial, no credit card. Native changes still need a new build.',
+  solutions_pr_final_cta_note_direct: '14-day free trial, credit card required ($0 today). Native changes still need a new build.',
   solutions_pr_final_cta_subtitle: 'Add the upload, QR, and cleanup steps to your CI and try them on your own app during the free trial.',
   solutions_pr_final_cta_title: 'Preview your next pull request on a phone',
   solutions_pr_how1_body:
@@ -5859,7 +5889,8 @@ const messages = {
   solutions_solo_cta_title: 'Try it on your app',
   solutions_solo_description:
     'Live updates and cloud builds for solo Capacitor developers: one CLI, a GitHub Actions step, automatic rollback, iOS builds without a Mac, and an MCP server for your AI assistant. From $12/month billed yearly.',
-  solutions_solo_faq1_a: 'Plans start at $12/month billed yearly, or $14 billed monthly. You start with a 14-day free trial, no credit card needed. There is no free plan.',
+  solutions_solo_faq1_a:
+    'Plans start at $12/month billed yearly, or $14 billed monthly. There is no free plan. Standard signups get a 14-day free trial without a card. Paid-ad offers require a card and start billing after 14 days unless you cancel.',
   solutions_solo_faq1_q: 'How much does Capgo cost for one developer?',
   solutions_solo_faq2_a:
     "No. Capgo Build runs iOS builds on Capgo's Mac machines and can upload the result to App Store Connect. You save your signing credentials once with the CLI.",
@@ -5963,7 +5994,7 @@ const messages = {
   solutions_startups_description:
     'For startup teams shipping a Capacitor app: live updates, cloud iOS and Android builds, and CI uploads without building release infrastructure. From $12/month billed yearly.',
   solutions_startups_faq1_a:
-    'Plans start at $12/month billed yearly, or $14 billed monthly. Every plan starts with a 14-day free trial, no credit card needed. There is no free plan.',
+    'Plans start at $12/month billed yearly, or $14 billed monthly. There is no free plan. Standard signups get a 14-day free trial without a card. Paid-ad offers require a card and start billing after 14 days unless you cancel.',
   solutions_startups_faq1_q: 'How much does Capgo cost?',
   solutions_startups_faq2_a: 'No. Setup is the init command plus one upload step in your CI. Capgo runs the update servers, the bundle storage, and the build machines.',
   solutions_startups_faq2_q: 'Do we need a DevOps engineer to set this up?',
@@ -6007,6 +6038,7 @@ const messages = {
   solutions_startups_pain3_desc: 'Without a rollback path, a broken screen stays live until the next binary is approved and installed.',
   solutions_startups_pain3_title: 'A bad release is hard to undo',
   solutions_startups_pricing_highlight: 'From $12/month billed yearly. 14-day free trial, no credit card.',
+  solutions_startups_pricing_highlight_direct: 'From $12/month billed yearly. 14-day free trial (credit card required).',
   solutions_startups_reality_label: 'Where startup time goes',
   solutions_startups_reality_title: 'Release work competes with product work',
   solutions_startups_see_pricing: 'See pricing',
@@ -6044,6 +6076,7 @@ const messages = {
   solutions_version_targeting_appflow_title: 'Coming from Ionic Appflow?',
   solutions_version_targeting_code_label: 'Channel per native line',
   solutions_version_targeting_cta_subtitle: 'Set up the metadata strategy and a compatibility check in CI during the 14-day free trial. No credit card needed.',
+  solutions_version_targeting_cta_subtitle_direct: 'Set up the metadata strategy and a compatibility check in CI during the 14-day free trial (credit card required).',
   solutions_version_targeting_cta_title: 'Keep every native version on a bundle it can run',
   solutions_version_targeting_description:
     'Keep live updates compatible across native app versions: native compatibility checks, --auto-min-update-version, semver update rules, and a channel per native version.',
@@ -6241,7 +6274,7 @@ const messages = {
   subprocessors_title: 'Subprocessors',
   supercharge_your_app: 'Ship Native Features Without the Native Rewrite',
   support: 'Support',
-  support_desc: 'Capgo provides Support Service Level Agreements for our Team and Enterprise customers.',
+  support_desc: 'The response times below apply to Team and Enterprise customers. The 99.9% platform uptime SLA applies only to Enterprise.',
   support_policy: 'Support Policy',
   support_policy_billing_support: 'Billing and account management support is available to all customers.',
   support_policy_code_debugging:
@@ -6253,23 +6286,20 @@ const messages = {
   support_policy_configuration_issues_3: 'General questions about the Capgo stack',
   support_policy_configuration_issues_title: 'Configuration Issues',
   support_policy_description: 'Capgo customer support policy and response times. Learn about our support channels, SLA, and how we help you succeed with live updates.',
-  support_policy_intro:
-    'Capgo is committed to delivering an outstanding customer experience. As part of this commitment, we offer limited technical support for all paid projects using our Capgo platform. Our technical support is defined by the following scope, hours, contacts, and channels.',
-  support_policy_limited_support_1: 'The request is made through one of our official support channels',
-  support_policy_limited_support_2: 'The request comes from a registered Capgo account email address',
+  support_policy_intro: 'Technical support depends on your plan. Solo includes community support on Discord. Maker, Team and Enterprise include help from Capgo staff.',
+  support_policy_limited_support_1: 'Include the project name and a description of the issue',
+  support_policy_limited_support_2: 'For email requests, use the email address registered to your Capgo account',
   support_policy_limited_support_3: 'The requester has Developer or higher access to any specific Capgo projects related to the request',
-  support_policy_limited_support_intro:
-    'Limited technical support is available for Capgo customers using paid Capgo resources and/or paid Capgo Add-Ons. Support requests will only be processed if:',
+  support_policy_limited_support_intro: 'For technical help from Capgo staff, use the channels listed below for your plan. To help us verify your access:',
   support_policy_not_covered_1: 'General debugging of user applications',
   support_policy_not_covered_2: 'Rewriting application code for compatibility with Capgo',
   support_policy_not_covered_3: 'Modifying and/or patching third-party or Open Source software for Capgo compatibility',
   support_policy_not_covered_intro: 'Capgo technical support services do not include:',
   support_policy_not_covered_title: 'Not Covered',
-  support_policy_official_channels_1: 'Web and Dashboard: Support is available exclusively through the Capgo help feature in the dashboard or our website',
-  support_policy_official_channels_2:
-    "Email: If you can't access the dashboard or ticket system, contact support by emailing support@capgo.app from a registered Capgo account email address",
+  support_policy_official_channels_1: 'For billing and account questions on any plan, use the help feature in the dashboard or on our website.',
+  support_policy_official_channels_2: 'If you cannot sign in, email support@capgo.app from your registered account address.',
   support_policy_official_channels_note:
-    'Capgo support staff will only address requests received through these official channels. Community channels may exist for peer-to-peer support and discussions, provided by volunteers contributing to the Capgo community.',
+    'For technical questions, use the support channels listed for your plan above. Keep private account information out of public Discord channels.',
   support_policy_official_channels_title: 'Official Support Channels',
   support_policy_premium_support_desc: 'To learn about our Premium Support options for Team Plan and Enterprise customers, please contact us using the form below:',
   support_policy_premium_support_title: 'Premium Support',
@@ -6278,11 +6308,9 @@ const messages = {
   support_policy_proactive_monitoring_title: 'Proactive Monitoring',
   support_policy_scope_intro: "Capgo's support offering is available only for technologies supported by the Capgo Platform and is limited to:",
   support_policy_scope_title: 'Scope',
-  support_policy_sla_desc:
-    'Service Level Agreements are only available to Enterprise customers. You can find SLA details, including support response times, on our dedicated SLA page:',
+  support_policy_sla_desc: 'Team and Enterprise have support response targets. Only Enterprise includes the 99.9% platform uptime SLA. See the full terms at',
   support_policy_sla_title: 'Service Level Agreement',
-  support_policy_team_participation:
-    "Note that Capgo team members may participate in community channels at their discretion, but there's no guarantee of response unless submitted through official channels.",
+  support_policy_team_participation: 'Solo users can ask other developers for help on Discord. Capgo staff may join those discussions, but a staff response is not guaranteed.',
   support_policy_service_disruption_if_billing_stopped:
     '<strong>If payment is stopped or billing is canceled:</strong> the last successfully installed update remains on each device, but no new updates are downloaded.',
   support_policy_service_disruption_if_capgo_down:
@@ -6693,14 +6721,14 @@ const messages = {
   what_happens_if_i_reach_the_storage_limit_answer:
     "You'll receive email notifications at 50%, 70%, 90%, and 100% of the storage GB-hours your plan includes for the billing cycle. When you reach the limit, you won't be able to upload new bundles until the end of your billing cycle, you upgrade your plan, or you purchase credits to cover the additional usage. GB-hours only grow during a cycle: deleting bundles stops them from adding more hours, but it does not lower the hours already used. Existing updates will continue to work normally.",
   what_payment_methods_answer:
-    'We accept all major credit cards (Visa, Mastercard, American Express, Discover). For annual plans, we also accept bank transfers. All payments are processed securely through Stripe.',
+    'We accept all major credit and debit cards (Visa, Mastercard, American Express, Discover) on monthly and annual plans. You can also pay by bank transfer on yearly plans billed in EUR, GBP, JPY, MXN, or USD. Bank transfers cannot activate a card-required trial. Enterprise includes procurement and custom invoicing, which are also available via the Procurement add-on on other plans. All payments are processed securely through Stripe.',
   what_payment_methods_do_you_accept: 'What payment methods do you accept?',
   when_developing_a_capacitorjs_app_as_a_beginner_it_s_good_to_have_an_experienced_consultant_by_your_side:
     "When developing a CapacitorJS app as a beginner, it's good to have an experienced consultant by your side.",
   when_down_review:
     "When an application works too slow or gets down (even for a few minutes), it can damage users' satisfaction and decrease the revenue. To avoid such situations, review the code to find areas for improvement.",
   when_its_good_to_ask_for_cordova_and_capacitorjs_consulting_services: "When it's good to ask for Cordova and CapacitorJS consulting services",
-  why_capgo_build_commercial: 'From {price}/month. Cancel anytime.',
+  why_capgo_build_commercial: '14-day free trial · Credit card required ($0 today). From {price}/month after trial. Cancel anytime.',
   why_capgo_build_compare_html:
     'Expo Application Services targets React Native, while Capgo Build is built for Capacitor apps with signed iOS and Android binaries and store uploads on the same plan as live updates. Ionic Appflow is winding down, and Codemagic is a general mobile CI platform you configure with YAML. For honest side-by-side notes, see our <a href="{appflowUrl}">Ionic Appflow alternative page</a>, <a href="{expoUrl}">Expo EAS alternative page</a>, and <a href="{codemagicUrl}">Codemagic alternative page</a>.',
   why_capgo_build_compare_title: 'How this compares to Appflow, EAS, and Codemagic',
@@ -6725,7 +6753,7 @@ const messages = {
     'Every Capgo plan includes Native Builds alongside live updates, notifications, and Observe; plans differ by usage limits such as included native build minutes, not by locking builds behind a separate product tier. The Solo plan includes 60 minutes of native build time per month on the public pricing table. See the <a href="{nativeBuildUrl}">Capgo native build product page</a> and <a href="{buildDocsUrl}">Capgo CLI build reference</a> for setup and commands.',
   why_capgo_build_reason5_title: 'Native builds on the same subscription as live updates',
   why_capgo_build_seo_title: '5 reasons to build Capacitor apps with Capgo Build',
-  why_live_updates_commercial: 'From $14/month billed monthly. 14-day money-back guarantee. Cancel anytime.',
+  why_live_updates_commercial: '14-day free trial · Credit card required ($0 today). From $14/month billed monthly after trial. Cancel anytime.',
   why_live_updates_compare_html:
     'Microsoft retired App Center CodePush on March 31, 2025. Ionic is winding down Appflow, and live updates are no longer sold to new Appflow customers. For honest side-by-side notes, see our <a href="{codepushUrl}">CodePush alternative page</a> and <a href="{appflowUrl}">Ionic Appflow alternative page</a>.',
   why_live_updates_description: 'Five reasons Capacitor teams ship JavaScript, HTML, and CSS fixes through Capgo live updates instead of waiting on app store review.',
@@ -6749,7 +6777,7 @@ const messages = {
     'Stay inside store rules by updating only the Capacitor web layer while native code still follows the normal release path. Web-layer changes that add material functionality still need a normal store release, the same limit described in Capgo store compliance FAQs. Read how OTA fits alongside store review on the <a href="{liveUpdateUrl}">Capgo Live Update product page</a> and in the <a href="{updaterDocsUrl}">Capacitor updater plugin documentation</a>. The open-source updater plugin and Capgo plugins are free under MPL-2.0.',
   why_live_updates_reason5_title: 'Web-layer updates that respect store policy',
   why_live_updates_seo_title: '5 reasons to ship Capacitor live updates with Capgo',
-  why_plugins_commercial: 'From {price}/month. Cancel anytime.',
+  why_plugins_commercial: '14-day free trial · Credit card required ($0 today). From {price}/month after trial. Cancel anytime.',
   why_plugins_compare_html:
     'Capacitor community plugins and Capawesome packages are solid choices when they already match your stack. Ionic still sells enterprise plugins for some teams, often with proprietary terms. Capgo focuses on open source MPL\u20112.0 Capacitor packages maintained alongside live updates. For honest notes, see our <a href="{capawesomeUrl}">Capawesome alternative page</a> and <a href="{ionicPluginsUrl}">Ionic enterprise plugins migration page</a>.',
   why_plugins_compare_title: 'How this compares to community plugins, Ionic, and Capawesome',
@@ -7037,9 +7065,9 @@ const messages = {
   native_build_v2_comp_logs_diy: 'Retained by your CI provider for ~90 days. Visible to anyone with repo access.',
   native_build_v2_comp_logs_capa: 'Persisted in their database for 30-90 days depending on plan.',
   native_build_v2_comp_try_l: 'Try before you pay',
-  native_build_v2_comp_try_l_direct: 'Money-back guarantee',
+  native_build_v2_comp_try_l_direct: '14-day free trial (card required)',
   native_build_v2_comp_try_capgo_hook: 'Yes. 14-day free trial, no credit card.',
-  native_build_v2_comp_try_capgo_hook_direct: 'Yes. 14-day money-back guarantee.',
+  native_build_v2_comp_try_capgo_hook_direct: 'Yes. 14-day free trial (credit card required, $0 today).',
   native_build_v2_comp_try_capgo: 'Sign up, run capgo build request, and ship. Plans from $12/mo with native builds and live updates included.',
   native_build_v2_comp_try_diy: '"Free" until runner minutes run out, then macOS billing adds up fast.',
   native_build_v2_comp_try_capa: '$19/mo minimum. Live updates are a separate add-on. Free tier needs their open-source program.',
@@ -7132,6 +7160,7 @@ const messages = {
   cli_v2_comp_try_l: 'Try before you pay',
   cli_v2_comp_try_capgo_hook: 'Yes.',
   cli_v2_comp_try_capgo: '14-day unlimited free trial. No credit card required.',
+  cli_v2_comp_try_capgo_direct: '14-day free trial. Credit card required ($0 today).',
   cli_v2_comp_try_diy: 'Cheap until you count the hours keeping scripts alive.',
   cli_v2_comp_try_capa: 'Tiered plans. Trials vary by vendor.',
   cli_v2_comp_callout: 'Capgo CLI keeps releases scriptable from laptop, CI, or an AI agent without living in a dashboard.',
@@ -7633,6 +7662,7 @@ const messages = {
   codepush_alt_faq_a3: 'No. Capgo is built for Capacitor, Ionic, Cordova, and Electron apps. React Native teams can use EAS Update instead.',
   codepush_alt_faq_q4: 'How much does Capgo cost?',
   codepush_alt_faq_a4: 'From $12/month billed yearly or $14 billed monthly, with a 14-day free trial and no credit card required.',
+  codepush_alt_faq_a4_direct: 'From $12/month billed yearly or $14 billed monthly, with a 14-day free trial (credit card required, $0 today).',
   voltbuilder_alt_faq_q1: 'Does VoltBuilder offer live updates?',
   voltbuilder_alt_faq_a1: 'No. VoltBuilder builds, signs, and uploads binaries. Every change still ships as a new store build.',
   voltbuilder_alt_faq_q2: 'Can I use VoltBuilder and Capgo together?',
@@ -7779,7 +7809,7 @@ const messages = {
     'Yes, for the web layer: JavaScript, HTML, CSS, and assets. Native code, new permissions, and new plugins still need a store release, which Capgo Build can make for you.',
   agents_page_faq_price_q: 'What does it cost to use Capgo from {agent}?',
   agents_page_faq_price_a:
-    'The MCP servers, skills, and CLI are free to use. You need a Capgo plan, and every plan starts with a 14-day free trial with no credit card. Builds, live updates, and Observe are in every plan.',
+    'The MCP servers, skills, and CLI are free to use. Standard signups get a 14-day free trial without a credit card. If you sign up through an ad, you can try Solo, Maker, or Team with a credit card. Your card is charged after 14 days unless you cancel. Builds, live updates, and Observe are in every plan.',
   agents_page_cta_title: 'Ship your next release from {agent}',
   agents_page_cta_body: 'Create a Capgo account, connect {agent}, and push your first build or live update today.',
   agents_page_cta_docs_title: 'Docs',
@@ -7928,8 +7958,6 @@ const messages = {
   cplus_sec_nav_label: 'Capacitor+ security',
   cplus_sec_nav_tagline: 'Patched Capacitor fork and advisories',
   cplus_sec_platform_desc: 'Stay on supported Capacitor builds with Capgo security review and public audit notes.',
-  register_suggest_password: 'Generate strong password',
-  register_password_generated_hint: 'Strong password generated — save it in your password manager.',
   tool_cloud_build_next_kicker: 'Next step · No Mac needed',
   tool_cloud_build_next_title: 'Sign and build your iOS app in the cloud',
   tool_cloud_build_next_desc: 'Upload this certificate once and ship signed TestFlight and App Store builds from Windows, Linux, or CI.',

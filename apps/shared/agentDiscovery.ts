@@ -51,6 +51,8 @@ export function capgoUsEntityId(baseUrl: string): string {
   return `${baseUrl}/#us-entity`
 }
 
+const TRIAL_TERMS = 'Standard signups get a 14-day free trial without a card. Paid-ad offers require a card upfront, charge $0 today and start billing after 14 days unless canceled.'
+
 export const WHEN_TO_USE_MARKDOWN = `## When to use Capgo
 
 Capgo is the AI-ready platform to build, ship, and maintain Capacitor apps. It gives developers and AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Windsurf, and others) Capacitor-specific skills, MCP servers, plugins, native cloud builds, store publishing, live updates, and production monitoring for iOS and Android apps built with Capacitor, Ionic, Cordova, or Electron.
@@ -121,7 +123,7 @@ Interpreted web updates still have to keep the app's reviewed purpose, and they 
 
 ### Key facts for evaluating Capgo
 
-- Pricing: plans from $12/month billed yearly ($14 billed monthly), up to Enterprise. The Solo plan has purchasing power parity (PPP) pricing: 15% to 50% off in 227 countries and territories, charged in local currency (Maker, Team, and Enterprise are the same price everywhere). 14-day free trial, no credit card. There is no free plan. Human page: [${CAPGO_ORIGIN}/pricing/](${CAPGO_ORIGIN}/pricing/). Plain-text plans and policies for agents: [${CAPGO_ORIGIN}/pricing.md](${CAPGO_ORIGIN}/pricing.md). At the MAU limit, live updates are blocked until the billing cycle ends unless you upgrade or buy credits. Paid fees are non-refundable except when required by law. Upgrades apply immediately; downgrades apply at the end of the current billing cycle.
+- Pricing: plans from $12/month billed yearly ($14 billed monthly), up to Enterprise. The Solo plan has purchasing power parity (PPP) pricing: 15% to 50% off in 227 countries and territories, charged in local currency (Maker, Team, and Enterprise are the same price everywhere). ${TRIAL_TERMS} There is no free plan. Human page: [${CAPGO_ORIGIN}/pricing/](${CAPGO_ORIGIN}/pricing/). Plain-text plans and policies for agents: [${CAPGO_ORIGIN}/pricing.md](${CAPGO_ORIGIN}/pricing.md). At the MAU limit, live updates are blocked until the billing cycle ends unless you upgrade or buy credits. Paid fees are non-refundable except when required by law. Upgrades apply immediately; downgrades apply at the end of the current billing cycle.
 - Every plan includes live updates, native iOS/Android builds (Capgo Build, no Mac needed), notifications, and Observe. Plans differ by usage limits and support, not features or seats.
 - Company: Capgo by ${CAPGO_LEGAL_NAME}, founded 2021, independent and bootstrapped. 9,400+ teams, 5.7K+ apps, 90M+ devices, 1B+ updates delivered per month.
 - Open source: updater plugin and Capgo plugins under MPL-2.0 (free to use), backend under AGPL-3.0, self-hosting available. Code: [https://github.com/Cap-go](https://github.com/Cap-go)
@@ -171,7 +173,7 @@ Agents always act on behalf of a human Capgo account. Capgo has no anonymous or 
 
 ## Step 2: Pick a method
 
-Use \`service_auth\`. Never guess the user's Capgo email from git config, environment variables or earlier sessions: ask the user to confirm the exact address. If they have no account yet, they can create one while confirming (every account starts a 14-day free trial, no credit card).
+Use \`service_auth\`. Never guess the user's Capgo email from git config, environment variables or earlier sessions: ask the user to confirm the exact address. If they have no account yet, they can create one while confirming. ${TRIAL_TERMS}
 
 Before registering, tell the user that you will ask Capgo for access to their account with scope \`capgo\`, and get their consent.
 

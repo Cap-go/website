@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="First 4.3 spam flag after ten years, extended review, phone call with App Review">
+  <title>First 4.3 spam flag after ten years, extended review, phone call with App Review</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <circle cx="48" cy="44" r="18" fill="#44BCFF" opacity="0.22"/>
+  <rect x="24" y="56" width="88" height="112" rx="12" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <text x="32" y="78" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6" font-weight="600">10+ yr</text>
+  <rect x="36" y="86" width="64" height="8" rx="4" fill="#374151"/>
+  <rect x="36" y="100" width="52" height="8" rx="4" fill="#374151" opacity="0.65"/>
+  <rect x="36" y="114" width="58" height="8" rx="4" fill="#374151" opacity="0.45"/>
+  <text x="36" y="136" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">dozens shipped</text>
+  <rect x="124" y="40" width="72" height="88" rx="14" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="136" y="62" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">4.3(a)</text>
+  <rect x="136" y="70" width="48" height="40" rx="8" fill="#1F2937"/>
+  <path d="M148 78 L164 94 L176 72" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <text x="132" y="118" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">extended</text>
+  <circle cx="244" cy="84" r="34" fill="none" stroke="#374151" stroke-width="2"/>
+  <path d="M244 50 V84 L268 97" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M271 63 A34 34 0 0 1 244 118" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <rect x="236" y="128" width="68" height="44" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <path transform="translate(-4 -8)" d="M264 148 C264 142 276 140 280 146 C284 152 278 162 272 166 C266 170 256 168 254 160 C252 152 258 146 264 148 Z" fill="none" stroke="#44BCFF" stroke-width="1.8"/>
+  <rect x="264" y="160" width="28" height="6" rx="3" fill="#44BCFF" opacity="0.5"/>
+  <text x="244" y="186" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">~20 min call</text>
+  <path d="M140 156 H200" fill="none" stroke="#374151" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="108" y="176" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">trigger hidden</text>
+  <text x="108" y="188" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">from reviewers</text>
+</svg>

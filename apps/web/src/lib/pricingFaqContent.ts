@@ -35,7 +35,7 @@ export type PricingFaqItem = {
   answer: string
   /** Optional rich segments for inline code rendering in Faq.astro; plain answer is used in JSON-LD. */
   answerSegments?: PricingFaqTextSegment[]
-  /** Visible answer for paid-ads visitors on the direct offer (no free trial). Not used in JSON-LD. */
+  /** Visible answer for paid-ads visitors on the card-required 14-day trial offer. Not used in JSON-LD. */
   answerDirect?: string
   intro?: string
   paragraphs?: PricingFaqParagraph[]
@@ -47,7 +47,7 @@ export type PricingFaqItem = {
 export type PricingFaqSection = {
   title: string
   subtitle: string
-  /** Visible title/subtitle for paid-ads visitors on the direct offer (no free trial). */
+  /** Visible title/subtitle for paid-ads visitors on the card-required 14-day trial offer. */
   titleDirect?: string
   subtitleDirect?: string
   items: PricingFaqItem[]

@@ -12,8 +12,6 @@ import type { ProductTestimonial } from '@/config/productTestimonials'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import m from '@/copy/messages'
 import { formatPageDate } from '@/data/pageDates'
-import { formatStartingMonthlyPrice } from '@/lib/planCopy'
-import { getPlans } from '@/lib/siteData'
 import { buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
@@ -48,7 +46,7 @@ interface Props {
     steps: Array<{ title: string; html: string }>
     links: ComparisonLink[]
   }
-  faq?: Array<{ question: string; answer: string }>
+  faq?: Array<{ question: string; answer: string; answerDirect?: string }>
   /** Last content update, YYYY-MM-DD. Shown under the hero so readers and AI search can judge freshness. */
   updatedAt?: string
   testimonials: ProductTestimonial[]
@@ -102,8 +100,13 @@ const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
 const pathname = Astro.url.pathname
 const breadcrumbs = buildAlternativesPageBreadcrumbs(locale, baseUrl, competitor, pathname.replace(/^\//, ''))
 
-const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
-  { id: 'pricing', label: m.compare_row_pricing({}, { locale }), capgo: m.compare_capgo_pricing({}, { locale }) },
+const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string; capgoDirect?: string }> = [
+  {
+    id: 'pricing',
+    label: m.compare_row_pricing({}, { locale }),
+    capgo: m.compare_capgo_pricing({}, { locale }),
+    capgoDirect: m.compare_capgo_pricing_direct({}, { locale }),
+  },
   { id: 'ota', label: m.compare_row_ota({}, { locale }), capgo: m.compare_capgo_ota({}, { locale }) },
   { id: 'native_builds', label: m.compare_row_native_builds({}, { locale }), capgo: m.compare_capgo_native_builds({}, { locale }) },
   { id: 'frameworks', label: m.compare_row_frameworks({}, { locale }), capgo: m.compare_capgo_frameworks({}, { locale }) },
@@ -115,9 +118,8 @@ const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
 
 const heroMeta = [m.compare_meta_updates({}, { locale }), m.compare_meta_apps({}, { locale }), m.compare_meta_founded({}, { locale })]
 const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[n - 1]?.label ?? '' }, { locale })
-const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
-const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 ---
 
 <div class="lu bg-ad cmp">
@@ -141,7 +143,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
         {secondaryCta ? (
           <>
             <div class="hero-cta-buttons">
-              <SignupCta id="compare-hero-signup-cta" hideNote />
+              <SignupCta id="compare-hero-signup-cta" hideNote externalNoteId="compare-hero-trial-note" />
               <a
                 id="compare-hero-secondary-cta"
                 href={secondaryCta.href}
@@ -151,8 +153,10 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
                 {secondaryCta.label}
               </a>
             </div>
-            <p class="hero-cta-note">
-              <OfferText direct={directNote}>{trialNote}</OfferText>
+            <p id="compare-hero-trial-note" class="hero-cta-note">
+              <OfferText direct={directNote}>
+                <span data-cta-exp-slot="signup-note">{trialNote}</span>
+              </OfferText>
             </p>
           </>
         ) : (
@@ -257,7 +261,16 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
                 <th scope="row">{row.label}</th>
                 <td class="us">
                   <span class="cmp-cell-label">Capgo</span>
-                  {capgoRows[row.id] ?? row.capgo}
+                  {(() => {
+                    const override = capgoRows[row.id]
+                    const capgoText = override ?? row.capgo
+                    const capgoDirect = override
+                      ? row.id === 'pricing'
+                        ? override.replace(/(?:,\s*|\s+and\s+)no credit card\b/i, ' (credit card required)')
+                        : undefined
+                      : row.capgoDirect
+                    return capgoDirect && capgoDirect !== capgoText ? <OfferText direct={capgoDirect}>{capgoText}</OfferText> : capgoText
+                  })()}
                 </td>
                 <td class="them">
                   <span class="cmp-cell-label">{competitor}</span>
@@ -403,7 +416,7 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
           {faq.map((item) => (
             <div>
               <dt>{item.question}</dt>
-              <dd>{item.answer}</dd>
+              <dd>{item.answerDirect ? <OfferText direct={item.answerDirect}>{item.answer}</OfferText> : item.answer}</dd>
             </div>
           ))}
         </dl>
@@ -414,7 +427,9 @@ const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: 
   <section class="section final bg-grid grain" id="cta">
     <div class="shell">
       <h2>{m.compare_cta_title({}, { locale })}</h2>
-      <p class="tagline">{m.compare_cta_subtitle({}, { locale })}</p>
+      <p class="tagline">
+        <OfferText direct={m.compare_cta_subtitle_direct({}, { locale })}>{m.compare_cta_subtitle({}, { locale })}</OfferText>
+      </p>
       <SignupCta id="compare-final-signup-cta" humanSupport />
       {secondaryCta && (
         <div class="mt-4 flex justify-center">

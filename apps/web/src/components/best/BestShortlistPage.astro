@@ -3,6 +3,7 @@
 // AI-search listicle structure; content comes from src/data/best/*.ts.
 import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
+import OfferText from '@/components/OfferText.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
 import type { BestShortlistLink, BestShortlistPage } from '@/data/best/types'
@@ -52,7 +53,10 @@ const toc = [
   <div class="bsl-topbar" data-bsl-topbar aria-hidden="true" inert>
     <div class="bsl-topbar-inner">
       <p>
-        <strong>#1 pick: {top.name}.</strong> <span class="bsl-hide-sm">14-day free trial, no credit card.</span>
+        <strong>#1 pick: {top.name}.</strong>{' '}
+        <span class="bsl-hide-sm">
+          <OfferText direct="14-day free trial, credit card required.">14-day free trial, no credit card.</OfferText>
+        </span>
       </p>
       <div class="bsl-topbar-actions">
         <a class="bsl-btn bsl-btn-ghost bsl-hide-sm" href={demoHref} target="_blank" rel="noopener noreferrer">
@@ -351,7 +355,9 @@ const toc = [
         <div class="bsl-side-cta">
           <p class="bsl-side-title">Our #1 pick</p>
           <p class="bsl-side-name">{top.name}</p>
-          <p>Best for {top.bestFor}. 14-day free trial, no credit card.</p>
+          <p>
+            Best for {top.bestFor}. <OfferText direct="14-day free trial, credit card required.">14-day free trial, no credit card.</OfferText>
+          </p>
           <a class="bsl-btn bsl-btn-primary" id="best-side-signup-cta" href={registerHref}>
             Try {top.name} free
           </a>

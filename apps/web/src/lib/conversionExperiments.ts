@@ -1,17 +1,20 @@
 export const REG_EXP_TOOLS_CTA = 'reg_tools_cloud_build_cta'
-export const REG_EXP_PASSWORD_ASSIST = 'reg_password_instant_assist'
 
-export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA | typeof REG_EXP_PASSWORD_ASSIST
+export type ConversionExperimentKey = typeof REG_EXP_TOOLS_CTA
 
 export type ConversionExperimentVariant = 'control' | 'treatment'
 
-export type ExperimentShortCode = 'r1' | 'r3'
+export type ExperimentShortCode = 'r1' | 'cta'
 export type ExperimentShortFlag = 'T' | 'C'
-export type ExposedExperimentsMap = Partial<Record<ExperimentShortCode, ExperimentShortFlag>>
+export type ExposedExperimentsMap = {
+  r1?: ExperimentShortFlag
+  cta?: string
+}
 
-const SHORT_CODES: Record<ConversionExperimentKey, ExperimentShortCode> = {
+const VALID_CTA_EXPOSED = /^r[1-9]\d?(?:_[a-z0-9]{1,12})?:(?:control|v(?:0[1-9]|[1-4]\d|50))$/
+
+const SHORT_CODES: Record<ConversionExperimentKey, 'r1'> = {
   [REG_EXP_TOOLS_CTA]: 'r1',
-  [REG_EXP_PASSWORD_ASSIST]: 'r3',
 }
 
 export const EXP_VISITOR_STORAGE_KEY = 'capgo_exp_vid'
@@ -96,8 +99,6 @@ function persistVisitorCookie(visitorId: string): void {
   } catch {}
 }
 
-const ORDERED_SHORT_CODES: readonly ExperimentShortCode[] = ['r1', 'r3']
-
 export function readExposedExperimentsMap(): ExposedExperimentsMap {
   if (typeof window === 'undefined') return {}
   try {
@@ -105,9 +106,8 @@ export function readExposedExperimentsMap(): ExposedExperimentsMap {
     if (!raw) return {}
     const parsed = JSON.parse(raw) as Record<string, unknown>
     const result: ExposedExperimentsMap = {}
-    for (const code of ORDERED_SHORT_CODES) {
-      if (parsed[code] === 'T' || parsed[code] === 'C') result[code] = parsed[code]
-    }
+    if (parsed.r1 === 'T' || parsed.r1 === 'C') result.r1 = parsed.r1
+    if (typeof parsed.cta === 'string' && VALID_CTA_EXPOSED.test(parsed.cta)) result.cta = parsed.cta
     return result
   } catch {
     return {}
@@ -116,10 +116,8 @@ export function readExposedExperimentsMap(): ExposedExperimentsMap {
 
 export function buildExposedExperimentsUtmTerm(exposed: ExposedExperimentsMap = readExposedExperimentsMap()): string | undefined {
   const parts: string[] = []
-  for (const code of ORDERED_SHORT_CODES) {
-    const val = exposed[code]
-    if (val === 'T' || val === 'C') parts.push(`${code}=${val}`)
-  }
+  if (exposed.r1 === 'T' || exposed.r1 === 'C') parts.push(`r1=${exposed.r1}`)
+  if (typeof exposed.cta === 'string' && VALID_CTA_EXPOSED.test(exposed.cta)) parts.push(`cta=${exposed.cta}`)
   return parts.length > 0 ? `exp:${parts.join(',')}` : undefined
 }
 
@@ -166,26 +164,4 @@ function recordExposure(experimentKey: ConversionExperimentKey, variant: Convers
       }
     }
   } catch {}
-}
-
-const LOWER = 'abcdefghijkmnopqrstuvwxyz'
-const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-const DIGITS = '23456789'
-const SPECIAL = '!@#$%^&*_-+=?'
-const ALL_CHARS = LOWER + UPPER + DIGITS + SPECIAL
-
-export function generateCompliantStrongPassword(fillRandomBytes: (buf: Uint8Array) => Uint8Array = (buf) => crypto.getRandomValues(buf)): string {
-  const bytes = fillRandomBytes(new Uint8Array(20))
-  const chars = [LOWER[bytes[0]! % LOWER.length]!, UPPER[bytes[1]! % UPPER.length]!, DIGITS[bytes[2]! % DIGITS.length]!, SPECIAL[bytes[3]! % SPECIAL.length]!]
-  for (let i = 4; i < 16; i++) {
-    chars.push(ALL_CHARS[bytes[i]! % ALL_CHARS.length]!)
-  }
-  // Fisher-Yates shuffle using remaining random bytes
-  for (let i = chars.length - 1; i > 0; i--) {
-    const swapIdx = bytes[16 + (i % 4)]! % (i + 1)
-    const tmp = chars[i]!
-    chars[i] = chars[swapIdx]!
-    chars[swapIdx] = tmp
-  }
-  return chars.join('')
 }

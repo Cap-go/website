@@ -46,6 +46,22 @@ function nativeBuildQueueTier(planName: string) {
 
 const check = 'm4.5 12.75 6 6 9-13.5'
 
+function planSupportLabel(planName: string) {
+  const locale = Astro.locals.locale
+  switch (planName) {
+    case 'Solo':
+      return m.community_discord_support({}, { locale })
+    case 'Maker':
+      return m.discord_and_email_support({}, { locale })
+    case 'Team':
+      return m.priority_email_and_discord_support({}, { locale })
+    case 'Enterprise':
+      return m.dedicated_slack_or_teams_support({}, { locale })
+    default:
+      return m.home_hero_human_support({}, { locale })
+  }
+}
+
 function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
   const locale = Astro.locals.locale
   const plus = plan.name === 'Enterprise' ? '+' : ''
@@ -194,7 +210,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
         </div>
 
         <div class="flex min-w-0 flex-col">
-          <div class="mt-6 space-y-3">
+          <div class="mt-6 flex flex-col gap-3">
             {plan.name === 'Enterprise' ? (
               <>
                 <a
@@ -214,18 +230,16 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <a
                   href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                   data-plan-cta
+                  data-cta-exp-button="pricing"
+                  data-ad-describedby={`plan-trial-note-${plan.stripe_id}`}
                   class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-gray-200 bg-[#f1f5f9] px-3 py-3 text-center text-sm font-semibold text-[#0f172a] transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                   role="button"
                 >
-                  <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
-                  <span data-trial-copy>
-                    <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
-                    <span class="sr-only">{`Start ${plan.name} free trial`}</span>
+                  <!-- Visible label stays in the accessible name (WCAG 2.5.3) while naming the plan for screen readers. -->
+                  <span data-cta-exp-slot="pricing-primary" data-cta-exp-default={m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}>
+                    {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
                   </span>
-                  <span data-direct-copy data-nosnippet>
-                    <span aria-hidden="true">{m.direct_offer_cta_get_started({}, { locale: Astro.locals.locale })}</span>
-                    <span class="sr-only">{m.direct_offer_plan_cta_aria_label({ plan: plan.name }, { locale: Astro.locals.locale })}</span>
-                  </span>
+                  <span class="sr-only">{` (${plan.name})`}</span>
                 </a>
               </>
             ) : (
@@ -233,20 +247,22 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
                 data-primary-cta
                 data-plan-cta
+                data-cta-exp-button="pricing"
+                data-ad-describedby={`plan-trial-note-${plan.stripe_id}`}
                 class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                 role="button"
               >
-                <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
-                <span data-trial-copy>
-                  <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
-                  <span class="sr-only">{`Start ${plan.name} free trial`}</span>
+                <!-- Visible label stays in the accessible name (WCAG 2.5.3) while naming the plan for screen readers. -->
+                <span data-cta-exp-slot="pricing-primary" data-cta-exp-default={m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}>
+                  {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
                 </span>
-                <span data-direct-copy data-nosnippet>
-                  <span aria-hidden="true">{m.direct_offer_cta_get_started({}, { locale: Astro.locals.locale })}</span>
-                  <span class="sr-only">{m.direct_offer_plan_cta_aria_label({ plan: plan.name }, { locale: Astro.locals.locale })}</span>
-                </span>
+                <span class="sr-only">{` (${plan.name})`}</span>
               </a>
             )}
+            <div id={`plan-trial-note-${plan.stripe_id}`} data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-gray-600">
+              {m.credit_card_required({}, { locale: Astro.locals.locale })}
+              {plan.name === 'Enterprise' ? ` · ${m.card_trial_eligible_plans({}, { locale: Astro.locals.locale })}` : ''}
+            </div>
           </div>
 
           {plan.name === 'Enterprise' && enterpriseScale && (
@@ -395,7 +411,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span class="inline-flex flex-wrap items-center gap-2">
-                      <span>{m.home_hero_human_support({}, { locale })}</span>
+                      <span>{planSupportLabel(plan.name)}</span>
                       <TeamAvatars size="sm" border={plan.name === 'Team' ? 'border-blue-50' : 'border-white'} />
                     </span>
                   </li>
@@ -512,8 +528,8 @@ function buildTimeDisplay(buildTimeSeconds: number) {
     yearlyRadio?.addEventListener('change', () => updatePrices(true))
     monthlyRadio?.addEventListener('change', () => updatePrices(false))
 
-    // Preselect billing from ?billing=monthly|yearly (used by ad/product feed links)
-    const billing = new URLSearchParams(window.location.search).get('billing') ?? (document.documentElement.dataset.offer === 'direct' ? 'monthly' : null)
+    // Preselect billing from ?billing=monthly|yearly (ad visitors can freely choose either interval, defaulting to yearly like everyone else)
+    const billing = new URLSearchParams(window.location.search).get('billing')
     const billingRadio = billing === 'monthly' ? monthlyRadio : billing === 'yearly' ? yearlyRadio : null
     if (billingRadio && !billingRadio.checked) {
       billingRadio.checked = true

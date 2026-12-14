@@ -22,12 +22,12 @@ const questions = [
   { title: m.pricing_explainer_build_title({}, { locale }), body: m.pricing_explainer_build_body({}, { locale }) },
 ]
 
-// `direct` is the paid-ads (offer=direct, no free trial) variant, toggled with CSS by OfferText.
+// `direct` is the paid-ads (offer=trial_card or legacy offer=direct) card-required 14-day trial variant, toggled with CSS by OfferText.
 const highlights: Array<{ text: string; direct?: string; trialOnly?: boolean }> = [
   { text: m.pricing_explainer_seats({}, { locale }) },
   { text: m.pricing_explainer_cancel({}, { locale }) },
   { text: m.pricing_explainer_trial({}, { locale }), direct: m.pricing_explainer_trial_direct({}, { locale }) },
-  { text: m.trial_builder_minutes_note({}, { locale }), trialOnly: true },
+  { text: m.trial_builder_minutes_note({}, { locale }) },
 ]
 
 // EAS Update list prices from https://expo.dev/pricing (checked September 2026).

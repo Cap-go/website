@@ -1,0 +1,193 @@
+import { expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+
+const posthogScript = () =>
+  readFileSync(new URL('./posthog.astro', import.meta.url), 'utf8')
+    .split('<script is:inline>')[1]
+    .split('</script>')[0]
+
+test('returning visitors lose the retired password label before queued signups and the first pageview', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const window = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window,
+    document: { cookie: '', querySelector: () => null },
+    get posthog() {
+      return window.posthog
+    },
+  })
+  const stub = window.posthog
+  stub.capture('user_signed_up')
+  const active = '$feature/reg_tools_cloud_build_cta'
+  const properties: Record<string, unknown> = {
+    [active]: 'control',
+    '$feature/reg_password_instant_assist': 'treatment',
+    '$feature/cta_reg_experiment': 'v01',
+    cta_exp_round: 'r1',
+    cta_exp_variant: 'v01',
+  }
+  const events: unknown[] = []
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  for (const [method, ...args] of stub) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+  stub._i[0][1].loaded(ph)
+  expect(events).toEqual([
+    { event: 'user_signed_up', [active]: 'control' },
+    { event: '$pageview', [active]: 'control' },
+  ])
+})
+
+test('captures CTA exposure in loaded before stub replay and commits dedup only after capture', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const window = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  const metas: Record<string, string> = {
+    'capgo-cta-round': 'r1',
+    'capgo-cta-variant': 'v03',
+  }
+  const storage = new Map<string, string>()
+  runInNewContext(posthogScript(), {
+    window,
+    sessionStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => storage.set(k, v),
+    },
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => {
+        const match = selector.match(/^meta\[name="(.+)"\]$/)
+        return match && metas[match[1]] ? { content: metas[match[1]] } : null
+      },
+    },
+    get posthog() {
+      return window.posthog
+    },
+  })
+  // Simulate a fast signup queued on the stub before array.js finishes loading.
+  window.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
+  // Session deduplication must NOT be committed while array.js has not loaded yet.
+  expect(storage.get('capgo_cta_exposed:r1:v03')).toBeUndefined()
+
+  const properties: Record<string, unknown> = {}
+  const events: Array<Record<string, unknown>> = []
+  let markerAtExposureCapture: string | undefined = 'not-called'
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      if (event === '$feature_flag_called') {
+        markerAtExposureCapture = storage.get('capgo_cta_exposed:r1:v03')
+      }
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  // Model posthog-js@1.458.10 bootstrap order: config.loaded(ph) runs BEFORE _execute_array(stub).
+  window.posthog._i[0][1].loaded(ph)
+  expect(markerAtExposureCapture).toBeUndefined()
+  expect(storage.get('capgo_cta_exposed:r1:v03')).toBe('1')
+  for (const [method, ...args] of window.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+
+  expect(events).toEqual([
+    {
+      event: '$feature_flag_called',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+      $feature_flag: 'cta_reg_experiment',
+      $feature_flag_response: 'v03',
+    },
+    {
+      event: '$pageview',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+    },
+    {
+      event: 'user_signed_up',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+      signup_confirmation: 'client',
+    },
+  ])
+})
+
+test('preserves prior CTA super-properties when Worker marks config transiently unavailable', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const window = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window,
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => (selector === 'meta[name="capgo-cta-status"]' ? { content: 'unavailable' } : null),
+    },
+    get posthog() {
+      return window.posthog
+    },
+  })
+  window.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
+  const properties: Record<string, unknown> = {
+    '$feature/cta_reg_experiment': 'v03',
+    cta_exp_round: 'r1',
+    cta_exp_variant: 'v03',
+  }
+  const events: Array<Record<string, unknown>> = []
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  window.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of window.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+  expect(events).toEqual([
+    {
+      event: '$pageview',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+    },
+    {
+      event: 'user_signed_up',
+      '$feature/cta_reg_experiment': 'v03',
+      cta_exp_round: 'r1',
+      cta_exp_variant: 'v03',
+      signup_confirmation: 'client',
+    },
+  ])
+})

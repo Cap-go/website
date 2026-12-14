@@ -64,7 +64,10 @@ export const GET: APIRoute = async () => {
       `Capgo ${plan.name} plan: live (OTA) updates and native iOS/Android builds for Capacitor apps.`,
       summary,
       `Includes ${limits}.`,
-      '14-day free trial, no credit card required.',
+      // Search and ad listings share this feed. Only fixed-price plans can start a card trial.
+      ['Solo', 'Maker', 'Team'].includes(plan.name)
+        ? '14-day free trial. Standard signups need no card. Card-required offers cost $0 today and start billing automatically when the trial ends unless canceled.'
+        : '',
     ]
       .filter(Boolean)
       .join(' ')

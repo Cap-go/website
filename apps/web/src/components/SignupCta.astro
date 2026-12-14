@@ -4,8 +4,6 @@ import { getRelativeLocaleUrl } from '@/services/links'
 import TeamAvatars from '@/components/TeamAvatars.astro'
 import HumanSupport from '@/components/HumanSupport.astro'
 import OfferText from '@/components/OfferText.astro'
-import { formatStartingMonthlyPrice } from '@/lib/planCopy'
-import { getPlans } from '@/lib/siteData'
 
 interface Props {
   /** Stable id on the signup link, used for analytics autocapture filtering. */
@@ -27,6 +25,8 @@ interface Props {
   directOnly?: boolean
   /** Hide the trial or direct pricing line under the button. */
   hideNote?: boolean
+  /** Associate the button with an externally rendered trial note id while keeping the internal note hidden. */
+  externalNoteId?: string
   class?: string
 }
 
@@ -41,6 +41,7 @@ const {
   size = 'default',
   directOnly = false,
   hideNote = false,
+  externalNoteId,
   class: className = '',
 } = Astro.props
 const locale = Astro.locals.locale
@@ -48,9 +49,8 @@ const registerUrl = getRelativeLocaleUrl(locale, 'register')
 const teamUrl = 'https://book.capgo.app/demo/'
 const inquiryUrl = 'https://book.capgo.app/enterprise-inquiry/'
 const isTeam = variant === 'team'
-const startingPrice = formatStartingMonthlyPrice(getPlans(), locale)
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
-const directNote = startingPrice ? m.direct_offer_price_guarantee_note({ price: startingPrice }, { locale }) : m.direct_offer_guarantee_note({}, { locale })
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 const noteId = id ? `${id}-note` : `signup-cta-note-${Math.random().toString(36).slice(2, 8)}`
 const isLight = tone === 'light'
 const isCompact = size === 'compact'
@@ -70,7 +70,8 @@ const isCompact = size === 'compact'
       href={isTeam ? inquiryUrl : registerUrl}
       target={isTeam ? '_blank' : undefined}
       rel={isTeam ? 'noopener noreferrer' : undefined}
-      aria-describedby={isTeam || hideNote ? undefined : noteId}
+      aria-describedby={isTeam ? undefined : (externalNoteId ?? (hideNote ? undefined : noteId))}
+      data-cta-exp-button={isTeam || directOnly ? undefined : 'signup'}
       class:list={[
         'signup-cta-button font-pj relative z-10 inline-flex items-center justify-center gap-3 rounded-xl bg-blue-600 text-center font-bold text-white no-underline shadow-lg shadow-blue-600/20 transition-[background-color,color,scale] duration-150 ease-out hover:bg-blue-500 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 focus-visible:outline-none active:scale-[0.98]',
         isCompact ? 'w-full px-4 py-3 text-base' : 'px-8 py-4 text-lg',
@@ -80,15 +81,23 @@ const isCompact = size === 'compact'
       {isTeam ? (
         m.enterprise_talk_to_team({}, { locale })
       ) : directOnly ? (
-        m.direct_offer_cta_start_shipping({}, { locale })
+        m.hero_cta_try_free({}, { locale })
       ) : (
-        <OfferText direct={m.direct_offer_cta_start_shipping({}, { locale })}>{m.hero_cta_try_free({}, { locale })}</OfferText>
+        <span data-cta-exp-slot="signup-primary" data-cta-exp-default={m.hero_cta_try_free({}, { locale })}>
+          {m.hero_cta_try_free({}, { locale })}
+        </span>
       )}
     </a>
   </div>
-  {!isTeam && !hideNote && (
+  {!isTeam && !hideNote && !externalNoteId && (
     <p id={noteId} class:list={['font-inter m-0 text-sm leading-6', isLight ? 'text-gray-600' : 'text-gray-300']}>
-      {directOnly ? directNote : <OfferText direct={directNote}>{trialNote}</OfferText>}
+      {directOnly ? (
+        directNote
+      ) : (
+        <OfferText direct={directNote}>
+          <span data-cta-exp-slot="signup-note">{trialNote}</span>
+        </OfferText>
+      )}
     </p>
   )}
   {enterprise && !isTeam && (
@@ -120,6 +129,16 @@ const isCompact = size === 'compact'
   .signup-cta .signup-cta-button {
     color: #fff;
     text-decoration: none;
+  }
+  :global(html:not([data-offer])) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white'] {
+    color: #0f172a;
+  }
+  :global(html:not([data-offer])) .signup-cta .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
+    color: #0f172a;
+  }
+  :global(html:not([data-offer])) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white'],
+  :global(html:not([data-offer])) .signup-cta.is-light .signup-cta-button[data-cta-exp-style='high-contrast-white']:hover {
+    color: #fff;
   }
   .signup-cta .signup-cta-team-link {
     color: #fff;

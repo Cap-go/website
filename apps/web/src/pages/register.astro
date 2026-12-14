@@ -83,7 +83,7 @@ const content = {
       <div class="relative mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
         <div class="rounded-3xl border border-white/10 bg-[#101216]/90 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
           <h1 class="text-3xl font-bold tracking-tight text-white">{m.register_title({}, { locale: Astro.locals.locale })}</h1>
-          <!-- One value line instead of badges. Paid-ads visitors (offer=direct) pay first, backed by a money-back guarantee. -->
+          <!-- One value line instead of badges. Paid-ads visitors (offer=trial_card or legacy offer=direct) start a 14-day card-required free trial ($0 today). -->
           <p class="mt-2 text-[15px] text-slate-300">
             <span data-trial-copy>
               <span class="whitespace-nowrap">{m.days_free_trial({}, { locale: Astro.locals.locale })}</span>
@@ -100,9 +100,7 @@ const content = {
               <span class="whitespace-nowrap">{m.direct_offer_cancel_anytime({}, { locale: Astro.locals.locale })}</span>
             </span>
           </p>
-          <p data-trial-copy class="mt-1 text-[13px] text-slate-400">
-            {m.trial_builder_minutes_note({}, { locale: Astro.locals.locale })}
-          </p>
+          <p class="mt-1 text-[13px] text-slate-400">{m.trial_builder_minutes_note({}, { locale: Astro.locals.locale })}</p>
 
           <div data-direct-copy data-nosnippet class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
             <DirectOfferDetails />
@@ -139,19 +137,9 @@ const content = {
               />
             </div>
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <label for="password" class="block text-sm font-medium text-slate-300">
-                  {m.password_label({}, { locale: Astro.locals.locale })}
-                </label>
-                <button
-                  type="button"
-                  id="password-generate-btn"
-                  hidden
-                  class="text-xs font-semibold text-[#44BCFF] underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
-                >
-                  {m.register_suggest_password({}, { locale: Astro.locals.locale })}
-                </button>
-              </div>
+              <label for="password" class="block text-sm font-medium text-slate-300">
+                {m.password_label({}, { locale: Astro.locals.locale })}
+              </label>
               <div class="relative mt-1.5">
                 <input
                   id="password"
@@ -206,9 +194,6 @@ const content = {
                   </li>
                 ))}
               </ul>
-              <p id="password-generated-hint" hidden class="mt-1.5 text-xs text-emerald-300">
-                {m.register_password_generated_hint({}, { locale: Astro.locals.locale })}
-              </p>
             </div>
             {enableCaptcha && (
               <div>
@@ -244,9 +229,12 @@ const content = {
             </div>
             <button
               type="submit"
+              data-cta-exp-button="register-submit"
               class="flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-600 px-4 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-500 focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101216] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {m.sign_up_button({}, { locale: Astro.locals.locale })}
+              <span data-cta-exp-slot="register-submit" data-cta-exp-default={m.sign_up_button({}, { locale: Astro.locals.locale })}>
+                {m.sign_up_button({}, { locale: Astro.locals.locale })}
+              </span>
             </button>
             <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
               <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
