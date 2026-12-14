@@ -187,11 +187,11 @@ const secondaryButtonClass =
   let sessionTrusted = true
   let lastState: ViewState = 'loading'
   let pendingFreshAttempt = readPendingAttempt()
+  const pageOpenedAt = revisionNow()
   let knownSnapshot = readSessionSnapshot()
   let lookupSeq = 0
   let pageHidden = false
   let lookupInFlight = false
-  let unverifiedInFlightLookup = false
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
@@ -296,11 +296,29 @@ const secondaryButtonClass =
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
-  function nextSessionRev(): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID()
+  function revisionNow(): number {
+    if (typeof performance !== 'undefined' && typeof performance.timeOrigin === 'number' && typeof performance.now === 'function') {
+      return performance.timeOrigin + performance.now()
     }
-    return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    return Date.now()
+  }
+
+  function nextSessionRev(): string {
+    const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).slice(2)
+    return `${revisionNow()}:${id}`
+  }
+
+  function revisionTimestamp(rev: string | null): number | null {
+    if (!rev) return null
+    const sep = rev.indexOf(':')
+    if (sep <= 0) return null
+    const ts = Number(rev.slice(0, sep))
+    return Number.isFinite(ts) ? ts : null
+  }
+
+  function isRevisionSince(rev: string | null, since: number): boolean {
+    const ts = revisionTimestamp(rev)
+    return ts !== null && ts >= since
   }
 
   function fingerprintPayload(raw: string | null): string | null {
@@ -351,9 +369,11 @@ const secondaryButtonClass =
   }
 
   function hasExternalSessionChange(): boolean {
-    if (!knownSnapshot.readable) return false
     const snapshot = readSessionSnapshot()
     if (!snapshot.readable) return false
+    if (!knownSnapshot.readable) {
+      return isRevisionSince(snapshot.rev, pageOpenedAt) || isRevisionSince(snapshot.commitRev, pageOpenedAt)
+    }
     return (
       snapshot.rev !== knownSnapshot.rev ||
       snapshot.commitRev !== knownSnapshot.commitRev ||
@@ -365,20 +385,17 @@ const secondaryButtonClass =
   function syncFromExternalSession(): void {
     lookupSeq += 1
     lookupInFlight = false
-    unverifiedInFlightLookup = false
-    const hadPending = pendingFreshAttempt
+    const hadReadableBaseline = knownSnapshot.readable
     const previousFingerprint = knownSnapshot.payloadFingerprint
     const previousCommitRev = knownSnapshot.commitRev
     const nextSnapshot = readSessionSnapshot()
     pendingFreshAttempt = nextSnapshot.pending
     knownSnapshot = nextSnapshot
-    const payloadCommitted =
-      nextSnapshot.readable && (nextSnapshot.commitRev !== previousCommitRev || nextSnapshot.payloadFingerprint !== previousFingerprint || nextSnapshot.payloadFingerprint === null)
-    if (payloadCommitted) {
-      sessionTrusted = true
-    } else if (hadPending && nextSnapshot.payloadFingerprint !== null) {
-      sessionTrusted = false
-    }
+    const hasNewCommit = hadReadableBaseline
+      ? nextSnapshot.commitRev !== previousCommitRev || nextSnapshot.payloadFingerprint !== previousFingerprint
+      : isRevisionSince(nextSnapshot.commitRev, pageOpenedAt)
+    const payloadCommitted = nextSnapshot.readable && (hasNewCommit || nextSnapshot.payloadFingerprint === null)
+    sessionTrusted = payloadCommitted
     if (clearWarning) clearWarning.hidden = true
     if (pendingFreshAttempt) {
       lastState = 'error'
@@ -672,7 +689,6 @@ const secondaryButtonClass =
   async function clearAllDetails(): Promise<void> {
     const seq = ++lookupSeq
     lookupInFlight = false
-    unverifiedInFlightLookup = false
     pendingFreshAttempt = false
     const hadPending = readPendingAttempt()
     const pendingCleared = !hadPending || writePendingAttempt(false)
@@ -680,7 +696,7 @@ const secondaryButtonClass =
     if (tabCleared || isSessionConfirmedEmpty()) stripQueryParam()
     else setUrlFreshMarker()
     if (tabCleared) bumpSessionCommit()
-    if (tabCleared || (hadPending && pendingCleared)) {
+    if (tabCleared || (hadPending && pendingCleared) || !isSessionConfirmedEmpty()) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
     }
@@ -709,7 +725,6 @@ const secondaryButtonClass =
   async function runLookup(options: { focusHeading?: boolean } = {}): Promise<void> {
     const seq = ++lookupSeq
     lookupInFlight = true
-    unverifiedInFlightLookup = false
     let result: LoadResult
     try {
       result = await loadPayload()
@@ -725,26 +740,6 @@ const secondaryButtonClass =
     if (result.status === 'error') {
       lastState = 'error'
       if (!pageHidden) presentOutcome('error', null, options)
-      return
-    }
-
-    const lookupUnverified = unverifiedInFlightLookup
-    unverifiedInFlightLookup = false
-    const liveSnapshot = lookupUnverified ? readSessionSnapshot() : null
-    const storageHasExternalRisk = liveSnapshot !== null && liveSnapshot.readable && (liveSnapshot.pending || liveSnapshot.rev !== null || liveSnapshot.commitRev !== null)
-
-    if (storageHasExternalRisk) {
-      sessionTrusted = false
-      if (liveSnapshot.pending) {
-        pendingFreshAttempt = true
-        lastState = 'error'
-        if (!pageHidden) presentOutcome('error', null, options)
-        return
-      }
-      if (liveSnapshot.commitRev !== null || isSessionConfirmedEmpty()) stripQueryParam()
-      else setUrlFreshMarker()
-      lastState = result.payload ? 'ready' : 'empty'
-      if (!pageHidden) presentOutcome(lastState, result.payload, options)
       return
     }
 
@@ -783,7 +778,7 @@ const secondaryButtonClass =
       stripQueryParam()
     }
     if (payloadMutated) bumpSessionCommit()
-    if (payloadMutated || attemptMutated) {
+    if (payloadMutated || attemptMutated || keepUrlFreshMarker) {
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
     } else if (!knownSnapshot.readable && sessionTrusted) {
@@ -805,7 +800,6 @@ const secondaryButtonClass =
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) return
     pageHidden = true
-    if (lookupInFlight && !knownSnapshot.readable) unverifiedInFlightLookup = true
     current = null
     if (udidValue) udidValue.textContent = ''
     rowsRoot?.replaceChildren()
