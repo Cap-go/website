@@ -26,7 +26,7 @@ faq:
   - question: "Do I need to know how to code to move my app?"
     answer: "It helps, but you can do most of it from a chat. Connect the Capgo hosted MCP server to Claude, ChatGPT or Cursor and the assistant can work in the Capgo cloud terminal, a Linux workspace with Node.js and git. You still create the GitHub, Cloudflare, Apple and Google accounts yourself."
   - question: "Can Capgo turn a React Native or Flutter project into an app?"
-    answer: "No. Capgo builds Capacitor apps from a web app inside a native shell. If your builder only gave you a React Native or Flutter mobile project, start from an existing web export if you have one, or rebuild the product as a web app outside the builder (any stack Capacitor can wrap), push it to GitHub, then follow the migration guides. Rocket.new stopped building on December 6, 2026, so you cannot create new apps there. Otherwise use React Native or Flutter store tooling."
+    answer: "No. Capgo builds Capacitor apps from a web app inside a native shell. If your builder only gave you a React Native or Flutter mobile project, start from an existing web export if you have one, or rebuild the product as a web app outside the builder (any stack Capacitor can wrap), push it to GitHub, then follow this hub guide from Step 2. For non-Next.js web stacks, use the Cloudflare hosting pattern in Step 3 for your framework, set `MOBILE_BUILD` and `webDir` in Steps 4 and 6 to your static build command and output folder, and skip Rocket-only Next.js wording in the Rocket guide. Rocket.new stopped building on December 6, 2026, so you cannot create new apps there. Otherwise use React Native or Flutter store tooling."
   - question: "Can I update the app after it is in the stores?"
     answer: "Yes, for web code. Capgo live updates replace the JavaScript bundle on installed apps through channels. Changes to native code, such as adding a plugin, still need a new store build."
 cta:
@@ -118,7 +118,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Each snippet block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Before your first bundle upload after store release, run the one-time channel block and the first baseline upload in the snippet. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then use separate self-contained calls: `sh -c 'set -e; ...'` for channel setup; for the baseline and each later update, `npm install`, then one call with `MOBILE_BUILD`, the empty guard, and `sh -c "$MOBILE_BUILD"`, then upload (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. Run the snippet blocks in order: production channel setup, first baseline upload, then later OTA updates only after the baseline block succeeds. The baseline block starts with `git pull` and `login`, then `npm install`. The later OTA block runs `channel currentBundle` first so a missing baseline stops the script, then the same `git pull`, `login`, and `npm install` sequence so each build uses the latest code on GitHub. Each block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` before the baseline or each later update, then use separate self-contained calls: `sh -c 'set -e; ...'` for channel setup; for the baseline and each later update, `npm install`, then one call with `MOBILE_BUILD`, the empty guard, and `sh -c "$MOBILE_BUILD"`, then upload (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -134,6 +134,8 @@ npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-a
 # If it has server routes, use the separate mobile static build command that writes webDir.
 # cloud terminal baseline: after capgo_terminal_git_pull, three calls: npm install | MOBILE_BUILD+guard+build | upload with --min-update-version only
 sh -c 'set -e
+git pull
+npx @capgo/cli@latest login
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm install
@@ -141,9 +143,10 @@ sh -c "$MOBILE_BUILD"
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>
 '
 
-# Each later OTA update (local clone)
-# cloud terminal each update: npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
+# Each later OTA update (local clone). Skip until the baseline block above succeeded.
+# cloud terminal each update: capgo_terminal_git_pull, then npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
 sh -c 'set -e
+npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
 git pull
 npx @capgo/cli@latest login
 npm install

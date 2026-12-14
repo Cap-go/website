@@ -30,7 +30,7 @@ faq:
   - question: "Can Capgo build my Rocket Flutter app?"
     answer: "No. Rocket mobile apps are Flutter, and Capgo builds Capacitor apps from a web app. Use your Rocket Next.js web app as the starting point."
   - question: "My only Rocket project is Flutter. What should I do?"
-    answer: "Capgo targets Capacitor apps from a web app, not Flutter. Rocket stopped building on December 6, 2026, so you cannot start a new web project there. If you already exported a Rocket Next.js web app, start this guide at Step 2. If you only have Flutter, rebuild the product as a web app outside Rocket (any stack Capacitor can wrap), push it to GitHub, then start at Step 2, or ship with Flutter store tooling instead of Capgo."
+    answer: "Capgo targets Capacitor apps from a web app, not Flutter. Rocket stopped building on December 6, 2026, so you cannot start a new web project there. If you already exported a Rocket Next.js web app, start this guide at Step 2. If you only have Flutter, rebuild the product as a web app outside Rocket (any stack Capacitor can wrap), push it to GitHub, then follow the hub guide from Step 2. Steps 3 through 6 in this Rocket guide assume Next.js: for other web stacks, use your framework's Cloudflare hosting docs, set `MOBILE_BUILD` and `webDir` to your static build command and output folder in Steps 4 and 6, or ship with Flutter store tooling instead of Capgo."
 cta:
   title: "Leaving Rocket.new?"
   text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
@@ -123,7 +123,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Each snippet block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Before your first bundle upload after store release, run the one-time channel block and the first baseline upload in the snippet. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then use separate self-contained calls: `sh -c 'set -e; ...'` for channel setup; for the baseline and each later update, `npm install`, then one call with `MOBILE_BUILD`, the empty guard, and `sh -c "$MOBILE_BUILD"`, then upload (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. Run the snippet blocks in order: production channel setup, first baseline upload, then later OTA updates only after the baseline block succeeds. The baseline block starts with `git pull` and `login`, then `npm install`. The later OTA block runs `channel currentBundle` first so a missing baseline stops the script, then the same `git pull`, `login`, and `npm install` sequence so each build uses the latest code on GitHub. Each block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull` before the baseline or each later update, then use separate self-contained calls: `sh -c 'set -e; ...'` for channel setup; for the baseline and each later update, `npm install`, then one call with `MOBILE_BUILD`, the empty guard, and `sh -c "$MOBILE_BUILD"`, then upload (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
 
@@ -138,6 +138,8 @@ npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-a
 # Set MOBILE_BUILD to the mobile static build command from Step 4 (it writes the webDir folder).
 # cloud terminal baseline: after capgo_terminal_git_pull, three calls: npm install | MOBILE_BUILD+guard+build | upload with --min-update-version only
 sh -c 'set -e
+git pull
+npx @capgo/cli@latest login
 MOBILE_BUILD="<your mobile static build command>"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm install
@@ -145,9 +147,10 @@ sh -c "$MOBILE_BUILD"
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>
 '
 
-# Each later OTA update (local clone)
-# cloud terminal each update: npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
+# Each later OTA update (local clone). Skip until the baseline block above succeeded.
+# cloud terminal each update: capgo_terminal_git_pull, then npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
 sh -c 'set -e
+npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
 git pull
 npx @capgo/cli@latest login
 npm install
