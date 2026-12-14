@@ -27,7 +27,13 @@ const secondaryButtonClass =
       </div>
 
       <div id="result-ready" hidden>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your UDID is ready</h1>
+        <h1
+          id="result-ready-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          Your UDID is ready
+        </h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
           Copy it and send it to the person who builds the app. They add it in Apple Developer and send you a new build.
         </p>
@@ -72,7 +78,13 @@ const secondaryButtonClass =
       </div>
 
       <div id="result-empty" hidden>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">No device details here yet</h1>
+        <h1
+          id="result-empty-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          No device details here yet
+        </h1>
         <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
           This page fills in after you install the UDID profile from Safari on the iPhone or iPad. If you opened it another way, or more than five minutes have passed, start again.
         </p>
@@ -96,6 +108,32 @@ const secondaryButtonClass =
         </div>
       </div>
 
+      <div id="result-error" hidden>
+        <h1
+          id="result-error-heading"
+          tabindex="-1"
+          class="text-3xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300 sm:text-4xl"
+        >
+          Could not read your device details
+        </h1>
+        <p class="mt-4 text-base leading-7 text-pretty text-slate-300">
+          The request to load your device details failed or timed out. Your device details may still be waiting for up to five minutes after the profile install. Try again, or
+          start over in Safari.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            id="retry-lookup"
+            class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-fuchsia-400 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-fuchsia-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-300"
+          >
+            Try again
+          </button>
+          <a href={toolHref} class={secondaryButtonClass}>
+            Start again in Safari
+          </a>
+        </div>
+      </div>
+
       <nav class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm" aria-label="Next steps">
         <a class="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-white" href={toolHref}>
           Back to the UDID finder
@@ -112,6 +150,9 @@ const secondaryButtonClass =
   const UDID_RESULT_ENDPOINT = '/api/tools/ios-udid-finder/result'
   const RESULT_LOOKUP_TIMEOUT_MS = 4000
   const SESSION_KEY = 'capgo-udid-result'
+  const PENDING_ATTEMPT_KEY = 'capgo-udid-pending-attempt'
+  const SESSION_REV_KEY = 'capgo-udid-session-rev'
+  const SESSION_COMMIT_KEY = 'capgo-udid-session-commit'
   const fields = [
     ['UDID', 'udid'],
     ['Device name', 'deviceName'],
@@ -125,19 +166,46 @@ const secondaryButtonClass =
   type Payload = Record<(typeof fields)[number][1], string>
 
   /** A new attempt that arrived without a UDID must not fall back to an older saved result. */
-  type LoadResult = { payload: Payload | null; freshAttemptFailed: boolean }
+  type LoadResult = {
+    status: 'ready' | 'empty' | 'error'
+    payload: Payload | null
+    freshAttemptFailed: boolean
+    persistSession: boolean
+  }
+  type ViewState = 'loading' | 'ready' | 'empty' | 'error'
+  type SessionSnapshot = {
+    readable: boolean
+    rev: string | null
+    commitRev: string | null
+    payloadFingerprint: string | null
+    pending: boolean
+  }
 
   let current: Payload | null = null
   // False when storage refused a write, so the saved entry may belong to an older device. Memory survives a back-forward
   // cache restore, so pageshow can refuse to trust storage even if it becomes readable again.
   let sessionTrusted = true
+  let lastState: ViewState = 'loading'
+  let pendingFreshAttempt = readPendingAttempt()
+  const pageOpenedAt = readInitialAttemptAt()
+  let knownSnapshot = readSessionSnapshot()
+  let lookupSeq = 0
+  let pageHidden = false
+  let lookupInFlight = false
 
   const statusRegion = document.querySelector<HTMLElement>('#copy-status')
   const loading = document.querySelector<HTMLElement>('#result-loading')
   const ready = document.querySelector<HTMLElement>('#result-ready')
   const empty = document.querySelector<HTMLElement>('#result-empty')
+  const errorView = document.querySelector<HTMLElement>('#result-error')
+  const readyHeading = document.querySelector<HTMLElement>('#result-ready-heading')
+  const emptyHeading = document.querySelector<HTMLElement>('#result-empty-heading')
+  const errorHeading = document.querySelector<HTMLElement>('#result-error-heading')
+  const retryLookupButton = document.querySelector<HTMLButtonElement>('#retry-lookup')
   const udidValue = document.querySelector<HTMLElement>('#udid-value')
   const rowsRoot = document.querySelector<HTMLElement>('#result-rows')
+  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
+  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
 
   function announce(message: string): void {
     if (statusRegion) statusRegion.textContent = message
@@ -159,10 +227,36 @@ const secondaryButtonClass =
     }
   }
 
-  /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
-  function writeSession(payload: Payload | null): boolean {
+  function isSessionConfirmedEmpty(): boolean {
+    let stored: string | null
     try {
-      if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload))
+      stored = window.sessionStorage.getItem(SESSION_KEY)
+    } catch {
+      return false
+    }
+    if (!stored) return true
+    try {
+      return normalizePayload(JSON.parse(stored)) === null
+    } catch {
+      return true
+    }
+  }
+
+  function readSessionIfNoPending(): { pending: boolean; payload: Payload | null } {
+    try {
+      const pending = window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1'
+      if (pending) return { pending: true, payload: null }
+      const stored = window.sessionStorage.getItem(SESSION_KEY)
+      return { pending: false, payload: stored ? normalizePayload(JSON.parse(stored)) : null }
+    } catch {
+      return { pending: false, payload: null }
+    }
+  }
+
+  /** Returns false when storage is blocked or full, so callers never leave an older saved result behind. */
+  function writeSession(payload: Payload | null, commitRev?: string): boolean {
+    try {
+      if (payload) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(commitRev ? { ...payload, _commitRev: commitRev } : payload))
       else window.sessionStorage.removeItem(SESSION_KEY)
       return true
     } catch {
@@ -170,15 +264,210 @@ const secondaryButtonClass =
     }
   }
 
+  function readPendingAttempt(): boolean {
+    try {
+      return window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1'
+    } catch {
+      return false
+    }
+  }
+
+  function writePendingAttempt(pending: boolean): boolean {
+    try {
+      if (pending) window.sessionStorage.setItem(PENDING_ATTEMPT_KEY, '1')
+      else window.sessionStorage.removeItem(PENDING_ATTEMPT_KEY)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function stripQueryParam(): void {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('p')) return
+    url.searchParams.delete('p')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
+  function readFreshMarkerAt(): number | null {
+    try {
+      const state = window.history.state as { capgoUdidFreshMarkerAt?: unknown } | null
+      return state && typeof state.capgoUdidFreshMarkerAt === 'number' && Number.isFinite(state.capgoUdidFreshMarkerAt) ? state.capgoUdidFreshMarkerAt : null
+    } catch {
+      return null
+    }
+  }
+
+  function readInitialAttemptAt(): number {
+    try {
+      if (new URL(window.location.href).searchParams.get('p') === '') {
+        const markerAt = readFreshMarkerAt()
+        if (markerAt !== null) return markerAt
+      }
+    } catch {
+      // Fall back to the current timestamp.
+    }
+    return revisionNow()
+  }
+
+  function setUrlFreshMarker(attemptAt = pageOpenedAt): void {
+    const url = new URL(window.location.href)
+    const existingAt = readFreshMarkerAt()
+    const nextAt = existingAt !== null ? Math.max(existingAt, attemptAt) : attemptAt
+    if (url.searchParams.get('p') === '' && existingAt === nextAt) return
+    url.searchParams.set('p', '')
+    window.history.replaceState({ capgoUdidFreshMarkerAt: nextAt }, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
+  function revisionNow(): number {
+    if (typeof performance !== 'undefined' && typeof performance.timeOrigin === 'number' && typeof performance.now === 'function') {
+      return performance.timeOrigin + performance.now()
+    }
+    return Date.now()
+  }
+
+  function nextSessionRev(): string {
+    const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).slice(2)
+    return `${revisionNow()}:${id}`
+  }
+
+  function revisionTimestamp(rev: string | null): number | null {
+    if (!rev) return null
+    const sep = rev.indexOf(':')
+    if (sep <= 0) return null
+    const ts = Number(rev.slice(0, sep))
+    return Number.isFinite(ts) ? ts : null
+  }
+
+  function isRevisionSince(rev: string | null, since: number): boolean {
+    const ts = revisionTimestamp(rev)
+    return ts !== null && ts >= since
+  }
+
+  function readEmbeddedCommitRev(raw: string | null): string | null {
+    if (!raw) return null
+    try {
+      const parsed = JSON.parse(raw) as { _commitRev?: unknown } | null
+      return parsed && typeof parsed._commitRev === 'string' ? parsed._commitRev : null
+    } catch {
+      return null
+    }
+  }
+
+  function pickLatestCommitRev(a: string | null, b: string | null): string | null {
+    const tsA = revisionTimestamp(a)
+    const tsB = revisionTimestamp(b)
+    if (tsA === null) return b
+    if (tsB === null) return a
+    return tsA >= tsB ? a : b
+  }
+
+  function fingerprintPayload(raw: string | null): string | null {
+    if (raw === null) return null
+    let h1 = 0x811c9dc5
+    let h2 = 0x9e3779b9
+    for (let i = 0; i < raw.length; i += 1) {
+      const code = raw.charCodeAt(i)
+      h1 = Math.imul(h1 + code + 1, 0x01000193)
+      h2 = Math.imul(h2 + code + (i + 1), 0x85ebca6b)
+    }
+    return `${raw.length}:${h1}:${h2}`
+  }
+
+  function readSessionSnapshot(): SessionSnapshot {
+    try {
+      const storedPayload = window.sessionStorage.getItem(SESSION_KEY)
+      const storedCommitRev = window.sessionStorage.getItem(SESSION_COMMIT_KEY)
+      const embeddedCommitRev = readEmbeddedCommitRev(storedPayload)
+      return {
+        readable: true,
+        rev: window.sessionStorage.getItem(SESSION_REV_KEY),
+        commitRev: pickLatestCommitRev(embeddedCommitRev, storedCommitRev),
+        payloadFingerprint: fingerprintPayload(storedPayload),
+        pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
+      }
+    } catch {
+      return { readable: false, rev: null, commitRev: null, payloadFingerprint: null, pending: false }
+    }
+  }
+
+  function writeSessionRev(rev: string): boolean {
+    try {
+      window.sessionStorage.setItem(SESSION_REV_KEY, rev)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function bumpSessionRev(): void {
+    writeSessionRev(nextSessionRev())
+  }
+
+  function bumpSessionCommit(rev = nextSessionRev()): void {
+    try {
+      window.sessionStorage.setItem(SESSION_COMMIT_KEY, rev)
+    } catch {
+      // Storage unavailable; embedded _commitRev or payloadFingerprint handles fallback checks.
+    }
+  }
+
+  function hasExternalSessionChange(since = pageOpenedAt): boolean {
+    const snapshot = readSessionSnapshot()
+    if (!snapshot.readable) return false
+    if (!knownSnapshot.readable) {
+      return isRevisionSince(snapshot.rev, since) || isRevisionSince(snapshot.commitRev, since)
+    }
+    return (
+      snapshot.rev !== knownSnapshot.rev ||
+      snapshot.commitRev !== knownSnapshot.commitRev ||
+      snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint ||
+      snapshot.pending !== knownSnapshot.pending
+    )
+  }
+
+  function syncFromExternalSession(options: { focusHeading?: boolean } = {}, since = pageOpenedAt): void {
+    lookupSeq += 1
+    lookupInFlight = false
+    const hadReadableBaseline = knownSnapshot.readable
+    const previousFingerprint = knownSnapshot.payloadFingerprint
+    const previousCommitRev = knownSnapshot.commitRev
+    const nextSnapshot = readSessionSnapshot()
+    pendingFreshAttempt = nextSnapshot.pending
+    knownSnapshot = nextSnapshot
+    const hasNewCommit = hadReadableBaseline
+      ? nextSnapshot.commitRev !== previousCommitRev || nextSnapshot.payloadFingerprint !== previousFingerprint
+      : isRevisionSince(nextSnapshot.commitRev, since)
+    const payloadCommitted = nextSnapshot.readable && (hasNewCommit || nextSnapshot.payloadFingerprint === null)
+    sessionTrusted = payloadCommitted
+    if (clearWarning) clearWarning.hidden = true
+    if (pendingFreshAttempt) {
+      lastState = 'error'
+      if (!pageHidden) presentOutcome('error', null, options)
+      return
+    }
+    if (sessionTrusted) stripQueryParam()
+    else setUrlFreshMarker(revisionNow())
+    const latest = sessionTrusted ? readSession() : null
+    lastState = latest ? 'ready' : 'empty'
+    if (!pageHidden) presentOutcome(lastState, latest, options)
+  }
+
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
-  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
+  async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: Payload | null }> {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), RESULT_LOOKUP_TIMEOUT_MS)
     try {
       const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal })
       if (!response.ok) return { ok: false, payload: null }
       const data = (await response.json()) as { payload?: unknown } | null
-      return { ok: true, payload: data?.payload ?? null }
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.prototype.hasOwnProperty.call(data, 'payload')) {
+        return { ok: false, payload: null }
+      }
+      if (data.payload === null) return { ok: true, payload: null }
+      const payload = normalizePayload(data.payload)
+      if (!payload) return { ok: false, payload: null }
+      return { ok: true, payload }
     } catch {
       return { ok: false, payload: null }
     } finally {
@@ -197,23 +486,83 @@ const secondaryButtonClass =
 
   async function loadPayload(): Promise<LoadResult> {
     const url = new URL(window.location.href)
-    const queryValue = url.searchParams.get('p')
+    let queryValue = url.searchParams.get('p')
+
+    if (queryValue === '') {
+      const markerAt = readFreshMarkerAt()
+      if (markerAt !== null) {
+        const snapshot = readSessionSnapshot()
+        if (snapshot.readable && (isRevisionSince(snapshot.commitRev, markerAt) || (snapshot.pending && isRevisionSince(snapshot.rev, markerAt)))) {
+          stripQueryParam()
+          queryValue = null
+        }
+      }
+    }
 
     if (queryValue !== null) {
-      url.searchParams.delete('p')
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-      // The result endpoint clears the backup cookie, so call it even when the link carried the data.
-      void fetchResultEndpoint()
       const payload = decodeQueryPayload(queryValue)
-      return { payload, freshAttemptFailed: !payload }
+      if (payload) {
+        stripQueryParam()
+        // The result endpoint clears the backup cookie, so call it even when the link carried the data.
+        void fetchResultEndpoint()
+        return { status: 'ready', payload, freshAttemptFailed: false, persistSession: true }
+      }
+
+      pendingFreshAttempt = true
+      const markerSaved = writePendingAttempt(true)
+      if (markerSaved) {
+        bumpSessionRev()
+        knownSnapshot = readSessionSnapshot()
+        stripQueryParam()
+      } else {
+        // Keep a blank marker in the URL when storage refuses writes so reloading does not fall back to an older device.
+        sessionTrusted = false
+        setUrlFreshMarker()
+      }
+
+      const fromEndpoint = await fetchResultEndpoint()
+      if (!fromEndpoint.ok) {
+        return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
+      }
+      if (fromEndpoint.payload) {
+        return { status: 'ready', payload: fromEndpoint.payload, freshAttemptFailed: false, persistSession: true }
+      }
+      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
     }
 
     const fromEndpoint = await fetchResultEndpoint()
-    if (fromEndpoint.payload) {
-      const payload = normalizePayload(fromEndpoint.payload)
-      return { payload, freshAttemptFailed: !payload }
+    if (readPendingAttempt()) pendingFreshAttempt = true
+    if (!fromEndpoint.ok) {
+      if (!pendingFreshAttempt && sessionTrusted) {
+        const fallback = readSessionIfNoPending()
+        if (fallback.pending) {
+          pendingFreshAttempt = true
+        } else if (fallback.payload) {
+          return { status: 'ready', payload: fallback.payload, freshAttemptFailed: false, persistSession: false }
+        }
+      }
+      return { status: 'error', payload: null, freshAttemptFailed: false, persistSession: false }
     }
-    return { payload: readSession(), freshAttemptFailed: false }
+
+    if (fromEndpoint.payload) {
+      return { status: 'ready', payload: fromEndpoint.payload, freshAttemptFailed: false, persistSession: true }
+    }
+
+    if (pendingFreshAttempt) {
+      return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+    }
+
+    if (sessionTrusted) {
+      const fallback = readSessionIfNoPending()
+      if (fallback.pending) {
+        pendingFreshAttempt = true
+        return { status: 'empty', payload: null, freshAttemptFailed: true, persistSession: false }
+      }
+      if (fallback.payload) {
+        return { status: 'ready', payload: fallback.payload, freshAttemptFailed: false, persistSession: false }
+      }
+    }
+    return { status: 'empty', payload: null, freshAttemptFailed: false, persistSession: false }
   }
 
   async function copyText(value: string): Promise<void> {
@@ -291,9 +640,36 @@ const secondaryButtonClass =
     return row
   }
 
+  function showLoading(): void {
+    lastState = 'loading'
+    current = null
+    if (loading) loading.hidden = false
+    if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = true
+    if (retryLookupButton) retryLookupButton.disabled = true
+  }
+
+  function renderError(): void {
+    lastState = 'error'
+    current = null
+    if (loading) loading.hidden = true
+    if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = false
+    if (retryLookupButton) retryLookupButton.disabled = false
+    if (udidValue) udidValue.textContent = ''
+    rowsRoot?.replaceChildren()
+    document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
+    document.title = 'Could not read device details | iOS UDID Finder'
+  }
+
   function render(payload: Payload | null): void {
+    lastState = payload ? 'ready' : 'empty'
     current = payload
     if (loading) loading.hidden = true
+    if (errorView) errorView.hidden = true
+    if (retryLookupButton) retryLookupButton.disabled = false
 
     if (!payload) {
       if (ready) ready.hidden = true
@@ -305,13 +681,25 @@ const secondaryButtonClass =
     }
 
     document.title = 'Your UDID is ready | iOS UDID Finder'
-    document.querySelector<HTMLElement>('#clear-warning')?.setAttribute('hidden', '')
+    if (clearWarning) clearWarning.hidden = true
     if (empty) empty.hidden = true
     if (ready) ready.hidden = false
     if (udidValue) udidValue.textContent = payload.udid
     rowsRoot?.replaceChildren(...fields.filter(([, key]) => key !== 'udid' && payload[key]).map(([label, key]) => buildRow(label, payload[key])))
     const emailLink = document.querySelector<HTMLAnchorElement>('#email-details')
     if (emailLink) emailLink.href = mailtoHref(detailsText(payload))
+  }
+
+  function presentOutcome(state: Exclude<ViewState, 'loading'>, payload: Payload | null, options: { focusHeading?: boolean } = {}): void {
+    if (state === 'error') {
+      renderError()
+      announce('Could not read your device details. Try again.')
+      if (options.focusHeading) errorHeading?.focus()
+      return
+    }
+    render(payload)
+    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
+    if (options.focusHeading) (payload ? readyHeading : emptyHeading)?.focus()
   }
 
   function mailtoHref(text: string): string {
@@ -347,19 +735,28 @@ const secondaryButtonClass =
     }
   })
 
-  const clearWarning = document.querySelector<HTMLElement>('#clear-warning')
-
-  const clearWarningText = document.querySelector<HTMLElement>('#clear-warning-text')
-
   /**
    * Deletes both copies: the tab's saved entry and the five-minute backup cookie (the result endpoint expires it).
    * Confirms only when both succeed; otherwise shows a visible warning whose Try again repeats both deletions.
    */
   async function clearAllDetails(): Promise<void> {
+    const seq = ++lookupSeq
+    lookupInFlight = false
+    pendingFreshAttempt = false
+    const hadPending = readPendingAttempt()
+    const pendingCleared = !hadPending || writePendingAttempt(false)
     const tabCleared = writeSession(null)
-    if (!tabCleared) sessionTrusted = false
+    if (tabCleared || isSessionConfirmedEmpty()) stripQueryParam()
+    else setUrlFreshMarker(revisionNow())
+    if (tabCleared) bumpSessionCommit()
+    if (tabCleared || (hadPending && pendingCleared) || !isSessionConfirmedEmpty()) {
+      bumpSessionRev()
+      knownSnapshot = readSessionSnapshot()
+    }
+    sessionTrusted = tabCleared && pendingCleared
     render(null)
     const serverCleared = (await fetchResultEndpoint()).ok
+    if (seq !== lookupSeq) return
 
     let message = 'Device details cleared.'
     if (!tabCleared && !serverCleared) {
@@ -372,38 +769,137 @@ const secondaryButtonClass =
 
     if (clearWarningText && message !== 'Device details cleared.') clearWarningText.textContent = message
     if (clearWarning) clearWarning.hidden = tabCleared && serverCleared
-    announce(message)
+    if (!pageHidden) announce(message)
   }
 
   document.querySelector<HTMLButtonElement>('#clear-details')?.addEventListener('click', () => void clearAllDetails())
   document.querySelector<HTMLButtonElement>('#retry-clear')?.addEventListener('click', () => void clearAllDetails())
 
+  async function runLookup(options: { focusHeading?: boolean } = {}): Promise<void> {
+    if (hasExternalSessionChange()) {
+      syncFromExternalSession(options)
+      return
+    }
+    const lookupStartedAt = revisionNow()
+    const seq = ++lookupSeq
+    lookupInFlight = true
+    let result: LoadResult
+    try {
+      result = await loadPayload()
+    } finally {
+      if (seq === lookupSeq) lookupInFlight = false
+    }
+    if (seq !== lookupSeq) return
+    const changeSince = result.status === 'ready' && result.persistSession ? lookupStartedAt : pageOpenedAt
+    if (hasExternalSessionChange(changeSince)) {
+      syncFromExternalSession(options, changeSince)
+      return
+    }
+
+    if (result.status === 'error') {
+      lastState = 'error'
+      if (!pageHidden) presentOutcome('error', null, options)
+      return
+    }
+
+    const hadPendingMarker = readPendingAttempt()
+    const pendingCleared = !hadPendingMarker || writePendingAttempt(false)
+    const attemptMutated = hadPendingMarker && pendingCleared
+    let payloadMutated = false
+    let committedRev: string | null = null
+    let keepUrlFreshMarker = false
+
+    pendingFreshAttempt = false
+    if (!pendingCleared) sessionTrusted = false
+
+    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
+    if (result.payload && result.persistSession) {
+      const nextCommitRev = nextSessionRev()
+      if (writeSession(result.payload, nextCommitRev)) {
+        payloadMutated = true
+        committedRev = nextCommitRev
+        if (pendingCleared) sessionTrusted = true
+      } else {
+        if (writeSession(null)) payloadMutated = true
+        else if (!isSessionConfirmedEmpty()) keepUrlFreshMarker = true
+        sessionTrusted = false
+      }
+    } else if (!result.payload && result.freshAttemptFailed) {
+      if (writeSession(null)) {
+        payloadMutated = true
+        if (pendingCleared) sessionTrusted = true
+      } else {
+        sessionTrusted = false
+        if (!isSessionConfirmedEmpty()) keepUrlFreshMarker = true
+      }
+    }
+
+    if (keepUrlFreshMarker) {
+      setUrlFreshMarker(readSessionSnapshot().readable ? revisionNow() : pageOpenedAt)
+    } else {
+      stripQueryParam()
+    }
+    if (payloadMutated) bumpSessionCommit(committedRev ?? nextSessionRev())
+    if (payloadMutated || attemptMutated || keepUrlFreshMarker) {
+      bumpSessionRev()
+      knownSnapshot = readSessionSnapshot()
+    } else if (!knownSnapshot.readable && sessionTrusted) {
+      knownSnapshot = readSessionSnapshot()
+    }
+
+    lastState = result.payload ? 'ready' : 'empty'
+    if (!pageHidden) presentOutcome(lastState, result.payload, options)
+  }
+
+  retryLookupButton?.addEventListener('click', () => {
+    showLoading()
+    announce('Reading your device details.')
+    void runLookup({ focusHeading: true })
+  })
+
   // Wipe the identifiers before Safari stores this page in its back-forward cache, so a cached snapshot never holds a UDID
   // that Clear now later removed. pageshow below re-renders from the tab's saved state when the page comes back.
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) return
+    pageHidden = true
     current = null
     if (udidValue) udidValue.textContent = ''
     rowsRoot?.replaceChildren()
     document.querySelector<HTMLAnchorElement>('#email-details')?.setAttribute('href', 'mailto:')
     if (ready) ready.hidden = true
+    if (empty) empty.hidden = true
+    if (errorView) errorView.hidden = true
     if (loading) loading.hidden = false
   })
 
   // Safari can restore this page from its back-forward cache, which skips loadPayload. Re-sync with the tab's saved state.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) render(sessionTrusted ? readSession() : null)
+    if (!event.persisted) return
+    pageHidden = false
+    if (hasExternalSessionChange()) {
+      syncFromExternalSession()
+      return
+    }
+    if (lookupInFlight) return
+    if (lastState === 'error') {
+      presentOutcome('error', null)
+      return
+    }
+    if (lastState === 'loading') {
+      showLoading()
+      void runLookup()
+      return
+    }
+    if (readPendingAttempt()) {
+      pendingFreshAttempt = true
+      knownSnapshot = readSessionSnapshot()
+      presentOutcome('error', null)
+      return
+    }
+    if (sessionTrusted && !pendingFreshAttempt) stripQueryParam()
+    const restored = sessionTrusted ? readSession() : null
+    presentOutcome(restored ? 'ready' : 'empty', restored)
   })
 
-  void loadPayload().then(({ payload, freshAttemptFailed }) => {
-    // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
-    if (payload && !writeSession(payload)) {
-      writeSession(null)
-      sessionTrusted = false
-    } else if (!payload && freshAttemptFailed && !writeSession(null)) {
-      sessionTrusted = false
-    }
-    render(payload)
-    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
-  })
+  void runLookup()
 </script>
