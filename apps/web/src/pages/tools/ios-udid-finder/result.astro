@@ -257,6 +257,13 @@ const secondaryButtonClass =
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
+  function setUrlFreshMarker(): void {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('p') === '') return
+    url.searchParams.set('p', '')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
   function nextSessionRev(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
       return crypto.randomUUID()
@@ -305,6 +312,7 @@ const secondaryButtonClass =
       if (!pageHidden) renderError()
       return
     }
+    stripQueryParam()
     const latest = readSession()
     lastState = latest ? 'ready' : 'empty'
     if (!pageHidden) render(latest)
@@ -643,6 +651,7 @@ const secondaryButtonClass =
         storageMutated = true
       } else {
         if (writeSession(null)) storageMutated = true
+        else if (readSession() !== null) keepUrlFreshMarker = true
         sessionTrusted = false
       }
     } else if (!result.payload && result.freshAttemptFailed) {
@@ -654,7 +663,9 @@ const secondaryButtonClass =
       }
     }
 
-    if (!keepUrlFreshMarker) {
+    if (keepUrlFreshMarker) {
+      setUrlFreshMarker()
+    } else {
       stripQueryParam()
     }
     if (storageMutated) {
@@ -709,6 +720,7 @@ const secondaryButtonClass =
       void runLookup()
       return
     }
+    if (sessionTrusted && !pendingFreshAttempt) stripQueryParam()
     render(sessionTrusted ? readSession() : null)
   })
 

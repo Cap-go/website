@@ -1521,7 +1521,18 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     await flushMicrotasks()
     expect(readOnlyReloadRecover.ready.hidden).toBe(false)
     expect(readOnlyReloadRecover.udidValue.textContent).toBe('00008110-RO-NEW')
-    expect(readOnlyReloadRecover.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(readOnlyReloadRecover.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    // Reloading after a refused write must stay empty and never expose OLD
+    const readOnlyPostRecoverReload = createUdidResultHarness({
+      href: readOnlyReloadRecover.fakeWindow.location.href,
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(readOnlyPostRecoverReload.empty.hidden).toBe(false)
+    expect(readOnlyPostRecoverReload.ready.hidden).toBe(true)
 
     // Refused write prevents bfcache pageshow from restoring OLD
     await readOnlyReloadRecover.dispatchWindow('pagehide', { persisted: true })
@@ -1838,5 +1849,82 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(reloadAfterEmpty.empty.hidden).toBe(false)
     expect(reloadAfterEmpty.ready.hidden).toBe(true)
     expect(reloadAfterEmpty.udidValue.textContent).toBe('')
+
+    // Valid ?p=NEW with OLD stuck in read-only storage replaces the query UDID with blank ?p= so reload never exposes OLD
+    const validParam = encodeQueryPayload({
+      udid: '00008110-RO-VALID',
+      deviceName: 'Valid RO',
+      product: 'iPhone16,2',
+      version: '18.2',
+      serial: '',
+      imei: '',
+      meid: '',
+    })
+    const readOnlyValidQuery = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${validParam}`,
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(readOnlyValidQuery.ready.hidden).toBe(false)
+    expect(readOnlyValidQuery.udidValue.textContent).toBe('00008110-RO-VALID')
+    expect(readOnlyValidQuery.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    const reloadAfterValid = createUdidResultHarness({
+      href: readOnlyValidQuery.fakeWindow.location.href,
+      sessionMap: readOnlyStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadAfterValid.empty.hidden).toBe(false)
+    expect(reloadAfterValid.ready.hidden).toBe(true)
+
+    // Partial/temporary write failure: Page A keeps ?p= while read-only, Page B saves NEW when writable, pageshow strips ?p= on A
+    const partialStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const partialPageA = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: partialStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(partialPageA.errorView!.hidden).toBe(false)
+    expect(partialPageA.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await partialPageA.dispatchWindow('pagehide', { persisted: true })
+
+    const newParam = encodeQueryPayload({
+      udid: '00008110-RECOVERED',
+      deviceName: 'Recovered iPhone',
+      product: 'iPhone16,2',
+      version: '18.2',
+      serial: '',
+      imei: '',
+      meid: '',
+    })
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: partialStorage,
+      sessionWritable: true,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+
+    await partialPageA.dispatchWindow('pageshow', { persisted: true })
+    expect(partialPageA.ready.hidden).toBe(false)
+    expect(partialPageA.udidValue.textContent).toBe('00008110-RECOVERED')
+    expect(partialPageA.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+
+    const reloadPartialAfterSync = createUdidResultHarness({
+      href: partialPageA.fakeWindow.location.href,
+      sessionMap: partialStorage,
+      sessionWritable: true,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(reloadPartialAfterSync.ready.hidden).toBe(false)
+    expect(reloadPartialAfterSync.udidValue.textContent).toBe('00008110-RECOVERED')
+    expect(JSON.parse(partialStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-RECOVERED')
   })
 })
