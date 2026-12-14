@@ -174,7 +174,7 @@ const secondaryButtonClass =
   type ViewState = 'loading' | 'ready' | 'empty' | 'error'
   type SessionSnapshot = {
     rev: string | null
-    rawPayload: string | null
+    payloadFingerprint: string | null
     pending: boolean
   }
 
@@ -271,15 +271,27 @@ const secondaryButtonClass =
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`
   }
 
+  function fingerprintPayload(raw: string | null): string | null {
+    if (raw === null) return null
+    let h1 = 0x811c9dc5
+    let h2 = 0x9e3779b9
+    for (let i = 0; i < raw.length; i += 1) {
+      const code = raw.charCodeAt(i)
+      h1 = Math.imul(h1 + code + 1, 0x01000193)
+      h2 = Math.imul(h2 + code + (i + 1), 0x85ebca6b)
+    }
+    return `${raw.length}:${h1}:${h2}`
+  }
+
   function readSessionSnapshot(): SessionSnapshot {
     try {
       return {
         rev: window.sessionStorage.getItem(SESSION_REV_KEY),
-        rawPayload: window.sessionStorage.getItem(SESSION_KEY),
+        payloadFingerprint: fingerprintPayload(window.sessionStorage.getItem(SESSION_KEY)),
         pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
       }
     } catch {
-      return { rev: null, rawPayload: null, pending: false }
+      return { rev: null, payloadFingerprint: null, pending: false }
     }
   }
 
@@ -298,7 +310,7 @@ const secondaryButtonClass =
 
   function hasExternalSessionChange(): boolean {
     const snapshot = readSessionSnapshot()
-    return snapshot.rev !== knownSnapshot.rev || snapshot.rawPayload !== knownSnapshot.rawPayload || snapshot.pending !== knownSnapshot.pending
+    return snapshot.rev !== knownSnapshot.rev || snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint || snapshot.pending !== knownSnapshot.pending
   }
 
   function syncFromExternalSession(): void {

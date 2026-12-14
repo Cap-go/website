@@ -1926,5 +1926,25 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(reloadPartialAfterSync.ready.hidden).toBe(false)
     expect(reloadPartialAfterSync.udidValue.textContent).toBe('00008110-RECOVERED')
     expect(JSON.parse(partialStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-RECOVERED')
+
+    // Direct external replacement or clearing of capgo-udid-result without changing capgo-udid-session-rev is detected via fingerprint
+    const resultScriptSource = extractLastScript('src/pages/tools/ios-udid-finder/result.astro')
+    expect(resultScriptSource).not.toContain('rawPayload')
+
+    const directStorage = new Map<string, string>()
+    const directPage = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: directStorage,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(directPage.ready.hidden).toBe(false)
+    await directPage.dispatchWindow('pagehide', { persisted: true })
+
+    // External clear without updating capgo-udid-session-rev
+    directStorage.delete('capgo-udid-result')
+    await directPage.dispatchWindow('pageshow', { persisted: true })
+    expect(directPage.ready.hidden).toBe(true)
+    expect(directPage.empty.hidden).toBe(false)
   })
 })
