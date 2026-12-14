@@ -173,6 +173,7 @@ const secondaryButtonClass =
   }
   type ViewState = 'loading' | 'ready' | 'empty' | 'error'
   type SessionSnapshot = {
+    readable: boolean
     rev: string | null
     payloadFingerprint: string | null
     pending: boolean
@@ -286,12 +287,13 @@ const secondaryButtonClass =
   function readSessionSnapshot(): SessionSnapshot {
     try {
       return {
+        readable: true,
         rev: window.sessionStorage.getItem(SESSION_REV_KEY),
         payloadFingerprint: fingerprintPayload(window.sessionStorage.getItem(SESSION_KEY)),
         pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
       }
     } catch {
-      return { rev: null, payloadFingerprint: null, pending: false }
+      return { readable: false, rev: null, payloadFingerprint: null, pending: false }
     }
   }
 
@@ -309,7 +311,9 @@ const secondaryButtonClass =
   }
 
   function hasExternalSessionChange(): boolean {
+    if (!knownSnapshot.readable && !sessionTrusted) return false
     const snapshot = readSessionSnapshot()
+    if (!snapshot.readable) return false
     return snapshot.rev !== knownSnapshot.rev || snapshot.payloadFingerprint !== knownSnapshot.payloadFingerprint || snapshot.pending !== knownSnapshot.pending
   }
 
@@ -321,13 +325,13 @@ const secondaryButtonClass =
     sessionTrusted = true
     if (pendingFreshAttempt) {
       lastState = 'error'
-      if (!pageHidden) renderError()
+      if (!pageHidden) presentOutcome('error', null)
       return
     }
     stripQueryParam()
     const latest = readSession()
     lastState = latest ? 'ready' : 'empty'
-    if (!pageHidden) render(latest)
+    if (!pageHidden) presentOutcome(lastState, latest)
   }
 
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
@@ -338,7 +342,9 @@ const secondaryButtonClass =
       const response = await fetch(UDID_RESULT_ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal })
       if (!response.ok) return { ok: false, payload: null }
       const data = (await response.json()) as { payload?: unknown } | null
-      if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, payload: null }
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.prototype.hasOwnProperty.call(data, 'payload')) {
+        return { ok: false, payload: null }
+      }
       return { ok: true, payload: data.payload ?? null }
     } catch {
       return { ok: false, payload: null }
@@ -378,6 +384,7 @@ const secondaryButtonClass =
         url.searchParams.delete('p')
       } else {
         // Keep a blank marker in the URL when storage refuses writes so reloading does not fall back to an older device.
+        sessionTrusted = false
         url.searchParams.set('p', '')
       }
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
@@ -548,6 +555,18 @@ const secondaryButtonClass =
     if (emailLink) emailLink.href = mailtoHref(detailsText(payload))
   }
 
+  function presentOutcome(state: Exclude<ViewState, 'loading'>, payload: Payload | null, options: { focusHeading?: boolean } = {}): void {
+    if (state === 'error') {
+      renderError()
+      announce('Could not read your device details. Try again.')
+      if (options.focusHeading) errorHeading?.focus()
+      return
+    }
+    render(payload)
+    announce(payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
+    if (options.focusHeading) (payload ? readyHeading : emptyHeading)?.focus()
+  }
+
   function mailtoHref(text: string): string {
     return `mailto:?subject=${encodeURIComponent('My iOS device UDID')}&body=${encodeURIComponent(text)}`
   }
@@ -601,7 +620,7 @@ const secondaryButtonClass =
       bumpSessionRev()
       knownSnapshot = readSessionSnapshot()
     }
-    if (!tabCleared || !pendingCleared) sessionTrusted = false
+    sessionTrusted = tabCleared && pendingCleared
     render(null)
     const serverCleared = (await fetchResultEndpoint()).ok
 
@@ -639,28 +658,23 @@ const secondaryButtonClass =
 
     if (result.status === 'error') {
       lastState = 'error'
-      if (!pageHidden) {
-        renderError()
-        announce('Could not read your device details. Try again.')
-        if (options.focusHeading) errorHeading?.focus()
-      }
+      if (!pageHidden) presentOutcome('error', null, options)
       return
     }
 
     const hadPendingMarker = readPendingAttempt()
-    let storageMutated = false
+    const pendingCleared = !hadPendingMarker || writePendingAttempt(false)
+    let storageMutated = hadPendingMarker && pendingCleared
     let keepUrlFreshMarker = false
 
     pendingFreshAttempt = false
-    if (hadPendingMarker) {
-      if (writePendingAttempt(false)) storageMutated = true
-      else sessionTrusted = false
-    }
+    if (!pendingCleared) sessionTrusted = false
 
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
     if (result.payload && result.persistSession) {
       if (writeSession(result.payload)) {
         storageMutated = true
+        if (pendingCleared) sessionTrusted = true
       } else {
         if (writeSession(null)) storageMutated = true
         else if (readSession() !== null) keepUrlFreshMarker = true
@@ -669,6 +683,7 @@ const secondaryButtonClass =
     } else if (!result.payload && result.freshAttemptFailed) {
       if (writeSession(null)) {
         storageMutated = true
+        if (pendingCleared) sessionTrusted = true
       } else {
         sessionTrusted = false
         if (readSession() !== null) keepUrlFreshMarker = true
@@ -686,11 +701,7 @@ const secondaryButtonClass =
     }
 
     lastState = result.payload ? 'ready' : 'empty'
-    if (!pageHidden) {
-      render(result.payload)
-      announce(result.payload ? 'Your UDID is ready.' : 'No device details found. Start again in Safari.')
-      if (options.focusHeading) (result.payload ? readyHeading : emptyHeading)?.focus()
-    }
+    if (!pageHidden) presentOutcome(lastState, result.payload, options)
   }
 
   retryLookupButton?.addEventListener('click', () => {
@@ -724,7 +735,7 @@ const secondaryButtonClass =
     }
     if (lookupInFlight) return
     if (lastState === 'error') {
-      renderError()
+      presentOutcome('error', null)
       return
     }
     if (lastState === 'loading') {
@@ -733,7 +744,8 @@ const secondaryButtonClass =
       return
     }
     if (sessionTrusted && !pendingFreshAttempt) stripQueryParam()
-    render(sessionTrusted ? readSession() : null)
+    const restored = sessionTrusted ? readSession() : null
+    presentOutcome(restored ? 'ready' : 'empty', restored)
   })
 
   void runLookup()

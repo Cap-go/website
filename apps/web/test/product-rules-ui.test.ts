@@ -1081,7 +1081,8 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     href?: string
     initialSession?: Record<string, string> | null
     sessionMap?: Map<string, string>
-    sessionWritable?: boolean
+    sessionReadable?: boolean | (() => boolean)
+    sessionWritable?: boolean | (() => boolean)
     fetchImpl: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
   }) {
     const astroSource = readFileSync(resolve(webRoot, 'src/pages/tools/ios-udid-finder/result.astro'), 'utf8')
@@ -1140,7 +1141,8 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     if (options.initialSession) {
       sessionMap.set('capgo-udid-result', JSON.stringify(options.initialSession))
     }
-    const sessionWritable = options.sessionWritable ?? true
+    const isReadable = () => (typeof options.sessionReadable === 'function' ? options.sessionReadable() : (options.sessionReadable ?? true))
+    const isWritable = () => (typeof options.sessionWritable === 'function' ? options.sessionWritable() : (options.sessionWritable ?? true))
 
     const timers = new Map<number, { cb: () => void; ms: number }>()
     let nextTimerId = 1
@@ -1173,13 +1175,16 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
         },
       },
       sessionStorage: {
-        getItem: (key: string) => sessionMap.get(key) ?? null,
+        getItem: (key: string) => {
+          if (!isReadable()) throw new Error('storage blocked')
+          return sessionMap.get(key) ?? null
+        },
         setItem: (key: string, value: string) => {
-          if (!sessionWritable) throw new Error('storage blocked')
+          if (!isWritable()) throw new Error('storage blocked')
           sessionMap.set(key, value)
         },
         removeItem: (key: string) => {
-          if (!sessionWritable) throw new Error('storage blocked')
+          if (!isWritable()) throw new Error('storage blocked')
           sessionMap.delete(key)
         },
       },
@@ -1361,6 +1366,7 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
 
   it('uses valid ?p immediately and still calls the result endpoint to clear the backup cookie', async () => {
     let fetchCalls = 0
+    let resolveCleanup!: (res: Response) => void
     const validParam = encodeQueryPayload({
       udid: '00008110-QUERY',
       deviceName: 'Query iPhone',
@@ -1373,9 +1379,11 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
 
     const validQuery = createUdidResultHarness({
       href: `https://capgo.app/tools/ios-udid-finder/result/?p=${validParam}`,
-      fetchImpl: async () => {
+      fetchImpl: () => {
         fetchCalls += 1
-        return new Response(JSON.stringify({ error: 'temporary' }), { status: 500 })
+        return new Promise((resolve) => {
+          resolveCleanup = resolve
+        })
       },
     })
 
@@ -1388,6 +1396,14 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     if (validQuery.errorView) expect(validQuery.errorView.hidden).toBe(true)
     expect(validQuery.udidValue.textContent).toBe('00008110-QUERY')
     expect(JSON.parse(validQuery.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-QUERY')
+
+    resolveCleanup(new Response(JSON.stringify({ error: 'temporary' }), { status: 500 }))
+    await flushMicrotasks()
+
+    expect(validQuery.ready.hidden).toBe(false)
+    expect(validQuery.empty.hidden).toBe(true)
+    if (validQuery.errorView) expect(validQuery.errorView.hidden).toBe(true)
+    expect(validQuery.udidValue.textContent).toBe('00008110-QUERY')
   })
 
   it('does not wipe a readable session on failed endpoint reads, and only clears stale session once a fresh attempt confirms empty', async () => {
@@ -1560,12 +1576,34 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
 
     expect(hiddenSettle.ready.hidden).toBe(true)
     expect(hiddenSettle.udidValue.textContent).toBe('')
+    expect(hiddenSettle.statusRegion.textContent).toBe('')
     expect(JSON.parse(hiddenSettle.sessionMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-BFCACHE')
 
     await hiddenSettle.dispatchWindow('pageshow', { persisted: true })
     expect(hiddenFetchCalls).toBe(1)
     expect(hiddenSettle.ready.hidden).toBe(false)
     expect(hiddenSettle.udidValue.textContent).toBe('00008110-BFCACHE')
+    expect(hiddenSettle.statusRegion.textContent).toBe('Your UDID is ready.')
+    expect(hiddenSettle.readyHeading!.focused).toBe(false)
+
+    // Hidden error settlement does not announce while hidden, and publishes live-region status on restore without moving focus
+    let resolveHiddenError!: (res: Response) => void
+    const hiddenError = createUdidResultHarness({
+      fetchImpl: () =>
+        new Promise((resolve) => {
+          resolveHiddenError = resolve
+        }),
+    })
+    await hiddenError.dispatchWindow('pagehide', { persisted: true })
+    resolveHiddenError(new Response(JSON.stringify({ error: 'down' }), { status: 500 }))
+    await flushMicrotasks()
+    expect(hiddenError.errorView!.hidden).toBe(true)
+    expect(hiddenError.statusRegion.textContent).toBe('')
+
+    await hiddenError.dispatchWindow('pageshow', { persisted: true })
+    expect(hiddenError.errorView!.hidden).toBe(false)
+    expect(hiddenError.statusRegion.textContent).toBe('Could not read your device details. Try again.')
+    expect(hiddenError.errorHeading!.focused).toBe(false)
 
     // Settled ready -> pagehide wipes DOM -> pageshow restores ready
     await hiddenSettle.dispatchWindow('pagehide', { persisted: true })
@@ -1619,8 +1657,8 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
   })
 
   it('invalidates in-flight lookups on clearAllDetails, treats non-object JSON as error, and restores heading focus on retry', async () => {
-    // 1. Non-object JSON bodies (array and null with 200) render error state, not empty
-    for (const rawBody of ['[]', 'null']) {
+    // 1. Non-object JSON bodies and objects missing an explicit payload member render error state, not empty
+    for (const rawBody of ['[]', 'null', '{}']) {
       const badJson = createUdidResultHarness({
         fetchImpl: async () => new Response(rawBody, { status: 200, headers: { 'Content-Type': 'application/json' } }),
       })
@@ -1629,6 +1667,19 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
       expect(badJson.empty.hidden).toBe(true)
       expect(badJson.ready.hidden).toBe(true)
     }
+
+    const missingPayloadFresh = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLDER', deviceName: 'Older iPhone' })]])
+    const badEnvelopeRun = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: missingPayloadFresh,
+      fetchImpl: async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    })
+    await flushMicrotasks()
+    expect(badEnvelopeRun.errorView!.hidden).toBe(false)
+    expect(badEnvelopeRun.empty.hidden).toBe(true)
+    expect(badEnvelopeRun.ready.hidden).toBe(true)
+    expect(JSON.parse(missingPayloadFresh.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-OLDER')
+    expect(missingPayloadFresh.get('capgo-udid-pending-attempt')).toBe('1')
 
     // 2. Focus is NOT moved on initial load, and moves to the resulting heading on retry
     let retryPhase: 'fail' | 'ready' | 'empty' = 'fail'
@@ -1734,6 +1785,8 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(pageA.errorView!.hidden).toBe(true)
     expect(pageA.ready.hidden).toBe(false)
     expect(pageA.udidValue.textContent).toBe('00008110-NEW')
+    expect(pageA.statusRegion.textContent).toBe('Your UDID is ready.')
+    expect(pageA.readyHeading!.focused).toBe(false)
     expect(JSON.parse(sharedA.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
 
     // Subcase B: Page A (?p=corrupt, pending) hidden -> Page B saves NEW -> A's late payload:null must NOT delete NEW
@@ -1822,6 +1875,31 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(pageD1.ready.hidden).toBe(false)
     expect(pageD1.udidValue.textContent).toBe('00008110-NEW')
     expect(JSON.parse(sharedD.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // Subcase E: Page E1 settles ready, enters bfcache, E2 starts ?p=corrupt and fails; Back to E1 shows error and updates live region without moving focus
+    const sharedE = new Map<string, string>()
+    const pageE1 = createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: sharedE,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(pageE1.statusRegion.textContent).toBe('Your UDID is ready.')
+    await pageE1.dispatchWindow('pagehide', { persisted: true })
+
+    createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: sharedE,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(sharedE.get('capgo-udid-pending-attempt')).toBe('1')
+
+    await pageE1.dispatchWindow('pageshow', { persisted: true })
+    expect(pageE1.ready.hidden).toBe(true)
+    expect(pageE1.errorView!.hidden).toBe(false)
+    expect(pageE1.statusRegion.textContent).toBe('Could not read your device details. Try again.')
+    expect(pageE1.errorHeading!.focused).toBe(false)
   })
 
   it('keeps ?p= marker on confirmed empty when storage is readable but refuses removals so reload does not expose older device', async () => {
@@ -1927,24 +2005,177 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(reloadPartialAfterSync.udidValue.textContent).toBe('00008110-RECOVERED')
     expect(JSON.parse(partialStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-RECOVERED')
 
-    // Direct external replacement or clearing of capgo-udid-result without changing capgo-udid-session-rev is detected via fingerprint
+    // Direct external clearing or replacement of capgo-udid-result without changing capgo-udid-session-rev is detected via fingerprint
     const resultScriptSource = extractLastScript('src/pages/tools/ios-udid-finder/result.astro')
     expect(resultScriptSource).not.toContain('rawPayload')
 
-    const directStorage = new Map<string, string>()
-    const directPage = createUdidResultHarness({
+    // Error-state fixture: corrupt ?p=, saved OLD in read-only storage, failed lookup -> error view + ?p=
+    // Deleting ONLY capgo-udid-result while cached must replace error view with empty view and remove ?p=
+    const directClearStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const directClearPage = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: directClearStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(directClearPage.errorView!.hidden).toBe(false)
+    expect(directClearPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await directClearPage.dispatchWindow('pagehide', { persisted: true })
+
+    directClearStorage.delete('capgo-udid-result')
+    await directClearPage.dispatchWindow('pageshow', { persisted: true })
+    expect(directClearPage.errorView!.hidden).toBe(true)
+    expect(directClearPage.ready.hidden).toBe(true)
+    expect(directClearPage.empty.hidden).toBe(false)
+    expect(directClearPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(directClearPage.statusRegion.textContent).toBe('No device details found. Start again in Safari.')
+
+    // Same error-state fixture: replacing capgo-udid-result without changing capgo-udid-session-rev switches from error to the replacement device
+    const directReplaceStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const directReplacePage = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: directReplaceStorage,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(directReplacePage.errorView!.hidden).toBe(false)
+    expect(directReplacePage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await directReplacePage.dispatchWindow('pagehide', { persisted: true })
+
+    directReplaceStorage.set('capgo-udid-result', JSON.stringify({ udid: '00008110-REPLACED', deviceName: 'Replaced iPhone' }))
+    await directReplacePage.dispatchWindow('pageshow', { persisted: true })
+    expect(directReplacePage.errorView!.hidden).toBe(true)
+    expect(directReplacePage.ready.hidden).toBe(false)
+    expect(directReplacePage.udidValue.textContent).toBe('00008110-REPLACED')
+    expect(directReplacePage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(directReplacePage.statusRegion.textContent).toBe('Your UDID is ready.')
+  })
+
+  it('does not trust pre-existing storage if blocked storage unlocks or fails dynamically across bfcache navigation', async () => {
+    const newParam = encodeQueryPayload({
+      udid: '00008110-NEW',
+      deviceName: 'New iPhone',
+      product: 'iPhone16,2',
+      version: '18.2',
+      serial: '',
+      imei: '',
+      meid: '',
+    })
+
+    // 1. Blocked storage (unreadable + non-writable) during valid ?p=NEW unlocks before pageshow -> empty, never OLD
+    let readable1 = false
+    let writable1 = false
+    const blockedValidStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const blockedValid = createUdidResultHarness({
       href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
-      sessionMap: directStorage,
+      sessionMap: blockedValidStorage,
+      sessionReadable: () => readable1,
+      sessionWritable: () => writable1,
       fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
     })
     await flushMicrotasks()
-    expect(directPage.ready.hidden).toBe(false)
-    await directPage.dispatchWindow('pagehide', { persisted: true })
+    expect(blockedValid.ready.hidden).toBe(false)
+    expect(blockedValid.udidValue.textContent).toBe('00008110-NEW')
+    await blockedValid.dispatchWindow('pagehide', { persisted: true })
+    readable1 = true
+    writable1 = true
+    await blockedValid.dispatchWindow('pageshow', { persisted: true })
+    expect(blockedValid.ready.hidden).toBe(true)
+    expect(blockedValid.empty.hidden).toBe(false)
+    expect(blockedValid.statusRegion.textContent).toBe('No device details found. Start again in Safari.')
 
-    // External clear without updating capgo-udid-session-rev
-    directStorage.delete('capgo-udid-result')
-    await directPage.dispatchWindow('pageshow', { persisted: true })
-    expect(directPage.ready.hidden).toBe(true)
-    expect(directPage.empty.hidden).toBe(false)
+    // 2. Blocked storage during ?p=corrupt + empty unlocks before pageshow -> empty, never OLD
+    let readable2 = false
+    let writable2 = false
+    const blockedEmptyStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const blockedEmpty = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: blockedEmptyStorage,
+      sessionReadable: () => readable2,
+      sessionWritable: () => writable2,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(blockedEmpty.empty.hidden).toBe(false)
+    await blockedEmpty.dispatchWindow('pagehide', { persisted: true })
+    readable2 = true
+    writable2 = true
+    await blockedEmpty.dispatchWindow('pageshow', { persisted: true })
+    expect(blockedEmpty.ready.hidden).toBe(true)
+    expect(blockedEmpty.empty.hidden).toBe(false)
+
+    // 3. Blocked storage during ?p=corrupt + 500 unlocks before pageshow -> keeps error + ?p=, never OLD
+    let readable3 = false
+    let writable3 = false
+    const blockedErrStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const blockedErr = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: blockedErrStorage,
+      sessionReadable: () => readable3,
+      sessionWritable: () => writable3,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(blockedErr.errorView!.hidden).toBe(false)
+    expect(blockedErr.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await blockedErr.dispatchWindow('pagehide', { persisted: true })
+    readable3 = true
+    writable3 = true
+    await blockedErr.dispatchWindow('pageshow', { persisted: true })
+    expect(blockedErr.errorView!.hidden).toBe(false)
+    expect(blockedErr.ready.hidden).toBe(true)
+    expect(blockedErr.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    // 4. Read-only OLD + ?p=corrupt + 500 -> becomes unreadable while cached -> pageshow keeps error + ?p=
+    let readable4 = true
+    const unreadableRestoreStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const unreadableRestore = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: unreadableRestoreStorage,
+      sessionReadable: () => readable4,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(unreadableRestore.errorView!.hidden).toBe(false)
+    expect(unreadableRestore.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    await unreadableRestore.dispatchWindow('pagehide', { persisted: true })
+    readable4 = false
+    await unreadableRestore.dispatchWindow('pageshow', { persisted: true })
+    expect(unreadableRestore.errorView!.hidden).toBe(false)
+    expect(unreadableRestore.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    // 5. Read-only OLD + ?p=corrupt + 500 -> becomes writable -> retry succeeds with NEW -> saves NEW, strips ?p=, and bfcache restores NEW
+    let writable5 = false
+    let phase5Fail = true
+    const recoverStorage = new Map<string, string>([['capgo-udid-result', JSON.stringify({ udid: '00008110-OLD', deviceName: 'Old iPhone' })]])
+    const recoverPage = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: recoverStorage,
+      sessionWritable: () => writable5,
+      fetchImpl: async () => {
+        if (phase5Fail) return new Response(JSON.stringify({ error: 'down' }), { status: 500 })
+        return new Response(JSON.stringify({ payload: { udid: '00008110-NEW', deviceName: 'New iPhone' } }), { status: 200 })
+      },
+    })
+    await flushMicrotasks()
+    expect(recoverPage.errorView!.hidden).toBe(false)
+    expect(recoverPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    writable5 = true
+    phase5Fail = false
+    await recoverPage.retryLookup!.dispatch('click')
+    await flushMicrotasks()
+    expect(recoverPage.ready.hidden).toBe(false)
+    expect(recoverPage.udidValue.textContent).toBe('00008110-NEW')
+    expect(recoverPage.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(JSON.parse(recoverStorage.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    await recoverPage.dispatchWindow('pagehide', { persisted: true })
+    await recoverPage.dispatchWindow('pageshow', { persisted: true })
+    expect(recoverPage.ready.hidden).toBe(false)
+    expect(recoverPage.udidValue.textContent).toBe('00008110-NEW')
   })
 })
