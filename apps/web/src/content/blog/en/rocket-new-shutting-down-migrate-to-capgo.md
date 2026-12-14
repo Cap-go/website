@@ -30,7 +30,7 @@ faq:
   - question: "Can Capgo build my Rocket Flutter app?"
     answer: "No. Rocket mobile apps are Flutter, and Capgo builds Capacitor apps from a web app. Use your Rocket Next.js web app as the starting point."
   - question: "My only Rocket project is Flutter. What should I do?"
-    answer: "Capgo is for Capacitor apps built from a web app, not Flutter. If Rocket only gave you a Flutter project with no Next.js web app, ship with Flutter tooling or rebuild as a web app before Capgo. If you have both a Flutter app and a Next.js web app, follow this guide from the web app only."
+    answer: "Capgo targets Capacitor apps from a web app, not Flutter. First step: in Rocket, create a Next.js web app for the same product (or rebuild the product as a web app elsewhere), sync or download that web code to GitHub, then start this guide at Step 2. If you will stay on Flutter only, use Flutter store tooling instead of Capgo."
 cta:
   title: "Leaving Rocket.new?"
   text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
@@ -132,9 +132,7 @@ Your Cloudflare deployment keeps the server build, so a plain `npm run build` do
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 
-# Set this to the mobile static build command from Step 4 (it writes the webDir folder)
-MOBILE_BUILD="<your mobile static build command>"
-[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
+# Set MOBILE_BUILD in the chain below to the mobile static build command from Step 4 (it writes the webDir folder).
 # local clone: run the chained commands below on each update (channel add is not part of this chain)
 # cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
 # Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
@@ -144,6 +142,8 @@ MOBILE_BUILD="<your mobile static build command>"
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
+MOBILE_BUILD="<your mobile static build command>" && \
+[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; } && \
 sh -c "$MOBILE_BUILD" && \
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 ```

@@ -143,10 +143,8 @@ Once the app is live, web changes ship without a new review:
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 
-# Mobile build: keep npm run build if the app has no server routes.
-# If it has server routes, set this to the separate mobile static build command that writes webDir.
-MOBILE_BUILD="npm run build"
-[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
+# Mobile build: keep npm run build in MOBILE_BUILD below if the app has no server routes.
+# If it has server routes, use the separate mobile static build command that writes webDir.
 # local clone: run the chained commands below on each update (channel add is not part of this chain)
 # cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
 # Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
@@ -156,6 +154,8 @@ MOBILE_BUILD="npm run build"
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
+MOBILE_BUILD="npm run build" && \
+[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; } && \
 sh -c "$MOBILE_BUILD" && \
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 ```

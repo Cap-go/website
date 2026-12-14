@@ -26,7 +26,7 @@ faq:
   - question: "Do I need to know how to code to move my app?"
     answer: "It helps, but you can do most of it from a chat. Connect the Capgo hosted MCP server to Claude, ChatGPT or Cursor and the assistant can work in the Capgo cloud terminal, a Linux workspace with Node.js and git. You still create the GitHub, Cloudflare, Apple and Google accounts yourself."
   - question: "Can Capgo turn a React Native or Flutter project into an app?"
-    answer: "No. Capgo builds Capacitor apps, which run your web app inside a native shell. If your builder exported a separate React Native or Flutter mobile project, use the web app from the same export as the starting point."
+    answer: "No. Capgo builds Capacitor apps from a web app inside a native shell. If your builder only gave you a React Native or Flutter mobile project, create or export the web app first (on Rocket.new, add a Next.js web task before the platform closes), push it to GitHub, then follow the migration guides. Otherwise use React Native or Flutter store tooling."
   - question: "Can I update the app after it is in the stores?"
     answer: "Yes, for web code. Capgo live updates replace the JavaScript bundle on installed apps through channels. Changes to native code, such as adding a plugin, still need a new store build."
 cta:
@@ -127,10 +127,8 @@ After the first store release, web changes do not need a new review. Build the w
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 
-# Mobile build: keep npm run build if the app has no server routes.
-# If it has server routes, set this to the separate mobile static build command that writes webDir.
-MOBILE_BUILD="npm run build"
-[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
+# Mobile build: keep npm run build in MOBILE_BUILD below if the app has no server routes.
+# If it has server routes, use the separate mobile static build command that writes webDir.
 # local clone: run the chained commands below on each update (channel add is not part of this chain)
 # cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
 # Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
@@ -140,6 +138,8 @@ MOBILE_BUILD="npm run build"
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
+MOBILE_BUILD="npm run build" && \
+[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; } && \
 sh -c "$MOBILE_BUILD" && \
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 ```
