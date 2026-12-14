@@ -26,7 +26,7 @@ faq:
   - question: "Do I need to know how to code to move my app?"
     answer: "It helps, but you can do most of it from a chat. Connect the Capgo hosted MCP server to Claude, ChatGPT or Cursor and the assistant can work in the Capgo cloud terminal, a Linux workspace with Node.js and git. You still create the GitHub, Cloudflare, Apple and Google accounts yourself."
   - question: "Can Capgo turn a React Native or Flutter project into an app?"
-    answer: "No. Capgo builds Capacitor apps from a web app inside a native shell. If your builder only gave you a React Native or Flutter mobile project, create or export the web app first (on Rocket.new, add a Next.js web task before the platform closes), push it to GitHub, then follow the migration guides. Otherwise use React Native or Flutter store tooling."
+    answer: "No. Capgo builds Capacitor apps from a web app inside a native shell. If your builder only gave you a React Native or Flutter mobile project, start from an existing web export if you have one, or rebuild the product as a web app outside the builder (any stack Capacitor can wrap), push it to GitHub, then follow the migration guides. Rocket.new stopped building on December 6, 2026, so you cannot create new apps there. Otherwise use React Native or Flutter store tooling."
   - question: "Can I update the app after it is in the stores?"
     answer: "Yes, for web code. Capgo live updates replace the JavaScript bundle on installed apps through channels. Changes to native code, such as adding a plugin, still need a new store build."
 cta:
@@ -81,8 +81,8 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 1. In the Cloudflare dashboard, create a Worker and connect it to your GitHub repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Every push to the main branch then deploys.
 2. Serve the built front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). For Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move the API routes or backend functions into a Worker. Add secrets in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
-4. For the database, if it lives on the builder's own servers, restore your export to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export to restore, so no data written after the first export is lost. If your app is on Anything and has no read-only mode, you cannot add one after the editor turns off on December 11, so take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until that export is restored, since your domain already points at it and a restore would overwrite newer writes.
-5. Upload exported files and assets to storage you control (for example [R2](https://developers.cloudflare.com/r2/)) and update their URLs in the app before the old host closes. Repeat this with the assets from the final export in step 4 and reconcile the two copies, because files uploaded after your first export are only in the final export, and the restored database can reference them.
+4. Upload exported files and assets to storage you control (for example [R2](https://developers.cloudflare.com/r2/)) and update their URLs in the app before the old host closes. When you take the final export, upload and reconcile those assets before you restore the database, so imported rows reference files that already exist. Files uploaded after your first export are only in the final export, so reconcile both copies.
+5. Restore the database from the final export only after step 4 is done for that export. If it lives on the builder's own servers, restore to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export, so no data written after the first export is lost. If your app is on Anything and has no read-only mode, you cannot add one after the editor turns off on December 11, so take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until assets and the database from that export are restored, since your domain already points at it and a restore would overwrite newer writes. After the restore finishes, allow writes on the new app.
 6. Point your domain at Cloudflare and check the site before the old host goes offline.
 
 The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version. Respond to OPTIONS preflight for those origins so the app can read API responses. If your web app signs users in with cookies, calling the API at its full URL makes those requests cross-origin, and `fetch` does not send cookies on cross-origin requests by default. Where cookies still work in the browser, send them with `credentials: 'include'`, set the session cookie to `SameSite=None; Secure`, and return `Access-Control-Allow-Credentials: true` with the exact app origin, since credentialed CORS cannot use `*`. For the Capacitor app, especially on iOS, WKWebView often blocks cross-site session cookies even with those settings; sign in with a token the app stores and sends in the `Authorization` header instead, as in our [Better Auth in Capacitor](/blog/how-to-use-better-auth-in-capacitor-apps/) guide. If you keep cookie auth for the API after moving to `SameSite=None`, add CSRF protection on state-changing routes (including cookie-authenticated form POSTs). CORS origin checks alone do not stop a hostile site from submitting those requests with the user's cookie.
@@ -118,33 +118,43 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once and set its update policy (see the one-time commands in the snippet). Confirm those commands succeed before you run the update chain. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use the same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Each snippet block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Before your first bundle upload after store release, run the one-time channel block and the first baseline upload in the snippet. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then use separate self-contained calls: `sh -c 'set -e; ...'` for channel setup; for the baseline and each later update, `npm install`, then one call with `MOBILE_BUILD`, the empty guard, and `sh -c "$MOBILE_BUILD"`, then upload (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
 ```bash
-# Once, before your first bundle upload (stop if either command fails; confirm both succeed before updates):
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
-npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
+# Once: production channel
+sh -c 'set -e
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
+'
 
-# Mobile build: keep npm run build in MOBILE_BUILD below if the app has no server routes.
+# Once: first bundle after store binaries are live (native baseline; semver users installed, often package.json version)
+# Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
-# local clone: run the chained commands below on each update (channel add is not part of this chain)
-# cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
-# Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
-#   1) npm install
-#   2) MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }; sh -c "$MOBILE_BUILD"
-#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
-git pull && \
-npx @capgo/cli@latest login && \
-npm install && \
-MOBILE_BUILD="npm run build" && \
-[ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; } && \
-sh -c "$MOBILE_BUILD" && \
+# cloud terminal baseline: after capgo_terminal_git_pull, three calls: npm install | MOBILE_BUILD+guard+build | upload with --min-update-version only
+sh -c 'set -e
+MOBILE_BUILD="npm run build"
+[ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
+npm install
+sh -c "$MOBILE_BUILD"
+npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>
+'
+
+# Each later OTA update (local clone)
+# cloud terminal each update: npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
+sh -c 'set -e
+git pull
+npx @capgo/cli@latest login
+npm install
+MOBILE_BUILD="npm run build"
+[ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
+sh -c "$MOBILE_BUILD"
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
+'
 ```
 
-The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. The `metadata` policy with `--fail-on-incompatible` and `--auto-min-update-version` stops live updates from reaching store binaries that lack a new native plugin. Native changes, such as adding a plugin, still need a new store build. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
+The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. The first baseline upload uses `--min-update-version` so the metadata floor matches the store binary. Later uploads use `--fail-on-incompatible` and `--auto-min-update-version` on the `metadata` channel. Native changes, such as adding a plugin, still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
 ## Checklist before your builder goes dark
 
