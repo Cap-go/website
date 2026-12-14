@@ -1,6 +1,118 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.129.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.1",
+    "pubDate": "2026-12-14T00:57:55.000Z",
+    "description": "🆕 Changelog Changed Updated application icons in console controls, pickers, and notifications to use Capgo branding. Prevented fake native builds that previously triggered unnecessary Capgo major version updates. Fixed Resolved an issue where agent webhooks failed due to missing bearer authentication tokens. Improved the onboarding experience to guide users through recovery when duplicate App IDs are encountered. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.0..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.3.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.2",
+    "pubDate": "2026-12-14T01:16:47.000Z",
+    "description": "🆕 Changelog Fixed Corrected the dashboard's bundle install chart to fall back to displaying installation counts when timing data is unavailable, ensuring the visualization renders correctly in all scenarios. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.1...capgo-30.3.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.3.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.1",
+    "pubDate": "2026-12-14T00:59:04.000Z",
+    "description": "🆕 Changelog Fixed Console UI : Corrected icon usage in controls, pickers, and notifications to ensure consistent branding and visual clarity. Agent Webhooks : Resolved an authentication issue to ensure Bearer tokens are correctly sent when triggering agent webhooks via alerts. CLI Native Builds : Prevented the generation of fake native builds, which previously caused unexpected major version bumps for Capgo users. Onboarding Experience : Added recovery guidance for users encountering duplica..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.129.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.0",
+    "pubDate": "2026-12-13T21:18:43.000Z",
+    "description": "🆕 Changelog Added Billing : Introduced a card-required 14-day trial for the paid-ad plan, replacing direct payment methods, and aligned support tiers across all plans. Onboarding : Implemented a dedicated phone setup path featuring workspace creation, GitHub code synchronization, and MCP handoff capabilities. Console : Replaced default stock icons with the new Capgo SVG icon set for a consistent visual identity. Changed Snippet : Reduced snippet size by 7.8 KB, synchronized missing Points of..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.3.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.3.0",
+    "pubDate": "2026-12-13T21:19:55.000Z",
+    "description": "🆕 Changelog Added Introduced a card-required 14-day trial period for new users, ensuring verified payment method details are on file before activating the subscription. Changed Replaced the previous direct payment mechanism for the \"paid-ad\" feature with the new trial-based onboarding flow. Aligned plan support tiers across billing options to ensure consistent service levels and pricing structures. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.2.3...capgo-30.3.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.2.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.3",
+    "pubDate": "2026-12-13T21:10:16.000Z",
+    "description": "🆕 Changelog Fixed Restored missing telemetry data for channel and app-id during the onboarding process. Resolved issues with store icon uploads to ensure images are processed and saved correctly. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.2.2...capgo-30.2.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.2.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.2",
+    "pubDate": "2026-12-13T20:38:32.000Z",
+    "description": "🆕 Changelog Fixed Ensure API plan prices reflect current values and make incomplete catalogs retryable to improve data consistency for product rules. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.2.1...capgo-30.2.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.2.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.1",
+    "pubDate": "2026-12-13T20:24:20.000Z",
+    "description": "🆕 Changelog Fixed Console : Corrected behavior when replacing existing app icons via the photo picker to ensure the new selection properly overwrites the previous icon. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.2.0...capgo-30.2.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.2.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.2.0",
+    "pubDate": "2026-12-13T17:21:04.000Z",
+    "description": "🆕 Changelog Added Onboarding Flow : Introduced a dedicated phone path for new user onboarding. This streamlines the initial setup process by separating phone-based users into their own distinct flow. Enhanced the onboarding experience to include workspace creation and GitHub code synchronization directly during setup. Integrated Model Context Protocol (MCP) handoff to ensure seamless continuity between onboarding steps and subsequent development environments. --- 🔗 Full Changelog : https://..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.1.4",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.4",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.4",
+    "pubDate": "2026-12-13T17:11:06.000Z",
+    "description": "🆕 Changelog Fixed Retry read-only queries when the connection to Cloudflare is unexpectedly closed, preventing transient network errors from causing failed database operations. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.1.3...capgo-30.1.4"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.1.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.3",
+    "pubDate": "2026-12-13T13:59:44.000Z",
+    "description": "🆕 Changelog Fixed Plugin : Resolved an issue where the latency probe would fail if the database socket was closed, now implementing a single retry attempt to improve connection stability. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.1.2...capgo-30.1.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.1.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.2",
+    "pubDate": "2026-12-13T03:47:26.000Z",
+    "description": "🆕 Changelog Fixed Prevented the generation of release notifications for updates that consist solely of documentation changes. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.1.1...capgo-30.1.2"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.1.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.1",
+    "pubDate": "2026-12-13T03:26:42.000Z",
+    "description": "🆕 Changelog Fixed Back off automatic dashboard chart refreshes on failure to prevent excessive retries and improve system stability --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.1.0...capgo-30.1.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-30.1.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.1.0",
+    "pubDate": "2026-12-13T03:07:31.000Z",
+    "description": "🆕 Changelog Added Replaced standard stock console icons with the custom Capgo SVG icon set to improve brand consistency and visual identity across the application. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-30.0.2...capgo-30.1.0"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-30.0.2",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.0.2",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-30.0.2",
@@ -208,124 +320,12 @@
     "description": "🆕 Changelog Changed Replaced stacked native segment tabs with a breadcrumb navigation bar in the mobile Capacitor application to improve navigation clarity and consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.1...capgo-27.0.2"
   },
   {
-    "category": "changelog",
-    "title": "capgo.app capgo-27.0.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.1",
-    "pubDate": "2026-12-10T00:53:26.000Z",
-    "description": "🆕 Changelog Fixed Persisted the resolved setting in the build configuration to prevent loss of iOS distribution options during the build process. Corrected layout issues for the tab bar on mobile web views. Fixed the functionality of the close button within toast notifications. Resolved a manifest conflict on Android that could occur during installation or updates. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-27.0.0...capgo-27.0.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app notifications-9.1.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.1.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.1.0",
-    "pubDate": "2026-12-09T23:02:10.000Z",
-    "description": "🆕 Changelog Added Migrate Capgo mobile app and notifications plugin to Capacitor 9 ( 4491) --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.125.0...notifications-9.1.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.125.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.125.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.125.0",
-    "pubDate": "2026-12-09T19:44:02.000Z",
-    "description": "🆕 Changelog Added Introduced unsigned iOS builds to streamline the development workflow. Added support for locally resigning iOS apps using a free Apple ID. Enabled direct installation of iOS apps via USB and Wi-Fi. Enabled default channels for existing organizations. Changed Unified console navigation into a single, usage-ordered model for a more intuitive user experience. Applied sixth-pass product rules across builds, previews, onboarding, security, and API handlers to enhance consistency..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.124.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.124.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.124.0",
-    "pubDate": "2026-12-09T00:22:37.000Z",
-    "description": "🆕 Changelog Added MCP Registry Support : Added support for the Model Context Protocol (MCP) registry by introducing and configurations to the CLI. MCP Listing Documentation : Included configuration and added the Glama badge to support standardized MCP server listings. Enhanced Console Documentation : Clarified documentation regarding build signing credentials, account requirements, and available CLI/MCP options within the console. Changed Visual Diff Behavior : Updated visual diff workflows ..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-27.0.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-27.0.0",
-    "pubDate": "2026-12-09T23:20:58.000Z",
-    "description": "🆕 Changelog Added Expandable Sidebar Sections : Introduced collapsible sections in the navigation sidebar to improve organization and reduce visual clutter for large navigation structures. Interactive Breadcrumb Switchers : Added interactive controls to breadcrumb navigation, allowing users to switch context or view related items directly from the breadcrumb trail. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/notifications-9.1.0...capgo-27.0.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-26.0.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-26.0.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-26.0.0",
-    "pubDate": "2026-12-09T23:03:31.000Z",
-    "description": "🆕 Changelog Changed Migrated the Capgo mobile application and notifications plugin to Capacitor 9, ensuring compatibility with the latest Capacitor ecosystem features and performance improvements. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.125.0...capgo-26.0.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.4.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.4.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.4.0",
-    "pubDate": "2026-12-09T19:47:08.000Z",
-    "description": "🆕 Changelog Added Support for unsigned iOS builds, enabling developers to compile apps without a paid Apple Developer account. Capability to resign unsigned iOS apps using a local free Apple ID. New install methods for unsigned iOS apps via USB and Wi-Fi, simplifying device testing and deployment for free-tier users. Fixed Resolved product rule inconsistencies across builds, previews, onboarding flows, security checks, and API handlers to ensure stable and predictable behavior. Changed Updat..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.3.2",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.2",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.2",
-    "pubDate": "2026-12-09T18:37:57.000Z",
-    "description": "🆕 Changelog Security Remove sensitive credentials from MCP tools : Eliminated secrets and tokens from Model Context Protocol (MCP) tool definitions to prevent potential exposure of confidential data. Tighten tool annotations : Enhanced the strictness of MCP tool annotations to ensure stricter validation and improved security posture. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-25.3.1...capgo-25.3.2"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.3.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.1",
-    "pubDate": "2026-12-09T15:02:54.000Z",
-    "description": "🆕 Changelog Removed Removed the automatic refresh of sessions signed by a different key upon application load. This change reduces unnecessary network requests and improves console initialization performance. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-25.3.0...capgo-25.3.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.3.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.3.0",
-    "pubDate": "2026-12-09T13:56:48.000Z",
-    "description": "🆕 Changelog Added Unify Console Navigation : Introduced a new, usage-ordered navigation model in the console to streamline access to features and improve discoverability. Fixed R2 Storage Upload Resilience : Improved handling of transient errors during file uploads to R2 storage. These errors are now correctly identified as retryable 503 responses, preventing failed uploads due to temporary storage issues. GoTrue Key Synchronization : Resolved an issue where the GoTrue authentication service..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.2.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.2.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.2.1",
-    "pubDate": "2026-12-09T03:23:34.000Z",
-    "description": "🆕 Changelog Performance Removed dead route from the API worker to reduce code bloat and improve startup and execution performance. Changed Updated dependency to v5.0.0 to leverage the latest framework improvements and features. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-25.2.0...capgo-25.2.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-25.2.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.2.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-25.2.0",
-    "pubDate": "2026-12-09T01:37:51.000Z",
-    "description": "🆕 Changelog Added Enable default channels for existing organizations. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.124.0...capgo-25.2.0"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.123.4",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.4",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.4",
-    "pubDate": "2026-12-08T17:37:07.000Z",
-    "description": "🆕 Changelog Fixed Preserve Content Security Policy (CSP) headers on mobile phone pages to ensure consistent security enforcement across all devices. Updated the user interface for registration and installation processes, resulting in a clearer and more modern onboarding experience. Changed Refreshed bundled dependencies, including the Model Context Protocol (MCP) SDK and rrweb-snapshot, to maintain compatibility and performance with the latest ecosystem standards. --- 🔗 Full Changelog : htt..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.123.3",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.3",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.123.3",
-    "pubDate": "2026-12-08T15:09:16.000Z",
-    "description": "🆕 Changelog Added Introduced three new prospective A/B experiments to improve user activation and paid conversion rates. Implemented forwarding of legacy private CLI calls to new Workers to ensure continued functionality for snippets. Changed Updated the billing cycle calculation to retain the trial allowance for credit-only organizations in the cycle where the trial ended. Modified the console event dispatch process to retry transient Cloudflare internal errors, improving reliability. Remov..."
-  },
-  {
     "category": "release",
-    "title": "capacitor-accelerometer 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:19:02.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 62). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-accelerometer/compare/8.0.59...9.0.0"
+    "title": "capacitor-accelerometer 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:44:01.000Z",
+    "description": "🆕 Changelog Changed Updated the related plugins documentation to move the \"Related Capgo Plugins\" section above the API heading for improved discoverability. Added links to related Capgo plugins in the README. Updated the AI model used for changelog generation from the retired to with fallback configurations. Migrated the sibling-backport process to use a centralized reusable workflow defined in the Cap-go organization. Fixed Hardened the Codex authentication process, improved credential iso..."
   },
   {
     "category": "release",
@@ -337,11 +337,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-age-range 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:49:47.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 21). Added Update Android Play Age Signals to 0.0.6 with 0.0.4+ field mapping and optional access flow ( 20). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-age-range/compare/8.2.7...9.0.0"
+    "title": "capacitor-age-range 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T22:04:05.000Z",
+    "description": "🆕 Changelog Added Sibling Backport Automation : Integrated a centralized, hardened reusable workflow for AI-assisted sibling backports, enhancing consistency and reliability across related projects. README Enhancements : Added links to related Capgo plugins and reorganized the \"Related Capgo Plugins\" section for better discoverability. Changed Changelog Generation : Updated the underlying model used for AI-generated changelogs from to with additional fallbacks to improve output quality and a..."
   },
   {
     "category": "release",
@@ -353,11 +353,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-android-age-signals 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:58:21.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 71). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-age-signals/compare/8.1.34...9.0.0"
+    "title": "capacitor-android-age-signals 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:42:22.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized reusable workflow for sibling backports to streamline CI processes. Added links to related Capgo plugins in the README documentation. Implemented AI-powered sibling backport CI capabilities. Changed Updated the AI changelog model from to with fallback options to ensure reliability. Repositioned the \"Related Capgo Plugins\" section in the README to appear above the API heading for better visibility. Modified backport pull requests to remain in draft s..."
   },
   {
     "category": "release",
@@ -393,11 +393,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-app-attest 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:30:48.000Z",
-    "description": "🆕 Changelog Added Add method ( 59). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-attest/compare/9.0.0...9.1.0"
+    "title": "capacitor-app-attest 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.1",
+    "pubDate": "2026-12-13T21:58:48.000Z",
+    "description": "🆕 Changelog Added Include updated list of related Capgo plugins in the README with dedicated links. Implement AI-assisted sibling backport CI to automate synchronization workflows. Changed Relocate the \"Related Capgo Plugins\" section in the README to appear above the API heading for improved navigation. Update the AI model used for changelog generation from to with fallback mechanisms. Centralize the reusable workflow for sibling backports to utilize the shared Cap-go repository configuratio..."
   },
   {
     "category": "release",
@@ -409,19 +409,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-app-tracking-transparency 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:08:37.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-tracking-transparency/compare/8.1.23...9.0.0"
+    "title": "capacitor-app-tracking-transparency 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:50:53.000Z",
+    "description": "🆕 Changelog Fixed Hardened Sibling Backport Workflow : Improved security and reliability of the automated backport process by isolating credentials, enhancing Codex authentication, and ensuring proper environment verification. Corrected Backport Diff Filtering : Fixed an issue where backport diffs were not correctly filtered per commit, ensuring more accurate patch application. Stabilized Pull Request States : Backport pull requests are now kept in draft status until native CI checks complet..."
   },
   {
     "category": "release",
-    "title": "capacitor-app-update 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:25:42.000Z",
-    "description": "🆕 Changelog Fixed Resolved issues identified in the 9.0.0 release --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-update/compare/9.0.0...9.0.1"
+    "title": "capacitor-app-update 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-app-update/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:43:15.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized sibling-backport workflow to automate the synchronization of changes from upstream repositories, including CI integration for AI-assisted backports. Added documentation links for related Capgo plugins to the project README. Fixed Enhanced the robustness of the Codex authentication process, ensuring stricter credential isolation and improved verification environment handling. Improved backport logic by filtering diffs per commit, persisting cursors t..."
   },
   {
     "category": "release",
@@ -457,11 +457,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-audiosession 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:44:42.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 52). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audiosession/compare/8.1.13...9.0.0"
+    "title": "capacitor-audiosession 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:49:42.000Z",
+    "description": "🆕 Changelog Added Included links to related Capgo plugins in the documentation to improve discoverability and integration guidance. Implemented an automated sibling backport workflow using centralized reusable actions to streamline cross-repository synchronization. Changed Replaced the retired AI model used for changelog generation with and established fallback options to ensure continuous operation. Restructured the to move the \"Related Capgo Plugins\" section above the API heading for bette..."
   },
   {
     "category": "release",
@@ -497,27 +497,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-badge 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:17:39.000Z",
-    "description": "🆕 Changelog Fixed Updated release version metadata --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-badge/compare/9.0.0...9.0.1"
+    "title": "capacitor-badge 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:45:43.000Z",
+    "description": "🆕 Changelog Added Centralized Cap-go sibling-backport reusable workflow for improved consistency across projects. Related Capgo Plugins section in the README with links to companion plugins. Changed Moved the \"Related Capgo Plugins\" section in the README to appear above the API heading for better visibility. Updated the Related Plugins section in the documentation. Fixed Hardened Codex authentication, credential isolation, and verification environments to improve security and stability durin..."
   },
   {
     "category": "release",
-    "title": "capacitor-barcode-scanner 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:16:20.000Z",
-    "description": "🆕 Changelog Fixed Resolved internal configuration inconsistencies in the release package to ensure stable operation and proper dependency resolution. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barcode-scanner/compare/9.0.0...9.0.1"
+    "title": "capacitor-barcode-scanner 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:37:23.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized sibling-backport reusable workflow to streamline the backporting process across repositories. Added AI-powered sibling backport CI integration to support automated synchronization tasks. Included related Capgo plugins links in the README documentation. Changed Standardized the usage of the centralized Cap-go/.github sibling-backport workflow. Reorganized the README by moving the \"Related Capgo Plugins\" section above the API heading. Updated the \"Rel..."
   },
   {
     "category": "release",
-    "title": "capacitor-barometer 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:49:35.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 19). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barometer/compare/8.0.25...9.0.0"
+    "title": "capacitor-barometer 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-barometer/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:38:57.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized sibling-backport reusable workflow for automated code synchronization. Implemented AI-driven sibling backport CI to streamline related plugin maintenance. Added links to related Capgo plugins in the README for better discoverability. Changed Migrated the AI changelog generation model from to with configured fallbacks. Refined the backport process to run formatting checks and keep pull requests in draft status until native CI completes. Updated the R..."
   },
   {
     "category": "release",
@@ -553,11 +553,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-camera-preview 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.0",
-    "pubDate": "2026-12-09T18:27:53.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 500). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-camera-preview/compare/8.15.8...9.0.0"
+    "title": "capacitor-camera-preview 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-camera-preview/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:43:55.000Z",
+    "description": "🆕 Changelog Added Integrated a centralized reusable workflow for sibling repository backports, enabling more consistent release synchronization. Enhanced the README with a dedicated section linking to related Capgo plugins, improving discoverability of ecosystem tools. Changed Replaced the retired model with (with fallbacks) for automated AI changelog generation in the CI pipeline. Moved the \"Related Capgo Plugins\" section in the documentation to appear above the API heading for better reada..."
   },
   {
     "category": "release",
@@ -609,19 +609,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-device-info 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:10:40.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 14) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-info/compare/8.0.18...9.0.0"
+    "title": "capacitor-device-info 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:50:46.000Z",
+    "description": "🆕 Changelog Fixed Strengthened credential isolation and verification environments to enhance the security of the automated synchronization process. Hardened Codex authentication mechanisms to ensure secure handling of access tokens. Ensured backport pull requests remain in draft status until native CI passes, preventing premature merges. Refined the backport diff filtering logic to operate per commit, ensuring accurate changes are applied. Improved state management by persisting the \"NOT APP..."
   },
   {
     "category": "release",
-    "title": "capacitor-device-integrity 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:08:06.000Z",
-    "description": "🆕 Changelog Added Add ( 15) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-integrity/compare/9.0.0...9.1.0"
+    "title": "capacitor-device-integrity 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.1",
+    "pubDate": "2026-12-13T21:38:12.000Z",
+    "description": "🆕 Changelog Added Included a \"Related Capgo Plugins\" section in the documentation to provide direct links to complementary plugins. Changed Updated the AI model used for changelog generation from to with configured fallbacks. Transitioned to a centralized, reusable sibling-backport workflow from the repository to streamline CI processes. Fixed Hardened the synchronization process for the integration, including improvements to Codex authentication, credential isolation, and verification envir..."
   },
   {
     "category": "release",
@@ -641,11 +641,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-edge-to-edge 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:16:24.000Z",
-    "description": "🆕 Changelog Fixed Resolved minor internal issues to improve stability --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-edge-to-edge/compare/9.0.0...9.0.1"
+    "title": "capacitor-edge-to-edge 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-edge-to-edge/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:45:23.000Z",
+    "description": "🆕 Changelog Added Introduced an AI-powered sibling backport CI process to automate and streamline synchronization workflows. Added links to related Capgo plugins in the project documentation for improved discoverability. Changed Updated the README structure to place the \"Related Capgo Plugins\" section directly above the API heading for better visual hierarchy. Migrated the sibling backport process to use centralized, reusable workflows from the Cap-go/.github repository to ensure consistency..."
   },
   {
     "category": "release",
@@ -697,11 +697,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-file-picker 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.1",
-    "pubDate": "2026-12-06T13:43:13.000Z",
-    "description": "🆕 Changelog Fixed Improve foldable device support, preserving Android limit handling after recreation and updating the demo layout ( 21) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-picker/compare/9.0.0...9.0.1"
+    "title": "capacitor-file-picker 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:46:25.000Z",
+    "description": "🆕 Changelog Added Sibling Backport Automation : Introduced AI-powered sibling backport CI and reusable workflows to automatically synchronize and test changes with related repositories. README Documentation : Added \"Related Capgo Plugins\" section to the README, placing links above the API heading to improve plugin discoverability. Fixed Backport Workflow Reliability : Hardened the sibling backport process by filtering diffs per commit, persisting cursors, and ensuring required PR sections ar..."
   },
   {
     "category": "release",
@@ -713,11 +713,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-flash 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:31:17.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 129) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-flash/compare/8.0.55...9.0.0"
+    "title": "capacitor-flash 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-flash/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:48:58.000Z",
+    "description": "🆕 Changelog Added Included links to related Capgo plugins in the README documentation. Implemented AI-driven sibling backport Continuous Integration (CI) workflow to streamline synchronization processes. Changed Updated the AI model used for changelog generation from the retired to with configured fallbacks. Refactored the backport workflow to use centralized reusable workflows from the organization, replacing local implementations. Enhanced the sibling backport workflow and associated tests..."
   },
   {
     "category": "release",
@@ -729,11 +729,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-health 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:42:58.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 134). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-health/compare/8.14.1...9.0.0"
+    "title": "capacitor-health 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-health/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:48:33.000Z",
+    "description": "🆕 Changelog Added Integrated centralized reusable workflow for improved cross-repository synchronization. Added links to related Capgo plugins in the README. Included required PR sections in automated backport workflows to ensure consistency. Changed Updated the AI model used for changelog generation from to with fallbacks. Repositioned the \"Related Capgo Plugins\" section above the API heading in the README for better discoverability. Fixed Hardened Codex authentication, credential isolation..."
   },
   {
     "category": "release",
@@ -785,11 +785,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-intent-launcher 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:10:11.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 55). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intent-launcher/compare/8.3.46...9.0.0"
+    "title": "capacitor-intent-launcher 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:53:43.000Z",
+    "description": "🆕 Changelog Added Introduced links to related Capgo plugins in the README for easier discovery of complementary tools. Implemented AI-assisted sibling backport CI to automate the synchronization process across repositories. Changed Updated the AI model used for generating changelogs from the retired to , including fallback mechanisms for improved reliability. Refactored the sibling-backport workflow to utilize centralized reusable workflows, reducing code duplication and maintenance overhead..."
   },
   {
     "category": "release",
@@ -849,19 +849,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-light-sensor 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:45:44.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-light-sensor/compare/8.1.26...9.0.0"
+    "title": "capacitor-light-sensor 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:47:20.000Z",
+    "description": "🆕 Changelog Added Introduced related Capgo plugins links in the README for easier plugin discovery. Implemented AI sibling backport CI to automate and verify code synchronization across repositories. Added support for centralized Cap-go/.github sibling-backport reusable workflows to streamline release processes. Changed Updated the \"Related Capgo Plugins\" section in the README to appear above the API heading for improved structure. Switched the AI changelog generation model from the retired ..."
   },
   {
     "category": "release",
-    "title": "capacitor-live-activities 2.0.0",
-    "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.0",
-    "pubDate": "2026-12-01T21:11:23.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 21). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-activities/compare/1.3.3...2.0.0"
+    "title": "capacitor-live-activities 2.0.1",
+    "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.1",
+    "pubDate": "2026-12-13T21:54:47.000Z",
+    "description": "🆕 Changelog Added Included links to related Capgo plugins in the README documentation. Implemented automated sibling backport capabilities with AI assistance for continuous integration. Changed Updated the AI model used for changelog generation from Kimi-K2 to Qwen3.8-27B to ensure continued reliability and fallback support. Migrated to a centralized reusable workflow for sibling backports, aligning with the main Cap-go repository standards. Refined the README structure by placing the \"Relat..."
   },
   {
     "category": "release",
@@ -889,11 +889,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-media-session 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:10:31.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 66). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/8.1.12...9.0.0"
+    "title": "capacitor-media-session 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:52:47.000Z",
+    "description": "🆕 Changelog Changed Streamlined the release automation by adopting a centralized reusable workflow for sibling backports, improving consistency across Capgo projects. Updated the AI changelog model to a current, supported model with automatic fallbacks to ensure reliable changelog generation. Improved README navigation by placing the Related Capgo Plugins section above the API heading for better discoverability. Fixed Hardened the sibling backport process to properly isolate credentials and ..."
   },
   {
     "category": "release",
@@ -913,11 +913,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-mute 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:19:33.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 161). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mute/compare/8.1.22...9.0.0"
+    "title": "capacitor-mute 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:52:23.000Z",
+    "description": "🆕 Changelog Added Introduce related Capgo plugins section in the README to assist with ecosystem discovery. Implement AI-powered sibling backport CI workflow to automate code synchronization from upstream repositories. Add related Capgo plugins links to the project documentation. Changed Migrate AI changelog generation model from to with additional fallback options. Reorganize README structure to place the \"Related Capgo Plugins\" section above the API heading for improved visibility. Standar..."
   },
   {
     "category": "release",
@@ -929,19 +929,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-audio 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:00:09.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 366). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-audio/compare/8.6.2...9.0.0"
+    "title": "capacitor-native-audio 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-native-audio/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:56:36.000Z",
+    "description": "🆕 Changelog Added Included related Capgo plugins in the README documentation for better discoverability. Implemented AI-powered sibling backport CI to automate the synchronization process with related repositories. Changed Updated the README structure to place the \"Related Capgo Plugins\" section above the API heading. Migrated to a centralized sibling-backport reusable workflow to streamline synchronization procedures. Replaced the retired model with (with fallbacks) for AI changelog generat..."
   },
   {
     "category": "release",
-    "title": "capacitor-native-biometric 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:53:35.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 145). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/8.9.3...9.0.0"
+    "title": "capacitor-native-biometric 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:31:33.000Z",
+    "description": "🆕 Changelog Added Documentation : Added links to related Capgo plugins and the AI sibling backport CI process in the project README. Changed Internal Tooling : Updated the AI model used for automated changelog generation from to (with fallbacks) to align with current model availability and performance standards. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -961,11 +961,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-market 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:13:14.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 135). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-market/compare/8.0.62...9.0.0"
+    "title": "capacitor-native-market 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:38:34.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized sibling-backport reusable workflow to streamline version synchronization across related repositories. Added links to related Capgo plugins in the documentation to improve discoverability. Implemented a new AI sibling backport Continuous Integration (CI) process to assist with automated code merging. Changed Updated the AI model used for changelog generation from to with configured fallbacks to ensure reliability. Standardized the backport process to..."
   },
   {
     "category": "release",
@@ -985,11 +985,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-settings 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:16:27.000Z",
-    "description": "🆕 Changelog Changed Updated internal dependency versions to the latest stable releases --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-settings/compare/9.0.0...9.0.1"
+    "title": "capacitor-native-settings 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:41:07.000Z",
+    "description": "🆕 Changelog Added Included a new section in the README linking to related Capgo plugins for easier discovery of compatible tools. Changed Refined the README layout by placing the \"Related Capgo Plugins\" section directly above the API documentation for improved readability. Fixed Enhanced credential isolation and authentication verification to improve the security and reliability of the sibling backport workflow. Ensured code formatting is applied automatically and keeps backport pull request..."
   },
   {
     "category": "release",
@@ -1001,11 +1001,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-navigation-bar 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:34:48.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 236). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-navigation-bar/compare/8.2.24...9.0.0"
+    "title": "capacitor-navigation-bar 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-navigation-bar/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:38:59.000Z",
+    "description": "🆕 Changelog Added Introduced an automated sibling-backport workflow to streamline changes from the main Cap-go repository. Included links to related CapGo plugins in the project README for easier discovery of complementary tools. Changed Migrated the AI changelog generation model to with configured fallbacks, replacing the retired model. Reorganized the README structure to place the \"Related CapGo Plugins\" section above the API heading for better visibility. Standardized the use of centraliz..."
   },
   {
     "category": "release",
@@ -1033,11 +1033,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-oauth 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.0",
-    "pubDate": "2026-12-11T02:22:48.000Z",
-    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-oauth/compare/9.0.0...9.0.0"
+    "title": "capacitor-oauth 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T22:17:40.000Z",
+    "description": "🆕 Changelog Added Included a \"Related Capgo Plugins\" section in the README to provide quick links to companion plugins. Changed Reorganized the README to display the \"Related Capgo Plugins\" section above the API documentation for improved navigation. Updated the iOS Podspec and Xcode scheme names to to ensure consistency with the Capacitor SPM product name. Fixed Resolved iOS integration issues by aligning local project names with the official Capacitor SPM product name, ensuring successful ..."
   },
   {
     "category": "release",
@@ -1089,27 +1089,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-pedometer 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:20:33.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 61). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pedometer/compare/8.0.58...9.0.0"
+    "title": "capacitor-pedometer 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:56:05.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized, reusable workflow for AI-assisted sibling backports to streamline automated code synchronization. Added links to related Capgo plugins in the README for improved discoverability and integration guidance. Included a new AI model configuration for changelog generation, replacing retired models with updated alternatives and fallbacks. Changed Reorganized the README documentation to place the \"Related Capgo Plugins\" section above the API heading for be..."
   },
   {
     "category": "release",
-    "title": "capacitor-permissions 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:50:43.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 9). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-permissions/compare/8.2.10...9.0.0"
+    "title": "capacitor-permissions 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:38:53.000Z",
+    "description": "🆕 Changelog Added Added links to related Capgo plugins in the README documentation. Introduced an AI-powered sibling backport CI workflow to automate code synchronization processes. Changed Updated the AI changelog generation model from the retired to with configurable fallbacks. Switched to a centralized reusable workflow for sibling backporting from . Reorganized the README structure to place the \"Related Capgo Plugins\" section above the API heading. Enhanced the sibling-backport workflow ..."
   },
   {
     "category": "release",
-    "title": "capacitor-persistent-account 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:35:50.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 73). Changed Publish PR beta releases to the npm dist-tag instead of . Fixed Update dependency to v4.6.0 ( 71). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-account/compare/8.0.54...9.0.0"
+    "title": "capacitor-persistent-account 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:45:38.000Z",
+    "description": "🆕 Changelog Added Implemented AI-driven sibling backport CI to automate and synchronize changes across related projects. Added links to related Capgo plugins in the README documentation. Changed Migrated to a centralized, reusable workflow for sibling backports to streamline release synchronization. Updated the AI model used for changelog generation from to with fallback support. Reorganized the README to place the \"Related Capgo Plugins\" section above the API heading for better visibility. ..."
   },
   {
     "category": "release",
@@ -1129,11 +1129,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-photo-library 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:47:48.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 30). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-photo-library/compare/8.0.34...9.0.0"
+    "title": "capacitor-photo-library 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:42:41.000Z",
+    "description": "🆕 Changelog Added Included links to related Capgo plugins in the project README. Implemented an automated AI-driven workflow for sibling backporting. Changed Updated the README structure to place the \"Related Capgo Plugins\" section above the API heading. Migrated the AI changelog generation model from to with fallback options. Consolidated the backport process to use a centralized reusable workflow. Enhanced the synchronization process by propagating hardened workflow configurations and test..."
   },
   {
     "category": "release",
@@ -1169,11 +1169,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-proximity 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:10:55.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 19). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-proximity/compare/8.1.18...9.0.0"
+    "title": "capacitor-proximity 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:39:46.000Z",
+    "description": "🆕 Changelog Added AI Sibling Backport CI : Implemented automated CI workflows to handle AI-assisted sibling backports, including new README links for related Capgo plugins. Backport Workflow Enhancements : Added logic to persist cursors and filter backport diffs per commit to improve accuracy. Changed AI Changelog Model : Updated the AI model used for changelog generation from the retired to with configured fallbacks. README Structure : Repositioned the \"Related Capgo Plugins\" section to app..."
   },
   {
     "category": "release",
@@ -1193,11 +1193,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-rich-notifications 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:12:05.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 9). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rich-notifications/compare/8.2.9...9.0.0"
+    "title": "capacitor-rich-notifications 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:58:11.000Z",
+    "description": "🆕 Changelog Added Added related Capgo plugins section to the README documentation. Integrated centralized sibling-backport reusable workflows for enhanced repository synchronization. Introduced AI-driven sibling backport CI capabilities to streamline automated updates. Changed Updated the AI model used for changelog generation from the retired to with fallback options. Reorganized README structure to place the \"Related Capgo Plugins\" section above the API heading. Hardened the sibling-backpo..."
   },
   {
     "category": "release",
@@ -1233,19 +1233,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-secure-storage 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:14:54.000Z",
-    "description": "🆕 Changelog Changed Updated project metadata and dependency versions to prepare for the 9.0.1 release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-secure-storage/compare/9.0.0...9.0.1"
+    "title": "capacitor-secure-storage 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.2",
+    "pubDate": "2026-12-13T21:39:56.000Z",
+    "description": "🆕 Changelog Added Added links to related Capgo plugins in the README. Introduced an AI-driven sibling backport CI workflow to automate synchronization processes. Changed Standardized the reusable workflow to utilize the centralized repository. Propagated hardened sibling-backport workflows and tests from . Reorganized the README to place the \"Related Capgo Plugins\" section above the API heading for better visibility. Fixed Hardened Codex authentication, credential isolation, and verification..."
   },
   {
     "category": "release",
-    "title": "capacitor-shake 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:03:21.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 196) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-shake/compare/8.0.59...9.0.0"
+    "title": "capacitor-shake 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-shake/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:40:35.000Z",
+    "description": "🆕 Changelog Changed Updated the AI model used for changelog generation from to with fallbacks to improve reliability. Migrated to centralized, sibling-backport reusable workflows for better consistency across the project. Added Added links to related Capgo plugins in the README documentation. Implemented CI workflows to automate AI-assisted sibling backports and associated tests. Fixed Strengthened Codex authentication, credential isolation, and verification environments to improve security...."
   },
   {
     "category": "release",
@@ -1273,11 +1273,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-social-login 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T13:42:04.000Z",
-    "description": "🆕 Changelog Fixed Keep the login WebView alive across foldable state changes and improve example app fold support ( 526) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-social-login/compare/9.0.1...9.0.2"
+    "title": "capacitor-social-login 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-social-login/releases/tag/9.0.3",
+    "pubDate": "2026-12-13T22:02:22.000Z",
+    "description": "🆕 Changelog Added Introduced a centralized reusable workflow for sibling-backport automation to streamline release synchronization. Added links to related Capgo plugins in the README documentation. Implemented automated AI sibling backport CI for improved workflow management. Changed Updated the AI model used for changelog generation from the retired to with fallback options. Refined the README layout by placing the \"Related Capgo Plugins\" section above the API heading. Modified the backport..."
   },
   {
     "category": "release",
@@ -1361,27 +1361,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-twilio-video 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:08:31.000Z",
-    "description": "🆕 Changelog Added Add method ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-video/compare/9.0.1...9.1.0"
+    "title": "capacitor-twilio-video 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.1",
+    "pubDate": "2026-12-13T21:51:22.000Z",
+    "description": "🆕 Changelog Added Introduce AI-driven sibling backport CI to automate related plugin updates and maintain synchronization with upstream repositories. Add related Capgo Plugins links to the README for easier discovery of ecosystem components. Changed Update the README structure to place the \"Related Capgo Plugins\" section above the API heading for improved visibility. Switch to a centralized, reusable sibling-backport workflow from Cap-go/.github to standardize automation across projects. Mig..."
   },
   {
     "category": "release",
-    "title": "capacitor-twilio-voice 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:13:36.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 112). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-voice/compare/8.2.35...9.0.0"
+    "title": "capacitor-twilio-voice 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.1",
+    "pubDate": "2026-12-13T21:51:05.000Z",
+    "description": "🆕 Changelog Added Integrate related Capgo plugins documentation links into the README. Establish AI-driven sibling backport CI capabilities to streamline automated release synchronization. Changed Relocate the \"Related Capgo Plugins\" section to appear above the API heading in the README for improved visibility. Transition the AI changelog generation model from the retired to with configured fallbacks. Adopt the centralized sibling-backport reusable workflow for repository operations. Fixed E..."
   },
   {
     "category": "release",
-    "title": "capacitor-updater 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.1",
-    "pubDate": "2026-12-10T17:37:36.000Z",
-    "description": "🆕 Changelog Fixed Resolved an issue where release notes were generated as empty by switching the AI changelog generation to an active Cloudflare Workers AI model, ensuring reliable and complete documentation for releases. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/9.1.0...9.1.1"
+    "title": "capacitor-updater 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.2",
+    "pubDate": "2026-12-13T22:31:23.000Z",
+    "description": "🆕 Changelog Added Included cross-links to the project README within relevant documentation to improve discoverability and context for users. Integrated a Continuous Integration (CI) workflow for sibling backports to ensure automated testing and verification when changes are backported to related project versions. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
@@ -1473,11 +1473,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-widget-kit 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T13:39:31.000Z",
-    "description": "🆕 Changelog Fixed Add foldable-ready widget sizing and make the demo app fold-friendly ( 31) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-widget-kit/compare/9.0.1...9.0.2"
+    "title": "capacitor-widget-kit 9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.4",
+    "pubDate": "2026-12-13T21:54:39.000Z",
+    "description": "🆕 Changelog Added Included a new \"Related Capgo Plugins\" section in the README to improve discoverability of compatible tools. Implemented an automated sibling-backport workflow to streamline code synchronization across related repositories. Changed Migrated the AI model used for automated changelog generation from to with fallback mechanisms to ensure availability. Centralized the use of the sibling-backport reusable workflow to improve maintenance consistency. Fixed Enhanced the reliabilit..."
   },
   {
     "category": "release",
