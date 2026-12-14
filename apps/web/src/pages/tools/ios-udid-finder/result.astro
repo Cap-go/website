@@ -187,7 +187,7 @@ const secondaryButtonClass =
   let sessionTrusted = true
   let lastState: ViewState = 'loading'
   let pendingFreshAttempt = readPendingAttempt()
-  const pageOpenedAt = revisionNow()
+  const pageOpenedAt = readInitialAttemptAt()
   let knownSnapshot = readSessionSnapshot()
   let lookupSeq = 0
   let pageHidden = false
@@ -298,12 +298,25 @@ const secondaryButtonClass =
     }
   }
 
+  function readInitialAttemptAt(): number {
+    try {
+      if (new URL(window.location.href).searchParams.get('p') === '') {
+        const markerAt = readFreshMarkerAt()
+        if (markerAt !== null) return markerAt
+      }
+    } catch {
+      // Fall back to the current timestamp.
+    }
+    return revisionNow()
+  }
+
   function setUrlFreshMarker(attemptAt = pageOpenedAt): void {
     const url = new URL(window.location.href)
     const existingAt = readFreshMarkerAt()
-    if (url.searchParams.get('p') === '' && existingAt !== null) return
+    const nextAt = existingAt !== null ? Math.max(existingAt, attemptAt) : attemptAt
+    if (url.searchParams.get('p') === '' && existingAt === nextAt) return
     url.searchParams.set('p', '')
-    window.history.replaceState({ capgoUdidFreshMarkerAt: existingAt ?? attemptAt }, '', `${url.pathname}${url.search}${url.hash}`)
+    window.history.replaceState({ capgoUdidFreshMarkerAt: nextAt }, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
   function revisionNow(): number {
@@ -434,7 +447,7 @@ const secondaryButtonClass =
       return
     }
     if (sessionTrusted) stripQueryParam()
-    else setUrlFreshMarker()
+    else setUrlFreshMarker(revisionNow())
     const latest = sessionTrusted ? readSession() : null
     lastState = latest ? 'ready' : 'empty'
     if (!pageHidden) presentOutcome(lastState, latest, options)
