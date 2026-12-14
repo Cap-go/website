@@ -151,6 +151,7 @@ const secondaryButtonClass =
   const RESULT_LOOKUP_TIMEOUT_MS = 4000
   const SESSION_KEY = 'capgo-udid-result'
   const PENDING_ATTEMPT_KEY = 'capgo-udid-pending-attempt'
+  const SESSION_REV_KEY = 'capgo-udid-session-rev'
   const fields = [
     ['UDID', 'udid'],
     ['Device name', 'deviceName'],
@@ -171,6 +172,11 @@ const secondaryButtonClass =
     persistSession: boolean
   }
   type ViewState = 'loading' | 'ready' | 'empty' | 'error'
+  type SessionSnapshot = {
+    rev: string | null
+    rawPayload: string | null
+    pending: boolean
+  }
 
   let current: Payload | null = null
   // False when storage refused a write, so the saved entry may belong to an older device. Memory survives a back-forward
@@ -178,6 +184,7 @@ const secondaryButtonClass =
   let sessionTrusted = true
   let lastState: ViewState = 'loading'
   let pendingFreshAttempt = readPendingAttempt()
+  let knownSnapshot = readSessionSnapshot()
   let lookupSeq = 0
   let pageHidden = false
   let lookupInFlight = false
@@ -250,6 +257,59 @@ const secondaryButtonClass =
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   }
 
+  function nextSessionRev(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID()
+    }
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  }
+
+  function readSessionSnapshot(): SessionSnapshot {
+    try {
+      return {
+        rev: window.sessionStorage.getItem(SESSION_REV_KEY),
+        rawPayload: window.sessionStorage.getItem(SESSION_KEY),
+        pending: window.sessionStorage.getItem(PENDING_ATTEMPT_KEY) === '1',
+      }
+    } catch {
+      return { rev: null, rawPayload: null, pending: false }
+    }
+  }
+
+  function writeSessionRev(rev: string): boolean {
+    try {
+      window.sessionStorage.setItem(SESSION_REV_KEY, rev)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function bumpSessionRev(): void {
+    writeSessionRev(nextSessionRev())
+  }
+
+  function hasExternalSessionChange(): boolean {
+    const snapshot = readSessionSnapshot()
+    return snapshot.rev !== knownSnapshot.rev || snapshot.rawPayload !== knownSnapshot.rawPayload || snapshot.pending !== knownSnapshot.pending
+  }
+
+  function syncFromExternalSession(): void {
+    lookupSeq += 1
+    lookupInFlight = false
+    pendingFreshAttempt = readPendingAttempt()
+    knownSnapshot = readSessionSnapshot()
+    sessionTrusted = true
+    if (pendingFreshAttempt) {
+      lastState = 'error'
+      if (!pageHidden) renderError()
+      return
+    }
+    const latest = readSession()
+    lastState = latest ? 'ready' : 'empty'
+    if (!pageHidden) render(latest)
+  }
+
   /** Calls the result endpoint, which returns the backup cookie payload and clears the cookie. */
   async function fetchResultEndpoint(): Promise<{ ok: boolean; payload: unknown }> {
     const controller = new AbortController()
@@ -293,6 +353,8 @@ const secondaryButtonClass =
       pendingFreshAttempt = true
       const markerSaved = writePendingAttempt(true)
       if (markerSaved) {
+        bumpSessionRev()
+        knownSnapshot = readSessionSnapshot()
         url.searchParams.delete('p')
       } else {
         // Keep a blank marker in the URL when storage refuses writes so reloading does not fall back to an older device.
@@ -511,9 +573,14 @@ const secondaryButtonClass =
     lookupSeq += 1
     lookupInFlight = false
     pendingFreshAttempt = false
-    const pendingCleared = writePendingAttempt(false)
+    const hadPending = readPendingAttempt()
+    const pendingCleared = !hadPending || writePendingAttempt(false)
     const tabCleared = writeSession(null)
-    stripQueryParam()
+    if (tabCleared || readSession() === null) stripQueryParam()
+    if (tabCleared || (hadPending && pendingCleared)) {
+      bumpSessionRev()
+      knownSnapshot = readSessionSnapshot()
+    }
     if (!tabCleared || !pendingCleared) sessionTrusted = false
     render(null)
     const serverCleared = (await fetchResultEndpoint()).ok
@@ -545,6 +612,10 @@ const secondaryButtonClass =
       if (seq === lookupSeq) lookupInFlight = false
     }
     if (seq !== lookupSeq) return
+    if (hasExternalSessionChange()) {
+      syncFromExternalSession()
+      return
+    }
 
     if (result.status === 'error') {
       lastState = 'error'
@@ -556,17 +627,41 @@ const secondaryButtonClass =
       return
     }
 
+    const hadPendingMarker = readPendingAttempt()
+    let storageMutated = false
+    let keepUrlFreshMarker = false
+
     pendingFreshAttempt = false
-    if (!writePendingAttempt(false)) sessionTrusted = false
-    stripQueryParam()
+    if (hadPendingMarker) {
+      if (writePendingAttempt(false)) storageMutated = true
+      else sessionTrusted = false
+    }
 
     // If the new result cannot be saved, drop any older saved result so a Back restore cannot show a previous device.
-    if (result.payload && result.persistSession && !writeSession(result.payload)) {
-      writeSession(null)
-      sessionTrusted = false
-    } else if (!result.payload && result.freshAttemptFailed && !writeSession(null)) {
-      sessionTrusted = false
+    if (result.payload && result.persistSession) {
+      if (writeSession(result.payload)) {
+        storageMutated = true
+      } else {
+        if (writeSession(null)) storageMutated = true
+        sessionTrusted = false
+      }
+    } else if (!result.payload && result.freshAttemptFailed) {
+      if (writeSession(null)) {
+        storageMutated = true
+      } else {
+        sessionTrusted = false
+        if (readSession() !== null) keepUrlFreshMarker = true
+      }
     }
+
+    if (!keepUrlFreshMarker) {
+      stripQueryParam()
+    }
+    if (storageMutated) {
+      bumpSessionRev()
+      knownSnapshot = readSessionSnapshot()
+    }
+
     lastState = result.payload ? 'ready' : 'empty'
     if (!pageHidden) {
       render(result.payload)
@@ -600,6 +695,10 @@ const secondaryButtonClass =
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return
     pageHidden = false
+    if (hasExternalSessionChange()) {
+      syncFromExternalSession()
+      return
+    }
     if (lookupInFlight) return
     if (lastState === 'error') {
       renderError()
