@@ -412,11 +412,11 @@ const secondaryButtonClass =
     }
   }
 
-  function hasExternalSessionChange(): boolean {
+  function hasExternalSessionChange(since = pageOpenedAt): boolean {
     const snapshot = readSessionSnapshot()
     if (!snapshot.readable) return false
     if (!knownSnapshot.readable) {
-      return isRevisionSince(snapshot.rev, pageOpenedAt) || isRevisionSince(snapshot.commitRev, pageOpenedAt)
+      return isRevisionSince(snapshot.rev, since) || isRevisionSince(snapshot.commitRev, since)
     }
     return (
       snapshot.rev !== knownSnapshot.rev ||
@@ -426,7 +426,7 @@ const secondaryButtonClass =
     )
   }
 
-  function syncFromExternalSession(options: { focusHeading?: boolean } = {}): void {
+  function syncFromExternalSession(options: { focusHeading?: boolean } = {}, since = pageOpenedAt): void {
     lookupSeq += 1
     lookupInFlight = false
     const hadReadableBaseline = knownSnapshot.readable
@@ -437,7 +437,7 @@ const secondaryButtonClass =
     knownSnapshot = nextSnapshot
     const hasNewCommit = hadReadableBaseline
       ? nextSnapshot.commitRev !== previousCommitRev || nextSnapshot.payloadFingerprint !== previousFingerprint
-      : isRevisionSince(nextSnapshot.commitRev, pageOpenedAt)
+      : isRevisionSince(nextSnapshot.commitRev, since)
     const payloadCommitted = nextSnapshot.readable && (hasNewCommit || nextSnapshot.payloadFingerprint === null)
     sessionTrusted = payloadCommitted
     if (clearWarning) clearWarning.hidden = true
@@ -780,6 +780,7 @@ const secondaryButtonClass =
       syncFromExternalSession(options)
       return
     }
+    const lookupStartedAt = revisionNow()
     const seq = ++lookupSeq
     lookupInFlight = true
     let result: LoadResult
@@ -789,8 +790,9 @@ const secondaryButtonClass =
       if (seq === lookupSeq) lookupInFlight = false
     }
     if (seq !== lookupSeq) return
-    if (hasExternalSessionChange()) {
-      syncFromExternalSession(options)
+    const changeSince = result.status === 'ready' && result.persistSession ? lookupStartedAt : pageOpenedAt
+    if (hasExternalSessionChange(changeSince)) {
+      syncFromExternalSession(options, changeSince)
       return
     }
 
@@ -833,7 +835,7 @@ const secondaryButtonClass =
     }
 
     if (keepUrlFreshMarker) {
-      setUrlFreshMarker()
+      setUrlFreshMarker(readSessionSnapshot().readable ? revisionNow() : pageOpenedAt)
     } else {
       stripQueryParam()
     }

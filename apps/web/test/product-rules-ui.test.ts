@@ -3222,55 +3222,154 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(reload21Direct.ready.hidden).toBe(true)
     expect(reload21Direct.empty.hidden).toBe(false)
 
-    // 22. Full-page Back reload while storage is blocked again preserves marker timestamp so unlocking during lookup or before Retry keeps NEW
-    // Subcase A: unlocks during lookup
-    for (const backBody of [
-      { payload: null },
-      { payload: { udid: '00008110-OLD', deviceName: 'Old iPhone', product: 'iPhone14,2', version: '17.0', serial: '', imei: '', meid: '' } },
-    ]) {
-      const blockedReloadMap = new Map<string, string>()
-      const page22A = createUdidResultHarness({
-        href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
-        sessionMap: blockedReloadMap,
-        sessionReadable: false,
-        sessionWritable: false,
-        fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
-      })
-      await flushMicrotasks()
-      expect(page22A.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+    // 22. Full-page Back reload while storage is blocked again preserves marker timestamp and reload lookup start ordering
+    // Subcase A1: storage unlocks during reload lookup and endpoint returns empty -> keeps and shows NEW
+    const blockedReloadEmptyMap = new Map<string, string>()
+    const page22A = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: blockedReloadEmptyMap,
+      sessionReadable: false,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(page22A.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
 
-      createUdidResultHarness({
-        href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
-        sessionMap: blockedReloadMap,
-        fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
-      })
-      await flushMicrotasks()
-      expect(JSON.parse(blockedReloadMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: blockedReloadEmptyMap,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(JSON.parse(blockedReloadEmptyMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
 
-      let readable22a = false
-      let writable22a = false
-      let resolve22a!: (res: Response) => void
-      const backBlocked = createUdidResultHarness({
-        href: page22A.fakeWindow.location.href,
-        initialHistoryState: page22A.fakeWindow.history.state,
-        sessionMap: blockedReloadMap,
-        sessionReadable: () => readable22a,
-        sessionWritable: () => writable22a,
-        fetchImpl: () =>
-          new Promise((resolve) => {
-            resolve22a = resolve
-          }),
-      })
+    let readable22a1 = false
+    let writable22a1 = false
+    let resolve22a1!: (res: Response) => void
+    const backBlockedEmpty = createUdidResultHarness({
+      href: page22A.fakeWindow.location.href,
+      initialHistoryState: page22A.fakeWindow.history.state,
+      sessionMap: blockedReloadEmptyMap,
+      sessionReadable: () => readable22a1,
+      sessionWritable: () => writable22a1,
+      fetchImpl: () =>
+        new Promise((resolve) => {
+          resolve22a1 = resolve
+        }),
+    })
 
-      readable22a = true
-      writable22a = true
-      resolve22a(new Response(JSON.stringify(backBody), { status: 200 }))
-      await flushMicrotasks()
-      expect(backBlocked.ready.hidden).toBe(false)
-      expect(backBlocked.udidValue.textContent).toBe('00008110-NEW')
-      expect(backBlocked.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
-      expect(JSON.parse(blockedReloadMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
-    }
+    readable22a1 = true
+    writable22a1 = true
+    resolve22a1(new Response(JSON.stringify({ payload: null }), { status: 200 }))
+    await flushMicrotasks()
+    expect(backBlockedEmpty.ready.hidden).toBe(false)
+    expect(backBlockedEmpty.udidValue.textContent).toBe('00008110-NEW')
+    expect(backBlockedEmpty.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(JSON.parse(blockedReloadEmptyMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // Subcase A2: storage unlocks during reload lookup and endpoint returns fresh backup cookie NEWEST -> saves and shows NEWEST
+    const newestPayload = { udid: '00008110-NEWEST', deviceName: 'Newest iPhone', product: 'iPhone17,1', version: '18.4', serial: '', imei: '', meid: '' }
+    const blockedReloadNewestMap = new Map<string, string>()
+    const page22A2 = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: blockedReloadNewestMap,
+      sessionReadable: false,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+    expect(page22A2.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: blockedReloadNewestMap,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(JSON.parse(blockedReloadNewestMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    let readable22a2 = false
+    let writable22a2 = false
+    let resolve22a2!: (res: Response) => void
+    const backBlockedNewest = createUdidResultHarness({
+      href: page22A2.fakeWindow.location.href,
+      initialHistoryState: page22A2.fakeWindow.history.state,
+      sessionMap: blockedReloadNewestMap,
+      sessionReadable: () => readable22a2,
+      sessionWritable: () => writable22a2,
+      fetchImpl: () =>
+        new Promise((resolve) => {
+          resolve22a2 = resolve
+        }),
+    })
+
+    readable22a2 = true
+    writable22a2 = true
+    resolve22a2(new Response(JSON.stringify({ payload: newestPayload }), { status: 200 }))
+    await flushMicrotasks()
+    expect(backBlockedNewest.ready.hidden).toBe(false)
+    expect(backBlockedNewest.udidValue.textContent).toBe('00008110-NEWEST')
+    expect(backBlockedNewest.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(JSON.parse(blockedReloadNewestMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEWEST')
+
+    // Subcase A3: concurrent Page C saves EVEN_NEWER after reload lookup starts -> lookupStartedAt prevents NEWEST from overwriting EVEN_NEWER
+    const evenNewerParam = encodeQueryPayload({
+      udid: '00008110-EVEN-NEWER',
+      deviceName: 'Even Newer iPhone',
+      product: 'iPhone17,2',
+      version: '18.5',
+      serial: '',
+      imei: '',
+      meid: '',
+    })
+    const concurrentUnlockMap = new Map<string, string>()
+    const page22A3 = createUdidResultHarness({
+      href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+      sessionMap: concurrentUnlockMap,
+      sessionReadable: false,
+      sessionWritable: false,
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+    })
+    await flushMicrotasks()
+
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${newParam}`,
+      sessionMap: concurrentUnlockMap,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+
+    let readable22a3 = false
+    let writable22a3 = false
+    let resolve22a3!: (res: Response) => void
+    const backConcurrent = createUdidResultHarness({
+      href: page22A3.fakeWindow.location.href,
+      initialHistoryState: page22A3.fakeWindow.history.state,
+      sessionMap: concurrentUnlockMap,
+      sessionReadable: () => readable22a3,
+      sessionWritable: () => writable22a3,
+      fetchImpl: () =>
+        new Promise((resolve) => {
+          resolve22a3 = resolve
+        }),
+    })
+
+    readable22a3 = true
+    writable22a3 = true
+    createUdidResultHarness({
+      href: `https://capgo.app/tools/ios-udid-finder/result/?p=${evenNewerParam}`,
+      sessionMap: concurrentUnlockMap,
+      fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+    })
+    await flushMicrotasks()
+    expect(JSON.parse(concurrentUnlockMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-EVEN-NEWER')
+
+    resolve22a3(new Response(JSON.stringify({ payload: newestPayload }), { status: 200 }))
+    await flushMicrotasks()
+    expect(backConcurrent.ready.hidden).toBe(false)
+    expect(backConcurrent.udidValue.textContent).toBe('00008110-EVEN-NEWER')
+    expect(backConcurrent.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
+    expect(JSON.parse(concurrentUnlockMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-EVEN-NEWER')
 
     // Subcase B: fails 500 while blocked, unlocks before Retry
     const blockedRetryMap = new Map<string, string>()
@@ -3319,5 +3418,78 @@ describe('ios-udid-finder result lookup and backup cookie fallback', () => {
     expect(backRetryBlocked.readyHeading!.focused).toBe(true)
     expect(backRetryBlocked.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/')
     expect(JSON.parse(blockedRetryMap.get('capgo-udid-result') ?? '{}').udid).toBe('00008110-NEW')
+
+    // 23. Refused save during Try again after Page A saved OLD itself advances marker timestamp so reloading A stays empty
+    for (const retryCase of [
+      {
+        retryBody: { payload: null },
+        expectedUdidAfterRetry: null,
+      },
+      {
+        retryBody: {
+          payload: {
+            udid: '00008110-NEW',
+            deviceName: 'New iPhone',
+            product: 'iPhone16,2',
+            version: '18.2',
+            serial: '',
+            imei: '',
+            meid: '',
+          },
+        },
+        expectedUdidAfterRetry: '00008110-NEW',
+      },
+    ]) {
+      const refusedRetryMap = new Map<string, string>()
+      let writable23: boolean | ((key: string) => boolean) = true
+      let fetchCalls23 = 0
+      const page23A = createUdidResultHarness({
+        href: `https://capgo.app/tools/ios-udid-finder/result/?p=${sameJsonParam}`,
+        sessionMap: refusedRetryMap,
+        sessionWritable: (key) => (typeof writable23 === 'function' ? writable23(key) : writable23),
+        fetchImpl: async () => {
+          fetchCalls23 += 1
+          return new Response(JSON.stringify(fetchCalls23 === 1 ? { payload: null } : retryCase.retryBody), { status: 200 })
+        },
+      })
+      await flushMicrotasks()
+      expect(page23A.ready.hidden).toBe(false)
+      expect(page23A.udidValue.textContent).toBe('00008110-OLD')
+      await page23A.dispatchWindow('pagehide', { persisted: true })
+
+      createUdidResultHarness({
+        href: 'https://capgo.app/tools/ios-udid-finder/result/?p=corrupt',
+        sessionMap: refusedRetryMap,
+        fetchImpl: async () => new Response(JSON.stringify({ error: 'down' }), { status: 500 }),
+      })
+      await flushMicrotasks()
+
+      await page23A.dispatchWindow('pageshow', { persisted: true })
+      expect(page23A.errorView!.hidden).toBe(false)
+
+      writable23 = (key) => key !== 'capgo-udid-result'
+      await page23A.retryLookup!.dispatch('click')
+      await flushMicrotasks()
+      expect(fetchCalls23).toBe(2)
+      expect(page23A.fakeWindow.location.href).toBe('https://capgo.app/tools/ios-udid-finder/result/?p=')
+      if (retryCase.expectedUdidAfterRetry) {
+        expect(page23A.ready.hidden).toBe(false)
+        expect(page23A.udidValue.textContent).toBe(retryCase.expectedUdidAfterRetry)
+      } else {
+        expect(page23A.ready.hidden).toBe(true)
+        expect(page23A.empty.hidden).toBe(false)
+      }
+
+      const reload23A = createUdidResultHarness({
+        href: page23A.fakeWindow.location.href,
+        initialHistoryState: page23A.fakeWindow.history.state,
+        sessionMap: refusedRetryMap,
+        sessionWritable: (key) => key !== 'capgo-udid-result',
+        fetchImpl: async () => new Response(JSON.stringify({ payload: null }), { status: 200 }),
+      })
+      await flushMicrotasks()
+      expect(reload23A.ready.hidden).toBe(true)
+      expect(reload23A.empty.hidden).toBe(false)
+    }
   })
 })
