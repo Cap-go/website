@@ -66,8 +66,8 @@ To grab a single project's code only, open its **Code** tab and click **Download
 
 Also on the closure page:
 
-- **Domain bought through Anything:** transfer it out (start by December 28) or ask for a free move to your own name.com account (ask by December 11).
-- **Payments:** if your app takes payments, release your Stripe account from the migrate page only after the new app is live.
+- **Domain bought through Anything:** transfer it out (start by December 28) or ask for a free move to your own name.com account (request it by December 21).
+- **Payments:** if your app takes payments, move users and payment traffic to the new app before you release or disconnect Stripe on Anything. On the migrate page, use **Release Stripe account** under Payments only after the new app is live and taking payments.
 
 ## Step 2: Put the code on GitHub
 
@@ -134,41 +134,42 @@ If your Anything app is already in the App Store, check whether you can publish 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use the same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once and set its update policy (see the one-time commands in the snippet). Confirm those commands succeed before you run the update chain. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use the same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version`, because terminal files are deleted when a session ends.
 
 Once the app is live, web changes ship without a new review:
 
 ```bash
-# Once, before your first bundle upload:
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+# Once, before your first bundle upload (stop if either command fails; confirm both succeed before updates):
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
+npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 
 # Mobile build: keep npm run build if the app has no server routes.
 # If it has server routes, set this to the separate mobile static build command that writes webDir.
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
 # local clone: run the chained commands below on each update (channel add is not part of this chain)
-# cloud terminal: capgo_terminal_git_pull first. Run channel add once before the first upload only.
+# cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
 # Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
 #   1) npm install
 #   2) MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }; sh -c "$MOBILE_BUILD"
-#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump
+#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
 sh -c "$MOBILE_BUILD" && \
-npx @capgo/cli@latest bundle upload --channel production --auto-bump
+npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 ```
 
-The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. The `metadata` policy with `--fail-on-incompatible` and `--auto-min-update-version` stops live updates from reaching store binaries that lack a new native plugin. Native changes still need a new store build. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
 ## Anything migration checklist
 
 - [ ] Export from anything.com/migrate (code, database, assets, secrets) before December 11
-- [ ] Domain transfer started by December 28, or name.com move requested by December 11
+- [ ] Domain transfer started by December 28, or name.com move requested by December 21
 - [ ] Code in a private GitHub repository
 - [ ] Web app and backend live on Cloudflare, database restored
 - [ ] Domain pointed at Cloudflare before January 4
-- [ ] Stripe released from Anything only after the new app takes payments
+- [ ] Payment traffic moved to the new app; Stripe released from Anything only after it takes payments
 - [ ] iOS and Android built with Capgo Build
 - [ ] Live updates connected
 

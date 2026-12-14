@@ -29,6 +29,8 @@ faq:
     answer: "Sites hosted on Rocket.new, including those on custom domains, go offline after the shutdown. Move the site to a new host and point your domain at it before December 31."
   - question: "Can Capgo build my Rocket Flutter app?"
     answer: "No. Rocket mobile apps are Flutter, and Capgo builds Capacitor apps from a web app. Use your Rocket Next.js web app as the starting point."
+  - question: "My only Rocket project is Flutter. What should I do?"
+    answer: "Capgo is for Capacitor apps built from a web app, not Flutter. If Rocket only gave you a Flutter project with no Next.js web app, ship with Flutter tooling or rebuild as a web app before Capgo. If you have both a Flutter app and a Next.js web app, follow this guide from the web app only."
 cta:
   title: "Leaving Rocket.new?"
   text: "Capgo builds your web app into signed iOS and Android apps in the cloud and ships updates to installed apps without a new store review."
@@ -60,7 +62,7 @@ From Rocket's [Code view docs](https://docs.rocket.new/build/editor/code/):
 - **GitHub (recommended):** open the project, click **Code**, then the **GitHub** button to push the project to a repository. Like the download, this needs a Pro plan or above. If you are on the free plan, contact Rocket support at support@rocket.new about getting your code out before December 31. For Next.js TypeScript projects, Rocket pushes to a `rocket-update` branch and opens a pull request to `main` ([code sync docs](https://docs.rocket.new/build/connectors/github/code-sync/)). Review and merge that pull request before you connect Cloudflare or clone the repository.
 - **Download:** click the **Download** icon in the Code view toolbar. It exports a zip with source files, configuration and environment variable templates. This needs a Pro plan or above and works in the web browser only, not in the mobile app.
 
-Rocket's export includes environment templates with placeholder values (`.env` for web apps, `env.json` for mobile apps). Copy your real keys from the services they belong to and keep them out of git. Rocket also has its own [migration walkthrough](https://docs.rocket.new/help/migrate-to-vercel/code-download/).
+Rocket's export includes environment templates with placeholder values (`.env` for web apps, `env.json` for mobile apps). Copy your real keys from the services they belong to and keep them out of git. Also collect non-secret production settings from Rocket and your services: variable names, API base URLs, redirect URLs, bundle IDs, and other IDs you will need on Cloudflare. Rocket also has its own [migration walkthrough](https://docs.rocket.new/help/migrate-to-vercel/code-download/).
 
 ## Step 2: Set up the repository on GitHub
 
@@ -121,33 +123,34 @@ Apple rejects apps that are only a website in a frame (guideline 4.2). See [how 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use your mobile static build command from Step 4, same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump`, because terminal files are deleted when a session ends.
+Run these commands in a local clone of your GitHub repository. They pull the latest code the assistant pushed to GitHub and run `npm install` before the build, so new dependencies are installed. Before your first bundle upload, create the production channel once and set its update policy (see the one-time commands in the snippet). Confirm those commands succeed before you run the update chain. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. To run them in a new cloud terminal session instead, ask the assistant to restore your code with `capgo_terminal_git_pull`, then run three separate cloud-terminal calls and only continue if the previous call succeeded (skip `git pull` and `login`; the session sets `CAPGO_TOKEN`): `npm install`, then one call that sets `MOBILE_BUILD`, runs the empty guard, and runs `sh -c "$MOBILE_BUILD"` (use your mobile static build command from Step 4, same value as in the snippet), then `npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version`, because terminal files are deleted when a session ends.
 
 Your Cloudflare deployment keeps the server build, so a plain `npm run build` does not produce the files the mobile app needs. First run the mobile static build you set up in Step 4. It must write the folder that `webDir` points to in `capacitor.config`, because `bundle upload` uploads that folder when you do not pass a path. Then upload it:
 
 ```bash
-# Once, before your first bundle upload:
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+# Once, before your first bundle upload (stop if either command fails; confirm both succeed before updates):
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
+npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 
 # Set this to the mobile static build command from Step 4 (it writes the webDir folder)
 MOBILE_BUILD="<your mobile static build command>"
 [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }
 # local clone: run the chained commands below on each update (channel add is not part of this chain)
-# cloud terminal: capgo_terminal_git_pull first. Run channel add once before the first upload only.
+# cloud terminal: capgo_terminal_git_pull first. Run channel add and channel set once before the first upload only (one call each; stop on failure).
 # Each update, three separate calls (stop if any fails; omit git pull and login; the session sets CAPGO_TOKEN):
 #   1) npm install
 #   2) MOBILE_BUILD="<your mobile static build command>"; [ -n "$MOBILE_BUILD" ] || { echo 'MOBILE_BUILD not set'; exit 1; }; sh -c "$MOBILE_BUILD"
-#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump
+#   3) npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 git pull && \
 npx @capgo/cli@latest login && \
 npm install && \
 sh -c "$MOBILE_BUILD" && \
-npx @capgo/cli@latest bundle upload --channel production --auto-bump
+npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 ```
 
-If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production --auto-bump`.
+If your static build writes to a different folder, pass it with `--path`, for example `npx @capgo/cli@latest bundle upload --path <folder> --channel production --auto-bump --fail-on-incompatible --auto-min-update-version`.
 
-The Capgo SDK downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels to test before production. Native changes still need a new store build. See [live updates](/docs/live-updates/).
+The Capgo SDK downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels to test before production. The `metadata` policy with `--fail-on-incompatible` and `--auto-min-update-version` stops live updates from reaching store binaries that lack a new native plugin. Native changes still need a new store build. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
 ## Rocket.new migration checklist
 
