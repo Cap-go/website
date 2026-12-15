@@ -84,6 +84,34 @@ await CameraPreview.flip();
 await CameraPreview.setFlashMode({ flashMode: 'torch' });
 ```
 
+## Per-call capture rotation
+
+By default the plugin resolves the orientation of a photo or video from the device accelerometer. Pass `rotation` on a single call when you want to decide the orientation yourself, for example when your app UI is locked to portrait but the file must be landscape, or when your own sensor logic already knows the right pose.
+
+`rotation` is a clockwise value in degrees and accepts `0`, `90`, `-90` or `180`:
+
+| Value | Meaning |
+| --- | --- |
+| `0` | Portrait, upright |
+| `90` | Landscape, device top edge to the left |
+| `-90` | Landscape, device top edge to the right |
+| `180` | Upside-down portrait |
+
+The option is available on `capture()` (Android, iOS and web) and on `startRecordVideo()` (Android and iOS, ignored on web where the browser handles orientation from the stream). When it is set, the orientation resolver and the `orientation` option are bypassed for that call only. Leave it out to keep the previous behavior.
+
+```typescript
+import { CameraPreview } from '@capgo/camera-preview';
+
+await CameraPreview.start({ position: 'rear', toBack: true });
+
+// Write a landscape photo even though the app UI is locked to portrait.
+const photo = await CameraPreview.capture({ quality: 90, rotation: 90 });
+
+// Record a video with the device top edge on the right.
+await CameraPreview.startRecordVideo({ rotation: -90 });
+const video = await CameraPreview.stopRecordVideo();
+```
+
 ## Common pitfalls
 
 - **Permissions**: request camera (and microphone if you record video) before `start`.
@@ -125,6 +153,12 @@ import { CameraPreview } from '@capgo/camera-preview';
 
 const result = await CameraPreview.capture({ height: 1920 });
 console.log(result);
+```
+
+Pass `rotation` (`0`, `90`, `-90` or `180`) to force the orientation of the output file for this call. See [Per-call capture rotation](#per-call-capture-rotation).
+
+```typescript
+const landscape = await CameraPreview.capture({ rotation: 90 });
 ```
 
 ### `captureSample`
@@ -290,6 +324,12 @@ Starts recording a video.
 import { CameraPreview } from '@capgo/camera-preview';
 
 await CameraPreview.startRecordVideo({ parent: 'parent' });
+```
+
+Supports `rotation` on each call to force the orientation of the recorded file on Android and iOS.
+
+```typescript
+await CameraPreview.startRecordVideo({ rotation: -90 });
 ```
 
 ### `isRunning`
@@ -767,7 +807,20 @@ export interface CameraPreviewPictureOptions {
    * @default "speed"
    */
   photoQualityPrioritization?: 'speed' | 'balanced' | 'quality';
+  /**
+   * Explicit clockwise rotation for the output file in degrees. Bypasses `orientation` and the
+   * native accelerometer resolver for this capture. Values match resolver poses on Android and iOS:
+   * `90` is landscape with the device top edge to the left, `-90` is landscape with the top edge to the right.
+   * @platform android, ios, web
+   */
+  rotation?: CaptureRotationDegrees;
 }
+```
+
+### `CaptureRotationDegrees`
+Clockwise rotation in degrees to write captured media upright in the output file.
+```typescript
+export type CaptureRotationDegrees = 0 | 90 | -90 | 180;
 ```
 
 ### `ExifData`
