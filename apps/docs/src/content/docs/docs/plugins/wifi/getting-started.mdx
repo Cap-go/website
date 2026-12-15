@@ -79,18 +79,25 @@ try {
 ```typescript
 import { CapacitorWifi, WifiConnectionErrorCode } from '@capgo/capacitor-wifi';
 
-const attempt = CapacitorWifi.connect({ ssid: 'MyNetwork', password: 'password123' });
+let screenActive = true;
 
-// Later, when the user taps Cancel:
+// Attach both handlers when the attempt starts, so an early failure is never unhandled.
+const attempt = CapacitorWifi.connect({ ssid: 'MyNetwork', password: wifiPassword }).then(
+  () => {
+    if (screenActive) showConnected();
+  },
+  (error: any) => {
+    if (error.code === WifiConnectionErrorCode.CONNECTION_CANCELLED) {
+      return; // The user backed out, no error toast needed
+    }
+    if (screenActive) showConnectionError(error); // Report real failures such as CONNECTION_FAILED
+  },
+);
+
+// When the user taps Cancel or leaves the screen:
+screenActive = false;
 await CapacitorWifi.cancelConnect();
-
-try {
-  await attempt;
-} catch (error: any) {
-  if (error.code === WifiConnectionErrorCode.CONNECTION_CANCELLED) {
-    // Back to the network list, no error toast needed
-  }
-}
+await attempt;
 ```
 
 ## Example: disconnect
