@@ -12,9 +12,9 @@
   <circle cx="248" cy="90" r="32" fill="none" stroke="#374151" stroke-width="3"/>
   <path d="M248 58 V90 L268 102" fill="none" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
   <text x="220" y="132" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6">10 days</text>
-  <rect x="152" y="144" width="140" height="14" rx="7" fill="#1F2937"/>
-  <rect x="152" y="144" width="36" height="14" rx="7" fill="#FBBF24" opacity="0.35"/>
-  <text x="152" y="170" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Dec 3 submit, Dec 13 still queue</text>
+  <rect x="152" y="138" width="140" height="12" rx="6" fill="#1F2937"/>
+  <rect x="152" y="138" width="36" height="12" rx="6" fill="#FBBF24" opacity="0.35"/>
+  <text x="152" y="161" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Dec 3 submit, Dec 13 still queue</text>
   <path d="M120 64 H136" fill="none" stroke="#EF4444" stroke-width="2"/>
   <path d="M128 56 L136 64 L128 72" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
 </svg>

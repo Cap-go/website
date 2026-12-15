@@ -14,7 +14,7 @@
   <circle cx="196" cy="100" r="28" fill="none" stroke="#44BCFF" stroke-width="2"/>
   <circle cx="196" cy="100" r="14" fill="none" stroke="#44BCFF" stroke-width="2"/>
   <path d="M224 128 L236 140" fill="none" stroke="#44BCFF" stroke-width="3" stroke-linecap="round"/>
-  <text x="168" y="168" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">search</text>
+  <text x="178" y="166" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">search</text>
   <rect x="232" y="36" width="72" height="88" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
   <text x="242" y="58" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="600">rejected</text>
   <rect x="244" y="68" width="48" height="8" rx="3" fill="#374151"/>
