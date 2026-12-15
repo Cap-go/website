@@ -182,7 +182,7 @@ assert(
 )
 const emptySuffixContext = __translationWorkerTest.resolveTranslationContexts(['1 build hour'])[0]
 assert(typeof emptySuffixContext === 'string' && emptySuffixContext.includes('native_build_builder_build_hour'), 'Empty placeholder suffix did not resolve build-hour context')
-assert(__translationWorkerTest.TRANSLATION_CACHE_VERSION.includes('deepseek-style-guides-v1'), 'Cache version was not bumped for the DeepSeek model and style guides')
+assert(__translationWorkerTest.TRANSLATION_CACHE_VERSION.includes('pricing-refund-copy-v1'), 'Cache version was not bumped for pricing refund copy refresh')
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
 assert(keyedSchema.properties.translations.required.join(',') === 't0,t1', 'Batch schema did not require one translation per item id')

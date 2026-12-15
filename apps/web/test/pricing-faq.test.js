@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
 const testUrls = {
@@ -69,6 +69,34 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).toContain('npx @capgo/cli migrate appflow')
   expect(migrateAppflow?.answer).toContain('CapacitorUpdater')
   expect(migrateAppflow?.answer).not.toContain('`')
+})
+
+const FORBIDDEN_REFUND_GUARANTEE = /money-back guarantee|14-day guarantee|refund guarantee|geld-zurück-garantie/i
+
+const PRICING_DIRECT_OFFER_MESSAGE_KEYS = [
+  'plans_that_scale_with_your_business_direct',
+  'pricing_auto_billing_trial_card',
+  'pricing_explainer_trial_direct',
+  'free_trial_explanation_direct',
+  'pricing_faq_trial_support_subtitle_direct',
+  'compare_cta_subtitle_direct',
+]
+
+test('pricing direct-offer message keys never advertise a money-back guarantee', () => {
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  for (const key of PRICING_DIRECT_OFFER_MESSAGE_KEYS) {
+    const start = messages.indexOf(`${key}:`)
+    expect(start, key).toBeGreaterThanOrEqual(0)
+    const slice = messages.slice(start, start + 800)
+    expect(slice).not.toMatch(FORBIDDEN_REFUND_GUARANTEE)
+  }
+})
+
+test('built English pricing HTML never advertises a money-back guarantee', () => {
+  const distPath = new URL('../dist/pricing/index.html', import.meta.url)
+  if (!existsSync(distPath)) return
+  const html = readFileSync(distPath, 'utf8')
+  expect(html).not.toMatch(FORBIDDEN_REFUND_GUARANTEE)
 })
 
 test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', () => {

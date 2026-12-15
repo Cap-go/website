@@ -2,7 +2,7 @@ import { isNoindexHost } from './devHostNoindex'
 
 // Shared with the translation writer: keep the existing R2 namespace so legacy pages are
 // discovered immediately via fallback while per-page readiness manifests eliminate 8x R2 GETs.
-export const TRANSLATION_CACHE_VERSION = '2026-10-22-deepseek-style-guides-v1'
+export const TRANSLATION_CACHE_VERSION = '2026-12-15-pricing-refund-copy-v1'
 export const TRANSLATED_LOCALES = ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'] as const
 export type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number]
 export const TRANSLATION_SOURCE_REQUEST_HEADER = 'X-Capgo-Skip-AI-Crawler-Tracking'
