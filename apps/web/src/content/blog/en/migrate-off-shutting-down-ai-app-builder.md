@@ -82,7 +82,7 @@ Each builder's guide lists its exact export path. Keep the zip somewhere safe an
 2. Serve the built front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). For Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move the API routes or backend functions into a Worker. Add secrets in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. Upload exported files and assets to storage you control (for example [R2](https://developers.cloudflare.com/r2/)) and update their URLs in the app before the old host closes. When you take the final export, upload and reconcile those assets before you restore the database, so imported rows reference files that already exist. Files uploaded after your first export are only in the final export, so reconcile both copies.
-5. Restore production data from the **final** export zip only after step 4 is done for that same export. Use the builder's production dump, not a development or test dump. For Anything migrate exports, load `database/production.sql` from the unzip folder with `psql "$DATABASE_URL" -f database/production.sql` (not `database/development.sql`). If the database lived on the builder's servers, restore to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export, so no data written after the first export is lost. If your app is on Anything and has no read-only mode, you cannot add one after the editor turns off on December 11, so take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until assets and `database/production.sql` from that export are restored, since your domain already points at it and a restore would overwrite newer writes. After the restore finishes, allow writes on the new app.
+5. Restore production data from the **final** export zip only after step 4 is done for that same export. Use the builder's production dump, not a development or test dump. Create a new **empty** Postgres database (or drop and recreate the target) before import. Keep the new app **read-only** (disable writes in the Worker, maintenance mode, or equivalent) until restore succeeds. For Anything migrate exports, run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/production.sql` from the unzip folder (not `database/development.sql`). Only after `psql` exits 0, enable writes on the new app. If the database lived on the builder's servers, restore to a Postgres host you control first, because the builder's database goes away with the shutdown. Then connect through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), or import the data into [D1](https://developers.cloudflare.com/d1/) if you want everything on Cloudflare. Right before you point the domain at the new app, stop writes on the old app (or put it in read-only or maintenance mode) and take a final export, so no data written after the first export is lost. If your app is on Anything and has no read-only mode, you cannot add one after the editor turns off on December 11, so take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until assets and `database/production.sql` from that export are restored, since your domain already points at it and a restore would overwrite newer writes.
 6. Point your domain at Cloudflare and check the site before the old host goes offline.
 
 The mobile app calls this API by its full URL (for example `https://api.yourapp.com`), not a relative path. Browsers and Capacitor send the app's own origin on API requests, not the API hostname. In your API CORS settings, allow your Capacitor WebView origins, such as `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if you still serve a browser version. Respond to OPTIONS preflight for those origins so the app can read API responses. If your web app signs users in with cookies, calling the API at its full URL makes those requests cross-origin, and `fetch` does not send cookies on cross-origin requests by default. Where cookies still work in the browser, send them with `credentials: 'include'`, set the session cookie to `SameSite=None; Secure`, and return `Access-Control-Allow-Credentials: true` with the exact app origin, since credentialed CORS cannot use `*`. For the Capacitor app, especially on iOS, WKWebView often blocks cross-site session cookies even with those settings; sign in with a token the app stores and sends in the `Authorization` header instead, as in our [Better Auth in Capacitor](/blog/how-to-use-better-auth-in-capacitor-apps/) guide. If you keep cookie auth for the API after moving to `SameSite=None`, add CSRF protection on state-changing routes (including cookie-authenticated form POSTs). CORS origin checks alone do not stop a hostile site from submitting those requests with the user's cookie.
@@ -107,7 +107,15 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below. Never put signing secrets in a chat.
-3. Ask the assistant to run `npm install`, the mobile build (`npm run build`, or the separate mobile static build if the app has server routes), and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, pull the latest GitHub changes into the converted project directory, run `npm install`, then the mobile build (`npm run build`, or the separate mobile static build if the app has server routes) and `npx cap sync` so the native projects have the latest web files, then request the builds:
+3. Ask the assistant to run `npm install`, the mobile build (`npm run build`, or the separate mobile static build if the app has server routes), and `npx cap sync` in a new cloud terminal session after it restores your pushed code with `capgo_terminal_git_pull`, then request iOS and Android builds. If the mobile build needs build-time values, commit only public ones (such as the API URL or a publishable key) in a config file so a fresh session has them. Server secrets stay in Cloudflare and never go into the mobile bundle. The terminal wipes its disk when the session ends, so do not reuse output from Step 4. To build from your computer instead, `cd` into the converted project directory, require a clean tree, record the commit and public build env, then build and sync:
+
+```bash
+cd <path-to-cloned-repo>
+git status --porcelain | grep -q . && { echo "working tree not clean; commit or stash before store build"; exit 1; }
+git rev-parse HEAD
+```
+
+Save that SHA as `<store-build-commit>` for Step 6. Write down every `NEXT_PUBLIC_*` you pass to the mobile build (for example `NEXT_PUBLIC_API_URL=https://api.yourapp.com`) and use the same names and values in the Step 6 baseline upload. Pull the latest changes only if the tree stays clean, then run `npm install`, the mobile build (`npm run build`, or the separate mobile static build if the app has server routes), and `npx cap sync`, then request the builds:
 
 ```bash
 npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
@@ -118,68 +126,81 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, each upload block is one `sh -c 'set -e; ...'` that clones into `WORKDIR=$(mktemp -d)`, removes only that directory on exit with `trap`, and never builds from your everyday working tree. The baseline block authenticates (run `login` only when `CAPGO_TOKEN` is unset), sets the production channel to the `metadata` strategy, checks out the store binary commit, runs `npm install`, then MOBILE_BUILD with public build-time env matching the store binary (for example `NEXT_PUBLIC_*`), then upload with `--min-update-version`. Each later OTA block authenticates the same way, then uses `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](/docs/ai/cloud-terminal/#public-api)). Step 1 always clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok` and touches its marker; run `login` inside step 1 only when `CAPGO_TOKEN` is unset in that shell. Later steps use `[ -f <previous marker> ] || exit 1` and end with `&& touch` their marker. Each cloud command starts a fresh shell, so environment variables do not carry between steps: repeat literals, branch names, commit SHAs, and `NEXT_PUBLIC_*` assignments inside every step that needs them.
+Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, run **each** `sh -c` block below in order (do not merge baseline or OTA into one script). Baseline and OTA each use separate blocks for Capgo CLI auth, then clone, install, build, and upload, matching the numbered cloud steps and the 120 second limit per `capgo_terminal_run_command`. Each clone uses `WORKDIR=$(mktemp -d)` with `trap` cleanup and never builds from your everyday working tree. The baseline blocks authenticate (run `login` only when `CAPGO_TOKEN` is unset), set the production channel to the `metadata` strategy, check out the Step 5 `<store-build-commit>`, run `npm install`, then MOBILE_BUILD with the same `NEXT_PUBLIC_*` values you recorded in Step 5, then upload with `--min-update-version`. Each later OTA block authenticates the same way, then uses `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](/docs/ai/cloud-terminal/#public-api)). Step 1 always clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok` and touches its marker; run `login` inside step 1 only when `CAPGO_TOKEN` is unset in that shell. Later steps use `[ -f <previous marker> ] || exit 1`, use `{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1` before Capgo CLI calls when needed, append `|| exit 1` to each command in the step, then `touch` the marker only when that step body succeeded. Each cloud command starts a fresh shell, so environment variables do not carry between steps: repeat literals, branch names, commit SHAs, and `NEXT_PUBLIC_*` assignments inside every step that needs them.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
 ```bash
 # Once: production channel
 sh -c 'set -e
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
-npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default || exit 1
 '
 
 # Once: first bundle after store binaries are live (native baseline; semver users installed, often package.json version)
 # Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
-# Store build commit: the git SHA or release tag you used when you built the iOS/Android binary (CI log, git tag, or local cap sync commit).
-# Cloud terminal baseline: one step per capgo_terminal_run_command unless noted. Working tree: /workspace/project (from capgo_terminal_git_pull). In step 6 assign MOBILE_BUILD with semicolons inside the same sh -c; never MOBILE_BUILD="..." sh -c "$MOBILE_BUILD". Replace <webDir> with capacitor.config webDir.
-# 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && touch /tmp/capgo-baseline-step1.ok'
-# 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || { echo "baseline cloud step 1 failed"; exit 1; }; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata && touch /tmp/capgo-baseline-step2.ok'
+# Store build commit: the git SHA from Step 5 (git rev-parse HEAD on a clean tree).
+# Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Working tree: /workspace/project (from capgo_terminal_git_pull). In step 6 assign MOBILE_BUILD with semicolons inside the same sh -c; never MOBILE_BUILD="..." sh -c "$MOBILE_BUILD". Replace <webDir> with capacitor.config webDir.
+# 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-baseline-step1.ok'
+# 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1; touch /tmp/capgo-baseline-step2.ok'
 # 3. capgo_terminal_git_pull with app_id only (no branch argument). Stop if it does not succeed.
-# 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || { echo "baseline cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <store-build-commit> && touch /tmp/capgo-baseline-step3.ok'
-# 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || { echo "baseline cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-baseline-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || { echo "baseline cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-baseline-step5.ok'
-# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || { echo "baseline cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> && touch /tmp/capgo-baseline-step6.ok'
+# 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <store-build-commit> || exit 1; touch /tmp/capgo-baseline-step3.ok'
+# 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-baseline-step4.ok'
+# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A <webDir>)" ] || exit 1; touch /tmp/capgo-baseline-step5.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> || exit 1; touch /tmp/capgo-baseline-step6.ok'
+
+# Local baseline block 1: Capgo channel metadata
 sh -c 'set -e
-WORKDIR=$(mktemp -d)
-trap "rm -rf \"$WORKDIR\"" EXIT
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
-npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
-git clone <repo-url> "$WORKDIR"
-cd "$WORKDIR"
-git checkout <store-build-commit>
-MOBILE_BUILD="npm run build"
-[ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
-npm install
-NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD"
-[ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1
 '
 
-# Each later OTA update. Skip until the baseline block above succeeded.
-# Cloud terminal OTA: same gating pattern. Markers: /tmp/capgo-ota-step*.ok. Push <deployment-branch> to GitHub before step 3 so pull has the commit you want. Cloud OTA step 2 runs login (or CAPGO_TOKEN) before channel currentBundle in one sh -c.
-# 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && touch /tmp/capgo-ota-step1.ok'
-# 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || { echo "ota cloud step 1 failed"; exit 1; }; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet && touch /tmp/capgo-ota-step2.ok'
-# 3. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
-# 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || { echo "ota cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <deployment-branch> && touch /tmp/capgo-ota-step3.ok'
-# 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || { echo "ota cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-ota-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || { echo "ota cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_API_URL=<production-api-url> NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-ota-step5.ok'
-# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || { echo "ota cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version && touch /tmp/capgo-ota-step6.ok'
+# Local baseline block 2: clone, install, build, upload
 sh -c 'set -e
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
-# Capgo CLI: login (or CAPGO_TOKEN) must run before channel currentBundle.
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
-npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet &&
-git clone --branch <deployment-branch> <repo-url> "$WORKDIR"
-cd "$WORKDIR"
+git clone <repo-url> "$WORKDIR" || exit 1
+cd "$WORKDIR" || exit 1
+git checkout <store-build-commit> || exit 1
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
-npm install
-NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD"
+npm install || exit 1
+NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> || exit 1
+'
+
+# Each later OTA update. Skip until the baseline blocks above succeeded.
+# Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3.
+# 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-ota-step1.ok'
+# 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet || exit 1; touch /tmp/capgo-ota-step2.ok'
+# 3. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
+# 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <deployment-branch> || exit 1; touch /tmp/capgo-ota-step3.ok'
+# 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-ota-step4.ok'
+# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<production-api-url> NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A <webDir>)" ] || exit 1; touch /tmp/capgo-ota-step5.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1; touch /tmp/capgo-ota-step6.ok'
+
+# Local OTA block 1: Capgo CLI auth, then currentBundle (login must succeed first)
+sh -c 'set -e
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet || exit 1
+'
+
+# Local OTA block 2: clone, install, build, upload
+sh -c 'set -e
+WORKDIR=$(mktemp -d)
+trap "rm -rf \"$WORKDIR\"" EXIT
+git clone --branch <deployment-branch> <repo-url> "$WORKDIR" || exit 1
+cd "$WORKDIR" || exit 1
+MOBILE_BUILD="npm run build"
+[ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
+npm install || exit 1
+NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD" || exit 1
+[ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1
 '
 ```
 
