@@ -5692,6 +5692,7 @@ export const __translationWorkerTest = {
   eligibilityAwareSourceHash,
   sitemapLocs,
   TRANSLATION_MEMORY_VERSION,
+  TRANSLATION_RENDER_VERSION,
   aiRequestOptions,
   parseKeyedTranslations,
   protectTranslationTokens,
