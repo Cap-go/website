@@ -74,6 +74,7 @@ framworks = "framworks"  # Legacy copy key kept for runtime compatibility
 youre = "youre"  # Legacy copy key kept for runtime compatibility
 Entreprise = "Entreprise"  # French nav label used in translation-worker regression tests
 Blogue = "Blogue"  # French nav label used in translation-worker regression tests
+Garantie = "Garantie"  # German word cited in translation style guide (banned refund copy)
 
 # OpenSSL command flags
 passin = "passin"  # OpenSSL password input flag
