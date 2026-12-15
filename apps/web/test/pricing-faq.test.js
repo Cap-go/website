@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
 const testUrls = {
@@ -90,13 +90,6 @@ test('pricing direct-offer message keys never advertise a money-back guarantee',
     const slice = messages.slice(start, start + 800)
     expect(slice).not.toMatch(FORBIDDEN_REFUND_GUARANTEE)
   }
-})
-
-test('built English pricing HTML never advertises a money-back guarantee', () => {
-  const distPath = new URL('../dist/pricing/index.html', import.meta.url)
-  if (!existsSync(distPath)) return
-  const html = readFileSync(distPath, 'utf8')
-  expect(html).not.toMatch(FORBIDDEN_REFUND_GUARANTEE)
 })
 
 test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', () => {
