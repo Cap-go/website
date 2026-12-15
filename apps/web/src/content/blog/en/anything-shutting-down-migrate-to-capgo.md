@@ -135,14 +135,14 @@ If your Anything app is already in the App Store, check whether you can publish 
 
 ## Step 6: Push fixes with Capgo live updates
 
-Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, each upload block is one `sh -c 'set -e; ...'` that clones into `WORKDIR=$(mktemp -d)`, removes only that directory on exit with `trap`, and never builds from your everyday working tree. The baseline block starts with `login`, sets the production channel to the `metadata` strategy, checks out the store binary commit, runs `npm install`, then MOBILE_BUILD with public build-time env matching the store binary (for example `NEXT_PUBLIC_*`), then upload with `--min-update-version`. Each later OTA block uses `login`, `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](https://capgo.app/docs/ai/cloud-terminal/#public-api)). Step 1 clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok`; later steps use `[ -f <previous marker> ] || exit 1` and end with `&& touch` their marker. Skip `login` when `CAPGO_TOKEN` is set.
+Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, each upload block is one `sh -c 'set -e; ...'` that clones into `WORKDIR=$(mktemp -d)`, removes only that directory on exit with `trap`, and never builds from your everyday working tree. The baseline block authenticates (run `login` only when `CAPGO_TOKEN` is unset), sets the production channel to the `metadata` strategy, checks out the store binary commit, runs `npm install`, then MOBILE_BUILD with public build-time env matching the store binary (for example `NEXT_PUBLIC_*`), then upload with `--min-update-version`. Each later OTA block authenticates the same way, then uses `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](https://capgo.app/docs/ai/cloud-terminal/#public-api)). Step 1 always clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok` and touches its marker; run `login` inside step 1 only when `CAPGO_TOKEN` is unset in that shell. Later steps use `[ -f <previous marker> ] || exit 1` and end with `&& touch` their marker. Each cloud command starts a fresh shell, so environment variables do not carry between steps: repeat literals, branch names, commit SHAs, and `NEXT_PUBLIC_*` assignments inside every step that needs them.
 
 Once the app is live, web changes ship without a new review:
 
 ```bash
 # Once: production channel
 sh -c 'set -e
-npx @capgo/cli@latest login
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 '
 
@@ -151,18 +151,17 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 # If it has server routes, use the separate mobile static build command that writes webDir.
 # Store build commit: the git SHA or release tag you used when you built the iOS/Android binary (CI log, git tag, or local cap sync commit).
 # Cloud terminal baseline: one step per capgo_terminal_run_command unless noted. Working tree: /workspace/project (from capgo_terminal_git_pull).
-# 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; npx @capgo/cli@latest login && touch /tmp/capgo-baseline-step1.ok'
-# 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || { echo "baseline cloud step 1 failed"; exit 1; }; npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata && touch /tmp/capgo-baseline-step2.ok'
+# 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && touch /tmp/capgo-baseline-step1.ok'
+# 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || { echo "baseline cloud step 1 failed"; exit 1; }; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata && touch /tmp/capgo-baseline-step2.ok'
 # 3. capgo_terminal_git_pull with app_id only (no branch argument). Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || { echo "baseline cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <store-build-commit> && touch /tmp/capgo-baseline-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || { echo "baseline cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-baseline-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || { echo "baseline cloud step 4 failed"; exit 1; }; cd /workspace/project && MOBILE_BUILD="npm run build" && [ -n "$MOBILE_BUILD" ] || exit 1; sh -c "$MOBILE_BUILD" && touch /tmp/capgo-baseline-step5.ok' (export NEXT_PUBLIC_* to match the store binary)
-# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || { echo "baseline cloud step 5 failed"; exit 1; }; cd /workspace/project && npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> && touch /tmp/capgo-baseline-step6.ok'
-# Confirm NEXT_PUBLIC_* and other build-time env values match the store binary build before step 6.
+# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || { echo "baseline cloud step 4 failed"; exit 1; }; cd /workspace/project && NEXT_PUBLIC_<name>=<store-binary-value> MOBILE_BUILD="npm run build" sh -c "$MOBILE_BUILD" && touch /tmp/capgo-baseline-step5.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || { echo "baseline cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> && touch /tmp/capgo-baseline-step6.ok'
 sh -c 'set -e
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
-npx @capgo/cli@latest login
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
 git clone <repo-url> "$WORKDIR"
 cd "$WORKDIR"
@@ -176,18 +175,17 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-updat
 
 # Each later OTA update. Skip until the baseline block above succeeded.
 # Cloud terminal OTA: same gating pattern. Markers: /tmp/capgo-ota-step*.ok. Push <deployment-branch> to GitHub before step 3 so pull has the commit you want.
-# 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; npx @capgo/cli@latest login && touch /tmp/capgo-ota-step1.ok'
-# 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || { echo "ota cloud step 1 failed"; exit 1; }; npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet && touch /tmp/capgo-ota-step2.ok'
+# 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && touch /tmp/capgo-ota-step1.ok'
+# 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || { echo "ota cloud step 1 failed"; exit 1; }; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet && touch /tmp/capgo-ota-step2.ok'
 # 3. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || { echo "ota cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <deployment-branch> && touch /tmp/capgo-ota-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || { echo "ota cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-ota-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || { echo "ota cloud step 4 failed"; exit 1; }; cd /workspace/project && MOBILE_BUILD="npm run build" && [ -n "$MOBILE_BUILD" ] || exit 1; sh -c "$MOBILE_BUILD" && touch /tmp/capgo-ota-step5.ok' (export NEXT_PUBLIC_* for production)
-# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || { echo "ota cloud step 5 failed"; exit 1; }; cd /workspace/project && npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version && touch /tmp/capgo-ota-step6.ok'
-# Confirm NEXT_PUBLIC_* and other build-time env values match production before MOBILE_BUILD runs.
+# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || { echo "ota cloud step 4 failed"; exit 1; }; cd /workspace/project && NEXT_PUBLIC_<name>=<production-value> MOBILE_BUILD="npm run build" sh -c "$MOBILE_BUILD" && touch /tmp/capgo-ota-step5.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || { echo "ota cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version && touch /tmp/capgo-ota-step6.ok'
 sh -c 'set -e
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
-npx @capgo/cli@latest login
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
 npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
 git clone --branch <deployment-branch> <repo-url> "$WORKDIR"
 cd "$WORKDIR"
