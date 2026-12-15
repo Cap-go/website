@@ -112,46 +112,56 @@ The terminal deletes its files when the session ends, so the assistant pushes to
 
 1. Use your Apple Developer and Google Play developer accounts.
 2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below.
-3. **Cloud terminal store build.** Open a new session, run `capgo_terminal_git_pull` (`app_id` only), then each numbered `capgo_terminal_run_command` below in order. Step 4 prints `STORE_BUILD_COMMIT` and every `NEXT_PUBLIC_*` you will use in step 6. Copy that output somewhere durable (password manager, issue, CI note) before the session ends; Step 6 baseline upload needs the same commit and values. Do not pull, checkout, or edit files in `/workspace/project` after step 4 until the mobile build in step 6 finishes. If the mobile build needs public build-time values, commit only `NEXT_PUBLIC_*` style values in git (API URL, publishable keys), never server secrets. The terminal wipes its disk when the session ends.
+3. **Cloud terminal store build.** Push `<deployment-branch>` to GitHub, open a new session, then run each step below. **Remote sync** uses `capgo_terminal_git_pull` (`app_id` only) only: it runs as root git with Capgo's saved token. Never run `git fetch`, `git pull`, or `git clone` over the network inside `capgo_terminal_run_command`. After a pull, only local git commands (`git checkout` of a ref already in the workspace, `git status`, `git rev-parse`) may run in the shell. If `git checkout <deployment-branch>` fails, push the branch, run `capgo_terminal_git_pull` again, then retry checkout. Step 4 prints `STORE_BUILD_COMMIT` and every `NEXT_PUBLIC_*` you will use in step 6 and in the mobile build. Copy that output somewhere durable before the session ends. Pass `NEXT_PUBLIC_*` inline on the build command only (not `.env.local` or other gitignored files). `build request` must run from `/workspace/project` after a successful `cap sync` there (it zips that checkout). The terminal wipes its disk when the session ends.
 
 ```bash
 # Step 5 cloud store build. One capgo_terminal_run_command per numbered sh -c (120s limit). Working tree: /workspace/project.
-# 1. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
-# 2. sh -c 'set -e; rm -f /tmp/capgo-store-step*.ok; cd /workspace/project || exit 1; git fetch origin || exit 1; git checkout <deployment-branch> || exit 1; git pull --ff-only origin <deployment-branch> || exit 1; touch /tmp/capgo-store-step1.ok'
+# 1. capgo_terminal_git_pull with app_id only. Stop if it does not succeed. Repeat before step 2 when you need newer GitHub commits.
+# 2. sh -c 'set -e; rm -f /tmp/capgo-store-step*.ok; cd /workspace/project || exit 1; git checkout <deployment-branch> || exit 1; touch /tmp/capgo-store-step1.ok'
 # 3. sh -c 'set -e; [ -f /tmp/capgo-store-step1.ok ] || exit 1; cd /workspace/project || exit 1; git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }; touch /tmp/capgo-store-step2.ok'
 # 4. sh -c 'set -e; [ -f /tmp/capgo-store-step2.ok ] || exit 1; cd /workspace/project || exit 1; echo "STORE_BUILD_COMMIT=$(git rev-parse HEAD)"; echo "NEXT_PUBLIC_API_URL=<store-binary-api-url>"; echo "NEXT_PUBLIC_<name>=<store-binary-value>"; touch /tmp/capgo-store-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-store-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-store-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-store-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="<your mobile static build command>"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1; touch /tmp/capgo-store-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-store-step5.ok ] || exit 1; cd /workspace/project || exit 1; npx cap sync || exit 1; touch /tmp/capgo-store-step6.ok'
+# 8. sh -c 'set -e; [ -f /tmp/capgo-store-step6.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios || exit 1; touch /tmp/capgo-store-step7.ok'
+# 9. sh -c 'set -e; [ -f /tmp/capgo-store-step7.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android || exit 1; touch /tmp/capgo-store-step8.ok'
 ```
 
-Set `MOBILE_BUILD` in step 6 to the mobile static build command from Step 4. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6, then request the builds from your computer.
+Set `MOBILE_BUILD` in cloud step 6 to the mobile static build command from Step 4. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6.
 
-4. **Local store build (alternative to item 3).** `cd` into the converted project directory, sync to the final source, require a clean tree, record the commit and public build env, then install, build, and sync without changing the tree in between:
+4. **Local store build (alternative to item 3).** Use a fresh temp clone so gitignored files (such as `.env.local`) cannot leak `NEXT_PUBLIC_*` into the build. Block 1 syncs and records the commit. Block 2 clones again at `<store-build-commit>`, installs, builds with inline `NEXT_PUBLIC_*`, runs `cap sync`, then `build request` from that same directory.
 
 ```bash
-cd <path-to-cloned-repo>
-git fetch origin
-git checkout <deployment-branch>
+# Local store build block 1: sync branch and record commit
+sh -c 'set -e
+SYNC_WORKDIR=$(mktemp -d)
+trap "rm -rf \"$SYNC_WORKDIR\"" EXIT
+git clone <repo-url> "$SYNC_WORKDIR" || exit 1
+cd "$SYNC_WORKDIR" || exit 1
+git checkout <deployment-branch> || exit 1
 git pull --ff-only origin <deployment-branch> || exit 1
-git status --porcelain | grep -q . && { echo "working tree not clean; commit or stash before store build"; exit 1; }
+git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
 git rev-parse HEAD
+'
+
+# Local store build block 2: fresh clone at store-build commit, build, sync, request (same WORKDIR)
+sh -c 'set -e
+WORKDIR=$(mktemp -d)
+trap "rm -rf \"$WORKDIR\"" EXIT
+git clone <repo-url> "$WORKDIR" || exit 1
+cd "$WORKDIR" || exit 1
+git checkout <store-build-commit> || exit 1
+git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
+npm install || exit 1
+NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "<your mobile static build command>" || exit 1
+npx cap sync || exit 1
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios || exit 1
+npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android || exit 1
+'
 ```
 
-Save that SHA as `<store-build-commit>` for Step 6. Write down every `NEXT_PUBLIC_*` you will pass to the mobile static build in the next commands (for example `NEXT_PUBLIC_API_URL=https://api.yourapp.com`) and use the same names and values in the Step 6 baseline upload. Do not pull, checkout, or edit files after `git rev-parse HEAD`. Run install, build, and sync immediately:
-
-```bash
-npm install
-NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "<your mobile static build command>"
-npx cap sync
-```
-
-After either the cloud or local path above, request the builds from your computer:
-
-```bash
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios
-npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android
-```
+Save block 1 `git rev-parse HEAD` as `<store-build-commit>` for Step 6. Use the same `NEXT_PUBLIC_*` names and values in block 2 and in the Step 6 baseline upload.
 
 Apple rejects apps that are only a website in a frame (guideline 4.2). See [how to put a web app on the App Store](/blog/how-to-put-a-web-app-on-the-app-store/).
 
