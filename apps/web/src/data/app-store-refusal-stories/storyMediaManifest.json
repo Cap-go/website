@@ -501,5 +501,19 @@
     "height": 658
   },
   "ten-year-developer-first-4-3-a-spam-game-stuck-in-extended-review-call-with-app-review": null,
-  "google-play-badge-hidden-at-runtime-but-baked-into-469-static-html-pages": null
+  "google-play-badge-hidden-at-runtime-but-baked-into-469-static-html-pages": null,
+  "sign-in-before-membership-purchase-passed-three-reviews-rejected-on-the-fourth": {
+    "src": "/app-store-refusal-horror-story/screenshots/sign-in-before-membership-purchase-passed-three-reviews-rejected-on-the-fourth.webp",
+    "alt": "Redacted iPhone screenshot of an in-app sheet, in Chinese, asking the user to sign in with Apple before activating a membership",
+    "width": 480,
+    "height": 1043
+  },
+  "accountability-app-optional-money-stakes-rejected-3-2-2-business-model": {
+    "src": "/app-store-refusal-horror-story/screenshots/accountability-app-optional-money-stakes-rejected-3-2-2-business-model.webp",
+    "alt": "App Store Connect submission page showing iOS App 1.0 rejected under 3.2.2 Business, Other Business Model Issues, Unacceptable, with the app icon covered",
+    "width": 1859,
+    "height": 563
+  },
+  "rejected-after-three-weeks-because-reviewer-could-not-find-delete-account-button": null,
+  "expedited-review-granted-but-still-waiting-for-review-ten-days-after-submission": null
 }
