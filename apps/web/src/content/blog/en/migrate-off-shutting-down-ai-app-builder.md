@@ -93,9 +93,9 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux work
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
-3. Under that app's **Builds > Credentials**, save your GitHub repository and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
+3. Under that app's **Builds > Credentials**, save your GitHub repository, the branch Capgo should sync (use this exact name as `<deployment-branch>` everywhere in this guide), and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
-5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output. In the mobile build, call the API at https://api.yourapp.com for every request, including relative paths such as /api/. Add Capacitor and the Capgo updater, call CapacitorUpdater.notifyAppReady() on every successful launch early in app startup, and push the changes back." Replace `https://api.yourapp.com` with your deployed API URL before you send it.
+5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output. In the mobile build, call the API at https://api.yourapp.com for every request, including relative paths such as /api/. Add Capacitor and the Capgo updater, call CapacitorUpdater.notifyAppReady() on every successful launch early in app startup. If ios/ or android/ is missing, run npx cap add ios and/or npx cap add android and commit those folders. Ensure package-lock.json is committed (run npm install once and commit the lockfile if missing), then push the changes back." Replace `https://api.yourapp.com` with your deployed API URL before you send it.
 
 If the assistant adds a separate mobile static build, use it wherever this guide says `npm run build` for the mobile app. The Cloudflare deployment keeps its own build.
 
@@ -107,22 +107,21 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below. Never put signing secrets in a chat.
-3. **Cloud terminal store build.** Push `<deployment-branch>` to GitHub, open a new session, then run each step below. **Remote sync** uses `capgo_terminal_git_pull` (`app_id` only) only: it runs as root git with Capgo's saved token. Never run `git fetch`, `git pull`, or `git clone` over the network inside `capgo_terminal_run_command`. After a pull, only local git commands (`git checkout` of a ref already in the workspace, `git status`, `git rev-parse`) may run in the shell. If `git checkout <deployment-branch>` fails, push the branch, run `capgo_terminal_git_pull` again, then retry checkout. Step 4 prints `STORE_BUILD_COMMIT` and every `NEXT_PUBLIC_*` you will use in step 6 and in the mobile build. Copy that output somewhere durable before the session ends. Pass `NEXT_PUBLIC_*` inline on the build command only (not `.env.local` or other gitignored files). `build request` must run from `/workspace/project` after a successful `cap sync` there (it zips that checkout). The terminal wipes its disk when the session ends.
+3. **Cloud terminal store build (web build and cap sync only).** Push `<deployment-branch>` to GitHub (same branch as **Builds > Credentials**), open a new session, then run each step below. **Remote sync** uses `capgo_terminal_git_pull` (`app_id` only) only: it runs as root git with Capgo's saved token and checks out `<deployment-branch>` into `/workspace/project`. Never run `git fetch`, `git pull`, or `git clone` over the network inside `capgo_terminal_run_command`. After a pull, only local git commands (`git checkout` of a ref already in the workspace, `git status`, `git rev-parse`) may run in the shell. In step 2, `git checkout <deployment-branch>` must use the same branch name Capgo just pulled. If checkout fails, push the branch, run `capgo_terminal_git_pull` again, then retry step 2. The repo must already contain a committed `package-lock.json` (from Step 4). Step 4 prints `STORE_BUILD_COMMIT` and every `NEXT_PUBLIC_*` you will use in step 6 and in the mobile build. Copy that output somewhere durable before the session ends. Pass `NEXT_PUBLIC_*` inline on the build command only (not `.env.local` or other gitignored files). `@capgo/cli build request` waits until the remote Mac build finishes; there is no no-wait flag, so it cannot finish inside the 120 second terminal limit. After step 7, commit `ios/`, `android/`, and any lockfile updates, run `capgo_terminal_git_push`, then use item 4 on your computer for both `build request` commands. The terminal wipes its disk when the session ends.
 
 ```bash
 # Step 5 cloud store build. One capgo_terminal_run_command per numbered sh -c (120s limit). Working tree: /workspace/project.
-# 1. capgo_terminal_git_pull with app_id only. Stop if it does not succeed. Repeat before step 2 when you need newer GitHub commits.
+# 1. capgo_terminal_git_pull with app_id only. Stop if it does not succeed. Repeat whenever you need newer GitHub commits on <deployment-branch>.
 # 2. sh -c 'set -e; rm -f /tmp/capgo-store-step*.ok; cd /workspace/project || exit 1; git checkout <deployment-branch> || exit 1; touch /tmp/capgo-store-step1.ok'
-# 3. sh -c 'set -e; [ -f /tmp/capgo-store-step1.ok ] || exit 1; cd /workspace/project || exit 1; git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }; touch /tmp/capgo-store-step2.ok'
+# 3. sh -c 'set -e; [ -f /tmp/capgo-store-step1.ok ] || exit 1; cd /workspace/project || exit 1; git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }; test -f package-lock.json || { echo "commit package-lock.json before store build"; exit 1; }; touch /tmp/capgo-store-step2.ok'
 # 4. sh -c 'set -e; [ -f /tmp/capgo-store-step2.ok ] || exit 1; cd /workspace/project || exit 1; echo "STORE_BUILD_COMMIT=$(git rev-parse HEAD)"; echo "NEXT_PUBLIC_API_URL=<store-binary-api-url>"; echo "NEXT_PUBLIC_<name>=<store-binary-value>"; touch /tmp/capgo-store-step3.ok'
-# 5. sh -c 'set -e; [ -f /tmp/capgo-store-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-store-step4.ok'
+# 5. sh -c 'set -e; [ -f /tmp/capgo-store-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm ci || exit 1; touch /tmp/capgo-store-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-store-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1; touch /tmp/capgo-store-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-store-step5.ok ] || exit 1; cd /workspace/project || exit 1; npx cap sync || exit 1; touch /tmp/capgo-store-step6.ok'
-# 8. sh -c 'set -e; [ -f /tmp/capgo-store-step6.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest build request com.yourcompany.yourapp --platform ios || exit 1; touch /tmp/capgo-store-step7.ok'
-# 9. sh -c 'set -e; [ -f /tmp/capgo-store-step7.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest build request com.yourcompany.yourapp --platform android || exit 1; touch /tmp/capgo-store-step8.ok'
+# 8. capgo_terminal_git_push with app_id only after committing cap sync outputs. Stop if it does not succeed. Re-run git rev-parse on <deployment-branch> if the push added a commit; update <store-build-commit> before item 4 build request.
 ```
 
-If the app has server routes, set `MOBILE_BUILD` in cloud step 6 to the separate mobile static build command that writes `webDir`, not `npm run build`. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6.
+If the app has server routes, set `MOBILE_BUILD` in cloud step 6 to the separate mobile static build command that writes `webDir`, not `npm run build`. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6 (refresh the SHA after step 8 if you committed cap sync changes).
 
 4. **Local store build (alternative to item 3).** Use a fresh temp clone so gitignored files (such as `.env.local`) cannot leak `NEXT_PUBLIC_*` into the build. Block 1 syncs and records the commit. Block 2 clones again at `<store-build-commit>`, installs, builds with inline `NEXT_PUBLIC_*`, runs `cap sync`, then `build request` from that same directory.
 
@@ -136,6 +135,7 @@ cd "$SYNC_WORKDIR" || exit 1
 git checkout <deployment-branch> || exit 1
 git pull --ff-only origin <deployment-branch> || exit 1
 git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
+test -f package-lock.json || { echo "commit package-lock.json before store build"; exit 1; }
 git rev-parse HEAD
 '
 
@@ -147,7 +147,8 @@ git clone <repo-url> "$WORKDIR" || exit 1
 cd "$WORKDIR" || exit 1
 git checkout <store-build-commit> || exit 1
 git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
-npm install || exit 1
+test -f package-lock.json || { echo "package-lock.json missing at store-build commit"; exit 1; }
+npm ci || exit 1
 NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "npm run build" || exit 1
 npx cap sync || exit 1
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
@@ -162,7 +163,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, run **each** `sh -c` block below in order (do not merge baseline or OTA into one script). Baseline and OTA each use separate blocks for Capgo CLI auth, then clone, install, build, and upload, matching the numbered cloud steps and the 120 second limit per `capgo_terminal_run_command`. Each clone uses `WORKDIR=$(mktemp -d)` with `trap` cleanup and never builds from your everyday working tree. The baseline blocks authenticate (run `login` only when `CAPGO_TOKEN` is unset), set the production channel to the `metadata` strategy, check out the Step 5 `<store-build-commit>`, run `npm install`, then MOBILE_BUILD with the same `NEXT_PUBLIC_*` values you recorded in Step 5, then upload with `--min-update-version`. Each later OTA block authenticates the same way, then uses `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](/docs/ai/cloud-terminal/#public-api)). Step 1 always clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok` and touches its marker; run `login` inside step 1 only when `CAPGO_TOKEN` is unset in that shell. Later steps use `[ -f <previous marker> ] || exit 1`, use `{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1` before Capgo CLI calls when needed, append `|| exit 1` to each command in the step, then `touch` the marker only when that step body succeeded. Each cloud command starts a fresh shell, so environment variables do not carry between steps: repeat literals, branch names, commit SHAs, and `NEXT_PUBLIC_*` assignments inside every step that needs them.
+Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, run **each** `sh -c` block below in order (do not merge baseline or OTA into one script). Baseline and OTA each use separate blocks for Capgo CLI auth, then clone, install, build, and upload, matching the numbered cloud steps and the 120 second limit per `capgo_terminal_run_command`. Each clone uses `WORKDIR=$(mktemp -d)` with `trap` cleanup and never builds from your everyday working tree. The baseline blocks authenticate (run `login` only when `CAPGO_TOKEN` is unset), set the production channel to the `metadata` strategy, check out the Step 5 `<store-build-commit>`, run `npm ci` from the committed lockfile, then MOBILE_BUILD with the same `NEXT_PUBLIC_*` values you recorded in Step 5, then upload with `--min-update-version`. Each later OTA block authenticates the same way, then uses `channel currentBundle`, a fresh clone of `<deployment-branch>`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), ask the assistant to run each numbered step only when the previous step exited 0 (or the MCP pull succeeded) and to stop with the error otherwise. Each `capgo_terminal_run_command` is one `sh -c` (120 second limit) under `/workspace/project` after `capgo_terminal_git_pull` (body `app_id` only; see [git pull endpoint](/docs/ai/cloud-terminal/#public-api)). Step 1 always clears `/tmp/capgo-baseline-step*.ok` or `/tmp/capgo-ota-step*.ok` and touches its marker; run `login` inside step 1 only when `CAPGO_TOKEN` is unset in that shell. Later steps use `[ -f <previous marker> ] || exit 1`, use `{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1` before Capgo CLI calls when needed, append `|| exit 1` to each command in the step, then `touch` the marker only when that step body succeeded. Each cloud command starts a fresh shell, so environment variables do not carry between steps: repeat literals, branch names, commit SHAs, and `NEXT_PUBLIC_*` assignments inside every step that needs them.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -180,9 +181,9 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default |
 # Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Working tree: /workspace/project (from capgo_terminal_git_pull). In step 6 assign MOBILE_BUILD with semicolons inside the same sh -c; never MOBILE_BUILD="..." sh -c "$MOBILE_BUILD". Replace <webDir> with capacitor.config webDir.
 # 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-baseline-step1.ok'
 # 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1; touch /tmp/capgo-baseline-step2.ok'
-# 3. capgo_terminal_git_pull with app_id only (no branch argument). Stop if it does not succeed.
+# 3. capgo_terminal_git_pull with app_id only. Syncs <deployment-branch>. Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <store-build-commit> || exit 1; touch /tmp/capgo-baseline-step3.ok'
-# 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-baseline-step4.ok'
+# 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || exit 1; cd /workspace/project || exit 1; test -f package-lock.json || exit 1; npm ci || exit 1; touch /tmp/capgo-baseline-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A <webDir>)" ] || exit 1; touch /tmp/capgo-baseline-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> || exit 1; touch /tmp/capgo-baseline-step6.ok'
 
@@ -201,7 +202,7 @@ cd "$WORKDIR" || exit 1
 git checkout <store-build-commit> || exit 1
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
-npm install || exit 1
+npm ci || exit 1
 NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
@@ -209,12 +210,12 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-updat
 '
 
 # Each later OTA update. Skip until the baseline blocks above succeeded.
-# Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3.
+# Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3. Step 3 pull and step 4 checkout use the same <deployment-branch>.
 # 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-ota-step1.ok'
 # 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet || exit 1; touch /tmp/capgo-ota-step2.ok'
-# 3. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
+# 3. capgo_terminal_git_pull with app_id only. Syncs <deployment-branch>. Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <deployment-branch> || exit 1; touch /tmp/capgo-ota-step3.ok'
-# 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm install || exit 1; touch /tmp/capgo-ota-step4.ok'
+# 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || exit 1; cd /workspace/project || exit 1; test -f package-lock.json || exit 1; npm ci || exit 1; touch /tmp/capgo-ota-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || exit 1; NEXT_PUBLIC_API_URL=<production-api-url> NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A <webDir>)" ] || exit 1; touch /tmp/capgo-ota-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1; touch /tmp/capgo-ota-step6.ok'
 
@@ -232,7 +233,7 @@ git clone --branch <deployment-branch> <repo-url> "$WORKDIR" || exit 1
 cd "$WORKDIR" || exit 1
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
-npm install || exit 1
+npm ci || exit 1
 NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
