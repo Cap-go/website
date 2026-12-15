@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Expedited review granted but status still Waiting for Review ten days after submit">
+  <title>Expedited review granted but status still Waiting for Review ten days after submit</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="40" width="96" height="48" rx="10" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <path d="M40 58 L52 70 L72 50" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="36" y="80" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">expedite OK</text>
+  <rect x="24" y="104" width="96" height="48" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="32" y="126" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Android</text>
+  <text x="32" y="140" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6" font-weight="600">2 days</text>
+  <rect x="140" y="32" width="164" height="136" rx="12" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="152" y="54" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7" font-weight="700">Waiting for Review</text>
+  <circle cx="248" cy="90" r="32" fill="none" stroke="#374151" stroke-width="3"/>
+  <path d="M248 58 V90 L268 102" fill="none" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="220" y="132" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6">10 days</text>
+  <rect x="152" y="138" width="140" height="12" rx="6" fill="#1F2937"/>
+  <rect x="152" y="138" width="36" height="12" rx="6" fill="#FBBF24" opacity="0.35"/>
+  <text x="152" y="161" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Dec 3 submit, Dec 13 still queue</text>
+  <path d="M120 64 H136" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <path d="M128 56 L136 64 L128 72" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+</svg>
