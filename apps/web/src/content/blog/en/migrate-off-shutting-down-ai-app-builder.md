@@ -118,13 +118,14 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands in a local clone of your GitHub repository. Run the snippet blocks in order: production channel setup, first baseline upload, then later OTA updates only after the baseline block succeeds. The baseline block starts with `login`, requires a clean working tree, runs `git fetch origin`, checks out the commit or tag you used for the store binary, then `npm install`, then the MOBILE_BUILD static build, then upload, so dependencies match that commit and uncommitted edits cannot leak into the bundle while `--min-update-version` uses the store binary semver. The later OTA block runs `channel currentBundle` first so a missing baseline stops the script, requires a clean working tree, then `git checkout main`, `git pull`, `login`, `npm install`, build, and upload so each update uses the latest code on GitHub without local edits. Each block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In a new cloud terminal, a fresh session has no project files. For the baseline, ask the assistant for `capgo_terminal_git_pull` to load the repo (do not run `git fetch origin` in cloud; the assistant pull supplies refs), then self-contained calls: clean working tree and `git checkout <store-build-commit>`, then `npm install`, then MOBILE_BUILD build, then upload with `--min-update-version` only. For each later OTA update, `capgo_terminal_git_pull`, then a clean-tree check, then `npm install`, build, and upload (skip `login` when the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends. Use `sh -c 'set -e; ...'` for channel setup locally.
+Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup, first baseline upload, then later OTA updates only after the baseline block succeeds. The baseline block starts with `login`, clones the repository into a fresh temporary directory, checks out the commit or tag you used for the store binary, runs `npm install`, then MOBILE_BUILD with the same public build-time environment the store binary used (for example `NEXT_PUBLIC_*`), then upload, so ignored files such as `.env.local` in an old working copy cannot change the bundle while `--min-update-version` uses the store binary semver. The later OTA block runs in your usual working clone: `login` first, then `channel currentBundle`, a clean working tree check, `git checkout <deployment-branch>` (for example `main` or `master`), `git pull`, `npm install`, build, and upload. Each block uses `sh -c 'set -e; ...'` so a failed command stops that block without closing your interactive shell. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In a new cloud terminal, a fresh session has no project files. For the baseline, ask the assistant for `capgo_terminal_git_pull` to load the repo (do not run `git fetch origin` in cloud; the assistant pull supplies refs), set public build-time env to match the store build, then self-contained calls: `git checkout <store-build-commit>`, `npm install`, MOBILE_BUILD build, upload with `--min-update-version` only. For each later OTA update, `capgo_terminal_git_pull`, `login` if needed, clean-tree check, `npm install`, build, and upload (skip `login` when the session sets `CAPGO_TOKEN`), because terminal files are deleted when a session ends. Use `sh -c 'set -e; ...'` for channel setup locally.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
 ```bash
 # Once: production channel
 sh -c 'set -e
+npx @capgo/cli@latest login
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
 '
@@ -133,11 +134,13 @@ npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-a
 # Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
 # Store build commit: the git SHA or release tag you used when you built the iOS/Android binary (CI log, git tag, or local cap sync commit).
-# cloud terminal baseline: capgo_terminal_git_pull, then sh -c clean+checkout <store-build-commit> | npm install | MOBILE_BUILD+guard+build | upload --min-update-version only
+# cloud terminal baseline: capgo_terminal_git_pull, set public build-time env to match store, checkout <store-build-commit>, npm install, MOBILE_BUILD+guard+build, upload --min-update-version only
+# Confirm NEXT_PUBLIC_* and other build-time env values match the store binary build before MOBILE_BUILD runs.
 sh -c 'set -e
 npx @capgo/cli@latest login
-git diff --quiet && git diff --cached --quiet || { echo "Commit or stash local changes first"; exit 1; }
-git fetch origin
+BASELINE_DIR=$(mktemp -d)
+git clone <repo-url> "$BASELINE_DIR"
+cd "$BASELINE_DIR"
 git checkout <store-build-commit>
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
@@ -149,11 +152,11 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-updat
 # Each later OTA update (local clone). Skip until the baseline block above succeeded.
 # cloud terminal each update: capgo_terminal_git_pull, then sh -c clean tree | npm install | MOBILE_BUILD+guard+build | upload with --fail-on-incompatible --auto-min-update-version
 sh -c 'set -e
+npx @capgo/cli@latest login
 npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
 git diff --quiet && git diff --cached --quiet || { echo "Commit or stash local changes first"; exit 1; }
-git checkout main
+git checkout <deployment-branch>
 git pull
-npx @capgo/cli@latest login
 npm install
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
@@ -162,7 +165,7 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-i
 '
 ```
 
-The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. Build the baseline from a clean tree at the same git commit as the store binary (`git fetch origin` in a local clone if you only have a SHA or tag), install dependencies after checkout, then set `--min-update-version` to that binary's semver so the metadata floor matches what users installed. Later OTA uploads need a clean tree too, then use `--fail-on-incompatible` and `--auto-min-update-version` on the `metadata` channel. Native changes, such as adding a plugin, still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
+The Capgo SDK in the app downloads the new bundle in the background and, by default, applies it the next time the app moves to the background. Use channels for staging and production. Build the baseline from a fresh clone at the store binary commit with matching public build-time env, then set `--min-update-version` to that binary's semver so the metadata floor matches what users installed. Later OTA uploads run from your working clone with a clean tree on `<deployment-branch>`, then use `--fail-on-incompatible` and `--auto-min-update-version` on the `metadata` channel. Native changes, such as adding a plugin, still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
 ## Checklist before your builder goes dark
 
