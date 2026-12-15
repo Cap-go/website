@@ -257,7 +257,7 @@ const TRANSLATION_JOB_LEASE_MS = 20 * 60 * 1000
 // Bump this when the prompt or style guides change, or a model swap should replace
 // existing translations, to translate everything again. A model swap alone does not
 // need a bump: stored segments stay, only new or edited copy uses the new model.
-const TRANSLATION_MEMORY_VERSION = '2026-12-15-pricing-refund-copy-v1'
+const TRANSLATION_MEMORY_VERSION = '2026-10-25-style-guides-v4'
 // Changes the source hash, preserving old pages while a queued refresh rebuilds
 // from memory. Only segments invalidated by placeholder/script guards need new AI calls.
 const TRANSLATION_RENDER_VERSION = '2026-12-15-pricing-refund-copy-v1'

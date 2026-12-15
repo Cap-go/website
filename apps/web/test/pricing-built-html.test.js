@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const FORBIDDEN_REFUND_GUARANTEE = /money-back guarantee|14-day guarantee|refund guarantee|geld-zurück-garantie/i
+const FORBIDDEN_REFUND_GUARANTEE =
+  /money-back guarantee|14-day guarantee|14-day satisfaction guarantee|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
 
 const distPath = join(import.meta.dir, '..', 'dist', 'pricing', 'index.html')
 

@@ -71,7 +71,8 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).not.toContain('`')
 })
 
-const FORBIDDEN_REFUND_GUARANTEE = /money-back guarantee|14-day guarantee|refund guarantee|geld-zurück-garantie/i
+const FORBIDDEN_REFUND_GUARANTEE =
+  /money-back guarantee|14-day guarantee|14-day satisfaction guarantee|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
 
 const PRICING_DIRECT_OFFER_MESSAGE_KEYS = [
   'plans_that_scale_with_your_business_direct',

@@ -182,7 +182,10 @@ assert(
 )
 const emptySuffixContext = __translationWorkerTest.resolveTranslationContexts(['1 build hour'])[0]
 assert(typeof emptySuffixContext === 'string' && emptySuffixContext.includes('native_build_builder_build_hour'), 'Empty placeholder suffix did not resolve build-hour context')
-assert(__translationWorkerTest.TRANSLATION_MEMORY_VERSION.includes('pricing-refund-copy-v1'), 'Memory version was not bumped for pricing refund copy refresh')
+assert(
+  __translationWorkerTest.TRANSLATION_MEMORY_VERSION === '2026-10-25-style-guides-v4',
+  'Pricing refund refresh must not bump translation memory site-wide',
+)
 assert(__translationWorkerTest.TRANSLATION_RENDER_VERSION?.includes('pricing-refund-copy-v1'), 'Render version was not bumped for pricing refund copy refresh')
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
