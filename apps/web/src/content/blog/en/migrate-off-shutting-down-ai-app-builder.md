@@ -95,7 +95,7 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a short-lived Linux work
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
 3. Under that app's **Builds > Credentials**, save your GitHub repository and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor. See [Connect your client](/docs/ai/mcp/#connect-your-client).
-5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output. In the mobile build, call the API at https://api.yourapp.com for every request, including relative paths such as /api/. Add Capacitor and the Capgo updater, and push the changes back." Replace `https://api.yourapp.com` with your deployed API URL before you send it.
+5. Ask the assistant, for example: "Start a Capgo cloud terminal for my app, pull my GitHub repository, keep the Cloudflare build as it is, add a separate static build for the Capacitor mobile app only if the app has server routes and point webDir at its output. In the mobile build, call the API at https://api.yourapp.com for every request, including relative paths such as /api/. Add Capacitor and the Capgo updater, call CapacitorUpdater.notifyAppReady() on every successful launch early in app startup, and push the changes back." Replace `https://api.yourapp.com` with your deployed API URL before you send it.
 
 If the assistant adds a separate mobile static build, use it wherever this guide says `npm run build` for the mobile app. The Cloudflare deployment keeps its own build.
 
@@ -118,7 +118,7 @@ Apple rejects apps that are only a website in a frame (guideline 4.2), so add na
 
 ## Step 6: Push updates with Capgo live updates
 
-Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. The baseline block starts with `login`, sets the production channel to the `metadata` strategy, clones into a fresh temporary directory, checks out the store binary commit, runs `npm install`, then MOBILE_BUILD with public build-time env matching the store binary (for example `NEXT_PUBLIC_*`), then upload with `--min-update-version`. Each later OTA block uses the same isolation: `login`, `channel currentBundle`, a fresh clone of `<deployment-branch>` (for example `main` or `master`), public build-time env matching production, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Neither upload block builds from your everyday working tree, so ignored files such as `.env.local` cannot change bundles. Each block uses `sh -c 'set -e; ...'` so a failed command stops before upload. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In a cloud terminal, run the same subshell blocks when `git clone` works from the session (skip `login` when `CAPGO_TOKEN` is set). If clone fails for credentials, ask the assistant for `capgo_terminal_git_pull` and repeat the same steps inside that checkout instead of using a dirty workspace tree.
+Run these commands from a machine that can reach GitHub and Capgo. Run the snippet blocks in order: production channel setup once, first baseline upload, then later OTA updates only after the baseline block succeeds. On your computer, each upload block is one `sh -c 'set -e; ...'` that uses `/tmp/capgo-baseline` or `/tmp/capgo-ota`, removes it on exit, and never builds from your everyday working tree. The baseline block starts with `login`, sets the production channel to the `metadata` strategy, clones into `/tmp/capgo-baseline`, checks out the store binary commit, runs `npm install`, then MOBILE_BUILD with public build-time env matching the store binary (for example `NEXT_PUBLIC_*`), then upload with `--min-update-version`. Each later OTA block uses `login`, `channel currentBundle`, a fresh clone of `<deployment-branch>` into `/tmp/capgo-ota`, production `NEXT_PUBLIC_*` values, `npm install`, build, then upload with `--fail-on-incompatible` and `--auto-min-update-version`. Do not run `channel add` on later updates, because rerunning it can clear the channel bundle if the upload fails. In the [cloud terminal](/docs/ai/cloud-terminal/), run the numbered `capgo_terminal_run_command` steps in the comments: one `sh -c` per call (120 second limit), always `cd /tmp/capgo-baseline` or `cd /tmp/capgo-ota` inside each command. Skip `login` when `CAPGO_TOKEN` is set.
 
 After the first store release, web changes do not need a new review. Build the web app and upload the bundle to a channel:
 
@@ -133,12 +133,20 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 # Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
 # Store build commit: the git SHA or release tag you used when you built the iOS/Android binary (CI log, git tag, or local cap sync commit).
-# cloud terminal: same subshell as below when git clone works; otherwise capgo_terminal_git_pull then the same steps in that tree (not your old workspace).
-# Confirm NEXT_PUBLIC_* and other build-time env values match the store binary build before MOBILE_BUILD runs.
+# Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Path: /tmp/capgo-baseline
+# 1. npx @capgo/cli@latest login
+# 2. npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
+# 3. sh -c 'set -e; rm -rf /tmp/capgo-baseline; git clone <repo-url> /tmp/capgo-baseline; cd /tmp/capgo-baseline && git checkout <store-build-commit>'
+# 4. sh -c 'set -e; cd /tmp/capgo-baseline && npm install'
+# 5. sh -c 'set -e; cd /tmp/capgo-baseline && MOBILE_BUILD="npm run build" && [ -n "$MOBILE_BUILD" ] || exit 1; sh -c "$MOBILE_BUILD"' (export NEXT_PUBLIC_* in this command to match the store binary)
+# 6. sh -c 'set -e; cd /tmp/capgo-baseline && npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>'
+# Confirm NEXT_PUBLIC_* and other build-time env values match the store binary build before step 5.
 sh -c 'set -e
+BASELINE_DIR=/tmp/capgo-baseline
+rm -rf "$BASELINE_DIR"
+trap "rm -rf \"$BASELINE_DIR\"" EXIT
 npx @capgo/cli@latest login
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
-BASELINE_DIR=$(mktemp -d)
 git clone <repo-url> "$BASELINE_DIR"
 cd "$BASELINE_DIR"
 git checkout <store-build-commit>
@@ -150,12 +158,20 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-updat
 '
 
 # Each later OTA update. Skip until the baseline block above succeeded.
+# Cloud terminal OTA: one capgo_terminal_run_command per step. Path: /tmp/capgo-ota
+# 1. npx @capgo/cli@latest login
+# 2. npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
+# 3. sh -c 'set -e; rm -rf /tmp/capgo-ota; git clone --branch <deployment-branch> <repo-url> /tmp/capgo-ota'
+# 4. sh -c 'set -e; cd /tmp/capgo-ota && npm install'
+# 5. sh -c 'set -e; cd /tmp/capgo-ota && MOBILE_BUILD="npm run build" && [ -n "$MOBILE_BUILD" ] || exit 1; sh -c "$MOBILE_BUILD"' (export NEXT_PUBLIC_* for production)
+# 6. sh -c 'set -e; cd /tmp/capgo-ota && npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version'
 # Confirm NEXT_PUBLIC_* and other build-time env values match production before MOBILE_BUILD runs.
-# export NEXT_PUBLIC_* here to match production (same values your live web app uses).
 sh -c 'set -e
+OTA_DIR=/tmp/capgo-ota
+rm -rf "$OTA_DIR"
+trap "rm -rf \"$OTA_DIR\"" EXIT
 npx @capgo/cli@latest login
 npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
-OTA_DIR=$(mktemp -d)
 git clone --branch <deployment-branch> <repo-url> "$OTA_DIR"
 cd "$OTA_DIR"
 MOBILE_BUILD="npm run build"
