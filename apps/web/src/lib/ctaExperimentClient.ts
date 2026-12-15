@@ -49,14 +49,7 @@ function persistCtaExposure(roundId: string, variantId: string): void {
 
 export function clearCtaExposure(): void {
   try {
-    const current = readExposedExperimentsMap()
-    if (!current.cta) return
-    delete current.cta
-    if (Object.keys(current).length === 0) {
-      window.localStorage?.removeItem(EXP_EXPOSED_STORAGE_KEY)
-    } else {
-      window.localStorage?.setItem(EXP_EXPOSED_STORAGE_KEY, JSON.stringify(current))
-    }
+    window.localStorage?.removeItem(EXP_EXPOSED_STORAGE_KEY)
   } catch {
     // Storage unavailable (private browsing / sandbox)
   }

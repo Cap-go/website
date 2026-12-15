@@ -94,7 +94,7 @@ function isHtmlDocumentResponse(request: Request, response: Response, env: CtaEx
 
 function visitorCookieHeader(visitorId: string, url: URL): string {
   const secure = url.protocol === 'https:' ? '; Secure' : ''
-  // Dedicated CTA bucketing cookie so it never collides with client-side capgo_exp_vid used by other experiments.
+  // Keep the CTA bucketing cookie independent of other experiments.
   return `${VISITOR_COOKIE_NAME}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_COOKIE_MAX_AGE}; SameSite=Lax; HttpOnly${secure}`
 }
 
