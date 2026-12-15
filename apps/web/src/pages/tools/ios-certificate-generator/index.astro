@@ -9,9 +9,6 @@ import ToolRelatedLinks from '@/components/tools/ToolRelatedLinks.astro'
 import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 import SignupCta from '@/components/SignupCta.astro'
-import m from '@/copy/messages'
-
-const registerHref = getRelativeLocaleUrl(Astro.locals.locale, 'register')
 
 const title = 'iOS Certificate Generator: CSR and .p12 Without a Mac'
 const description = 'Free iOS certificate generator. Create an Apple CSR and private key, then convert the .cer to .p12 in your browser. No Mac or Keychain Access needed.'
@@ -453,18 +450,6 @@ const benefits = [
                 </a>{' '}
                 in step 2.
               </div>
-              <div data-ios-tool-exp-card="csr" hidden class="mt-4 rounded-3xl border border-cyan-400/35 bg-cyan-400/10 p-6">
-                <p class="text-xs font-semibold tracking-[0.22em] text-cyan-300 uppercase">{m.tool_cloud_build_next_kicker({}, { locale: Astro.locals.locale })}</p>
-                <h3 class="mt-2 text-lg font-bold text-white">{m.tool_cloud_build_next_title({}, { locale: Astro.locals.locale })}</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-300">{m.tool_cloud_build_next_desc({}, { locale: Astro.locals.locale })}</p>
-                <a
-                  href={registerHref}
-                  data-ios-tool-exp-link="csr"
-                  class="mt-4 inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
-                >
-                  {m.tool_cloud_build_next_cta({}, { locale: Astro.locals.locale })}
-                </a>
-              </div>
             </div>
             <p id="ios-certificate-download-status" class="sr-only" aria-live="polite"></p>
           </div>
@@ -597,18 +582,6 @@ const benefits = [
                 >
                   Copy base64
                 </button>
-              </div>
-              <div data-ios-tool-exp-card="p12" hidden class="mt-6 rounded-3xl border border-cyan-400/35 bg-cyan-400/10 p-6">
-                <p class="text-xs font-semibold tracking-[0.22em] text-cyan-300 uppercase">{m.tool_cloud_build_next_kicker({}, { locale: Astro.locals.locale })}</p>
-                <h3 class="mt-2 text-lg font-bold text-white">{m.tool_cloud_build_next_title({}, { locale: Astro.locals.locale })}</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-300">{m.tool_cloud_build_next_desc({}, { locale: Astro.locals.locale })}</p>
-                <a
-                  href={registerHref}
-                  data-ios-tool-exp-link="p12"
-                  class="mt-4 inline-flex w-full items-center justify-center rounded-2xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none sm:w-auto"
-                >
-                  {m.tool_cloud_build_next_cta({}, { locale: Astro.locals.locale })}
-                </a>
               </div>
             </div>
           </div>
@@ -1039,24 +1012,4 @@ const benefits = [
       p12Copy.textContent = p12CopyOriginalLabel
     }, 1800)
   })
-</script>
-
-<script>
-  import { exposeConversionExperiment, REG_EXP_TOOLS_CTA } from '@/lib/conversionExperiments'
-
-  const cards = document.querySelectorAll<HTMLElement>('[data-ios-tool-exp-card]')
-  if (cards.length > 0 && document.documentElement.dataset.offer !== 'direct' && exposeConversionExperiment(REG_EXP_TOOLS_CTA) === 'treatment') {
-    cards.forEach((card) => {
-      card.hidden = false
-    })
-    document.querySelectorAll<HTMLElement>('[data-ios-tool-exp-link]').forEach((link) => {
-      link.addEventListener('click', () => {
-        try {
-          ;(window as any).posthog?.capture('tool_cloud_build_cta_clicked', {
-            location: link.dataset.iosToolExpLink || 'result_card',
-          })
-        } catch {}
-      })
-    })
-  }
 </script>

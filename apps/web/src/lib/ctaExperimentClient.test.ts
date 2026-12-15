@@ -40,7 +40,7 @@ describe('ctaExperimentClient', () => {
     }
     try {
       initCtaExperimentClient(false)
-      expect(JSON.parse(storage.getItem(EXP_EXPOSED_STORAGE_KEY)!)).toEqual({ r1: 'T' })
+      expect(storage.getItem(EXP_EXPOSED_STORAGE_KEY)).toBeNull()
     } finally {
       ;(globalThis as { window?: unknown }).window = prevWindow
       ;(globalThis as { document?: unknown }).document = prevDocument
