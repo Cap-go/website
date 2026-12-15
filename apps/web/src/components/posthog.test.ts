@@ -7,7 +7,7 @@ const posthogScript = () =>
     .split('<script is:inline>')[1]
     .split('</script>')[0]
 
-test('returning visitors lose the retired password label before queued signups and the first pageview', () => {
+test('returning visitors lose the retired registration labels before queued signups and the first pageview', () => {
   type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
     capture: (event: string, props?: Record<string, unknown>) => void
     _i: [string, { loaded: (client: typeof ph) => void }][]
@@ -22,9 +22,10 @@ test('returning visitors lose the retired password label before queued signups a
   })
   const stub = window.posthog
   stub.capture('user_signed_up')
-  const active = '$feature/reg_tools_cloud_build_cta'
+  const active = '$feature/unrelated'
   const properties: Record<string, unknown> = {
     [active]: 'control',
+    '$feature/reg_tools_cloud_build_cta': 'treatment',
     '$feature/reg_password_instant_assist': 'treatment',
     '$feature/cta_reg_experiment': 'v01',
     cta_exp_round: 'r1',
