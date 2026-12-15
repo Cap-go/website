@@ -99,10 +99,18 @@ By default the plugin resolves the orientation of a photo or video from the devi
 
 The option is available on `capture()` (Android, iOS and web) and on `startRecordVideo()` (Android and iOS, ignored on web where the browser handles orientation from the stream). When it is set, the orientation resolver and the `orientation` option are bypassed for that call only. Leave it out to keep the previous behavior.
 
+`rotation` and the `CaptureRotationDegrees` type ship in `@capgo/camera-preview` 9.1.0. On an older version, upgrade first:
+
+```bash
+bun add @capgo/camera-preview@^9.1.0
+bunx cap sync
+```
+
 ```typescript
 import { CameraPreview } from '@capgo/camera-preview';
 
-await CameraPreview.start({ position: 'rear', toBack: true });
+// enableVideoMode is required on Android for startRecordVideo(), photo capture keeps working.
+await CameraPreview.start({ position: 'rear', toBack: true, enableVideoMode: true });
 
 // Write a landscape photo even though the app UI is locked to portrait.
 const photo = await CameraPreview.capture({ quality: 90, rotation: 90 });
