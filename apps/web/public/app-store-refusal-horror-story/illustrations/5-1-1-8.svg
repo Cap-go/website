@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Reviewer could not find delete account button at bottom of settings after three week wait">
+  <title>Reviewer could not find delete account button at bottom of settings after three week wait</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <circle cx="44" cy="44" r="18" fill="#FBBF24" opacity="0.2"/>
+  <path d="M44 30 V44 L54 50" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <text x="28" y="70" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="600">3 wk</text>
+  <rect x="80" y="28" width="88" height="144" rx="12" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="92" y="48" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Settings</text>
+  <rect x="92" y="56" width="64" height="8" rx="4" fill="#1F2937"/>
+  <rect x="92" y="70" width="56" height="8" rx="4" fill="#1F2937" opacity="0.7"/>
+  <rect x="92" y="84" width="60" height="8" rx="4" fill="#1F2937" opacity="0.5"/>
+  <rect x="92" y="140" width="64" height="22" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="98" y="155" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5">Delete acct</text>
+  <circle cx="196" cy="100" r="28" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <circle cx="196" cy="100" r="14" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M224 128 L236 140" fill="none" stroke="#44BCFF" stroke-width="3" stroke-linecap="round"/>
+  <text x="168" y="168" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">search</text>
+  <rect x="232" y="36" width="72" height="88" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="242" y="58" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="600">rejected</text>
+  <rect x="244" y="68" width="48" height="8" rx="3" fill="#374151"/>
+  <rect x="244" y="82" width="40" height="8" rx="3" fill="#374151" opacity="0.6"/>
+  <text x="240" y="110" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">not found</text>
+  <path d="M168 155 H210" fill="none" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="52" y="186" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">note the screen path</text>
+</svg>
