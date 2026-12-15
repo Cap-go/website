@@ -60,9 +60,9 @@ From the [closure page](https://www.anything.com/docs/closure):
 1. Log in and go to **anything.com/migrate**.
 2. Select **Export** and click **Continue to export**.
 3. Pick your projects, or click **Select all**. If you have more than one organization, choose it from the dropdown.
-4. Click **Export selected**. Anything emails you a link to one zip file with your **code, database, assets and secrets**.
+4. Click **Export selected**. Anything emails you a link to one zip file with your **code, database, assets and secrets**. Inside that zip, Anything adds PostgreSQL dumps at `database/production.sql` (live user data) and `database/development.sql` (test data from the editor). You restore only `database/production.sql` in Step 3.
 
-To grab a single project's code only, open its **Code** tab and click **Download Project** ([export docs](https://www.anything.com/docs/share/export)).
+To grab a single project's code only, open its **Code** tab and click **Download Project** ([export docs](https://www.anything.com/docs/share/export)). That download has code only, not `database/production.sql`. For the database alone, open the database viewer in Anything and click **Export database**; the email zip contains `development.sql` and `production.sql` at the zip root ([database export docs](https://www.anything.com/docs/apps/databases)).
 
 Also on the closure page:
 
@@ -76,7 +76,7 @@ Anything's GitHub sync is listed as coming soon in its [export docs](https://www
 1. Create a **private** GitHub repository.
 2. Unzip the export locally.
 3. Add a `.gitignore` for `.env` files, `node_modules`, and secret files from the export before the first commit.
-4. Remove secret files from the folder you will commit. Store the database export and assets outside the repository.
+4. Remove secret files from the folder you will commit. Keep `database/production.sql`, `database/development.sql`, and assets outside the repository (do not commit production data).
 5. Push the sanitized project files only.
 
 Open `package.json` to see which framework your web app uses. You need it for the next steps.
@@ -87,7 +87,7 @@ Open `package.json` to see which framework your web app uses. You need it for th
 2. Serve the front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). If the web app is Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move backend functions (sign-up emails, integrations, AI calls) into Worker routes. Add the secrets from your export in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. Upload exported assets to storage you control and update the URLs in the app. When you take the final export, upload and reconcile those assets before you restore the database, so imported rows reference files that already exist. Files uploaded after your first export are only in the final export, so reconcile both copies.
-5. Restore the database from the final export only after step 4 is done for that export. To keep Postgres, load the export into a Postgres host you control and connect the Worker through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/). To stay fully on Cloudflare, import into [D1](https://developers.cloudflare.com/d1/), which needs schema changes. Data written to your live Anything app after your first export is not in that export. Either stop writes in your Anything app before December 11, when app updates end, then take a final export. Or take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until assets and the database from that export are restored, since your domain already points at it and a restore would overwrite newer writes. After the restore finishes, allow writes on the new app.
+5. Restore production data from the **final** Step 1 migrate export only after step 4 is done for that same zip. Load `database/production.sql` from that unzip path (not `database/development.sql`) into a Postgres database you control, for example `psql "$DATABASE_URL" -f database/production.sql` from the folder where you unzipped the export. Anything documents these paths in its [database export](https://www.anything.com/docs/apps/databases) and [project export API](https://www.anything.com/docs/api-reference/projects/start-a-project-export) (`includeDatabase` writes dumps under `database/`). Then connect the Worker through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/). To stay fully on Cloudflare, import into [D1](https://developers.cloudflare.com/d1/), which needs schema changes. Data written to your live Anything app after your first export is not in that export. Either stop writes in your Anything app before December 11, when app updates end, then take a final export. Or take the final export after hosting goes off on January 4 (exports still work then), and keep the new app read-only until assets and `database/production.sql` from that export are restored, since your domain already points at it and a restore would overwrite newer writes. After the restore finishes, allow writes on the new app.
 6. Point your domain at Cloudflare before January 4, and share the new address with your users.
 
 The mobile app calls the API by its full URL, not a relative path. Capacitor sends its WebView origin on requests, not the API hostname. In your API CORS settings, allow `capacitor://localhost` on iOS and `https://localhost` on Android, plus your public web origin if needed, and handle OPTIONS preflight for those origins. If your web app signs users in with cookies, calling the API at its full URL makes those requests cross-origin, and `fetch` does not send cookies on cross-origin requests by default. Where cookies still work in the browser, send them with `credentials: 'include'`, set the session cookie to `SameSite=None; Secure`, and return `Access-Control-Allow-Credentials: true` with the exact app origin, since credentialed CORS cannot use `*`. For the Capacitor app, especially on iOS, WKWebView often blocks cross-site session cookies even with those settings; sign in with a token the app stores and sends in the `Authorization` header instead, as in our [Better Auth in Capacitor](/blog/how-to-use-better-auth-in-capacitor-apps/) guide. If you keep cookie auth for the API after moving to `SameSite=None`, add CSRF protection on state-changing routes (including cookie-authenticated form POSTs). CORS origin checks alone do not stop a hostile site from submitting those requests with the user's cookie.
@@ -142,7 +142,7 @@ Once the app is live, web changes ship without a new review:
 ```bash
 # Once: production channel
 sh -c 'set -e
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
 npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 '
 
@@ -156,12 +156,12 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default
 # 3. capgo_terminal_git_pull with app_id only (no branch argument). Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || { echo "baseline cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <store-build-commit> && touch /tmp/capgo-baseline-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || { echo "baseline cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-baseline-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || { echo "baseline cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-baseline-step5.ok'
+# 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || { echo "baseline cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_API_URL=<store-binary-api-url> NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-baseline-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || { echo "baseline cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version> && touch /tmp/capgo-baseline-step6.ok'
 sh -c 'set -e
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
 npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata
 git clone <repo-url> "$WORKDIR"
 cd "$WORKDIR"
@@ -169,31 +169,32 @@ git checkout <store-build-commit>
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm install
-sh -c "$MOBILE_BUILD"
+NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<store-binary-value> sh -c "$MOBILE_BUILD"
 [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version <native-version>
 '
 
 # Each later OTA update. Skip until the baseline block above succeeded.
-# Cloud terminal OTA: same gating pattern. Markers: /tmp/capgo-ota-step*.ok. Push <deployment-branch> to GitHub before step 3 so pull has the commit you want.
+# Cloud terminal OTA: same gating pattern. Markers: /tmp/capgo-ota-step*.ok. Push <deployment-branch> to GitHub before step 3 so pull has the commit you want. Cloud OTA step 2 runs login (or CAPGO_TOKEN) before channel currentBundle in one sh -c.
 # 1. sh -c 'set -e; rm -f /tmp/capgo-ota-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && touch /tmp/capgo-ota-step1.ok'
 # 2. sh -c 'set -e; [ -f /tmp/capgo-ota-step1.ok ] || { echo "ota cloud step 1 failed"; exit 1; }; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet && touch /tmp/capgo-ota-step2.ok'
 # 3. capgo_terminal_git_pull with app_id only. Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || { echo "ota cloud step 2 failed"; exit 1; }; cd /workspace/project && git checkout <deployment-branch> && touch /tmp/capgo-ota-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || { echo "ota cloud step 3 failed"; exit 1; }; cd /workspace/project && npm install && touch /tmp/capgo-ota-step4.ok'
-# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || { echo "ota cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-ota-step5.ok'
+# 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || { echo "ota cloud step 4 failed"; exit 1; }; cd /workspace/project; MOBILE_BUILD="npm run build"; [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }; NEXT_PUBLIC_API_URL=<production-api-url> NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD"; [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }; touch /tmp/capgo-ota-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || { echo "ota cloud step 5 failed"; exit 1; }; cd /workspace/project && { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } && npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version && touch /tmp/capgo-ota-step6.ok'
 sh -c 'set -e
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; }
-npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet
+# Capgo CLI: login (or CAPGO_TOKEN) must run before channel currentBundle.
+{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } &&
+npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet &&
 git clone --branch <deployment-branch> <repo-url> "$WORKDIR"
 cd "$WORKDIR"
 MOBILE_BUILD="npm run build"
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm install
-sh -c "$MOBILE_BUILD"
+NEXT_PUBLIC_API_URL=https://api.yourapp.com NEXT_PUBLIC_<name>=<production-value> sh -c "$MOBILE_BUILD"
 [ -n "$(ls -A <webDir>)" ] || { echo "build output empty"; exit 1; }
 npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version
 '
