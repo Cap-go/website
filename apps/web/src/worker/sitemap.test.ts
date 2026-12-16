@@ -95,6 +95,27 @@ test('worker serves durable R2 expansion before static asset on cold edge cache'
   expect(await response?.text()).toBe(PERSISTED_SAMPLE)
 })
 
+test('worker serves persisted sitemap when static asset fetch fails', async () => {
+  const response = await handleWebSitemap0(
+    new Request('https://capgo.app/sitemap-0.xml'),
+    {
+      ASSETS: {
+        async fetch() {
+          return new Response('unavailable', { status: 503 })
+        },
+      },
+      TRANSLATION_STORE: {
+        async get(key: string) {
+          if (key === PERSISTED_EXPANDED_SITEMAP_KEY) return { text: async () => PERSISTED_SAMPLE }
+          return null
+        },
+      },
+    },
+    mockCtx(),
+  )
+  expect(await response?.text()).toBe(PERSISTED_SAMPLE)
+})
+
 test('worker falls back to static sitemap when expansion exceeds the time budget', async () => {
   const hangStore = {
     async get(key: string): Promise<{ text(): Promise<string> } | null> {

@@ -93,26 +93,29 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
     return cached
   }
 
+  const headers = sitemapHeaders()
+
+  if (env.TRANSLATION_STORE) {
+    let persisted: string | null = null
+    try {
+      persisted = await readPersistedExpandedSitemap(env.TRANSLATION_STORE)
+    } catch {
+      persisted = null
+    }
+    if (persisted) {
+      scheduleRevalidation(request, env, ctx, cache, cacheKey)
+      if (cache && ctx) {
+        ctx.waitUntil(cache.put(cacheKey, sitemapResponse(persisted, 'GET', sitemapHeaders())).catch(() => {}))
+      }
+      return sitemapResponse(persisted, request.method, headers)
+    }
+  }
+
   const loaded = await loadEnglishSitemapFromAssets(request, env)
   if (loaded instanceof Response) return loaded
   const { staticXml, origin, englishUrls } = loaded
-  const headers = sitemapHeaders()
 
   if (!env.TRANSLATION_STORE) return sitemapResponse(staticXml, request.method, headers)
-
-  let persisted: string | null = null
-  try {
-    persisted = await readPersistedExpandedSitemap(env.TRANSLATION_STORE)
-  } catch {
-    persisted = null
-  }
-  if (persisted) {
-    scheduleRevalidation(request, env, ctx, cache, cacheKey)
-    if (cache && ctx) {
-      ctx.waitUntil(cache.put(cacheKey, sitemapResponse(persisted, 'GET', sitemapHeaders())).catch(() => {}))
-    }
-    return sitemapResponse(persisted, request.method, headers)
-  }
 
   if (ctx) {
     scheduleRevalidation(request, env, ctx, cache, cacheKey)
