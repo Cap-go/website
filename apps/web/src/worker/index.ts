@@ -32,6 +32,7 @@ import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mc
 import { handleReadmeBanner } from './readme-banner'
 import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
+import { handleWebSitemap0 } from './sitemap'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
 interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv {
@@ -531,6 +532,8 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   if (toolRouteResponse) return trackAICrawler(request, toolRouteResponse, ctx)
   const routeResponse = await handleRouteRequest(request, env, pathname, ctx)
   if (routeResponse) return trackAICrawler(request, routeResponse, ctx)
+  const sitemapResponse = await handleWebSitemap0(request, env)
+  if (sitemapResponse) return trackAICrawler(request, sitemapResponse, ctx)
   const assetResponse = await env.ASSETS.fetch(isGlobalCssPath(pathname) ? globalCssRequest(request) : request)
   const permanentTrailingSlashTarget = permanentTrailingSlashLocation(request.url, assetResponse)
   if (permanentTrailingSlashTarget) {
