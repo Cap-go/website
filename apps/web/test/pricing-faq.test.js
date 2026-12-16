@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
+import {
+  FORBIDDEN_REFUND_GUARANTEE_ALL,
+  FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE,
+  FORBIDDEN_REFUND_GUARANTEE_EN,
+} from './forbidden-refund-guarantee-patterns.js'
 
 const testUrls = {
   docsMauUrl: 'https://capgo.app/docs/faq/#what-counts-as-a-mau-for-capgo',
@@ -71,25 +76,41 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).not.toContain('`')
 })
 
-const FORBIDDEN_REFUND_GUARANTEE =
-  /money-back guarantee|14-day guarantee|14-day satisfaction guarantee|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
+const DIRECT_OFFER_MESSAGE_KEYS = {
+  pricing: [
+    'plans_that_scale_with_your_business_direct',
+    'pricing_auto_billing_trial_card',
+    'pricing_explainer_trial_direct',
+    'free_trial_explanation_direct',
+    'pricing_faq_trial_support_subtitle_direct',
+    'compare_cta_subtitle_direct',
+  ],
+  nativeBuild: [
+    'native_build_v2_comp_try_l_direct',
+    'native_build_v2_comp_try_capgo_hook_direct',
+    'native_build_builder_pricing_text_direct',
+    'direct_offer_guarantee',
+    'direct_offer_guarantee_note',
+  ],
+}
 
-const PRICING_DIRECT_OFFER_MESSAGE_KEYS = [
-  'plans_that_scale_with_your_business_direct',
-  'pricing_auto_billing_trial_card',
-  'pricing_explainer_trial_direct',
-  'free_trial_explanation_direct',
-  'pricing_faq_trial_support_subtitle_direct',
-  'compare_cta_subtitle_direct',
-]
+test('forbidden refund-guarantee patterns cover every supported translation locale', () => {
+  expect(Object.keys(FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE).sort()).toEqual(['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'])
+  for (const [locale, pattern] of Object.entries(FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE)) {
+    expect(pattern.source.length, locale).toBeGreaterThan(0)
+  }
+})
 
-test('pricing direct-offer message keys never advertise a money-back guarantee', () => {
+test('pricing and native-build direct-offer message keys never advertise a money-back guarantee', () => {
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
-  for (const key of PRICING_DIRECT_OFFER_MESSAGE_KEYS) {
-    const start = messages.indexOf(`${key}:`)
-    expect(start, key).toBeGreaterThanOrEqual(0)
-    const slice = messages.slice(start, start + 800)
-    expect(slice).not.toMatch(FORBIDDEN_REFUND_GUARANTEE)
+  for (const keys of Object.values(DIRECT_OFFER_MESSAGE_KEYS)) {
+    for (const key of keys) {
+      const start = messages.indexOf(`${key}:`)
+      expect(start, key).toBeGreaterThanOrEqual(0)
+      const slice = messages.slice(start, start + 800)
+      expect(slice, key).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_EN)
+      expect(slice, key).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_ALL)
+    }
   }
 })
 

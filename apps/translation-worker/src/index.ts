@@ -4876,7 +4876,7 @@ async function enqueueTranslation(env: Env, requestUrl: URL, locale: Locale, rea
     console.error('Failed to mark translated page as pending', { pathname: requestUrl.pathname, locale, reason, error: errorMessage(error) })
   }
 
-  await coordinateTranslationJob(env, {
+  const queued = await coordinateTranslationJob(env, {
     url: requestUrl.toString(),
     locale,
     cacheVersion: TRANSLATION_CACHE_VERSION,
@@ -4884,6 +4884,7 @@ async function enqueueTranslation(env: Env, requestUrl: URL, locale: Locale, rea
     priority,
     sourceHash,
   })
+  if (!queued) return
   await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
 }
 
@@ -4905,12 +4906,7 @@ function scheduleTranslationBackgroundTask(ctx: WorkerExecutionContext | undefin
   void task
 }
 
-async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): Promise<void> {
-  const checkKey = sourceCheckKeyFor(requestUrl, locale)
-  const alreadyChecked = await caches.default.match(checkKey)
-  if (alreadyChecked) return
-
-  const knownSourceHash = readTranslationSourceHash(translatedResponse)
+async function markTranslationSourceChecked(checkKey: Request, knownSourceHash: string | undefined): Promise<void> {
   await caches.default.put(
     checkKey,
     new Response(knownSourceHash ?? '', {
@@ -4920,14 +4916,42 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
       },
     }),
   )
+}
+
+async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): Promise<void> {
+  const checkKey = sourceCheckKeyFor(requestUrl, locale)
+  const alreadyChecked = await caches.default.match(checkKey)
+  if (alreadyChecked) return
+
+  const knownSourceHash = readTranslationSourceHash(translatedResponse)
 
   const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
   if (!englishHtml) return
 
   const { hash: currentSourceHash } = await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)
-  if (knownSourceHash === currentSourceHash) return
+  if (knownSourceHash === currentSourceHash) {
+    await markTranslationSourceChecked(checkKey, knownSourceHash)
+    return
+  }
 
-  await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
+  try {
+    const pendingKey = pendingKeyFor(requestUrl, locale)
+    const pending = await caches.default.match(pendingKey)
+    const pendingSourceHash = pending?.headers.get(TRANSLATION_SOURCE_HASH_HEADER)
+    if (pending && pendingSourceHash === currentSourceHash) {
+      await markTranslationSourceChecked(checkKey, knownSourceHash)
+      return
+    }
+
+    await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
+    await markTranslationSourceChecked(checkKey, knownSourceHash)
+  } catch (error) {
+    console.error('Failed to enqueue stale translated page after source mismatch', {
+      pathname: requestUrl.pathname,
+      locale,
+      error: errorMessage(error),
+    })
+  }
 }
 
 async function readCachedEnglishSourceHtml(requestUrl: URL): Promise<string | null> {
@@ -5016,7 +5040,16 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
   })
 }
 
-async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, cacheState: 'HIT' | 'STALE', isHead: boolean): Promise<Response> {
+async function serveTranslatedCachedPage(
+  env: Env,
+  requestUrl: URL,
+  locale: Locale,
+  translatedResponse: Response,
+  cacheState: 'HIT' | 'STALE',
+  isHead: boolean,
+  ctx: WorkerExecutionContext | undefined,
+  priority: boolean,
+): Promise<Response> {
   if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
   if (translatedResponse.status !== 200 || !isHtmlResponse(translatedResponse)) return withResponseHeaders(translatedResponse, cacheState, locale, false)
 
@@ -5052,6 +5085,10 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
           await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), freshResponse.clone(), requestUrl, locale)
           return withResponseHeaders(freshResponse, 'HIT', locale, false)
         }
+        scheduleTranslationBackgroundTask(
+          ctx,
+          enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority, currentSourceHash),
+        )
       }
       // Keep current executable scripts even while a changed page waits in the queue.
       let syncedHtml = unchanged ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
@@ -5184,7 +5221,7 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
       if (isStale && !isHtmlResponse(cachedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
       else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, cachedResponse, priority)
     }
-    return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead)
+    return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead, ctx, priority)
   }
 
   const r2MissKey = pageR2MissKeyFor(requestUrl, locale)
@@ -5200,7 +5237,7 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
         if (isStale && !isHtmlResponse(storedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
         else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, storedResponse, priority)
       }
-      return await serveTranslatedCachedPage(env, requestUrl, locale, storedResponse, isStale ? 'STALE' : 'HIT', isHead)
+      return await serveTranslatedCachedPage(env, requestUrl, locale, storedResponse, isStale ? 'STALE' : 'HIT', isHead, ctx, priority)
     }
     const budgetStatus = await peekDailyAiBudgetStatus(env, { allowPositiveIsolateCache: true })
     budgetExhausted = budgetStatus && !budgetStatus.allowed ? budgetStatus : null
@@ -5670,6 +5707,7 @@ export const __translationWorkerTest = {
   MAX_BATCH_ITEMS,
   budgetExhaustedCacheKey,
   knownDailyAiBudgetExhaustion,
+  rememberDailyAiBudgetExhausted,
   isBudgetExceededError,
   pageR2MissKeyFor,
   memoryCacheKey,
@@ -5826,6 +5864,7 @@ const baseWorker = {
       } catch (error) {
         if (isBudgetExceededError(error)) {
           await coordinatorAction(env, { ...job, deferUntil: error.resetAt }, 'defer').catch(() => {})
+          const delaySeconds = Math.min(3600, Math.max(60, Math.floor((error.resetAt - Date.now()) / 1000)))
           console.warn('Daily Workers AI translation budget exceeded; deferring queue job until UTC reset', {
             messageId: message.id,
             pathname: logPathnameFromUrl(message.body.url),
@@ -5836,7 +5875,11 @@ const baseWorker = {
             tokens: error.tokens,
             tokenLimit: error.tokenLimit,
             resetAt: new Date(error.resetAt).toISOString(),
+            retryDelaySeconds: delaySeconds,
           })
+          if (typeof message.retry === 'function') {
+            message.retry({ delaySeconds })
+          }
           continue
         }
         await coordinatorAction(env, job, (message.attempts ?? 1) >= 4 ? 'failed' : 'release').catch(() => {})

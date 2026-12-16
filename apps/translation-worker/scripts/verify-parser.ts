@@ -3,6 +3,7 @@ import messages from '../../shared/copy/messages'
 import { isGonePath } from '../../shared/gonePaths.ts'
 import { translationReadinessManifestKey } from '../../shared/translationReadiness'
 import worker, { __translationWorkerTest, TranslationCoordinator } from '../src/index'
+import { translationStyleGuide } from '../src/style-guides'
 
 function assert(condition: unknown, message: string): void {
   if (!condition) throw new Error(message)
@@ -187,6 +188,10 @@ assert(
   'Pricing refund refresh must not bump translation memory site-wide',
 )
 assert(__translationWorkerTest.TRANSLATION_RENDER_VERSION?.includes('pricing-refund-copy-v1'), 'Render version was not bumped for pricing refund copy refresh')
+const refundStyleGuide = translationStyleGuide('Indonesian')
+assert(refundStyleGuide.includes('case-by-case'), 'Generic style guide must match /return/ refund discretion')
+assert(refundStyleGuide.includes('at least 14 full days'), 'Generic style guide must match /return/ trial wording')
+assert(refundStyleGuide.includes('Garansi uang kembali'), 'Generic style guide must ban Indonesian money-back marketing phrase')
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
 assert(keyedSchema.properties.translations.required.join(',') === 't0,t1', 'Batch schema did not require one translation per item id')
@@ -2217,7 +2222,7 @@ console.log('Sitemap gate checks passed')
     const sourceCheckEntry = edgeStore.get(__translationWorkerTest.sourceCheckKeyFor(new URL(job.url), 'fr').url)
     assert(sourceCheckEntry?.headers.get('Cache-Control') === 'public, max-age=7200', 'Source freshness check marker must use 2-hour TTL (max-age=7200)')
 
-    // Daily AI budget circuit breaker in queue: when tripped, ACK without retrying and keep serving existing page!
+    // Daily AI budget circuit breaker in queue: when tripped, defer coordinator and retry the message after reset.
     let retriedOnBudget = false
     const budgetEnv = {
       ...testEnv,
@@ -2244,6 +2249,16 @@ console.log('Sitemap gate checks passed')
     __translationWorkerTest.clearIsolateTranslationMemory()
     await __translationWorkerTest.translateBatchWithMemory(limitedEnv as any, 'fr', ['Unique budget seed one'])
     assert(exhaustedCalls === 1, 'First call within budget did not execute')
+    const budgetResetAt = Date.now() + 3_600_000
+    await __translationWorkerTest.rememberDailyAiBudgetExhausted(limitedEnv as any, {
+      allowed: false,
+      day: new Date().toISOString().slice(0, 10),
+      calls: 1,
+      callLimit: 1,
+      tokens: 0,
+      tokenLimit: 4_000_000,
+      resetAt: budgetResetAt,
+    })
     currentHtml = makeHtml('Brand new budget blocked heading', 'Brand new budget blocked footer', 'ccc333')
     await worker.queue(
       {
@@ -2259,7 +2274,7 @@ console.log('Sitemap gate checks passed')
       limitedEnv as any,
     )
     assert(exhaustedCalls === 1, 'Queue job called Workers AI after daily budget was exhausted')
-    assert(!retriedOnBudget, 'Budget-exceeded queue job retried in a loop instead of deferring')
+    assert(retriedOnBudget, 'Budget-exceeded queue job must retry after deferral instead of being dropped')
     // Existing translated page from deploy-2 is still served cleanly (fail open).
     const failOpenTasks: Promise<unknown>[] = []
     const failOpenResponse = await worker.fetch(new Request('https://capgo.app/fr/cost-opt/'), budgetEnv as any, {
