@@ -4477,7 +4477,7 @@ async function coordinatorAction(
   env: Env,
   job: TranslationJob,
   action: string,
-): Promise<{ queued?: boolean; claimed?: boolean; busy?: boolean; deferredUntil?: number }> {
+): Promise<{ queued?: boolean; claimed?: boolean; busy?: boolean; deferredUntil?: number; obsolete?: boolean }> {
   if (!env.TRANSLATION_COORDINATOR) {
     if (action === 'enqueue' || action === 'continue') await sendTranslationJob(env, job)
     return { queued: true, claimed: true }
@@ -4873,7 +4873,16 @@ async function refreshCacheIncrementally(
   return true
 }
 
-async function enqueueTranslation(env: Env, requestUrl: URL, locale: Locale, reason: TranslationQueueReason, priority: boolean, sourceHash?: string): Promise<void> {
+type EnqueueTranslationDisposition = 'queued' | 'pending' | 'declined'
+
+async function enqueueTranslation(
+  env: Env,
+  requestUrl: URL,
+  locale: Locale,
+  reason: TranslationQueueReason,
+  priority: boolean,
+  sourceHash?: string,
+): Promise<EnqueueTranslationDisposition> {
   const pendingKey = pendingKeyFor(requestUrl, locale)
 
   try {
@@ -4881,7 +4890,7 @@ async function enqueueTranslation(env: Env, requestUrl: URL, locale: Locale, rea
     if (pending) {
       const alreadyPriority = pending.headers.get('X-Capgo-Translation-Priority') === '1'
       const pendingSourceHash = pending.headers.get(TRANSLATION_SOURCE_HASH_HEADER)
-      if ((!sourceHash || pendingSourceHash === sourceHash) && (alreadyPriority || !priority)) return
+      if ((!sourceHash || pendingSourceHash === sourceHash) && (alreadyPriority || !priority)) return 'pending'
     }
   } catch (error) {
     console.error('Failed to mark translated page as pending', { pathname: requestUrl.pathname, locale, reason, error: errorMessage(error) })
@@ -4895,14 +4904,15 @@ async function enqueueTranslation(env: Env, requestUrl: URL, locale: Locale, rea
     priority,
     sourceHash,
   })
-  if (!queued) return
+  if (!queued) return 'declined'
   await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
+  return 'queued'
 }
 
 async function enqueueTranslationSafely(env: Env, requestUrl: URL, locale: Locale, reason: TranslationQueueReason, priority: boolean, sourceHash?: string): Promise<boolean> {
   try {
-    await enqueueTranslation(env, requestUrl, locale, reason, priority, sourceHash)
-    return true
+    const disposition = await enqueueTranslation(env, requestUrl, locale, reason, priority, sourceHash)
+    return disposition === 'queued' || disposition === 'pending'
   } catch (error) {
     console.error('Failed to enqueue translated page', { pathname: requestUrl.pathname, locale, reason, error: errorMessage(error) })
     return false
@@ -4954,8 +4964,10 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
       return
     }
 
-    await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
-    await markTranslationSourceChecked(checkKey, knownSourceHash)
+    const disposition = await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
+    if (disposition === 'queued' || disposition === 'pending') {
+      await markTranslationSourceChecked(checkKey, knownSourceHash)
+    }
   } catch (error) {
     console.error('Failed to enqueue stale translated page after source mismatch', {
       pathname: requestUrl.pathname,
@@ -5636,9 +5648,10 @@ export class TranslationCoordinator {
       }
       const deferredUntil = record?.deferredUntil
       if ((deferredUntil ?? 0) > now) {
+        if (!owns) return jsonResponse({ claimed: false, obsolete: true })
         return jsonResponse({ claimed: false, deferredUntil })
       }
-      if (!owns || record?.completed) return jsonResponse({ claimed: false })
+      if (!owns || record?.completed) return jsonResponse({ claimed: false, obsolete: !owns })
       if ((record.activeUntil ?? 0) > now) return jsonResponse({ claimed: false, busy: true })
       await this.state.storage.put('pending', {
         ...record,
@@ -5877,7 +5890,7 @@ const baseWorker = {
           continue
         }
         if (!claim.claimed) {
-          if (claim.deferredUntil && claim.deferredUntil > Date.now() && typeof message.retry === 'function') {
+          if (!claim.obsolete && claim.deferredUntil && claim.deferredUntil > Date.now() && typeof message.retry === 'function') {
             message.retry({ delaySeconds: translationDeferRetryDelaySeconds(claim.deferredUntil) })
           }
           continue
