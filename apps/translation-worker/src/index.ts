@@ -308,6 +308,8 @@ const TRANSLATION_BATCHES_PER_QUEUE_JOB = 96
 const TRANSLATION_MODEL_ATTEMPTS = 3
 const TRANSLATION_SINGLE_TEXT_ATTEMPTS = 2
 const TRANSLATION_QUEUE_RETRY_DELAY_SECONDS = 60
+// Cloudflare Queues allow delaying retries by up to 24 hours per message.
+const TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS = 86_400
 const AI_OUTPUT_PREVIEW_CHARS = 240
 const TRANSLATION_TEST_ROUTE_PREFIX = '/__translation-test__'
 // A placeholder left after restore belongs to another segment or was corrupted by the model
@@ -4466,7 +4468,16 @@ function translationRetryDelay(error: unknown, attempts = 1): number {
   return Math.min(3600, 120 * 2 ** Math.min(Math.max(attempts - 1, 0), 5)) + Math.floor(Math.random() * 30)
 }
 
-async function coordinatorAction(env: Env, job: TranslationJob, action: string): Promise<{ queued?: boolean; claimed?: boolean; busy?: boolean }> {
+function translationDeferRetryDelaySeconds(deferUntilMs: number, now = Date.now()): number {
+  const remainingSeconds = Math.ceil((deferUntilMs - now) / 1000)
+  return Math.min(TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS, Math.max(60, remainingSeconds))
+}
+
+async function coordinatorAction(
+  env: Env,
+  job: TranslationJob,
+  action: string,
+): Promise<{ queued?: boolean; claimed?: boolean; busy?: boolean; deferredUntil?: number }> {
   if (!env.TRANSLATION_COORDINATOR) {
     if (action === 'enqueue' || action === 'continue') await sendTranslationJob(env, job)
     return { queued: true, claimed: true }
@@ -5623,7 +5634,11 @@ export class TranslationCoordinator {
         if (!live || !record.jobId) await this.enqueue(job)
         return jsonResponse({ claimed: false })
       }
-      if (!owns || record.completed || (record.deferredUntil ?? 0) > now) return jsonResponse({ claimed: false })
+      const deferredUntil = record?.deferredUntil
+      if ((deferredUntil ?? 0) > now) {
+        return jsonResponse({ claimed: false, deferredUntil })
+      }
+      if (!owns || record?.completed) return jsonResponse({ claimed: false })
       if ((record.activeUntil ?? 0) > now) return jsonResponse({ claimed: false, busy: true })
       await this.state.storage.put('pending', {
         ...record,
@@ -5716,6 +5731,8 @@ export const __translationWorkerTest = {
   clearIsolateTranslationMemory: () => isolateTranslationMemory.clear(),
   repairCachedSeoMetadata,
   translationRetryDelay,
+  translationDeferRetryDelaySeconds,
+  TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS,
   isRateLimitError,
   shouldBypassTranslation,
   isSpeedBrainRulesPath,
@@ -5859,12 +5876,17 @@ const baseWorker = {
           else throw new Error('Translation job is already running')
           continue
         }
-        if (!claim.claimed) continue
+        if (!claim.claimed) {
+          if (claim.deferredUntil && claim.deferredUntil > Date.now() && typeof message.retry === 'function') {
+            message.retry({ delaySeconds: translationDeferRetryDelaySeconds(claim.deferredUntil) })
+          }
+          continue
+        }
         await processTranslationJob(job, env, message.attempts ?? 1)
       } catch (error) {
         if (isBudgetExceededError(error)) {
           await coordinatorAction(env, { ...job, deferUntil: error.resetAt }, 'defer').catch(() => {})
-          const delaySeconds = Math.min(3600, Math.max(60, Math.floor((error.resetAt - Date.now()) / 1000)))
+          const delaySeconds = translationDeferRetryDelaySeconds(error.resetAt)
           console.warn('Daily Workers AI translation budget exceeded; deferring queue job until UTC reset', {
             messageId: message.id,
             pathname: logPathnameFromUrl(message.body.url),

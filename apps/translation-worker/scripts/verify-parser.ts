@@ -2068,6 +2068,20 @@ console.log('Sitemap gate checks passed')
     }),
   )
   assert((await deferRes.json()).cleared === true, 'Coordinator /defer did not clear active lease')
+  const deferredClaimRes = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/claim', { method: 'POST', body: JSON.stringify(claimedJob) }),
+  )
+  const deferredClaim = (await deferredClaimRes.json()) as { claimed?: boolean; deferredUntil?: number }
+  assert(deferredClaim.claimed === false && deferredClaim.deferredUntil === deferUntil, 'Deferred claim did not surface deferredUntil')
+  const sixHoursFromNow = Date.now() + 6 * 60 * 60 * 1000
+  assert(
+    __translationWorkerTest.translationDeferRetryDelaySeconds(sixHoursFromNow) > 3600,
+    'Budget defer retry must not be capped at one hour when reset is later',
+  )
+  assert(
+    __translationWorkerTest.translationDeferRetryDelaySeconds(sixHoursFromNow) <= __translationWorkerTest.TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS,
+    'Budget defer retry exceeded queue max delay',
+  )
   const blockedPriority = await budgetCoordinator.fetch(
     new Request('https://translation-coordinator/enqueue', {
       method: 'POST',
