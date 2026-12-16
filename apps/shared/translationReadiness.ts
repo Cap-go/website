@@ -298,6 +298,19 @@ export async function updateTranslationReadinessManifest(
   throw new Error(`Translation readiness manifest update exhausted retries for ${url.pathname}`)
 }
 
+/** Sitemap expansion only: one manifest GET per URL, never the 8-locale page probe (too slow at ~1k URLs). */
+export async function readyLocalesForSitemapListing(store: TranslationStoreReader | undefined, url: URL): Promise<string[]> {
+  if (!store) return ['en']
+  try {
+    const manifestKey = await translationReadinessManifestKey(url)
+    const manifestObject = await store.get(manifestKey)
+    const manifestLocales = await parseStoredReadinessManifest(manifestObject)
+    return manifestLocales ?? ['en']
+  } catch {
+    return ['en']
+  }
+}
+
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {
   if (!store) return ['en']
   const key = translationReadinessCacheKey(url)

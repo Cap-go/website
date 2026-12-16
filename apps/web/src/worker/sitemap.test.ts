@@ -27,6 +27,24 @@ test('worker serves expanded sitemap-0.xml with hreflang alternates', async () =
   expect(xml).toContain('hreflang="x-default"')
 })
 
+test('worker falls back to static sitemap when expansion exceeds the time budget', async () => {
+  const hangStore = {
+    get(): Promise<never> {
+      return new Promise(() => {})
+    },
+  }
+  const started = Date.now()
+  const response = await handleWebSitemap0(new Request('https://capgo.app/sitemap-0.xml'), {
+    ASSETS: mockAssets(),
+    TRANSLATION_STORE: hangStore,
+  })
+  const elapsed = Date.now() - started
+  expect(elapsed).toBeGreaterThan(1700)
+  expect(elapsed).toBeLessThan(2500)
+  expect(response?.status).toBe(200)
+  expect(await response?.text()).toBe(SAMPLE_SITEMAP)
+})
+
 test('worker answers HEAD for sitemap-0.xml without an empty urlset error', async () => {
   const response = await handleWebSitemap0(new Request('https://capgo.app/sitemap-0.xml', { method: 'HEAD' }), {
     ASSETS: mockAssets(),

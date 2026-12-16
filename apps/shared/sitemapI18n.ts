@@ -1,7 +1,7 @@
 import { XMLParser } from 'fast-xml-parser'
 import type { LinkItem } from 'sitemap'
 import { SitemapStream, streamToPromise } from 'sitemap'
-import { readyTranslationLocales, translationBasePath, type TranslationStoreReader } from './translationReadiness'
+import { readyLocalesForSitemapListing, translationBasePath, type TranslationStoreReader } from './translationReadiness'
 
 export type SitemapUrlMeta = {
   loc: string
@@ -53,9 +53,14 @@ export function hreflangLinksForReadyLocales(origin: string, englishPathname: st
   return links
 }
 
-export async function readyLocalesForSitemapUrl(store: TranslationStoreReader | undefined, englishLoc: string): Promise<string[]> {
+export async function readyLocalesForSitemapUrl(
+  store: TranslationStoreReader | undefined,
+  englishLoc: string,
+  options?: { deadlineAt?: number },
+): Promise<string[]> {
+  if (options?.deadlineAt !== undefined && Date.now() > options.deadlineAt) return ['en']
   if (!store) return ['en']
-  return readyTranslationLocales(store, new URL(englishLoc))
+  return readyLocalesForSitemapListing(store, new URL(englishLoc))
 }
 
 async function mapWithConcurrency<T, R>(items: readonly T[], concurrency: number, mapper: (item: T) => Promise<R>): Promise<R[]> {
@@ -75,15 +80,16 @@ async function mapWithConcurrency<T, R>(items: readonly T[], concurrency: number
 export async function expandEnglishSitemapUrls(
   englishUrls: readonly SitemapUrlMeta[],
   store: TranslationStoreReader | undefined,
-  options?: { concurrency?: number },
+  options?: { concurrency?: number; deadlineAt?: number },
 ): Promise<SitemapUrlMeta[]> {
   if (englishUrls.length === 0) return []
   const origin = new URL(englishUrls[0].loc).origin
   const concurrency = options?.concurrency ?? 32
+  const deadlineAt = options?.deadlineAt
 
   const perPage = await mapWithConcurrency(englishUrls, concurrency, async (item) => {
     const englishPathname = new URL(item.loc).pathname
-    const readyLocales = await readyLocalesForSitemapUrl(store, item.loc)
+    const readyLocales = await readyLocalesForSitemapUrl(store, item.loc, { deadlineAt })
     const links = hreflangLinksForReadyLocales(origin, englishPathname, readyLocales)
     return readyLocales.map(
       (locale): SitemapUrlMeta => ({

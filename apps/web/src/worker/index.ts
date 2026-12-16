@@ -532,7 +532,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   if (toolRouteResponse) return trackAICrawler(request, toolRouteResponse, ctx)
   const routeResponse = await handleRouteRequest(request, env, pathname, ctx)
   if (routeResponse) return trackAICrawler(request, routeResponse, ctx)
-  const sitemapResponse = await handleWebSitemap0(request, env)
+  const sitemapResponse = await handleWebSitemap0(request, env, ctx)
   if (sitemapResponse) return trackAICrawler(request, sitemapResponse, ctx)
   const assetResponse = await env.ASSETS.fetch(isGlobalCssPath(pathname) ? globalCssRequest(request) : request)
   const permanentTrailingSlashTarget = permanentTrailingSlashLocation(request.url, assetResponse)
