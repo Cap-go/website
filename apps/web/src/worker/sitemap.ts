@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser'
 import { SitemapStream, streamToPromise } from 'sitemap'
 import { expandEnglishSitemapUrls, type SitemapUrlMeta } from '../../../shared/sitemapI18n'
 import type { TranslationStoreReader } from '../../../shared/translationReadiness'
+import { workerCache } from './cached-json'
 
 const SITEMAP_CACHE_PATH = 'https://capgo.app/__capgo-sitemap/v1/sitemap-0.xml'
 const SITEMAP_CACHE_SECONDS = 21_600
@@ -17,7 +18,7 @@ export async function handleWebSitemap0(request: Request, env: { ASSETS: { fetch
   const pathname = new URL(request.url).pathname
   if (pathname !== '/sitemap-0.xml') return null
 
-  const cache = typeof caches === 'undefined' ? undefined : caches.default
+  const cache = workerCache()
   const cacheKey = new Request(SITEMAP_CACHE_PATH, { method: 'GET' })
   if (cache && request.method === 'GET') {
     const cached = await cache.match(cacheKey)
