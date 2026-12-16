@@ -5020,8 +5020,11 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
     const pending = await caches.default.match(pendingKey)
     const pendingSourceHash = pending?.headers.get(TRANSLATION_SOURCE_HASH_HEADER)
     if (pending && pendingSourceHash === currentSourceHash) {
-      await markTranslationSourceChecked(checkKey, knownSourceHash)
-      return
+      const pendingPriority = pending.headers.get('X-Capgo-Translation-Priority') === '1'
+      if (!priority || pendingPriority) {
+        await markTranslationSourceChecked(checkKey, knownSourceHash)
+        return
+      }
     }
 
     const disposition = await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
@@ -5036,6 +5039,7 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
       locale,
       error: errorMessage(error),
     })
+    await markTranslationSourceChecked(checkKey, knownSourceHash, TRANSLATION_COORDINATOR_DEFER_BACKOFF_SECONDS).catch(() => {})
   }
 }
 
@@ -5980,8 +5984,18 @@ const baseWorker = {
           continue
         }
         if (!claim.claimed) {
-          if (!claim.obsolete && claim.deferredUntil && claim.deferredUntil > Date.now()) {
-            await scheduleTranslationQueueDeferral(env, job, message, claim.deferredUntil)
+          if (claim.obsolete) continue
+          if (claim.deferredUntil) {
+            if (claim.deferredUntil > Date.now()) {
+              await scheduleTranslationQueueDeferral(env, job, message, claim.deferredUntil)
+            } else {
+              const reclaim = await coordinatorAction(env, job, 'claim')
+              if (reclaim.claimed) {
+                await processTranslationJob(job, env, message.attempts ?? 1)
+              } else if (!reclaim.obsolete) {
+                await coordinatorAction(env, { ...job, deferUntil: claim.deferredUntil }, 'reschedule').catch(() => {})
+              }
+            }
           }
           continue
         }
