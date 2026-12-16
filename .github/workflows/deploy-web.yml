@@ -7,6 +7,11 @@ concurrency:
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run_sitemap_persist:
+        description: Build web and dry-run sitemap persist only (no worker deploy or R2 writes)
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -25,9 +30,53 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
+  dry-run-sitemap-persist:
+    name: Dry-run sitemap persist
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: '--max-old-space-size=16384'
+      UV_THREADPOOL_SIZE: '32'
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - name: Cache Astro build
+        uses: actions/cache@v5
+        with:
+          path: |
+            apps/web/.astro
+            node_modules/.astro
+            node_modules/.cache
+          key: ${{ runner.os }}-astro-web-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('apps/web/**', 'apps/shared/**', 'scripts/**', 'configs.json') }}
+          restore-keys: |
+            ${{ runner.os }}-astro-web-${{ hashFiles('**/bun.lock') }}-
+            ${{ runner.os }}-astro-web-
+      - run: bun install --frozen-lockfile
+      - run: bun run clean:build-cache
+      - run: bun run build:web
+        env:
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          ORAMA_CLOUD_API_KEY: ${{ secrets.ORAMA_CLOUD_API_KEY }}
+          ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
+          CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
+      - run: bun run verify:after:web
+      - name: Dry-run expanded sitemap persist (no R2 writes)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run scripts/persistExpandedSitemap.tsx --dry-run
+
   ios-udid-signing-cert:
     name: iOS UDID signing cert
-    if: github.repository == 'Cap-go/website'
+    if: github.repository == 'Cap-go/website' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
@@ -63,6 +112,7 @@ jobs:
 
   plan:
     name: Plan deploy
+    if: github.event_name != 'workflow_dispatch' || inputs.dry_run_sitemap_persist != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -112,7 +162,7 @@ jobs:
     name: Build ${{ matrix.target.ref }}
     runs-on: ubuntu-latest
     needs: plan
-    if: needs.plan.outputs.skip != 'true'
+    if: needs.plan.outputs.skip != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -172,12 +222,15 @@ jobs:
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       # astro check runs after the build (it rewrites .astro/), in parallel with the sitemap/SEO/contrast checks.
       - run: bun run verify:after:web
-      - name: Persist expanded sitemap in R2 (production bucket)
+      - name: Persist expanded sitemap in R2 (production bucket, non-blocking)
         if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bun run scripts/persistExpandedSitemap.tsx
+        run: |
+          echo "::warning::Sitemap R2 seed is best-effort. Deploy continues on failure; the worker serves the static English sitemap until persisted XML exists and revalidates in waitUntil."
+          bun run scripts/persistExpandedSitemap.tsx
       - name: Package Worker and static assets
         working-directory: apps/web
         env:
@@ -241,7 +294,7 @@ jobs:
     name: Split traffic main/abtest
     runs-on: ubuntu-latest
     needs: [plan, build]
-    if: needs.plan.outputs.abtest == 'true'
+    if: needs.plan.outputs.abtest == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     timeout-minutes: 10
     steps:
       # actions/checkout v5

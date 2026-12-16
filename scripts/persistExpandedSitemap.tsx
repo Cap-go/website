@@ -2,11 +2,42 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml } from '../apps/shared/sitemapI18n'
 import { writePersistedExpandedSitemap } from '../apps/shared/sitemapPersistence'
+import { TRANSLATED_LOCALES } from '../apps/shared/translationReadiness'
 import { createNodeTranslationStoreFromEnv } from './sitemapR2Store'
 
 const ORIGIN = 'https://capgo.app'
 
+function dryRunEnabled(argv: string[]): boolean {
+  if (argv.includes('--dry-run')) return true
+  return process.env.SITEMAP_PERSIST_DRY_RUN === '1'
+}
+
+function countLocaleLocs(locs: string[]): Record<string, number> {
+  const counts = Object.fromEntries(TRANSLATED_LOCALES.map((locale) => [locale, 0])) as Record<string, number>
+  for (const loc of locs) {
+    const first = new URL(loc).pathname.split('/').filter(Boolean)[0]
+    if (first && first in counts) counts[first] += 1
+  }
+  return counts
+}
+
+function summarizeExpandedSitemap(body: string): {
+  total_locs: number
+  hreflang_attributes: number
+  locale_counts: Record<string, number>
+  uncompressed_utf8_bytes: number
+} {
+  const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  return {
+    total_locs: locs.length,
+    hreflang_attributes: (body.match(/hreflang=/g) ?? []).length,
+    locale_counts: countLocaleLocs(locs),
+    uncompressed_utf8_bytes: Buffer.byteLength(body, 'utf8'),
+  }
+}
+
 async function main(): Promise<void> {
+  const dryRun = dryRunEnabled(process.argv.slice(2))
   const distPath = resolve('apps/web/dist/sitemap-0.xml')
   const staticXml = readFileSync(distPath, 'utf8')
   const englishUrls = parseSitemapUrlsetXml(staticXml)
@@ -23,9 +54,13 @@ async function main(): Promise<void> {
     process.exit(1)
   }
   const body = await renderSitemapUrlsetXml(ORIGIN, expanded)
+  const summary = summarizeExpandedSitemap(body)
+  if (dryRun) {
+    console.log(JSON.stringify({ dry_run: true, persisted: false, ...summary }, null, 2))
+    return
+  }
   await writePersistedExpandedSitemap(store, body)
-  const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-  console.log(JSON.stringify({ persisted: true, total_locs: locs.length, hreflang: (body.match(/hreflang=/g) ?? []).length }, null, 2))
+  console.log(JSON.stringify({ dry_run: false, persisted: true, ...summary }, null, 2))
 }
 
 await main()
