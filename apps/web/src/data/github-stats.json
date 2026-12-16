@@ -1,12 +1,12 @@
 {
   "repositoryCount": 155,
   "contributorCount": 623,
-  "versionCount": 17651,
-  "releaseCount": 8982,
-  "closedIssueCount": 1844,
-  "mergedPullRequestCount": 11188,
-  "resolvedItemCount": 13032,
-  "totalStars": 3270,
+  "versionCount": 17669,
+  "releaseCount": 9000,
+  "closedIssueCount": 1847,
+  "mergedPullRequestCount": 11215,
+  "resolvedItemCount": 13062,
+  "totalStars": 3272,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -138,19 +138,19 @@
       "url": "https://github.com/Cap-go/capacitor-updater",
       "stars": 892,
       "contributors": 55,
-      "versionTags": 807,
-      "releases": 250,
-      "closedIssues": 276,
-      "mergedPullRequests": 590
+      "versionTags": 810,
+      "releases": 253,
+      "closedIssues": 277,
+      "mergedPullRequests": 594
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6249,
-      "releases": 1991,
+      "versionTags": 6264,
+      "releases": 2006,
       "closedIssues": 424,
-      "mergedPullRequests": 3267
+      "mergedPullRequests": 3290
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -266,7 +266,7 @@
       "contributors": 43,
       "versionTags": 565,
       "releases": 214,
-      "closedIssues": 229,
+      "closedIssues": 231,
       "mergedPullRequests": 473
     },
     "Cap-go/capacitor-mqtt": {
@@ -343,7 +343,7 @@
     },
     "Cap-go/capacitor-native-purchases": {
       "url": "https://github.com/Cap-go/capacitor-native-purchases",
-      "stars": 50,
+      "stars": 51,
       "contributors": 14,
       "versionTags": 312,
       "releases": 134,
@@ -775,7 +775,7 @@
     },
     "Cap-go/capacitor-speech-recognition": {
       "url": "https://github.com/Cap-go/capacitor-speech-recognition",
-      "stars": 19,
+      "stars": 20,
       "contributors": 9,
       "versionTags": 46,
       "releases": 44,
