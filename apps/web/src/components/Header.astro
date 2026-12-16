@@ -26,6 +26,15 @@ const ctaDef = ctaSlot ? navCtaLabel : undefined
 const brandLogoSvgUrl = '/brand/capgo-lockup-white-transparent.svg'
 const brandLogoPngUrl = '/brand/capgo-lockup-white-transparent.png'
 
+const ionicLinks = [
+  { href: 'alternatives/ionic-appflow', name: m.solnav_ionic_compare_title({}, { locale }), tagline: m.solnav_ionic_compare({}, { locale }) },
+  { href: 'migrate/from-appflow', name: m.solnav_ionic_migrate_title({}, { locale }), tagline: m.solnav_ionic_migrate({}, { locale }) },
+  { href: 'reviews/appflow', name: m.solnav_ionic_review_title({}, { locale }), tagline: m.solnav_ionic_review({}, { locale }) },
+  { href: 'best/appflow-alternative', name: m.solnav_ionic_options_title({}, { locale }), tagline: m.solnav_ionic_options({}, { locale }) },
+  { href: 'solutions/ionic-enterprise-plugins', name: m.solnav_ionic_plugins_title({}, { locale }), tagline: m.solnav_ionic_plugins({}, { locale }) },
+  { href: 'ionic-enterprise-plugins', name: m.solnav_ionic_guide_title({}, { locale }), tagline: m.solnav_ionic_guide({}, { locale }) },
+]
+
 const mobileSolutions = [
   {
     label: m.solutions_by_team({}, { locale: Astro.locals.locale }),
@@ -106,18 +115,9 @@ const mobileSolutions = [
         name: m.solutions_cordova_to_capacitor_ai_short({}, { locale: Astro.locals.locale }),
         tagline: m.solnav_cordova_to_capacitor_ai({}, { locale: Astro.locals.locale }),
       },
-      {
-        href: 'migrate/from-appflow',
-        name: 'Ionic Appflow',
-        tagline: 'Move builds and live updates to Capgo',
-      },
-      {
-        href: 'solutions/ionic-enterprise-plugins',
-        name: m.solutions_ionic_plugins_short({}, { locale: Astro.locals.locale }),
-        tagline: m.solnav_ionic_plugins({}, { locale: Astro.locals.locale }),
-      },
     ],
   },
+  { label: 'Ionic', items: ionicLinks },
 ]
 
 const mobileLinks = [
@@ -220,7 +220,7 @@ const mobileLinks = [
               </svg>
             </button>
             <div id="desktop-solutions-menu" data-desktop-mega-panel class="invisible absolute top-full left-0 z-50 pt-3 opacity-0 transition-[opacity,visibility] duration-150">
-              <SolutionsMegaMenu />
+              <SolutionsMegaMenu ionicLinks={ionicLinks} />
             </div>
           </div>
           <!-- Pricing -->
