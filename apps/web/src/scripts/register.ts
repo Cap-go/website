@@ -158,6 +158,18 @@ function isValidEmail(email: string): boolean {
   return emailRegex.test(email)
 }
 
+// The DataFast script sets this cookie on every capgo.app page. Sending it lets the API record the signup goal: the
+// browser event alone was lost whenever the script had not loaded before the redirect, mostly on mobile.
+function getDatafastVisitorId(): string | undefined {
+  try {
+    const cookie = typeof document.cookie === 'string' ? document.cookie : ''
+    const match = cookie.match(/(?:^|;\s*)datafast_visitor_id=([^;]+)/)
+    return match ? decodeURIComponent(match[1]) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
@@ -241,12 +253,14 @@ form?.addEventListener('submit', async (e) => {
   try {
     // Bounded inside getRegistrationDevice: a slow or failed parser download never blocks the signup.
     const device = await Promise.resolve(getRegistrationDevice(navigator.userAgent, navigator.maxTouchPoints)).catch(() => ({}))
+    const datafastVisitorId = getDatafastVisitorId()
     user = await registerUser({
       email: trimmedEmail,
       password: password.value,
       captcha_token: getCaptchaId() || undefined,
       ...device,
       ...getSignupUserMetadataForRegistration(),
+      ...(datafastVisitorId ? { datafast_visitor_id: datafastVisitorId } : {}),
     })
   } catch (error) {
     isSubmitting = false
@@ -278,7 +292,8 @@ form?.addEventListener('submit', async (e) => {
     // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
     await (window as any).capgoThirdParty?.ready(1500)
     await trackOpenAIRegistration((user as any)?.user?.id)
-    if ((window as any).datafast) {
+    // Only when the API could not record it (no visitor cookie yet, or DataFast did not answer in time).
+    if (!user.datafast_signup_tracked && (window as any).datafast) {
       ;(window as any).datafast('signup', { email: trimmedEmail })
     }
     if ((window as any).posthog) {

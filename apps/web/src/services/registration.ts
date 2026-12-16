@@ -20,11 +20,15 @@ export interface RegisterUserInput {
   registration_device_type?: string
   registration_os?: string
   registration_browser?: string
+  /** The DataFast script's visitor cookie, so the API records the signup goal. */
+  datafast_visitor_id?: string
 }
 
 export interface RegisterUserResult {
   user: { id: string }
   session: { access_token: string; refresh_token: string }
+  /** Set when the API recorded the DataFast signup goal, so the page must not send it again. */
+  datafast_signup_tracked?: boolean
 }
 
 export class RegisterApiError extends Error {

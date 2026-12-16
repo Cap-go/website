@@ -453,3 +453,52 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
   expect(captures.filter((capture) => capture.code === 'turnstile_error')).toHaveLength(3)
   expect(status.textContent).toBe('blocked')
 })
+
+async function submitWithDatafast(cookie: string, apiTracked: boolean) {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const button = { disabled: false }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => button, addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+    email: { value: 'signup@example.com' },
+    password: { value: 'test-password', setAttribute() {}, removeAttribute() {}, focus() {} },
+  }
+  const signupRequests: any[] = []
+  const datafastEvents: unknown[] = []
+  const windowStub = { location: { href: '', search: '' }, datafast: (...args: unknown[]) => datafastEvents.push(args) }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { cookie, getElementById: (id: string) => values[id], querySelector: () => null },
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async (request: unknown) => {
+      signupRequests.push(request)
+      return { user: { id: 'fake-user-id' }, session: { access_token: 'a', refresh_token: 'r' }, ...(apiTracked ? { datafast_signup_tracked: true } : {}) }
+    },
+    RegisterApiError: Error,
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({}),
+    formatPasswordRequirementErrors: () => '',
+    window: windowStub,
+    navigator: { userAgent: 'test', maxTouchPoints: 0 },
+    URLSearchParams,
+    URL,
+    crypto,
+    TextEncoder,
+    setTimeout: (callback: () => void) => callback(),
+  })
+  await handler({ preventDefault() {} })
+  return { signupRequests, datafastEvents }
+}
+
+test('the API records the DataFast signup from the visitor cookie, and the page does not send it twice', async () => {
+  const { signupRequests, datafastEvents } = await submitWithDatafast('theme=dark; datafast_visitor_id=a3ab2331-989f-4cfa-91c6-2461c9e3c6bd; other=1', true)
+  expect(signupRequests[0].datafast_visitor_id).toBe('a3ab2331-989f-4cfa-91c6-2461c9e3c6bd')
+  expect(datafastEvents).toEqual([])
+})
+
+test('the page sends the DataFast signup itself when the API could not', async () => {
+  const { signupRequests, datafastEvents } = await submitWithDatafast('', false)
+  expect(signupRequests[0]).not.toHaveProperty('datafast_visitor_id')
+  expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
+})
