@@ -130,8 +130,10 @@ const colors = {
   [data-hero-scene='plugins'] {
     display: block;
     text-align: center;
-    overflow: hidden;
     padding-block: 2rem;
+  }
+  [data-hero-scene='plugins'] .illustration:before {
+    content: none;
   }
   [data-hero-scene='plugins'] .pitch {
     max-width: 40rem;
@@ -173,6 +175,9 @@ const colors = {
     pointer-events: none;
     z-index: -2;
     background: radial-gradient(ellipse at 68% 48%, color-mix(in srgb, var(--tint) 7%, transparent), transparent 69%);
+  }
+  [data-hero-scene='plugins']:before {
+    background: radial-gradient(ellipse 50% 50%, color-mix(in srgb, var(--tint) 18%, transparent), transparent);
   }
   [data-hero-scene='notifications']:before {
     background: radial-gradient(ellipse at 76% 57%, #c84caf30, transparent 58%);
