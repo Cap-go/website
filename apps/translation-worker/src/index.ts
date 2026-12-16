@@ -5016,20 +5016,37 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
   })
 }
 
-async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, cacheState: 'HIT' | 'STALE', isHead: boolean): Promise<Response> {
+async function serveTranslatedCachedPage(
+  env: Env,
+  requestUrl: URL,
+  locale: Locale,
+  translatedResponse: Response,
+  cacheState: 'HIT' | 'STALE',
+  isHead: boolean,
+  edgeKey?: Request,
+): Promise<Response> {
   const isMcp = withTrailingSlash(stripLocalePrefix(requestUrl.pathname)) === '/mcp/'
   if ((isHead && !isMcp) || translatedResponse.status !== 200 || !isHtmlResponse(translatedResponse)) return withResponseHeaders(translatedResponse, cacheState, locale, isHead)
+
+  let originalHtml = await translatedResponse.text()
+  if (isMcp && !originalHtml.includes('id="agents"')) {
+    // Even a recent edge entry can predate the directory. Another POP may have
+    // finished translating it since then. Never promote another incomplete page.
+    const stored = edgeKey && (await readStoredTranslatedResponseSafely(env, requestUrl, locale))
+    if (!edgeKey || stored?.status !== 200 || !isHtmlResponse(stored)) return temporaryEnglishRedirectResponse(requestUrl, isHead)
+    originalHtml = await stored.clone().text()
+    if (!originalHtml.includes('id="agents"')) return temporaryEnglishRedirectResponse(requestUrl, isHead)
+    await repopulateTranslatedPageCacheSafely(edgeKey, stored, requestUrl, locale)
+    translatedResponse = stored
+    cacheState = 'HIT'
+  }
+  if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
 
   const status = translatedResponse.status
   const statusText = translatedResponse.statusText
   const responseHeaders = new Headers(translatedResponse.headers)
   const translatedAt = readTranslatedAt(translatedResponse)
   const knownSourceHash = readTranslationSourceHash(translatedResponse)
-  const originalHtml = await translatedResponse.text()
-  // Edge and R2 can both predate the directory move. Source refresh runs in the
-  // background, so send readers to English until the translated directory exists.
-  if (isMcp && !originalHtml.includes('id="agents"')) return temporaryEnglishRedirectResponse(requestUrl, isHead)
-  if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
   const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
   // Always include the active served locale so the page never loses its self-referencing hreflang.
   const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
@@ -5168,12 +5185,14 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
   const priority = shouldUsePriorityTranslationQueue(request)
 
   let cachedResponse = await caches.default.match(cacheKey)
+  let uncheckedEdgeKey: Request | undefined = cacheKey
   if (
     cachedResponse &&
     Date.now() - readTranslatedAt(cachedResponse) > FRESH_MS &&
     Date.now() - Number(cachedResponse.headers.get(TRANSLATION_CHECKED_AT_HEADER) || 0) >= TRANSLATION_SOURCE_CHECK_SECONDS * 1000
   ) {
     // A queue job in another datacenter may already have refreshed this page in R2.
+    uncheckedEdgeKey = undefined
     const storedResponse = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
     if (storedResponse && readTranslatedAt(storedResponse) > readTranslatedAt(cachedResponse)) {
       await repopulateTranslatedPageCacheSafely(cacheKey, storedResponse.clone(), requestUrl, locale)
@@ -5188,7 +5207,7 @@ async function serveTranslated(request: Request, env: Env, requestUrl: URL, loca
       if (isStale && !isHtmlResponse(cachedResponse)) scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority))
       else scheduleTranslatedSourceCheck(ctx, env, requestUrl, locale, cachedResponse, priority)
     }
-    return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead)
+    return await serveTranslatedCachedPage(env, requestUrl, locale, cachedResponse, isStale ? 'STALE' : 'HIT', isHead, uncheckedEdgeKey)
   }
 
   const r2MissKey = pageR2MissKeyFor(requestUrl, locale)

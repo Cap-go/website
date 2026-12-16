@@ -1195,6 +1195,41 @@ try {
   assert((await repopulatedEdgeCopy?.clone().text())?.includes('Neue Fassung'), 'A fresh R2 copy did not replace the stale edge copy')
   assert(repopulatedEdgeCopy?.headers.get('Cache-Control') === 'public, max-age=21600', 'Edge copies must use the 6-hour edge cache TTL so warm POPs avoid redundant R2 reads')
 
+  // Even a recent edge hit may predate the MCP directory rollout.
+  const mcpUrl = new URL('https://capgo.app/de/mcp/?ref=guide')
+  const mcpKey = __translationWorkerTest.cacheKeyFor(mcpUrl, 'de')
+  const mcpStoreKey = await __translationWorkerTest.translationStoreKey('pages', mcpUrl, 'de')
+  cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(mcpUrl, 'de').url, new Response('already-checked'))
+  const directory = '<section id="agents">Einrichtung</section>'
+  for (const method of ['GET', 'HEAD']) {
+    cacheEntries.set(
+      mcpKey.url,
+      new Response('<a href="/de/agents/">Agents</a>', {
+        headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': String(Date.now() - 60000) },
+      }),
+    )
+    storedTranslations.delete(mcpStoreKey)
+    const fallback = await worker.fetch(new Request(mcpUrl, { method }), blogEnv as any)
+    assert(fallback.status === 302 && fallback.headers.get('Location') === '/mcp/?ref=guide', 'Missing MCP directory must fall back to English')
+    storedTranslations.set(
+      mcpStoreKey,
+      JSON.stringify({
+        cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+        locale: 'de',
+        translatedAt: Date.now(),
+        status: 200,
+        statusText: 'OK',
+        headers: [['content-type', 'text/html']],
+        bodyEncoding: 'text',
+        body: `<html lang="de"><head></head><body>${directory}</body></html>`,
+      }),
+    )
+    const refreshed = await worker.fetch(new Request(mcpUrl, { method }), blogEnv as any)
+    assert(refreshed.status === 200, `${method} ignored the refreshed MCP directory in R2`)
+    assert(method === 'HEAD' ? refreshed.body === null : (await refreshed.text()).includes(directory), 'Unexpected MCP response body')
+    assert((await cacheEntries.get(mcpKey.url)?.clone().text())?.includes(directory), 'MCP directory did not replace the old edge entry')
+  }
+
   const jsonHitUrl = new URL('https://capgo.app/de/blog/json-hit-skip-script-sync/')
   cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(jsonHitUrl, 'de').url, new Response('already-checked'))
   cacheEntries.set(
