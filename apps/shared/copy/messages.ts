@@ -7855,10 +7855,10 @@ const messages = {
   oss_apps_eyebrow: 'apps with public source',
   oss_apps_title: 'Apps we ship in the open',
   oss_apps_lede: 'Explore the mobile apps we maintain. Try them on your phone or see how they work on GitHub.',
-  oss_apps_stat_apps: 'Apps',
-  oss_apps_stat_play: 'On Google Play',
-  oss_apps_stat_app_store: 'On the App Store',
-  oss_apps_stat_licensed: 'With an OSI license',
+  oss_apps_stat_apps: 'All apps',
+  oss_apps_stat_play: 'Google Play',
+  oss_apps_stat_app_store: 'App Store',
+  oss_apps_stat_licensed: 'Open source',
   oss_apps_source_title: 'Source on GitHub',
   oss_apps_source_body:
     'Every app here has a public repository. BeWise, Simple Fest, and RingOps use the MIT license. Mimesis is AGPL-3.0. Auto Browse, Monday Quest, and Forgr are public source and do not have an OSI license yet.',
@@ -7867,7 +7867,7 @@ const messages = {
   oss_apps_stack_body:
     'We built RingOps natively for iOS and Android. The other apps use Capacitor, Capgo live updates, and native plugins we maintain. JavaScript changes ship over the air. Native changes ship as a new store build. Simple Fest, Monday Quest, BeWise, and Mimesis use Capgo Cloud Build. Forgr ships its iOS build as an Xcode archive to TestFlight.',
   oss_apps_stack_cta: 'Browse the plugins',
-  oss_apps_section_title: 'The apps',
+  oss_apps_section_title: 'Explore apps',
   oss_apps_section_lede: 'Browse screenshots and source code for each app, with links to plugins and store listings where available.',
   oss_apps_plugins_label: 'Plugins in this app',
   oss_apps_website: 'Website',

@@ -86,11 +86,11 @@ const apps = ossApps.map((app) => ({
   })),
 }))
 
-const directoryStats = [
-  { label: m.oss_apps_stat_apps({}, { locale }), value: String(apps.length) },
-  { label: m.oss_apps_stat_play({}, { locale }), value: String(apps.filter((app) => app.play).length) },
-  { label: m.oss_apps_stat_app_store({}, { locale }), value: String(apps.filter((app) => app.appStore).length) },
-  { label: m.oss_apps_stat_licensed({}, { locale }), value: String(apps.filter((app) => app.license !== 'public').length) },
+const filters = [
+  { id: 'all', label: m.oss_apps_stat_apps({}, { locale }), value: String(apps.length) },
+  { id: 'play', label: m.oss_apps_stat_play({}, { locale }), value: String(apps.filter((app) => app.play).length) },
+  { id: 'ios', label: m.oss_apps_stat_app_store({}, { locale }), value: String(apps.filter((app) => app.appStore).length) },
+  { id: 'licensed', label: m.oss_apps_stat_licensed({}, { locale }), value: String(apps.filter((app) => app.license !== 'public').length) },
 ]
 
 const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
@@ -121,172 +121,440 @@ const ldJSON = createLdJsonGraph(
 const content = {
   title,
   description,
-  keywords: 'capacitor apps, public source, capgo apps, bewise, mimesis, simple fest, monday quest, auto browse, forgr',
+  keywords: 'capacitor apps, public source, capgo apps, bewise, mimesis, simple fest, monday quest, auto browse, forgr, ringops',
   ldJSON,
 }
 
-const linkClass = 'inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2'
+const featured = ['mondayquest', 'mimesis', 'bewise'].flatMap((id) => apps.filter((app) => app.id === id))
+const colors = {
+  autobrowse: '#0d8873',
+  simplefest: '#628869',
+  mondayquest: '#bc9770',
+  bewise: '#5d78a9',
+  mimesis: '#ea8049',
+  forgr: '#8264bb',
+  ringops: '#af515b',
+} satisfies Record<OssApp['id'], string>
 ---
 
 <Layout content={content}>
-  <div class="product-hero relative min-h-screen">
-    <section class="px-6 pt-12 pb-8 lg:px-8 lg:pt-16 lg:pb-8">
-      <div class="mx-auto max-w-7xl">
-        <div class="mb-12">
-          <div class="mb-6 inline-flex items-center rounded-full border border-gray-600/40 bg-gray-800/40 px-4 py-2 text-sm font-medium text-gray-200">
-            <span class="mr-2 h-2 w-2 rounded-full bg-blue-400"></span>
-            {apps.length} {m.oss_apps_eyebrow({}, { locale })}
-          </div>
-
-          <h1 class="font-pj text-3xl font-bold text-white sm:text-4xl md:text-5xl">{m.oss_apps_title({}, { locale })}</h1>
-          <p class="mt-4 max-w-2xl text-gray-300">{m.oss_apps_lede({}, { locale })}</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-800 bg-gray-800/80 text-gray-300 lg:grid-cols-4">
-          {directoryStats.map((stat) => (
-            <div class="min-h-24 bg-gray-950/70 px-4 py-4">
-              <span class="block text-2xl font-semibold text-white tabular-nums">{stat.value}</span>
-              <span class="mt-1 block text-sm leading-snug text-gray-400">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div class="mt-6 grid gap-4 md:grid-cols-2">
-          <div class="flex gap-4 rounded-lg border border-gray-800 bg-gray-950/70 p-5">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/20" aria-hidden="true">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
-              </svg>
-            </span>
-            <div>
-              <h2 class="text-base font-semibold text-white">{m.oss_apps_source_title({}, { locale })}</h2>
-              <p class="mt-1 text-sm leading-6 text-gray-400">{m.oss_apps_source_body({}, { locale })}</p>
-              <a
-                href="https://github.com/Cap-go"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-emerald-300! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 [@media(hover:hover)]:hover:text-white!"
-              >
-                {m.oss_apps_source_cta({}, { locale })} <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-          <div class="flex gap-4 rounded-lg border border-gray-800 bg-gray-950/70 p-5">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-400/10 text-blue-300 ring-1 ring-blue-400/20" aria-hidden="true">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5 12 3 3 7.5m18 0L12 12m9-4.5v9L12 21m0-9L3 7.5m9 4.5v9" />
-              </svg>
-            </span>
-            <div>
-              <h2 class="text-base font-semibold text-white">{m.oss_apps_stack_title({}, { locale })}</h2>
-              <p class="mt-1 text-sm leading-6 text-gray-400">{m.oss_apps_stack_body({}, { locale })}</p>
-              <a
-                href={getRelativeLocaleUrl(locale, 'plugins')}
-                class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-blue-300! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 [@media(hover:hover)]:hover:text-white!"
-              >
-                {m.oss_apps_stack_cta({}, { locale })} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
+  <div class="product-hero gallery mx-auto max-w-7xl px-5 pb-20 text-white sm:px-8">
+    <section class="showcase">
+      <div>
+        <p class="eyebrow">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+          </svg>
+          {apps.length} {m.oss_apps_eyebrow({}, { locale })}
+        </p>
+        <h1 class="font-pj">{m.oss_apps_title({}, { locale })}</h1>
+        <p class="lede">{m.oss_apps_lede({}, { locale })}</p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 text-sm font-semibold">
+          <a class="rounded-xl bg-blue-600 px-5 py-3 hover:bg-blue-700" href="#apps">
+            {m.oss_apps_section_title({}, { locale })} <span aria-hidden="true">↓</span>
+          </a>
+          <a class="inline-flex items-center gap-1.5 text-slate-200 hover:text-white" href="https://github.com/Cap-go" target="_blank" rel="noopener noreferrer">
+            {m.oss_apps_github({}, { locale })}
+            <AstroIcon name="heroicons:arrow-up-right-solid" class="size-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
+      <div class="fan" aria-hidden="true">
+        {featured.map(({ screenshots: [shot] }) => (
+          <img src={shot.src} width={shot.width} height={shot.height} alt="" decoding="async" />
+        ))}
+      </div>
     </section>
-
-    <section id="apps" class="px-6 pt-4 pb-20 lg:px-8">
-      <div class="mx-auto max-w-7xl">
-        <div class="mb-10 max-w-2xl">
-          <h2 class="font-pj text-3xl font-bold text-white sm:text-4xl">{m.oss_apps_section_title({}, { locale })}</h2>
-          <p class="mt-3 text-gray-300">{m.oss_apps_section_lede({}, { locale })}</p>
-        </div>
-
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-          {apps.map((app) => (
-            <article class="overflow-hidden rounded-lg border border-gray-700/80 bg-gray-950/45">
-              <div class="grid grid-cols-2 gap-2 bg-gray-950/80 p-3">
-                {app.screenshots.map((screenshot) => (
-                  <img
-                    src={screenshot.src}
-                    width={screenshot.width}
-                    height={screenshot.height}
-                    alt={screenshot.alt}
-                    loading="lazy"
-                    decoding="async"
-                    class="h-auto w-full rounded-md bg-gray-900"
-                  />
-                ))}
+    <section id="apps" class="scroll-mt-24">
+      <h2 class="sr-only">{m.oss_apps_section_lede({}, { locale })}</h2>
+      <fieldset class="filters">
+        <legend class="sr-only">{m.oss_apps_nav({}, { locale })}</legend>
+        {filters.map((filter) => (
+          <label>
+            <input type="radio" name="app-filter" class="sr-only" value={filter.id} checked={filter.id === 'all'} />
+            {filter.label} <span>{filter.value}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="catalog">
+        {apps.map((app) => (
+          <article id={app.id} data-play={app.play} data-ios={app.appStore} data-licensed={app.license !== 'public' ? '' : undefined} style={`--accent:${colors[app.id]}`}>
+            <div class="screens">
+              {app.screenshots.map((shot) => (
+                <a href={shot.src} target="_blank" rel="noopener noreferrer">
+                  <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async" />
+                </a>
+              ))}
+            </div>
+            <div class="info">
+              <div class="meta">
+                <span>{app.kind}</span>
+                <span>{app.licenseLabel}</span>
               </div>
-              <div class="p-5">
-                <div class="mb-4 flex items-start justify-between gap-3 text-sm font-semibold">
-                  <span class="rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-blue-200">{app.kind}</span>
-                  <span class="rounded-full border border-gray-600 px-3 py-1 text-gray-300">{app.licenseLabel}</span>
-                </div>
-                <h3 class="font-pj text-2xl font-bold text-white">{app.name}</h3>
-                <p class="mt-3 leading-relaxed text-gray-300">{app.summary}</p>
-                {app.plugins.length > 0 && (
-                  <div class="mt-5">
-                    <h4 class="text-sm font-semibold text-white">{m.oss_apps_plugins_label({}, { locale })}</h4>
-                    <ul class="mt-2 flex flex-wrap gap-1.5">
-                      {app.plugins.map((plugin) => (
-                        <li>
-                          <a
-                            href={getRelativeLocaleUrl(locale, `plugins/${plugin.slug}`)}
-                            class="inline-flex min-h-8 items-center rounded-full border border-gray-600 px-2.5 text-xs font-medium text-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 [@media(hover:hover)]:hover:border-blue-300/70 [@media(hover:hover)]:hover:text-white"
-                          >
-                            {plugin.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+              <h3 class="font-pj">{app.name}</h3>
+              <p>{app.summary}</p>
+              <div class="destinations">
+                {[
+                  [app.website, m.oss_apps_website({}, { locale })],
+                  [app.github, m.oss_apps_github({}, { locale })],
+                  [app.play, m.oss_apps_google_play({}, { locale })],
+                  [app.appStore, m.oss_apps_app_store({}, { locale })],
+                ].map(
+                  ([href, label]) =>
+                    href && (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {label}
+                        <AstroIcon name="heroicons:arrow-up-right-solid" class="size-3.5" aria-hidden="true" />
+                      </a>
+                    ),
                 )}
-                <p class="mt-3 truncate font-mono text-xs text-gray-400">{app.repo}</p>
-                <div class="mt-5 flex flex-wrap gap-2">
-                  <a
-                    href={app.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={[linkClass, 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-300']}
-                  >
-                    {m.oss_apps_website({}, { locale })}
-                    <AstroIcon name="heroicons:arrow-up-right-solid" class="ml-1 h-4 w-4 text-white" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={app.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={[linkClass, 'border border-gray-600 bg-gray-800 text-white hover:bg-gray-700 focus-visible:outline-gray-300']}
-                  >
-                    {m.oss_apps_github({}, { locale })}
-                    <AstroIcon name="heroicons:arrow-up-right-solid" class="ml-1 h-4 w-4 text-white" aria-hidden="true" />
-                  </a>
-                  {app.play && (
-                    <a
-                      href={app.play}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class:list={[linkClass, 'border border-gray-600 bg-gray-800 text-white hover:bg-gray-700 focus-visible:outline-gray-300']}
-                    >
-                      {m.oss_apps_google_play({}, { locale })}
-                      <AstroIcon name="heroicons:arrow-up-right-solid" class="ml-1 h-4 w-4 text-white" aria-hidden="true" />
-                    </a>
-                  )}
-                  {app.appStore && (
-                    <a
-                      href={app.appStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class:list={[linkClass, 'border border-gray-600 bg-gray-800 text-white hover:bg-gray-700 focus-visible:outline-gray-300']}
-                    >
-                      {m.oss_apps_app_store({}, { locale })}
-                      <AstroIcon name="heroicons:arrow-up-right-solid" class="ml-1 h-4 w-4 text-white" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
               </div>
-            </article>
-          ))}
-        </div>
+              {app.plugins.length > 0 && (
+                <details>
+                  <summary>
+                    {m.oss_apps_plugins_label({}, { locale })} ({app.plugins.length})
+                  </summary>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    {app.plugins.map((plugin) => (
+                      <li>
+                        <a
+                          href={getRelativeLocaleUrl(locale, `plugins/${plugin.slug}`)}
+                          class="inline-block rounded-md bg-white/5 px-2.5 py-2 text-xs text-slate-200 hover:bg-white/10"
+                        >
+                          {plugin.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="notes">
+      <div>
+        <h2>{m.oss_apps_stack_title({}, { locale })}</h2>
+        <p>{m.oss_apps_stack_body({}, { locale })}</p>
+        <a href={getRelativeLocaleUrl(locale, 'plugins')}>{m.oss_apps_stack_cta({}, { locale })} →</a>
+      </div>
+      <div>
+        <h2>{m.oss_apps_source_title({}, { locale })}</h2>
+        <p>{m.oss_apps_source_body({}, { locale })}</p>
+        <a href="https://github.com/Cap-go" target="_blank" rel="noopener noreferrer">
+          {m.oss_apps_source_cta({}, { locale })} ↗
+        </a>
       </div>
     </section>
   </div>
 </Layout>
+<style>
+  .gallery {
+    overflow-wrap: anywhere;
+  }
+  .gallery :is(a, summary):focus-visible,
+  .filters label:has(:focus-visible) {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 3px;
+  }
+  .showcase {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    align-items: center;
+    gap: 3rem;
+    padding: clamp(3rem, 5vw, 5rem) 0;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font:
+      600 0.9rem ui-monospace,
+      monospace;
+    color: #86d9ff;
+  }
+  h1 {
+    margin: 1rem 0 1.25rem;
+    font-size: clamp(3rem, 5.3vw, 4.75rem);
+    letter-spacing: -0.06em;
+    line-height: 1.04;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    line-height: 1.6;
+    color: #cbd5e1;
+    max-width: 44ch;
+  }
+  .fan {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.52;
+    container-type: inline-size;
+    background: radial-gradient(ellipse 50% 50%, #427cff40, transparent);
+  }
+  .fan img {
+    position: absolute;
+    width: 30%;
+    top: 6%;
+    left: 35%;
+    border-radius: 4cqw;
+    border: 0.7cqw solid #101218;
+    box-shadow:
+      0 0 0 1px #ffffff57,
+      0 2cqw 5cqw #0008;
+    transform: rotate(-12deg) translateX(-82%);
+  }
+  .fan img:nth-child(2) {
+    top: 0;
+    z-index: 1;
+    transform: none;
+  }
+  .fan img:last-child {
+    transform: rotate(12deg) translateX(82%);
+    top: 2%;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    border-bottom: 1px solid #ffffff24;
+    margin-bottom: 1.75rem;
+  }
+  .filters label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.85rem 0;
+    cursor: pointer;
+    color: #b1bfd2;
+    font-size: 0.925rem;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+  }
+  .filters label:hover,
+  .filters label:has(:checked) {
+    color: white;
+  }
+  .filters label:has(:checked) {
+    border-color: #58baff;
+  }
+  .filters span {
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.4rem;
+    background: #ffffff0e;
+    font-size: 0.75rem;
+  }
+  .filters label:has(:checked) span {
+    background: #238eef35;
+    color: #a6e2ff;
+  }
+  #apps:has([value='play']:checked) article:not([data-play]),
+  #apps:has([value='ios']:checked) article:not([data-ios]),
+  #apps:has([value='licensed']:checked) article:not([data-licensed]) {
+    display: none;
+  }
+  .catalog {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem 1.6rem;
+    align-items: start;
+  }
+  article {
+    scroll-margin-top: 6rem;
+  }
+  .screens {
+    container-type: inline-size;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4%;
+    aspect-ratio: 1.48;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent), white 16%), color-mix(in srgb, var(--accent), black 45%));
+  }
+  .screens a {
+    width: 39%;
+    margin-top: 7%;
+    border-radius: 4cqw;
+    background: #111;
+    box-shadow:
+      0 0 0 1px #ffffff5e,
+      0 3cqw 7cqw #0005;
+    cursor: zoom-in;
+  }
+  .screens a + a {
+    margin-top: 14%;
+  }
+  .screens img {
+    border-radius: inherit;
+    width: 100%;
+    height: auto;
+    border: 0.75cqw solid #151619;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .screens a {
+      transition: translate 0.2s ease;
+    }
+    .screens a:is(:hover, :focus-visible) {
+      translate: 0 -3cqw;
+    }
+  }
+  .info {
+    padding: 1.2rem 0.25rem 0;
+  }
+  .meta,
+  .destinations {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .meta {
+    font-size: 0.8rem;
+    color: #abbacc;
+    justify-content: space-between;
+  }
+  .meta span:first-child {
+    color: color-mix(in srgb, var(--accent), white 65%);
+    font-weight: 600;
+  }
+  h3,
+  .notes h2 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin-top: 0.4rem;
+  }
+  .info p,
+  .notes p {
+    margin-top: 0.65rem;
+    line-height: 1.65;
+    font-size: 0.94rem;
+    color: #c0ccda;
+  }
+  .destinations {
+    margin-top: 1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .destinations a,
+  .notes a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    color: #8dccff;
+    padding-block: 0.3rem;
+  }
+  .destinations a:hover,
+  .notes a:hover {
+    color: white;
+  }
+  details {
+    border-top: 1px solid #ffffff1a;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+  }
+  summary {
+    cursor: pointer;
+    color: #b9c9dc;
+    font-size: 0.84rem;
+  }
+  summary:hover {
+    color: white;
+  }
+  .notes {
+    border-top: 1px solid #ffffff20;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+  .notes h2 {
+    font-size: 1.25rem;
+  }
+  .notes a {
+    margin-top: 0.65rem;
+    font-size: 0.9rem;
+  }
+  @media (min-width: 1000px) {
+    #apps:has([value='all']:checked) article:last-child:nth-child(3n + 1) {
+      grid-column: 1/-1;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    #apps:has([value='all']:checked) article:last-child:nth-child(3n + 1) .info {
+      max-width: 34rem;
+      padding: 0;
+    }
+  }
+  @media (max-width: 999px) {
+    .catalog {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .showcase {
+      gap: 1.5rem;
+    }
+  }
+  @media (max-width: 799px) {
+    .showcase {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 2.5rem 0;
+      gap: 2rem;
+    }
+    .showcase p,
+    .showcase .flex {
+      margin-inline: auto;
+      justify-content: center;
+    }
+    .fan {
+      width: min(100%, 27rem);
+      margin: auto;
+    }
+    .notes {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .filters {
+      gap: 0 1rem;
+    }
+  }
+  @media (max-width: 639px) {
+    h1 {
+      font-size: clamp(2.4rem, 10vw, 3rem);
+    }
+    .catalog {
+      grid-template-columns: 1fr;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 0;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .filters label:has(:checked) {
+      background: #238eef22;
+    }
+    .filters label {
+      padding: 0.55rem 0.65rem;
+      font-size: 0.82rem;
+      justify-content: space-between;
+      background: #ffffff08;
+      border: 1px solid #ffffff17;
+      border-radius: 0.65rem;
+    }
+    .catalog {
+      gap: 2rem;
+    }
+  }
+</style>
