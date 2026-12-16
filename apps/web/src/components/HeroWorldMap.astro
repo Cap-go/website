@@ -2,23 +2,17 @@
 import { capgoRegions, worldMapSize } from '@/config/worldMap'
 
 const { width, height } = worldMapSize
-const hub = capgoRegions.find((region) => region.code === 'EU')
 ---
 
-<div class="hero-map pointer-events-none lg:pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center select-none" aria-hidden="true" data-hero-map>
+<div
+  class="hero-map pointer-events-none absolute inset-x-0 top-6 flex justify-center select-none sm:top-10 md:top-[calc(50%-11rem)] md:-translate-y-1/2"
+  aria-hidden="true"
+  data-hero-map
+>
   <div class="hero-map-canvas relative" style={`aspect-ratio: ${width} / ${height}`}>
     <!-- Static raster keeps LCP fast; the canvas takes over once the dot data is parsed. Normal priority: it is decorative and must not compete with CSS on slow links. -->
-    <img src="/world-dots.webp" alt="" width="1680" height="855" decoding="async" class="map-raster absolute inset-0 h-full w-full opacity-[0.32]" />
+    <img src="/world-dots.webp" alt="" width="1680" height="855" decoding="async" class="map-raster absolute inset-0 h-full w-full opacity-[0.14]" />
     <canvas class="map-live absolute inset-0 h-full w-full"></canvas>
-    <svg class="absolute inset-0 hidden w-full stroke-sky-300/60 lg:block" viewBox={`0 0 ${width} ${height}`} fill="none" stroke-width="0.16">
-      {hub &&
-        capgoRegions
-          .filter((region) => region !== hub)
-          .map((region) => {
-            const lift = Math.hypot(region.x - hub.x, region.y - hub.y) * 0.45
-            return <path d={`M${hub.x},${hub.y} Q${(hub.x + region.x) / 2},${(hub.y + region.y) / 2 - lift} ${region.x},${region.y}`} />
-          })}
-    </svg>
     {capgoRegions.map((region, index) => (
       <span class="map-pin" data-pin={index} style={`left: ${((region.x / width) * 100).toFixed(2)}%; top: ${((region.y / height) * 100).toFixed(2)}%; --i: ${index}`}>
         <i />
@@ -34,7 +28,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   type Trip = { city: number; region: number; start: number; duration: number; landed?: boolean }
 
   const AZURE = [68, 188, 255]
-  const BASE_ALPHA = 0.32
+  const BASE_ALPHA = 0.14
   const SPOT_RADIUS = 150
   const LENS_PUSH = 9
   const SPOT_STRENGTH = 0.45 // hover light stays subtle so routes and waves read clearly
@@ -552,7 +546,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         }
         const r = Math.round(255 + (AZURE[0] - 255) * energy)
         const g = Math.round(255 + (AZURE[1] - 255) * energy)
-        ctx.fillStyle = `rgba(${r},${g},255,${BASE_ALPHA + (1 - BASE_ALPHA) * energy})`
+        ctx.fillStyle = `rgba(${r},${g},255,${BASE_ALPHA + 0.8 * energy})`
         ctx.beginPath()
         ctx.arc(x, y, radius * (1 + 0.9 * energy), 0, Math.PI * 2)
         ctx.fill()
@@ -621,20 +615,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       requestAnimationFrame(frame)
     }
 
-    // On narrow layouts the map sits behind the copy and cannot receive pointer events.
-    const splitLayout = matchMedia('(min-width: 1024px)')
-    const overMap = (event: MouseEvent) => !splitLayout.matches || root.contains(event.target as Node)
-
-    const onLeave = () => {
-      pointer.inside = false
-      kick()
-    }
-
     const onMove = (event: PointerEvent) => {
-      if (!overMap(event)) {
-        if (pointer.inside) onLeave()
-        return
-      }
       pointer.clientX = event.clientX
       pointer.clientY = event.clientY
       pointer.inside = true
@@ -643,12 +624,15 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       kick()
     }
 
+    const onLeave = () => {
+      pointer.inside = false
+      kick()
+    }
+
     const onDown = (event: MouseEvent) => {
-      if (!overMap(event)) return
       if ((event.target as Element).closest('a, button, input, textarea, select, [role="button"]')) return
       pointer.clientX = event.clientX
       pointer.clientY = event.clientY
-      pointer.inside = finePointer
       const now = performance.now()
       lastActivity = now
       const { x, y } = localPointer()
@@ -704,12 +688,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     flex: none;
     width: min(max(1180px, 130svh), 150vw, 1800px);
     mask-image: radial-gradient(ellipse 60% 62% at 50% 48%, #000 45%, transparent 100%);
-  }
-  @media (min-width: 1024px) {
-    .hero-map-canvas {
-      width: 116%;
-      mask-image: radial-gradient(ellipse 58% 64%, black 70%, transparent);
-    }
   }
   .map-raster,
   .map-live {

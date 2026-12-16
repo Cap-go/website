@@ -3,7 +3,7 @@ import m from '@/copy/messages'
 import SignupCta from '@/components/SignupCta.astro'
 import OfferText from '@/components/OfferText.astro'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
-import HeroWorldMap from '@/components/HeroWorldMap.astro'
+import HeroUpdateDemo from '@/components/HeroUpdateDemo.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
@@ -16,7 +16,7 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
 <section class="hero relative overflow-hidden">
   <div class="mx-auto max-w-7xl px-5 pb-8 sm:px-8">
     <div class="relative grid items-center pt-10 sm:pt-16 lg:min-h-[clamp(34rem,68svh,48rem)] lg:grid-cols-[53%_47%] lg:pt-6">
-      <div data-hero-copy class="relative z-10 text-center lg:text-left">
+      <div class="relative z-10 text-center lg:text-left">
         <h1 class="font-pj text-[clamp(1.875rem,9.6vw,4rem)] leading-[1.1] font-semibold tracking-[-0.045em] text-balance text-white lg:text-[clamp(3rem,5.45vw,4.5rem)]">
           <span class="sr-only">Capgo. </span>
           <span>{m.hero_title_line1({}, { locale })}</span>
@@ -53,10 +53,7 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
           </p>
         </div>
       </div>
-      <div class="network" aria-hidden="true">
-        <HeroWorldMap />
-        <div data-map-hud class="map-hud"></div>
-      </div>
+      <HeroUpdateDemo />
     </div>
     <AppLogoStrip />
   </div>
@@ -65,38 +62,5 @@ const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_requir
 <style>
   .hero {
     background: radial-gradient(ellipse at 78% 40%, #06417c66, transparent 48%);
-  }
-  .network {
-    position: absolute;
-    inset: 0;
-    opacity: 0.13;
-  }
-  .network .map-hud {
-    display: none;
-  }
-  @media (min-width: 1024px) {
-    .network {
-      position: relative;
-      opacity: 1;
-      aspect-ratio: 1.25;
-    }
-    .network::before {
-      content: '';
-      position: absolute;
-      inset: -20%;
-      pointer-events: none;
-      background: repeating-radial-gradient(circle at 52% 39%, transparent 0 64px, rgb(91 183 255 / 0.14) 65px, transparent 66px);
-      mask-image: radial-gradient(ellipse, black 30%, transparent 70%);
-    }
-    .network .map-hud {
-      display: flex;
-      top: 94%;
-      width: max-content;
-      max-width: 100%;
-      flex-wrap: wrap;
-      justify-content: center;
-      row-gap: 2px;
-      border-radius: 14px;
-    }
   }
 </style>
