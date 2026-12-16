@@ -19,22 +19,42 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <circle cx={region.x} cy={region.y} r=".55" />
       ))}
     </svg>
-    <button class="selection" type="button" hidden aria-label="Close app preview">
-      <img width="28" height="28" alt="" />
-      <span class="truncate"></span>
-      <span aria-hidden="true">×</span>
-    </button>
     <div class="phone" id="hero-phone">
       <div class="screen">
-        <div class="status" aria-hidden="true">
-          9:41 <span>5G ▰</span>
+        <div class="app-header">
+          <img src="/logo_cloud/styleseat_logo.webp" width="32" height="32" alt="" />
+          <span class="truncate" aria-live="polite">
+            StyleSeat
+          </span>
+          <button type="button" hidden aria-label="Close app preview">
+            ×
+          </button>
         </div>
         <div class="app-screens">
-          <span class="sr-only" aria-live="polite">
-            StyleSeat. Pricing insights switch to the weekly dashboard.
-          </span>
-          <img src="/hero-styleseat.webp" width="520" height="884" alt="" />
-          <img class="updated" src="/hero-styleseat-live.webp" width="520" height="884" alt="" />
+          <noscript>
+            <img src="/customer-screens/styleseat-2.webp" width="648" height="1152" alt="StyleSeat" />
+          </noscript>
+          <script is:inline>
+            // Pick from the original rows before first paint, without downloading a placeholder pair.
+            {
+              const screen = document.currentScript.parentElement
+              const header = screen.previousElementSibling
+              const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]')
+              const tile = tiles[Math.floor(Math.random() * tiles.length)]
+              const slug = tile?.dataset.preview || 'styleseat'
+              if (tile) {
+                header.querySelector('img').src = tile.querySelector('img').src
+                header.querySelector('span').textContent = tile.dataset.appName
+              }
+              for (const n of [1, 2]) {
+                const frame = new Image(648, 1152)
+                frame.alt = ''
+                if (n === 2) frame.className = 'updated'
+                frame.src = '/customer-screens/' + slug + '-' + n + '.webp'
+                screen.append(frame)
+              }
+            }
+          </script>
         </div>
         <div class="scan"></div>
       </div>
@@ -79,13 +99,18 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       result.textContent = message
     }
     const screen = demo.querySelector<HTMLElement>('.app-screens')!
-    const close = demo.querySelector<HTMLButtonElement>('.selection')!
-    const name = close.querySelector('span')!
-    const icon = close.querySelector('img')!
-    const description = screen.querySelector('span')!
-    const original = description.textContent
+    const close = demo.querySelector<HTMLButtonElement>('.app-header button')!
+    const name = demo.querySelector<HTMLElement>('.app-header span')!
+    const icon = demo.querySelector<HTMLImageElement>('.app-header img')!
     const frames = Array.from(screen.querySelectorAll('img'))
-    const defaults = frames.map((image) => image.src)
+    const defaults = { name: name.textContent!, icon: icon.src, urls: frames.map((image) => image.src) }
+    const display = (app: typeof defaults) => {
+      name.textContent = app.name
+      icon.src = app.icon
+      frames.forEach((frame, i) => {
+        frame.src = app.urls[i]
+      })
+    }
     let observer: IntersectionObserver | undefined
     let trigger: HTMLButtonElement | undefined
     let revision = 0
@@ -112,11 +137,11 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         replay.removeAttribute('aria-disabled')
       }, 3200)
     }
-    const switchScreens = async (urls: string[], label: string | null, returning = false) => {
+    const switchScreens = async (app: typeof defaults, returning = false) => {
       const run = reset()
       replay.setAttribute('aria-disabled', 'true')
       show('live', 'Loading app…')
-      const images = urls.map((url) => {
+      const images = [...app.urls, app.icon].map((url) => {
         const image = new Image()
         image.src = url
         return image
@@ -128,10 +153,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         close.hidden = true
         trigger?.focus({ preventScroll: true })
         trigger = undefined
-        frames.forEach((frame, i) => {
-          frame.src = defaults[i]
-        })
-        description.textContent = original
+        display(defaults)
         replay.removeAttribute('aria-disabled')
         show('live', 'Preview unavailable')
         return
@@ -141,10 +163,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       const opened = { transform: 'scale(1)', opacity: 1, borderRadius: '0%' }
       if (!reduced.matches) await screen.animate([opened, closed], { duration: 180, easing: 'ease-in' }).finished
       if (run !== revision) return
-      frames.forEach((frame, i) => {
-        frame.src = images[i].src
-      })
-      description.textContent = label
+      display(app)
       replay.removeAttribute('aria-disabled')
       if (returning) show('live', '✓ Update live on device')
       else play()
@@ -154,8 +173,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       const slug = tile.dataset.preview!
       const app = tile.dataset.appName!
       trigger = button
-      name.textContent = app
-      icon.src = tile.querySelector('img')!.src
       close.hidden = false
       close.setAttribute('aria-label', `Close ${app} preview`)
       const bounds = demo.getBoundingClientRect()
@@ -165,15 +182,15 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         window.scrollBy({ top, behavior: reduced.matches ? 'instant' : 'smooth' })
       }
       if (button.matches(':focus-visible')) close.focus({ preventScroll: true })
-      const urls = slug === 'styleseat' ? defaults : [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
-      void switchScreens(urls, `${app} update simulation`)
+      const urls = [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
+      void switchScreens({ name: app, icon: tile.querySelector('img')!.src, urls })
     }
     const restore = () => {
       if (!trigger) return
       close.hidden = true
       trigger.focus({ preventScroll: true })
       trigger = undefined
-      void switchScreens(defaults, original, true)
+      void switchScreens(defaults, true)
     }
     close.addEventListener('click', restore)
     document.addEventListener('keydown', (e) => {
@@ -256,30 +273,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   :global(.app-wall:has(.keyboard-row)) {
     mask-image: none;
   }
-  .selection:not([hidden]) {
-    position: absolute;
-    top: 10%;
-    left: 3%;
-    max-width: 48%;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 1.6cqw;
-    padding: 1.4cqw 2cqw;
-    font-size: 3cqw;
-    font-weight: 600;
-    background: #0a1427ed;
-    border: 1px solid #6cc5ff55;
-    border-radius: 3cqw;
-    cursor: pointer;
-  }
-  .selection img {
-    width: 6cqw;
-    border-radius: 1.5cqw;
-  }
-  .selection span:last-child {
-    font-size: 4cqw;
-  }
   .demo {
     container-type: inline-size;
   }
@@ -359,17 +352,34 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     overflow: hidden;
     background: #050609;
     box-shadow: 0 0 0 0.65cqw #030611;
-    padding-bottom: 5.4cqw;
+    padding-bottom: 4.6cqw;
   }
-  .status {
+  .app-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 4cqw;
-    height: 7.6cqw;
+    gap: 1.55cqw;
+    height: 9.6cqw;
+    padding: 0 2cqw 0 3cqw;
     color: white;
-    font-size: 2.2cqw;
+    font-size: clamp(11px, 3cqw, 16px);
     font-weight: 600;
+  }
+  .app-header img {
+    flex: none;
+    width: 6cqw;
+    height: 6cqw;
+    border-radius: 1.45cqw;
+  }
+  .app-header button {
+    margin-left: auto;
+    width: 8cqw;
+    height: 100%;
+    flex: none;
+    cursor: pointer;
+    font-size: clamp(18px, 4cqw, 24px);
+  }
+  .app-header button:hover {
+    color: #7dd3fc;
   }
   .screen::after {
     content: '';
@@ -383,22 +393,22 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .app-screens {
     position: relative;
-    aspect-ratio: 520 / 884;
+    aspect-ratio: 9 / 16;
     overflow: hidden;
   }
-  .screen img {
+  .app-screens :global(img) {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     background: #050609;
   }
-  .updated {
+  .app-screens :global(.updated) {
     position: absolute;
     inset: 0;
     opacity: 0;
   }
-  [data-phase='live'] .updated {
+  [data-phase='live'] :global(.updated) {
     opacity: 1;
   }
   .terminal {
@@ -481,7 +491,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       background: linear-gradient(transparent 65%, #29baff66 98%, #94faff);
       animation: scan 0.85s ease-in both;
     }
-    [data-phase='live'] .updated {
+    [data-phase='live'] :global(.updated) {
       transition: opacity 0.4s ease-out;
     }
     [data-phase='upload'] .network path {
