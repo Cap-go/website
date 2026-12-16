@@ -502,3 +502,16 @@ test('the page sends the DataFast signup itself when the API could not', async (
   expect(signupRequests[0]).not.toHaveProperty('datafast_visitor_id')
   expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
 })
+
+test('a cookie value that cannot be decoded is left out and never blocks the signup', async () => {
+  const { signupRequests, datafastEvents } = await submitWithDatafast('datafast_visitor_id=%E0%A4%A', false)
+  expect(signupRequests).toHaveLength(1)
+  expect(signupRequests[0]).not.toHaveProperty('datafast_visitor_id')
+  expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
+})
+
+test('an API without the tracked flag still gets the browser event even when the cookie was sent', async () => {
+  const { signupRequests, datafastEvents } = await submitWithDatafast('datafast_visitor_id=a3ab2331-989f-4cfa-91c6-2461c9e3c6bd', false)
+  expect(signupRequests[0].datafast_visitor_id).toBe('a3ab2331-989f-4cfa-91c6-2461c9e3c6bd')
+  expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
+})
