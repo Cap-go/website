@@ -173,7 +173,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     const selectApp = (tile: HTMLElement, button: HTMLButtonElement) => {
       const slug = tile.dataset.preview!
       const app = tile.dataset.appName!
-      trigger = button
+      // Each scrolling row starts with its accessible originals, followed by hidden loop copies.
+      trigger = tile.closest('[data-logo-slots]')?.querySelector<HTMLButtonElement>(`[data-preview="${CSS.escape(slug)}"] > button`) ?? button
       close.hidden = false
       close.setAttribute('aria-label', `Close ${app} preview`)
       const bounds = demo.getBoundingClientRect()
