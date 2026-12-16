@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import m from '@/copy/messages'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import HeroProof from '@/components/HeroProof.astro'
@@ -367,33 +368,24 @@ const skillCount = skills.length
   <div class="sk bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {skillCount} Skills Available
-        </div>
-        <h1 class="hero-banner" aria-label="AI Agent Skills for Capacitor Apps">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">
-              AI Agent Skills for <span class="hbv-u-gradient">Capacitor Apps</span>
-            </span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">
-          Open-source skills that help AI agents build better Capacitor applications with Capgo. Install them in Codex, Claude Code, Cursor, Windsurf, Gemini CLI, and other agent
-          tools.
-        </p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={repositoryUrl}>
-              View on GitHub
-            </a>
-            <a class="btn btn-lg btn-ghost" href="https://vercel.com/changelog/introducing-skills-the-open-agent-skills-ecosystem" target="_blank" rel="noopener noreferrer">
-              About Skills
-            </a>
+        <ProductHero
+          scene="skills"
+          label={`${skillCount} agent skills`}
+          headline="Teach your agent Capacitor"
+          lead="Give Codex, Claude Code or Cursor step-by-step instructions for adding native features, setting up live updates and shipping releases."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={repositoryUrl}>
+                View on GitHub
+              </a>
+              <a class="btn btn-lg btn-ghost" href="https://vercel.com/changelog/introducing-skills-the-open-agent-skills-ecosystem" target="_blank" rel="noopener noreferrer">
+                About Skills
+              </a>
+            </div>
+            <HeroProof align="start" class="mt-4" />
           </div>
-          <HeroProof class="mt-4" />
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {['Open Source', 'AI Agent Ready', 'Codex Compatible', 'Claude Plugin Marketplace'].map((item) => (
             <span>

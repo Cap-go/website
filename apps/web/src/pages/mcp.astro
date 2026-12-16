@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import McpConnect from '@/components/mcp/McpConnect.astro'
@@ -122,34 +123,25 @@ const relatedLinks = [
   <div class="cli mcp bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Capgo MCP
-        </div>
-        <h1 class="hero-banner" aria-label={m.mcp_page_hero_title({}, { locale })}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{m.mcp_page_hero_title({}, { locale })}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">{m.mcp_page_hero_subtitle({}, { locale })}</p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={hostedMcpDocsUrl}>
-              Hosted MCP setup
-            </a>
-            <a class="btn btn-lg btn-ghost" href="#capabilities">
-              See the tools
-            </a>
+        <ProductHero scene="mcp" label="Capgo MCP" headline={m.mcp_page_hero_title({}, { locale })} lead={m.mcp_page_hero_subtitle({}, { locale })}>
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={hostedMcpDocsUrl}>
+                Hosted MCP setup
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#capabilities">
+                See the tools
+              </a>
+            </div>
+            <p class="hero-cta-note">
+              Commands for a laptop or CI stay on the
+              <a class="text-link" href={cliUrl}>
+                Capgo CLI
+              </a>
+              page.
+            </p>
           </div>
-          <p class="hero-cta-note">
-            Commands for a laptop or CI stay on the
-            <a class="text-link" href={cliUrl}>
-              Capgo CLI
-            </a>
-            page.
-          </p>
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
