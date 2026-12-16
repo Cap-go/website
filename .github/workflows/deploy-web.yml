@@ -225,6 +225,7 @@ jobs:
       - run: bun run verify:after:web
       - name: Upload sitemap for optional R2 seed job
         if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sitemap-seed-input

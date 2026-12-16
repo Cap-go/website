@@ -121,7 +121,7 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
 
   const deadlineAt = Date.now() + SITEMAP_INLINE_EXPAND_BUDGET_MS
   const expanded = await Promise.race([
-    buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE, deadlineAt),
+    buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE, deadlineAt).catch(() => null),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), SITEMAP_INLINE_EXPAND_BUDGET_MS)),
   ])
   if (!expanded) return sitemapResponse(staticXml, request.method, headers)
