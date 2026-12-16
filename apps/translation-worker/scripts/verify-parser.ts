@@ -1218,7 +1218,7 @@ try {
       }),
     )
     storedTranslations.delete(mcpStoreKey)
-    const standalone = await worker.fetch(new Request(mcpUrl, { method }), { ...blogEnv, WEB: { fetch: async () => new Response(null) } } as any)
+    const standalone = await worker.fetch(new Request(mcpUrl, { method }), { ...blogEnv, WEB: { fetch: () => Promise.resolve(new Response(null)) } } as any)
     assert(standalone.status === 200, `${method} redirected a current localized MCP page before web deployed`)
     assert(method === 'HEAD' ? standalone.body === null : (await standalone.text()).includes('/de/agents/'), 'Standalone MCP translation was lost')
     const fallback = await worker.fetch(new Request(mcpUrl, { method }), mergedWeb as any)
@@ -1300,12 +1300,12 @@ try {
   const goneEnv = {
     ...env,
     WEB: {
-      fetch: async (request: Request) => {
+      fetch: (request: Request) => {
         const url = new URL(request.url)
         if (url.pathname === '/410/' || url.pathname === '/410/index.html') {
-          return new Response(brandedGoneShellHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+          return Promise.resolve(new Response(brandedGoneShellHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
         }
-        return new Response(staleEnglishGoneBlogHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+        return Promise.resolve(new Response(staleEnglishGoneBlogHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
       },
     },
   }
