@@ -136,6 +136,24 @@ const resources = [
     background: #0d1525;
     box-shadow: 0 20px 50px #0006;
   }
+  .with-preview summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+  }
+  .with-preview summary::-webkit-details-marker {
+    display: none;
+  }
+  .with-preview summary::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: rotate(45deg);
+  }
+  .with-preview details[open] summary,
   .with-preview [data-active] {
     background: #ffffff10;
   }
@@ -185,27 +203,59 @@ const resources = [
 <script>
   document.querySelectorAll<HTMLElement>('.product-list.with-preview').forEach((menu) => {
     const details = menu.querySelector('details')
-    if (!details) return
+    const summary = details?.querySelector('summary')
+    if (!details || !summary) return
     const links = menu.querySelectorAll<HTMLElement>('[data-primary]')
     const previews = menu.querySelectorAll<HTMLElement>('[data-preview]')
+    let pinned = false
+    let hoverTimer: number | undefined
+    const cancelHover = () => window.clearTimeout(hoverTimer)
+    const closeDirectory = () => {
+      cancelHover()
+      pinned = false
+      details.open = false
+    }
+
+    // Allow diagonal pointer travel from any row into the side panel.
+    function onHover(row: HTMLElement, activate: () => void) {
+      row.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch' || pinned) return
+        cancelHover()
+        hoverTimer = window.setTimeout(() => {
+          if (!menu.querySelector('.directory :focus, .previews :focus')) activate()
+        }, 160)
+      })
+      row.addEventListener('pointerleave', cancelHover)
+    }
+
+    onHover(summary, () => {
+      details.open = true
+    })
+    summary.addEventListener('click', (event) => {
+      // The first click on a hover preview keeps it open instead of toggling it shut.
+      event.preventDefault()
+      cancelHover()
+      pinned = !pinned
+      details.open = pinned
+    })
+
+    const trigger = menu.closest('[data-desktop-mega]')?.querySelector('[data-desktop-mega-trigger]')
+    if (trigger) {
+      new MutationObserver(() => {
+        if (trigger.getAttribute('aria-expanded') === 'false') closeDirectory()
+      }).observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'] })
+    }
+
     links.forEach((link) => {
-      let hoverTimer: number | undefined
       const activate = () => {
-        details.open = false
+        closeDirectory()
         links.forEach((item) => item.toggleAttribute('data-active', item === link))
         previews.forEach((panel) => {
           panel.hidden = panel.dataset.preview !== link.dataset.product
         })
       }
       link.addEventListener('focus', activate)
-      link.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'touch') return
-        // Allow diagonal pointer travel from a row into the side panel.
-        hoverTimer = window.setTimeout(() => {
-          if (!menu.querySelector('.directory :focus, .previews :focus')) activate()
-        }, 160)
-      })
-      link.addEventListener('pointerleave', () => window.clearTimeout(hoverTimer))
+      onHover(link, activate)
     })
   })
 
