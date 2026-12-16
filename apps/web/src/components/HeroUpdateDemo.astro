@@ -5,7 +5,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
 ---
 
 <div class="demo mx-auto w-full max-w-[34rem] select-none max-lg:mt-8" data-update-demo data-phase="live">
-  <div class="stage" translate="no">
+  <div class="stage">
     <span class="sr-only">Simulated signed update using real app screens.</span>
     <svg class="network" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} fill="none">
       <image href="/world-dots.webp" width={width} height={height} opacity=".24" />
@@ -32,6 +32,14 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       <i></i>
       {capgoRegions.length} API regions
     </div>
+    <div hidden>
+      <span data-label="ready">Previous version</span>
+      <span data-label="upload">Sending to the edge…</span>
+      <span data-label="apply">Applying on device…</span>
+      <span data-label="loading">Loading app…</span>
+      <span data-label="error">Preview unavailable</span>
+      <span data-label="preview">Preview app</span>
+    </div>
     <div class="terminal">
       <div class="flex items-center justify-between">
         <span class="label">Update simulation</span>
@@ -43,7 +51,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
           ↻ Replay
         </button>
       </div>
-      <code>
+      <code translate="no">
         <span class="text-sky-400">$</span> capgo bundle upload
       </code>
       <div class="track"></div>
@@ -55,7 +63,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       </div>
       <div class="app-identity">
         <img src="/logo_cloud/snowqueen_logo.webp" width="32" height="32" alt="" />
-        <span class="truncate" aria-live="polite">
+        <span translate="no" class="truncate" aria-live="polite">
           Snowqueen
         </span>
         <button type="button" hidden aria-label="Close app preview">
@@ -100,6 +108,9 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   const replay = demo?.querySelector('.terminal .replay')
   const result = demo?.querySelector<HTMLElement>('.result')
   if (demo && replay && result) {
+    // The translation worker localizes HTML text and attributes before this script runs.
+    const labels = Object.fromEntries(Array.from(demo.querySelectorAll<HTMLElement>('[data-label]'), (el) => [el.dataset.label!, el.textContent!.trim()]))
+    labels.live = result.textContent!.trim()
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const show = (phase: string, message: string) => {
       demo.dataset.phase = phase
@@ -131,23 +142,23 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       if (replay.hasAttribute('aria-disabled')) return
       const run = reset()
       replay.setAttribute('aria-disabled', 'true')
-      show('ready', 'Previous version')
+      show('ready', labels.ready)
       window.setTimeout(() => {
-        if (run === revision) show('upload', 'Sending to the edge…')
+        if (run === revision) show('upload', labels.upload)
       }, 1000)
       window.setTimeout(() => {
-        if (run === revision) show('apply', 'Applying on device…')
+        if (run === revision) show('apply', labels.apply)
       }, 2350)
       window.setTimeout(() => {
         if (run !== revision) return
-        show('live', '✓ Update live on device')
+        show('live', labels.live)
         replay.removeAttribute('aria-disabled')
       }, 3950)
     }
     const switchScreens = async (app: typeof defaults, returning = false) => {
       const run = reset()
       replay.setAttribute('aria-disabled', 'true')
-      show('live', 'Loading app…')
+      show('live', labels.loading)
       const images = [...app.urls, app.icon].map((url) => {
         const image = new Image()
         image.src = url
@@ -162,7 +173,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         trigger = undefined
         display(defaults)
         replay.removeAttribute('aria-disabled')
-        show('live', 'Preview unavailable')
+        show('live', labels.error)
         return
       }
       if (run !== revision) return
@@ -172,7 +183,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       if (run !== revision) return
       display(app)
       replay.removeAttribute('aria-disabled')
-      if (returning) show('live', '✓ Update live on device')
+      if (returning) show('live', labels.live)
       else play()
       if (!reduced.matches) screen.animate([closed, opened], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' })
     }
@@ -182,7 +193,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       // Each scrolling row starts with its accessible originals, followed by hidden loop copies.
       trigger = tile.closest('[data-logo-slots]')?.querySelector<HTMLButtonElement>(`[data-preview="${CSS.escape(slug)}"] > button`) ?? button
       close.hidden = false
-      close.setAttribute('aria-label', `Close ${app} preview`)
       const bounds = demo.getBoundingClientRect()
       if (bounds.top < 82 || bounds.bottom > innerHeight) {
         const strip = document.querySelector('.home-strip')!.getBoundingClientRect()
@@ -207,7 +217,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     for (const tile of document.querySelectorAll<HTMLElement>('[data-preview]')) {
       const button = document.createElement('button')
       button.type = 'button'
-      button.setAttribute('aria-label', `Preview ${tile.dataset.appName}`)
+      button.setAttribute('aria-label', `${labels.preview} · ${tile.dataset.appName}`)
       button.setAttribute('aria-controls', 'hero-phone')
       button.tabIndex = -1
       button.onmousedown = (e) => e.preventDefault()
