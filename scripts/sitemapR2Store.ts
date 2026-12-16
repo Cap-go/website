@@ -38,7 +38,7 @@ async function wranglerR2Get(bucket: string, key: string): Promise<TranslationSt
   if (result.status !== 0 || !result.stdout.length) return null
   const body = result.stdout.toString('utf8')
   return {
-    text: async () => body,
+    text: () => Promise.resolve(body),
   }
 }
 
