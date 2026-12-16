@@ -4,7 +4,7 @@ import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleReje
 import { resolveTranslationContexts as lookupTranslationContexts } from '../../shared/copy/translationContextLookup'
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
-import { resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
+import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
 import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
@@ -5772,6 +5772,32 @@ export const __translationWorkerTest = {
   pickShortestWordCountCandidate,
 }
 
+// Web and translation deploy independently. Until web advertises the merged
+// directory, send legacy visitors to the still-live English hub.
+async function webHasAgentDirectory(env: Env, requestUrl: URL): Promise<boolean> {
+  try {
+    const source = await fetchEnglishOrigin(new Request(requestUrl, { method: 'HEAD' }), env, requestUrl)
+    return source.ok && source.headers.get(AGENT_DIRECTORY_HEADER) === 'mcp'
+  } catch {
+    return false
+  }
+}
+
+async function localizedAliasResponse(env: Env, requestUrl: URL, locale: Locale, path: string, hash: string, isHead: boolean): Promise<Response> {
+  const agentDirectory = path === '/mcp/'
+  if (agentDirectory && !(await webHasAgentDirectory(env, requestUrl))) return temporaryEnglishRedirectResponse(requestUrl, isHead)
+  const target = new URL(requestUrl)
+  target.pathname = localizedPath(withTrailingSlash(path), locale)
+  target.hash = hash
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: `${target.pathname}${target.search}${target.hash}`,
+      ...(agentDirectory ? { 'Cache-Control': CLIENT_NO_STORE } : {}),
+    },
+  })
+}
+
 const baseWorker = {
   async fetch(request: Request, env: Env, ctx?: WorkerExecutionContext): Promise<Response> {
     const requestUrl = new URL(request.url)
@@ -5820,26 +5846,9 @@ const baseWorker = {
     }
 
     const englishPath = stripLocalePrefix(requestUrl.pathname)
-    const rewrittenEnglish = rewriteRedirectPath(englishPath)
-    const rewrittenHashIndex = rewrittenEnglish.indexOf('#')
-    const rewrittenPathOnly = rewrittenHashIndex === -1 ? rewrittenEnglish : rewrittenEnglish.slice(0, rewrittenHashIndex)
-    const rewrittenHash = rewrittenHashIndex === -1 ? '' : rewrittenEnglish.slice(rewrittenHashIndex)
-    if (withTrailingSlash(rewrittenPathOnly) !== withTrailingSlash(englishPath)) {
-      const redirectUrl = new URL(requestUrl)
-      redirectUrl.pathname = localizedPath(withTrailingSlash(rewrittenPathOnly), locale)
-      redirectUrl.hash = rewrittenHash.startsWith('#') ? rewrittenHash.slice(1) : rewrittenHash
-      return trackAICrawler(
-        request,
-        new Response(null, {
-          status: 301,
-          headers: {
-            Location: `${redirectUrl.pathname}${redirectUrl.search}${redirectUrl.hash}`,
-            // Match the web worker so a rollback can restore the old directory.
-            ...(rewrittenPathOnly === '/mcp/' ? { 'Cache-Control': CLIENT_NO_STORE } : {}),
-          },
-        }),
-        ctx,
-      )
+    const { path, hash } = splitPathAndHash(rewriteRedirectPath(englishPath))
+    if (withTrailingSlash(path) !== withTrailingSlash(englishPath)) {
+      return trackAICrawler(request, await localizedAliasResponse(env, requestUrl, locale, path, hash, request.method === 'HEAD'), ctx)
     }
 
     try {

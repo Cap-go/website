@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect.ts'
 import { resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects.ts'
 import { NON_DEFAULT_LOCALE_CODES, resolveLocalizedLegacyRedirectPath } from '../../shared/localizedLegacyPathRedirect.ts'
-import { staticLegacyRedirect } from '../src/worker/index.ts'
+import worker, { staticLegacyRedirect } from '../src/worker/index.ts'
 
 function staticLegacyRedirectLocation(url) {
   const request = new Request(url)
@@ -158,5 +158,23 @@ test('only the agent directory moves to MCP, preserving language and query strin
     for (const path of ['/agents/claude-code/', '/agents/claude.svg', '/mcp/', '/for-agents/']) {
       expect(resolveLocalizedLegacyRedirectPath(prefix + path)).toBeNull()
     }
+  }
+})
+
+test('queued translations see directory HTML instead of a persistent MCP redirect', async () => {
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        expect(new URL(request.url).pathname).toBe('/mcp/')
+        return new Response(request.method === 'HEAD' ? null : '<section id="agents"></section>', { headers: { 'Content-Type': 'text/html' } })
+      },
+    },
+  }
+  for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request('https://capgo.app/agents/', { method, headers: { 'X-Capgo-Translation-Origin': 'english' } }), env)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Location')).toBeNull()
+    expect(response.headers.get('X-Capgo-Agent-Directory')).toBe('mcp')
+    expect(await response.text()).toBe(method === 'HEAD' ? '' : '<section id="agents"></section>')
   }
 })

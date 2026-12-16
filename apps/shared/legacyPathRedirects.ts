@@ -441,3 +441,6 @@ export function resolveLegacyPathRedirect(pathname: string): string | null {
   const decoded = normalizeLegacyLookupPath(decodePathnameForLookup(pathname))
   return LEGACY_PATH_REDIRECTS[decoded] ?? LEGACY_PATH_REDIRECTS_NORMALIZED[decoded.normalize('NFC').toLowerCase()] ?? null
 }
+
+// Signals that the web deployment includes the combined MCP and agents page.
+export const AGENT_DIRECTORY_HEADER = 'X-Capgo-Agent-Directory'
