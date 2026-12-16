@@ -307,7 +307,9 @@ function buildTimeDisplay(buildTimeSeconds: number, name?: string) {
             <HeroProof align="start" class="mt-6" />
           </div>
           <div slot="detail" class="border-t border-white/10 p-5 text-left">
-            <p id="build-averages" hidden class="mb-3 text-sm text-sky-200"></p>
+            <p id="build-averages" hidden class="mb-3 text-sm text-sky-200">
+              30-day average processing time<span data-build-times></span>
+            </p>
             {firstTier && firstTier.from === 0 && firstTier.to >= 5 && (
               <div class="mb-4">
                 <p class="text-sm text-slate-300">Example · First {firstTier.to} prepaid minutes</p>
@@ -7434,7 +7436,8 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
 
   async function showBuildAverages() {
     const label = document.getElementById('build-averages')
-    if (!label) return
+    const values = label?.querySelector('[data-build-times]')
+    if (!label || !values) return
     try {
       const response = await fetch(BUILDER_METRICS_PATH)
       if (!response.ok) return
@@ -7446,7 +7449,7 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         return [`${key === 'ios' ? 'iOS' : 'Android'} ${Math.floor(total / 60)}m ${total % 60}s`]
       })
       if (!times.length) return
-      label.textContent = `${metrics.period_days}-day average processing time · ${times.join(' · ')}`
+      values.textContent = ` · ${times.join(' · ')}`
       label.hidden = false
     } catch {
       // The example and link to Builder data remain available without live metrics.
