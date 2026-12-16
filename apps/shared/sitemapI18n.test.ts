@@ -49,6 +49,13 @@ test('untranslated locales are excluded when readiness manifest omits them', asy
   expect(expanded.some((entry) => entry.loc.includes('/de/'))).toBe(false)
 })
 
+test('re-expanding an already localized sitemap does not multiply URL clusters', async () => {
+  const store = manifestReadinessStore(ORIGIN, { '/pricing/': ['en', 'fr'] })
+  const first = await expandEnglishSitemapUrls([{ loc: 'https://capgo.app/pricing/' }], store)
+  const second = await expandEnglishSitemapUrls(first, store)
+  expect(second.map((entry) => entry.loc).sort()).toEqual(first.map((entry) => entry.loc).sort())
+})
+
 test('without a translation store only canonical English URLs are listed', async () => {
   const expanded = await expandEnglishSitemapUrls([{ loc: 'https://capgo.app/pricing/' }], undefined)
   expect(expanded).toHaveLength(1)

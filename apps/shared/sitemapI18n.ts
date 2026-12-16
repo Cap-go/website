@@ -63,6 +63,18 @@ export async function readyLocalesForSitemapUrl(
   return readyLocalesForSitemapListing(store, new URL(englishLoc))
 }
 
+export function deduplicateEnglishCanonicalSitemapUrls(urls: readonly SitemapUrlMeta[]): SitemapUrlMeta[] {
+  if (urls.length === 0) return []
+  const origin = new URL(urls[0].loc).origin
+  const byEnglishLoc = new Map<string, SitemapUrlMeta>()
+  for (const item of urls) {
+    const englishPathname = translationBasePath(new URL(item.loc).pathname)
+    const englishLoc = absoluteLocaleUrl(origin, 'en', englishPathname)
+    if (!byEnglishLoc.has(englishLoc)) byEnglishLoc.set(englishLoc, { ...item, loc: englishLoc })
+  }
+  return [...byEnglishLoc.values()].sort((left, right) => left.loc.localeCompare(right.loc))
+}
+
 async function mapWithConcurrency<T, R>(items: readonly T[], concurrency: number, mapper: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array(items.length)
   let index = 0
@@ -82,12 +94,13 @@ export async function expandEnglishSitemapUrls(
   store: TranslationStoreReader | undefined,
   options?: { concurrency?: number; deadlineAt?: number },
 ): Promise<SitemapUrlMeta[]> {
-  if (englishUrls.length === 0) return []
-  const origin = new URL(englishUrls[0].loc).origin
+  const canonicalEnglishUrls = deduplicateEnglishCanonicalSitemapUrls(englishUrls)
+  if (canonicalEnglishUrls.length === 0) return []
+  const origin = new URL(canonicalEnglishUrls[0].loc).origin
   const concurrency = options?.concurrency ?? 32
   const deadlineAt = options?.deadlineAt
 
-  const perPage = await mapWithConcurrency(englishUrls, concurrency, async (item) => {
+  const perPage = await mapWithConcurrency(canonicalEnglishUrls, concurrency, async (item) => {
     const englishPathname = new URL(item.loc).pathname
     const readyLocales = await readyLocalesForSitemapUrl(store, item.loc, { deadlineAt })
     const links = hreflangLinksForReadyLocales(origin, englishPathname, readyLocales)

@@ -1,23 +1,64 @@
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
 import type { TranslationStoreObject, TranslationStoreReader } from '../apps/shared/translationReadiness'
 import translationConfig from '../apps/translation-worker/cloudflare.config'
+
+const WRANGLER_CWD = resolve('apps/translation-worker')
+const WRANGLER_BIN = resolve('node_modules/.bin/wrangler')
+const R2_GET_MAX_BYTES = 16 * 1024 * 1024
 
 function productionBucketName(): string {
   return translationConfig({ mode: 'production', isPreview: false }).worker.env.TRANSLATION_STORE.name
 }
 
-function wranglerR2Get(bucket: string, key: string): TranslationStoreObject | null {
-  const wrangler = resolve('node_modules/.bin/wrangler')
-  const result = spawnSync(wrangler, ['r2', 'object', 'get', `${bucket}/${key}`, '--remote', '--pipe'], {
-    cwd: resolve('apps/translation-worker'),
-    encoding: 'buffer',
-    maxBuffer: 16 * 1024 * 1024,
+async function wranglerR2Get(bucket: string, key: string): Promise<TranslationStoreObject | null> {
+  const result = await new Promise<{ status: number | null; stdout: Buffer; stderr: Buffer }>((resolvePromise, reject) => {
+    const child = spawn(WRANGLER_BIN, ['r2', 'object', 'get', `${bucket}/${key}`, '--remote', '--pipe'], {
+      cwd: WRANGLER_CWD,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const stdoutChunks: Buffer[] = []
+    const stderrChunks: Buffer[] = []
+    let stdoutBytes = 0
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBytes += chunk.length
+      if (stdoutBytes > R2_GET_MAX_BYTES) {
+        child.kill()
+        reject(new Error(`wrangler r2 get exceeded ${R2_GET_MAX_BYTES} bytes for ${key}`))
+        return
+      }
+      stdoutChunks.push(chunk)
+    })
+    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk))
+    child.on('error', reject)
+    child.on('close', (status) => {
+      resolvePromise({ status, stdout: Buffer.concat(stdoutChunks), stderr: Buffer.concat(stderrChunks) })
+    })
   })
-  if (result.status !== 0 || !result.stdout?.length) return null
+  if (result.status !== 0 || !result.stdout.length) return null
   const body = result.stdout.toString('utf8')
   return {
     text: async () => body,
+  }
+}
+
+async function wranglerR2Put(bucket: string, key: string, value: string): Promise<void> {
+  const result = await new Promise<{ status: number | null; stderr: Buffer }>((resolvePromise, reject) => {
+    const child = spawn(WRANGLER_BIN, ['r2', 'object', 'put', `${bucket}/${key}`, '--remote', '--pipe'], {
+      cwd: WRANGLER_CWD,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+    const stderrChunks: Buffer[] = []
+    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk))
+    child.on('error', reject)
+    child.stdin.write(value)
+    child.stdin.end()
+    child.on('close', (status) => {
+      resolvePromise({ status, stderr: Buffer.concat(stderrChunks) })
+    })
+  })
+  if (result.status !== 0) {
+    throw new Error(result.stderr.toString() || `wrangler r2 put failed for ${key}`)
   }
 }
 
@@ -33,20 +74,10 @@ export async function createNodeTranslationStoreFromEnv(): Promise<TranslationSt
 
   return {
     get(key: string) {
-      return Promise.resolve(wranglerR2Get(bucket, key))
+      return wranglerR2Get(bucket, key)
     },
     put(key: string, value: string) {
-      const wrangler = resolve('node_modules/.bin/wrangler')
-      const result = spawnSync(wrangler, ['r2', 'object', 'put', `${bucket}/${key}`, '--remote', '--pipe'], {
-        cwd: resolve('apps/translation-worker'),
-        input: value,
-        encoding: 'utf8',
-        maxBuffer: 32 * 1024 * 1024,
-      })
-      if (result.status !== 0) {
-        throw new Error(result.stderr?.toString() || `wrangler r2 put failed for ${key}`)
-      }
-      return Promise.resolve()
+      return wranglerR2Put(bucket, key, value)
     },
   }
 }

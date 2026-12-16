@@ -38,6 +38,23 @@ test('worker serves expanded sitemap-0.xml with hreflang alternates', async () =
   expect(xml).toContain('hreflang="x-default"')
 })
 
+test('worker falls back to static sitemap when persisted R2 read throws', async () => {
+  const response = await handleWebSitemap0(
+    new Request('https://capgo.app/sitemap-0.xml'),
+    {
+      ASSETS: mockAssets(),
+      TRANSLATION_STORE: {
+        async get(key: string) {
+          if (key === PERSISTED_EXPANDED_SITEMAP_KEY) throw new Error('r2 unavailable')
+          return null
+        },
+      },
+    },
+    mockCtx(),
+  )
+  expect(await response?.text()).toBe(SAMPLE_SITEMAP)
+})
+
 test('worker serves durable R2 expansion before static asset on cold edge cache', async () => {
   const response = await handleWebSitemap0(
     new Request('https://capgo.app/sitemap-0.xml'),
