@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml } from '../apps/shared/sitemapI18n'
 import { writePersistedExpandedSitemap } from '../apps/shared/sitemapPersistence'
-import { TRANSLATED_LOCALES } from '../apps/shared/translationReadiness'
+import { TRANSLATED_LOCALES, type TranslationStoreReader } from '../apps/shared/translationReadiness'
 import { createNodeTranslationStoreFromEnv } from './sitemapR2Store'
 
 const ORIGIN = 'https://capgo.app'
@@ -21,7 +21,7 @@ function countLocaleLocs(locs: string[]): Record<string, number> {
   return counts
 }
 
-function summarizeExpandedSitemap(body: string): {
+export function summarizeExpandedSitemap(body: string): {
   total_locs: number
   hreflang_attributes: number
   locale_counts: Record<string, number>
@@ -36,25 +36,33 @@ function summarizeExpandedSitemap(body: string): {
   }
 }
 
+export async function expandSitemapFromStaticAsset(
+  staticXml: string,
+  store: TranslationStoreReader,
+): Promise<{ body: string; summary: ReturnType<typeof summarizeExpandedSitemap> }> {
+  const englishUrls = parseSitemapUrlsetXml(staticXml)
+  const expanded = await expandEnglishSitemapUrls(englishUrls, store, { concurrency: 48 })
+  const body = await renderSitemapUrlsetXml(ORIGIN, expanded)
+  return { body, summary: summarizeExpandedSitemap(body) }
+}
+
 async function main(): Promise<void> {
   const dryRun = dryRunEnabled(process.argv.slice(2))
   const distPath = resolve('apps/web/dist/sitemap-0.xml')
   const staticXml = readFileSync(distPath, 'utf8')
-  const englishUrls = parseSitemapUrlsetXml(staticXml)
   const store = createNodeTranslationStoreFromEnv()
   if (!store) {
     console.error('TRANSLATION_STORE unavailable (set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN)')
     process.exit(1)
   }
-  let expanded: Awaited<ReturnType<typeof expandEnglishSitemapUrls>>
+  let body: string
+  let summary: ReturnType<typeof summarizeExpandedSitemap>
   try {
-    expanded = await expandEnglishSitemapUrls(englishUrls, store, { concurrency: 48 })
+    ;({ body, summary } = await expandSitemapFromStaticAsset(staticXml, store))
   } catch (error) {
     console.error('Sitemap expansion aborted (readiness manifest read failed):', error)
     process.exit(1)
   }
-  const body = await renderSitemapUrlsetXml(ORIGIN, expanded)
-  const summary = summarizeExpandedSitemap(body)
   if (dryRun) {
     console.log(JSON.stringify({ dry_run: true, persisted: false, ...summary }, null, 2))
     return

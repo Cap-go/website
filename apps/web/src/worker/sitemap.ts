@@ -70,8 +70,8 @@ async function revalidateExpandedSitemap(
     if (cache) {
       await cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders()))
     }
-  } catch {
-    // Do not replace persisted sitemap or edge cache when readiness reads fail.
+  } catch (error) {
+    console.error('sitemap revalidate: expansion or persist failed', error)
   }
 }
 

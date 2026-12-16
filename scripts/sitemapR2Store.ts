@@ -6,6 +6,8 @@ import translationConfig from '../apps/translation-worker/cloudflare.config'
 const WRANGLER_CWD = resolve('apps/translation-worker')
 const WRANGLER_BIN = resolve('node_modules/.bin/wrangler')
 const R2_GET_MAX_BYTES = 16 * 1024 * 1024
+const WRANGLER_R2_GET_TIMEOUT_MS = 90_000
+const WRANGLER_R2_PUT_TIMEOUT_MS = 120_000
 
 function productionBucketName(): string {
   return translationConfig({ mode: 'production', isPreview: false }).worker.env.TRANSLATION_STORE.name
@@ -17,6 +19,10 @@ async function wranglerR2Get(bucket: string, key: string): Promise<TranslationSt
       cwd: WRANGLER_CWD,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
+    const timeout = setTimeout(() => {
+      child.kill('SIGTERM')
+      reject(new Error(`wrangler r2 get timed out after ${WRANGLER_R2_GET_TIMEOUT_MS}ms for ${key}`))
+    }, WRANGLER_R2_GET_TIMEOUT_MS)
     const stdoutChunks: Buffer[] = []
     const stderrChunks: Buffer[] = []
     let stdoutBytes = 0
@@ -32,6 +38,7 @@ async function wranglerR2Get(bucket: string, key: string): Promise<TranslationSt
     child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk))
     child.on('error', reject)
     child.on('close', (status) => {
+      clearTimeout(timeout)
       resolvePromise({ status, stdout: Buffer.concat(stdoutChunks), stderr: Buffer.concat(stderrChunks) })
     })
   })
@@ -54,12 +61,17 @@ async function wranglerR2Put(bucket: string, key: string, value: string): Promis
       cwd: WRANGLER_CWD,
       stdio: ['pipe', 'pipe', 'pipe'],
     })
+    const timeout = setTimeout(() => {
+      child.kill('SIGTERM')
+      reject(new Error(`wrangler r2 put timed out after ${WRANGLER_R2_PUT_TIMEOUT_MS}ms for ${key}`))
+    }, WRANGLER_R2_PUT_TIMEOUT_MS)
     const stderrChunks: Buffer[] = []
     child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk))
     child.on('error', reject)
     child.stdin.write(value)
     child.stdin.end()
     child.on('close', (status) => {
+      clearTimeout(timeout)
       resolvePromise({ status, stderr: Buffer.concat(stderrChunks) })
     })
   })

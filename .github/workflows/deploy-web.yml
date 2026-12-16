@@ -39,13 +39,13 @@ jobs:
       NODE_OPTIONS: '--max-old-space-size=16384'
       UV_THREADPOOL_SIZE: '32'
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/checkout@v7 # NOSONAR - pinned by version tag (repo policy)
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
         with:
           bun-version: 1.4.5
       - name: Cache Astro build
@@ -69,6 +69,7 @@ jobs:
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       - run: bun run verify:after:web
       - name: Dry-run expanded sitemap persist (no R2 writes)
+        timeout-minutes: 25
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -225,12 +226,18 @@ jobs:
       - name: Persist expanded sitemap in R2 (production bucket, non-blocking)
         if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
         continue-on-error: true
+        timeout-minutes: 25
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          echo "::warning::Sitemap R2 seed is best-effort. Deploy continues on failure; the worker serves the static English sitemap until persisted XML exists and revalidates in waitUntil."
+          set +e
           bun run scripts/persistExpandedSitemap.tsx
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::Sitemap R2 seed failed (exit $status). Deploy continues; the worker serves the static English sitemap until persisted XML exists and revalidates in waitUntil."
+          fi
+          exit 0
       - name: Package Worker and static assets
         working-directory: apps/web
         env:

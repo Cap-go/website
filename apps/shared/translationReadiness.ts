@@ -11,10 +11,13 @@ export type TranslationStorePutOptions = {
     etagMatches?: string
     etagDoesNotMatch?: string
   }
+  customMetadata?: Record<string, string>
 }
 export type TranslationStoreObject = {
   text(): Promise<string>
   etag?: string
+  customMetadata?: Record<string, string>
+  uploaded?: Date
 }
 export type TranslationStoreReader = {
   get(key: string): Promise<TranslationStoreObject | null>
