@@ -4906,7 +4906,7 @@ function scheduleTranslationBackgroundTask(ctx: WorkerExecutionContext | undefin
   void task
 }
 
-async function markTranslationSourceChecked(checkKey: Request, knownSourceHash: string | undefined): Promise<void> {
+async function markTranslationSourceChecked(checkKey: Request, knownSourceHash: string | null | undefined): Promise<void> {
   await caches.default.put(
     checkKey,
     new Response(knownSourceHash ?? '', {
