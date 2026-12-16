@@ -63,7 +63,7 @@ type TranslationJob = {
 }
 
 type QueueBinding<T> = {
-  send(message: T): Promise<void>
+  send(message: T, options?: QueueRetryOptions): Promise<void>
 }
 
 type DurableObjectStorageBinding = {
@@ -4454,9 +4454,10 @@ function createTranslatedHtmlResponse(originResponse: Response, translatedHtml: 
   })
 }
 
-async function sendTranslationJob(env: Env, job: TranslationJob): Promise<void> {
+async function sendTranslationJob(env: Env, job: TranslationJob, delaySeconds?: number): Promise<void> {
   const queue = job.priority && env.TRANSLATION_PRIORITY_QUEUE ? env.TRANSLATION_PRIORITY_QUEUE : env.TRANSLATION_QUEUE
-  await queue.send(job)
+  if (delaySeconds && delaySeconds > 0) await queue.send(job, { delaySeconds })
+  else await queue.send(job)
 }
 
 async function translationCoordinatorName(requestUrl: URL, locale: Locale): Promise<string> {
@@ -4490,7 +4491,7 @@ async function scheduleTranslationQueueDeferral(env: Env, job: TranslationJob, m
     message.retry!({ delaySeconds })
     return
   }
-  const redispatch = await coordinatorAction(env, job, 'reschedule')
+  const redispatch = await coordinatorAction(env, { ...job, deferUntil: deferUntilMs }, 'reschedule')
   if (redispatch.queued !== true) {
     console.warn('Could not redispatch deferred translation job after queue deliveries exhausted', {
       pathname: logPathnameFromUrl(job.url),
@@ -4514,9 +4515,15 @@ async function coordinatorAction(
   obsolete?: boolean
   alreadyPending?: boolean
   coordinatorDeferred?: boolean
+  coordinatorBusy?: boolean
 }> {
   if (!env.TRANSLATION_COORDINATOR) {
     if (action === 'enqueue' || action === 'continue') await sendTranslationJob(env, job)
+    if (action === 'reschedule') {
+      const delaySeconds = job.deferUntil ? translationDeferRetryDelaySeconds(job.deferUntil) : undefined
+      await sendTranslationJob(env, job, delaySeconds)
+      return { queued: true }
+    }
     return { queued: true, claimed: true }
   }
   const url = new URL(job.url)
@@ -4529,13 +4536,14 @@ async function coordinatorAction(
   return await response.json()
 }
 
-type CoordinateEnqueueResult = 'queued' | 'already_pending' | 'coordinator_deferred' | 'declined'
+type CoordinateEnqueueResult = 'queued' | 'already_pending' | 'coordinator_deferred' | 'coordinator_busy' | 'declined'
 
 async function coordinateTranslationJob(env: Env, job: TranslationJob): Promise<CoordinateEnqueueResult> {
   const result = await coordinatorAction(env, job, 'enqueue')
   if (result.queued === true) return 'queued'
   if (result.alreadyPending === true) return 'already_pending'
   if (result.coordinatorDeferred === true) return 'coordinator_deferred'
+  if (result.coordinatorBusy === true) return 'coordinator_busy'
   return 'declined'
 }
 
@@ -4916,7 +4924,7 @@ async function refreshCacheIncrementally(
   return true
 }
 
-type EnqueueTranslationDisposition = 'queued' | 'pending' | 'declined' | 'coordinator_deferred'
+type EnqueueTranslationDisposition = 'queued' | 'pending' | 'declined' | 'coordinator_deferred' | 'coordinator_busy'
 
 async function enqueueTranslation(
   env: Env,
@@ -4951,7 +4959,7 @@ async function enqueueTranslation(
     await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
     return 'pending'
   }
-  if (coordination === 'coordinator_deferred') return 'coordinator_deferred'
+  if (coordination === 'coordinator_deferred' || coordination === 'coordinator_busy') return coordination
   if (coordination !== 'queued') return 'declined'
   await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
   return 'queued'
@@ -5019,7 +5027,7 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
     const disposition = await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
     if (disposition === 'queued' || disposition === 'pending') {
       await markTranslationSourceChecked(checkKey, knownSourceHash)
-    } else if (disposition === 'coordinator_deferred') {
+    } else if (disposition === 'coordinator_deferred' || disposition === 'coordinator_busy') {
       await markTranslationSourceChecked(checkKey, knownSourceHash, TRANSLATION_COORDINATOR_DEFER_BACKOFF_SECONDS)
     }
   } catch (error) {
@@ -5750,15 +5758,21 @@ export class TranslationCoordinator {
       if (!job.jobId || !record || record.jobId !== job.jobId) {
         return jsonResponse({ queued: false, obsolete: !record || record.jobId !== job.jobId })
       }
-      await sendTranslationJob(this.env, {
-        url: record.url,
-        locale: record.locale,
-        cacheVersion: record.cacheVersion,
-        reason: record.reason,
-        sourceHash: record.sourceHash,
-        priority: record.priority,
-        jobId: record.jobId,
-      })
+      const deferUntilMs = Math.max(record.deferredUntil ?? 0, job.deferUntil ?? 0)
+      const delaySeconds = deferUntilMs > now ? translationDeferRetryDelaySeconds(deferUntilMs, now) : undefined
+      await sendTranslationJob(
+        this.env,
+        {
+          url: record.url,
+          locale: record.locale,
+          cacheVersion: record.cacheVersion,
+          reason: record.reason,
+          sourceHash: record.sourceHash,
+          priority: record.priority,
+          jobId: record.jobId,
+        },
+        delaySeconds,
+      )
       return jsonResponse({ queued: true })
     }
     if (action !== '/enqueue') return jsonResponse({ ok: false }, 404)
@@ -5768,7 +5782,7 @@ export class TranslationCoordinator {
     if (live && !record.completed) {
       // Do not supersede an active writer. Requests can check the source again
       // after completion; queued work can be superseded or promoted immediately.
-      if ((record.activeUntil ?? 0) > now) return jsonResponse({ queued: false })
+      if ((record.activeUntil ?? 0) > now) return jsonResponse({ queued: false, coordinatorBusy: true })
       if ((!job.sourceHash || record.sourceHash === job.sourceHash) && (record.priority || !job.priority)) {
         const alreadyPending = Boolean(job.sourceHash && record.sourceHash === job.sourceHash)
         return jsonResponse({ queued: false, ...(alreadyPending ? { alreadyPending: true } : {}) })

@@ -2006,6 +2006,7 @@ console.log('Sitemap gate checks passed')
 {
   const budgetStorage = new Map<string, unknown>()
   const deferredQueues: unknown[] = []
+  const deferredQueueSends: Array<{ message: unknown; delaySeconds?: number }> = []
   const budgetCoordinator = new TranslationCoordinator(
     {
       storage: {
@@ -2018,7 +2019,8 @@ console.log('Sitemap gate checks passed')
     },
     {
       TRANSLATION_QUEUE: {
-        send: async (message: unknown) => {
+        send: async (message: unknown, options?: { delaySeconds?: number }) => {
+          deferredQueueSends.push({ message, delaySeconds: options?.delaySeconds })
           deferredQueues.push(message)
         },
       },
@@ -2101,6 +2103,10 @@ console.log('Sitemap gate checks passed')
   )
   assert((await rescheduleRes.json()).queued === true, 'Coordinator /reschedule failed to enqueue continuation')
   assert(deferredQueues.length === beforeReschedule + 1, 'Reschedule did not send a fresh queue message')
+  {
+    const lastSend = deferredQueueSends[deferredQueueSends.length - 1]
+    assert(lastSend?.delaySeconds !== undefined && lastSend.delaySeconds > 60, 'Reschedule must delay queue delivery until deferUntil')
+  }
   const blockedPriority = await budgetCoordinator.fetch(
     new Request('https://translation-coordinator/enqueue', {
       method: 'POST',
