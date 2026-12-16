@@ -11,10 +11,11 @@ const content = { title, description }
 
 const subprocessors = [
   {
-    name: 'Supabase, Inc.',
-    purpose: 'Primary database, authentication, account data, application metadata, bundle metadata, and device identifiers.',
-    location: 'London, United Kingdom',
-    transfer: 'UK adequacy for UK hosting; EU Standard Contractual Clauses (SCCs) where applicable',
+    name: 'PlanetScale, Inc.',
+    purpose:
+      'Primary PostgreSQL database and its read replicas: account and authentication data, application metadata, bundle metadata, and device identifiers. Read replicas serve the live-update API close to devices.',
+    location: 'London, United Kingdom (primary); read replicas in Milan, Columbus, Sao Paulo, Johannesburg, Doha, Mumbai, Hong Kong, Tokyo, and Sydney',
+    transfer: 'UK adequacy for UK hosting; EU Standard Contractual Clauses (SCCs) and the UK Addendum for replica regions; adequacy decisions where applicable',
   },
   {
     name: 'Cloudflare, Inc.',
@@ -22,12 +23,6 @@ const subprocessors = [
       'Edge CDN, Workers runtime, Durable Objects, R2 storage, security services, and delivery of live updates. On customer opt-in, AI-assisted build-log diagnostics via Cloudflare Workers AI; logs are processed for the request and are not retained for training.',
     location: 'Global, including USA',
     transfer: 'EU-US Data Privacy Framework (DPF-certified); EU Standard Contractual Clauses (SCCs) as fallback',
-  },
-  {
-    name: 'Google Cloud',
-    purpose: 'Database read replicas and regional infrastructure for service availability and latency.',
-    location: 'Hong Kong, Tokyo, Sydney, Johannesburg, Milan, Jeddah, Mumbai, Sao Paulo, and Columbus',
-    transfer: 'EU Standard Contractual Clauses (SCCs); adequacy decisions where applicable; EU-US DPF/SCCs for US processing',
   },
   {
     name: 'Scaleway SAS',
@@ -59,6 +54,11 @@ const scopeNotes = [
 ]
 
 const changeHistory = [
+  {
+    date: '2026-12-16',
+    change:
+      'Database moved to PlanetScale, Inc., which now hosts the primary database (London) and all read replicas. Removed Supabase, Inc. and Google Cloud: neither processes Capgo customer data anymore.',
+  },
   {
     date: '2026-10-05',
     change:
@@ -99,7 +99,7 @@ const changeHistory = [
     <dl class="mt-8 grid gap-3 sm:grid-cols-3">
       <div class="rounded-md border border-white/10 bg-white/[0.03] px-4 py-3">
         <dt class="text-xs font-semibold tracking-wide text-slate-400 uppercase">{m.last_update({}, { locale })}</dt>
-        <dd class="mt-1 text-base font-semibold text-white">October 5, 2026</dd>
+        <dd class="mt-1 text-base font-semibold text-white">December 16, 2026</dd>
       </div>
       <div class="rounded-md border border-white/10 bg-white/[0.03] px-4 py-3">
         <dt class="text-xs font-semibold tracking-wide text-slate-400 uppercase">Effective Date</dt>
