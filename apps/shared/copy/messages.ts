@@ -2076,7 +2076,7 @@ const messages = {
     'Yes. Enterprise includes SSO support, organization roles, member management, and audit logs so access can follow your internal identity and review process.',
   enterprise_faq_data_q: 'Where are bundles and account data hosted?',
   enterprise_faq_data_a:
-    'For standard Capgo Cloud, Supabase processes the primary database, authentication, account data, app and bundle metadata, and device identifiers in London, United Kingdom. Google Cloud provides database read replicas and regional infrastructure in Hong Kong, Tokyo, Sydney, Johannesburg, Milan, Jeddah, Mumbai, Sao Paulo, and Columbus. Bundle storage and live-update delivery use Cloudflare’s global infrastructure, including the USA. Enterprise can use regional endpoint routing for the live-update path or a licensed self-hosted deployment when different control is required. The up-to-date sub-processor list contains the full provider, location, and transfer details.',
+    'For standard Capgo Cloud, PlanetScale hosts the primary database, with account and authentication data, app and bundle metadata, and device identifiers, in London, United Kingdom. PlanetScale also runs the database read replicas in Milan, Columbus, Sao Paulo, Johannesburg, Doha, Mumbai, Hong Kong, Tokyo, and Sydney. Bundle storage and live-update delivery use Cloudflare’s global infrastructure, including the USA. Enterprise can use regional endpoint routing for the live-update path or a licensed self-hosted deployment when different control is required. The up-to-date sub-processor list contains the full provider, location, and transfer details.',
   enterprise_faq_data_link: 'Read the data collection documentation',
   enterprise_faq_self_host_q: 'Can updates be self-hosted or delivered from our infrastructure?',
   enterprise_faq_self_host_a:
@@ -6601,7 +6601,7 @@ const messages = {
   trust_foundation_description: 'Security, privacy, and reliability are embedded into each layer of the Capgo platform.',
   trust_foundation_operations_description: 'Dedicated runbooks, 24/7 monitoring, and a single accountable owner ensure fast detection and response.',
   trust_foundation_operations_title: 'Operational readiness',
-  trust_foundation_platform_description: 'Cloudflare, Supabase, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments.',
+  trust_foundation_platform_description: 'Cloudflare, PlanetScale, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments.',
   trust_foundation_platform_title: 'Platform & infrastructure',
   trust_foundation_title: 'Layered safeguards across every release',
   trust_hero_badge: 'Built for secure release workflows',
@@ -6614,7 +6614,7 @@ const messages = {
   trust_hero_primary_cta: 'Review compliance documentation',
   trust_hero_secondary_cta: 'Check real-time status',
   trust_hero_title: 'Security & Trust without compromise',
-  trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while Supabase storage keeps releases locked down at rest.',
+  trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while encrypted storage keeps releases locked down at rest.',
   trust_highlight_data_residency_title: 'Data protection everywhere',
   trust_highlight_soc2_description:
     'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
