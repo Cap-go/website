@@ -301,14 +301,10 @@ export async function updateTranslationReadinessManifest(
 /** Sitemap expansion only: one manifest GET per URL, never the 8-locale page probe (too slow at ~1k URLs). */
 export async function readyLocalesForSitemapListing(store: TranslationStoreReader | undefined, url: URL): Promise<string[]> {
   if (!store) return ['en']
-  try {
-    const manifestKey = await translationReadinessManifestKey(url)
-    const manifestObject = await store.get(manifestKey)
-    const manifestLocales = await parseStoredReadinessManifest(manifestObject)
-    return manifestLocales ?? ['en']
-  } catch {
-    return ['en']
-  }
+  const manifestKey = await translationReadinessManifestKey(url)
+  const manifestObject = await store.get(manifestKey)
+  const manifestLocales = await parseStoredReadinessManifest(manifestObject)
+  return manifestLocales ?? ['en']
 }
 
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {

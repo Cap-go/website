@@ -10,7 +10,14 @@ test('web sitemap adds hreflang alternates on English URLs when locales are not 
   const file = join(directory, 'sitemap-0.xml')
   try {
     writeFileSync(file, '<urlset><url><loc>https://capgo.app/pricing/</loc><lastmod>2026-10-20</lastmod></url></urlset>')
-    await normalizeSitemap(file)
+    const previousSkip = process.env.SITEMAP_SKIP_TRANSLATION_STORE
+    process.env.SITEMAP_SKIP_TRANSLATION_STORE = '1'
+    try {
+      await normalizeSitemap(file)
+    } finally {
+      if (previousSkip === undefined) delete process.env.SITEMAP_SKIP_TRANSLATION_STORE
+      else process.env.SITEMAP_SKIP_TRANSLATION_STORE = previousSkip
+    }
     const parsed = new XMLParser({ ignoreAttributes: false }).parse(readFileSync(file, 'utf8')).urlset.url
     const urls = Array.isArray(parsed) ? parsed : [parsed]
     expect(urls).toHaveLength(1)

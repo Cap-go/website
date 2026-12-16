@@ -2,7 +2,12 @@
  * Prod-scale sitemap proof without R2 creds: scrape hreflang alternates from live capgo.app HTML
  * (same source as withTranslationReadiness) and run expandEnglishSitemapUrls.
  */
-import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml } from '../apps/shared/sitemapI18n'
+import {
+  deduplicateEnglishCanonicalSitemapUrls,
+  expandEnglishSitemapUrls,
+  parseSitemapUrlsetXml,
+  renderSitemapUrlsetXml,
+} from '../apps/shared/sitemapI18n'
 import { readyLocalesFromHtmlHreflang } from '../apps/shared/sitemapHreflangHtml'
 import { TRANSLATED_LOCALES, translationReadinessManifestKey, type TranslationStoreReader } from '../apps/shared/translationReadiness'
 
@@ -112,7 +117,7 @@ function pickRandom<T>(items: T[], count: number): T[] {
 async function main(): Promise<void> {
   writeStdout('Method: live HTML hreflang scrape on capgo.app (not prod R2 bucket)')
   const sitemapXml = await fetch(SITEMAP_URL).then((r) => r.text())
-  const englishUrls = parseSitemapUrlsetXml(sitemapXml)
+  const englishUrls = deduplicateEnglishCanonicalSitemapUrls(parseSitemapUrlsetXml(sitemapXml))
   const englishUrlCount = englishUrls.length
   writeStdoutJson({ english_urls_in_sitemap: englishUrlCount })
 

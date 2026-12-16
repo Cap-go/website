@@ -55,6 +55,29 @@ test('worker falls back to static sitemap when persisted R2 read throws', async 
   expect(await response?.text()).toBe(SAMPLE_SITEMAP)
 })
 
+test('worker serves persisted sitemap when client sends static If-None-Match', async () => {
+  const conditionalAssets = {
+    async fetch(request: Request) {
+      if (request.headers.get('If-None-Match')) return new Response(null, { status: 304 })
+      return new Response(SAMPLE_SITEMAP, { status: 200, headers: { 'Content-Type': 'application/xml' } })
+    },
+  }
+  const response = await handleWebSitemap0(
+    new Request('https://capgo.app/sitemap-0.xml', { headers: { 'If-None-Match': '"static-sitemap"' } }),
+    {
+      ASSETS: conditionalAssets,
+      TRANSLATION_STORE: {
+        async get(key: string) {
+          if (key === PERSISTED_EXPANDED_SITEMAP_KEY) return { text: async () => PERSISTED_SAMPLE }
+          return null
+        },
+      },
+    },
+    mockCtx(),
+  )
+  expect(await response?.text()).toBe(PERSISTED_SAMPLE)
+})
+
 test('worker serves durable R2 expansion before static asset on cold edge cache', async () => {
   const response = await handleWebSitemap0(
     new Request('https://capgo.app/sitemap-0.xml'),

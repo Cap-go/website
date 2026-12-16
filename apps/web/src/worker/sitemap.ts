@@ -33,7 +33,10 @@ function sitemapResponse(body: string | null, method: string, headers: Headers):
 
 async function loadEnglishSitemapFromAssets(request: Request, env: SitemapEnv): Promise<{ staticXml: string; origin: string; englishUrls: SitemapUrlMeta[] } | Response> {
   const assetUrl = new URL('/sitemap-0.xml', request.url)
-  const asset = await env.ASSETS.fetch(new Request(assetUrl, { method: 'GET', headers: request.headers }))
+  const headers = new Headers(request.headers)
+  headers.delete('If-None-Match')
+  headers.delete('If-Modified-Since')
+  const asset = await env.ASSETS.fetch(new Request(assetUrl, { method: 'GET', headers }))
   if (!asset.ok) return asset
   const staticXml = await asset.text()
   return { staticXml, origin: assetUrl.origin, englishUrls: parseSitemapUrlsetXml(staticXml) }
@@ -61,10 +64,14 @@ async function revalidateExpandedSitemap(
   const loaded = await loadEnglishSitemapFromAssets(request, env)
   if (loaded instanceof Response || !env.TRANSLATION_STORE) return
   const { origin, englishUrls } = loaded
-  const body = await buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE)
-  await writePersistedExpandedSitemap(env.TRANSLATION_STORE, body)
-  if (cache) {
-    await cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders()))
+  try {
+    const body = await buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE)
+    await writePersistedExpandedSitemap(env.TRANSLATION_STORE, body)
+    if (cache) {
+      await cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders()))
+    }
+  } catch {
+    // Do not replace persisted sitemap or edge cache when readiness reads fail.
   }
 }
 

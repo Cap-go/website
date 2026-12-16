@@ -35,11 +35,17 @@ async function wranglerR2Get(bucket: string, key: string): Promise<TranslationSt
       resolvePromise({ status, stdout: Buffer.concat(stdoutChunks), stderr: Buffer.concat(stderrChunks) })
     })
   })
-  if (result.status !== 0 || !result.stdout.length) return null
-  const body = result.stdout.toString('utf8')
-  return {
-    text: () => Promise.resolve(body),
+  if (result.status === 0 && result.stdout.length > 0) {
+    const body = result.stdout.toString('utf8')
+    return {
+      text: () => Promise.resolve(body),
+    }
   }
+  const stderr = result.stderr.toString()
+  if (/not found|does not exist|NoSuchKey/i.test(stderr) || (result.status !== 0 && result.stdout.length === 0 && !stderr.trim())) {
+    return null
+  }
+  throw new Error(stderr || `wrangler r2 get failed for ${key} (exit ${result.status})`)
 }
 
 async function wranglerR2Put(bucket: string, key: string, value: string): Promise<void> {
