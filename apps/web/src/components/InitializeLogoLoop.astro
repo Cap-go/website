@@ -8,8 +8,9 @@
       const tiles = Array.from(containers[0].children)
       const count = strip ? tiles.length : tiles.length / 2
       const pool = tiles.slice(0, count)
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1))
+      const fixed = Number(track.dataset.fixedLogos || 0)
+      for (let i = pool.length - 1; i > fixed; i--) {
+        const j = fixed + Math.floor(Math.random() * (i + 1 - fixed))
         const previous = pool[i]
         pool[i] = pool[j]
         pool[j] = previous
