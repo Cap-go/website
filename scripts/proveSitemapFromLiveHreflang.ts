@@ -11,6 +11,10 @@ const SITEMAP_URL = 'https://capgo.app/sitemap-0.xml'
 const FETCH_CONCURRENCY = 40
 const SAMPLE_LOCALE_CHECKS = 20
 
+function logSafeText(value: string): string {
+  return value.replace(/[\r\n\t\x00-\x1f\x7f]/g, ' ')
+}
+
 function linkAttribute(tag: string, name: string): string | undefined {
   const re = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i')
   const match = tag.match(re)
@@ -96,7 +100,7 @@ async function main(): Promise<void> {
   console.log('Method: live HTML hreflang scrape on capgo.app (not prod R2 bucket)')
   const sitemapXml = await fetch(SITEMAP_URL).then((r) => r.text())
   const englishUrls = parseSitemapUrlsetXml(sitemapXml)
-  console.log(`English URLs in sitemap: ${englishUrls.length}`)
+  console.log('English URLs in sitemap:', englishUrls.length)
 
   const manifestByPath: Record<string, string[]> = {}
   const scrapeErrors: string[] = []
@@ -155,14 +159,20 @@ async function main(): Promise<void> {
   const fullExamplePath = fullLocalePages[0]?.[0] ?? '/pricing/'
   const partialExamplePath = partialPage?.[0] ?? englishOnlyPage?.[0] ?? '/'
   console.log('\n--- full locale cluster example ---')
-  console.log(extractOneUrlEntry(rendered, `https://capgo.app/fr${fullExamplePath === '/' ? '' : fullExamplePath}`) ?? extractOneUrlEntry(rendered, `https://capgo.app${fullExamplePath}`))
+  console.log(
+    logSafeText(
+      extractOneUrlEntry(rendered, `https://capgo.app/fr${fullExamplePath === '/' ? '' : fullExamplePath}`) ??
+        extractOneUrlEntry(rendered, `https://capgo.app${fullExamplePath}`) ??
+        '',
+    ),
+  )
   console.log('\n--- partial or english-only example ---')
-  console.log(extractOneUrlEntry(rendered, `https://capgo.app${partialExamplePath}`))
+  console.log(logSafeText(extractOneUrlEntry(rendered, `https://capgo.app${partialExamplePath}`) ?? ''))
 
   if (englishOnlyPage) {
-    const path = englishOnlyPage[0]
+    const path = logSafeText(englishOnlyPage[0])
     const excluded = locs.some((loc) => loc.includes(`/fr${path === '/' ? '' : path}`))
-    console.log(`\nEnglish-only page ${path}: locale locs present in expansion? ${excluded} (expected false)`)
+    console.log('English-only page', path, 'locale locs present in expansion?', excluded, '(expected false)')
   }
 
   const localeLocs = locs.filter((loc) => /\/(de|es|fr|id|it|ja|ko|zh)\//.test(loc))
