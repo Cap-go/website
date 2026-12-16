@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Developer account enrollment took three months while app review took two days">
+  <title>Developer account enrollment took three months while app review took two days</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="20" y="36" width="136" height="128" rx="12" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="32" y="56" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7" font-weight="700">enrollment</text>
+  <rect x="32" y="66" width="112" height="14" rx="7" fill="#1F2937"/>
+  <rect x="32" y="66" width="98" height="14" rx="7" fill="#FBBF24" opacity="0.45"/>
+  <text x="32" y="96" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="14" font-weight="700">3 mo</text>
+  <text x="32" y="112" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">waiting on account</text>
+  <circle cx="88" cy="132" r="18" fill="none" stroke="#374151" stroke-width="2"/>
+  <path d="M88 114 V132 L100 140" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <rect x="164" y="56" width="136" height="96" rx="12" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <text x="176" y="76" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7" font-weight="700">app review</text>
+  <path d="M192 100 L208 116 L240 84" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="176" y="132" fill="#A3E635" font-family="system-ui,sans-serif" font-size="12" font-weight="700">2 days</text>
+  <path d="M156 100 H164" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M160 92 L164 100 L160 108" fill="none" stroke="#44BCFF" stroke-width="2" stroke-linecap="round"/>
+  <rect x="48" y="172" width="224" height="20" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="60" y="186" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">submit only after account clears</text>
+</svg>
