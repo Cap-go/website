@@ -212,7 +212,7 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default |
 # 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <store-build-commit> || exit 1; touch /tmp/capgo-baseline-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || exit 1; cd /workspace/project || exit 1; test -f package-lock.json || exit 1; npm ci || exit 1; touch /tmp/capgo-baseline-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; API_URL="https://api.yourdomain.com"; WEB_DIR="dist"; export NEXT_PUBLIC_API_URL="$API_URL"; sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A "$WEB_DIR")" ] || exit 1; touch /tmp/capgo-baseline-step5.ok'
-# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; NATIVE_VERSION="1.0.0"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version "$NATIVE_VERSION" || exit 1; touch /tmp/capgo-baseline-step6.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; NATIVE_VERSION="1.0.0"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1; touch /tmp/capgo-baseline-step6.ok'
 
 # Local baseline: channel metadata, clone, install, build, upload (one block)
 sh -c 'set -e
@@ -235,8 +235,10 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 npm ci || exit 1
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload --channel production --auto-bump --min-update-version "$NATIVE_VERSION" || exit 1
+npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
 '
+
+# Baseline: set NATIVE_VERSION to the store binary semver users installed. --bundle sets the OTA bundle version (must be >= native); --min-update-version only gates download. Do not use --auto-bump here; it can pick a version below NATIVE_VERSION. Capgo cannot reuse a bundle version name: if upload fails, bump NATIVE_VERSION before you retry. Later OTA blocks use --auto-bump above this baseline.
 
 # Each later OTA update. Skip until the baseline blocks above succeeded.
 # Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3. Step 3 pull and step 4 checkout use the same <deployment-branch>.
@@ -276,7 +278,7 @@ npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-i
 '
 ```
 
-The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. The baseline block sets `metadata` on the production channel before upload, builds from a fresh clone at the store binary commit with matching public build-time env, and sets `--min-update-version` to that binary's semver. Later OTA uploads use the same fresh-clone pattern on `<deployment-branch>` with production `NEXT_PUBLIC_*` values, then `--fail-on-incompatible` and `--auto-min-update-version`. Native changes still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
+The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. The baseline block sets `metadata` on the production channel before upload, builds from a fresh clone at the store binary commit with matching public build-time env, uploads with `--bundle` set to that binary's semver plus `--min-update-version` ([CLI `bundle upload`](/docs/cli/reference/bundle/)). Later OTA uploads use the same fresh-clone pattern on `<deployment-branch>` with production `NEXT_PUBLIC_*` values, then `--auto-bump` (so each bundle stays above the baseline), `--fail-on-incompatible`, and `--auto-min-update-version`. Native changes still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
 ## Anything migration checklist
 
