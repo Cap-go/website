@@ -17,6 +17,9 @@
       }
       const sample = pool.slice(0, Number(track.dataset.logoSlots))
       const duplicate = sample.map((tile) => tile.cloneNode(true))
+      for (const tile of duplicate) {
+        if (tile.hasAttribute('data-preview')) tile.setAttribute('aria-hidden', 'true')
+      }
       if (strip) {
         containers[0].replaceChildren(...sample)
         containers[1].replaceChildren(...duplicate)

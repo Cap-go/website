@@ -1,9 +1,5 @@
 ---
 import { capgoRegions, worldMapSize } from '@/config/worldMap'
-const examples = [
-  { name: 'StyleSeat', slug: 'styleseat', description: 'Pricing insights switch to the weekly dashboard.' },
-  { name: 'Vaia', slug: 'vaia', description: 'A study plan switches to mock exam results.' },
-]
 const { width, height } = worldMapSize
 const hub = capgoRegions.find((region) => region.code === 'EU')
 ---
@@ -23,28 +19,16 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <circle cx={region.x} cy={region.y} r=".55" />
       ))}
     </svg>
-    <div class="customers" role="group" aria-label="Choose an app to simulate an update">
-      {examples.map(({ name, slug }, i) => (
-        <button type="button" aria-pressed={i === 0} data-example={slug}>
-          <img src={`/logo_cloud/${slug}_logo.webp`} width="32" height="32" alt="" />
-          {name}
-        </button>
-      ))}
-    </div>
     <div class="phone">
       <div class="screen">
         <div class="status" aria-hidden="true">
           9:41 <span>5G ▰</span>
         </div>
-        {examples.map(({ name, slug, description }, i) => (
-          <div data-screens={slug} hidden={i !== 0}>
-            <span class="sr-only">
-              {name}. {description}
-            </span>
-            <img src={`/hero-${slug}.webp`} width="520" height="884" alt="" />
-            <img class="updated" src={`/hero-${slug}-live.webp`} width="520" height="884" alt="" />
-          </div>
-        ))}
+        <div class="app-screens">
+          <span class="sr-only">StyleSeat. Pricing insights switch to the weekly dashboard.</span>
+          <img src="/hero-styleseat.webp" width="520" height="884" alt="" />
+          <img class="updated" src="/hero-styleseat-live.webp" width="520" height="884" alt="" />
+        </div>
         <div class="scan"></div>
       </div>
     </div>
@@ -88,37 +72,18 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       result.textContent = message
     }
     let observer: IntersectionObserver | undefined
-    const timers: number[] = []
     const play = () => {
       observer?.disconnect()
       if (demo.dataset.phase !== 'live') return
       replay.setAttribute('aria-disabled', 'true')
       show('ready', 'Previous version')
-      timers.push(window.setTimeout(() => show('upload', 'Sending to the edge…'), 1000))
-      timers.push(window.setTimeout(() => show('apply', 'Applying on device…'), 2350))
-      timers.push(
-        window.setTimeout(() => {
-          show('live', '✓ Update live on device')
-          replay.removeAttribute('aria-disabled')
-          timers.length = 0
-        }, 3200),
-      )
+      window.setTimeout(() => show('upload', 'Sending to the edge…'), 1000)
+      window.setTimeout(() => show('apply', 'Applying on device…'), 2350)
+      window.setTimeout(() => {
+        show('live', '✓ Update live on device')
+        replay.removeAttribute('aria-disabled')
+      }, 3200)
     }
-    const choices = demo.querySelectorAll<HTMLButtonElement>('[data-example]')
-    for (const choice of choices) {
-      choice.addEventListener('click', () => {
-        if (choice.getAttribute('aria-pressed') === 'true') return
-        for (const timer of timers) window.clearTimeout(timer)
-        timers.length = 0
-        for (const item of choices) item.setAttribute('aria-pressed', String(item === choice))
-        for (const screens of demo.querySelectorAll<HTMLElement>('[data-screens]')) {
-          screens.hidden = screens.dataset.screens !== choice.dataset.example
-        }
-        demo.dataset.phase = 'live'
-        play()
-      })
-    }
-    demo.querySelector('.customers')?.classList.add('enabled')
     replay.classList.remove('invisible')
     replay.addEventListener('click', play)
     if (!reduced.matches) {
@@ -208,39 +173,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       0 0 14cqw #008aff38,
       inset 0 0 0 0.4cqw #c8d6ea55;
   }
-  .customers {
-    display: none;
-    position: absolute;
-    top: 9%;
-    left: 0;
-    gap: 1cqw;
-  }
-  .customers.enabled {
-    display: flex;
-  }
-  .customers button {
-    display: flex;
-    align-items: center;
-    gap: 1cqw;
-    padding: 1cqw 1.6cqw;
-    min-height: 44px;
-    font-size: 3cqw;
-    font-weight: 600;
-    color: white;
-    background: #0b1629;
-    border: 1px solid #ffffff30;
-    border-radius: 2.6cqw;
-    cursor: pointer;
-  }
-  .customers button[aria-pressed='true'] {
-    border-color: #69d6ff;
-    background: #102c48;
-    box-shadow: 0 0 4cqw #009aff30;
-  }
-  .customers img {
-    width: 6cqw;
-    border-radius: 1.4cqw;
-  }
   .screen {
     position: relative;
     border-radius: 5.7cqw;
@@ -269,7 +201,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     border-radius: 1cqw;
     background: white;
   }
-  [data-screens] {
+  .app-screens {
     position: relative;
   }
   .screen img {

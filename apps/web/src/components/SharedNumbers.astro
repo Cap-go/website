@@ -1,4 +1,5 @@
 ---
+import screens from '@/config/customerScreens.json'
 import InitializeLogoLoop from './InitializeLogoLoop.astro'
 import m from '@/copy/messages'
 import { customerApps, featuredCustomerLogos } from '@/config/customerApps'
@@ -8,9 +9,9 @@ import { getTotalStars } from '@/services/github'
 import transparency from '@/data/transparency.json'
 import { formatMetricPercent } from '@/lib/transparencyMetrics'
 
-// Same customer list as the top strip, so both show every logo in /public/logo_cloud.
+// Only show customers with a matching screenshot pair, as in the homepage strip.
 const appLogos = customerApps.map(({ name, icon }) => ({ name, slug: icon.replace('/logo_cloud/', '').replace('_logo.webp', '') }))
-const allLogos = [...featuredCustomerLogos, ...appLogos]
+const allLogos = [...featuredCustomerLogos, ...appLogos].filter((logo) => Object.hasOwn(screens, logo.slug))
 // Without JS each row keeps its original slot count; with JS every logo is shown at the original scroll speed.
 // Same 30-day build-time snapshot as the live delivery metrics card; that card's script swaps in the live value for both.
 const updateSuccessRate = formatMetricPercent(transparency.metrics?.live?.success_rate, Astro.locals.locale)
@@ -90,11 +91,19 @@ const totalStars = getTotalStars()
           const rows = Container === 'template' ? appLogoRows : appLogoRows.map((row, i) => row.slice(0, wallRowSlots[i]))
           return (
             <Container>
-              <div class="app-wall relative mb-6 flex h-44 flex-col justify-center gap-3 overflow-hidden" aria-hidden="true">
+              <div class="app-wall relative mb-6 flex h-44 flex-col justify-center gap-3 overflow-hidden">
                 {rows.map((row, rowIndex) => (
-                  <div data-logo-slots={row.length} style={`animation-duration: ${Math.round(((rowIndex % 2 === 1 ? 48 : 40) * row.length) / wallRowSlots[rowIndex])}s`} class:list={['app-wall-row flex w-max gap-3', rowIndex % 2 === 1 && 'app-wall-row--reverse']}>
+                  <div
+                    data-logo-slots={row.length}
+                    style={`animation-duration: ${Math.round(((rowIndex % 2 === 1 ? 48 : 40) * row.length) / wallRowSlots[rowIndex])}s`}
+                    class:list={['app-wall-row flex w-max gap-3', rowIndex % 2 === 1 && 'app-wall-row--reverse']}
+                  >
                     {[...row, ...row].map((logo) => (
-                      <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2D30] ring-1 ring-white/5">
+                      <span
+                        data-preview={Container === 'template' ? logo.slug : undefined}
+                        data-app-name={logo.name}
+                        class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2D30] ring-1 ring-white/5"
+                      >
                         <img src={`/logo_cloud/${logo.slug}_logo.webp`} alt={`${logo.name} app icon`} class="h-full w-full object-contain p-1.5" loading="lazy" decoding="async" />
                       </span>
                     ))}
@@ -183,7 +192,9 @@ const totalStars = getTotalStars()
               <div class="text-sm font-semibold text-white">{m.active_users_up_to_date({}, { locale: Astro.locals.locale })}</div>
             </div>
             <div aria-live="polite" aria-atomic="true">
-              <div class="mb-2 text-4xl font-bold text-white sm:text-5xl" data-shared-update-success>{updateSuccessRate}</div>
+              <div class="mb-2 text-4xl font-bold text-white sm:text-5xl" data-shared-update-success>
+                {updateSuccessRate}
+              </div>
               <div class="text-sm font-semibold text-white">{m.worldwide_success_rate({}, { locale: Astro.locals.locale })}</div>
             </div>
           </div>
