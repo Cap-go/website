@@ -152,7 +152,7 @@ const stats = m.app_strip_stats(
   .home-strip .pause-control {
     position: absolute;
     top: 0;
-    right: 0;
+    right: max(0px, 50% - 38rem);
     display: grid;
     place-items: center;
     width: 44px;
@@ -187,7 +187,7 @@ const stats = m.app_strip_stats(
   }
   .home-strip .app-strip-viewport {
     margin-top: 8px;
-    padding-inline: 12px;
+    mask-image: linear-gradient(90deg, transparent, black 16px, black calc(100% - 16px), transparent);
   }
   @media (max-width: 639px) {
     .home-strip #app-strip-title {
@@ -234,6 +234,7 @@ const stats = m.app_strip_stats(
     }
     .home-strip .app-strip-viewport {
       overflow-x: auto;
+      mask-image: none;
     }
     .home-strip .app-strip-track {
       animation: none;

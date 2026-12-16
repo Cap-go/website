@@ -6,7 +6,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
 
 <div class="demo mx-auto w-full max-w-[34rem] select-none max-lg:mt-8" data-update-demo data-phase="live">
   <div class="stage" translate="no">
-    <span class="sr-only">A simulated signed update adds a mountain photo and elevation chart to a running app while keeping the same distance and step count.</span>
+    <span class="sr-only">Simulated signed update using real Pizza Hut Australia app screens. The pizza menu changes to Daily Deals.</span>
     <svg class="network" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} fill="none">
       <image href="/world-dots.webp" width={width} height={height} opacity=".24" />
       {hub &&
@@ -19,52 +19,15 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <circle cx={region.x} cy={region.y} r=".55" />
       ))}
     </svg>
+    <div class="customer">
+      <img src="/logo_cloud/pizza_hut_logo.webp" width="40" height="40" alt="" />
+      Pizza Hut Australia
+    </div>
     <div class="phone" aria-hidden="true">
       <div class="screen">
-        <div class="status">
-          <span>9:41</span>
-          <i></i>
-          <span>5G ▰</span>
-        </div>
-        <div class="heading">
-          Madeira{' '}
-          <small>
-            <span class="old">v1.0</span>
-            <span class="new">v1.1</span>
-          </small>
-        </div>
-        <div class="run">Morning run</div>
-        <svg class="trail old" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <path transform={`translate(0 ${i * 13})`} stroke="#688298" stroke-opacity=".3" d="M-5 5 Q28 -23 60 4 T130 -4 T210 2" />
-          ))}
-          <path
-            stroke="#64ccff"
-            stroke-width="3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M35 158 Q20 123 61 131 T91 103 L77 90 Q63 73 107 79 T141 66 L135 48 Q132 37 163 39"
-          />
-          <circle cx="35" cy="158" r="5" fill="#61ffce" />
-          <circle cx="163" cy="39" r="5" fill="white" />
-        </svg>
-        <div class="stats">
-          <strong>
-            6.2 <span>km</span>
-          </strong>
-          <div>
-            8,426 <span>steps</span>
-          </div>
-        </div>
-        <svg class="elevation" viewBox="0 0 200 44" fill="none" aria-hidden="true">
-          <path
-            d="M0 39 L12 33 18 35 33 18 36 21 41 16 53 24 61 19 65 21 72 16 80 20 97 6 104 11 109 8 118 16 122 13 140 27 147 24 158 30 166 20 173 24 179 17 200 30"
-            stroke="#61ffce"
-            stroke-width="2.5"
-            stroke-linejoin="round"
-            pathLength="100"
-          />
-        </svg>
+        <!-- App screens from https://play.google.com/store/apps/details?id=com.pizzahutau -->
+        <img src="/hero-pizza-menu.webp" width="520" height="900" alt="" />
+        <img class="updated" src="/hero-pizza-deals.webp" width="520" height="900" alt="" />
         <div class="scan"></div>
       </div>
     </div>
@@ -74,7 +37,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     </div>
     <div class="terminal">
       <div class="flex items-center justify-between">
-        <span class="label">Live update demo</span>
+        <span class="label">Update simulation</span>
         <button
           type="button"
           class="invisible rounded-lg px-2 text-sky-300 hover:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-sky-300"
@@ -91,7 +54,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <span>✓</span> Signature verified
       </div>
       <div role="status" class="result">
-        ✓ v1.1 live on device
+        ✓ Deals live on device
       </div>
     </div>
   </div>
@@ -112,11 +75,11 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       observer?.disconnect()
       if (demo.dataset.phase !== 'live') return
       replay.setAttribute('aria-disabled', 'true')
-      show('ready', 'v1.0 on device')
+      show('ready', 'Menu on device')
       window.setTimeout(() => show('upload', 'Sending to the edge…'), 1000)
       window.setTimeout(() => show('apply', 'Applying on device…'), 2350)
       window.setTimeout(() => {
-        show('live', '✓ v1.1 live on device')
+        show('live', '✓ Deals live on device')
         replay.removeAttribute('aria-disabled')
       }, 3200)
     }
@@ -163,7 +126,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .regions {
     position: absolute;
-    left: 8%;
+    left: 5%;
     top: 43%;
     font:
       500 2.7cqw ui-monospace,
@@ -200,7 +163,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     position: absolute;
     right: 2%;
     top: 3%;
-    width: 47%;
+    width: 53%;
     height: 94%;
     padding: 1.35cqw;
     border-radius: 7.8cqw;
@@ -210,117 +173,40 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       0 0 14cqw #008aff38,
       inset 0 0 0 0.4cqw #c8d6ea55;
   }
+  .customer {
+    position: absolute;
+    top: 10%;
+    right: 58%;
+    display: flex;
+    align-items: center;
+    gap: 1.5cqw;
+    font-weight: 600;
+    font-size: 3.2cqw;
+    color: white;
+  }
+  .customer img {
+    width: 7cqw;
+    border-radius: 1.6cqw;
+  }
   .screen {
     height: 100%;
     border-radius: 6.6cqw;
     position: relative;
     overflow: hidden;
-    padding: 0 3.4cqw;
     background: #101725;
-    isolation: isolate;
-    color: white;
     box-shadow: 0 0 0 0.7cqw #030611;
   }
-  .status,
-  .heading,
-  .stats {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-weight: 600;
-  }
-  .status {
-    font-size: 2cqw;
-    height: 7cqw;
-    padding: 0 1cqw;
-  }
-  .status i {
-    width: 13cqw;
-    height: 3.5cqw;
-    border-radius: 4cqw;
-    background: black;
-  }
-  .heading {
-    margin-top: 5cqw;
-    font-size: 4.2cqw;
-    letter-spacing: -0.04em;
-  }
-  small {
-    font: 500 2.3cqw monospace;
-    letter-spacing: 0;
-    border-radius: 2cqw;
-    background: #ffffff14;
-    padding: 0.4cqw 1.4cqw;
-  }
-  .trail {
+  .screen img {
     position: absolute;
-    top: 26cqw;
-    left: 0;
     width: 100%;
-    mask-image: radial-gradient(ellipse, black 50%, transparent 76%);
+    height: 100%;
+    object-fit: cover;
   }
-  .run {
-    font-weight: 500;
-    font-size: 2.6cqw;
-    color: #e0f2ff;
-  }
-  .stats {
-    position: absolute;
-    bottom: 15cqw;
-    left: 8cqw;
-    right: 3.4cqw;
-    font-size: 3.1cqw;
-    align-items: baseline;
-  }
-  .stats strong {
-    font-size: 4.7cqw;
-    letter-spacing: -0.04em;
-  }
-  .stats span {
-    font-size: 2.4cqw;
-    color: #e0f2ff;
-  }
-  .elevation {
-    position: absolute;
-    bottom: 5cqw;
-    right: 3.4cqw;
-    width: 29cqw;
+  .updated {
     opacity: 0;
   }
-  .elevation path {
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-  }
-  .screen::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(#001529bb, #00152955 24%, transparent 34%, transparent 62%, #020915 90%),
-      url('/hero-madeira.webp') center / cover;
-    opacity: 0;
-  }
-
-  [data-phase='live'] .screen::before,
-  [data-phase='live'] .elevation {
+  [data-phase='live'] .updated {
     opacity: 1;
-  }
-  [data-phase='live'] .elevation path {
-    stroke-dashoffset: 0;
-  }
-  [data-phase='live'] small {
-    background: #061527a6;
-  }
-  .screen::after {
-    content: '';
-    position: absolute;
-    bottom: 1.6cqw;
-    left: 34%;
-    width: 32%;
-    height: 0.65cqw;
-    background: white;
-    border-radius: 1cqw;
   }
   .terminal {
     position: absolute;
@@ -376,15 +262,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     color: #85ceff;
     font-size: 3cqw;
   }
-  .new,
-  [data-phase='live'] .old {
-    display: none;
-  }
-  [data-phase='live'] .new {
-    display: inline;
-  }
-  [data-phase='live'] .result,
-  [data-phase='live'] small {
+  [data-phase='live'] .result {
     color: #62f5c2;
   }
   [data-phase='upload'] .track::before {
@@ -410,11 +288,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       background: linear-gradient(transparent 65%, #29baff66 98%, #94faff);
       animation: scan 0.85s ease-in both;
     }
-    [data-phase='live'] .screen::before {
+    [data-phase='live'] .updated {
       transition: opacity 0.4s ease-out;
-    }
-    [data-phase='live'] .elevation path {
-      transition: stroke-dashoffset 0.8s ease-out;
     }
     [data-phase='upload'] .network path {
       animation: deliver 1.35s ease-out both;
