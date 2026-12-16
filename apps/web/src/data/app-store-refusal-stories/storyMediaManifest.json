@@ -515,5 +515,18 @@
     "height": 563
   },
   "rejected-after-three-weeks-because-reviewer-could-not-find-delete-account-button": null,
-  "expedited-review-granted-but-still-waiting-for-review-ten-days-after-submission": null
+  "expedited-review-granted-but-still-waiting-for-review-ten-days-after-submission": null,
+  "update-rejected-2-1-b-subscriptions-already-approved-resolved-in-review-thread-without-new-build": {
+    "src": "/app-store-refusal-horror-story/screenshots/update-rejected-2-1-b-subscriptions-already-approved-resolved-in-review-thread-without-new-build.webp",
+    "alt": "App Review rejection message under Guideline 2.1(b) saying the In-App Purchase products have not been submitted for review and asking for a new binary",
+    "width": 1200,
+    "height": 368
+  },
+  "developer-account-suspended-two-months-false-location-and-crypto-flags-reinstatement-within-5-business-days": {
+    "src": "/app-store-refusal-horror-story/screenshots/developer-account-suspended-two-months-false-location-and-crypto-flags-reinstatement-within-5-business-days.webp",
+    "alt": "Email from the Apple Compliance Team saying the review is complete and the developer account will be reinstated within 5 business days, with the timestamp hidden",
+    "width": 1020,
+    "height": 472
+  },
+  "developer-account-approval-took-three-months-then-app-review-took-two-days": null
 }
