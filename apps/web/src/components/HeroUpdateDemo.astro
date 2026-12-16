@@ -23,7 +23,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       <div class="screen">
         <div class="app-screens">
           <noscript>
-            <img src="/customer-screens/styleseat-2.webp" width="648" height="1152" alt="StyleSeat" />
+            <img src="/customer-screens/snowqueen-2.webp" width="648" height="1404" alt="Snowqueen" />
           </noscript>
         </div>
         <div class="scan"></div>
@@ -55,9 +55,9 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         ✓ Update live on device
       </div>
       <div class="app-identity">
-        <img src="/logo_cloud/styleseat_logo.webp" width="32" height="32" alt="" />
+        <img src="/logo_cloud/snowqueen_logo.webp" width="32" height="32" alt="" />
         <span class="truncate" aria-live="polite">
-          StyleSeat
+          Snowqueen
         </span>
         <button type="button" hidden aria-label="Close app preview">
           ×
@@ -70,15 +70,15 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         const stage = document.currentScript.parentElement
         const screen = stage.querySelector('.app-screens')
         const header = stage.querySelector('.app-identity')
-        const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]')
+        const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]:not([aria-hidden])')
         const tile = tiles[Math.floor(Math.random() * tiles.length)]
-        const slug = tile?.dataset.preview || 'styleseat'
+        const slug = tile?.dataset.preview || 'snowqueen'
         if (tile) {
           header.querySelector('img').src = tile.querySelector('img').src
           header.querySelector('span').textContent = tile.dataset.appName
         }
         for (const n of [1, 2]) {
-          const frame = new Image(648, 1152)
+          const frame = new Image(648, 1404)
           frame.alt = ''
           if (n === 2) frame.className = 'updated'
           frame.src = '/customer-screens/' + slug + '-' + n + '.webp'
@@ -337,10 +337,10 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .phone {
     position: absolute;
     right: 0;
-    top: 7%;
-    width: 47.5%;
+    top: 3%;
+    width: 44.5%;
     padding: 1.15cqw;
-    border-radius: 6.7cqw;
+    border-radius: 5.85cqw;
     background: linear-gradient(125deg, #aebfd8, #29344b 24%, #090f1d 60%, #78859d);
     box-shadow:
       0 3cqw 9cqw #0007,
@@ -349,7 +349,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .screen {
     position: relative;
-    border-radius: 5.7cqw;
+    border-radius: 4.7cqw;
     overflow: hidden;
     background: #050609;
     box-shadow: 0 0 0 0.65cqw #030611;
@@ -405,14 +405,14 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .app-screens {
     position: relative;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 648 / 1404;
     overflow: hidden;
   }
   .app-screens :global(img) {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     background: #050609;
   }
   .app-screens :global(.updated) {
@@ -426,7 +426,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .terminal {
     position: absolute;
     left: -1%;
-    bottom: 10%;
+    bottom: 6%;
     width: 52%;
     padding: 0 2.5cqw;
     border-radius: 3cqw;

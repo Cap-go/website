@@ -16,10 +16,14 @@
         pool[j] = previous
       }
       const sample = pool.slice(0, Number(track.dataset.logoSlots))
-      const duplicate = sample.map((tile) => tile.cloneNode(true))
-      for (const tile of duplicate) {
-        if (tile.hasAttribute('data-preview')) tile.setAttribute('aria-hidden', 'true')
+      const clone = (tile) => {
+        const copy = tile.cloneNode(true)
+        if (tile.hasAttribute('data-preview')) copy.setAttribute('aria-hidden', 'true')
+        return copy
       }
+      // Fill wide viewports without adding keyboard stops for repeated previews.
+      if (sample[0]?.hasAttribute('data-preview') && sample.length < (strip ? 12 : 10)) sample.push(...sample.map(clone))
+      const duplicate = sample.map(clone)
       if (strip) {
         containers[0].replaceChildren(...sample)
         containers[1].replaceChildren(...duplicate)
