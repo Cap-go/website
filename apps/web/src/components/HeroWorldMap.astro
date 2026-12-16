@@ -621,7 +621,20 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       requestAnimationFrame(frame)
     }
 
+    // On narrow layouts the map sits behind the copy and cannot receive pointer events.
+    const splitLayout = matchMedia('(min-width: 1024px)')
+    const overMap = (event: MouseEvent) => !splitLayout.matches || root.contains(event.target as Node)
+
+    const onLeave = () => {
+      pointer.inside = false
+      kick()
+    }
+
     const onMove = (event: PointerEvent) => {
+      if (!overMap(event)) {
+        if (pointer.inside) onLeave()
+        return
+      }
       pointer.clientX = event.clientX
       pointer.clientY = event.clientY
       pointer.inside = true
@@ -630,16 +643,12 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       kick()
     }
 
-    const onLeave = () => {
-      pointer.inside = false
-      kick()
-    }
-
     const onDown = (event: MouseEvent) => {
-      if (matchMedia('(min-width: 1024px)').matches && !root.contains(event.target as Node)) return
+      if (!overMap(event)) return
       if ((event.target as Element).closest('a, button, input, textarea, select, [role="button"]')) return
       pointer.clientX = event.clientX
       pointer.clientY = event.clientY
+      pointer.inside = finePointer
       const now = performance.now()
       lastActivity = now
       const { x, y } = localPointer()
@@ -678,8 +687,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         visible = pageVisible && inView
         if (visible) kick()
       })
-      root.addEventListener('pointermove', onMove, { passive: true })
-      root.addEventListener('pointerleave', onLeave, { passive: true })
+      hero.addEventListener('pointermove', onMove, { passive: true })
+      hero.addEventListener('pointerleave', onLeave, { passive: true })
       // `click` instead of `pointerdown`: on touch it only fires for a real tap, not when a scroll starts.
       hero.addEventListener('click', onDown, { passive: true })
       requestAnimationFrame(() => root.classList.add('is-live'))
