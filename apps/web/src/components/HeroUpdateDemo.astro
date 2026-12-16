@@ -21,40 +21,10 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     </svg>
     <div class="phone" id="hero-phone">
       <div class="screen">
-        <div class="app-header">
-          <img src="/logo_cloud/styleseat_logo.webp" width="32" height="32" alt="" />
-          <span class="truncate" aria-live="polite">
-            StyleSeat
-          </span>
-          <button type="button" hidden aria-label="Close app preview">
-            ×
-          </button>
-        </div>
         <div class="app-screens">
           <noscript>
             <img src="/customer-screens/styleseat-2.webp" width="648" height="1152" alt="StyleSeat" />
           </noscript>
-          <script is:inline>
-            // Pick from the original rows before first paint, without downloading a placeholder pair.
-            {
-              const screen = document.currentScript.parentElement
-              const header = screen.previousElementSibling
-              const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]')
-              const tile = tiles[Math.floor(Math.random() * tiles.length)]
-              const slug = tile?.dataset.preview || 'styleseat'
-              if (tile) {
-                header.querySelector('img').src = tile.querySelector('img').src
-                header.querySelector('span').textContent = tile.dataset.appName
-              }
-              for (const n of [1, 2]) {
-                const frame = new Image(648, 1152)
-                frame.alt = ''
-                if (n === 2) frame.className = 'updated'
-                frame.src = '/customer-screens/' + slug + '-' + n + '.webp'
-                screen.append(frame)
-              }
-            }
-          </script>
         </div>
         <div class="scan"></div>
       </div>
@@ -68,7 +38,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <span class="label">Update simulation</span>
         <button
           type="button"
-          class="invisible rounded-lg px-2 text-sky-300 hover:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-sky-300"
+          class="replay invisible rounded-lg px-2 text-sky-300 hover:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-sky-300"
           aria-label="Replay live update demo"
         >
           ↻ Replay
@@ -84,13 +54,44 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       <div role="status" class="result">
         ✓ Update live on device
       </div>
+      <div class="app-identity">
+        <img src="/logo_cloud/styleseat_logo.webp" width="32" height="32" alt="" />
+        <span class="truncate" aria-live="polite">
+          StyleSeat
+        </span>
+        <button type="button" hidden aria-label="Close app preview">
+          ×
+        </button>
+      </div>
     </div>
+    <script is:inline>
+      // Pick from the original rows before first paint, without downloading a placeholder pair.
+      {
+        const stage = document.currentScript.parentElement
+        const screen = stage.querySelector('.app-screens')
+        const header = stage.querySelector('.app-identity')
+        const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]')
+        const tile = tiles[Math.floor(Math.random() * tiles.length)]
+        const slug = tile?.dataset.preview || 'styleseat'
+        if (tile) {
+          header.querySelector('img').src = tile.querySelector('img').src
+          header.querySelector('span').textContent = tile.dataset.appName
+        }
+        for (const n of [1, 2]) {
+          const frame = new Image(648, 1152)
+          frame.alt = ''
+          if (n === 2) frame.className = 'updated'
+          frame.src = '/customer-screens/' + slug + '-' + n + '.webp'
+          screen.append(frame)
+        }
+      }
+    </script>
   </div>
 </div>
 
 <script>
   const demo = document.querySelector<HTMLElement>('[data-update-demo]')
-  const replay = demo?.querySelector('.terminal button')
+  const replay = demo?.querySelector('.terminal .replay')
   const result = demo?.querySelector<HTMLElement>('.result')
   if (demo && replay && result) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -99,9 +100,9 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       result.textContent = message
     }
     const screen = demo.querySelector<HTMLElement>('.app-screens')!
-    const close = demo.querySelector<HTMLButtonElement>('.app-header button')!
-    const name = demo.querySelector<HTMLElement>('.app-header span')!
-    const icon = demo.querySelector<HTMLImageElement>('.app-header img')!
+    const close = demo.querySelector<HTMLButtonElement>('.app-identity button')!
+    const name = demo.querySelector<HTMLElement>('.app-identity span')!
+    const icon = demo.querySelector<HTMLImageElement>('.app-identity img')!
     const frames = Array.from(screen.querySelectorAll('img'))
     const defaults = { name: name.textContent!, icon: icon.src, urls: frames.map((image) => image.src) }
     const display = (app: typeof defaults) => {
@@ -301,7 +302,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .regions {
     position: absolute;
     left: 5%;
-    top: 43%;
+    top: min(37%, calc(60% - 86px));
     font:
       500 2.7cqw ui-monospace,
       monospace;
@@ -336,8 +337,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .phone {
     position: absolute;
     right: 0;
-    top: 3%;
-    width: 46%;
+    top: 7%;
+    width: 47.5%;
     padding: 1.15cqw;
     border-radius: 6.7cqw;
     background: linear-gradient(125deg, #aebfd8, #29344b 24%, #090f1d 60%, #78859d);
@@ -352,44 +353,55 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     overflow: hidden;
     background: #050609;
     box-shadow: 0 0 0 0.65cqw #030611;
-    padding-bottom: 4.6cqw;
   }
-  .app-header {
+  .app-identity {
     display: flex;
     align-items: center;
     gap: 1.55cqw;
-    height: 9.6cqw;
-    padding: 0 2cqw 0 3cqw;
-    color: white;
-    font-size: clamp(11px, 3cqw, 16px);
-    font-weight: 600;
+    margin-top: 2cqw;
+    border-top: 1px solid #acd5ff33;
+    height: max(40px, 10cqw);
+    color: #e0f0ff;
+    font:
+      500 clamp(11px, 2.7cqw, 15px) Inter,
+      system-ui,
+      sans-serif;
   }
-  .app-header img {
+  .app-identity img {
     flex: none;
     width: 6cqw;
     height: 6cqw;
     border-radius: 1.45cqw;
   }
-  .app-header button {
+  .app-identity button {
     margin-left: auto;
-    width: 8cqw;
+    width: max(32px, 8cqw);
     height: 100%;
     flex: none;
     cursor: pointer;
     font-size: clamp(18px, 4cqw, 24px);
   }
-  .app-header button:hover {
+  .app-identity button:hover {
     color: #7dd3fc;
   }
-  .screen::after {
+  .phone::before,
+  .phone::after {
     content: '';
     position: absolute;
-    bottom: 1.8cqw;
-    left: 33%;
-    width: 34%;
-    height: 0.65cqw;
-    border-radius: 1cqw;
-    background: white;
+    top: 24%;
+    left: -0.35cqw;
+    width: 0.4cqw;
+    height: 7%;
+    border-radius: 0.3cqw;
+    background: #79869d;
+    box-shadow: 0 8cqw #647189;
+  }
+  .phone::after {
+    left: auto;
+    right: -0.35cqw;
+    top: 31%;
+    height: 11%;
+    box-shadow: none;
   }
   .app-screens {
     position: relative;
@@ -414,9 +426,9 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .terminal {
     position: absolute;
     left: -1%;
-    bottom: 5%;
-    width: 53%;
-    padding: 0 2.5cqw 3cqw;
+    bottom: 10%;
+    width: 52%;
+    padding: 0 2.5cqw;
     border-radius: 3cqw;
     color: white;
     background: linear-gradient(125deg, #16263e, #080e1b 80%);
@@ -428,7 +440,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       monospace;
   }
   .label,
-  .terminal button {
+  .terminal .replay {
     font:
       600 2.7cqw Inter,
       system-ui,
@@ -437,12 +449,12 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .label {
     color: #b4c6de;
   }
-  .terminal button {
+  .terminal .replay {
     min-height: 44px;
     cursor: pointer;
     margin-right: -0.5rem;
   }
-  .terminal button[aria-disabled] {
+  .terminal .replay[aria-disabled] {
     cursor: default;
     opacity: 0.5;
   }
