@@ -104,9 +104,6 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
     }
     if (persisted) {
       scheduleRevalidation(request, env, ctx, cache, cacheKey)
-      if (cache && ctx) {
-        ctx.waitUntil(cache.put(cacheKey, sitemapResponse(persisted, 'GET', sitemapHeaders())).catch(() => {}))
-      }
       return sitemapResponse(persisted, request.method, headers)
     }
   }

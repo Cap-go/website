@@ -306,8 +306,19 @@ export async function readyLocalesForSitemapListing(store: TranslationStoreReade
   if (!store) return ['en']
   const manifestKey = await translationReadinessManifestKey(url)
   const manifestObject = await store.get(manifestKey)
-  const manifestLocales = await parseStoredReadinessManifest(manifestObject)
-  return manifestLocales ?? ['en']
+  if (!manifestObject) return ['en']
+  let raw: string
+  try {
+    raw = await manifestObject.text()
+  } catch (error) {
+    throw error instanceof Error ? error : new Error(String(error))
+  }
+  try {
+    const manifestLocales = parseReadinessManifest(JSON.parse(raw))
+    return manifestLocales ?? ['en']
+  } catch {
+    return ['en']
+  }
 }
 
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {
