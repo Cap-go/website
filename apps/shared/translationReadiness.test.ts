@@ -428,17 +428,25 @@ test('manifest update throws when CAS retries are exhausted so queue jobs retry'
 
 test('the localized agent directory redirect is reversible and old MCP translations fall back to English', async () => {
   const request = new Request('https://capgo.app/fr/agents/?ref=guide')
-  const redirect = await worker.fetch(request, {} as Parameters<typeof worker.fetch>[1])
+  const env = {} as Parameters<typeof worker.fetch>[1]
+  const redirect = await worker.fetch(request, env)
   expect(redirect.status).toBe(301)
   expect(redirect.headers.get('Location')).toBe('/fr/mcp/?ref=guide')
   expect(redirect.headers.get('Cache-Control')).toContain('no-store')
 
   const destination = new URL(redirect.headers.get('Location')!, request.url)
   for (const state of ['HIT', 'STALE'] as const) {
-    const cached = new Response('<a href="/fr/agents/">Agents</a>', { headers: { 'Content-Type': 'text/html' } })
-    const response = await __translationWorkerTest.serveTranslatedCachedPage({} as Parameters<typeof worker.fetch>[1], destination, 'fr', cached, state, false)
-    expect(response.status).toBe(302)
-    expect(response.headers.get('Location')).toBe('/mcp/?ref=guide')
-    expect(response.headers.get('Cache-Control')).toContain('no-store')
+    for (const isHead of [false, true]) {
+      const cached = new Response('<a href="/fr/agents/">Agents</a>', { headers: { 'Content-Type': 'text/html' } })
+      const response = await __translationWorkerTest.serveTranslatedCachedPage(env, destination, 'fr', cached, state, isHead)
+      expect(response.status).toBe(302)
+      expect(response.headers.get('Location')).toBe('/mcp/?ref=guide')
+      expect(response.headers.get('Cache-Control')).toContain('no-store')
+      expect(response.body).toBeNull()
+    }
   }
+  const updated = new Response('<section id="agents"></section>', { headers: { 'Content-Type': 'text/html' } })
+  const head = await __translationWorkerTest.serveTranslatedCachedPage(env, destination, 'fr', updated, 'HIT', true)
+  expect(head.status).toBe(200)
+  expect(head.body).toBeNull()
 })

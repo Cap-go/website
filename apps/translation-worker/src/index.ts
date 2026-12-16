@@ -5017,8 +5017,8 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
 }
 
 async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, cacheState: 'HIT' | 'STALE', isHead: boolean): Promise<Response> {
-  if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
-  if (translatedResponse.status !== 200 || !isHtmlResponse(translatedResponse)) return withResponseHeaders(translatedResponse, cacheState, locale, false)
+  const isMcp = withTrailingSlash(stripLocalePrefix(requestUrl.pathname)) === '/mcp/'
+  if ((isHead && !isMcp) || translatedResponse.status !== 200 || !isHtmlResponse(translatedResponse)) return withResponseHeaders(translatedResponse, cacheState, locale, isHead)
 
   const status = translatedResponse.status
   const statusText = translatedResponse.statusText
@@ -5028,9 +5028,8 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   const originalHtml = await translatedResponse.text()
   // Edge and R2 can both predate the directory move. Source refresh runs in the
   // background, so send readers to English until the translated directory exists.
-  if (withTrailingSlash(stripLocalePrefix(requestUrl.pathname)) === '/mcp/' && !originalHtml.includes('id="agents"')) {
-    return temporaryEnglishRedirectResponse(requestUrl)
-  }
+  if (isMcp && !originalHtml.includes('id="agents"')) return temporaryEnglishRedirectResponse(requestUrl, isHead)
+  if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
   const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
   // Always include the active served locale so the page never loses its self-referencing hreflang.
   const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
