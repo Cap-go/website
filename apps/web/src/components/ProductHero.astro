@@ -1,5 +1,11 @@
 ---
-import ProductIllustration, { type Scene } from './ProductIllustration.astro'
+import type { Scene } from './ProductIllustration.astro'
+import DeviceStory from './heroes/DeviceStory.astro'
+import DeveloperStory from './heroes/DeveloperStory.astro'
+import ReleaseStory from './heroes/ReleaseStory.astro'
+import PluginWall from './heroes/PluginWall.astro'
+import PlatformStory from './heroes/PlatformStory.astro'
+
 interface Props {
   scene: Scene
   label: string
@@ -7,30 +13,48 @@ interface Props {
   lead: string
 }
 const { scene, label, headline, lead } = Astro.props
+const colors = {
+  'live-update': '#54eec7',
+  'native-build': '#80bfff',
+  'phone-install': '#fbbf77',
+  simulator: '#b5a2ff',
+  observe: '#6ee7d6',
+  notifications: '#f3a5cd',
+  cli: '#84f5b1',
+  mcp: '#60ebad',
+  'cloud-terminal': '#b0a7ff',
+  skills: '#ffc087',
+  app: '#72dcff',
+  plugins: '#8edaff',
+  ionic: '#9fbaff',
+  security: '#65e5ff',
+} satisfies Record<Scene, string>
 ---
 
-<div class="intro">
+<div class="intro" data-hero-scene={scene} style={`--tint:${colors[scene]}`}>
   <div class="pitch">
     <p class="identity">{label}</p>
     <h1 class="headline">{headline}</h1>
     <p class="summary">{lead}</p>
-    <slot />
+    <div class="actions">
+      <slot />
+    </div>
   </div>
   <div class="illustration">
-    <div class="chrome" aria-hidden="true">
-      <i></i>
-      <i></i>
-      <i></i>
-      <span>{label}</span>
-    </div>
-    <div class="stage" aria-hidden="true">
-      <ProductIllustration scene={scene} />
+    <div aria-hidden={scene === 'app' ? undefined : 'true'}>
+      {(scene === 'app' || scene === 'phone-install' || scene === 'simulator' || scene === 'notifications' || scene === 'live-update') && <DeviceStory scene={scene} />}
+      {(scene === 'mcp' || scene === 'cli' || scene === 'cloud-terminal' || scene === 'skills') && <DeveloperStory scene={scene} />}
+      {(scene === 'native-build' || scene === 'observe') && <ReleaseStory scene={scene} />}
+      {(scene === 'security' || scene === 'ionic') && <PlatformStory scene={scene} />}
+      {scene === 'plugins' && <PluginWall />}
     </div>
     <slot name="detail" />
   </div>
 </div>
 <style>
   .intro {
+    position: relative;
+    isolation: isolate;
     display: grid;
     align-items: center;
     gap: clamp(2rem, 4vw, 4rem);
@@ -44,7 +68,7 @@ const { scene, label, headline, lead } = Astro.props
     min-width: 0;
   }
   .intro .identity {
-    color: #8edaff;
+    color: var(--tint);
     font:
       600 0.85rem/1.5 ui-monospace,
       monospace;
@@ -54,9 +78,11 @@ const { scene, label, headline, lead } = Astro.props
   }
   .identity:before {
     content: '';
-    width: 1.75rem;
-    height: 2px;
-    background: #44bcff;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 16px var(--tint);
   }
   .intro .headline {
     font-size: clamp(2.35rem, 4.65vw, 4.35rem);
@@ -84,52 +110,160 @@ const { scene, label, headline, lead } = Astro.props
     justify-content: flex-start;
   }
   .illustration {
-    background: #0b1528;
-    border-radius: 20px;
-    box-shadow:
-      0 24px 60px #02061766,
-      0 0 0 7px #93c5fd0a;
-    border: 1px solid #93c5fd40;
-    overflow: hidden;
+    position: relative;
     container-type: inline-size;
   }
-  .chrome {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 1rem 1.25rem;
-    background: #ffffff05;
-    border-bottom: 1px solid #ffffff14;
-    font:
-      12px ui-monospace,
-      monospace;
-    color: #bed3ed;
+  .illustration:before {
+    content: '';
+    position: absolute;
+    inset: -10% -4%;
+    z-index: -1;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--tint) 15%, transparent), transparent 70%);
+    pointer-events: none;
   }
-  .chrome i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #526682;
+  [data-hero-scene='native-build'] .illustration {
+    background: linear-gradient(130deg, #142740, #091729 70%);
+    border: 1px solid #ffffff26;
+    border-radius: 1.3rem;
+    box-shadow: 0 24px 60px #01081759;
   }
-  .chrome span {
-    margin-left: auto;
+  [data-hero-scene='plugins'] {
+    display: block;
+    text-align: center;
+    overflow: hidden;
+    padding-block: 2rem;
   }
-  .stage {
-    display: grid;
-    place-items: center;
-    min-height: clamp(235px, 66cqw, 390px);
-    background:
-      radial-gradient(ellipse, #2288ee38, transparent 72%),
-      radial-gradient(#91c7ff22 1px, transparent 1px) 0 0/18px 18px;
+  [data-hero-scene='plugins'] .pitch {
+    max-width: 40rem;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+  }
+  [data-hero-scene='plugins'] .illustration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  [data-hero-scene='plugins'] .identity,
+  [data-hero-scene='plugins'] .pitch :global(.flex-wrap) {
+    justify-content: center;
+  }
+  [data-hero-scene='plugins'] .summary {
+    margin-inline: auto;
+  }
+  [data-hero-scene='cli'] .identity:before {
+    content: '>_';
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  [data-hero-scene='cli'] .headline {
+    font-family: ui-monospace, monospace;
+    letter-spacing: -0.065em;
+  }
+  [data-hero-scene='observe'] .pitch :global(.observe-actions) {
+    margin: 0;
+  }
+  .intro:before {
+    content: '';
+    position: absolute;
+    inset: -8% -2%;
+    pointer-events: none;
+    z-index: -2;
+    background: radial-gradient(ellipse at 68% 48%, color-mix(in srgb, var(--tint) 7%, transparent), transparent 69%);
+  }
+  [data-hero-scene='notifications']:before {
+    background: radial-gradient(ellipse at 76% 57%, #c84caf30, transparent 58%);
+  }
+  [data-hero-scene='skills']:before {
+    background: radial-gradient(ellipse at 25% 52%, #eba55921, transparent 53%);
+  }
+  @media (min-width: 960px) and (max-width: 1180px) {
+    [data-hero-scene='plugins'] .pitch {
+      max-width: 53%;
+    }
   }
   @media (min-width: 960px) {
     .intro {
       grid-template-columns: 1.04fr 1fr;
     }
+    [data-hero-scene='cloud-terminal'] {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      text-align: center;
+    }
+    [data-hero-scene='cloud-terminal'] .headline {
+      max-width: 16em;
+      margin-inline: auto;
+    }
+    [data-hero-scene='cloud-terminal'] .identity,
+    [data-hero-scene='cloud-terminal'] .pitch :global(.hero-cta-buttons) {
+      justify-content: center;
+    }
+    [data-hero-scene='cloud-terminal'] .pitch :global(.hero-ctas) {
+      align-items: center;
+    }
+    [data-hero-scene='cloud-terminal'] .summary {
+      margin-inline: auto;
+      max-width: 44rem;
+    }
+    [data-hero-scene='cloud-terminal'] .illustration {
+      width: 93%;
+      margin: auto;
+    }
+
+    :is([data-hero-scene='simulator'], [data-hero-scene='cli']) {
+      grid-template-columns: 0.84fr 1.16fr;
+    }
+    :is([data-hero-scene='skills'], [data-hero-scene='app'], [data-hero-scene='ionic']) .illustration {
+      grid-area: 1/1;
+    }
+    [data-hero-scene='observe'] {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    [data-hero-scene='observe'] .pitch {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      align-items: center;
+      column-gap: 5%;
+    }
+    [data-hero-scene='observe'] .actions {
+      grid-column: 2;
+      grid-row: 1/4;
+      margin: 0;
+    }
+    [data-hero-scene='observe'] .summary {
+      margin-bottom: 0;
+    }
   }
   @media (max-width: 959px) {
+    :is([data-hero-scene='app'], [data-hero-scene='phone-install'], [data-hero-scene='simulator'], [data-hero-scene='notifications']) {
+      gap: 0;
+    }
+    :is([data-hero-scene='app'], [data-hero-scene='phone-install'], [data-hero-scene='simulator'], [data-hero-scene='notifications']) .pitch {
+      display: contents;
+    }
+    :is([data-hero-scene='app'], [data-hero-scene='phone-install'], [data-hero-scene='simulator'], [data-hero-scene='notifications']) .actions {
+      order: 1;
+      margin-top: 1.75rem;
+    }
+    :is([data-hero-scene='app'], [data-hero-scene='phone-install'], [data-hero-scene='simulator'], [data-hero-scene='notifications']) .illustration {
+      width: min(100%, 25rem);
+      margin-inline: auto;
+    }
+
     .intro {
       max-width: 38rem;
+    }
+    [data-hero-scene='plugins'] {
+      padding-block: 0;
+    }
+    [data-hero-scene='plugins'] .illustration {
+      position: relative;
+      margin: 1.75rem auto 0;
     }
   }
   :global(section.hero:has(.intro)) {

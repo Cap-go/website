@@ -1,0 +1,455 @@
+---
+import { getPluginPreviewQr } from '@/config/pluginPreviewQrs'
+const preview = getPluginPreviewQr('capacitor-native-biometric')
+interface Props {
+  scene: 'live-update' | 'notifications' | 'simulator' | 'phone-install' | 'app'
+}
+const { scene } = Astro.props
+---
+
+<div class:list={['story', scene]}>
+  {scene === 'live-update' && (
+    <>
+      <div class="orbit"></div>
+      <div class="orbit inner"></div>
+      <div class="phone">
+        <img src="/oss-apps/bewise-today.webp" alt="" width="640" height="1391" />
+      </div>
+      <div class="release glass">
+        <span class="bolt">ϟ</span>
+        <div>
+          <small>PRODUCTION</small>
+          <strong>Bundle v1.4.0</strong>
+        </div>
+        <div class="progress"></div>
+      </div>
+      <div class="new glass">
+        <span>✓</span> Update applied
+      </div>
+    </>
+  )}
+  {scene === 'phone-install' && (
+    <>
+      <div class="phone">
+        <img src="/oss-apps/monday-today.webp" alt="" width="640" height="1248" />
+      </div>
+      <div class="ask">Build a habit tracker for my iPhone.</div>
+      <div class="answer glass">
+        <span class="mark">✓</span> Your build is ready
+        <div class="install">
+          <strong>Monday Quest</strong>
+          <small>iOS · Signed</small>
+          <b>Install ↓</b>
+        </div>
+      </div>
+      <svg class="trail" viewBox="0 0 160 72" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path stroke-dasharray="5 6" d="M7 1Q15 93 150 38" />
+        <path d="m135 32 17 5-9 16" />
+      </svg>
+    </>
+  )}
+  {scene === 'simulator' && (
+    <div class="browser">
+      <div class="url">
+        <span>● ● ●</span>
+        <b>PR #42 &nbsp; / &nbsp; iOS preview</b>
+        <em>● Live</em>
+      </div>
+      <div class="phone">
+        <img src="/oss-apps/fest-home.webp" alt="" width="640" height="1391" />
+      </div>
+      <div class="tools">
+        {['↻', '＋', '−', '⌂'].map((icon) => (
+          <span>{icon}</span>
+        ))}
+      </div>
+      <svg class="pointer" viewBox="0 0 60 60">
+        <circle cx="18" cy="18" r="16" stroke="#76ccff" stroke-width="2" fill="#429dff66" />
+        <path fill="#479dff" stroke="white" stroke-width="2" d="M18 18 53 33 37 37 33 53Z" />
+      </svg>
+    </div>
+  )}
+  {scene === 'notifications' && (
+    <>
+      <div class="phone">
+        <div class="lock">
+          <span>Tuesday, June 9</span>
+          <strong>9:41</strong>
+        </div>
+      </div>
+      <div class="alerts">
+        {[
+          ['✦', 'Order shipped', 'Your package is on the way.', 'now'],
+          ['↗', 'On the move', 'Your driver arrives in 5 minutes.', '2m ago'],
+          ['✓', 'Payment received', 'Your receipt is ready.', '8m ago'],
+        ].map(([icon, title, body, time], i) => (
+          <div style={`--n:${i}`}>
+            <b>{icon}</b>
+            <div>
+              <strong>{title}</strong>
+              {body}
+            </div>
+            <small>{time}</small>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+  {scene === 'app' && (
+    <>
+      {preview && (
+        <a class="qr" href={preview.webUrl} target="_blank" rel="noopener noreferrer">
+          <img src={preview.qr} width="300" height="300" alt="" />
+          <strong>Native Biometric</strong>
+          <small>Plugin preview ↗</small>
+        </a>
+      )}
+      <div class="phone">
+        <img src="/capgo-mobile-preview-demo-poster.webp" width="360" height="640" alt="" />
+      </div>
+    </>
+  )}
+</div>
+<style>
+  .story {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1.16;
+    font: 500 2.8cqw/1.35 system-ui;
+    color: white;
+  }
+  .phone {
+    position: absolute;
+    background: #060812;
+    border: 0.85cqw solid #080b10;
+    box-shadow:
+      0 0 0 0.25cqw #a9bad5,
+      0 0 0 0.65cqw #344054,
+      0 4cqw 8cqw #0008;
+    border-radius: 6cqw;
+    overflow: hidden;
+  }
+  .phone img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .glass,
+  .browser {
+    border: 1px solid #ffffff36;
+    background: linear-gradient(130deg, #253653f7, #0b1425f7);
+    box-shadow: 0 3cqw 7cqw #02061766;
+    border-radius: 3cqw;
+  }
+  .story small,
+  .story strong {
+    display: block;
+  }
+  .live-update .phone {
+    width: 37%;
+    left: 44%;
+    top: 3%;
+    rotate: 8deg;
+  }
+  .orbit {
+    position: absolute;
+    inset: 5% 10%;
+    border-radius: 100%;
+    border: 1px solid #55ffce40;
+    box-shadow: inset 0 0 9cqw #46eec510;
+  }
+  .inner {
+    inset: 17% 21%;
+    background: #48ffcc0a;
+  }
+  .release {
+    position: absolute;
+    left: 2%;
+    top: 24%;
+    padding: 3cqw;
+    width: 49%;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2cqw;
+    align-items: center;
+    font-size: 3.6cqw;
+  }
+  .release small {
+    font:
+      2cqw ui-monospace,
+      monospace;
+    color: #a9c2de;
+    letter-spacing: 0.13em;
+  }
+  .bolt,
+  .new span,
+  .mark {
+    display: grid;
+    place-items: center;
+    background: var(--tint);
+    color: #082023;
+    border-radius: 50%;
+    font-weight: 800;
+    width: 5cqw;
+    height: 5cqw;
+  }
+  .bolt {
+    border-radius: 2cqw;
+    width: 9cqw;
+    height: 9cqw;
+    font-size: 6cqw;
+  }
+  .progress {
+    grid-column: 1/-1;
+    background: #ffffff20;
+    height: 1cqw;
+    border-radius: 2cqw;
+  }
+  .progress:after {
+    content: '';
+    display: block;
+    background: var(--tint);
+    border-radius: inherit;
+    height: 100%;
+    box-shadow: 0 0 2cqw #54eec799;
+    transform-origin: left;
+  }
+  .new {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    padding: 2cqw 3cqw;
+    position: absolute;
+    bottom: 15%;
+    right: 2%;
+    font-weight: 650;
+  }
+  .phone-install .phone {
+    width: 41%;
+    right: 4%;
+    top: 3%;
+    rotate: 4deg;
+  }
+  .ask,
+  .answer {
+    position: absolute;
+    max-width: 51%;
+    border-radius: 4cqw;
+    padding: 3cqw;
+    font-size: 3.2cqw;
+  }
+  .ask {
+    top: 12%;
+    left: 6%;
+    background: #245fe0;
+    border-bottom-right-radius: 0.6cqw;
+  }
+  .answer {
+    left: 0;
+    top: 39%;
+    width: 51%;
+    border-bottom-left-radius: 0.6cqw;
+    font-size: 2.9cqw;
+  }
+  .mark {
+    display: inline-grid;
+    margin-right: 1cqw;
+    background: #74ebc8;
+  }
+  .install {
+    position: relative;
+    border-top: 1px solid #ffffff30;
+    margin-top: 3cqw;
+    padding-top: 3cqw;
+  }
+  .install small {
+    color: #c3d1e4;
+  }
+  .install b {
+    position: absolute;
+    right: 0;
+    top: 3cqw;
+    color: #8cd3ff;
+  }
+  .trail {
+    position: absolute;
+    width: 29%;
+    left: 28%;
+    bottom: 8%;
+    color: var(--tint);
+  }
+  .simulator {
+    aspect-ratio: 1.42;
+  }
+  .browser {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(#bbc4ff30 0.13cqw, transparent 0.18cqw) 0 0/3cqw 3cqw,
+      linear-gradient(135deg, #313664, #10152b);
+  }
+  .url {
+    height: 8cqw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 3cqw;
+    font-size: 2.15cqw;
+    background: #11182c;
+    color: #8495b3;
+  }
+  .url b {
+    color: #e4e6f4;
+  }
+  .url em {
+    font-style: normal;
+    color: #74f6ca;
+  }
+  .simulator .phone {
+    width: 26%;
+    top: 16%;
+    left: 37%;
+    border-radius: 4cqw;
+  }
+  .tools {
+    position: absolute;
+    right: 5%;
+    top: 33%;
+    border-radius: 2cqw;
+    background: #0b1124aa;
+    color: white;
+    display: grid;
+    gap: 2cqw;
+    padding: 2cqw;
+    font: 3.6cqw/1 monospace;
+    text-align: center;
+  }
+  .pointer {
+    position: absolute;
+    left: 48%;
+    top: 57%;
+    width: 11%;
+    filter: drop-shadow(0 1cqw 1cqw #17255466);
+  }
+  .notifications {
+    aspect-ratio: 1.08;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 89%, transparent);
+  }
+  .notifications .phone {
+    top: 2%;
+    left: 22%;
+    width: 56%;
+    height: 118%;
+    border-radius: 9cqw;
+    background:
+      radial-gradient(ellipse at 95% 50%, #f8b4a1, transparent 52%), radial-gradient(ellipse at 0% 50%, #d268a8, transparent 59%),
+      linear-gradient(160deg, #292779, #7754cd 40%, #101834 85%);
+  }
+  .lock {
+    text-align: center;
+    padding-top: 8cqw;
+  }
+  .lock strong {
+    font: 650 15cqw/1 system-ui;
+    letter-spacing: -0.07em;
+  }
+  .alerts {
+    position: absolute;
+    top: 40%;
+    left: 13%;
+    width: 74%;
+    display: grid;
+    gap: 1.6cqw;
+  }
+  .alerts > div {
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    padding: 2.25cqw 2.8cqw;
+    border-radius: 3.5cqw;
+    background: #f9f6ffee;
+    color: #272038;
+    box-shadow: 0 1cqw 4cqw #230c4166;
+    font-size: 2.55cqw;
+    transform: scale(calc(1 - var(--n) * 0.045));
+  }
+  .alerts b {
+    display: grid;
+    place-items: center;
+    width: 8cqw;
+    height: 8cqw;
+    border-radius: 2cqw;
+    background: #7255eb;
+    color: white;
+    font-size: 4cqw;
+  }
+  .alerts > div:nth-child(2) b {
+    background: #1b2635;
+  }
+  .alerts > div:last-child b {
+    background: #088468;
+  }
+  .alerts small {
+    align-self: flex-start;
+    margin-left: auto;
+    color: #595268;
+  }
+  .app .phone:only-child {
+    right: 28%;
+  }
+  .app .phone {
+    width: 43%;
+    top: 4%;
+    right: 8%;
+    rotate: 7deg;
+  }
+  .qr {
+    position: absolute;
+    top: 18%;
+    left: 5%;
+    background: #fff;
+    color: #0a1730;
+    rotate: -9deg;
+    border-radius: 3cqw;
+    padding: 3cqw;
+    width: 45%;
+    text-align: center;
+    box-shadow: 0 4cqw 8cqw #0006;
+  }
+  .qr:focus-visible {
+    outline: 3px solid #7dd3fc;
+    outline-offset: 4px;
+  }
+  .qr img {
+    display: block;
+    width: 100%;
+    margin-bottom: 2cqw;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .progress:after {
+      animation: deliver 1.6s ease both;
+    }
+    .alerts > div,
+    .new,
+    .answer {
+      animation: arrive 0.55s calc(var(--n, 1) * 0.23s + 0.25s) ease-out backwards;
+    }
+    .new {
+      animation-delay: 1.55s;
+    }
+  }
+  @keyframes deliver {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 2cqw;
+    }
+  }
+</style>
