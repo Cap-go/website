@@ -35,7 +35,7 @@ const flagshipOrder = [
   'Snowqueen',
 ]
 // Interleave the two homepage rows so both start with familiar names.
-const lead = homepage ? ['Kick', 'Breeze Airways', 'Pizza Hut', 'KPMG at Davos'] : []
+const lead = homepage ? ['StyleSeat', 'Vaia', 'Kick', 'Breeze Airways'] : []
 const order = [...new Set([...lead, ...flagshipOrder])]
 const flagshipRank = new Map(order.map((name, index) => [name, index]))
 
@@ -49,7 +49,7 @@ const featuredApps = featuredCustomerLogos.map(({ name, slug, role }) => ({
   icon: `/logo_cloud/${slug}_logo.webp`,
   subtitle: m[role]({}, { locale }),
 }))
-const allApps = [...publicStoreApps, ...featuredApps]
+const allApps = [...publicStoreApps, ...featuredApps].filter((app) => !homepage || app.name !== 'Pizza Hut')
 const flagshipApps = allApps.filter((app) => flagshipRank.has(app.name)).sort((a, b) => (flagshipRank.get(a.name) ?? 0) - (flagshipRank.get(b.name) ?? 0))
 const remainingApps = allApps.filter((app) => !flagshipRank.has(app.name))
 const stripApps = [...flagshipApps, ...remainingApps]
