@@ -87,6 +87,17 @@ function scheduleRevalidation(request: Request, env: SitemapEnv, ctx: Background
   if (ctx) ctx.waitUntil(task.catch(() => {}))
 }
 
+async function warmPersistedSitemapCache(
+  cache: Cache,
+  cacheKey: Request,
+  persisted: string,
+  refreshInFlight: Promise<void> | undefined,
+): Promise<void> {
+  if (refreshInFlight) await refreshInFlight.catch(() => {})
+  if (await cache.match(cacheKey)) return
+  await cache.put(cacheKey, sitemapResponse(persisted, 'GET', sitemapHeaders()))
+}
+
 /** Visible to unit tests only. */
 export function resetSitemapRevalidateCoalescingForTesting(): void {
   sitemapRevalidateInFlight = undefined
@@ -114,10 +125,10 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
       persisted = null
     }
     if (persisted) {
+      const refreshInFlight = sitemapRevalidateInFlight
       scheduleRevalidation(request, env, ctx, cache, cacheKey)
       if (cache && ctx) {
-        const cacheEntry = sitemapResponse(persisted, 'GET', sitemapHeaders())
-        ctx.waitUntil(cache.put(cacheKey, cacheEntry).catch(() => {}))
+        ctx.waitUntil(warmPersistedSitemapCache(cache, cacheKey, persisted, refreshInFlight ?? sitemapRevalidateInFlight).catch(() => {}))
       }
       return sitemapResponse(persisted, request.method, headers)
     }
