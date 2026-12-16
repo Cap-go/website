@@ -19,13 +19,20 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         <circle cx={region.x} cy={region.y} r=".55" />
       ))}
     </svg>
-    <div class="phone">
+    <button class="selection" type="button" hidden aria-label="Close app preview">
+      <img width="28" height="28" alt="" />
+      <span class="truncate"></span>
+      <span aria-hidden="true">×</span>
+    </button>
+    <div class="phone" id="hero-phone">
       <div class="screen">
         <div class="status" aria-hidden="true">
           9:41 <span>5G ▰</span>
         </div>
         <div class="app-screens">
-          <span class="sr-only">StyleSeat. Pricing insights switch to the weekly dashboard.</span>
+          <span class="sr-only" aria-live="polite">
+            StyleSeat. Pricing insights switch to the weekly dashboard.
+          </span>
           <img src="/hero-styleseat.webp" width="520" height="884" alt="" />
           <img class="updated" src="/hero-styleseat-live.webp" width="520" height="884" alt="" />
         </div>
@@ -71,25 +78,145 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       demo.dataset.phase = phase
       result.textContent = message
     }
+    const screen = demo.querySelector<HTMLElement>('.app-screens')!
+    const close = demo.querySelector<HTMLButtonElement>('.selection')!
+    const name = close.querySelector('span')!
+    const icon = close.querySelector('img')!
+    const description = screen.querySelector('span')!
+    const original = description.textContent
+    const frames = Array.from(screen.querySelectorAll('img'))
+    const defaults = frames.map((image) => image.src)
     let observer: IntersectionObserver | undefined
-    const play = () => {
+    let trigger: HTMLButtonElement | undefined
+    let revision = 0
+    const reset = () => {
+      revision++
       observer?.disconnect()
-      if (demo.dataset.phase !== 'live') return
+      replay.removeAttribute('aria-disabled')
+      return revision
+    }
+    const play = () => {
+      if (replay.hasAttribute('aria-disabled')) return
+      const run = reset()
       replay.setAttribute('aria-disabled', 'true')
       show('ready', 'Previous version')
-      window.setTimeout(() => show('upload', 'Sending to the edge…'), 1000)
-      window.setTimeout(() => show('apply', 'Applying on device…'), 2350)
       window.setTimeout(() => {
+        if (run === revision) show('upload', 'Sending to the edge…')
+      }, 1000)
+      window.setTimeout(() => {
+        if (run === revision) show('apply', 'Applying on device…')
+      }, 2350)
+      window.setTimeout(() => {
+        if (run !== revision) return
         show('live', '✓ Update live on device')
         replay.removeAttribute('aria-disabled')
       }, 3200)
+    }
+    const switchScreens = async (urls: string[], label: string | null, returning = false) => {
+      const run = reset()
+      replay.setAttribute('aria-disabled', 'true')
+      show('live', 'Loading app…')
+      const images = urls.map((url) => {
+        const image = new Image()
+        image.src = url
+        return image
+      })
+      try {
+        await Promise.all(images.map((image) => image.decode()))
+      } catch {
+        if (run !== revision) return
+        replay.removeAttribute('aria-disabled')
+        show('live', 'Preview unavailable')
+        return
+      }
+      if (run !== revision) return
+      const closed = { transform: 'scale(.16)', opacity: 0, borderRadius: '35%' }
+      const opened = { transform: 'scale(1)', opacity: 1, borderRadius: '0%' }
+      if (!reduced.matches) await screen.animate([opened, closed], { duration: 180, easing: 'ease-in' }).finished
+      if (run !== revision) return
+      frames.forEach((frame, i) => {
+        frame.src = images[i].src
+      })
+      description.textContent = label
+      replay.removeAttribute('aria-disabled')
+      if (returning) show('live', '✓ Update live on device')
+      else play()
+      if (!reduced.matches) screen.animate([closed, opened], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' })
+    }
+    const selectApp = (tile: HTMLElement, button: HTMLButtonElement) => {
+      const slug = tile.dataset.preview!
+      const app = tile.dataset.appName!
+      trigger = button
+      name.textContent = app
+      icon.src = tile.querySelector('img')!.src
+      close.hidden = false
+      close.setAttribute('aria-label', `Close ${app} preview`)
+      const bounds = demo.getBoundingClientRect()
+      if (bounds.top < 82 || bounds.bottom > innerHeight) {
+        const strip = document.querySelector('.home-strip')!.getBoundingClientRect()
+        const top = bounds.bottom - strip.top + 100 <= innerHeight && strip.top < bounds.top ? strip.top - 82 : bounds.top - Math.max(82, (innerHeight - bounds.height) / 2)
+        window.scrollBy({ top, behavior: reduced.matches ? 'instant' : 'smooth' })
+      }
+      if (button.matches(':focus-visible')) close.focus({ preventScroll: true })
+      const urls = slug === 'styleseat' ? defaults : [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
+      void switchScreens(urls, `${app} update simulation`)
+    }
+    const restore = () => {
+      if (!trigger) return
+      close.hidden = true
+      trigger.focus({ preventScroll: true })
+      trigger = undefined
+      void switchScreens(defaults, original, true)
+    }
+    close.addEventListener('click', restore)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && trigger && !document.querySelector('dialog[open]')) restore()
+    })
+    for (const tile of document.querySelectorAll<HTMLElement>('[data-preview]')) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-label', `Preview ${tile.dataset.appName}`)
+      button.setAttribute('aria-controls', 'hero-phone')
+      button.tabIndex = -1
+      button.onmousedown = (e) => e.preventDefault()
+      button.onclick = () => selectApp(tile, button)
+      tile.append(button)
+    }
+    // One tab stop per row. Keep the original set stationary for arrow-key navigation.
+    for (const row of document.querySelectorAll<HTMLElement>('[data-logo-slots]:has([data-preview])')) {
+      const buttons = Array.from(row.querySelectorAll('button')).filter((button) => !button.closest('[aria-hidden=true]'))
+      if (!buttons.length) continue
+      buttons[0].tabIndex = 0
+      const viewport = row.closest<HTMLElement>('.app-strip-viewport, .app-wall')!
+      row.addEventListener('focusin', (e) => {
+        if (!(e.target instanceof HTMLButtonElement) || !e.target.matches(':focus-visible')) return
+        row.classList.add('keyboard-row')
+        e.target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+      })
+      row.addEventListener('focusout', () => {
+        requestAnimationFrame(() => {
+          if (row.contains(document.activeElement) || !row.classList.contains('keyboard-row')) return
+          row.classList.remove('keyboard-row')
+          if (!reduced.matches) viewport.scrollLeft = 0
+        })
+      })
+      row.onkeydown = (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        const current = buttons.findIndex((button) => button === document.activeElement)
+        if (current === -1) return
+        const next = (current + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+        buttons[current].tabIndex = -1
+        buttons[next].tabIndex = 0
+        buttons[next].focus()
+      }
     }
     replay.classList.remove('invisible')
     replay.addEventListener('click', play)
     if (!reduced.matches) {
       observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.intersectionRatio < 0.6) return
+          if (trigger || entry.intersectionRatio < 0.6) return
           play()
         },
         { threshold: 0.6 },
@@ -100,6 +227,52 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
 </script>
 
 <style>
+  :global([data-preview] > button) {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  :global([data-preview] > button:is(:hover, :focus-visible)) {
+    outline: 2px solid #7dd3fc;
+    outline-offset: -2px;
+    background: #ffffff0a;
+  }
+  :global(.app-wall:is(:hover, :focus-within) .app-wall-row),
+  :global(.home-strip:has([data-preview] :focus-visible) .app-strip-track) {
+    animation-play-state: paused;
+  }
+  :global(.home-strip .keyboard-row),
+  :global(.app-wall .keyboard-row) {
+    animation: none;
+  }
+  :global(.app-wall:has(.keyboard-row)) {
+    mask-image: none;
+  }
+  .selection:not([hidden]) {
+    position: absolute;
+    top: 10%;
+    left: 3%;
+    max-width: 48%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    padding: 1.4cqw 2cqw;
+    font-size: 3cqw;
+    font-weight: 600;
+    background: #0a1427ed;
+    border: 1px solid #6cc5ff55;
+    border-radius: 3cqw;
+    cursor: pointer;
+  }
+  .selection img {
+    width: 6cqw;
+    border-radius: 1.5cqw;
+  }
+  .selection span:last-child {
+    font-size: 4cqw;
+  }
   .demo {
     container-type: inline-size;
   }
@@ -203,11 +376,15 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .app-screens {
     position: relative;
+    aspect-ratio: 520 / 884;
+    overflow: hidden;
   }
   .screen img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
+    background: #050609;
   }
   .updated {
     position: absolute;
