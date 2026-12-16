@@ -5016,6 +5016,102 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
   })
 }
 
+async function renewTranslatedPage(env: Env, requestUrl: URL, locale: Locale, checked: Response, knownSourceHash: string | null): Promise<void> {
+  // The page may have come from the edge cache, so read its page memory back from R2
+  // instead of overwriting the stored record without it.
+  let storedPage: Response | null | undefined
+  try {
+    storedPage = await readStoredTranslatedResponse(env, requestUrl, locale)
+  } catch (error) {
+    console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
+  }
+  if (
+    storedPage === undefined ||
+    (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash) ||
+    (storedPage && Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)
+  ) {
+    // R2 read failed, a newer page was stored, or another POP already renewed it:
+    // refill the edge cache only and skip a redundant R2 PUT.
+    await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
+  } else {
+    const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
+    await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
+      pageMemory: keptMemory,
+      hadExistingPage: storedPage !== null,
+      requireManifestSync: false,
+    })
+  }
+}
+
+async function serveMatchingStoredTranslation(env: Env, requestUrl: URL, locale: Locale, currentSourceHash: string, readyLocales: readonly string[]): Promise<Response | null> {
+  // Another datacenter's queue consumer may have already stored the refreshed translation in R2;
+  // check once so the longer edge-cache TTL never delays deploy propagation across POPs.
+  const freshStored = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
+  if (freshStored?.ok && isHtmlResponse(freshStored) && readTranslationSourceHash(freshStored) === currentSourceHash) {
+    const freshHeaders = new Headers(freshStored.headers)
+    freshHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
+    const freshHtml = rewriteReadyAlternates(repairCachedSeoMetadata(await freshStored.text(), locale, readyLocales), requestUrl, readyLocales)
+    const freshResponse = new Response(freshHtml, { status: freshStored.status, statusText: freshStored.statusText, headers: freshHeaders })
+    await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), freshResponse.clone(), requestUrl, locale)
+    return withResponseHeaders(freshResponse, 'HIT', locale, false)
+  }
+  return null
+}
+
+async function serveTranslatedHtml(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, cacheState: 'HIT' | 'STALE', originalHtml: string): Promise<Response> {
+  const status = translatedResponse.status
+  const statusText = translatedResponse.statusText
+  const responseHeaders = new Headers(translatedResponse.headers)
+  const translatedAt = readTranslatedAt(translatedResponse)
+  const knownSourceHash = readTranslationSourceHash(translatedResponse)
+  const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
+  // Always include the active served locale so the page never loses its self-referencing hreflang.
+  const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
+  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
+
+  const cachedPage = () => withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
+  if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
+    return cachedPage()
+  }
+
+  try {
+    const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
+    if (!englishHtml) return cachedPage()
+    const currentSourceHash = (await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)).hash
+    const unchanged = knownSourceHash === currentSourceHash
+    if (!unchanged) {
+      const refreshed = await serveMatchingStoredTranslation(env, requestUrl, locale, currentSourceHash, readyLocales)
+      if (refreshed) return refreshed
+    }
+    // Keep current executable scripts even while a changed page waits in the queue.
+    let syncedHtml = unchanged ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
+    if (!syncedHtml.includes('capgo-edge-language-selector-hash')) {
+      syncedHtml = insertBeforeClosingTag(syncedHtml, 'body', languageSelectorHashScript())
+    }
+    if (syncedHtml !== translatedHtml) responseHeaders.set(TRANSLATION_SCRIPTS_HEADER, 'synced')
+    responseHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
+    let checked = new Response(syncedHtml, { status, statusText, headers: responseHeaders })
+    if (unchanged && cacheState === 'STALE') {
+      // The source still matches exactly. Renew the stored page without rebuilding
+      // batches, reading segment memory or calling AI.
+      checked = toCachedResponse(checked, knownSourceHash ?? undefined)
+      await renewTranslatedPage(env, requestUrl, locale, checked, knownSourceHash)
+      cacheState = 'HIT'
+    } else {
+      await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
+    }
+    return withResponseHeaders(checked, cacheState, locale, false)
+  } catch (error) {
+    console.error('Failed to sync executable scripts from current English source', {
+      pathname: requestUrl.pathname,
+      locale,
+      error: errorMessage(error),
+    })
+  }
+
+  return cachedPage()
+}
+
 async function serveTranslatedCachedPage(
   env: Env,
   requestUrl: URL,
@@ -5042,89 +5138,7 @@ async function serveTranslatedCachedPage(
   }
   if (isHead) return withResponseHeaders(translatedResponse, cacheState, locale, true)
 
-  const status = translatedResponse.status
-  const statusText = translatedResponse.statusText
-  const responseHeaders = new Headers(translatedResponse.headers)
-  const translatedAt = readTranslatedAt(translatedResponse)
-  const knownSourceHash = readTranslationSourceHash(translatedResponse)
-  const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
-  // Always include the active served locale so the page never loses its self-referencing hreflang.
-  const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
-  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
-
-  if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
-    return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
-  }
-
-  try {
-    const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
-    if (englishHtml) {
-      const currentSourceHash = (await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)).hash
-      const unchanged = knownSourceHash === currentSourceHash
-      if (!unchanged) {
-        // Another datacenter's queue consumer may have already stored the refreshed translation in R2;
-        // check once so the longer edge-cache TTL never delays deploy propagation across POPs.
-        const freshStored = await readStoredTranslatedResponseSafely(env, requestUrl, locale)
-        if (freshStored?.ok && isHtmlResponse(freshStored) && readTranslationSourceHash(freshStored) === currentSourceHash) {
-          const freshHeaders = new Headers(freshStored.headers)
-          freshHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
-          const freshHtml = rewriteReadyAlternates(repairCachedSeoMetadata(await freshStored.text(), locale, readyLocales), requestUrl, readyLocales)
-          const freshResponse = new Response(freshHtml, { status: freshStored.status, statusText: freshStored.statusText, headers: freshHeaders })
-          await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), freshResponse.clone(), requestUrl, locale)
-          return withResponseHeaders(freshResponse, 'HIT', locale, false)
-        }
-      }
-      // Keep current executable scripts even while a changed page waits in the queue.
-      let syncedHtml = unchanged ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
-      if (!syncedHtml.includes('capgo-edge-language-selector-hash')) {
-        syncedHtml = insertBeforeClosingTag(syncedHtml, 'body', languageSelectorHashScript())
-      }
-      if (syncedHtml !== translatedHtml) responseHeaders.set(TRANSLATION_SCRIPTS_HEADER, 'synced')
-      responseHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
-      let checked = new Response(syncedHtml, { status, statusText, headers: responseHeaders })
-      if (unchanged && cacheState === 'STALE') {
-        // The source still matches exactly. Renew the stored page without rebuilding
-        // batches, reading segment memory or calling AI.
-        checked = toCachedResponse(checked, knownSourceHash ?? undefined)
-        // The page may have come from the edge cache, so read its page memory back from R2
-        // instead of overwriting the stored record without it.
-        let storedPage: Response | null | undefined
-        try {
-          storedPage = await readStoredTranslatedResponse(env, requestUrl, locale)
-        } catch (error) {
-          console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
-        }
-        if (
-          storedPage === undefined ||
-          (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash) ||
-          (storedPage && Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)
-        ) {
-          // R2 read failed, a newer page was stored, or another POP already renewed it:
-          // refill the edge cache only and skip a redundant R2 PUT.
-          await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
-        } else {
-          const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
-          await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
-            pageMemory: keptMemory,
-            hadExistingPage: storedPage !== null,
-            requireManifestSync: false,
-          })
-        }
-        cacheState = 'HIT'
-      } else {
-        await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
-      }
-      return withResponseHeaders(checked, cacheState, locale, false)
-    }
-  } catch (error) {
-    console.error('Failed to sync executable scripts from current English source', {
-      pathname: requestUrl.pathname,
-      locale,
-      error: errorMessage(error),
-    })
-  }
-
-  return withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
+  return serveTranslatedHtml(env, requestUrl, locale, translatedResponse, cacheState, originalHtml)
 }
 
 async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1): Promise<void> {
