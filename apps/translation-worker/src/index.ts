@@ -5125,7 +5125,8 @@ async function serveTranslatedCachedPage(
   if ((isHead && !isMcp) || translatedResponse.status !== 200 || !isHtmlResponse(translatedResponse)) return withResponseHeaders(translatedResponse, cacheState, locale, isHead)
 
   let originalHtml = await translatedResponse.text()
-  if (isMcp && !originalHtml.includes('id="agents"')) {
+  // A standalone MCP translation is still current before web deploys or after a rollback.
+  if (isMcp && !originalHtml.includes('id="agents"') && (await webHasAgentDirectory(env, requestUrl))) {
     // Even a recent edge entry can predate the directory. Another POP may have
     // finished translating it since then. Never promote another incomplete page.
     const stored = edgeKey && (await readStoredTranslatedResponseSafely(env, requestUrl, locale))
@@ -5776,7 +5777,8 @@ export const __translationWorkerTest = {
 // directory, send legacy visitors to the still-live English hub.
 async function webHasAgentDirectory(env: Env, requestUrl: URL): Promise<boolean> {
   try {
-    const source = await fetchEnglishOrigin(new Request(requestUrl, { method: 'HEAD' }), env, requestUrl)
+    const hub = new URL('/agents/', requestUrl)
+    const source = await fetchEnglishOrigin(new Request(hub, { method: 'HEAD' }), env, hub)
     return source.ok && source.headers.get(AGENT_DIRECTORY_HEADER) === 'mcp'
   } catch {
     return false

@@ -1200,6 +1200,15 @@ try {
   const mcpKey = __translationWorkerTest.cacheKeyFor(mcpUrl, 'de')
   const mcpStoreKey = await __translationWorkerTest.translationStoreKey('pages', mcpUrl, 'de')
   cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(mcpUrl, 'de').url, new Response('already-checked'))
+  const mergedWeb = {
+    ...blogEnv,
+    WEB: {
+      fetch: async (request: Request) => {
+        assert(new URL(request.url).pathname === '/agents/' && request.method === 'HEAD', 'Directory probe must check the old hub')
+        return new Response(null, { headers: { 'X-Capgo-Agent-Directory': 'mcp' } })
+      },
+    },
+  }
   const directory = '<section id="agents">Einrichtung</section>'
   for (const method of ['GET', 'HEAD']) {
     cacheEntries.set(
@@ -1209,7 +1218,10 @@ try {
       }),
     )
     storedTranslations.delete(mcpStoreKey)
-    const fallback = await worker.fetch(new Request(mcpUrl, { method }), blogEnv as any)
+    const standalone = await worker.fetch(new Request(mcpUrl, { method }), { ...blogEnv, WEB: { fetch: async () => new Response(null) } } as any)
+    assert(standalone.status === 200, `${method} redirected a current localized MCP page before web deployed`)
+    assert(method === 'HEAD' ? standalone.body === null : (await standalone.text()).includes('/de/agents/'), 'Standalone MCP translation was lost')
+    const fallback = await worker.fetch(new Request(mcpUrl, { method }), mergedWeb as any)
     assert(fallback.status === 302 && fallback.headers.get('Location') === '/mcp/?ref=guide', 'Missing MCP directory must fall back to English')
     storedTranslations.set(
       mcpStoreKey,
@@ -1224,7 +1236,7 @@ try {
         body: `<html lang="de"><head></head><body>${directory}</body></html>`,
       }),
     )
-    const refreshed = await worker.fetch(new Request(mcpUrl, { method }), blogEnv as any)
+    const refreshed = await worker.fetch(new Request(mcpUrl, { method }), mergedWeb as any)
     assert(refreshed.status === 200, `${method} ignored the refreshed MCP directory in R2`)
     assert(method === 'HEAD' ? refreshed.body === null : (await refreshed.text()).includes(directory), 'Unexpected MCP response body')
     assert((await cacheEntries.get(mcpKey.url)?.clone().text())?.includes(directory), 'MCP directory did not replace the old edge entry')
