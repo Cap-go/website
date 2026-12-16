@@ -2,7 +2,7 @@
  * Prod-scale sitemap proof without R2 creds: scrape hreflang alternates from live capgo.app HTML
  * (same source as withTranslationReadiness) and run expandEnglishSitemapUrls.
  */
-import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml, type SitemapUrlMeta } from '../apps/shared/sitemapI18n'
+import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml } from '../apps/shared/sitemapI18n'
 import { readyLocalesFromHtmlHreflang } from '../apps/shared/sitemapHreflangHtml'
 import { TRANSLATED_LOCALES, translationReadinessManifestKey, type TranslationStoreReader } from '../apps/shared/translationReadiness'
 
@@ -13,6 +13,19 @@ const SAMPLE_LOCALE_CHECKS = 20
 
 function logSafeText(value: string): string {
   return value.replace(/[\r\n\t\x00-\x1f\x7f]/g, ' ')
+}
+
+function writeStdout(line: string): void {
+  process.stdout.write(`${line}\n`)
+}
+
+function writeStdoutJson(value: unknown): void {
+  writeStdout(
+    JSON.stringify(value, (_key, entry) => {
+      if (typeof entry === 'string') return logSafeText(entry)
+      return entry
+    }),
+  )
 }
 
 function linkAttribute(tag: string, name: string): string | undefined {
@@ -97,10 +110,11 @@ function pickRandom<T>(items: T[], count: number): T[] {
 }
 
 async function main(): Promise<void> {
-  console.log('Method: live HTML hreflang scrape on capgo.app (not prod R2 bucket)')
+  writeStdout('Method: live HTML hreflang scrape on capgo.app (not prod R2 bucket)')
   const sitemapXml = await fetch(SITEMAP_URL).then((r) => r.text())
   const englishUrls = parseSitemapUrlsetXml(sitemapXml)
-  console.log('English URLs in sitemap:', englishUrls.length)
+  const englishUrlCount = englishUrls.length
+  writeStdoutJson({ english_urls_in_sitemap: englishUrlCount })
 
   const manifestByPath: Record<string, string[]> = {}
   const scrapeErrors: string[] = []
@@ -123,7 +137,7 @@ async function main(): Promise<void> {
   })
 
   if (scrapeErrors.length > 0) {
-    console.warn(`Scrape warnings: ${scrapeErrors.length} (defaulting those URLs to en-only)`)
+    writeStdoutJson({ scrape_warnings: scrapeErrors.length, note: 'defaulting those URLs to en-only' })
   }
 
   const store = hreflangStore(manifestByPath)
@@ -140,44 +154,38 @@ async function main(): Promise<void> {
   const uncompressedBytes = Buffer.byteLength(rendered, 'utf8')
   const googleMaxBytes = 52_428_800
   const googleMaxUrls = 50_000
-  console.log(
-    JSON.stringify(
-      {
-        total_locs: locs.length,
-        hreflang_attributes: hreflangCount,
-        per_locale_locs: localeCounts,
-        uncompressed_bytes_utf8: uncompressedBytes,
-        uncompressed_mib: Number((uncompressedBytes / 1024 / 1024).toFixed(2)),
-        within_google_url_limit: locs.length < googleMaxUrls,
-        within_google_size_limit: uncompressedBytes < googleMaxBytes,
-      },
-      null,
-      2,
-    ),
-  )
+  writeStdoutJson({
+    total_locs: locs.length,
+    hreflang_attributes: hreflangCount,
+    per_locale_locs: localeCounts,
+    uncompressed_bytes_utf8: uncompressedBytes,
+    uncompressed_mib: Number((uncompressedBytes / 1024 / 1024).toFixed(2)),
+    within_google_url_limit: locs.length < googleMaxUrls,
+    within_google_size_limit: uncompressedBytes < googleMaxBytes,
+  })
 
   const fullExamplePath = fullLocalePages[0]?.[0] ?? '/pricing/'
   const partialExamplePath = partialPage?.[0] ?? englishOnlyPage?.[0] ?? '/'
-  console.log('\n--- full locale cluster example ---')
-  console.log(
+  writeStdout('--- full locale cluster example ---')
+  writeStdout(
     logSafeText(
       extractOneUrlEntry(rendered, `https://capgo.app/fr${fullExamplePath === '/' ? '' : fullExamplePath}`) ??
         extractOneUrlEntry(rendered, `https://capgo.app${fullExamplePath}`) ??
         '',
     ),
   )
-  console.log('\n--- partial or english-only example ---')
-  console.log(logSafeText(extractOneUrlEntry(rendered, `https://capgo.app${partialExamplePath}`) ?? ''))
+  writeStdout('--- partial or english-only example ---')
+  writeStdout(logSafeText(extractOneUrlEntry(rendered, `https://capgo.app${partialExamplePath}`) ?? ''))
 
   if (englishOnlyPage) {
     const path = logSafeText(englishOnlyPage[0])
     const excluded = locs.some((loc) => loc.includes(`/fr${path === '/' ? '' : path}`))
-    console.log('English-only page', path, 'locale locs present in expansion?', excluded, '(expected false)')
+    writeStdoutJson({ english_only_page: path, locale_locs_in_expansion: excluded, expected_locale_locs: false })
   }
 
   const localeLocs = locs.filter((loc) => /\/(de|es|fr|id|it|ja|ko|zh)\//.test(loc))
   const sample = pickRandom(localeLocs, SAMPLE_LOCALE_CHECKS)
-  console.log(`\n--- ${sample.length} random locale URL checks ---`)
+  writeStdoutJson({ random_locale_url_check_count: sample.length })
   const checkResults: { url: string; status: number; canonical: boolean; noindex: boolean }[] = []
   for (const url of sample) {
     const res = await fetch(url)
@@ -189,10 +197,10 @@ async function main(): Promise<void> {
       noindex: hasNoindex(html),
     })
   }
-  console.log(JSON.stringify(checkResults, null, 2))
+  writeStdoutJson({ locale_url_checks: checkResults })
   const failed = checkResults.filter((r) => r.status !== 200 || !r.canonical || r.noindex)
   if (failed.length > 0) {
-    console.error(`FAILED checks: ${failed.length}`)
+    writeStdoutJson({ failed_checks: failed.length })
     process.exit(1)
   }
 }

@@ -62,7 +62,7 @@ async function wranglerR2Put(bucket: string, key: string, value: string): Promis
   }
 }
 
-export async function createNodeTranslationStoreFromEnv(): Promise<TranslationStoreReader | undefined> {
+export function createNodeTranslationStoreFromEnv(): TranslationStoreReader | undefined {
   if (process.env.SITEMAP_SKIP_TRANSLATION_STORE === '1') return undefined
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim()
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim()
