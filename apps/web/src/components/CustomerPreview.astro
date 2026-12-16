@@ -34,7 +34,7 @@
   const dialog = document.querySelector<HTMLDialogElement>('#customer-preview')!
   const viewer = dialog.querySelector<HTMLElement>('.viewer')!
   const title = dialog.querySelector('h2')!
-  const icon = dialog.querySelector('header img')!
+  const icon = dialog.querySelector<HTMLImageElement>('header img')!
   const slides = dialog.querySelectorAll<HTMLImageElement>('.slides img')
   const counter = dialog.querySelector('footer span')!
   const status = dialog.querySelector('.slides span')!
