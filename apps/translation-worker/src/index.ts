@@ -245,6 +245,8 @@ const CACHE_KEEP_SECONDS = 7 * 24 * 60 * 60
 // detects a changed sourceHash, serveTranslatedCachedPage checks R2 immediately for a fresher copy.
 const EDGE_CACHE_SECONDS = 6 * 60 * 60
 const TRANSLATION_SOURCE_CHECK_SECONDS = 2 * 60 * 60
+// Back off edge freshness checks while the coordinator has budget-deferred the page (no false pending marker).
+const TRANSLATION_COORDINATOR_DEFER_BACKOFF_SECONDS = 5 * 60
 const TRANSLATION_PENDING_SECONDS = 10 * 60
 const TRANSLATION_RETRY_SECONDS = 5
 // Queue retention is 96 hours. Keep deduplication (and completed-job tombstones)
@@ -4504,7 +4506,15 @@ async function coordinatorAction(
   env: Env,
   job: TranslationJob,
   action: string,
-): Promise<{ queued?: boolean; claimed?: boolean; busy?: boolean; deferredUntil?: number; obsolete?: boolean }> {
+): Promise<{
+  queued?: boolean
+  claimed?: boolean
+  busy?: boolean
+  deferredUntil?: number
+  obsolete?: boolean
+  alreadyPending?: boolean
+  coordinatorDeferred?: boolean
+}> {
   if (!env.TRANSLATION_COORDINATOR) {
     if (action === 'enqueue' || action === 'continue') await sendTranslationJob(env, job)
     return { queued: true, claimed: true }
@@ -4519,8 +4529,14 @@ async function coordinatorAction(
   return await response.json()
 }
 
-async function coordinateTranslationJob(env: Env, job: TranslationJob): Promise<boolean> {
-  return (await coordinatorAction(env, job, 'enqueue')).queued === true
+type CoordinateEnqueueResult = 'queued' | 'already_pending' | 'coordinator_deferred' | 'declined'
+
+async function coordinateTranslationJob(env: Env, job: TranslationJob): Promise<CoordinateEnqueueResult> {
+  const result = await coordinatorAction(env, job, 'enqueue')
+  if (result.queued === true) return 'queued'
+  if (result.alreadyPending === true) return 'already_pending'
+  if (result.coordinatorDeferred === true) return 'coordinator_deferred'
+  return 'declined'
 }
 
 async function clearTranslationCoordinatorSafely(env: Env, requestUrl: URL, locale: Locale, job: TranslationJob): Promise<void> {
@@ -4900,7 +4916,7 @@ async function refreshCacheIncrementally(
   return true
 }
 
-type EnqueueTranslationDisposition = 'queued' | 'pending' | 'declined'
+type EnqueueTranslationDisposition = 'queued' | 'pending' | 'declined' | 'coordinator_deferred'
 
 async function enqueueTranslation(
   env: Env,
@@ -4923,7 +4939,7 @@ async function enqueueTranslation(
     console.error('Failed to mark translated page as pending', { pathname: requestUrl.pathname, locale, reason, error: errorMessage(error) })
   }
 
-  const queued = await coordinateTranslationJob(env, {
+  const coordination = await coordinateTranslationJob(env, {
     url: requestUrl.toString(),
     locale,
     cacheVersion: TRANSLATION_CACHE_VERSION,
@@ -4931,7 +4947,12 @@ async function enqueueTranslation(
     priority,
     sourceHash,
   })
-  if (!queued) return 'declined'
+  if (coordination === 'already_pending') {
+    await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
+    return 'pending'
+  }
+  if (coordination === 'coordinator_deferred') return 'coordinator_deferred'
+  if (coordination !== 'queued') return 'declined'
   await putTranslationPendingMarkerSafely(requestUrl, locale, reason, priority, sourceHash)
   return 'queued'
 }
@@ -4954,12 +4975,16 @@ function scheduleTranslationBackgroundTask(ctx: WorkerExecutionContext | undefin
   void task
 }
 
-async function markTranslationSourceChecked(checkKey: Request, knownSourceHash: string | null | undefined): Promise<void> {
+async function markTranslationSourceChecked(
+  checkKey: Request,
+  knownSourceHash: string | null | undefined,
+  maxAgeSeconds = TRANSLATION_SOURCE_CHECK_SECONDS,
+): Promise<void> {
   await caches.default.put(
     checkKey,
     new Response(knownSourceHash ?? '', {
       headers: {
-        'Cache-Control': `public, max-age=${TRANSLATION_SOURCE_CHECK_SECONDS}`,
+        'Cache-Control': `public, max-age=${maxAgeSeconds}`,
         'X-Capgo-Translation-Source-Checked-At': Date.now().toString(),
       },
     }),
@@ -4994,6 +5019,8 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
     const disposition = await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
     if (disposition === 'queued' || disposition === 'pending') {
       await markTranslationSourceChecked(checkKey, knownSourceHash)
+    } else if (disposition === 'coordinator_deferred') {
+      await markTranslationSourceChecked(checkKey, knownSourceHash, TRANSLATION_COORDINATOR_DEFER_BACKOFF_SECONDS)
     }
   } catch (error) {
     console.error('Failed to enqueue stale translated page after source mismatch', {
@@ -5735,12 +5762,16 @@ export class TranslationCoordinator {
       return jsonResponse({ queued: true })
     }
     if (action !== '/enqueue') return jsonResponse({ ok: false }, 404)
-    if ((record?.deferredUntil ?? 0) > now) return jsonResponse({ queued: false })
+    if ((record?.deferredUntil ?? 0) > now) {
+      return jsonResponse({ queued: false, coordinatorDeferred: true, deferredUntil: record?.deferredUntil })
+    }
     if (live && !record.completed) {
       // Do not supersede an active writer. Requests can check the source again
       // after completion; queued work can be superseded or promoted immediately.
-      if ((record.activeUntil ?? 0) > now || ((!job.sourceHash || record.sourceHash === job.sourceHash) && (record.priority || !job.priority))) {
-        return jsonResponse({ queued: false })
+      if ((record.activeUntil ?? 0) > now) return jsonResponse({ queued: false })
+      if ((!job.sourceHash || record.sourceHash === job.sourceHash) && (record.priority || !job.priority)) {
+        const alreadyPending = Boolean(job.sourceHash && record.sourceHash === job.sourceHash)
+        return jsonResponse({ queued: false, ...(alreadyPending ? { alreadyPending: true } : {}) })
       }
     }
     return this.enqueue(job)
@@ -5773,6 +5804,7 @@ export const __translationWorkerTest = {
   FRESH_MS,
   EDGE_CACHE_SECONDS,
   TRANSLATION_SOURCE_CHECK_SECONDS,
+  TRANSLATION_COORDINATOR_DEFER_BACKOFF_SECONDS,
   MAX_AI_BATCH_CHARS,
   MAX_BATCH_ITEMS,
   budgetExhaustedCacheKey,
@@ -5974,18 +6006,6 @@ const baseWorker = {
             error: errorMessage(error),
           })
           message.retry!({ delaySeconds: retryDelaySeconds })
-          continue
-        }
-        const redispatch = await coordinatorAction(env, job, 'reschedule').catch(() => ({ queued: false as const }))
-        if (redispatch.queued === true) {
-          await coordinatorAction(env, job, 'release').catch(() => {})
-          console.warn('Failed translation queue job redispatched with a fresh delivery after retries exhausted', {
-            messageId: message.id,
-            pathname: logPathnameFromUrl(message.body.url),
-            locale: message.body.locale,
-            attempts: message.attempts,
-            error: errorMessage(error),
-          })
           continue
         }
         await coordinatorAction(env, job, 'failed').catch(() => {})

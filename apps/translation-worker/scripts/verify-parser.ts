@@ -638,6 +638,14 @@ assert(response.ok, 'Coordinator rejected source-specific refresh')
 assert((await response.json()).queued === true, 'Coordinator dropped a source-specific refresh behind an older pending job')
 assert(priorityQueued.length === 2, 'Coordinator did not queue the source-specific refresh')
 
+response = await coordinator.fetch(coordinatorRequest({ ...queueJob, priority: true, sourceHash }))
+assert(response.ok, 'Coordinator rejected duplicate source-specific refresh while pending')
+{
+  const body = (await response.json()) as { queued?: boolean; alreadyPending?: boolean }
+  assert(body.queued === false && body.alreadyPending === true, 'Coordinator did not mark same-hash refresh as already pending')
+}
+assert(priorityQueued.length === 2, 'Already-pending source hash must not enqueue another queue message')
+
 response = await coordinator.fetch(coordinatorRequest(queueJob, '/complete'))
 assert(response.ok, 'Coordinator rejected completion for older pending job')
 assert((await response.json()).cleared === false, 'An obsolete job cleared a newer job')
@@ -2099,7 +2107,10 @@ console.log('Sitemap gate checks passed')
       body: JSON.stringify({ ...deferJob, priority: true, sourceHash: '2'.repeat(64) }),
     }),
   )
-  assert((await blockedPriority.json()).queued === false, 'Deferred job was re-enqueued before deferUntil')
+  {
+    const body = (await blockedPriority.json()) as { queued?: boolean; coordinatorDeferred?: boolean }
+    assert(body.queued === false && body.coordinatorDeferred === true, 'Deferred job was re-enqueued before deferUntil')
+  }
   try {
     Date.now = () => deferUntil + 1000
     const afterReset = await budgetCoordinator.fetch(new Request('https://translation-coordinator/enqueue', { method: 'POST', body: JSON.stringify(deferJob) }))
