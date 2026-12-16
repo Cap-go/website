@@ -172,6 +172,12 @@ jobs:
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       # astro check runs after the build (it rewrites .astro/), in parallel with the sitemap/SEO/contrast checks.
       - run: bun run verify:after:web
+      - name: Persist expanded sitemap in R2 (production bucket)
+        if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run scripts/persistExpandedSitemap.tsx
       - name: Package Worker and static assets
         working-directory: apps/web
         env:

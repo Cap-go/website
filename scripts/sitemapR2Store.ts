@@ -35,5 +35,18 @@ export async function createNodeTranslationStoreFromEnv(): Promise<TranslationSt
     get(key: string) {
       return Promise.resolve(wranglerR2Get(bucket, key))
     },
+    put(key: string, value: string) {
+      const wrangler = resolve('node_modules/.bin/wrangler')
+      const result = spawnSync(wrangler, ['r2', 'object', 'put', `${bucket}/${key}`, '--remote', '--pipe'], {
+        cwd: resolve('apps/translation-worker'),
+        input: value,
+        encoding: 'utf8',
+        maxBuffer: 32 * 1024 * 1024,
+      })
+      if (result.status !== 0) {
+        throw new Error(result.stderr?.toString() || `wrangler r2 put failed for ${key}`)
+      }
+      return Promise.resolve()
+    },
   }
 }

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { PERSISTED_EXPANDED_SITEMAP_KEY } from '../../../shared/sitemapPersistence'
 import { manifestReadinessStore } from '../../../shared/test/manifestReadinessStore'
 import { handleWebSitemap0 } from './sitemap'
 
@@ -6,11 +7,21 @@ const ORIGIN = 'https://capgo.app'
 const SAMPLE_SITEMAP =
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://capgo.app/pricing/</loc></url></urlset>'
 
+const PERSISTED_SAMPLE = `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://capgo.app/fr/pricing/</loc><xhtml:link rel="alternate" hreflang="fr" href="https://capgo.app/fr/pricing/"/></url></urlset>`
+
 function mockAssets() {
   return {
     async fetch(request: Request) {
       expect(request.method).toBe('GET')
       return new Response(SAMPLE_SITEMAP, { status: 200, headers: { 'Content-Type': 'application/xml' } })
+    },
+  }
+}
+
+function mockCtx() {
+  return {
+    waitUntil(promise: Promise<unknown>) {
+      void promise
     },
   }
 }
@@ -27,9 +38,27 @@ test('worker serves expanded sitemap-0.xml with hreflang alternates', async () =
   expect(xml).toContain('hreflang="x-default"')
 })
 
+test('worker serves durable R2 expansion before static asset on cold edge cache', async () => {
+  const response = await handleWebSitemap0(
+    new Request('https://capgo.app/sitemap-0.xml'),
+    {
+      ASSETS: mockAssets(),
+      TRANSLATION_STORE: {
+        async get(key: string) {
+          if (key === PERSISTED_EXPANDED_SITEMAP_KEY) return { text: async () => PERSISTED_SAMPLE }
+          return null
+        },
+      },
+    },
+    mockCtx(),
+  )
+  expect(await response?.text()).toBe(PERSISTED_SAMPLE)
+})
+
 test('worker falls back to static sitemap when expansion exceeds the time budget', async () => {
   const hangStore = {
-    get(): Promise<never> {
+    async get(key: string): Promise<{ text(): Promise<string> } | null> {
+      if (key === PERSISTED_EXPANDED_SITEMAP_KEY) return null
       return new Promise(() => {})
     },
   }
