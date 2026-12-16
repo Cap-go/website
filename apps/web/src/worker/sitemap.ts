@@ -5,8 +5,8 @@ import type { BackgroundContext } from './types'
 
 const SITEMAP_CACHE_PATH = 'https://capgo.app/__capgo-sitemap/v1/sitemap-0.xml'
 const SITEMAP_CACHE_SECONDS = 21_600
-const SITEMAP_EXPAND_BUDGET_MS = 1800
 const SITEMAP_EXPAND_CONCURRENCY = 48
+const SITEMAP_INLINE_EXPAND_BUDGET_MS = 1800
 
 function sitemapHeaders(cacheControl = `public, max-age=${SITEMAP_CACHE_SECONDS}`): Headers {
   return new Headers({
@@ -59,21 +59,18 @@ export async function handleWebSitemap0(
 
   if (!env.TRANSLATION_STORE) return sitemapResponse(staticXml, request.method, headers)
 
-  const deadlineAt = Date.now() + SITEMAP_EXPAND_BUDGET_MS
-  const expanded = await Promise.race([
-    expandEnglishSitemapUrls(englishUrls, env.TRANSLATION_STORE, { concurrency: SITEMAP_EXPAND_CONCURRENCY, deadlineAt }),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), SITEMAP_EXPAND_BUDGET_MS)),
-  ])
-
-  if (!expanded) {
-    if (cache && ctx) ctx.waitUntil(warmExpandedSitemapCache(cache, cacheKey, origin, englishUrls, env.TRANSLATION_STORE).catch(() => {}))
+  if (cache && ctx) {
+    ctx.waitUntil(warmExpandedSitemapCache(cache, cacheKey, origin, englishUrls, env.TRANSLATION_STORE).catch(() => {}))
     return sitemapResponse(staticXml, request.method, headers)
   }
 
+  const deadlineAt = Date.now() + SITEMAP_INLINE_EXPAND_BUDGET_MS
+  const expanded = await Promise.race([
+    expandEnglishSitemapUrls(englishUrls, env.TRANSLATION_STORE, { concurrency: SITEMAP_EXPAND_CONCURRENCY, deadlineAt }),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), SITEMAP_INLINE_EXPAND_BUDGET_MS)),
+  ])
+  if (!expanded) return sitemapResponse(staticXml, request.method, headers)
+
   const body = await renderSitemapUrlsetXml(origin, expanded)
-  const response = sitemapResponse(body, request.method, headers)
-  if (cache && request.method === 'GET' && ctx) {
-    ctx.waitUntil(cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders())).catch(() => {}))
-  }
-  return response
+  return sitemapResponse(body, request.method, headers)
 }
