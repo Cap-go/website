@@ -15,6 +15,8 @@ const screenshotAltKeys = [
   'oss_apps_mimesis_themes_alt',
   'oss_apps_forgr_home_alt',
   'oss_apps_forgr_chat_alt',
+  'oss_apps_ringops_alarm_alt',
+  'oss_apps_ringops_incident_alt',
 ] as const
 
 type ScreenshotAltKey = (typeof screenshotAltKeys)[number]
@@ -33,6 +35,7 @@ const kindKeyByKind = {
   quotes: 'oss_apps_kind_quotes',
   game: 'oss_apps_kind_game',
   tools: 'oss_apps_kind_tools',
+  pager: 'oss_apps_kind_pager',
 } as const
 
 const summaryKeyById = {
@@ -42,6 +45,7 @@ const summaryKeyById = {
   bewise: 'oss_apps_bewise_description',
   mimesis: 'oss_apps_mimesis_description',
   forgr: 'oss_apps_forgr_description',
+  ringops: 'oss_apps_ringops_description',
 } as const
 
 type AppId = keyof typeof summaryKeyById
@@ -62,7 +66,7 @@ export interface OssApp {
   license: OssAppLicense
   website: string
   github: string
-  play: string
+  play?: string
   appStore?: string
   screenshots: [OssAppScreenshot, OssAppScreenshot]
   plugins: OssAppPlugin[]
@@ -72,7 +76,7 @@ const SCREENSHOT_WIDTH = 640
 
 // One row per app so Sonar does not treat the catalog as duplicated object literals.
 // id|name|repo|kind|license|website|playId|appStore|srcA|altA|srcB|altB|height|plugins
-// Plugin package names are the directory catalog names, in the order the card shows them.
+// Plugin package names are the directory catalog names, in the order the card shows them, or "native" for apps without Capacitor.
 const ossAppRows = String.raw`
 autobrowse|Auto Browse|Cap-go/autobrowse|browser|public|https://autobrowse.dev/|app.capgo.browser||/oss-apps/auto-chat.webp|oss_apps_autobrowse_chat_alt|/oss-apps/auto-main.webp|oss_apps_autobrowse_home_alt|1391|@capgo/capacitor-inappbrowser,@capgo/capacitor-speech-recognition,@capgo/capacitor-native-navigation,@capgo/capacitor-updater
 simplefest|Simple Fest|Cap-go/simple-fest|events|mit|https://simplefest.app/|ee.forgr.festivalscan||/oss-apps/fest-home.webp|oss_apps_simplefest_home_alt|/oss-apps/fest-scan.webp|oss_apps_simplefest_scan_alt|1391|@capgo/camera-preview,@capgo/capacitor-native-audio,@capgo/capacitor-keep-awake,@capgo/capacitor-native-navigation,@capgo/capacitor-updater
@@ -80,6 +84,7 @@ mondayquest|Monday Quest|Cap-go/MondayQuest|habits|public|https://mondayquest.co
 bewise|BeWise|Cap-go/bewise|quotes|mit|https://bewise.love/|ee.forgr.bewise|https://apps.apple.com/app/id1448918843|/oss-apps/bewise-today.webp|oss_apps_bewise_today_alt|/oss-apps/bewise-widget.webp|oss_apps_bewise_widget_alt|1391|@capgo/capacitor-widget-kit,@capgo/capacitor-native-navigation,@capgo/capacitor-transitions,@capgo/capacitor-updater
 mimesis|Mimesis|Cap-go/mimesis|game|agpl|https://mimesis.fun/|ee.forgr.mimesis|https://apps.apple.com/app/id1559423136|/oss-apps/mimesis-playing.webp|oss_apps_mimesis_playing_alt|/oss-apps/mimesis-themes.webp|oss_apps_mimesis_themes_alt|1391|@capgo/capacitor-native-audio,@capgo/capacitor-native-navigation,@capgo/capacitor-transitions,@capgo/capacitor-crisp,@capgo/capacitor-updater
 forgr|Forgr|Cap-go/Forgr|tools|public|https://forgr.ee/|app.capgo.mapp||/oss-apps/forgr-home.webp|oss_apps_forgr_home_alt|/oss-apps/forgr-chat.webp|oss_apps_forgr_chat_alt|1391|@capgo/capacitor-speech-recognition,@capgo/capacitor-speech-synthesis,@capgo/capacitor-document-scanner,@capgo/capacitor-audio-recorder,@capgo/capacitor-calendar,@capgo/capacitor-contacts,@capgo/capacitor-date-picker,@capgo/capacitor-native-biometric,@capgo/capacitor-nativegeocoder,@capgo/capacitor-launch-navigator,@capgo/capacitor-pdf-generator,@capgo/capacitor-printer,@capgo/capacitor-pedometer,@capgo/capacitor-accelerometer,@capgo/capacitor-barometer,@capgo/capacitor-compass,@capgo/capacitor-flash,@capgo/capacitor-brightness,@capgo/capacitor-keep-awake,@capgo/capacitor-shake,@capgo/capacitor-volume-buttons,@capgo/capacitor-device-info,@capgo/capacitor-inappbrowser,@capgo/capacitor-sheets,@capgo/capacitor-updater
+ringops|RingOps|Cap-go/ringops|pager|mit|https://ringops.link/|||/oss-apps/ringops-alarm.webp|oss_apps_ringops_alarm_alt|/oss-apps/ringops-incident.webp|oss_apps_ringops_incident_alt|1138|native
 `
   .trim()
   .split('\n')
@@ -133,9 +138,9 @@ export const ossApps: OssApp[] = ossAppRows.map((row) => {
     license,
     website,
     github: `https://github.com/${repo}/`,
-    play: `https://play.google.com/store/apps/details?id=${playId}`,
+    ...(playId ? { play: `https://play.google.com/store/apps/details?id=${playId}` } : {}),
     ...(appStore ? { appStore } : {}),
     screenshots: [screenshot(srcA, altA, height), screenshot(srcB, altB, height)],
-    plugins: pluginsFor(id, pluginNamesRaw),
+    plugins: pluginNamesRaw === 'native' ? [] : pluginsFor(id, pluginNamesRaw),
   }
 })
