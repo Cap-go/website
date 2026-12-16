@@ -392,7 +392,14 @@ export function staticLegacyRedirect(request: Request, pathname: string): Respon
   }
   const localizedLegacyTarget = resolveLocalizedLegacyRedirectPath(pathname)
   if (localizedLegacyTarget) {
-    return redirectToPath(request, localizedLegacyTarget)
+    const redirect = redirectToPath(request, localizedLegacyTarget)
+    // A rollback restores the standalone directory. Browsers must recheck the alias.
+    if (localizedLegacyTarget === `${localePrefix}/mcp/`) {
+      const response = new Response(null, redirect)
+      response.headers.set('Cache-Control', 'no-store')
+      return response
+    }
+    return redirect
   }
   return null
 }

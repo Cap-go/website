@@ -5026,6 +5026,11 @@ async function serveTranslatedCachedPage(env: Env, requestUrl: URL, locale: Loca
   const translatedAt = readTranslatedAt(translatedResponse)
   const knownSourceHash = readTranslationSourceHash(translatedResponse)
   const originalHtml = await translatedResponse.text()
+  // Edge and R2 can both predate the directory move. Source refresh runs in the
+  // background, so send readers to English until the translated directory exists.
+  if (withTrailingSlash(stripLocalePrefix(requestUrl.pathname)) === '/mcp/' && !originalHtml.includes('id="agents"')) {
+    return temporaryEnglishRedirectResponse(requestUrl)
+  }
   const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
   // Always include the active served locale so the page never loses its self-referencing hreflang.
   const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
@@ -5677,6 +5682,7 @@ export const __translationWorkerTest = {
   pageMemoryName,
   clearIsolateTranslationMemory: () => isolateTranslationMemory.clear(),
   repairCachedSeoMetadata,
+  serveTranslatedCachedPage,
   translationRetryDelay,
   isRateLimitError,
   shouldBypassTranslation,
@@ -5796,6 +5802,8 @@ const baseWorker = {
           status: 301,
           headers: {
             Location: `${redirectUrl.pathname}${redirectUrl.search}${redirectUrl.hash}`,
+            // Match the web worker so a rollback can restore the old directory.
+            ...(rewrittenPathOnly === '/mcp/' ? { 'Cache-Control': CLIENT_NO_STORE } : {}),
           },
         }),
         ctx,

@@ -152,6 +152,7 @@ test('only the agent directory moves to MCP, preserving language and query strin
       const url = new URL(`https://capgo.app${prefix}/agents${suffix}?ref=guide`)
       const response = staticLegacyRedirect(new Request(url), url.pathname)
       expect(response?.status).toBe(301)
+      expect(response?.headers.get('cache-control')).toBe('no-store')
       expect(response?.headers.get('location')).toBe(`https://capgo.app${prefix}/mcp/?ref=guide`)
     }
     for (const path of ['/agents/claude-code/', '/agents/claude.svg', '/mcp/', '/for-agents/']) {

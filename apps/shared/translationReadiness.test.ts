@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { __translationWorkerTest } from '../translation-worker/src/index'
+import worker, { __translationWorkerTest } from '../translation-worker/src/index'
 import {
   invalidateIsolateTranslationReadiness,
   isReadyTranslation,
@@ -424,4 +424,21 @@ test('manifest update throws when CAS retries are exhausted so queue jobs retry'
     put: async () => null,
   }
   await expect(updateTranslationReadinessManifest(alwaysContendingStore, frenchUrl, 'fr', true)).rejects.toThrow(/exhausted retries/i)
+})
+
+test('the localized agent directory redirect is reversible and old MCP translations fall back to English', async () => {
+  const request = new Request('https://capgo.app/fr/agents/?ref=guide')
+  const redirect = await worker.fetch(request, {} as Parameters<typeof worker.fetch>[1])
+  expect(redirect.status).toBe(301)
+  expect(redirect.headers.get('Location')).toBe('/fr/mcp/?ref=guide')
+  expect(redirect.headers.get('Cache-Control')).toContain('no-store')
+
+  const destination = new URL(redirect.headers.get('Location')!, request.url)
+  for (const state of ['HIT', 'STALE'] as const) {
+    const cached = new Response('<a href="/fr/agents/">Agents</a>', { headers: { 'Content-Type': 'text/html' } })
+    const response = await __translationWorkerTest.serveTranslatedCachedPage({} as Parameters<typeof worker.fetch>[1], destination, 'fr', cached, state, false)
+    expect(response.status).toBe(302)
+    expect(response.headers.get('Location')).toBe('/mcp/?ref=guide')
+    expect(response.headers.get('Cache-Control')).toContain('no-store')
+  }
 })
