@@ -182,6 +182,7 @@ type TranslationCoordinatorRecord = {
   cacheVersion: string
   locale: Locale
   url: string
+  reason: TranslationQueueReason
   priority: boolean
   pendingUntil: number
   jobId?: string
@@ -308,6 +309,8 @@ const TRANSLATION_BATCHES_PER_QUEUE_JOB = 96
 const TRANSLATION_MODEL_ATTEMPTS = 3
 const TRANSLATION_SINGLE_TEXT_ATTEMPTS = 2
 const TRANSLATION_QUEUE_RETRY_DELAY_SECONDS = 60
+// Must match apps/translation-worker/cloudflare.config.ts queue maxRetries (3) + the initial delivery.
+const TRANSLATION_QUEUE_MAX_DELIVERIES = 4
 // Cloudflare Queues allow delaying retries by up to 24 hours per message.
 const TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS = 86_400
 const AI_OUTPUT_PREVIEW_CHARS = 240
@@ -4473,6 +4476,30 @@ function translationDeferRetryDelaySeconds(deferUntilMs: number, now = Date.now(
   return Math.min(TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS, Math.max(60, remainingSeconds))
 }
 
+type QueueMessageLike = { attempts?: number; retry?: (options: { delaySeconds: number }) => void }
+
+function translationQueueCanMessageRetry(message: QueueMessageLike): boolean {
+  return (message.attempts ?? 1) < TRANSLATION_QUEUE_MAX_DELIVERIES && typeof message.retry === 'function'
+}
+
+async function scheduleTranslationQueueDeferral(env: Env, job: TranslationJob, message: QueueMessageLike, deferUntilMs: number): Promise<void> {
+  const delaySeconds = translationDeferRetryDelaySeconds(deferUntilMs)
+  if (translationQueueCanMessageRetry(message)) {
+    message.retry!({ delaySeconds })
+    return
+  }
+  const redispatch = await coordinatorAction(env, job, 'reschedule')
+  if (redispatch.queued !== true) {
+    console.warn('Could not redispatch deferred translation job after queue deliveries exhausted', {
+      pathname: logPathnameFromUrl(job.url),
+      locale: job.locale,
+      jobId: job.jobId,
+      deferUntil: new Date(deferUntilMs).toISOString(),
+      obsolete: redispatch.obsolete === true,
+    })
+  }
+}
+
 async function coordinatorAction(
   env: Env,
   job: TranslationJob,
@@ -5692,6 +5719,21 @@ export class TranslationCoordinator {
       if (!leased) return jsonResponse({ queued: false })
       return this.enqueue(job)
     }
+    if (action === '/reschedule') {
+      if (!job.jobId || !record || record.jobId !== job.jobId) {
+        return jsonResponse({ queued: false, obsolete: !record || record.jobId !== job.jobId })
+      }
+      await sendTranslationJob(this.env, {
+        url: record.url,
+        locale: record.locale,
+        cacheVersion: record.cacheVersion,
+        reason: record.reason,
+        sourceHash: record.sourceHash,
+        priority: record.priority,
+        jobId: record.jobId,
+      })
+      return jsonResponse({ queued: true })
+    }
     if (action !== '/enqueue') return jsonResponse({ ok: false }, 404)
     if ((record?.deferredUntil ?? 0) > now) return jsonResponse({ queued: false })
     if (live && !record.completed) {
@@ -5745,6 +5787,8 @@ export const __translationWorkerTest = {
   repairCachedSeoMetadata,
   translationRetryDelay,
   translationDeferRetryDelaySeconds,
+  translationQueueCanMessageRetry,
+  TRANSLATION_QUEUE_MAX_DELIVERIES,
   TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS,
   isRateLimitError,
   shouldBypassTranslation,
@@ -5890,8 +5934,8 @@ const baseWorker = {
           continue
         }
         if (!claim.claimed) {
-          if (!claim.obsolete && claim.deferredUntil && claim.deferredUntil > Date.now() && typeof message.retry === 'function') {
-            message.retry({ delaySeconds: translationDeferRetryDelaySeconds(claim.deferredUntil) })
+          if (!claim.obsolete && claim.deferredUntil && claim.deferredUntil > Date.now()) {
+            await scheduleTranslationQueueDeferral(env, job, message, claim.deferredUntil)
           }
           continue
         }
@@ -5912,14 +5956,40 @@ const baseWorker = {
             resetAt: new Date(error.resetAt).toISOString(),
             retryDelaySeconds: delaySeconds,
           })
-          if (typeof message.retry === 'function') {
-            message.retry({ delaySeconds })
-          }
+          await scheduleTranslationQueueDeferral(env, job, message, error.resetAt)
           continue
         }
-        await coordinatorAction(env, job, (message.attempts ?? 1) >= 4 ? 'failed' : 'release').catch(() => {})
         const retryDelaySeconds = translationRetryDelay(error, message.attempts)
-        console.error('Failed to process translated page queue job; retrying message', {
+        if (translationQueueCanMessageRetry(message)) {
+          await coordinatorAction(env, job, 'release').catch(() => {})
+          console.error('Failed to process translated page queue job; retrying message', {
+            messageId: message.id,
+            pathname: logPathnameFromUrl(message.body.url),
+            locale: message.body.locale,
+            reason: message.body.reason,
+            priority: message.body.priority === true,
+            cacheVersion: message.body.cacheVersion,
+            attempts: message.attempts,
+            retryDelaySeconds,
+            error: errorMessage(error),
+          })
+          message.retry!({ delaySeconds: retryDelaySeconds })
+          continue
+        }
+        const redispatch = await coordinatorAction(env, job, 'reschedule').catch(() => ({ queued: false as const }))
+        if (redispatch.queued === true) {
+          await coordinatorAction(env, job, 'release').catch(() => {})
+          console.warn('Failed translation queue job redispatched with a fresh delivery after retries exhausted', {
+            messageId: message.id,
+            pathname: logPathnameFromUrl(message.body.url),
+            locale: message.body.locale,
+            attempts: message.attempts,
+            error: errorMessage(error),
+          })
+          continue
+        }
+        await coordinatorAction(env, job, 'failed').catch(() => {})
+        console.error('Failed to process translated page queue job; marking failed', {
           messageId: message.id,
           pathname: logPathnameFromUrl(message.body.url),
           locale: message.body.locale,
@@ -5930,11 +6000,7 @@ const baseWorker = {
           retryDelaySeconds,
           error: errorMessage(error),
         })
-        if (typeof message.retry === 'function') {
-          message.retry({ delaySeconds: retryDelaySeconds })
-        } else {
-          throw error
-        }
+        throw error
       }
     }
   },

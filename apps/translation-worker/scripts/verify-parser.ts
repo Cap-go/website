@@ -2082,6 +2082,17 @@ console.log('Sitemap gate checks passed')
     __translationWorkerTest.translationDeferRetryDelaySeconds(sixHoursFromNow) <= __translationWorkerTest.TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS,
     'Budget defer retry exceeded queue max delay',
   )
+  assert(__translationWorkerTest.translationQueueCanMessageRetry({ attempts: 1, retry: () => {} }), 'First delivery should allow queue retry')
+  assert(
+    !__translationWorkerTest.translationQueueCanMessageRetry({ attempts: __translationWorkerTest.TRANSLATION_QUEUE_MAX_DELIVERIES, retry: () => {} }),
+    'Exhausted queue deliveries must redispatch instead of message.retry',
+  )
+  const beforeReschedule = deferredQueues.length
+  const rescheduleRes = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/reschedule', { method: 'POST', body: JSON.stringify(claimedJob) }),
+  )
+  assert((await rescheduleRes.json()).queued === true, 'Coordinator /reschedule failed to enqueue continuation')
+  assert(deferredQueues.length === beforeReschedule + 1, 'Reschedule did not send a fresh queue message')
   const blockedPriority = await budgetCoordinator.fetch(
     new Request('https://translation-coordinator/enqueue', {
       method: 'POST',
