@@ -133,12 +133,19 @@ async function main(): Promise<void> {
   const partialPage = Object.entries(manifestByPath).find(([, locales]) => locales.length > 1 && locales.length < TRANSLATED_LOCALES.length + 1)
   const englishOnlyPage = Object.entries(manifestByPath).find(([, locales]) => locales.length === 1 && locales[0] === 'en')
 
+  const uncompressedBytes = Buffer.byteLength(rendered, 'utf8')
+  const googleMaxBytes = 52_428_800
+  const googleMaxUrls = 50_000
   console.log(
     JSON.stringify(
       {
         total_locs: locs.length,
         hreflang_attributes: hreflangCount,
         per_locale_locs: localeCounts,
+        uncompressed_bytes_utf8: uncompressedBytes,
+        uncompressed_mib: Number((uncompressedBytes / 1024 / 1024).toFixed(2)),
+        within_google_url_limit: locs.length < googleMaxUrls,
+        within_google_size_limit: uncompressedBytes < googleMaxBytes,
       },
       null,
       2,
