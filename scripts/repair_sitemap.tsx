@@ -1,12 +1,10 @@
-import { XMLParser } from 'fast-xml-parser'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SitemapStream, streamToPromise } from 'sitemap'
 import { isGonePath } from '../apps/shared/gonePaths.ts'
 import { resolveLegacyPathRedirect } from '../apps/shared/legacyPathRedirects.ts'
 import { pluginMarketingRedirectsToDocs } from '../apps/shared/pluginMarketingRedirects.ts'
-import { expandEnglishSitemapUrls, type SitemapUrlMeta } from '../apps/shared/sitemapI18n.ts'
+import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml, type SitemapUrlMeta } from '../apps/shared/sitemapI18n.ts'
 import { createNodeTranslationStoreFromEnv } from './sitemapR2Store.ts'
 import { defaultLocale, locales } from '../apps/web/src/services/locale'
 
@@ -31,8 +29,6 @@ function loadRedirectedPaths(): Set<string> {
 }
 
 const REDIRECTED_SITEMAP_PATHS = loadRedirectedPaths()
-
-const parser = new XMLParser()
 
 function stripLocalePath(pathname: string): string {
   for (const locale of locales) {
@@ -100,34 +96,13 @@ export async function normalizeSitemap(inputPath: string, outputPath = inputPath
   if (!existsSync(inputPath)) return false
 
   const xmlData = readFileSync(inputPath, 'utf-8')
-  const jsonObj = parser.parse(xmlData)
-  const rawUrls = jsonObj?.urlset?.url
-  let sitemapUrls: SitemapUrl[] = []
-  if (Array.isArray(rawUrls)) {
-    sitemapUrls = rawUrls
-  } else if (rawUrls) {
-    sitemapUrls = [rawUrls]
-  }
+  const sitemapUrls = parseSitemapUrlsetXml(xmlData)
 
   const urls = canonicalEnglishUrls(sitemapUrls.filter(isAllowedSitemapUrl))
   const expandLocales = options?.expandLocales ?? true
   const store = expandLocales ? await createNodeTranslationStoreFromEnv() : undefined
   const expanded = expandLocales ? await expandEnglishSitemapUrls(urls, store) : urls
-  const smStream = new SitemapStream({ hostname: HOSTNAME })
-
-  expanded.forEach((item) => {
-    smStream.write({
-      url: item.loc,
-      lastmod: item.lastmod,
-      changefreq: item.changefreq,
-      priority: item.priority,
-      ...(item.links ? { links: item.links } : {}),
-    })
-  })
-
-  smStream.end()
-  const sitemap = await streamToPromise(smStream)
-  writeFileSync(outputPath, sitemap.toString(), 'utf-8')
+  writeFileSync(outputPath, await renderSitemapUrlsetXml(HOSTNAME, expanded), 'utf-8')
   return true
 }
 

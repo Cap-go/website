@@ -1,25 +1,8 @@
 import { expect, test } from 'bun:test'
-import { translationReadinessManifestKey, type TranslationStoreReader } from './translationReadiness'
+import { manifestReadinessStore } from './test/manifestReadinessStore'
 import { absoluteLocaleUrl, expandEnglishSitemapUrls, hreflangLinksForReadyLocales } from './sitemapI18n'
 
 const ORIGIN = 'https://capgo.app'
-
-function manifestStore(manifestByPath: Record<string, string[]>): TranslationStoreReader {
-  return {
-    async get(key: string) {
-      for (const [pathname, locales] of Object.entries(manifestByPath)) {
-        const url = new URL(pathname, ORIGIN)
-        const manifestKey = await translationReadinessManifestKey(url)
-        if (manifestKey === key) {
-          return {
-            text: async () => JSON.stringify({ locales, updatedAt: Date.now() }),
-          }
-        }
-      }
-      return null
-    },
-  }
-}
 
 test('hreflang alternates include every ready locale and x-default English', () => {
   const links = hreflangLinksForReadyLocales(ORIGIN, '/pricing/', ['en', 'fr', 'de'])
@@ -32,7 +15,7 @@ test('hreflang alternates include every ready locale and x-default English', () 
 })
 
 test('expanded sitemap lists locale URLs with reciprocal hreflang alternates', async () => {
-  const store = manifestStore({
+  const store = manifestReadinessStore(ORIGIN, {
     '/pricing/': ['en', 'fr'],
     '/docs/': ['en'],
   })
@@ -61,7 +44,7 @@ test('expanded sitemap lists locale URLs with reciprocal hreflang alternates', a
 })
 
 test('untranslated locales are excluded when readiness manifest omits them', async () => {
-  const store = manifestStore({ '/pricing/': ['en', 'fr'] })
+  const store = manifestReadinessStore(ORIGIN, { '/pricing/': ['en', 'fr'] })
   const expanded = await expandEnglishSitemapUrls([{ loc: 'https://capgo.app/pricing/' }], store)
   expect(expanded.some((entry) => entry.loc.includes('/de/'))).toBe(false)
 })

@@ -1,4 +1,6 @@
+import { XMLParser } from 'fast-xml-parser'
 import type { LinkItem } from 'sitemap'
+import { SitemapStream, streamToPromise } from 'sitemap'
 import { readyTranslationLocales, translationBasePath, type TranslationStoreReader } from './translationReadiness'
 
 export type SitemapUrlMeta = {
@@ -7,6 +9,30 @@ export type SitemapUrlMeta = {
   changefreq?: string
   priority?: number
   links?: LinkItem[]
+}
+
+const sitemapParser = new XMLParser()
+
+export function parseSitemapUrlsetXml(xml: string): SitemapUrlMeta[] {
+  const jsonObj = sitemapParser.parse(xml) as { urlset?: { url?: SitemapUrlMeta | SitemapUrlMeta[] } }
+  const rawUrls = jsonObj?.urlset?.url
+  if (!rawUrls) return []
+  return Array.isArray(rawUrls) ? rawUrls : [rawUrls]
+}
+
+export async function renderSitemapUrlsetXml(hostname: string, entries: readonly SitemapUrlMeta[]): Promise<string> {
+  const smStream = new SitemapStream({ hostname })
+  for (const item of entries) {
+    smStream.write({
+      url: item.loc,
+      lastmod: item.lastmod,
+      changefreq: item.changefreq,
+      priority: item.priority,
+      ...(item.links ? { links: item.links } : {}),
+    })
+  }
+  smStream.end()
+  return (await streamToPromise(smStream)).toString()
 }
 
 export function absoluteLocaleUrl(origin: string, locale: string, englishPathname: string): string {

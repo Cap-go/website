@@ -9,7 +9,7 @@ function productionBucketName(): string {
 
 function wranglerR2Get(bucket: string, key: string): TranslationStoreObject | null {
   const wrangler = resolve('node_modules/.bin/wrangler')
-  const result = spawnSync(wrangler, ['r2', 'object', 'get', `${bucket}/${key}`, '--remote'], {
+  const result = spawnSync(wrangler, ['r2', 'object', 'get', `${bucket}/${key}`, '--remote', '--pipe'], {
     cwd: resolve('apps/translation-worker'),
     encoding: 'buffer',
     maxBuffer: 16 * 1024 * 1024,
