@@ -20,6 +20,7 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
   '/compare/capgo-vs-appflow': '/alternatives/ionic-appflow/',
   '/compare/capgo-vs-expo': '/alternatives/expo/',
   '/compare/capgo-vs-codepush': '/alternatives/codepush/',
+  '/agents': '/mcp/',
   '/login': '/register/',
   '/best-ionic-live-update-service': '/best/capacitor-live-updates/',
   '/blog/ai': '/articles/',

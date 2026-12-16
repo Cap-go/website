@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect.ts'
 import { resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects.ts'
-import {
-  NON_DEFAULT_LOCALE_CODES,
-  resolveLocalizedLegacyRedirectPath,
-} from '../../shared/localizedLegacyPathRedirect.ts'
+import { NON_DEFAULT_LOCALE_CODES, resolveLocalizedLegacyRedirectPath } from '../../shared/localizedLegacyPathRedirect.ts'
 import { staticLegacyRedirect } from '../src/worker/index.ts'
 
 function staticLegacyRedirectLocation(url) {
@@ -147,4 +144,18 @@ for (const [from, to] of APPLE_REJECTION_STORIES_REDIRECTS) {
 
 test('resolveLegacyPathRedirect /apple-rejection-stories/ → /app-store-refusal-horror-story/', () => {
   expect(resolveLegacyPathRedirect('/apple-rejection-stories/')).toBe('/app-store-refusal-horror-story/')
+})
+
+test('only the agent directory moves to MCP, preserving language and query strings', () => {
+  for (const prefix of ['', ...NON_DEFAULT_LOCALE_CODES.map((code) => '/' + code)]) {
+    for (const suffix of ['', '/']) {
+      const url = new URL(`https://capgo.app${prefix}/agents${suffix}?ref=guide`)
+      const response = staticLegacyRedirect(new Request(url), url.pathname)
+      expect(response?.status).toBe(301)
+      expect(response?.headers.get('location')).toBe(`https://capgo.app${prefix}/mcp/?ref=guide`)
+    }
+    for (const path of ['/agents/claude-code/', '/agents/claude.svg', '/mcp/', '/for-agents/']) {
+      expect(resolveLocalizedLegacyRedirectPath(prefix + path)).toBeNull()
+    }
+  }
 })
