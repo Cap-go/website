@@ -125,6 +125,13 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         await Promise.all(images.map((image) => image.decode()))
       } catch {
         if (run !== revision) return
+        close.hidden = true
+        trigger?.focus({ preventScroll: true })
+        trigger = undefined
+        frames.forEach((frame, i) => {
+          frame.src = defaults[i]
+        })
+        description.textContent = original
         replay.removeAttribute('aria-disabled')
         show('live', 'Preview unavailable')
         return
