@@ -1,9 +1,24 @@
 ---
-const week = [46, 75, 58, 90, 67, 100, 84]
+import { capgoRegions, worldMapSize } from '@/config/worldMap'
+const { width, height } = worldMapSize
+const hub = capgoRegions.find((region) => region.code === 'EU')
 ---
 
 <div class="demo mx-auto w-full max-w-[34rem] select-none max-lg:mt-8" data-update-demo data-phase="live">
   <div class="stage" translate="no">
+    <span class="sr-only">A simulated signed update adds a mountain photo and elevation chart to a running app while keeping the same distance and step count.</span>
+    <svg class="network" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} fill="none">
+      <image href="/world-dots.webp" width={width} height={height} opacity=".24" />
+      {hub &&
+        capgoRegions
+          .filter((region) => region !== hub)
+          .map((region) => (
+            <path pathLength="100" d={`M${hub.x},${hub.y} Q${(hub.x + region.x) / 2},${Math.min(hub.y, region.y) - Math.abs(hub.x - region.x) * 0.42} ${region.x},${region.y}`} />
+          ))}
+      {capgoRegions.map((region) => (
+        <circle cx={region.x} cy={region.y} r=".55" />
+      ))}
+    </svg>
     <div class="phone" aria-hidden="true">
       <div class="screen">
         <div class="status">
@@ -12,45 +27,50 @@ const week = [46, 75, 58, 90, 67, 100, 84]
           <span>5G ▰</span>
         </div>
         <div class="heading">
-          Activity{' '}
+          Madeira{' '}
           <small>
             <span class="old">v1.0</span>
             <span class="new">v1.1</span>
           </small>
         </div>
-        <div class="goal">
-          <svg viewBox="0 0 180 180" fill="none" stroke-width="12">
-            <defs>
-              <linearGradient id="step-progress" x1="0" x2="1" y1="0" y2="1">
-                <stop stop-color="#6c69ff" />
-                <stop offset=".5" stop-color="#17bfff" />
-                <stop offset="1" stop-color="#56ffcb" />
-              </linearGradient>
-            </defs>
-            <circle cx="90" cy="90" r="80" stroke="#20324a" />
-            <circle class="progress" cx="90" cy="90" r="80" pathLength="100" stroke="url(#step-progress)" stroke-linecap="round" transform="rotate(-90 90 90)" />
-          </svg>
-          <strong>8,426</strong>
-          <span>of 10,000 steps</span>
-        </div>
-        <div class="stats">
-          <div>
-            6.2 <span>km</span>
-          </div>
-          <div>
-            384 <span>kcal</span>
-          </div>
-        </div>
-        <div class="week">
-          {week.map((value, i) => (
-            <div>
-              <i style={`--value: ${value}%`}></i>
-              {'MTWTFSS'[i]}
-            </div>
+        <div class="run">Morning run</div>
+        <svg class="trail old" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => (
+            <path transform={`translate(0 ${i * 13})`} stroke="#688298" stroke-opacity=".3" d="M-5 5 Q28 -23 60 4 T130 -4 T210 2" />
           ))}
+          <path
+            stroke="#64ccff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M35 158 Q20 123 61 131 T91 103 L77 90 Q63 73 107 79 T141 66 L135 48 Q132 37 163 39"
+          />
+          <circle cx="35" cy="158" r="5" fill="#61ffce" />
+          <circle cx="163" cy="39" r="5" fill="white" />
+        </svg>
+        <div class="stats">
+          <strong>
+            6.2 <span>km</span>
+          </strong>
+          <div>
+            8,426 <span>steps</span>
+          </div>
         </div>
+        <svg class="elevation" viewBox="0 0 200 44" fill="none" aria-hidden="true">
+          <path
+            d="M0 39 L12 33 18 35 33 18 36 21 41 16 53 24 61 19 65 21 72 16 80 20 97 6 104 11 109 8 118 16 122 13 140 27 147 24 158 30 166 20 173 24 179 17 200 30"
+            stroke="#61ffce"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+            pathLength="100"
+          />
+        </svg>
         <div class="scan"></div>
       </div>
+    </div>
+    <div class="regions">
+      <i></i>
+      {capgoRegions.length} API regions
     </div>
     <div class="terminal">
       <div class="flex items-center justify-between">
@@ -67,6 +87,9 @@ const week = [46, 75, 58, 90, 67, 100, 84]
         <span class="text-sky-400">$</span> capgo bundle upload
       </code>
       <div class="track"></div>
+      <div class="security">
+        <span>✓</span> Signature verified
+      </div>
       <div role="status" class="result">
         ✓ v1.1 live on device
       </div>
@@ -90,8 +113,8 @@ const week = [46, 75, 58, 90, 67, 100, 84]
       if (demo.dataset.phase !== 'live') return
       replay.setAttribute('aria-disabled', 'true')
       show('ready', 'v1.0 on device')
-      window.setTimeout(() => show('upload', 'Uploading v1.1…'), 1000)
-      window.setTimeout(() => show('apply', 'Applying update…'), 2350)
+      window.setTimeout(() => show('upload', 'Sending to the edge…'), 1000)
+      window.setTimeout(() => show('apply', 'Applying on device…'), 2350)
       window.setTimeout(() => {
         show('live', '✓ v1.1 live on device')
         replay.removeAttribute('aria-disabled')
@@ -121,18 +144,61 @@ const week = [46, 75, 58, 90, 67, 100, 84]
     height: 100cqw;
     font-family: Inter, system-ui, sans-serif;
   }
-  .stage::before {
-    content: '';
+  .network {
     position: absolute;
-    inset: 0 -16%;
-    background: center / 100% auto no-repeat url('/world-dots.webp');
-    mask-image: radial-gradient(ellipse, black 30%, transparent 72%);
-    opacity: 0.19;
+    width: 133%;
+    left: -28%;
+    top: 10%;
+    mask-image: radial-gradient(ellipse, black 35%, transparent 73%);
     pointer-events: none;
+  }
+  .network path {
+    stroke: #56beff;
+    stroke-width: 0.16;
+    opacity: 0.65;
+  }
+  .network circle {
+    fill: #b5efff;
+    filter: drop-shadow(0 0 3px #13aaff);
+  }
+  .regions {
+    position: absolute;
+    left: 8%;
+    top: 43%;
+    font:
+      500 2.7cqw ui-monospace,
+      monospace;
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    color: #e0f0ff;
+    background: #0a1427de;
+    border: 1px solid #6cc5ff44;
+    border-radius: 4cqw;
+    padding: 1.1cqw 2cqw;
+  }
+  .regions i {
+    width: 1.5cqw;
+    height: 1.5cqw;
+    border-radius: 50%;
+    background: #56ffcb;
+    box-shadow: 0 0 2cqw #56ffcb;
+  }
+  .security {
+    color: #b4c6de;
+    font-size: 3cqw;
+    visibility: hidden;
+  }
+  .security span {
+    color: #62f5c2;
+  }
+  [data-phase='apply'] .security,
+  [data-phase='live'] .security {
+    visibility: visible;
   }
   .phone {
     position: absolute;
-    right: 6%;
+    right: 2%;
     top: 3%;
     width: 47%;
     height: 94%;
@@ -151,13 +217,13 @@ const week = [46, 75, 58, 90, 67, 100, 84]
     overflow: hidden;
     padding: 0 3.4cqw;
     background: #101725;
+    isolation: isolate;
     color: white;
     box-shadow: 0 0 0 0.7cqw #030611;
   }
   .status,
   .heading,
-  .stats,
-  .week {
+  .stats {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -175,7 +241,7 @@ const week = [46, 75, 58, 90, 67, 100, 84]
     background: black;
   }
   .heading {
-    margin-top: 3cqw;
+    margin-top: 5cqw;
     font-size: 4.2cqw;
     letter-spacing: -0.04em;
   }
@@ -186,72 +252,65 @@ const week = [46, 75, 58, 90, 67, 100, 84]
     background: #ffffff14;
     padding: 0.4cqw 1.4cqw;
   }
-  .goal {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    position: relative;
-    height: 37cqw;
-    margin-top: 1cqw;
-  }
-  .goal::after {
-    content: '';
+  .trail {
     position: absolute;
-    bottom: 8cqw;
-    height: 1cqw;
-    width: 27cqw;
-    border-radius: 1cqw;
-    background: linear-gradient(to right, #64baff 84.26%, #253754 84.26%);
+    top: 26cqw;
+    left: 0;
+    width: 100%;
+    mask-image: radial-gradient(ellipse, black 50%, transparent 76%);
   }
-  [data-phase='live'] .goal::after {
-    display: none;
+  .run {
+    font-weight: 500;
+    font-size: 2.6cqw;
+    color: #e0f2ff;
   }
-  .goal svg {
+  .stats {
     position: absolute;
-    inset: 1.5cqw;
-    margin: auto;
-    width: 34cqw;
+    bottom: 15cqw;
+    left: 8cqw;
+    right: 3.4cqw;
+    font-size: 3.1cqw;
+    align-items: baseline;
+  }
+  .stats strong {
+    font-size: 4.7cqw;
+    letter-spacing: -0.04em;
+  }
+  .stats span {
+    font-size: 2.4cqw;
+    color: #e0f2ff;
+  }
+  .elevation {
+    position: absolute;
+    bottom: 5cqw;
+    right: 3.4cqw;
+    width: 29cqw;
     opacity: 0;
   }
-  .progress {
+  .elevation path {
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
   }
-  .goal strong {
-    font-size: 6.6cqw;
-    letter-spacing: -0.05em;
-    line-height: 1.2;
+  .screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(#001529bb, #00152955 24%, transparent 34%, transparent 62%, #020915 90%),
+      url('/hero-madeira.webp') center / cover;
+    opacity: 0;
   }
-  .goal span,
-  .stats span {
-    font-size: 2.4cqw;
-    color: #b9c9de;
+
+  [data-phase='live'] .screen::before,
+  [data-phase='live'] .elevation {
+    opacity: 1;
   }
-  .stats {
-    font-size: 3.1cqw;
-    justify-content: space-evenly;
+  [data-phase='live'] .elevation path {
+    stroke-dashoffset: 0;
   }
-  .week {
-    align-items: end;
-    height: 15cqw;
-    margin: 2.5cqw 1cqw 0;
-    color: #aabed5;
-    font-size: 1.9cqw;
-  }
-  .week div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    width: 12%;
-    height: 100%;
-    gap: 1cqw;
-  }
-  .week i {
-    width: 2.5cqw;
-    height: 3cqw;
-    background: #596981;
-    border-radius: 1cqw;
+  [data-phase='live'] small {
+    background: #061527a6;
   }
   .screen::after {
     content: '';
@@ -265,8 +324,8 @@ const week = [46, 75, 58, 90, 67, 100, 84]
   }
   .terminal {
     position: absolute;
-    left: 2%;
-    bottom: 6%;
+    left: -1%;
+    bottom: 5%;
     width: 57%;
     padding: 0 3.5cqw 3cqw;
     border-radius: 3cqw;
@@ -324,19 +383,6 @@ const week = [46, 75, 58, 90, 67, 100, 84]
   [data-phase='live'] .new {
     display: inline;
   }
-  [data-phase='live'] .screen {
-    background: radial-gradient(circle at 50% 35%, #143955, #091222 56%);
-  }
-  [data-phase='live'] .goal svg {
-    opacity: 1;
-  }
-  [data-phase='live'] .progress {
-    stroke-dashoffset: 15.74;
-  }
-  [data-phase='live'] .week i {
-    height: calc(var(--value) * 0.75);
-    background: linear-gradient(#56ffcb, #168bff);
-  }
   [data-phase='live'] .result,
   [data-phase='live'] small {
     color: #62f5c2;
@@ -364,11 +410,26 @@ const week = [46, 75, 58, 90, 67, 100, 84]
       background: linear-gradient(transparent 65%, #29baff66 98%, #94faff);
       animation: scan 0.85s ease-in both;
     }
-    [data-phase='live'] .progress {
-      transition: stroke-dashoffset 1s ease-out;
+    [data-phase='live'] .screen::before {
+      transition: opacity 0.4s ease-out;
     }
-    [data-phase='live'] .week i {
-      transition: height 0.6s ease-out;
+    [data-phase='live'] .elevation path {
+      transition: stroke-dashoffset 0.8s ease-out;
+    }
+    [data-phase='upload'] .network path {
+      animation: deliver 1.35s ease-out both;
+    }
+  }
+  @keyframes deliver {
+    from {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      stroke: white;
+      stroke-width: 0.4;
+    }
+    to {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
     }
   }
   @keyframes scan {
