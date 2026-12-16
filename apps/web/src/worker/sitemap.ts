@@ -75,10 +75,21 @@ async function revalidateExpandedSitemap(
   }
 }
 
+let sitemapRevalidateInFlight: Promise<void> | undefined
+
 function scheduleRevalidation(request: Request, env: SitemapEnv, ctx: BackgroundContext | undefined, cache: Cache | undefined, cacheKey: Request): void {
   if (!env.TRANSLATION_STORE) return
-  const task = revalidateExpandedSitemap(request, env, cache, cacheKey)
+  if (sitemapRevalidateInFlight) return
+  const task = revalidateExpandedSitemap(request, env, cache, cacheKey).finally(() => {
+    if (sitemapRevalidateInFlight === task) sitemapRevalidateInFlight = undefined
+  })
+  sitemapRevalidateInFlight = task
   if (ctx) ctx.waitUntil(task.catch(() => {}))
+}
+
+/** Visible to unit tests only. */
+export function resetSitemapRevalidateCoalescingForTesting(): void {
+  sitemapRevalidateInFlight = undefined
 }
 
 export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?: BackgroundContext): Promise<Response | null> {
@@ -104,6 +115,10 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
     }
     if (persisted) {
       scheduleRevalidation(request, env, ctx, cache, cacheKey)
+      if (cache && ctx) {
+        const cacheEntry = sitemapResponse(persisted, 'GET', sitemapHeaders())
+        ctx.waitUntil(cache.put(cacheKey, cacheEntry).catch(() => {}))
+      }
       return sitemapResponse(persisted, request.method, headers)
     }
   }
