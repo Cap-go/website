@@ -70,9 +70,9 @@ const copyByKey = {
   oss_apps_forgr_home_alt: m.oss_apps_forgr_home_alt({}, { locale }),
   oss_apps_forgr_chat_alt: m.oss_apps_forgr_chat_alt({}, { locale }),
   oss_apps_kind_pager: m.oss_apps_kind_pager({}, { locale }),
-  oss_apps_ringops_description: m.oss_apps_ringops_description({}, { locale }),
-  oss_apps_ringops_alarm_alt: m.oss_apps_ringops_alarm_alt({}, { locale }),
-  oss_apps_ringops_incident_alt: m.oss_apps_ringops_incident_alt({}, { locale }),
+  oss_apps_captern_description: m.oss_apps_captern_description({}, { locale }),
+  oss_apps_captern_alarm_alt: m.oss_apps_captern_alarm_alt({}, { locale }),
+  oss_apps_captern_incident_alt: m.oss_apps_captern_incident_alt({}, { locale }),
 } satisfies Record<AppCopyKey, string>
 
 const apps = ossApps.map((app) => ({
@@ -120,7 +120,7 @@ const ldJSON = createLdJsonGraph(
 const content = {
   title,
   description,
-  keywords: 'capacitor apps, public source, capgo apps, bewise, mimesis, simple fest, monday quest, auto browse, forgr, ringops',
+  keywords: 'capacitor apps, public source, capgo apps, bewise, mimesis, simple fest, monday quest, auto browse, forgr, captern',
   ldJSON,
 }
 
@@ -132,7 +132,7 @@ const colors = {
   bewise: '#5d78a9',
   mimesis: '#ea8049',
   forgr: '#8264bb',
-  ringops: '#af515b',
+  captern: '#af515b',
 } satisfies Record<OssApp['id'], string>
 ---
 

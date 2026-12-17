@@ -7846,9 +7846,9 @@ const messages = {
   plugin_ai_link: 'Agent setup guides',
   plugin_ai_feature: 'Installable by AI coding agents with Capgo Agent Skills',
   oss_apps_kind_pager: 'On-call alerts',
-  oss_apps_ringops_description: 'Turn a monitoring webhook into a lock-screen alarm on iPhone or Android. Acknowledge the incident or snooze it for five minutes.',
-  oss_apps_ringops_alarm_alt: 'RingOps alarm for an unreachable database with Acknowledge and Snooze buttons',
-  oss_apps_ringops_incident_alt: 'RingOps incident details showing the Grafana alert and a Read aloud button',
+  oss_apps_captern_description: 'Turn monitoring webhooks into alarms on iPhone or Android. Acknowledge an incident, snooze it for five minutes, or escalate it to your team.',
+  oss_apps_captern_alarm_alt: 'Captern on Android showing a database alarm with Acknowledge and Snooze buttons',
+  oss_apps_captern_incident_alt: 'iPhone incident details with a Grafana alert, a runbook link and a Read aloud button',
   oss_apps_seo_title: 'Open Apps We Ship',
   oss_apps_description:
     'Explore mobile apps maintained by Capgo, from habit trackers to on-call alarms. See screenshots, browse the source on GitHub, and find available downloads.',
@@ -7864,7 +7864,7 @@ const messages = {
   oss_apps_source_cta: 'Browse Capgo on GitHub',
   oss_apps_stack_title: 'How we build these apps',
   oss_apps_stack_body:
-    'We built RingOps natively for iOS and Android. The other apps use Capacitor, Capgo live updates, and native plugins we maintain. JavaScript changes ship over the air. Native changes ship as a new store build. Simple Fest, Monday Quest, BeWise, and Mimesis use Capgo Cloud Build. Forgr ships its iOS build as an Xcode archive to TestFlight.',
+    'We built Captern natively for iOS and Android. The other apps use Capacitor, Capgo live updates, and native plugins we maintain. JavaScript changes ship over the air. Native changes ship as a new store build. Simple Fest, Monday Quest, BeWise, and Mimesis use Capgo Cloud Build. Forgr ships its iOS build as an Xcode archive to TestFlight.',
   oss_apps_stack_cta: 'Browse the plugins',
   oss_apps_section_title: 'Explore apps',
   oss_apps_section_lede: 'Browse screenshots and source code for each app, with links to plugins and store listings where available.',
