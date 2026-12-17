@@ -12,7 +12,7 @@ Pattern:
   - `prod`: `capgo.app` (also set via `SITEMAP_SCOPE_ENV` on production deploy builds).
   - `dev`: `development.capgo.app`.
   - `preview/pr-<n>`: PR Worker previews (`SITEMAP_SCOPE_ENV` at preview build time; hostname `pr-<n>-…workers.dev` is a fallback).
-- **workerVersionId**: Cloudflare Worker version UUID from the `WORKER_VERSION_METADATA` binding (`id` field). Each uploaded version reads and writes only its own object. Rolling traffic back to an earlier deployment restores that version's XML automatically.
+- **workerVersionId**: Cloudflare Worker version UUID from the `WORKER_VERSION_METADATA` binding (`id` field). Each uploaded version reads and writes only its own object. Rolling traffic back to an earlier deployment serves that version's persisted XML when a retained object exists for its version id. Without one (for example optional seed failed), a cold miss serves the static English sitemap and expands in the background.
 
 Object metadata includes `workerBuildId` (same UUID). Reads ignore objects whose metadata does not match the running version.
 
