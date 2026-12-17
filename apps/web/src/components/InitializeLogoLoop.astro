@@ -8,14 +8,22 @@
       const tiles = Array.from(containers[0].children)
       const count = strip ? tiles.length : tiles.length / 2
       const pool = tiles.slice(0, count)
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1))
+      const fixed = Number(track.dataset.fixedLogos || 0)
+      for (let i = pool.length - 1; i > fixed; i--) {
+        const j = fixed + Math.floor(Math.random() * (i + 1 - fixed))
         const previous = pool[i]
         pool[i] = pool[j]
         pool[j] = previous
       }
       const sample = pool.slice(0, Number(track.dataset.logoSlots))
-      const duplicate = sample.map((tile) => tile.cloneNode(true))
+      const clone = (tile) => {
+        const copy = tile.cloneNode(true)
+        if (!strip || tile.hasAttribute('data-preview')) copy.setAttribute('aria-hidden', 'true')
+        return copy
+      }
+      // Fill wide viewports without adding keyboard stops for repeated previews.
+      if (sample[0]?.hasAttribute('data-preview') && sample.length < (strip ? 12 : 10)) sample.push(...sample.map(clone))
+      const duplicate = sample.map(clone)
       if (strip) {
         containers[0].replaceChildren(...sample)
         containers[1].replaceChildren(...duplicate)

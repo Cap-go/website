@@ -1,10 +1,16 @@
 ---
+import screens from '@/config/customerScreens.json'
 import InitializeLogoLoop from './InitializeLogoLoop.astro'
 import m from '@/copy/messages'
 import { customerApps, featuredCustomerLogos } from '@/config/customerApps'
 import { getTotalStars } from '@/services/github'
 
-// Without JS only the first 25 cards render; with JS every app is shown at the original scroll speed.
+interface Props {
+  homepage?: boolean
+}
+const { homepage = false } = Astro.props
+
+// Without JS, limit each row to 25 cards.
 const noscriptSlotCount = 25
 const locale = Astro.locals.locale
 
@@ -29,15 +35,20 @@ const flagshipOrder = [
   'Nana',
   'Snowqueen',
 ]
-const flagshipRank = new Map(flagshipOrder.map((name, index) => [name, index]))
+// Interleave the two homepage rows so both start with familiar names.
+const lead = homepage ? ['Snowqueen', 'Boston Pizza', 'Suez', 'Rocket Lawyer'] : []
+const order = [...new Set([...lead, ...flagshipOrder])]
+const flagshipRank = new Map(order.map((name, index) => [name, index]))
 
 const publicStoreApps = customerApps.map(({ name, icon, role, installs }) => ({
   name,
   icon,
+  slug: icon.replace('/logo_cloud/', '').replace('_logo.webp', ''),
   subtitle: role ? m[role]({}, { locale }) : m.app_strip_installs({ count: installs }, { locale }),
 }))
 const featuredApps = featuredCustomerLogos.map(({ name, slug, role }) => ({
   name,
+  slug,
   icon: `/logo_cloud/${slug}_logo.webp`,
   subtitle: m[role]({}, { locale }),
 }))
@@ -45,6 +56,8 @@ const allApps = [...publicStoreApps, ...featuredApps]
 const flagshipApps = allApps.filter((app) => flagshipRank.has(app.name)).sort((a, b) => (flagshipRank.get(a.name) ?? 0) - (flagshipRank.get(b.name) ?? 0))
 const remainingApps = allApps.filter((app) => !flagshipRank.has(app.name))
 const stripApps = [...flagshipApps, ...remainingApps]
+const rows = homepage ? [stripApps.filter((_, i) => i % 2 === 0), stripApps.filter((_, i) => i % 2 === 1)] : [stripApps]
+const secondsPerCard = homepage ? 5.6 : 2
 const stats = m.app_strip_stats(
   {
     teams: m.companies_logo_stat_companies_value({}, { locale }),
@@ -55,45 +68,68 @@ const stats = m.app_strip_stats(
 )
 ---
 
-<div class="app-strip mx-auto mt-12 flex w-full flex-col sm:mt-14" role="group" aria-labelledby="app-strip-title">
-  <p id="app-strip-title" class="px-4 text-center text-sm font-semibold text-slate-300 sm:text-base">
-    {stats}
+<div class:list={['app-strip relative mx-auto flex w-full flex-col', homepage ? 'home-strip' : 'mt-12 sm:mt-14']} role="group" aria-labelledby="app-strip-title">
+  <p id="app-strip-title" class:list={['px-4 text-center text-sm font-semibold text-slate-300 sm:text-base', homepage && 'text-balance']}>
+    {homepage
+      ? stats.split(' · ').map((part, i) => (
+          <>
+            {i > 0 && <span class={i === 1 ? 'max-sm:hidden' : undefined}> · </span>}
+            <span class={i === 0 ? 'inline-block max-sm:block' : 'inline-block'}>{part}</span>
+          </>
+        ))
+      : stats}
   </p>
-  <!-- min-h reserves one tile row (36px icon + py-2 + border) so the centered hero does not jump when the inline script fills the strip on a slow connection. -->
-  <div class="app-strip-viewport mt-4 min-h-[3.375rem] overflow-hidden">
-    {(['noscript', 'template'] as const).map((Container) => {
-      const apps = Container === 'template' ? stripApps : stripApps.slice(0, noscriptSlotCount)
-      return (
-        <Container>
-          <div data-logo-slots={apps.length} class="app-strip-track flex w-max gap-3" style={`animation-duration: ${Math.round((50 * apps.length) / noscriptSlotCount)}s`}>
-            {[0, 1].map((copy) => (
-              <ul class="flex shrink-0 gap-3" aria-hidden={copy === 1 ? 'true' : undefined}>
-                {apps.map((app) => (
-                  <li class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] py-2 pr-4 pl-2">
-                    <img
-                      src={app.icon}
-                      alt={`${app.name} app icon`}
-                      aria-hidden="true"
-                      width="36"
-                      height="36"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-9 w-9 rounded-xl object-cover"
-                    />
-                    <span class="leading-tight">
-                      <span class="block text-sm font-semibold whitespace-nowrap text-white">{app.name}</span>
-                      <span class="block text-xs whitespace-nowrap text-slate-400">{app.subtitle}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </Container>
-      )
-    })}
-    <InitializeLogoLoop />
-  </div>
+  {homepage && (
+    <label class="pause-control">
+      <input type="checkbox" class="peer sr-only" aria-label="Pause customer scrolling" />
+      <span class="peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400" aria-hidden="true"></span>
+    </label>
+  )}
+  {rows.map((row, index) => (
+    <div class:list={['app-strip-viewport min-h-[3.375rem] overflow-hidden', index ? 'mt-2 reverse' : 'mt-4']}>
+      {(['noscript', 'template'] as const).map((Container) => {
+        const apps = Container === 'template' ? row : row.slice(0, noscriptSlotCount)
+        return (
+          <Container>
+            <div
+              data-logo-slots={apps.length}
+              data-fixed-logos={homepage ? 2 : undefined}
+              class="app-strip-track flex w-max gap-3"
+              style={`animation-duration: ${Math.round(secondsPerCard * apps.length)}s`}
+            >
+              {[0, 1].map((copy) => (
+                <ul class="flex shrink-0 gap-3" aria-hidden={copy === 1 ? 'true' : undefined}>
+                  {apps.map((app) => (
+                    <li
+                      data-preview={homepage && Container === 'template' && Object.hasOwn(screens, app.slug) ? app.slug : undefined}
+                      data-app-name={homepage ? app.name : undefined}
+                      class="relative flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] py-2 pr-4 pl-2"
+                    >
+                      <img
+                        src={app.icon}
+                        alt={`${app.name} app icon`}
+                        aria-hidden="true"
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-9 w-9 rounded-xl object-cover"
+                      />
+                      <span class="leading-tight">
+                        <span class="block text-sm font-semibold whitespace-nowrap text-white">{app.name}</span>
+                        <span class="block text-xs whitespace-nowrap text-slate-400">{app.subtitle}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </Container>
+        )
+      })}
+      <InitializeLogoLoop />
+    </div>
+  ))}
 </div>
 
 <style is:global>
@@ -103,12 +139,81 @@ const stats = m.app_strip_stats(
   .app-strip-track {
     animation: app-strip-scroll 50s linear infinite;
   }
-  .app-strip:focus-within .app-strip-track {
+  .home-strip .app-strip-track {
+    animation-delay: 2.5s;
+    animation-fill-mode: backwards;
+  }
+  .home-strip .reverse .app-strip-track {
+    animation-direction: reverse;
+  }
+  .home-strip:has(input:checked) .app-strip-track,
+  .app-strip:not(.home-strip):focus-within .app-strip-track {
     animation-play-state: paused;
   }
   @media (hover: hover) and (pointer: fine) {
-    .app-strip:hover .app-strip-track {
+    .app-strip:not(.home-strip):hover .app-strip-track,
+    .home-strip .app-strip-viewport:hover .app-strip-track {
       animation-play-state: paused;
+    }
+  }
+  .home-strip .pause-control {
+    position: absolute;
+    top: 0;
+    right: max(0px, 50% - 38rem);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .home-strip .pause-control span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffffff0d;
+  }
+  .home-strip .pause-control span::before {
+    content: '';
+    height: 10px;
+    width: 8px;
+    border-inline: 3px solid currentColor;
+  }
+  .home-strip .pause-control input:checked + span::before {
+    height: 0;
+    width: 0;
+    border: 5px solid transparent;
+    border-left: 8px solid currentColor;
+    border-right: 0;
+  }
+  .home-strip #app-strip-title {
+    padding-inline: 44px;
+    min-height: 44px;
+    align-content: center;
+  }
+  .home-strip .app-strip-viewport {
+    margin-top: 8px;
+    mask-image: linear-gradient(90deg, transparent, black 16px, black calc(100% - 16px), transparent);
+  }
+  @media (max-width: 639px) {
+    .home-strip #app-strip-title {
+      padding-inline: 36px;
+      padding-top: 2px;
+    }
+
+    .home-strip .app-strip-viewport {
+      min-height: 48px;
+    }
+    .home-strip li {
+      padding: 5px 10px 5px 6px;
+      gap: 8px;
+      border-radius: 12px;
+    }
+    .home-strip img {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
     }
   }
   @keyframes app-strip-scroll {
@@ -130,6 +235,20 @@ const stats = m.app_strip_stats(
     }
     .app-strip-track > ul[aria-hidden] {
       display: none;
+    }
+    .home-strip .pause-control {
+      display: none;
+    }
+    .home-strip .app-strip-viewport {
+      overflow-x: auto;
+      mask-image: none;
+    }
+    .home-strip .app-strip-track {
+      animation: none;
+      width: max-content;
+    }
+    .home-strip .app-strip-track > ul {
+      flex-wrap: nowrap;
     }
     .app-strip-viewport {
       mask-image: none;
