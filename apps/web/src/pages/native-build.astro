@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import { getCredits, getPlans } from '@/lib/siteData'
 import CommandCode from '@/components/CommandCode.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
@@ -179,14 +180,7 @@ const registerUrl = getRelativeLocaleUrl(locale, 'register')
 const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
 const expoUrl = getRelativeLocaleUrl(locale, 'alternatives/expo')
 
-const heroMeta = [copy('native_build_v2_meta_ios'), copy('native_build_v2_meta_android'), copy('native_build_v2_meta_nosdk'), copy('native_build_v2_meta_speed')]
-
-const heroStrip = [
-  { k: copy('native_build_v2_strip_ios_k'), v: copy('native_build_v2_strip_ios_v') },
-  { k: copy('native_build_v2_strip_android_k'), v: copy('native_build_v2_strip_android_v') },
-  { k: copy('native_build_v2_strip_build_k'), v: copy('native_build_v2_strip_build_v') },
-  { k: copy('native_build_v2_strip_setup_k'), v: copy('native_build_v2_strip_setup_v') },
-]
+const firstTier = calcTiers[0]
 
 const comparisonRows = [
   {
@@ -307,39 +301,36 @@ function buildTimeDisplay(buildTimeSeconds: number, name?: string) {
     <!-- ============================================ HERO ============================================ -->
     <section class="section hero" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {copy('native_build_v2_hero_badge')}
-        </div>
-        <h1 class="hero-banner" aria-label={copy('native_build_v2_hero_headline')}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{copy('native_build_v2_hero_headline')}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">{copy('native_build_v2_hero_tagline')}</span>
-        </h1>
-        <p class="lead hero-lead">{copy('native_build_v2_hero_lead')}</p>
-        <div class="hero-ctas">
-          <SignupCta id="native-build-hero-signup-cta" />
-          <HeroProof class="mt-6" />
-        </div>
-        <div class="hero-meta">
-          {heroMeta.map((item) => (
-            <span>
-              <span class="check">✓</span>
-              {item}
-            </span>
-          ))}
-        </div>
-
-        <div class="hero-strip" aria-hidden="true">
-          {heroStrip.map((cell) => (
-            <div class="hero-strip-cell">
-              <div class="k">{cell.k}</div>
-              <div class="v">{cell.v}</div>
+        <ProductHero scene="native-build" label="Capgo Builder" headline={m.native_build_v2_hero_headline({}, { locale })} lead={m.native_build_v2_hero_lead({}, { locale })}>
+          <div class="hero-ctas">
+            <SignupCta align="start" id="native-build-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+          </div>
+          <div slot="detail" class="border-t border-white/10 p-5 text-left">
+            <p id="build-averages" hidden class="mb-3 text-sm text-sky-200">
+              30-day average processing time<span data-build-times></span>
+            </p>
+            {firstTier && firstTier.from === 0 && firstTier.to >= 5 && (
+              <div class="mb-4">
+                <p class="text-sm text-slate-300">Example · First {firstTier.to} prepaid minutes</p>
+                <p class="my-1 text-2xl font-bold text-white">
+                  5 min × ${firstTier.price} = <span class="text-emerald-300">${(5 * firstTier.price).toFixed(2)}</span>
+                </p>
+                <p class="text-sm text-slate-300">Plans include build minutes. Larger credit packs lower the rate.</p>
+              </div>
+            )}
+            <div class="flex flex-wrap gap-4 text-sm font-semibold text-sky-300">
+              <a class="hover:underline" href={getRelativeLocaleUrl(locale, 'builder-data/')}>
+                Compare build times →
+              </a>
+              {plans.length > 0 && (
+                <a class="hover:underline" href="#pricing">
+                  Estimate costs →
+                </a>
+              )}
             </div>
-          ))}
-        </div>
+          </div>
+        </ProductHero>
       </div>
     </section>
 
@@ -7438,3 +7429,31 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     })()
   </script>
 </Layout>
+
+<script>
+  import { normalizeBuilderMetrics } from '@/lib/builderMetrics'
+  import { BUILDER_METRICS_PATH } from '@/lib/publicBuilderMetrics'
+
+  async function showBuildAverages() {
+    const label = document.getElementById('build-averages')
+    const values = label?.querySelector('[data-build-times]')
+    if (!label || !values) return
+    try {
+      const response = await fetch(BUILDER_METRICS_PATH)
+      if (!response.ok) return
+      const metrics = normalizeBuilderMetrics(await response.json())
+      if (!metrics) return
+      const times = metrics.platforms.flatMap(({ key, avg_process_seconds: seconds }) => {
+        if (seconds === null || seconds <= 0) return []
+        const total = Math.round(seconds)
+        return [`${key === 'ios' ? 'iOS' : 'Android'} ${Math.floor(total / 60)}m ${total % 60}s`]
+      })
+      if (!times.length) return
+      values.textContent = ` · ${times.join(' · ')}`
+      label.hidden = false
+    } catch {
+      // The example and link to Builder data remain available without live metrics.
+    }
+  }
+  showBuildAverages()
+</script>

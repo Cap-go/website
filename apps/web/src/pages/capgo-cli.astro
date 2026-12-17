@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import CliFeatureAtlas from '@/components/cli/CliFeatureAtlas.astro'
 import CommandCode from '@/components/CommandCode.astro'
@@ -174,35 +175,31 @@ const comparisonRows = [
   <div class="cli bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Capgo CLI
-        </div>
-        <h1 class="hero-banner" aria-label="One CLI for Capacitor releases">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">One CLI for Capacitor releases</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">Init, compatibility checks, guarded live updates, and signed native builds. The same commands on a laptop and in CI.</p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={docsUrl}>
-              Read CLI docs
-            </a>
-            <a class="btn btn-lg btn-ghost" href="#features">
-              See the commands
-            </a>
+        <ProductHero
+          scene="cli"
+          label="Capgo CLI"
+          headline="Ship from your terminal"
+          lead="Check compatibility, push a live update or request a signed build. Run the same commands locally and in CI."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={docsUrl}>
+                Read CLI docs
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#features">
+                See the commands
+              </a>
+            </div>
+            <p class="hero-cta-note">
+              Agents that should run this from chat belong on
+              <a class="text-link" href={mcpUrl}>
+                Capgo MCP
+              </a>
+              .
+            </p>
+            <HeroProof align="start" class="mt-4" />
           </div>
-          <p class="hero-cta-note">
-            Agents that should run this from chat belong on
-            <a class="text-link" href={mcpUrl}>
-              Capgo MCP
-            </a>
-            .
-          </p>
-          <HeroProof class="mt-4" />
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>

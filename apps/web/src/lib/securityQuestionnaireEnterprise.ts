@@ -42,7 +42,7 @@ export const enterpriseQuestionnaireByTopic: Record<SecurityQuestionnaireTopic, 
       id: 'HAS.8',
       question: 'Where is the service hosted?',
       answer:
-        'At cloud service providers: serverless on Cloudflare Workers with managed Supabase PostgreSQL in London, Google Cloud read replicas, and Scaleway in Paris for native builds. See the subprocessors page for the current list.',
+        'At cloud service providers: serverless on Cloudflare Workers with managed PlanetScale PostgreSQL in London and its regional read replicas, and Scaleway in Paris for native builds. See the subprocessors page for the current list.',
     },
     {
       id: 'HAS.9',
@@ -76,7 +76,7 @@ export const enterpriseQuestionnaireByTopic: Record<SecurityQuestionnaireTopic, 
       id: 'HAS.31',
       question: 'Do databases run under non-privileged service accounts?',
       answer:
-        'Yes. The database is managed PostgreSQL operated by Supabase. Application connections use dedicated non-superuser roles, and user-facing access is subject to Row Level Security.',
+        'Yes. The database is managed PostgreSQL operated by PlanetScale. Application connections use dedicated non-superuser roles, and user-facing access is subject to Row Level Security.',
     },
     {
       id: 'HAS.32',
@@ -93,7 +93,7 @@ export const enterpriseQuestionnaireByTopic: Record<SecurityQuestionnaireTopic, 
       id: 'PE.2',
       question: 'What physical controls protect your environment?',
       answer:
-        'Capgo has no offices or data centers. All production runs in Cloudflare, Supabase, Google Cloud, and Scaleway facilities whose physical controls are covered by independent audits that we review annually.',
+        'Capgo has no offices or data centers. All production runs in Cloudflare, PlanetScale, and Scaleway facilities whose physical controls are covered by independent audits that we review annually.',
     },
     {
       id: 'PE.4',

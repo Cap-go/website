@@ -47,7 +47,6 @@ describe('signing tools input validation', () => {
 })
 
 describe('forge lazy loader retryability', () => {
-  // Other suites use the real P12 loader in the same Bun process.
   afterAll(resetForgeCacheForTesting)
 
   it('clears cached forgePromise on rejection in signing.ts so retries succeed', async () => {

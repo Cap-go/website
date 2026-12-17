@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import m from '@/copy/messages'
@@ -149,31 +150,24 @@ const relatedLinks = [
   <div class="cli bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Cloud Simulators · iOS &amp; Android
-        </div>
-        <h1 class="hero-banner" aria-label="Real iOS and Android simulators in the cloud">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">A cloud device for every build</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">
-          Boot real iOS and Android simulators straight from the Capgo console, saved PR builds, the CLI, or MCP. Every session gets its own browser URL—no Mac, no Xcode, no
-          Android Studio.
-        </p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={consoleUrl}>
-              Open Builds &gt; Simulators
-            </a>
-            <a class="btn btn-lg btn-ghost" href={nativeBuildUrl}>
-              Explore Native Builds
-            </a>
+        <ProductHero
+          scene="simulator"
+          label="Cloud simulators"
+          headline="Test your app in a browser"
+          lead="Open an iOS or Android build from a pull request, the dashboard or the CLI. Each simulator gets its own URL."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={consoleUrl}>
+                Open Builds &gt; Simulators
+              </a>
+              <a class="btn btn-lg btn-ghost" href={nativeBuildUrl}>
+                Explore Native Builds
+              </a>
+            </div>
+            <p class="hero-cta-note">Uses your existing Capgo builder slots and build minutes. Auto-stops when idle.</p>
           </div>
-          <p class="hero-cta-note">Uses your existing Capgo builder slots and build minutes. Auto-stops when idle.</p>
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {highlights.map((item) => (
             <span>
