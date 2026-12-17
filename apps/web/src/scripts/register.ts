@@ -82,6 +82,7 @@ passwordToggle?.addEventListener('click', () => {
 // Turnstile can fail on its own (timeouts, blocked iframes, flaky networks). Retry quietly a couple of times,
 // then tell the visitor what to change, instead of asking them to tick a box that never appeared.
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
+const captchaBox = document.getElementById('captcha-box') as HTMLElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
 let captchaTimeoutReported = false
@@ -92,12 +93,24 @@ function setCaptchaStatus(text: string | undefined) {
   captchaStatus.classList.toggle('hidden', !text)
 }
 
+// Highlights the "Verify you are human" box above the submit button so it is not missed.
+function setCaptchaInteractive(on: boolean) {
+  captchaBox?.toggleAttribute?.('data-interactive', on)
+}
+
 document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
     captchaTimeoutReported = false
+    setCaptchaInteractive(false)
     setCaptchaStatus(undefined)
+    return
+  }
+  // Turnstile is about to show the interactive checkbox: highlight it and say what to do before the visitor submits.
+  if (kind === 'beforeinteractive') {
+    setCaptchaInteractive(true)
+    setCaptchaStatus((form as HTMLElement | null)?.dataset?.captchaRequired || CAPTCHA_REQUIRED_FALLBACK)
     return
   }
   if (kind === 'expired') {
@@ -113,6 +126,7 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     setCaptchaStatus((form as HTMLElement | null)?.dataset?.captchaRequired || CAPTCHA_REQUIRED_FALLBACK)
     return
   }
+  setCaptchaInteractive(false)
   captchaFailures++
   // Turnstile also retries errors on its own: stop reporting once the visitor is told what to change.
   if (captchaFailures <= CAPTCHA_AUTO_RETRIES + 1) {
