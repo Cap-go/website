@@ -205,14 +205,14 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default |
 # Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
 # Store build commit: <store-build-commit> from Step 5 (local git rev-parse HEAD after pull, or cloud STORE_BUILD_COMMIT from step 4).
-# Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Working tree: /workspace/project (from capgo_terminal_git_pull). In step 6 assign MOBILE_BUILD with semicolons inside the same sh -c; never MOBILE_BUILD="..." sh -c "$MOBILE_BUILD". Replace <webDir> with capacitor.config webDir.
+# Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Working tree: /workspace/project (from capgo_terminal_git_pull). In steps 6 and 7 set WEB_DIR to the mobile build output (capacitor.config webDir). Use WEB_DIR in the ls check and on bundle upload with --path "$WEB_DIR".
 # 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-baseline-step1.ok'
 # 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1; touch /tmp/capgo-baseline-step2.ok'
 # 3. capgo_terminal_git_pull with app_id only. Syncs <deployment-branch>. Stop if it does not succeed.
 # 4. sh -c 'set -e; [ -f /tmp/capgo-baseline-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <store-build-commit> || exit 1; touch /tmp/capgo-baseline-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-baseline-step3.ok ] || exit 1; cd /workspace/project || exit 1; test -f package-lock.json || exit 1; npm ci || exit 1; touch /tmp/capgo-baseline-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-baseline-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; API_URL="https://api.yourdomain.com"; WEB_DIR="dist"; export NEXT_PUBLIC_API_URL="$API_URL"; sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A "$WEB_DIR")" ] || exit 1; touch /tmp/capgo-baseline-step5.ok'
-# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; NATIVE_VERSION="1.0.0"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1; touch /tmp/capgo-baseline-step6.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-baseline-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; NATIVE_VERSION="1.0.0"; WEB_DIR="dist"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1; touch /tmp/capgo-baseline-step6.ok'
 
 # Local baseline: channel metadata, clone, install, build, upload (one block)
 sh -c 'set -e
@@ -236,7 +236,7 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 npm ci || exit 1
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$BASELINE_BUNDLE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
+npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --bundle "$BASELINE_BUNDLE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
 '
 
 # Baseline: NATIVE_VERSION is the installed native semver (do not change on retry). Set BASELINE_BUNDLE_VERSION="$NATIVE_VERSION" for the first attempt. --min-update-version must stay "$NATIVE_VERSION" ([version targeting](/docs/live-updates/version-targeting/)). --bundle must be semver >= NATIVE_VERSION. Capgo cannot reuse a bundle name: if the version exists, pick a new unused --bundle only (for example 1.0.1, or "$NATIVE_VERSION-baseline.1") and keep --min-update-version "$NATIVE_VERSION". Do not use --auto-bump on baseline. Later OTA blocks use --auto-bump above this baseline.
@@ -249,7 +249,7 @@ npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundl
 # 4. sh -c 'set -e; [ -f /tmp/capgo-ota-step2.ok ] || exit 1; cd /workspace/project || exit 1; git checkout <deployment-branch> || exit 1; touch /tmp/capgo-ota-step3.ok'
 # 5. sh -c 'set -e; [ -f /tmp/capgo-ota-step3.ok ] || exit 1; cd /workspace/project || exit 1; test -f package-lock.json || exit 1; npm ci || exit 1; touch /tmp/capgo-ota-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; API_URL="https://api.yourdomain.com"; WEB_DIR="dist"; export NEXT_PUBLIC_API_URL="$API_URL"; sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A "$WEB_DIR")" ] || exit 1; touch /tmp/capgo-ota-step5.ok'
-# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || exit 1; cd /workspace/project || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1; touch /tmp/capgo-ota-step6.ok'
+# 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; WEB_DIR="dist"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1; touch /tmp/capgo-ota-step6.ok'
 
 # Local OTA block 1: Capgo CLI auth, then currentBundle (login must succeed first)
 sh -c 'set -e
@@ -275,9 +275,11 @@ npm ci || exit 1
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
-npx @capgo/cli@latest bundle upload --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1
+npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1
 '
 ```
+
+If your mobile build writes somewhere other than `dist`, set `WEB_DIR` to that folder (match `capacitor.config` `webDir`) in every baseline and OTA block and in cloud steps 6 and 7. Use the same `WEB_DIR` in the `ls` check and on `bundle upload` with `--path "$WEB_DIR"`.
 
 The Capgo SDK downloads the bundle in the background and, by default, applies it the next time the app moves to the background. Channels let you test on staging before production. The baseline block sets `metadata` on the production channel before upload, builds from a fresh clone at the store binary commit with matching public build-time env, uploads with `--bundle` set to that binary's semver plus `--min-update-version` ([CLI `bundle upload`](/docs/cli/reference/bundle/)). Later OTA uploads use the same fresh-clone pattern on `<deployment-branch>` with production `NEXT_PUBLIC_*` values, then `--auto-bump` (so each bundle stays above the baseline), `--fail-on-incompatible`, and `--auto-min-update-version`. Native changes still need a new store build and a new baseline upload without `--fail-on-incompatible`. See [live updates](/docs/live-updates/) and the [native + OTA channel workflow](/docs/live-updates/native-ota-channel-workflow/).
 
