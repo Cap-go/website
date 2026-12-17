@@ -21,6 +21,7 @@ test('Spanish guarantee marketing phrases still match', () => {
 test('French guarantee marketing is not hidden by unrelated sans negation', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Sans carte bancaire, satisfait ou remboursé.', 'fr')).toBe(true)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Aucune garantie de remboursement.', 'fr')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Pas de remboursement garanti.', 'fr')).toBe(false)
 })
 
 test('German direct negation of money-back guarantee is not treated as marketing', () => {
@@ -37,6 +38,15 @@ test('Japanese guarantee marketing still matches', () => {
 
 test('English direct denial of money-back guarantee is not treated as marketing', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('No money-back guarantee.', 'en')).toBe(false)
+})
+
+test('Unrelated Spanish denial in another sentence does not excuse guarantee marketing', () => {
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing(
+      'No ofrecemos soporte telefónico. Garantía de devolución de 14 días.',
+      'es',
+    ),
+  ).toBe(true)
 })
 
 test('Unrelated Spanish denial does not excuse a later guarantee claim', () => {
