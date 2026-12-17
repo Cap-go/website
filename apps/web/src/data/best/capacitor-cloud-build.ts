@@ -331,7 +331,7 @@ export const capacitorCloudBuild: BestShortlistPage = {
       image: '/landing-demos/console/builds.webp',
       width: 2160,
       height: 1770,
-      alt: 'Capgo builds page showing iOS and Android release builds with status, duration, and build minutes used',
+      alt: 'Capgo build history showing iOS and Android release builds with build mode, status, duration, and failure reason',
       title: 'Signed iOS and Android builds, no Mac required',
       text: 'Run one command, and Capgo builds, signs, and uploads your Capacitor app to TestFlight or Google Play.',
       button: { label: 'Start free trial', href: 'register' },
