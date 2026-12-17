@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/mobile-app-product.css'
 import ProductAppExamples from '@/components/ProductAppExamples.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
@@ -15,8 +16,7 @@ import AgentReadySection from '@/components/AgentReadySection.astro'
 const locale = Astro.locals.locale
 
 const title = 'Capgo mobile app | Preview builds and manage live updates on the go'
-const description =
-  'Use the Capgo mobile app to preview bundles on real devices, share QR previews, follow native builds, and check the releases your AI agent shipped.'
+const description = 'Use the Capgo mobile app to preview bundles on real devices, share QR previews, follow native builds, and check the releases your AI agent shipped.'
 const content = {
   title,
   description,
@@ -82,41 +82,33 @@ const appExampleIds: SolutionStoreAppId[] = ['com.windyty.android', 'com.studysm
   <div class="ma bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Capgo mobile app
-        </div>
-        <h1 class="hero-banner" aria-label="Capgo mobile app">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">Capgo mobile app</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">
-          Preview builds directly on a real device, share QR tests with teams or users, follow native build status, and manage release decisions from your phone.
-        </p>
-        <div class="hero-ctas">
-          <div class="store-row">
-            {
-              storeLinks.map((store) => (
+        <ProductHero
+          scene="app"
+          label="Capgo mobile app"
+          headline="Preview releases on your phone"
+          lead="Scan a QR code to try a bundle on a real device. Share it with testers and follow native builds from your phone."
+        >
+          <div class="hero-ctas">
+            <div class="store-row">
+              {storeLinks.map((store) => (
                 <a href={store.href} target="_blank" rel="noopener noreferrer">
                   <img src={store.image} alt={store.alt} loading="eager" decoding="async" />
                 </a>
-              ))
-            }
+              ))}
+            </div>
+            <a class="btn btn-lg btn-ghost" href="#preview">
+              See the app ↓
+            </a>
+            <HeroProof align="start" class="mt-2" />
           </div>
-          <a class="btn btn-lg btn-ghost" href="#preview">See the app ↓</a>
-          <HeroProof class="mt-2" />
-        </div>
+        </ProductHero>
         <div class="hero-strip">
-          {
-            highlights.map(([label, text]) => (
-              <div class="hero-strip-cell">
-                <p class="k">{label}</p>
-                <p class="v">{text}</p>
-              </div>
-            ))
-          }
+          {highlights.map(([label, text]) => (
+            <div class="hero-strip-cell">
+              <p class="k">{label}</p>
+              <p class="v">{text}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -210,7 +202,6 @@ const appExampleIds: SolutionStoreAppId[] = ['com.windyty.android', 'com.studysm
         </div>
       </div>
     </section>
-
   </div>
 
   <section class="bg-[#1a1a1a] py-16 sm:py-20">
@@ -225,23 +216,21 @@ const appExampleIds: SolutionStoreAppId[] = ['com.windyty.android', 'com.studysm
       </div>
 
       <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {
-          capabilities.map((capability) => (
-            <article class="rounded-lg border border-white/10 bg-white/[0.04] p-6">
-              <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-400/10 text-cyan-200 ring-1 ring-cyan-300/25">
-                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path
-                    fill-rule="evenodd"
-                    d="M16.704 4.153a.75.75 0 0 1 .143 1.051l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.142Z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h3 class="text-lg font-semibold tracking-tight text-white">{capability.title}</h3>
-              <p class="mt-3 text-sm leading-6 text-slate-300">{capability.description}</p>
-            </article>
-          ))
-        }
+        {capabilities.map((capability) => (
+          <article class="rounded-lg border border-white/10 bg-white/[0.04] p-6">
+            <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-400/10 text-cyan-200 ring-1 ring-cyan-300/25">
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 0 1 .143 1.051l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.142Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold tracking-tight text-white">{capability.title}</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-300">{capability.description}</p>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -260,15 +249,13 @@ const appExampleIds: SolutionStoreAppId[] = ['com.windyty.android', 'com.studysm
       </div>
 
       <div class="mt-10 grid gap-4 lg:grid-cols-3">
-        {
-          workflow.map(([title, text], index) => (
-            <article class="flex min-h-full flex-col rounded-lg border border-white/10 bg-white/[0.04] p-6">
-              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-sm font-semibold text-white">{index + 1}</div>
-              <h3 class="mt-5 text-lg leading-6 font-semibold tracking-tight text-white">{title}</h3>
-              <p class="mt-3 text-sm leading-6 text-slate-300">{text}</p>
-            </article>
-          ))
-        }
+        {workflow.map(([title, text], index) => (
+          <article class="flex min-h-full flex-col rounded-lg border border-white/10 bg-white/[0.04] p-6">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-sm font-semibold text-white">{index + 1}</div>
+            <h3 class="mt-5 text-lg leading-6 font-semibold tracking-tight text-white">{title}</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-300">{text}</p>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -297,18 +284,16 @@ const appExampleIds: SolutionStoreAppId[] = ['com.windyty.android', 'com.studysm
         </p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
-        {
-          storeLinks.map((store) => (
-            <a
-              href={store.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex w-fit transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
-            >
-              <img src={store.image} alt={store.alt} class="h-14 w-auto sm:h-16" loading="lazy" decoding="async" />
-            </a>
-          ))
-        }
+        {storeLinks.map((store) => (
+          <a
+            href={store.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-fit transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+          >
+            <img src={store.image} alt={store.alt} class="h-14 w-auto sm:h-16" loading="lazy" decoding="async" />
+          </a>
+        ))}
         <SignupCta id="app-mobile-signup-cta" humanSupport align="start" class="mt-4" />
       </div>
     </div>

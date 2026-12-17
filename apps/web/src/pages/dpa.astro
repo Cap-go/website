@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import { defaultLocale } from '@/services/locale'
+import { getRelativeLocaleUrl } from '@/services/links'
 
 const title = [Astro.locals.runtimeConfig.public.brand, m.data_processing_agreement({}, { locale: Astro.locals.locale })].join(' | ')
 const description = m.read_our_data_processing_agreement({}, { locale: Astro.locals.locale })
@@ -13,7 +14,7 @@ const domain = config.public.baseUrl
 ---
 
 <Layout content={content}>
-  <div class="prose-sm prose prose-invert m-auto py-8">
+  <div class="prose-sm prose prose-invert m-auto px-4 sm:px-6 lg:px-0 py-8">
     {
       Astro.locals.locale !== defaultLocale && (
         <span class="text-xs">
@@ -31,6 +32,12 @@ const domain = config.public.baseUrl
       <li>{m.dpa_definitions_3({}, { locale: Astro.locals.locale })}</li>
       <li>{m.dpa_definitions_4({}, { locale: Astro.locals.locale })}</li>
     </ul>
+    <h2>{m.dpa_scope_title({}, { locale: Astro.locals.locale })}</h2>
+    <ul>
+      <li>{m.dpa_scope_1({}, { locale: Astro.locals.locale })}</li>
+      <li>{m.dpa_scope_2({}, { locale: Astro.locals.locale })}</li>
+      <li>{m.dpa_scope_3({}, { locale: Astro.locals.locale })}</li>
+    </ul>
     <h2>{m.dpa_privacy_security_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.dpa_privacy_security_1({}, { locale: Astro.locals.locale })}</p>
     <p>{m.dpa_privacy_security_2({}, { locale: Astro.locals.locale })}</p>
@@ -41,7 +48,7 @@ const domain = config.public.baseUrl
     <p>{m.dpa_privacy_security_7({}, { locale: Astro.locals.locale })}</p>
     <p>
       {m.dpa_privacy_security_8({}, { locale: Astro.locals.locale })}
-      <a href="https://www.apple.com/legal/privacy/en-ww/" rel="external nofollow noopener" target="_blank">{m.data_policy_title({}, { locale: Astro.locals.locale })}</a>.
+      <a href={getRelativeLocaleUrl(Astro.locals.locale, 'dp')}>{m.data_policy_title({}, { locale: Astro.locals.locale })}</a>.
     </p>
     <h2>{m.dpa_security_measures_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.dpa_security_measures_1({}, { locale: Astro.locals.locale })}</p>
@@ -58,7 +65,11 @@ const domain = config.public.baseUrl
       <li>{m.dpa_processor_obligations_7({}, { locale: Astro.locals.locale })}</li>
       <li>{m.dpa_processor_obligations_8({}, { locale: Astro.locals.locale })}</li>
       <li>{m.dpa_processor_obligations_9({}, { locale: Astro.locals.locale })}</li>
+      <li>{m.dpa_processor_obligations_10({}, { locale: Astro.locals.locale })}</li>
+      <li>{m.dpa_processor_obligations_11({}, { locale: Astro.locals.locale })}</li>
     </ul>
+    <h2>{m.dpa_transfers_title({}, { locale: Astro.locals.locale })}</h2>
+    <p>{m.dpa_transfers_1({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.dpa_customer_undertakings_title({}, { locale: Astro.locals.locale })}</h2>
     <ul>
       <li>{m.dpa_customer_undertakings_1({}, { locale: Astro.locals.locale })}</li>

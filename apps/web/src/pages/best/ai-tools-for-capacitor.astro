@@ -23,7 +23,7 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
 const content = { title, description, ldJSON, image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png` }
 
 const relatedLinks = [
-  { label: m.agents_hub_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'agents') },
+  { label: m.agents_hub_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'mcp') + '#agents' },
   { label: 'Capacitor skills for AI agents', href: getRelativeLocaleUrl(locale, 'skills') },
   { label: m.footer_mcp_link({}, { locale }), href: getRelativeLocaleUrl(locale, 'mcp') },
   { label: m.solutions_webapp_to_mobile_short({}, { locale }), href: getRelativeLocaleUrl(locale, 'solutions/webapp-to-mobile') },

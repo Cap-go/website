@@ -4,7 +4,7 @@ import { CAPGO_WORDTYPE_MARK_ALIGNED_VIEWBOX, CAPGO_WORDTYPE_PATH, CAPGO_WORDTYP
 import m from '@/copy/messages'
 import ProductsMegaMenu from '@/components/ProductsMegaMenu.astro'
 import SolutionsMegaMenu from '@/components/SolutionsMegaMenu.astro'
-import { productIconPaths } from '@/config/productIcons'
+
 import { getRelativeLocaleUrl } from '@/services/links'
 import TeamAvatars from '@/components/TeamAvatars.astro'
 
@@ -26,98 +26,13 @@ const ctaDef = ctaSlot ? navCtaLabel : undefined
 const brandLogoSvgUrl = '/brand/capgo-lockup-white-transparent.svg'
 const brandLogoPngUrl = '/brand/capgo-lockup-white-transparent.png'
 
-const mobileProducts = [
-  {
-    label: m.platform_group_ship({}, { locale: Astro.locals.locale }),
-    items: [
-      {
-        href: 'live-update',
-        icon: 'bolt',
-        name: m.platform_live_update_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_live_update_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'native-build',
-        icon: 'cube',
-        name: m.platform_native_build_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_native_build_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'phone-install',
-        icon: 'device-phone-mobile',
-        name: 'Phone install',
-        tagline: 'From chat to phone, no laptop',
-      },
-      {
-        href: 'simulator',
-        icon: 'cpu-chip',
-        name: 'Cloud simulators',
-        tagline: 'iOS & Android in your browser',
-      },
-    ],
-  },
-  {
-    label: m.platform_group_operate({}, { locale: Astro.locals.locale }),
-    items: [
-      {
-        href: 'observe',
-        icon: 'chart-bar',
-        name: m.platform_observe_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_observe_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'notifications',
-        icon: 'bell',
-        name: m.platform_notifications_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_notifications_tagline({}, { locale: Astro.locals.locale }),
-      },
-    ],
-  },
-  {
-    label: m.platform_group_automate({}, { locale: Astro.locals.locale }),
-    items: [
-      { href: 'capgo-cli', icon: 'command-line', name: m.nav_capgo_cli({}, { locale: Astro.locals.locale }), tagline: m.menu_cli_tagline({}, { locale: Astro.locals.locale }) },
-      { href: 'mcp', icon: 'arrows-right-left', name: m.nav_capgo_mcp({}, { locale: Astro.locals.locale }), tagline: m.menu_mcp_tagline({}, { locale: Astro.locals.locale }) },
-      { href: 'cloud-terminal', icon: 'command-line', name: 'Cloud terminal', tagline: 'Linux VM + GitHub sync for AI' },
-      { href: 'skills', icon: 'sparkles', name: m.platform_skills_name({}, { locale: Astro.locals.locale }), tagline: m.menu_skills_tagline({}, { locale: Astro.locals.locale }) },
-      { href: 'agents', icon: 'cpu-chip', name: m.nav_ai_agents({}, { locale: Astro.locals.locale }), tagline: m.menu_agents_tagline({}, { locale: Astro.locals.locale }) },
-      {
-        href: 'app_mobile',
-        icon: 'device-phone-mobile',
-        name: m.platform_app_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_app_tagline({}, { locale: Astro.locals.locale }),
-      },
-    ],
-  },
-  {
-    label: m.platform_group_extend({}, { locale: Astro.locals.locale }),
-    items: [
-      {
-        href: 'plugins',
-        icon: 'puzzle-piece',
-        name: m.platform_plugins_name({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_plugins_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'apps',
-        icon: 'squares-2x2',
-        name: m.oss_apps_nav({}, { locale: Astro.locals.locale }),
-        tagline: m.oss_apps_nav_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'ionic-enterprise-plugins',
-        icon: 'shield-check',
-        name: m.solutions_ionic_plugins_short({}, { locale: Astro.locals.locale }),
-        tagline: m.menu_ionic_tagline({}, { locale: Astro.locals.locale }),
-      },
-      {
-        href: 'capacitor-security',
-        icon: 'shield-check',
-        name: m.cplus_sec_nav_label({}, { locale: Astro.locals.locale }),
-        tagline: m.cplus_sec_nav_tagline({}, { locale: Astro.locals.locale }),
-      },
-    ],
-  },
+const ionicLinks = [
+  { href: 'alternatives/ionic-appflow', name: m.solnav_ionic_compare_title({}, { locale }), tagline: m.solnav_ionic_compare({}, { locale }) },
+  { href: 'migrate/from-appflow', name: m.solnav_ionic_migrate_title({}, { locale }), tagline: m.solnav_ionic_migrate({}, { locale }) },
+  { href: 'reviews/appflow', name: m.solnav_ionic_review_title({}, { locale }), tagline: m.solnav_ionic_review({}, { locale }) },
+  { href: 'best/appflow-alternative', name: m.solnav_ionic_options_title({}, { locale }), tagline: m.solnav_ionic_options({}, { locale }) },
+  { href: 'solutions/ionic-enterprise-plugins', name: m.solnav_ionic_plugins_title({}, { locale }), tagline: m.solnav_ionic_plugins({}, { locale }) },
+  { href: 'ionic-enterprise-plugins', name: m.solnav_ionic_guide_title({}, { locale }), tagline: m.solnav_ionic_guide({}, { locale }) },
 ]
 
 const mobileSolutions = [
@@ -200,13 +115,9 @@ const mobileSolutions = [
         name: m.solutions_cordova_to_capacitor_ai_short({}, { locale: Astro.locals.locale }),
         tagline: m.solnav_cordova_to_capacitor_ai({}, { locale: Astro.locals.locale }),
       },
-      {
-        href: 'solutions/ionic-enterprise-plugins',
-        name: m.solutions_ionic_plugins_short({}, { locale: Astro.locals.locale }),
-        tagline: m.solnav_ionic_plugins({}, { locale: Astro.locals.locale }),
-      },
     ],
   },
+  { label: 'Ionic', items: ionicLinks },
 ]
 
 const mobileLinks = [
@@ -280,7 +191,7 @@ const mobileLinks = [
               </svg>
             </button>
             <div id="desktop-products-menu" data-desktop-mega-panel class="invisible absolute top-full left-0 z-50 pt-3 opacity-0 transition-[opacity,visibility] duration-150">
-              <ProductsMegaMenu />
+              <ProductsMegaMenu desktop />
             </div>
           </div>
           <!-- Solutions Dropdown -->
@@ -309,7 +220,7 @@ const mobileLinks = [
               </svg>
             </button>
             <div id="desktop-solutions-menu" data-desktop-mega-panel class="invisible absolute top-full left-0 z-50 pt-3 opacity-0 transition-[opacity,visibility] duration-150">
-              <SolutionsMegaMenu />
+              <SolutionsMegaMenu ionicLinks={ionicLinks} />
             </div>
           </div>
           <!-- Pricing -->
@@ -407,35 +318,7 @@ const mobileLinks = [
             </span>
           </button>
           <div id="products-submenu" class="hidden pb-2">
-            {mobileProducts.map((group) => (
-              <div class="px-1 pt-2">
-                <p class="px-2 pb-1 font-mono text-[10.5px] font-semibold tracking-widest text-slate-500 uppercase">{group.label}</p>
-                {group.items.map((item) => (
-                  <a href={getRelativeLocaleUrl(Astro.locals.locale, item.href)} class="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#44BCFF] ring-1 ring-white/10">
-                      <svg
-                        class="h-4 w-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        {productIconPaths[item.icon].map((d) => (
-                          <path d={d} />
-                        ))}
-                      </svg>
-                    </span>
-                    <span class="min-w-0">
-                      <span class="block text-sm font-semibold text-white">{item.name}</span>
-                      <span class="block truncate text-xs text-slate-400">{item.tagline}</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            ))}
+            <ProductsMegaMenu />
           </div>
 
           <button

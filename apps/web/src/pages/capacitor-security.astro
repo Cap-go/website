@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import Layout from '@/layouts/Layout.astro'
 import SecurityAdvisorySubscribe from '@/components/marketing/SecurityAdvisorySubscribe.astro'
 import { isSecurityAdvisorySubscribeFormReady } from '@/config/securityAdvisorySubscribe'
@@ -84,16 +85,7 @@ const content = { title, description, keywords, ldJSON }
     <section class="relative overflow-hidden bg-slate-950 py-20 sm:py-24">
       <div class="absolute inset-0 -z-10 bg-gray-800/40" aria-hidden="true"></div>
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <p class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{m.cplus_sec_eyebrow({}, { locale })}</p>
-          <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">{m.cplus_sec_hero_title({}, { locale })}</h1>
-          <p class="mt-6 text-lg leading-8 text-slate-300">{m.cplus_sec_hero_lead({}, { locale })}</p>
-          <ul class="mt-8 grid gap-3 sm:grid-cols-2">
-            <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_one({}, { locale })}</li>
-            <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_two({}, { locale })}</li>
-            <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_three({}, { locale })}</li>
-            <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_four({}, { locale })}</li>
-          </ul>
+        <ProductHero scene="security" label={m.cplus_sec_eyebrow({}, { locale })} headline={m.cplus_sec_hero_title({}, { locale })} lead={m.cplus_sec_hero_lead({}, { locale })}>
           <div class="mt-10 flex flex-wrap gap-4">
             <a
               href={capacitorPlusResourceLinks.repo}
@@ -110,7 +102,13 @@ const content = { title, description, keywords, ldJSON }
               {m.cplus_sec_cta_docs({}, { locale })}
             </a>
           </div>
-        </div>
+        </ProductHero>
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+          <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_one({}, { locale })}</li>
+          <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_two({}, { locale })}</li>
+          <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_three({}, { locale })}</li>
+          <li class="rounded-2xl bg-white/5 px-4 py-3 text-sm text-slate-200 ring-1 ring-white/10">{m.cplus_sec_hero_point_four({}, { locale })}</li>
+        </ul>
       </div>
     </section>
 

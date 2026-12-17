@@ -1494,7 +1494,7 @@ const messages = {
   credit_percentage: 'Credit Percentage',
   credit_pricing: 'Credit Pricing',
   credit_requests_payment_desc:
-    "To request a Service Credit, Customer must send an email to Capgo at support@capgo.app within thirty (30) days of the end of the month in which the Uptime Commitment was not met. Customer must include either its account ID or registered email address, and the previously reported dates and times that there was no Service Availability. If Capgo confirms that Customer is eligible for a Service Credit, Capgo will issue a credit to Customer's account within thirty (30) days. Service Credits are not refunds, cannot be exchanged into a cash amount, and may only be used against future billing charges. Except as set forth in Section 4 below, the Service Credits shall be Customer's sole and exclusive remedy, and Capgo's sole and exclusive liability, for any failure by Capgo to meet the Uptime Commitment.",
+    "To request a Service Credit, Customer must send an email to Capgo at support@capgo.app within thirty (30) days of the end of the month in which the Uptime Commitment was not met. Customer must include either its account ID or registered email address, and the previously reported dates and times that there was no Service Availability. If Capgo confirms that Customer is eligible for a Service Credit, Capgo will issue a credit to Customer's account within thirty (30) days. Service Credits are not refunds, cannot be exchanged into a cash amount, and may only be used against future billing charges. The Service Credits shall be Customer's sole and exclusive remedy, and Capgo's sole and exclusive liability, for any failure by Capgo to meet the Uptime Commitment.",
   credit_requests_payment_title: '3. Credit Requests and Payment',
   credits_cost: 'Credits Cost',
   credits_usage_info: 'Credits are prepaid, valid for 1 year, and can be used with or without an active subscription. Plans can also use credits for usage beyond included limits.',
@@ -1505,7 +1505,7 @@ const messages = {
   menu_explore: 'Explore',
   menu_ionic_tagline: 'Replace Ionic enterprise plugins',
   menu_live_update_tagline: 'Ship web fixes to users in minutes',
-  menu_native_build_tagline: 'Signed iOS and Android builds, no Mac',
+  menu_native_build_tagline: 'Signed builds on Apple silicon',
   menu_notifications_tagline: 'Native push to the right devices',
   menu_observe_tagline: 'Know how every release is doing',
   menu_plugins_tagline: '150+ open-source native plugins',
@@ -1932,7 +1932,7 @@ const messages = {
   dp: 'Data Policy',
   dp_description: 'Capgo Data Processing Agreement and GDPR compliance documentation for enterprise customers using our live update platform.',
   dpa: 'Data Protection Agreement',
-  dpa_contact_1: 'If you have any questions about this Privacy Policy, You can contact us:',
+  dpa_contact_1: 'If you have any questions about this Data Processing Agreement, You can contact us:',
   dpa_contact_2: 'By visiting this page on the website:',
   dpa_contact_title: 'Contact Us',
   dpa_customer_undertakings_1:
@@ -1945,17 +1945,19 @@ const messages = {
   dpa_customer_undertakings_6: 'implementing your own appropriate technical and organizational measures to ensure and demonstrate processing in accord with this DPA;',
   dpa_customer_undertakings_7: 'notifying any relevant regulators or authorities of any incident as may be required by law in your jurisdiction.',
   dpa_customer_undertakings_title: 'Customer undertakings and Capgo assistance',
-  dpa_definitions_1: 'In the course of providing the Capgo service to user pursuant to the agreement, Capgo may process service data on behalf of user.',
+  dpa_definitions_1:
+    'In the course of providing the Capgo service to the customer under the Terms and Conditions or another written agreement (the "Agreement"), Capgo may process service data on behalf of the customer. "Capgo" means the Capgo entity named on the customer\'s invoice: CodepushGo, LLC for customers billed in the United States, and Digital Shift OÜ for all other customers.',
   dpa_definitions_2:
-    'In this Data Processing Agreement ("DPA"), "Data Protection Legislation" means the General Data Protection Regulation (Regulation (EU) 2016/279), and all other applicable laws relating to processing of service data and privacy that may exist in any relevant jurisdiction.',
+    'In this Data Processing Agreement ("DPA"), "Data Protection Legislation" means the General Data Protection Regulation (Regulation (EU) 2016/679), and all other applicable laws relating to processing of service data and privacy that may exist in any relevant jurisdiction.',
   dpa_definitions_3:
     '"data controller", "data processor", "data subject", "personal data" and "processing" shall be interpreted in accordance with applicable Data Protection Legislation.',
   dpa_definitions_4:
     'The parties agree that user is the data controller and that Capgo is its data processor in relation to service data that is processed in the course of providing the service.',
   dpa_definitions_title: 'Definitions',
-  dpa_last_updated: 'Last updated: June 10, 2026',
+  dpa_last_updated:
+    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   dpa_liability_indemnity_1:
-    'Each party indemnifies the other and holds them harmless against all claims, actions, third party claims, losses, damages and expenses incurred by the indemnified party and arising directly or indirectly out of or in connection with a breach of this DPA.',
+    "Each party indemnifies the other and holds them harmless against all claims, actions, third party claims, losses, damages and expenses incurred by the indemnified party and arising directly or indirectly out of or in connection with a breach of this DPA. Each party's liability under this DPA is subject to the limitation of liability in the Agreement.",
   dpa_liability_indemnity_title: 'Liability and Indemnity',
   dpa_notification_1: 'No. You are not required to notify us or any third party upon accepting our DPA though, as mentioned above, you are free to do so.',
   dpa_notification_title: 'Do customers need to notify anyone upon accepting our DPA?',
@@ -1978,6 +1980,10 @@ const messages = {
   dpa_privacy_security_title: 'Privacy and security of your service data',
   dpa_processor_obligations_1:
     "Capgo will process service data only in accordance with instructions from customer through the settings of the service, i.e. (a) to operate, maintain and support the infrastructure used to provide the service; (b) to comply with customer's instructions and processing instructions in their use, management and administration of the service; (c) as otherwise instructed through settings of the service. Capgo will only process service data in accordance with the agreement.",
+  dpa_processor_obligations_10:
+    "Capgo shall make available to the customer the information necessary to demonstrate compliance with this DPA and shall allow for and contribute to audits, including inspections, conducted by the customer or an auditor mandated by the customer, on reasonable prior notice and at the customer's cost.",
+  dpa_processor_obligations_11:
+    "At the end of the provision of the service, Capgo shall, at the customer's choice, delete or return the service data and delete existing copies, unless applicable law requires their storage.",
   dpa_processor_obligations_2:
     "Capgo shall notify customer without undue delay if, in Capgo's opinion, an instruction for the processing of service data given by customer infringes applicable Data Protection Legislation.",
   dpa_processor_obligations_3: 'Capgo shall guarantee the confidentiality of service data processed hereunder.',
@@ -1986,7 +1992,7 @@ const messages = {
   dpa_processor_obligations_5:
     'Capgo shall implement and maintain appropriate technical and organisational security measures designed to protect the service data against unauthorised or unlawful processing and against accidental loss, destruction, damage, theft, alteration or disclosure. These measures shall be appropriate to the harm which might result from any unauthorised or unlawful processing, accidental loss, destruction, damage or theft of the service data and having regard to the nature of the service data which is to be protected.',
   dpa_processor_obligations_6:
-    'We do work with sub-processors. With each vendor, we assess their commitment to privacy and we sign a data processing agreement with them that include the controller-processor Standard Contractual Clauses. Any such subcontractors will be permitted to process data only to deliver the services Capgo has retained them to provide, and they shall be prohibited from using data for any other purpose. Capgo shall notify the controller when modifying the list of subprocessors using our in-app notifications, email and/or blog. The controller is able to legitimately object and may terminate the agreement.',
+    'We work with sub-processors. With each vendor, we assess their commitment to privacy and sign a data processing agreement that includes the Standard Contractual Clauses where required. Sub-processors may process data only to deliver the services Capgo has retained them to provide and are prohibited from using it for any other purpose. The current list is published at capgo.app/subprocessors. Capgo shall notify the customer by email at least 30 days before engaging a new sub-processor or making a material change to an existing one, unless an urgent security, availability or legal requirement requires faster action. The customer may object on reasonable data-protection grounds and, if the parties cannot resolve the objection, may terminate the Agreement.',
   dpa_processor_obligations_7:
     'If Capgo becomes aware of any accidental, unauthorised or unlawful security breach, destruction, loss, alteration, or disclosure of the personal data that is processed by Capgo in the course of providing the service, it shall without undue delay (not later than 48 hours after having become aware of it), notify customer by email and provide customer with a description of the incident as well as periodic updates to information about the incident, including its impact on customer content. Capgo shall additionally take action to investigate the incident and reasonably prevent or mitigate the effects of the incident.',
   dpa_processor_obligations_8:
@@ -1994,12 +2000,18 @@ const messages = {
   dpa_processor_obligations_9:
     'Capgo shall assist the controller in complying with the obligations concerning the security of personal data. Capgo will also provide assistance to the controller for DPIAs. Where a data subject asserts their rights as a data subject, this request will be forwarded to the controller without delay.',
   dpa_processor_obligations_title: "Processor's obligations with respect to the controller",
+  dpa_scope_1:
+    'Subject matter and duration: the processing of service data needed to provide the Capgo service, for the term of the Agreement and any period after it needed to delete or return service data.',
+  dpa_scope_2:
+    'Nature and purpose: hosting, storing, transmitting and analysing service data to deliver live updates, run native builds, provide statistics, logs and support, prevent abuse and keep the service reliable.',
+  dpa_scope_3:
+    'Types of personal data: app-scoped device identifiers, IP addresses, device platform, operating system and app version information, update and error logs, and any personal data the customer includes in bundles, build inputs, custom device identifiers or other metadata.',
+  dpa_scope_title: 'Subject matter, duration, nature and purpose of processing',
   dpa_security_measures_1:
     'For security, we use TLS in transit, encryption at rest where applicable, access controls, private networking, backups, and operational safeguards designed to protect service data. Access is limited to authorized personnel who need it for support, abuse prevention, and operational reliability.',
   dpa_security_measures_2:
-    'Capgo is fully open source software which means that our source code is available and accessible on GitHub so anyone can check it out and audit it. You can read it, inspect it and review it to understand how it works and to ensure it keeps service data private and secure.',
-  dpa_security_measures_3:
-    'With more than 500+ GitHub stars, there are a lot of eyes on our code and it is this transparency and openness that means that open source products can be more trustworthy than proprietary and closed source products. Our software is updated several times per week and on our GitHub page we also have a way for people to report any security vulnerabilities.',
+    "The source code of Capgo's core components, including the live update plugin, the CLI and the backend, is publicly available on GitHub, so anyone can inspect and audit how they handle service data.",
+  dpa_security_measures_3: 'Our software is updated several times per week, and security vulnerabilities can be reported as described at capgo.app/security.',
   dpa_security_measures_title: 'Organizational and technical security measures',
   dpa_sharing_1:
     'Yes. The DPA is a publicly available document and customers who wish to share it with their customers to confirm our security measures and other terms may feel free to do so.',
@@ -2008,6 +2020,9 @@ const messages = {
     'In order to use our products and services, you need to accept our DPA. By using our product you are agreeing to our terms of service, and you are automatically accepting our DPA and do not need to sign a separate document. We provide the same privacy rights and protection to all customers.',
   dpa_signing_required_title: 'Are customers required to sign the Capgo DPA?',
   dpa_title: 'Data Processing Agreement',
+  dpa_transfers_1:
+    "Where service data is transferred outside the European Economic Area or the United Kingdom to a country without an adequacy decision, the parties rely on the EU-U.S. Data Privacy Framework where the recipient is certified, or on the European Commission's Standard Contractual Clauses (Module 2 or Module 3, as applicable) and the UK International Data Transfer Addendum, which are incorporated into this DPA by reference.",
+  dpa_transfers_title: 'International transfers',
   easily_adjust_user_roles_and_permissions_as_your_team_and_projects_evolve_maintaining_optimal_organization_structure:
     'Easily adjust user roles and permissions as your team and projects evolve, maintaining optimal organization structure.',
   email_label: 'Email',
@@ -2076,7 +2091,7 @@ const messages = {
     'Yes. Enterprise includes SSO support, organization roles, member management, and audit logs so access can follow your internal identity and review process.',
   enterprise_faq_data_q: 'Where are bundles and account data hosted?',
   enterprise_faq_data_a:
-    'For standard Capgo Cloud, Supabase processes the primary database, authentication, account data, app and bundle metadata, and device identifiers in London, United Kingdom. Google Cloud provides database read replicas and regional infrastructure in Hong Kong, Tokyo, Sydney, Johannesburg, Milan, Jeddah, Mumbai, Sao Paulo, and Columbus. Bundle storage and live-update delivery use Cloudflare’s global infrastructure, including the USA. Enterprise can use regional endpoint routing for the live-update path or a licensed self-hosted deployment when different control is required. The up-to-date sub-processor list contains the full provider, location, and transfer details.',
+    'For standard Capgo Cloud, PlanetScale hosts the primary database, with account and authentication data, app and bundle metadata, and device identifiers, in London, United Kingdom. PlanetScale also runs the database read replicas in Milan, Columbus, Sao Paulo, Johannesburg, Doha, Mumbai, Hong Kong, Tokyo, and Sydney. Bundle storage and live-update delivery use Cloudflare’s global infrastructure, including the USA. Enterprise can use regional endpoint routing for the live-update path or a licensed self-hosted deployment when different control is required. The up-to-date sub-processor list contains the full provider, location, and transfer details.',
   enterprise_faq_data_link: 'Read the data collection documentation',
   enterprise_faq_self_host_q: 'Can updates be self-hosted or delivered from our infrastructure?',
   enterprise_faq_self_host_a:
@@ -2570,11 +2585,9 @@ const messages = {
   general_service_exclusion_1:
     '(i) Caused by factors outside of our reasonable control, including but not limited to any force majeure event or Internet access, ISP provider issues, and/or related problems beyond the demarcation point of Capgo.',
   general_service_exclusion_2: '(ii) That result from any voluntary actions or inactions from you.',
-  general_service_exclusion_3: '(iii) That result from instance class CPU and memory resource limitations.',
-  general_service_exclusion_4: '(iv) That result from you not following the basic operational guidelines described in our Docs.',
-  general_service_exclusion_5: '(v) That result in a long recovery time due to insufficient IO capacity for your workload.',
-  general_service_exclusion_6: '(vi) That result from your equipment, software, or other technology.',
-  general_service_exclusion_7: '(vii) Arising from our suspension and termination of your right to use Capgo in accordance with our Terms.',
+  general_service_exclusion_3: '(iii) That result from you not following the basic operational guidelines described in our Docs.',
+  general_service_exclusion_4: '(iv) That result from your equipment, software, or other technology.',
+  general_service_exclusion_5: '(v) Arising from our suspension and termination of your right to use Capgo in accordance with our Terms.',
   general_service_exclusions_title: 'General Service Exclusions',
   get_enterprise_quote: 'Get Enterprise Quote',
   get_in_touch: 'Get in touch',
@@ -2859,6 +2872,12 @@ const messages = {
   live_update_v2_comp_footnote: 'Comparison reflects typical DIY/self-hosted setups and public competitor cloud documentation.',
   live_update_eas_eyebrow: 'Coming from Expo?',
   live_update_eas_title: 'The EAS Update equivalent for Capacitor apps',
+  live_update_exclusion_1:
+    '(i) Outages or issues caused by retracted versions of official Capgo libraries, frameworks, software packages or APIs, including urgent retractions due to identified security vulnerabilities.',
+  live_update_exclusion_2:
+    '(ii) Outages or issues caused by unofficial Capgo client libraries, frameworks, or API proxies, even when those libraries internally use official Capgo libraries.',
+  live_update_exclusion_3:
+    '(iii) Outages or issues that could have been resolved by upgrading to a higher minor or patch version of an official Capgo client library, framework, or software package.',
   live_update_eas_lead:
     'EAS Update ships JavaScript fixes for Expo and React Native apps. Capgo does the same job for Capacitor web bundles: channels, rollback, and device logs. Stay on EAS if the app is React Native. Use Capgo if you kept the web UI.',
   live_update_eas_cta: 'Compare Capgo with Expo Application Services',
@@ -2919,14 +2938,6 @@ const messages = {
   live_update_dynamic_label_to: 'to',
   live_update_dynamic_panel_footer: 'Treat environments like feature flags: switch, test, and rollback live (no store resubmissions).',
   live_update_dynamic_title: 'Switch release tracks live (no new binary)',
-  live_update_exclusion_1: '(i) Inappropriately provisioned compute resources related to your project for the expected load.',
-  live_update_exclusion_2: '(ii) Outages caused by overly permissive rate-limiting configurations.',
-  live_update_exclusion_3:
-    '(iii) Outages or issues caused by retracted versions of official Capgo libraries, frameworks, software packages or APIs, including urgent retractions due to identified security vulnerabilities.',
-  live_update_exclusion_4:
-    '(iv) Outages or issues caused by unofficial Capgo client libraries, frameworks, or API proxies, even when those libraries internally use official Capgo libraries.',
-  live_update_exclusion_5:
-    '(v) Outages or issues that could have been resolved by upgrading to a higher minor or patch version of an official Capgo client library, framework, or software package.',
   live_update_feature_auto_rollback: 'Automatic Rollback',
   live_update_feature_auto_rollback_desc: "If your app doesn't call notifyAppReady() within 10 seconds, we automatically roll back to the last working version.",
   live_update_feature_breaking_detection: 'Breaking Update Detection',
@@ -2945,12 +2956,11 @@ const messages = {
   live_update_features_title: 'The complete system for Capacitor OTA updates',
   live_update_get_started: 'Get Started',
   live_update_hero_badge: 'Capgo Live Updates',
-  live_update_hero_headline: 'Capacitor Live Updates (OTA)',
+  live_update_hero_headline: 'Ship Capacitor fixes in minutes',
   live_update_hero_tagline: 'Ship web-layer fixes without waiting on store review.',
   live_update_hero_cta: 'Start shipping',
   live_update_hero_steps_label: 'Your first live update in three steps',
-  live_update_hero_subtitle:
-    'Capacitor live updates (OTA) push JavaScript, HTML, CSS, and asset changes to users in minutes. Capgo handles signed delivery, channels, rollback, and per-device logs so you can fix production safely.',
+  live_update_hero_subtitle: 'Send signed JavaScript, CSS and asset updates over the air. Roll out to a few devices first and roll back if a release goes wrong.',
   live_update_hero_stat_channels_label: 'Canary, beta, support, and production tracks',
   live_update_hero_stat_channels_value: 'Dynamic channels',
   live_update_hero_stat_logs_label: 'Per-device update status and rollback history',
@@ -3273,7 +3283,7 @@ const messages = {
   native_build_builder_cta_text: "Build signed iOS and Android releases from your machine or CI while keeping Capgo's existing site header, docs, and pricing flow.",
   native_build_builder_cta_title: 'Native builds without the pain.',
   native_build_builder_description:
-    'Production iOS and Android cloud builds for Capacitor. Build, sign, and submit from your CLI, CI, or AI agent. No local Mac or Xcode required.',
+    'Build and sign Capacitor apps on Apple silicon from Windows, Linux or macOS. Compare iOS and Android build times and estimate prepaid costs by the minute.',
   native_build_seo_title: 'Native iOS & Android builds for Capacitor and AI agents',
   native_build_builder_extra_minutes: 'Extra build minutes use prepaid credits.',
   native_build_builder_faq_eyebrow: 'FAQ',
@@ -3523,7 +3533,7 @@ const messages = {
   platform_live_update_name: 'Live Updates',
   platform_live_update_desc: 'Push JS, CSS, and asset fixes to users in minutes, with channels, staged rollouts, and one-click rollback.',
   platform_native_build_name: 'Native Build',
-  platform_native_build_desc: 'Signed iOS and Android builds in the cloud, plus store submission. No Mac needed.',
+  platform_native_build_desc: 'Build and sign iOS and Android apps on Apple silicon. Use included minutes or buy prepaid credits at volume rates.',
   platform_observe_name: 'Observe',
   platform_observe_desc: 'See adoption, failures, and device logs for every release, and know when one needs attention.',
   platform_notifications_name: 'Notifications',
@@ -3576,19 +3586,19 @@ const messages = {
   privacy_changes_to_policy_review:
     'You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.',
   privacy_changes_to_policy_title: 'Changes to this Privacy Policy',
-  privacy_children_privacy_consent:
-    "If We need to rely on consent as a legal basis for processing Your information and Your country requires consent from a parent, We may require Your parent's consent before We collect and use that information.",
   privacy_children_privacy_description:
-    'Our Service does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from anyone under the age of 13. If You are a parent or guardian and You are aware that Your child has provided Us with Personal Data, please contact Us. If We become aware that We have collected Personal Data from anyone under the age of 13 without verification of parental consent, We take steps to remove that information from Our servers.',
+    'Our Service is intended for businesses and is not directed to anyone under the age of 18. We do not knowingly collect Personal Data from anyone under the age of 18. If You are a parent or guardian and You are aware that Your child has provided Us with Personal Data, please contact Us. If We become aware that We have collected Personal Data from anyone under the age of 18, We take steps to remove that information from Our servers.',
   privacy_children_privacy_title: "Children's Privacy",
   privacy_collecting_data_title: 'Collecting and Using Your Personal Data',
   privacy_contact_us_description: 'If you have any questions about this Privacy Policy, You can contact us:',
+  privacy_contact_us_email: 'By email: support@capgo.app',
   privacy_contact_us_title: 'Contact Us',
   privacy_contact_us_website: 'By visiting this page on our website: $1',
   privacy_definition_account: '**Account** means a unique account created for You to access our Service or parts of our Service.',
   privacy_definition_affiliate:
     '**Affiliate** means an entity that controls, is controlled by or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.',
-  privacy_definition_application: '**Application** means the software program provided by the Company downloaded by You on any electronic device, named $1',
+  privacy_definition_application:
+    '**Application** means the software provided by the Company to access the Service, including the Capgo web console, command-line interface (CLI), APIs, SDKs and plugins, named $1.',
   privacy_definition_business:
     "**Business**, for the purpose of the CCPA (California Consumer Privacy Act), refers to the Company as the legal entity that collects Consumers' personal information and determines the purposes and means of the processing of Consumers' personal information, or on behalf of which such information is collected and that alone, or jointly with others, determines the purposes and means of the processing of consumers' personal information, that does business in the State of California.",
   privacy_definition_company:
@@ -3609,7 +3619,8 @@ const messages = {
     'For the purposes of GDPR, Personal Data means any information relating to You such as a name, an identification number, location data, online identifier or to one or more factors specific to the physical, physiological, genetic, mental, economic, cultural or social identity.',
   privacy_definition_sale:
     "**Sale**, for the purpose of the CCPA (California Consumer Privacy Act), means selling, renting, releasing, disclosing, disseminating, making available, transferring, or otherwise communicating orally, in writing, or by electronic or other means, a Consumer's personal information to another business or a third party for monetary or other valuable consideration.",
-  privacy_definition_service: '**Service** refers to the Application.',
+  privacy_definition_service:
+    '**Service** refers to the Capgo cloud services provided by the Company, including live update delivery, native builds, the Application, and the website at capgo.app.',
   privacy_definition_service_provider:
     '**Service Provider** means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies or individuals employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service or to assist the Company in analyzing how the Service is used. For the purpose of the GDPR, Service Providers are considered Data Processors.',
   privacy_definition_usage_data:
@@ -3640,14 +3651,20 @@ const messages = {
   privacy_interpretation_text:
     'The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.',
   privacy_interpretation_title: 'Interpretation and Definitions',
-  privacy_last_updated: 'Last updated: January 28, 2022',
+  privacy_last_updated:
+    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   privacy_links_to_other_websites_control:
     'We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.',
   privacy_links_to_other_websites_description:
     "Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.",
   privacy_links_to_other_websites_title: 'Links to Other Websites',
+  privacy_personal_data_billing:
+    'Billing details, such as billing address and tax ID. Card payments are processed by Stripe; We do not store full card numbers.',
+  privacy_personal_data_company: 'Company or organization name',
   privacy_personal_data_description:
     'While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:',
+  privacy_personal_data_email: 'Email address',
+  privacy_personal_data_name: 'First name and last name',
   privacy_personal_data_title: 'Personal Data',
   privacy_personal_data_usage: 'Usage Data',
   privacy_policy: 'Privacy Policy',
@@ -3656,6 +3673,11 @@ const messages = {
   privacy_retention_of_data_title: 'Retention of Your Personal Data',
   privacy_retention_of_usage_data:
     'The Company will also retain Usage Data for internal analysis purposes. Usage Data is generally retained for a shorter period of time, except when this data is used to strengthen the security or to improve the functionality of Our Service, or We are legally obligated to retain this data for longer time periods.',
+  privacy_rights_text:
+    'Depending on where You live, You may have the right to access, correct, delete or export Your Personal Data, to object to or restrict its processing, and to withdraw any consent You gave. To exercise these rights, email support@capgo.app. If You are in the European Economic Area or the United Kingdom, You also have the right to lodge a complaint with a data protection supervisory authority. Our Data Policy (capgo.app/dp) describes these rights in detail.',
+  privacy_rights_title: 'Your Privacy Rights',
+  privacy_scope:
+    "This Privacy Policy covers Personal Data the Company processes as a data controller: data about our customers, their team members, and visitors of our website. When our customers use the Service in their own apps, the Company processes data about their end users and devices, such as the app-scoped device identifiers used for live updates, as a data processor on the customer's behalf under our Data Processing Agreement (capgo.app/dpa). The customer's own privacy policy governs that data. Our Data Policy (capgo.app/dp) gives more detail on live-update data, the legal bases we rely on, and Your rights under the GDPR and the CCPA.",
   privacy_security_of_data_description:
     'The security of Your Personal Data is important to Us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure. While We strive to use commercially acceptable means to protect Your Personal Data, We cannot guarantee its absolute security.',
   privacy_security_of_data_title: 'Security of Your Personal Data',
@@ -3672,9 +3694,10 @@ const messages = {
   privacy_share_of_data_service_providers:
     '**With Service Providers:** We may share Your personal information with Service Providers to monitor and analyze the use of our Service, to contact You.',
   privacy_title: 'Privacy Policy',
-  privacy_transfer_of_data_consent: 'Your consent to this Privacy Policy followed by Your submission of such information represents Your agreement to that transfer.',
   privacy_transfer_of_data_description:
     "Your information, including Personal Data, is processed at the Company's operating offices and in any other places where the parties involved in the processing are located. It means that this information may be transferred to — and maintained on — computers located outside of Your state, province, country or other governmental jurisdiction where the data protection laws may differ than those from Your jurisdiction.",
+  privacy_transfer_of_data_mechanism:
+    "When Your Personal Data is transferred outside the European Economic Area or the United Kingdom, We rely on an adequacy decision, the EU-U.S. Data Privacy Framework, or the European Commission's Standard Contractual Clauses (with the UK Addendum where applicable). Our current sub-processors and their transfer mechanisms are listed at capgo.app/subprocessors.",
   privacy_transfer_of_data_safeguards:
     'The Company will take all steps reasonably necessary to ensure that Your data is treated securely and in accordance with this Privacy Policy and no transfer of Your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of Your data and other personal information.',
   privacy_transfer_of_data_title: 'Transfer of Your Personal Data',
@@ -3859,8 +3882,7 @@ const messages = {
   plugins_custom_plugin_description: 'Bring the vendor SDK or native capability. We turn it into a documented Capacitor plugin your team can ship and maintain.',
   plugins_custom_plugin_title: 'Need a custom SDK bridge?',
   plugins_directory: 'Capacitor Plugins',
-  plugins_directory_description:
-    'Capacitor plugins connect your JavaScript app to native iOS and Android APIs. Browse Capgo plugins and SDK bridges for authentication, payments, storage, media, and more.',
+  plugins_directory_description: 'Add native features to your Capacitor app. Browse plugins for payments, sign-in, storage and more, with setup guides for iOS and Android.',
   plugins_browse_cta: 'Browse plugins',
   plugins_docs_cta: 'Installation and API docs',
   plugins_guide_cta: 'How to choose a plugin',
@@ -3924,6 +3946,8 @@ const messages = {
   refund_policy_cancellation_body:
     'You can cancel your subscription anytime in Organization Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. Once canceled, a paid subscription stays active through the end of the paid period and will not renew.',
   refund_policy_cancellation_title: 'Cancellations',
+  refund_policy_credits:
+    'Prepaid credits are valid for 12 months from purchase and expire after that. Credits have no cash value and are non-refundable, except where required by law.',
   refund_policy_intro: 'Capgo provides software-as-a-service subscriptions and prepaid usage credits. Please review our free trial, cancellation, and refund terms below.',
   refund_policy_refunds_title: 'Refunds',
   refund_policy_tos_note: 'For complete legal terms, see our',
@@ -4031,7 +4055,7 @@ const messages = {
   self_hosted_storage_options: 'Self-hosted storage options',
   semver_tester: 'SemVer Tester',
   service_credits_desc:
-    'If the Uptime Commitment is not met during any particular calendar month during the Subscription Term, then Customer will be eligible for a service credit ("Service Credit"), provided that Customer reports to Capgo such failure to meet the Uptime Commitment and requests such Service Credit in accordance with this Exhibit. The amount of any Service Credit due hereunder shall be calculated as follows: X * Y, where X = the total fees due from Customer to Capgo for the affected Services for the relevant calendar month (regardless of when billed or payable), and Y = the Credit Percentage corresponding with the Actual Availability provided (as a percentage of total time) for the relevant calendar month, as set forth in the table below.',
+    'If the Uptime Commitment is not met during any particular calendar month during the Subscription Term, then Customer will be eligible for a service credit ("Service Credit"), provided that Customer reports to Capgo such failure to meet the Uptime Commitment and requests such Service Credit in accordance with this SLA. The amount of any Service Credit due hereunder shall be calculated as follows: X * Y, where X = the total fees due from Customer to Capgo for the affected Services for the relevant calendar month (regardless of when billed or payable), and Y = the Credit Percentage corresponding with the Actual Availability provided (as a percentage of total time) for the relevant calendar month, as set forth in the table below.',
   service_credits_title: '2. Service Credits',
   service_definition: '<strong>Service</strong> refers to the Application.',
   service_level_agreement: 'Service Level Agreement',
@@ -4053,7 +4077,7 @@ const messages = {
   sla: 'Service Level Agreement',
   sla_exclusions_title: 'SLA Exclusions',
   sla_intro:
-    'The following Service Level Agreement, which is incorporated into and forms part of the Subscription Agreement between Capgo ("Capgo") and Customer (the "Agreement"), will apply to the Services for Enterprise Customers specified in an Order Form during the applicable Subscription Term:',
+    'The following Service Level Agreement ("SLA") forms part of the agreement between Capgo ("Capgo") and Customer (the Terms and Conditions together with any order form or Enterprise agreement, the "Agreement") and applies to the Services for Enterprise Customers during the applicable Subscription Term:',
   sla_policy: 'SLA Policy',
   sla_title: 'Service Level Agreements',
   smart_investment_massive_savings: 'Smart Investment, Massive Savings',
@@ -4079,6 +4103,18 @@ const messages = {
   solnav_fintech: 'Fast fixes when compliance matters',
   solnav_healthcare: 'Critical fixes without the review wait',
   solnav_industries_tagline: 'When a bad release costs more',
+  solnav_ionic_tagline: 'Appflow and plugins',
+  solnav_ionic_compare_title: 'Capgo vs. Appflow',
+  solnav_ionic_compare: 'Compare builds and live updates',
+  solnav_ionic_migrate_title: 'Migrate from Appflow',
+  solnav_ionic_migrate: 'Move your release workflow',
+  solnav_ionic_review_title: 'Appflow review',
+  solnav_ionic_review: 'Features and shutdown timeline',
+  solnav_ionic_options_title: 'Appflow alternatives',
+  solnav_ionic_options: 'Choose a replacement',
+  solnav_ionic_plugins_title: 'Enterprise plugins',
+  solnav_ionic_guide_title: 'Plugin migration guide',
+  solnav_ionic_guide: 'Map each plugin to a replacement',
   solnav_ionic_plugins: 'Open-source enterprise plugins',
   solnav_lovable_to_mobile: 'Ship a Lovable app to the stores',
   solnav_migrations: 'Migrate & build',
@@ -5561,9 +5597,8 @@ const messages = {
   solutions_ionic_plugins_cta_subtitle: 'Start with the migration guides, use the open source plugins, or bring in Capgo when support and delivery become critical.',
   solutions_ionic_plugins_cta_title: 'Ready to move from closed enterprise plugins?',
   solutions_ionic_plugins_description: 'Replace Ionic enterprise plugins with open source Capgo alternatives for storage, auth, biometrics, payments, MDM, and native builds.',
-  solutions_ionic_plugins_hero_subtitle:
-    "Move from closed enterprise-only plugins to Capgo's open source Capacitor stack. Use the plugins before you pay, add support when it becomes critical, and use Builder when native builds are part of the migration.",
-  solutions_ionic_plugins_hero_title: 'Open source alternatives to Ionic Enterprise Plugins',
+  solutions_ionic_plugins_hero_subtitle: 'Match each Ionic plugin to an open source Capacitor alternative. Migrate one feature at a time, with support when you need it.',
+  solutions_ionic_plugins_hero_title: 'Replace Ionic Enterprise plugins',
   solutions_ionic_plugins_section_desc: 'Start with the direct replacements, then decide where you need support, migration help, or Capgo Builder for native delivery.',
   solutions_ionic_plugins_section_title: 'Plugin replacements and migration guides',
   solutions_ionic_plugins_short: 'Ionic Enterprise Alternatives',
@@ -6397,6 +6432,8 @@ const messages = {
   tos_acknowledgment_text_4: 'You represent that you are over the age of 18. The Company does not permit those under 18 to use the Service.',
   tos_acknowledgment_text_5:
     'Your access to and use of the Service is also conditioned on Your acceptance of and compliance with the Privacy Policy of the Company. Our Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your personal information when You use the Application or the Website and tells You about Your privacy rights and how the law protects You. Please read Our Privacy Policy carefully before using Our Service.',
+  tos_acknowledgment_text_6:
+    'These Terms incorporate our Acceptable Use Policy (capgo.app/aup), our Data Processing Agreement (capgo.app/dpa) and, for Enterprise customers, our Service Level Agreement (capgo.app/sla). If You have signed an order form or a separate written agreement with the Company, that agreement prevails over these Terms where they conflict.',
   tos_acknowledgment_title: 'Acknowledgment',
   tos_changes_text_1:
     "We reserve the right, at Our sole discretion, to modify or replace these Terms at any time. If a revision is material We will make reasonable efforts to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at Our sole discretion.",
@@ -6406,21 +6443,24 @@ const messages = {
   tos_contact_us_text: 'If you have any questions about these Terms and Conditions, You can contact us:',
   tos_contact_us_title: 'Contact Us',
   tos_contact_us_website: 'By visiting this page on the website:',
+  tos_customer_references_text_1:
+    'Unless You opt out, You grant the Company a non-exclusive, worldwide, royalty-free license to use Your company name, logo and trademarks to identify You as a customer of the Company on its website, in customer lists and in marketing materials, in accordance with any brand guidelines You provide. The Company will not state or imply that You endorse the Service beyond being a customer, and will not publish case studies, quotes or testimonials attributed to You, without Your prior written consent.',
+  tos_customer_references_text_2:
+    'You can opt out at any time by emailing support@capgo.app. The Company will remove Your name and logo from its website within 30 days, but is not required to recall or change materials already printed or distributed.',
+  tos_customer_references_title: 'Customer References',
   tos_definition_account: 'Account means a unique account created for You to access our Service or parts of our Service.',
   tos_definition_affiliate:
     'Affiliate means an entity that controls, is controlled by or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.',
-  tos_definition_application: 'Application means the software program provided by the Company downloaded by You on any electronic device, named $1',
-  tos_definition_application_store:
-    'Application Store means the digital distribution service operated and developed by Apple Inc. (Apple App Store) or Google Inc. (Google Play Store) in which the Application has been downloaded.',
+  tos_definition_application:
+    'Application means the software provided by the Company to access the Service, including the Capgo web console, command-line interface (CLI), APIs, SDKs and plugins, named $1.',
   tos_definition_company:
     'Company (referred to as either "the Company", "We", "Us" or "Our" in this Agreement) refers to the Capgo entity that bills You: CodepushGo, LLC, a Delaware limited liability company, 131 Continental Dr, Suite 305, Newark, DE 19713, United States, for customers billed in the United States; and Digital Shift OÜ (registry code 14236508), Sepapaja tn 6, 15551 Tallinn, Estonia, for all other customers. The contracting entity is the one named on Your invoice.',
   tos_definition_country: 'Country refers to: the State of Delaware, United States, when the Company is CodepushGo, LLC; Estonia when the Company is Digital Shift OÜ',
   tos_definition_device: 'Device means any device that can access the Service such as a computer, a cellphone or a digital tablet.',
   tos_definition_feedback: 'Feedback means feedback, innovations or suggestions sent by You regarding the attributes, performance or features of our Service.',
   tos_definition_free_trial: 'Free Trial refers to a limited period of time that may be free when purchasing a Subscription.',
-  tos_definition_in_app_purchase:
-    "In-app Purchase refers to the purchase of a product, item, service or Subscription made through the Application and subject to these Terms and Conditions and/or the Application Store's own terms and conditions.",
-  tos_definition_service: 'Service refers to the Application.',
+  tos_definition_service:
+    'Service refers to the Capgo cloud services provided by the Company, including live update delivery, native builds, the Application, and the website at capgo.app.',
   tos_definition_subscriptions: 'Subscriptions refer to the services or access to the Service offered on a subscription basis by the Company to You.',
   tos_definition_terms:
     'Terms and Conditions (also referred as "Terms") mean these Terms and Conditions that form the entire agreement between You and the Company regarding the use of the Service.',
@@ -6444,17 +6484,6 @@ const messages = {
   tos_governing_law_text:
     'The laws of the Country, excluding its conflicts of law rules, shall govern this Terms and Your use of the Service. Your use of the Application may also be subject to other local, state, national, or international laws.',
   tos_governing_law_title: 'Governing Law',
-  tos_in_app_purchases_text_1: 'The Application may include In-app Purchases that allow you to buy products, services or Subscriptions.',
-  tos_in_app_purchases_text_2:
-    "More information about how you may be able to manage In-app Purchases using your Device may be set out in the Application Store's own terms and conditions or in your Device's Help settings.",
-  tos_in_app_purchases_text_3:
-    'In-app Purchases can only be consumed within the Application. If you make a In-app Purchase, that In-app Purchase cannot be cancelled after you have initiated its download. In-app Purchases cannot be redeemed for cash or other consideration or otherwise transferred.',
-  tos_in_app_purchases_text_4:
-    'If any In-app Purchase is not successfully downloaded or does not work once it has been successfully downloaded, we will, after becoming aware of the fault or being notified to the fault by You, investigate the reason for the fault. We will act reasonably in deciding whether to provide You with a replacement In-app Purchase or issue You with a patch to repair the fault. In no event will We charge You to replace or repair the In-app Purchase. In the unlikely event that we are unable to replace or repair the relevant In-app Purchase or are unable to do so within a reasonable period of time and without significant inconvenience to You, We will authorize the Application Store to refund You an amount up to the cost of the relevant In-app Purchase. Alternatively, if You wish to request a refund, You may do so by contacting the Application Store directly.',
-  tos_in_app_purchases_text_5:
-    "You acknowledge and agree that all billing and transaction processes are handled by the Application Store from where you downloaded the Application and are governed by that Application Store's own terms and conditions.",
-  tos_in_app_purchases_text_6: 'If you have any payment related issues with In-app Purchases, then you need to contact the Application Store directly.',
-  tos_in_app_purchases_title: 'In-app Purchases',
   tos_intellectual_property_text_1:
     'The Service and its original content (excluding Content provided by You or other users), features and functionality are and will remain the exclusive property of the Company and its licensors.',
   tos_intellectual_property_text_2: 'The Service is protected by copyright, trademark, and other laws of both the Country and foreign countries.',
@@ -6464,13 +6493,13 @@ const messages = {
   tos_interpretation_text:
     'The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.',
   tos_interpretation_title: 'Interpretation and Definitions',
-  tos_last_updated: 'Last updated: January 12, 2022',
+  tos_last_updated: 'Last updated: December 17, 2026. These Terms apply to new customers from that date and to existing customers from January 16, 2027.',
   tos_limitation_of_liability_text_1:
-    "Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of this Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You through the Service or 100 USD if You haven't purchased anything through the Service.",
+    "Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of these Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You for the Service in the twelve (12) months before the event giving rise to the claim, or 100 USD if You haven't purchased anything through the Service.",
   tos_limitation_of_liability_text_2:
     'To the maximum extent permitted by applicable law, in no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever (including, but not limited to, damages for loss of profits, loss of data or other information, for business interruption, for personal injury, loss of privacy arising out of or in any way related to the use of or inability to use the Service, third-party software and/or third-party hardware used with the Service, or otherwise in connection with any provision of this Terms), even if the Company or any supplier has been advised of the possibility of such damages and even if the remedy fails of its essential purpose.',
   tos_limitation_of_liability_text_3:
-    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law.",
+    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law. Nothing in these Terms limits or excludes liability that cannot be limited or excluded under applicable law, including liability for death or personal injury caused by negligence, for fraud, or for willful misconduct.",
   tos_limitation_of_liability_title: 'Limitation of Liability',
   tos_links_to_other_websites_text_1: 'Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company.',
   tos_links_to_other_websites_text_2:
@@ -6491,16 +6520,19 @@ const messages = {
   tos_severability_waiver_title: 'Severability and Waiver',
   tos_subscriptions_billing_subtitle: 'Billing',
   tos_subscriptions_billing_text_1:
-    'You shall provide the Company with accurate and complete billing information including full name, address, state, zip code, telephone number, and a valid payment method information.',
+    'You shall provide the Company with accurate and complete billing information, including Your name or company name, billing address, tax ID where applicable, and a valid payment method.',
   tos_subscriptions_billing_text_2:
     'Should automatic billing fail to occur for any reason, the Company will issue an electronic invoice indicating that you must proceed manually, within a certain deadline date, with the full payment corresponding to the billing period as indicated on the invoice.',
-  tos_subscriptions_billing_text_3:
-    "If the Subscription has been made through an In-app Purchase, all billing is handled by the Application Store and is governed by the Application Store's own terms and conditions.",
   tos_subscriptions_cancellations_subtitle: 'Subscription cancellations',
   tos_subscriptions_cancellations_text_1:
-    'You may cancel Your Subscription renewal either through Your Account settings page or by contacting the Company. You will not receive a refund for the fees You already paid for Your current Subscription period and You will be able to access the Service until the end of Your current Subscription period.',
-  tos_subscriptions_cancellations_text_2:
-    'If the Subscription has been made through an In-app Purchase, You can cancel the renewal of Your Subscription with the Application Store.',
+    'You may cancel Your Subscription renewal either from the billing settings of Your organization or by contacting the Company. You will not receive a refund for the fees You already paid for Your current Subscription period and You will be able to access the Service until the end of Your current Subscription period.',
+  tos_subscriptions_credits_subtitle: 'Prepaid Credits and Plan Limits',
+  tos_subscriptions_credits_text_1:
+    'You can buy prepaid credits, with or without a Subscription. Credits pay for usage beyond the limits included in Your plan, such as extra native build minutes or cloud terminal minutes, and for usage without a plan. Usage is deducted from Your credit balance at the prices shown on the pricing page when the usage occurs.',
+  tos_subscriptions_credits_text_2:
+    'Credits are valid for 12 months from purchase and expire after that. Credits have no cash value and are non-refundable, except where required by law.',
+  tos_subscriptions_credits_text_3:
+    'If Your usage goes beyond the limits of Your plan and You have no credits left, the Company may limit the Service, for example by stopping the delivery of further live updates to all devices, until You upgrade, buy credits, or Your usage is back within Your plan.',
   tos_subscriptions_fee_changes_subtitle: 'Fee Changes',
   tos_subscriptions_fee_changes_text_1:
     'The Company, in its sole discretion and at any time, may modify the Subscription fees. Any Subscription fee change will become effective at the end of the then-current Subscription period.',
@@ -6517,20 +6549,18 @@ const messages = {
     'At any time and without notice, the Company reserves the right to (i) modify the terms and conditions of the Free Trial offer, or (ii) cancel such Free Trial offer.',
   tos_subscriptions_period_subtitle: 'Subscription period',
   tos_subscriptions_period_text_1:
-    'The Service or some parts of the Service are available only with a paid Subscription. You will be billed in advance on a recurring and periodic basis (such as daily, weekly, monthly or annually), depending on the type of Subscription plan you select when purchasing the Subscription.',
+    'The Service or some parts of the Service are available only with a paid Subscription. You will be billed in advance on a recurring and periodic basis (monthly or annually), depending on the type of Subscription plan you select when purchasing the Subscription.',
   tos_subscriptions_period_text_2:
     'At the end of each period, Your Subscription will automatically renew under the exact same conditions unless You cancel it or the Company cancels it.',
   tos_subscriptions_refunds_subtitle: 'Refunds',
   tos_subscriptions_refunds_text_1: 'Except when required by law, paid Subscription fees are non-refundable.',
   tos_subscriptions_refunds_text_2:
     'Certain refund requests for Subscriptions may be considered by the Company on a case-by-case basis and granted at the sole discretion of the Company.',
-  tos_subscriptions_refunds_text_3:
-    "If the Subscription has been made through an In-app purchase, the Application Store's refund policy will apply. If You wish to request a refund, You may do so by contacting the Application Store directly.",
   tos_subscriptions_title: 'Subscriptions',
   tos_termination_text_1:
     'We may terminate or suspend Your Account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions.',
   tos_termination_text_2:
-    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You may simply discontinue using the Service.',
+    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You can cancel Your Subscription from the billing settings of Your organization, delete Your Account from Your account settings, or contact the Company.',
   tos_termination_title: 'Termination',
   tos_title: 'Terms and Conditions',
   tos_translation_text:
@@ -6553,6 +6583,11 @@ const messages = {
   tos_waiver_subtitle: 'Waiver',
   tos_waiver_text:
     "Except as provided herein, the failure to exercise a right or to require performance of an obligation under these Terms shall not effect a party's ability to exercise such right or require such performance at any time thereafter nor shall the waiver of a breach constitute a waiver of any subsequent breach.",
+  tos_your_content_text_1:
+    'You keep all rights, title and interest in the apps, bundles, build inputs and other content You upload to or deliver through the Service ("Your Content"). You grant the Company a worldwide, non-exclusive, royalty-free license to host, store, copy, process, transmit and deliver Your Content only as needed to provide, secure and support the Service for You.',
+  tos_your_content_text_2:
+    'You are responsible for Your Content and for every update You deliver to end users through the Service, including making sure those updates comply with applicable law and with the rules of the app stores where Your apps are distributed, such as the Apple App Store Review Guidelines and the Google Play policies.',
+  tos_your_content_title: 'Your Content',
   tos_your_feedback_text:
     'You assign all rights, title and interest in any Feedback You provide the Company. If for any reason such assignment is ineffective, You agree to grant the Company a non-exclusive, perpetual, irrevocable, royalty free, worldwide right and license to use, reproduce, disclose, sub-license, distribute, modify and exploit such Feedback without restriction.',
   tos_your_feedback_title: 'Your Feedback to Us',
@@ -6601,7 +6636,7 @@ const messages = {
   trust_foundation_description: 'Security, privacy, and reliability are embedded into each layer of the Capgo platform.',
   trust_foundation_operations_description: 'Dedicated runbooks, 24/7 monitoring, and a single accountable owner ensure fast detection and response.',
   trust_foundation_operations_title: 'Operational readiness',
-  trust_foundation_platform_description: 'Cloudflare, Supabase, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments.',
+  trust_foundation_platform_description: 'Cloudflare, PlanetScale, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments.',
   trust_foundation_platform_title: 'Platform & infrastructure',
   trust_foundation_title: 'Layered safeguards across every release',
   trust_hero_badge: 'Built for secure release workflows',
@@ -6614,7 +6649,7 @@ const messages = {
   trust_hero_primary_cta: 'Review compliance documentation',
   trust_hero_secondary_cta: 'Check real-time status',
   trust_hero_title: 'Security & Trust without compromise',
-  trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while Supabase storage keeps releases locked down at rest.',
+  trust_highlight_data_residency_description: 'Global edge delivery encrypts traffic end-to-end while encrypted storage keeps releases locked down at rest.',
   trust_highlight_data_residency_title: 'Data protection everywhere',
   trust_highlight_soc2_description:
     'Capgo completed its second year of SOC 2 Type II in 2026 and earned ISO 27001 in 2026. Hosting and data providers also maintain SOC 2, reviewed every year.',
@@ -6671,7 +6706,7 @@ const messages = {
   updates_per_month: 'Updates per Month',
   updates_size: 'Updates Size<br />(MB)',
   uptime_commitment_desc:
-    'Capgo will provide Actual Availability for at least ninety-nine percent (99.9%) of the total time in each calendar month during the Subscription Term, as measured by Capgo (the "Uptime Commitment").',
+    'Capgo will provide Actual Availability for at least ninety-nine and nine-tenths percent (99.9%) of the total time in each calendar month during the Subscription Term, as measured by Capgo (the "Uptime Commitment").',
   uptime_commitment_title: '1. Uptime Commitment',
   uptime_sla: 'Uptime SLA',
   urgent_enterprise_response: '1 hour<br />24/7 × 365',
@@ -6857,10 +6892,9 @@ const messages = {
   // Code, CLI commands and terminal output stay inline in the page.
   // ============================================================
   native_build_v2_hero_badge: 'Capgo Builder',
-  native_build_v2_hero_headline: 'Ship without the Mac',
+  native_build_v2_hero_headline: 'Build for iOS and Android without a Mac',
   native_build_v2_hero_tagline: 'One command. Stores optional.',
-  native_build_v2_hero_lead:
-    'Production iOS and Android builds for Capacitor. Build, sign, and submit from Windows, Linux, macOS, CI, or your AI coding agent. Generally available today.',
+  native_build_v2_hero_lead: 'Run one command from your laptop or CI. Capgo builds and signs your Capacitor app on Apple silicon, then sends it to the stores when you’re ready.',
   native_build_v2_hero_cta: 'Start building',
   native_build_v2_hero_secondary: 'See how it works',
   native_build_v2_meta_ios: 'iOS · Apple Silicon',
@@ -7675,8 +7709,8 @@ const messages = {
     'VoltBuilder Indy is $15/month and Pro is $37/month, for builds only. Capgo starts at $12/month billed yearly and includes native build time and live updates.',
   mcp_page_title: 'Capgo MCP | Agents for Capacitor releases',
   mcp_page_meta_description: 'Connect Claude, ChatGPT, and Cursor to Capgo. Hosted MCP for your account, local CLI MCP for uploads and builds, and a public docs server.',
-  mcp_page_hero_title: 'Agents that can run Capgo',
-  mcp_page_hero_subtitle: 'Hosted MCP for the account. Local CLI MCP when the agent needs your project. A public docs server when it only needs to look something up.',
+  mcp_page_hero_title: 'Manage releases from your AI assistant',
+  mcp_page_hero_subtitle: 'Connect your agent to Capgo with MCP. Ask it to check build logs, inspect a channel or pause a rollout without leaving your chat.',
   mcp_page_hosted_title: 'Hosted Capgo MCP server',
   mcp_page_hosted_p1:
     'Paste https://api.capgo.app/mcp into Claude, ChatGPT, Cursor, VS Code, Lovable, or any remote MCP client. Nothing to install: sign in with OAuth and pick which organizations to share, or send a Capgo API key as a bearer token.',
@@ -7837,25 +7871,29 @@ const messages = {
   plugin_ai_prompt: 'Add {package} to my app and wire it up',
   plugin_ai_link: 'Agent setup guides',
   plugin_ai_feature: 'Installable by AI coding agents with Capgo Agent Skills',
+  oss_apps_kind_pager: 'On-call alerts',
+  oss_apps_captern_description: 'Turn monitoring webhooks into alarms on iPhone or Android. Acknowledge an incident, snooze it for five minutes, or escalate it to your team.',
+  oss_apps_captern_alarm_alt: 'Captern on Android showing a database alarm with Acknowledge and Snooze buttons',
+  oss_apps_captern_incident_alt: 'iPhone incident details with a Grafana alert, a runbook link and a Read aloud button',
   oss_apps_seo_title: 'Open Apps We Ship',
-  oss_apps_description: 'Six Capacitor apps we publish, with source on GitHub. All six are on Google Play. BeWise and Mimesis are on the App Store.',
-  oss_apps_eyebrow: 'apps with public source',
+  oss_apps_description:
+    'Explore mobile apps maintained by Capgo, from habit trackers to on-call alarms. See screenshots, browse the source on GitHub, and find available downloads.',
+  oss_apps_eyebrow: 'apps on GitHub',
   oss_apps_title: 'Apps we ship in the open',
-  oss_apps_lede: 'Real Capacitor apps we maintain. Read the source on GitHub, install them from the stores, and see live updates, native UI, and cloud builds in production.',
-  oss_apps_stat_apps: 'Apps',
-  oss_apps_stat_play: 'On Google Play',
-  oss_apps_stat_app_store: 'On the App Store',
-  oss_apps_stat_licensed: 'With an OSI license',
+  oss_apps_lede: 'Explore the mobile apps we maintain. Try them on your phone or see how they work on GitHub.',
+  oss_apps_stat_apps: 'All apps',
+  oss_apps_stat_play: 'Google Play',
+  oss_apps_stat_app_store: 'App Store',
   oss_apps_source_title: 'Source on GitHub',
   oss_apps_source_body:
-    'Every app here has a public repository. BeWise and Simple Fest are MIT. Mimesis is AGPL-3.0. Auto Browse, Monday Quest, and Forgr are public source and do not have an OSI license yet.',
+    'You can read the source code for every app on GitHub. Follow the GitHub link on any app to explore its code, browse recent changes, or report an issue.',
   oss_apps_source_cta: 'Browse Capgo on GitHub',
-  oss_apps_stack_title: 'Built on the Capgo stack',
+  oss_apps_stack_title: 'How we build these apps',
   oss_apps_stack_body:
-    'These apps use Capacitor, Capgo live updates, and native plugins we maintain. JavaScript changes ship over the air. Native changes ship as a new store build. Simple Fest, Monday Quest, BeWise, and Mimesis use Capgo Cloud Build. Forgr ships its iOS build as an Xcode archive to TestFlight.',
+    'We built Captern natively for iOS and Android. The other apps use Capacitor, Capgo live updates, and native plugins we maintain. JavaScript changes ship over the air. Native changes ship as a new store build. Simple Fest, Monday Quest, BeWise, and Mimesis use Capgo Cloud Build. Forgr ships its iOS build as an Xcode archive to TestFlight.',
   oss_apps_stack_cta: 'Browse the plugins',
-  oss_apps_section_title: 'The apps',
-  oss_apps_section_lede: 'Screenshots from the shipping apps. Each card links to the plugins that app ships, and the store buttons open the live listing.',
+  oss_apps_section_title: 'Explore apps',
+  oss_apps_section_lede: 'Browse screenshots and source code for each app, with links to plugins and store listings where available.',
   oss_apps_plugins_label: 'Plugins in this app',
   oss_apps_website: 'Website',
   oss_apps_github: 'GitHub',
@@ -7863,7 +7901,6 @@ const messages = {
   oss_apps_google_play: 'Google Play',
   oss_apps_license_mit: 'MIT',
   oss_apps_license_agpl: 'AGPL-3.0',
-  oss_apps_license_public: 'Public source',
   oss_apps_nav: 'Open apps',
   oss_apps_nav_tagline: 'Apps we ship in the open',
   oss_apps_kind_browser: 'AI browser',
@@ -7897,9 +7934,8 @@ const messages = {
     'Capacitor+ is Capgo patched, continuously synced Capacitor. Get security-reviewed releases, documented CLI audit findings, and optional advisory emails.',
   cplus_sec_breadcrumb: 'Capacitor+ security',
   cplus_sec_eyebrow: 'Patched open source Capacitor',
-  cplus_sec_hero_title: 'Security maintenance for Capacitor, shipped like a product',
-  cplus_sec_hero_lead:
-    'Capacitor+ is an automated fork of Capacitor maintained by Capgo. It tracks upstream, merges community fixes faster, and publishes npm packages under @capacitor-plus while security work stays visible in the repo.',
+  cplus_sec_hero_title: 'Keep Capacitor patched',
+  cplus_sec_hero_lead: 'Capacitor+ tracks upstream changes and publishes fixes under @capacitor-plus. Review each patch in the public repository before you upgrade.',
   cplus_sec_hero_point_one: 'Drop-in @capacitor-plus packages with the same Capacitor API',
   cplus_sec_hero_point_two: 'Daily upstream sync with CI and manual review on conflict-prone changes',
   cplus_sec_hero_point_three: 'Public security notes in the capacitor-plus repo',

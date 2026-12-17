@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import m from '@/copy/messages'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { productTestimonials, ratingSummary, toProductReviewLdJson } from '@/config/productTestimonials'
@@ -155,26 +156,18 @@ const guidanceChecks = [
   <div class="lu bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          First-party Capgo Notifications
-        </div>
-        <h1 class="hero-banner" aria-label="Native push notifications for Capacitor apps">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">Capgo Notifications</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">Native push, silent update checks, and campaign visibility</span>
-        </h1>
-        <p class="lead hero-lead">
-          Message users, update badges, and trigger live-update checks from the same Capgo release workflow. Notifications now connect native push with progressive deployments
-          instead of leaving release teams to stitch it together.
-        </p>
-        <div class="hero-ctas">
-          <SignupCta id="notifications-hero-signup-cta" />
-          <HeroProof class="mt-6" />
-          <p class="hero-cta-note">Native notifications work alongside Capgo Live Updates and channel rollouts.</p>
-        </div>
+        <ProductHero
+          scene="notifications"
+          label="Capgo Notifications"
+          headline="Reach users with native push"
+          lead="Send a message, update an app badge or trigger a silent update check. Track each campaign alongside your Capacitor releases."
+        >
+          <div class="hero-ctas">
+            <SignupCta align="start" id="notifications-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+            <p class="hero-cta-note">Native notifications work alongside Capgo Live Updates and channel rollouts.</p>
+          </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
@@ -329,9 +322,9 @@ provider ready | recipients linked | update check enabled</pre>
           <div class="guidance-panel">
             <img
               src="/landing-demos/console/notifications-push-update.webp"
-              alt="Capgo notifications console with iOS and Android push configured and push-triggered updates enabled for the production channel, installing on next launch"
-              width="1360"
-              height="740"
+              alt="Capgo notifications console push update settings: push-triggered updates enabled for the production channel, installing on next launch"
+              width="704"
+              height="726"
               loading="lazy"
               decoding="async"
             />

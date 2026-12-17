@@ -1,0 +1,92 @@
+---
+import PluginIcon from '../PluginIcon.astro'
+const walls = [
+  [
+    ['Camera', 0],
+    ['FingerPrint', 80],
+    ['MapPin', -65],
+    ['Bell', 175],
+    ['DevicePhoneMobile', 40],
+    ['CpuChip', -20],
+  ],
+  [
+    ['CalendarDays', 125],
+    ['ArrowPath', 0],
+    ['Signal', -55],
+    ['LockClosed', 55],
+    ['ArrowUpOnSquare', -15],
+    ['Truck', 190],
+  ],
+] as const
+---
+
+<div class="walls">
+  {walls.map((icons) => (
+    <div class="wall">
+      {icons.map(([icon, hue]) => (
+        <div style={`filter:hue-rotate(${hue}deg)`}>
+          <PluginIcon icon={icon} name={icon} />
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+<style>
+  .walls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    inset: 0 3%;
+  }
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.2cqw;
+    transform: perspective(45cqw) rotateY(22deg) rotateZ(-14deg);
+  }
+  .wall:last-child {
+    transform: perspective(45cqw) rotateY(-22deg) rotateZ(14deg);
+  }
+  .wall > div:nth-child(even) {
+    translate: 0 2cqw;
+  }
+  .wall :global([role='img']) {
+    width: 6.5cqw;
+    height: 6.5cqw;
+    border-radius: 23%;
+    background: linear-gradient(150deg, #319cff, #1347d4);
+    box-shadow:
+      inset 0 1px 2px #ffffff80,
+      0 0.4cqw 0 #123487,
+      0 1.4cqw 2.8cqw #0059ff40;
+  }
+  .wall :global(svg) {
+    width: 53%;
+    height: 53%;
+  }
+  @media (max-width: 959px) {
+    .walls {
+      position: relative;
+      inset: auto;
+      gap: 3cqw;
+      justify-content: center;
+      padding-bottom: 2cqw;
+    }
+    .walls .wall {
+      display: flex;
+      gap: 3cqw;
+      transform: none;
+    }
+    .wall > div:nth-child(n + 5) {
+      display: none;
+    }
+    .wall > div:nth-child(even) {
+      translate: none;
+    }
+    .wall :global([role='img']) {
+      width: 9cqw;
+      height: 9cqw;
+    }
+  }
+</style>
