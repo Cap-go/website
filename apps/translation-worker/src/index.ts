@@ -5029,7 +5029,12 @@ function currentTranslationSource(env: Env, requestUrl: URL, locale: Locale) {
 }
 
 async function translationSourceCheckSuppressed(requestUrl: URL, locale: Locale): Promise<boolean> {
-  return (await caches.default.match(sourceCheckKeyFor(requestUrl, locale))) !== undefined
+  try {
+    return (await caches.default.match(sourceCheckKeyFor(requestUrl, locale))) !== undefined
+  } catch {
+    // A cache read failure must skip enqueue only; script sync below must still run.
+    return true
+  }
 }
 
 async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): Promise<void> {
