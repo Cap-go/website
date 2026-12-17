@@ -6,7 +6,7 @@ export const FORBIDDEN_REFUND_GUARANTEE_EN =
 /** Per-locale patterns for translated marketing copy (lowercase matching in callers). */
 export const FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE: Record<string, RegExp> = {
   de: /geld-zurück-garantie|geld zurück garantie/i,
-  es: /garantía de devolución|garant[ií]a de reembolso|reembolso garantizado/i,
+  es: /garantía de devolución|garantia de reembolso|garantía de reembolso|reembolso garantizado/i,
   fr: /garantie de remboursement|remboursement garanti|satisfait ou remboursé/i,
   id: /garansi uang kembali|jaminan uang kembali/i,
   it: /garanzia di rimborso|rimborso garantito|soddisfatti o rimborsati|soddisfatto o rimborsato/i,
