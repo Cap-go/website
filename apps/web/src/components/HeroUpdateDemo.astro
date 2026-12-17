@@ -222,7 +222,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       const urls = [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
       void switchScreens({ name: app, icon: tileIcon(tile), urls })
     }
-    for (const tile of document.querySelectorAll<HTMLElement>('[data-preview]')) {
+    for (const tile of document.querySelectorAll<HTMLElement>('[data-logo-slots] [data-preview]')) {
       const button = document.createElement('button')
       button.type = 'button'
       button.setAttribute('aria-label', `${labels.preview} · ${tile.dataset.appName}`)
@@ -291,13 +291,13 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
 </script>
 
 <style>
-  :global([data-preview] > button) {
+  :global([data-logo-slots] [data-preview] > button) {
     position: absolute;
     inset: 0;
     cursor: pointer;
     border-radius: inherit;
   }
-  :global([data-preview] > button:is(:hover, :focus-visible)) {
+  :global([data-logo-slots] [data-preview] > button:is(:hover, :focus-visible)) {
     outline: 2px solid #7dd3fc;
     outline-offset: -2px;
     background: #ffffff0a;
