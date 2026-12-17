@@ -31,11 +31,18 @@ During a percentage split, each active version has a distinct `WORKER_VERSION_ME
 
 ## Manual persist script
 
+Prepare inputs first (a clean checkout has no `apps/web/dist/sitemap-0.xml`):
+
+- Run `bun run build:web` locally, **or** download the **sitemap-seed-input** artifact from the matching [Deploy Web](https://github.com/Cap-go/website/actions/workflows/deploy-web.yml) run into `apps/web/dist/`.
+- Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (same credentials as Deploy Web).
+
+Production persist (writes R2; `SITEMAP_BUILD_ID` must match the deployed Worker version UUID from that deploy’s `deploy` Wrangler output):
+
 ```bash
 SITEMAP_SCOPE_ENV=prod SITEMAP_BUILD_ID=<uuid> bun run scripts/persistExpandedSitemap.tsx
 ```
 
-Dry-run (no R2 write, no build id required):
+Dry-run (no R2 write; build id not required):
 
 ```bash
 bun run scripts/persistExpandedSitemap.tsx --dry-run

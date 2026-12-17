@@ -10,6 +10,7 @@ import {
 } from '../../../shared/agentDiscovery'
 import { withDevHostNoindex } from '../../../shared/devHostNoindex'
 import { isGonePath } from '../../../shared/gonePaths'
+import { AGENT_DIRECTORY_HEADER } from '../../../shared/legacyPathRedirects'
 import { resolveLocalizedLegacyRedirectPath, splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
 import { resolveNotFoundRecoveryRedirect } from '../../../shared/notFoundRecovery'
 import { pluginMarketingRedirectsToDocs } from '../../../shared/pluginMarketingRedirects'
@@ -393,7 +394,14 @@ export function staticLegacyRedirect(request: Request, pathname: string): Respon
   }
   const localizedLegacyTarget = resolveLocalizedLegacyRedirectPath(pathname)
   if (localizedLegacyTarget) {
-    return redirectToPath(request, localizedLegacyTarget)
+    const redirect = redirectToPath(request, localizedLegacyTarget)
+    // A rollback restores the standalone directory. Browsers must recheck the alias.
+    if (localizedLegacyTarget === `${localePrefix}/mcp/`) {
+      const response = new Response(null, redirect)
+      response.headers.set('Cache-Control', 'no-store')
+      return response
+    }
+    return redirect
   }
   return null
 }
@@ -507,6 +515,20 @@ export async function agentSurfaceResponse(request: Request, env: Env, pathname:
   return null
 }
 
+// Earlier translation workers persist origin redirects in R2 even with no-store.
+// Serve the directory itself to old queue jobs so rollback cannot replay a
+// localized /agents/ → /mcp/ redirect after the standalone hub returns.
+async function legacyResponse(request: Request, env: Env, redirect: Response): Promise<Response> {
+  if (request.headers.get('X-Capgo-Translation-Origin') !== 'english' || new URL(redirect.headers.get('Location') ?? '', request.url).pathname !== '/mcp/') return redirect
+  const url = new URL(request.url)
+  url.pathname = '/mcp/'
+  const asset = await env.ASSETS.fetch(new Request(url, request))
+  const headers = new Headers(asset.headers)
+  headers.set('Cache-Control', 'no-store')
+  if (asset.status === 200) headers.set(AGENT_DIRECTORY_HEADER, 'mcp')
+  return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers })
+}
+
 async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext): Promise<Response> {
   const mtaStsResponse = handleMtaStsRequest(request)
   if (mtaStsResponse) return mtaStsResponse
@@ -519,7 +541,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
     if (goneResponse) return trackAICrawler(request, goneResponse, ctx)
   }
   const staticRedirect = staticLegacyRedirect(request, pathname)
-  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
+  if (staticRedirect) return trackAICrawler(request, await legacyResponse(request, env, staticRedirect), ctx)
   const toolRouteResponse = await handleToolApiRequest(
     request,
     {

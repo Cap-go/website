@@ -258,7 +258,7 @@ jobs:
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/deploy-capgo-website.jsonl"
           # The plan selected main at 100%, including when ending an active split.
           ../../node_modules/.bin/cf deploy --prebuilt --force --secrets-file "$secrets_file"
-          version=$(jq -ers '[.[] | select(.type == "version-upload")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
+          version=$(jq -ers '[.[] | select(.type == "deploy")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
           echo "$version" > "$RUNNER_TEMP/sitemap-build-id.txt"
       - name: Upload sitemap build id for R2 seed
         if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'

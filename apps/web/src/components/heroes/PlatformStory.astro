@@ -1,0 +1,148 @@
+---
+import { stackMark } from '@/config/stackMarks'
+import { productIconPaths } from '@/config/productIcons'
+interface Props {
+  scene: 'security' | 'ionic'
+}
+const { scene } = Astro.props
+const rows = [
+  ['Identity Vault', 'native-biometric'],
+  ['Secure Storage', 'data-storage-sqlite'],
+  ['Auth Connect', 'social-login'],
+]
+---
+
+{scene === 'ionic' ? (
+  <div class="migration">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="#6ba6ff">
+        <path d={stackMark('Ionic').path} />
+      </svg>
+      Ionic Enterprise
+    </div>
+    {rows.map(([from, to]) => (
+      <div class="pair">
+        <span>{from}</span>
+        <b>→</b>
+        <code>{to}</code>
+      </div>
+    ))}
+    <div class="brand target">
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+      Capgo plugins
+    </div>
+  </div>
+) : (
+  <div class="security">
+    <svg viewBox="0 0 500 390" fill="none">
+      <defs>
+        <linearGradient id="glass-shield" x2=".8" y2="1">
+          <stop stop-color="#66ecff" />
+          <stop offset=".45" stop-color="#256deb" />
+          <stop offset="1" stop-color="#0b225a" />
+        </linearGradient>
+        <linearGradient id="rim" x2=".7" y2="1">
+          <stop stop-color="white" />
+          <stop offset=".5" stop-color="#68ecff" />
+          <stop offset="1" stop-color="#377eff" />
+        </linearGradient>
+        <path id="shield-shape" d="M250 48Q305 88 365 90V168Q365 266 250 323Q135 266 135 168V90Q195 88 250 48Z" />
+      </defs>
+      {[186, 161, 136].map((r, i) => (
+        <circle cx="250" cy="188" r={r} stroke="#60d9ff" stroke-opacity=".28" stroke-dasharray={i === 1 ? '2 8' : 'none'} />
+      ))}
+      <use href="#shield-shape" fill="#122659" stroke="#2267cd" stroke-width="5" y="12" />
+      <use href="#shield-shape" fill="url(#glass-shield)" stroke="url(#rim)" stroke-width="3" />
+      <path d="M250 50V321Q136 264 136 168V91Q194 89 250 50" fill="#fff" opacity=".13" />
+      <g transform="translate(192 123) scale(4.8)" fill="white">
+        <path d={stackMark('Capacitor').path} />
+      </g>
+      <circle cx="337" cy="260" r="44" fill="#0c253a" stroke="#68f7dc" stroke-width="2" />
+      <path d="m316 261 14 14 28-31" stroke="#70ffda" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <div class="package">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        {productIconPaths.cube.map((d) => (
+          <path d={d} />
+        ))}
+      </svg>
+      @capacitor-plus/core
+    </div>
+  </div>
+)}
+<style>
+  .security {
+    position: relative;
+  }
+  .security > svg {
+    width: 100%;
+    display: block;
+    filter: drop-shadow(0 1cqw 5cqw #137ffc40);
+  }
+  .package,
+  .pair,
+  .brand {
+    display: flex;
+    align-items: center;
+  }
+  .package {
+    white-space: nowrap;
+    width: max-content;
+    position: absolute;
+    bottom: 2%;
+    left: 50%;
+    translate: -50% 0;
+    font: 3cqw monospace;
+    gap: 2cqw;
+    padding: 2cqw 4cqw;
+    border-radius: 5cqw;
+    background: #051b37;
+    border: 1px solid #65e5ff55;
+    color: #a6f2ff;
+  }
+  .package svg {
+    width: 4cqw;
+  }
+  .migration {
+    position: relative;
+    display: grid;
+    gap: 2cqw;
+    padding: 3cqw 0;
+    color: white;
+  }
+  .brand {
+    font: 650 3.2cqw system-ui;
+    gap: 2cqw;
+    margin: 1cqw 2cqw;
+  }
+  .brand svg,
+  .brand img {
+    width: 5cqw;
+    height: 5cqw;
+  }
+  .target {
+    justify-self: end;
+  }
+  .pair {
+    position: relative;
+    justify-content: space-between;
+    font-size: 3cqw;
+    background: linear-gradient(105deg, #192745 39%, #0d1f37 46%, #103535);
+    padding: 4cqw 3cqw;
+    border-radius: 2cqw;
+    border: 1px solid #ffffff25;
+    box-shadow: 0 2cqw 4cqw #0002;
+  }
+  .pair b {
+    position: absolute;
+    left: 40%;
+    font-size: 4cqw;
+    color: #80deff;
+  }
+  .pair code {
+    font: 2.85cqw monospace;
+    color: #85f8d2;
+    background: none;
+    padding: 0;
+  }
+</style>

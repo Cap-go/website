@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { __translationWorkerTest } from '../translation-worker/src/index'
+import worker, { __translationWorkerTest } from '../translation-worker/src/index'
 import {
   invalidateIsolateTranslationReadiness,
   isReadyTranslation,
@@ -449,4 +449,47 @@ test('readyLocalesForSitemapListing treats malformed manifest JSON as English-on
     delete: async () => {},
   }
   await expect(readyLocalesForSitemapListing(store, url)).resolves.toEqual(['en'])
+})
+
+test('the localized agent directory redirect is reversible and old MCP translations fall back to English', async () => {
+  const request = new Request('https://capgo.app/fr/agents/?ref=guide')
+  const env = {
+    WEB: {
+      fetch: async (probe: Request) => {
+        expect(probe.method).toBe('HEAD')
+        expect(new URL(probe.url).pathname).toBe('/agents/')
+        return new Response(null, { headers: { 'X-Capgo-Agent-Directory': 'mcp' } })
+      },
+    },
+  } as Parameters<typeof worker.fetch>[1]
+  const redirect = await worker.fetch(request, env)
+  expect(redirect.status).toBe(301)
+  expect(redirect.headers.get('Location')).toBe('/fr/mcp/?ref=guide')
+  expect(redirect.headers.get('Cache-Control')).toContain('no-store')
+
+  const destination = new URL(redirect.headers.get('Location')!, request.url)
+  for (const state of ['HIT', 'STALE'] as const) {
+    for (const isHead of [false, true]) {
+      const cached = new Response('<a href="/fr/agents/">Agents</a>', { headers: { 'Content-Type': 'text/html' } })
+      const response = await __translationWorkerTest.serveTranslatedCachedPage(env, destination, 'fr', cached, state, isHead)
+      expect(response.status).toBe(302)
+      expect(response.headers.get('Location')).toBe('/mcp/?ref=guide')
+      expect(response.headers.get('Cache-Control')).toContain('no-store')
+      expect(response.body).toBeNull()
+    }
+  }
+  const updated = new Response('<section id="agents"></section>', { headers: { 'Content-Type': 'text/html' } })
+  const head = await __translationWorkerTest.serveTranslatedCachedPage(env, destination, 'fr', updated, 'HIT', true)
+  expect(head.status).toBe(200)
+  expect(head.body).toBeNull()
+})
+
+test('localized directory waits for the web deployment and survives a web rollback', async () => {
+  const env = { WEB: { fetch: async () => new Response(null) } } as unknown as Parameters<typeof worker.fetch>[1]
+  for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request('https://capgo.app/de/agents/?ref=guide', { method }), env)
+    expect(response.status).toBe(302)
+    expect(response.headers.get('Location')).toBe('/agents/?ref=guide')
+    expect(response.headers.get('Cache-Control')).toContain('no-store')
+  }
 })

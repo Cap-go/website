@@ -1,12 +1,15 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
+import AgentDirectory from '@/components/mcp/AgentDirectory.astro'
+import { agents } from '@/data/agents'
 import McpConnect from '@/components/mcp/McpConnect.astro'
 import McpFeatureAtlas from '@/components/mcp/McpFeatureAtlas.astro'
 import McpServerChoice from '@/components/mcp/McpServerChoice.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
-import { createFAQPageLdJson, createLdJsonGraph, createServiceLdJson, createSoftwareApplicationLdJson } from '@/lib/ldJson'
+import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createServiceLdJson, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { HOSTED_MCP_URL } from '../../../shared/agentDiscovery'
 
@@ -87,6 +90,18 @@ const faqLdJson = createFAQPageLdJson(Astro.locals.runtimeConfig.public, {
   questions: faqs,
 })
 
+const config = Astro.locals.runtimeConfig.public
+const agentList = createItemListLdJson(config, {
+  url: Astro.url.href,
+  name: m.agents_hub_grid_title({}, { locale }),
+  items: agents.map((agent) => ({
+    name: m.agents_page_related_agent({ agent: agent.name }, { locale }),
+    url: new URL(getRelativeLocaleUrl(locale, `agents/${agent.slug}`), config.baseUrl).href,
+    image: agent.logo ? `${config.baseUrl}${agent.logo}` : undefined,
+    description: agent.summary,
+  })),
+})
+
 const content = {
   title,
   description,
@@ -94,7 +109,7 @@ const content = {
   image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png`,
   ldJSON: createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
     includeOrganization: true,
-    additionalEntities: [softwareLdJson, faqLdJson],
+    additionalEntities: [softwareLdJson, faqLdJson, agentList],
   }),
 }
 
@@ -103,6 +118,7 @@ const cliUrl = getRelativeLocaleUrl(locale, 'capgo-cli')
 const heroMeta = ['Available in OpenAI · More marketplaces soon', 'OAuth 2.1 + refresh tokens', 'Full Capgo Skills included']
 
 const relatedLinks = [
+  { label: 'Explore MCP tools', href: '#capabilities' },
   { label: m.mcp_page_links_hosted({}, { locale }), href: hostedMcpDocsUrl },
   { label: 'Phone install from chat', href: getRelativeLocaleUrl(locale, 'phone-install') },
   { label: 'Cloud terminal', href: getRelativeLocaleUrl(locale, 'cloud-terminal') },
@@ -110,7 +126,7 @@ const relatedLinks = [
   { label: m.mcp_page_links_manifest({}, { locale }), href: '/.well-known/mcp.json' },
   { label: m.mcp_page_links_docs({}, { locale }), href: getRelativeLocaleUrl(locale, 'docs/cli/reference/mcp') },
   { label: m.mcp_page_links_skills({}, { locale }), href: getRelativeLocaleUrl(locale, 'skills') },
-  { label: m.mcp_page_links_agents({}, { locale }), href: getRelativeLocaleUrl(locale, 'agents') },
+  { label: m.mcp_page_links_agents({}, { locale }), href: '#agents' },
   { label: m.nav_capgo_cli({}, { locale }), href: cliUrl },
   { label: m.best_ai_tools_capacitor_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/ai-tools-for-capacitor') },
   { label: m.mcp_page_links_openapi({}, { locale }), href: '/openapi.json' },
@@ -122,34 +138,25 @@ const relatedLinks = [
   <div class="cli mcp bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Capgo MCP
-        </div>
-        <h1 class="hero-banner" aria-label={m.mcp_page_hero_title({}, { locale })}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{m.mcp_page_hero_title({}, { locale })}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">{m.mcp_page_hero_subtitle({}, { locale })}</p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={hostedMcpDocsUrl}>
-              Hosted MCP setup
-            </a>
-            <a class="btn btn-lg btn-ghost" href="#capabilities">
-              See the tools
-            </a>
+        <ProductHero scene="mcp" label="Capgo MCP" headline={m.mcp_page_hero_title({}, { locale })} lead={m.mcp_page_hero_subtitle({}, { locale })}>
+          <div id="agents-hub-hero-signup" class="hero-ctas scroll-mt-24">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={hostedMcpDocsUrl}>
+                Hosted MCP setup
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#agents">
+                Find your agent
+              </a>
+            </div>
+            <p class="hero-cta-note">
+              Commands for a laptop or CI stay on the
+              <a class="text-link" href={cliUrl}>
+                Capgo CLI
+              </a>
+              page.
+            </p>
           </div>
-          <p class="hero-cta-note">
-            Commands for a laptop or CI stay on the
-            <a class="text-link" href={cliUrl}>
-              Capgo CLI
-            </a>
-            page.
-          </p>
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
@@ -160,7 +167,9 @@ const relatedLinks = [
         </div>
       </div>
     </section>
-
+  </div>
+  <AgentDirectory />
+  <div class="cli mcp bg-ad">
     <McpServerChoice />
   </div>
 
@@ -228,12 +237,12 @@ const relatedLinks = [
     <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
       <div>
         <p class="font-mono text-sm font-semibold tracking-wide text-emerald-300 uppercase">Start</p>
-        <h2 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+        <h2 id="hub-cta-title" class="mt-3 max-w-3xl scroll-mt-24 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
           Connect the hosted server, then add the local one if the agent must touch the repo.
         </h2>
         <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300">{m.mcp_page_cli_onboarding({}, { locale })}</p>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+      <div id="agents-hub-closing-signup" class="flex scroll-mt-24 flex-col gap-3 sm:flex-row lg:flex-col">
         <a
           id="mcp-agent-onboarding-cta"
           href={getRelativeLocaleUrl(locale, 'register')}
