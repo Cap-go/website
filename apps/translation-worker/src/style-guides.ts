@@ -11,7 +11,7 @@ const GENERIC_STYLE_GUIDE = [
   'upload and download are different actions: never translate upload with the local word for download.',
   'Write strictly in the target language script (plus kept English developer terms and proper names): never slip Chinese characters into Korean, Indonesian, or European languages, and never slip Korean Hangul or Japanese kana into other languages.',
   'Copy every __CAPGO_KEEP_N__ placeholder verbatim with its exact double underscores; never strip underscores, shorten, or invent tokens like __CAPGO__ or CAPGO_KEEP_0.',
-  'Capgo paid subscriptions are non-refundable except where required by law; certain refund requests may be considered case-by-case at Capgo\'s sole discretion (see /return/). Never translate trial or pricing copy as a money-back guarantee, refund guarantee, satisfaction guarantee, Garansi uang kembali, or Geld-zurück-Garantie. For a card-required trial, the customer pays $0 when adding a card, gets at least 14 full days free, and the chosen plan starts automatically on the scheduled billing date unless canceled beforehand.',
+  'Capgo paid subscriptions are non-refundable except where required by law; certain refund requests may be considered case-by-case at Capgo\'s sole discretion (see /return/). Never translate trial or pricing copy as a money-back guarantee, refund guarantee, satisfaction guarantee, Garansi uang kembali, or Geld-zurück-Garantie. For a card-required trial, the customer pays $0 when adding a card, gets at least 14 full days free, and the chosen plan starts automatically on the scheduled start date shown in Billing unless canceled beforehand.',
 ].join('\n')
 
 const FRENCH_STYLE_GUIDE = `French (France) style guide:
