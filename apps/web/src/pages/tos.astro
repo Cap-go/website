@@ -39,11 +39,6 @@ const domain = config.public.baseUrl
       </li>
       <li>
         <p>
-          {m.tos_definition_application_store({}, { locale: Astro.locals.locale })}
-        </p>
-      </li>
-      <li>
-        <p>
           {m.tos_definition_affiliate({}, { locale: Astro.locals.locale })}
         </p>
       </li>
@@ -75,11 +70,6 @@ const domain = config.public.baseUrl
       <li>
         <p>
           {m.tos_definition_free_trial({}, { locale: Astro.locals.locale })}
-        </p>
-      </li>
-      <li>
-        <p>
-          {m.tos_definition_in_app_purchase({}, { locale: Astro.locals.locale })}
         </p>
       </li>
       <li>
@@ -122,6 +112,7 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_acknowledgment_text_5({}, { locale: Astro.locals.locale })}
     </p>
+    <p>{m.tos_acknowledgment_text_6({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.tos_subscriptions_title({}, { locale: Astro.locals.locale })}</h2>
     <h3>{m.tos_subscriptions_period_subtitle({}, { locale: Astro.locals.locale })}</h3>
     <p>
@@ -134,18 +125,12 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_subscriptions_cancellations_text_1({}, { locale: Astro.locals.locale })}
     </p>
-    <p>
-      {m.tos_subscriptions_cancellations_text_2({}, { locale: Astro.locals.locale })}
-    </p>
     <h3>{m.tos_subscriptions_billing_subtitle({}, { locale: Astro.locals.locale })}</h3>
     <p>
       {m.tos_subscriptions_billing_text_1({}, { locale: Astro.locals.locale })}
     </p>
     <p>
       {m.tos_subscriptions_billing_text_2({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.tos_subscriptions_billing_text_3({}, { locale: Astro.locals.locale })}
     </p>
     <h3>{m.tos_subscriptions_fee_changes_subtitle({}, { locale: Astro.locals.locale })}</h3>
     <p>
@@ -164,9 +149,6 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_subscriptions_refunds_text_2({}, { locale: Astro.locals.locale })}
     </p>
-    <p>
-      {m.tos_subscriptions_refunds_text_3({}, { locale: Astro.locals.locale })}
-    </p>
     <h3>{m.tos_subscriptions_free_trial_subtitle({}, { locale: Astro.locals.locale })}</h3>
     <p>
       {m.tos_subscriptions_free_trial_text_1({}, { locale: Astro.locals.locale })}
@@ -180,23 +162,6 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_subscriptions_free_trial_text_4({}, { locale: Astro.locals.locale })}
     </p>
-    <h2>{m.tos_in_app_purchases_title({}, { locale: Astro.locals.locale })}</h2>
-    <p>
-      {m.tos_in_app_purchases_text_1({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.tos_in_app_purchases_text_2({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.tos_in_app_purchases_text_3({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.tos_in_app_purchases_text_4({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>
-      {m.tos_in_app_purchases_text_5({}, { locale: Astro.locals.locale })}
-    </p>
-    <p>{m.tos_in_app_purchases_text_6({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.tos_right_to_refuse_or_terminate_service_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.tos_right_to_refuse_or_terminate_service_text_1({}, { locale: Astro.locals.locale })}</p>
     <p>{m.tos_right_to_refuse_or_terminate_service_text_2({}, { locale: Astro.locals.locale })}</p>
@@ -216,6 +181,9 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_user_accounts_text_4({}, { locale: Astro.locals.locale })}
     </p>
+    <h2>{m.tos_your_content_title({}, { locale: Astro.locals.locale })}</h2>
+    <p>{m.tos_your_content_text_1({}, { locale: Astro.locals.locale })}</p>
+    <p>{m.tos_your_content_text_2({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.tos_intellectual_property_title({}, { locale: Astro.locals.locale })}</h2>
     <p>
       {m.tos_intellectual_property_text_1({}, { locale: Astro.locals.locale })}
@@ -226,6 +194,9 @@ const domain = config.public.baseUrl
     <p>
       {m.tos_intellectual_property_text_3({}, { locale: Astro.locals.locale })}
     </p>
+    <h2>{m.tos_customer_references_title({}, { locale: Astro.locals.locale })}</h2>
+    <p>{m.tos_customer_references_text_1({}, { locale: Astro.locals.locale })}</p>
+    <p>{m.tos_customer_references_text_2({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.tos_your_feedback_title({}, { locale: Astro.locals.locale })}</h2>
     <p>
       {m.tos_your_feedback_text({}, { locale: Astro.locals.locale })}
