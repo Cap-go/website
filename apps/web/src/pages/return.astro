@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
+import { getRelativeLocaleUrl } from '@/services/links'
 
 const title = [Astro.locals.runtimeConfig.public.brand, m.return_policy({}, { locale: Astro.locals.locale })].join(' | ')
 const description = m.read_our_return_policy({}, { locale: Astro.locals.locale })
@@ -9,7 +10,7 @@ const content = { title, description }
 ---
 
 <Layout content={content}>
-  <div class="prose-sm prose prose-invert m-auto py-8">
+  <div class="prose-sm prose prose-invert m-auto px-4 sm:px-6 lg:px-0 py-8">
     <h1>{m.return_policy_title({}, { locale: Astro.locals.locale })}</h1>
     <p>{m.refund_policy_intro({}, { locale: Astro.locals.locale })}</p>
 
@@ -24,8 +25,9 @@ const content = { title, description }
 
     <h2>{m.refund_policy_refunds_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.do_you_offer_refunds_answer({}, { locale: Astro.locals.locale })}</p>
+    <p>{m.refund_policy_credits({}, { locale: Astro.locals.locale })}</p>
     <p>
-      {m.refund_policy_tos_note({}, { locale: Astro.locals.locale })} <a href="/tos/">{m.terms({}, { locale: Astro.locals.locale })}</a>.
+      {m.refund_policy_tos_note({}, { locale: Astro.locals.locale })} <a href={getRelativeLocaleUrl(Astro.locals.locale, 'tos')}>{m.terms({}, { locale: Astro.locals.locale })}</a>.
     </p>
 
     <h2>{m.contact_us({}, { locale: Astro.locals.locale })}</h2>
