@@ -221,6 +221,7 @@ REPO_URL="https://github.com/you/your-repo.git"
 STORE_BUILD_COMMIT="paste-store-build-commit-from-step-5"
 API_URL="https://api.yourdomain.com"
 NATIVE_VERSION="1.0.0"
+BASELINE_BUNDLE_VERSION="$NATIVE_VERSION"
 WEB_DIR="dist"
 MOBILE_BUILD="npm run build"
 export NEXT_PUBLIC_API_URL="$API_URL"
@@ -235,10 +236,10 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 npm ci || exit 1
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
+npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$BASELINE_BUNDLE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
 '
 
-# Baseline: set NATIVE_VERSION to the store binary semver users installed. --bundle sets the OTA bundle version (must be >= native); --min-update-version only gates download. Do not use --auto-bump here; it can pick a version below NATIVE_VERSION. Capgo cannot reuse a bundle version name: if upload fails, bump NATIVE_VERSION before you retry. Later OTA blocks use --auto-bump above this baseline.
+# Baseline: NATIVE_VERSION is the installed native semver (do not change on retry). Set BASELINE_BUNDLE_VERSION="$NATIVE_VERSION" for the first attempt. --min-update-version must stay "$NATIVE_VERSION" ([version targeting](/docs/live-updates/version-targeting/)). --bundle must be semver >= NATIVE_VERSION. Capgo cannot reuse a bundle name: if the version exists, pick a new unused --bundle only (for example 1.0.1, or "$NATIVE_VERSION-baseline.1") and keep --min-update-version "$NATIVE_VERSION". Do not use --auto-bump on baseline. Later OTA blocks use --auto-bump above this baseline.
 
 # Each later OTA update. Skip until the baseline blocks above succeeded.
 # Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3. Step 3 pull and step 4 checkout use the same <deployment-branch>.

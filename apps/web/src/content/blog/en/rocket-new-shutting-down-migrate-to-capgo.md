@@ -79,7 +79,7 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 3. Add the real keys you collected in Step 1 as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/), using the variable names from your environment template. The template values are placeholders. Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
 5. Point your custom domain at Cloudflare and test it before December 31. If the app uses Supabase Auth, change the **Site URL** and the allowed **Redirect URLs** in Supabase to the new hostname ([Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)), then test sign-in and the email confirmation redirect.
-6. Before your last GitHub sync or zip download from Rocket.new, stop new end-user writes on the app still served from Rocket (maintenance mode, disable sign-ups, or equivalent), then take that final export so live data does not change during the download.
+6. Before your last GitHub sync or zip download from Rocket.new, stop new end-user writes on the published app still served from Rocket (maintenance or read-only mode). If you cannot stop writes, wait until Rocket hosting ends on **December 31, 2026**, then export.
 
 The mobile app needs the API at a full URL (for example `https://api.yourapp.com`). Next.js API routes do not run inside a Capacitor app, so keep them in the Cloudflare deployment and call them from the app. Capacitor sends its WebView origin on API requests. Allow `capacitor://localhost` on iOS and `https://localhost` on Android in CORS, plus your public web origin if needed, and handle OPTIONS preflight for those origins. If your web app signs users in with cookies, calling the API at its full URL makes those requests cross-origin, and `fetch` does not send cookies on cross-origin requests by default. Where cookies still work in the browser, send them with `credentials: 'include'`, set the session cookie to `SameSite=None; Secure`, and return `Access-Control-Allow-Credentials: true` with the exact app origin, since credentialed CORS cannot use `*`. For the Capacitor app, especially on iOS, WKWebView often blocks cross-site session cookies even with those settings; sign in with a token the app stores and sends in the `Authorization` header instead, as in our [Better Auth in Capacitor](/blog/how-to-use-better-auth-in-capacitor-apps/) guide. If you keep cookie auth for the API after moving to `SameSite=None`, add CSRF protection on state-changing routes (including cookie-authenticated form POSTs). CORS origin checks alone do not stop a hostile site from submitting those requests with the user's cookie.
 
@@ -209,6 +209,7 @@ REPO_URL="https://github.com/you/your-repo.git"
 STORE_BUILD_COMMIT="paste-store-build-commit-from-step-5"
 API_URL="https://api.yourdomain.com"
 NATIVE_VERSION="1.0.0"
+BASELINE_BUNDLE_VERSION="$NATIVE_VERSION"
 WEB_DIR="out"
 MOBILE_BUILD="npm run build:mobile"
 export NEXT_PUBLIC_API_URL="$API_URL"
@@ -223,10 +224,10 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 npm ci || exit 1
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
-npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$NATIVE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
+npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --channel production --bundle "$BASELINE_BUNDLE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
 '
 
-# Baseline: set NATIVE_VERSION to the store binary semver users installed. --bundle sets the OTA bundle version (must be >= native); --min-update-version only gates download. Do not use --auto-bump here; it can pick a version below NATIVE_VERSION. Capgo cannot reuse a bundle version name: if upload fails, bump NATIVE_VERSION before you retry. Later OTA blocks use --auto-bump above this baseline.
+# Baseline: NATIVE_VERSION is the installed native semver (do not change on retry). Set BASELINE_BUNDLE_VERSION="$NATIVE_VERSION" for the first attempt. --min-update-version must stay "$NATIVE_VERSION" ([version targeting](/docs/live-updates/version-targeting/)). --bundle must be semver >= NATIVE_VERSION. Capgo cannot reuse a bundle name: if the version exists, pick a new unused --bundle only (for example 1.0.1, or "$NATIVE_VERSION-baseline.1") and keep --min-update-version "$NATIVE_VERSION". Do not use --auto-bump on baseline. Later OTA blocks use --auto-bump above this baseline.
 
 # Each later OTA update. Skip until the baseline blocks above succeeded.
 # Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3. Step 3 pull and step 4 checkout use the same <deployment-branch>.
