@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Individual to LLC account conversion left agreements pending and blocked TestFlight">
+  <title>Individual to LLC account conversion left agreements pending and blocked TestFlight</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="44" width="88" height="72" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="2"/>
+  <text x="36" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6" font-weight="700">individual</text>
+  <circle cx="68" cy="92" r="14" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <circle cx="68" cy="92" r="5" fill="#44BCFF" opacity="0.45"/>
+  <path d="M124 80 H152" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <path d="M144 72 L152 80 L144 88" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+  <rect x="156" y="44" width="88" height="72" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="168" y="64" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="700">LLC</text>
+  <rect x="168" y="72" width="64" height="36" rx="6" fill="#1F2937" stroke="#374151" stroke-width="1"/>
+  <text x="176" y="88" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">Pending</text>
+  <text x="176" y="100" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4">new legal entity</text>
+  <rect x="24" y="128" width="272" height="44" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="36" y="146" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">agreements unsigned</text>
+  <rect x="36" y="152" width="72" height="14" rx="7" fill="#374151"/>
+  <text x="44" y="162" fill="#D1D5DB" font-family="system-ui,sans-serif" font-size="5">TestFlight blocked</text>
+  <rect x="116" y="152" width="72" height="14" rx="7" fill="#374151"/>
+  <text x="124" y="162" fill="#D1D5DB" font-family="system-ui,sans-serif" font-size="5">submit blocked</text>
+  <rect x="196" y="152" width="88" height="14" rx="7" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="204" y="162" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">support ~6d gap</text>
+</svg>
