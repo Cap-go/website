@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE,
-  FORBIDDEN_REFUND_GUARANTEE_EN,
-} from './forbidden-refund-guarantee-patterns.js'
+import { translatedTextAdvertisesRefundGuaranteeMarketing } from './forbidden-refund-guarantee-patterns.js'
 
 const PRICING_LOCALES = ['en', 'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh']
 
@@ -14,13 +11,6 @@ function builtPricingDistPath(locale) {
   return join(distRoot, locale, 'pricing', 'index.html')
 }
 
-function forbiddenPatternForLocale(locale) {
-  if (locale === 'en') return FORBIDDEN_REFUND_GUARANTEE_EN
-  const pattern = FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE[locale]
-  if (!pattern) throw new Error(`Missing forbidden refund-guarantee pattern for locale: ${locale}`)
-  return pattern
-}
-
 test('built pricing HTML never advertises a refund or money-back guarantee in any locale', () => {
   for (const locale of PRICING_LOCALES) {
     const distPath = builtPricingDistPath(locale)
@@ -28,11 +18,16 @@ test('built pricing HTML never advertises a refund or money-back guarantee in an
       throw new Error(`Missing ${distPath}. Run "bun run build:web" before this test.`)
     }
     const html = readFileSync(distPath, 'utf8')
-    const pattern = forbiddenPatternForLocale(locale)
-    expect(html, `${locale} pricing (${distPath})`).not.toMatch(pattern)
+    expect(
+      translatedTextAdvertisesRefundGuaranteeMarketing(html, locale),
+      `${locale} pricing (${distPath})`,
+    ).toBe(false)
     // Catch English guarantee phrases left untranslated in localized HTML.
     if (locale !== 'en') {
-      expect(html, `${locale} pricing must not leak English guarantee marketing`).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_EN)
+      expect(
+        translatedTextAdvertisesRefundGuaranteeMarketing(html, 'en'),
+        `${locale} pricing must not leak English guarantee marketing`,
+      ).toBe(false)
     }
   }
 })
@@ -43,5 +38,8 @@ test('built English native-build HTML never advertises a refund or money-back gu
     throw new Error(`Missing ${distPath}. Run "bun run build:web" before this test.`)
   }
   const html = readFileSync(distPath, 'utf8')
-  expect(html, `en native-build (${distPath})`).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_EN)
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing(html, 'en'),
+    `en native-build (${distPath})`,
+  ).toBe(false)
 })

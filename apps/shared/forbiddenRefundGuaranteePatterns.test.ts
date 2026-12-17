@@ -34,3 +34,16 @@ test('Japanese denials after the guarantee phrase are not treated as marketing',
 test('Japanese guarantee marketing still matches', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('14日間の返金保証付きトライアル。', 'ja')).toBe(true)
 })
+
+test('English direct denial of money-back guarantee is not treated as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('No money-back guarantee.', 'en')).toBe(false)
+})
+
+test('Unrelated Spanish denial does not excuse a later guarantee claim', () => {
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing(
+      'No ofrecemos devoluciones por cambio de opinión. Prueba con garantía de devolución de 14 días.',
+      'es',
+    ),
+  ).toBe(true)
+})
