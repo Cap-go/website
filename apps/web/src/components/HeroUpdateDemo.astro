@@ -94,8 +94,19 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         const tiles = document.querySelectorAll('.home-strip ul:not([aria-hidden]) [data-preview]:not([aria-hidden])')
         const tile = tiles[Math.floor(Math.random() * tiles.length)]
         const slug = tile?.dataset.preview || 'snowqueen'
+        // Same initial badge as the logo strip when the header logo fails to load.
+        const headerIcon = header.querySelector('img')
+        headerIcon.addEventListener('error', () => {
+          if (headerIcon.src.startsWith('data:')) return
+          const initial = Array.from(header.querySelector('span').textContent.trim())[0]?.toUpperCase() ?? ''
+          if (!initial) return
+          const safe = initial.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2b2e36"/><text x="18" y="18" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#fff">${safe}</text></svg>`
+          headerIcon.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
+        })
         if (tile) {
-          header.querySelector('img').src = tile.querySelector('img').src
+          const icon = tile.dataset.appIcon || tile.querySelector('img')?.src || ''
+          if (icon) headerIcon.src = icon
           header.querySelector('span').textContent = tile.dataset.appName
         }
         for (const n of [1, 2]) {
@@ -174,7 +185,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         return image
       })
       try {
-        await Promise.all(images.map((image) => image.decode()))
+        // The screens must load; a failed icon falls back to the initial badge in the header.
+        await Promise.all(images.map((image, i) => (i < app.urls.length ? image.decode() : image.decode().catch(() => {}))))
       } catch {
         if (run !== revision) return
         if (playable) replay.removeAttribute('aria-disabled')
@@ -192,6 +204,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       play()
       if (!reduced.matches) screen.animate([closed, opened], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' })
     }
+    const tileIcon = (tile: HTMLElement) => tile.dataset.appIcon || tile.querySelector('img')?.src || ''
     const selectApp = (tile: HTMLElement) => {
       const slug = tile.dataset.preview!
       const app = tile.dataset.appName!
@@ -207,7 +220,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         window.scrollBy({ top, behavior: reduced.matches ? 'instant' : 'smooth' })
       }
       const urls = [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
-      void switchScreens({ name: app, icon: tile.querySelector('img')!.src, urls })
+      void switchScreens({ name: app, icon: tileIcon(tile), urls })
     }
     for (const tile of document.querySelectorAll<HTMLElement>('[data-preview]')) {
       const button = document.createElement('button')
