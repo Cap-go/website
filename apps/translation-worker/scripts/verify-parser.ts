@@ -1195,6 +1195,33 @@ try {
   assert((await repopulatedEdgeCopy?.clone().text())?.includes('Neue Fassung'), 'A fresh R2 copy did not replace the stale edge copy')
   assert(repopulatedEdgeCopy?.headers.get('Cache-Control') === 'public, max-age=21600', 'Edge copies must use the 6-hour edge cache TTL so warm POPs avoid redundant R2 reads')
 
+  // An old queue message must leave both copies of the standalone hub intact for rollback.
+  const hubUrl = new URL('https://capgo.app/de/agents/')
+  const hubKey = __translationWorkerTest.cacheKeyFor(hubUrl, 'de')
+  const hubStoreKey = await __translationWorkerTest.translationStoreKey('pages', hubUrl, 'de')
+  const hubBody = '<html lang="de"><body>Agenten</body></html>'
+  const hubRecord = JSON.stringify({
+    cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+    locale: 'de',
+    translatedAt: 1,
+    status: 200,
+    statusText: 'OK',
+    headers: [['content-type', 'text/html']],
+    bodyEncoding: 'text',
+    body: hubBody,
+  })
+  storedTranslations.set(hubStoreKey, hubRecord)
+  cacheEntries.set(hubKey.url, new Response(hubBody, { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': '1' } }))
+  __translationWorkerTest.seedSitemapPathsForTest(new Set(['/mcp/']))
+  try {
+    const job = { url: hubUrl.href, locale: 'de', cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION, reason: 'stale', sourceHash: 'changed' }
+    await worker.queue({ messages: [{ body: job as any }] }, blogEnv as any)
+    assert(storedTranslations.get(hubStoreKey) === hubRecord, 'Retired agent refresh overwrote the rollback translation in R2')
+    assert((await cacheEntries.get(hubKey.url)?.clone().text()) === hubBody, 'Retired agent refresh overwrote the edge translation')
+  } finally {
+    __translationWorkerTest.seedSitemapPathsForTest('all')
+  }
+
   // Even a recent edge hit may predate the MCP directory rollout.
   const mcpUrl = new URL('https://capgo.app/de/mcp/?ref=guide')
   const mcpKey = __translationWorkerTest.cacheKeyFor(mcpUrl, 'de')

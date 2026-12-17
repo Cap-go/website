@@ -5153,6 +5153,13 @@ async function processTranslationJob(job: TranslationJob, env: Env, attempt = 1)
   let completed = false
 
   try {
+    // Pre-migration jobs still target the retired hub. Its absence from the
+    // sitemap would persist an English redirect over the rollback translation.
+    if (resolveLegacyPathRedirect(stripLocalePrefix(requestUrl.pathname)) === '/mcp/') {
+      completed = true
+      return
+    }
+
     const cachedResponse = await caches.default.match(cacheKey)
     if (cachedResponse) {
       if (isTranslatedResponseFreshForJob(cachedResponse, job)) {
