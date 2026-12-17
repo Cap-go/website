@@ -32,13 +32,12 @@
       }
     }
     // A logo that fails to load (blocked, network error) shows the app's initial instead of the broken-image icon.
+    // The image stays an <img> with its alt, so size rules, accessibility and the preview tiles keep working.
     for (const img of template.content.querySelectorAll('img')) {
       img.addEventListener('error', () => {
-        const badge = document.createElement('span')
-        badge.className = `${img.className} flex items-center justify-center bg-white/10 text-sm font-semibold text-white`
-        badge.setAttribute('aria-hidden', 'true')
-        badge.textContent = img.alt.trim().charAt(0).toUpperCase()
-        img.replaceWith(badge)
+        const initial = (Array.from(img.alt.trim())[0] || '').toUpperCase().replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2b2e36"/><text x="18" y="18" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#fff">${initial}</text></svg>`
+        img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
       }, { once: true })
     }
     template.replaceWith(template.content)
