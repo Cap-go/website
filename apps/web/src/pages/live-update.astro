@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/lu-product.css'
 import ReleaseExplainers from '@/components/explainers/ReleaseExplainers.astro'
 import PricingTeaser from '@/components/PricingTeaser.astro'
@@ -267,22 +268,17 @@ const featureTiles = [
     <!-- HERO -->
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {m.live_update_hero_badge({}, { locale })}
-        </div>
-        <h1 class="hero-banner" aria-label={m.live_update_hero_headline({}, { locale })}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{m.live_update_hero_headline({}, { locale })}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">{m.live_update_hero_tagline({}, { locale })}</span>
-        </h1>
-        <p class="lead hero-lead">{m.live_update_hero_subtitle({}, { locale })}</p>
-        <div class="hero-ctas">
-          <SignupCta id="live-update-hero-signup-cta" />
-          <HeroProof class="mt-6" />
-        </div>
+        <ProductHero
+          scene="live-update"
+          label={m.live_update_hero_badge({}, { locale })}
+          headline={m.live_update_hero_headline({}, { locale })}
+          lead={m.live_update_hero_subtitle({}, { locale })}
+        >
+          <div class="hero-ctas">
+            <SignupCta align="start" id="live-update-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+          </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>

@@ -1,4 +1,5 @@
 ---
+import { CAPGO_MARK_PATH, CAPGO_MARK_TRANSFORM, CAPGO_MARK_VIEWBOX } from '@/config/capgoMark'
 import m from '@/copy/messages'
 import { productIconPaths } from '@/config/productIcons'
 import { stackMark } from '@/config/stackMarks'
@@ -6,7 +7,7 @@ import { getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 
-type Scene = 'teams' | 'industries' | 'workflows' | 'migrations'
+type Scene = 'teams' | 'industries' | 'workflows' | 'migrations' | 'ionic'
 
 interface Category {
   icon: string
@@ -16,6 +17,10 @@ interface Category {
   links: { href: string; name: string; tagline: string }[]
 }
 
+interface Props {
+  ionicLinks: Category['links']
+}
+const ionicMark = stackMark('Ionic')
 const categories: Category[] = [
   {
     icon: 'user-group',
@@ -80,12 +85,14 @@ const categories: Category[] = [
         name: m.solutions_cordova_to_capacitor_ai_short({}, { locale }),
         tagline: m.solnav_cordova_to_capacitor_ai({}, { locale }),
       },
-      {
-        href: 'solutions/ionic-enterprise-plugins',
-        name: m.solutions_ionic_plugins_short({}, { locale }),
-        tagline: m.solnav_ionic_plugins({}, { locale }),
-      },
     ],
+  },
+  {
+    icon: 'ionic',
+    scene: 'ionic',
+    name: 'Ionic',
+    tagline: m.solnav_ionic_tagline({}, { locale }),
+    links: Astro.props.ionicLinks,
   },
 ]
 
@@ -112,7 +119,6 @@ const sources = [
   { name: 'Cordova', mark: stackMark('Cordova') },
   { name: 'Web app', icon: 'globe' },
   { name: 'Lovable', icon: 'lovable' },
-  { name: 'Ionic plugins', mark: stackMark('Ionic') },
 ]
 ---
 
@@ -134,11 +140,17 @@ const sources = [
           class="smega-tab flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#44BCFF]"
         >
           <span class="smega-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-slate-300 ring-1 ring-white/10 transition-colors">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              {productIconPaths[category.icon].map((d) => (
-                <path d={d} />
-              ))}
-            </svg>
+            {category.scene === 'ionic' ? (
+              <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={ionicMark.path} />
+              </svg>
+            ) : (
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {productIconPaths[category.icon].map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+            )}
           </span>
           <span class="min-w-0">
             <span class="block text-[13px] leading-5 font-semibold text-white">{category.name}</span>
@@ -200,6 +212,23 @@ const sources = [
                   <span class="sm-lane-val">{value}</span>
                 </div>
               ))}
+            </div>
+          )}
+          {category.scene === 'ionic' && (
+            <div class="flex items-center gap-5 text-lg font-semibold text-white">
+              <span class="flex items-center gap-2">
+                <svg class="size-8" viewBox="0 0 24 24" fill={ionicMark.color}>
+                  <path d={ionicMark.path} />
+                </svg>
+                Ionic
+              </span>
+              <span class="sm-arrow">→</span>
+              <span class="flex items-center gap-2">
+                <svg class="size-8" viewBox={CAPGO_MARK_VIEWBOX} fill="currentColor">
+                  <path fill-rule="evenodd" transform={CAPGO_MARK_TRANSFORM} d={CAPGO_MARK_PATH} />
+                </svg>
+                Capgo
+              </span>
             </div>
           )}
           {category.scene === 'migrations' && (
@@ -504,7 +533,7 @@ const sources = [
     align-items: center;
     gap: 7px;
     opacity: 0;
-    animation: sm-cycle 6s ease infinite both;
+    animation: sm-cycle 4.5s ease infinite both;
     animation-delay: calc(var(--i) * 1.5s);
   }
   @keyframes sm-cycle {
@@ -513,11 +542,11 @@ const sources = [
       translate: 0 8px;
     }
     5%,
-    20% {
+    28% {
       opacity: 1;
       translate: 0 0;
     }
-    25%,
+    33.333%,
     100% {
       opacity: 0;
       translate: 16px 0;

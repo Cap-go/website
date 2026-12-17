@@ -1,0 +1,208 @@
+---
+import { stackMark } from '@/config/stackMarks'
+interface Props {
+  scene: 'native-build' | 'observe'
+}
+const { scene } = Astro.props
+const platforms = [
+  { name: 'iOS', ext: 'ipa' },
+  { name: 'Android', ext: 'aab' },
+]
+const trend =
+  'M0 128 L20 120 40 122 60 112 80 122 100 117 120 121 140 106 160 115 180 118 200 113 220 119 240 115 260 121 280 111 300 117 320 107 340 115 360 112 380 121 400 112 420 110 440 118 460 104 480 116 500 110 520 113 540 82 560 73 580 88 600 50 620 60 640 43 660 52 680 22 700 46 720 38 740 64 760 55 780 62 800 95 820 90 840 119 860 110 880 118 900 112 920 117 940 110 960 119 980 110 1000 114'
+---
+
+{scene === 'native-build' ? (
+  <div class="builds">
+    <div class="run">
+      <b>Release build</b>
+      <span>⑂ main &nbsp; / &nbsp; #128</span>
+    </div>
+    {platforms.map(({ name, ext }, i) => (
+      <div class="job">
+        <svg viewBox="0 0 24 24" fill={i ? '#86efac' : 'white'}>
+          <path d={stackMark(name).path} />
+        </svg>
+        <div>
+          <b>{name}</b>
+          <small>Signed · app.{ext}</small>
+        </div>
+        <div class="steps">
+          {['Build', 'Sign', 'Export'].map((step, n) => (
+            <span style={`--delay:${(n + i) * 0.22}s`}>{step}</span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
+  <div class="monitor">
+    <div class="legend">
+      <b>Native issues</b>
+      <span>Example release history</span>
+    </div>
+    <div class="graph">
+      <svg viewBox="0 0 1000 150" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="spike" x1="0" x2="1" y1="0" y2="0">
+            <stop offset=".50" stop-color="#59e6ca" />
+            <stop offset=".56" stop-color="#ff907a" />
+            <stop offset=".78" stop-color="#ff907a" />
+            <stop offset=".84" stop-color="#59e6ca" />
+          </linearGradient>
+        </defs>
+        <path d={trend + ' V150 H0Z'} fill="url(#spike)" opacity=".12" />
+        <path d={trend} stroke="url(#spike)" stroke-width="2.5" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke" />
+      </svg>
+      <span class="marker">v2.6.0</span>
+      <span class="marker fix">v2.6.1</span>
+      <i></i>
+    </div>
+    <div class="times">
+      {['09:00', '10:00', '11:00', '12:00', '13:00'].map((t) => (
+        <span>{t}</span>
+      ))}
+    </div>
+  </div>
+)}
+<style>
+  .builds {
+    padding: 4cqw 4cqw 0;
+    font: 500 2.8cqw/1.5 system-ui;
+    color: #fff;
+  }
+  .run,
+  .job,
+  .steps,
+  .legend,
+  .times {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .run {
+    padding-bottom: 2cqw;
+  }
+  .run b {
+    font-size: 3.7cqw;
+  }
+  .run span,
+  .job small,
+  .steps,
+  .times,
+  .legend span {
+    font-family: ui-monospace, monospace;
+    color: #b1c7df;
+  }
+  .job {
+    padding: 4.5cqw 0;
+    border-top: 1px solid #ffffff20;
+    gap: 2.7cqw;
+  }
+  .job svg {
+    width: 7cqw;
+  }
+  .job b {
+    font-size: 3.6cqw;
+  }
+  .job small {
+    display: block;
+    font-size: 2.45cqw;
+  }
+  .steps {
+    gap: 1cqw;
+    margin-left: auto;
+    font-size: 2.25cqw;
+  }
+  .steps span {
+    text-align: center;
+    width: 13cqw;
+  }
+  .steps span:before {
+    content: '';
+    display: block;
+    height: 1.4cqw;
+    background: linear-gradient(90deg, #35bbff, #85e6ff);
+    border-radius: 1cqw;
+    margin-bottom: 1.3cqw;
+    transform-origin: left;
+  }
+  .steps span:last-child:before {
+    background: #59edc1;
+  }
+  .monitor {
+    font: 500 clamp(12px, 1.3cqw, 16px)/1.4 system-ui;
+  }
+  .legend span,
+  .times {
+    font-size: 0.85em;
+  }
+  .graph {
+    position: relative;
+    margin: 1.5rem 0 0.65rem;
+    background:
+      linear-gradient(#abc8ff1a 1px, transparent 1px) 0 0/100% 25%,
+      linear-gradient(90deg, #abc8ff12 1px, transparent 1px) 0 0/5% 100%;
+    height: clamp(145px, 16cqw, 210px);
+    border-bottom: 1px solid #ffffff22;
+  }
+  .graph svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .marker {
+    position: absolute;
+    left: 52%;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed #ff997e;
+    color: #ffb19b;
+    padding: 0 0.45rem;
+    font: 600 1em monospace;
+  }
+  .fix {
+    left: 80%;
+    color: #70edda;
+    border-color: currentColor;
+  }
+  .graph i {
+    position: absolute;
+    top: 14.66%;
+    left: 68%;
+    translate: -50% -50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff997e;
+    box-shadow:
+      0 0 0 6px #ff907a30,
+      0 0 25px #ff704d;
+  }
+  @media (max-width: 550px) {
+    .marker {
+      padding-left: 0;
+      top: -0.4rem;
+      transform: translateX(-100%);
+      border-left: none;
+      border-right: 1px dashed currentColor;
+      padding-right: 0.3rem;
+    }
+    .fix {
+      transform: none;
+      border-right: none;
+      border-left: 1px dashed currentColor;
+      padding-left: 0.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .steps span:before {
+      animation: finish 0.45s var(--delay) ease backwards;
+    }
+  }
+  @keyframes finish {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>
