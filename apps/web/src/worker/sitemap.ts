@@ -55,6 +55,22 @@ async function buildExpandedSitemapXml(
   return renderSitemapUrlsetXml(origin, expanded)
 }
 
+let sitemapEdgeCacheWriteChain: Promise<void> = Promise.resolve()
+
+function chainSitemapEdgeCachePut(
+  cache: Cache,
+  cacheKey: Request,
+  body: string,
+  onlyIfAbsent: boolean,
+): Promise<void> {
+  const next = sitemapEdgeCacheWriteChain.then(async () => {
+    if (onlyIfAbsent && (await cache.match(cacheKey))) return
+    await cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders()))
+  })
+  sitemapEdgeCacheWriteChain = next.catch(() => {})
+  return next
+}
+
 async function revalidateExpandedSitemap(
   request: Request,
   env: SitemapEnv,
@@ -68,7 +84,7 @@ async function revalidateExpandedSitemap(
     const body = await buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE)
     await writePersistedExpandedSitemap(env.TRANSLATION_STORE, body)
     if (cache) {
-      await cache.put(cacheKey, sitemapResponse(body, 'GET', sitemapHeaders()))
+      await chainSitemapEdgeCachePut(cache, cacheKey, body, false)
     }
   } catch (error) {
     console.error('sitemap revalidate: expansion or persist failed', error)
@@ -87,20 +103,10 @@ function scheduleRevalidation(request: Request, env: SitemapEnv, ctx: Background
   if (ctx) ctx.waitUntil(task.catch(() => {}))
 }
 
-async function warmPersistedSitemapCache(
-  cache: Cache,
-  cacheKey: Request,
-  persisted: string,
-  refreshInFlight: Promise<void> | undefined,
-): Promise<void> {
-  if (refreshInFlight) await refreshInFlight.catch(() => {})
-  if (await cache.match(cacheKey)) return
-  await cache.put(cacheKey, sitemapResponse(persisted, 'GET', sitemapHeaders()))
-}
-
 /** Visible to unit tests only. */
 export function resetSitemapRevalidateCoalescingForTesting(): void {
   sitemapRevalidateInFlight = undefined
+  sitemapEdgeCacheWriteChain = Promise.resolve()
 }
 
 export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?: BackgroundContext): Promise<Response | null> {
@@ -125,10 +131,9 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
       persisted = null
     }
     if (persisted) {
-      const refreshInFlight = sitemapRevalidateInFlight
       scheduleRevalidation(request, env, ctx, cache, cacheKey)
       if (cache && ctx) {
-        ctx.waitUntil(warmPersistedSitemapCache(cache, cacheKey, persisted, refreshInFlight ?? sitemapRevalidateInFlight).catch(() => {}))
+        ctx.waitUntil(chainSitemapEdgeCachePut(cache, cacheKey, persisted, true).catch(() => {}))
       }
       return sitemapResponse(persisted, request.method, headers)
     }
