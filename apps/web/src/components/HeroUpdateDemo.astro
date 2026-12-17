@@ -1,4 +1,5 @@
 ---
+import { CAPGO_DIAMOND, CAPGO_LEFT_PLATE, CAPGO_RIGHT_PLATE } from '@/config/capgoMark'
 import { capgoRegions, worldMapSize } from '@/config/worldMap'
 const { width, height } = worldMapSize
 const hub = capgoRegions.find((region) => region.code === 'EU')
@@ -72,7 +73,16 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       <circle cx="32" cy="32" r="30" fill="#001827" />
       <circle cx="32" cy="32" r="26" stroke="#293e59" />
       <circle class="progress" cx="32" cy="32" r="26" pathLength="1" transform="rotate(-90 32 32)" />
-      <image class="capgo-mark" href="/brand/capgo-icon.svg" x="11" y="11" width="42" height="42" />
+      <!-- Dashboard CapgoLoader motion, with the plates painted in the ring background. -->
+      <g class="capgo-mark">
+        <g class="loader-spin">
+          <g transform="translate(32 32) rotate(-45) scale(0.043)">
+            <path fill="white" d={CAPGO_DIAMOND} />
+            <path class="plate-left" fill="#001827" d={CAPGO_LEFT_PLATE} />
+            <path class="plate-right" fill="#001827" d={CAPGO_RIGHT_PLATE} />
+          </g>
+        </g>
+      </g>
       <path class="installed" stroke="#62f5c2" d="m20 32 8 8 16-17" />
     </svg>
     <script is:inline>
@@ -152,7 +162,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         if (run !== revision) return
         show('live', labels.live)
         replay.removeAttribute('aria-disabled')
-      }, 4550)
+      }, 5250)
     }
     const switchScreens = async (app: AppPreview) => {
       const run = reset()
@@ -535,19 +545,33 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       transition: transform 1.35s linear;
     }
     [data-phase='apply'] .track::before {
-      transition: transform 1.75s linear;
+      transition: transform 2.4s linear;
     }
     [data-phase='apply'] .transfer {
-      animation: transfer 2.2s both;
+      animation: transfer 2.9s both;
     }
     .progress {
-      animation: install 1.25s 0.5s linear both;
+      animation: install 2s 0.4s linear both;
     }
     .capgo-mark {
-      animation: download 1.75s both;
+      animation: confirm 0.14s 2.4s ease-in both reverse;
+    }
+    .loader-spin {
+      transform-origin: center;
+      animation: quarter-turns 2s 0.4s cubic-bezier(0.7, 0, 0.3, 1) both;
+    }
+    .plate-left,
+    .plate-right {
+      animation: charge 2s 0.4s ease-in-out both;
+    }
+    .plate-left {
+      --travel: -40px;
+    }
+    .plate-right {
+      --travel: 40px;
     }
     .installed {
-      animation: confirm 0.2s 1.75s ease-out both;
+      animation: confirm 0.2s 2.5s ease-out both;
     }
     .capgo-mark,
     .installed {
@@ -589,12 +613,12 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       opacity: 0;
       transform: translate(-31cqw, 20cqw) scale(0.2);
     }
-    10% {
+    6% {
       opacity: 1;
       transform: translate(-24cqw, 12cqw) scale(0.55);
     }
-    23%,
-    93% {
+    14%,
+    95% {
       opacity: 1;
       transform: none;
     }
@@ -603,22 +627,30 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       transform: scale(1.15);
     }
   }
-  @keyframes download {
+  @keyframes quarter-turns {
     0%,
-    27% {
-      transform: translateY(-4px) scale(0.8);
+    20% {
+      transform: rotate(0deg);
     }
-    38% {
-      transform: translateY(1px) scale(1.05);
-    }
-    49%,
-    88% {
-      opacity: 1;
-      transform: none;
+    50%,
+    70% {
+      transform: rotate(90deg);
     }
     100% {
-      opacity: 0;
-      transform: scale(0.55);
+      transform: rotate(180deg);
+    }
+  }
+  @keyframes charge {
+    0%,
+    20%,
+    50%,
+    70%,
+    100% {
+      transform: translateX(0);
+    }
+    10%,
+    60% {
+      transform: translateX(var(--travel));
     }
   }
   @keyframes install {
