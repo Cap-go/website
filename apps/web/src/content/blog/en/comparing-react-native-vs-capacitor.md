@@ -10,7 +10,7 @@ updated_at: 2026-12-06T22:46:51.000Z
 head_image: /react_native_vs_react_capacitor.webp
 head_image_alt: "Comparing React Native vs Capacitor Capgo blog illustration"
 keywords: capacitor vs react native, react native vs capacitor, capacitor react, capacitor react native, capacitor js vs react native, capacitor alternatives, capacitor alternative, mobile app development, live updates, OTA updates, Capacitor 8, Expo, React Native New Architecture
-tag: Alternatives
+tag: Alternatives, Updates
 published: true
 locale: en
 origin: human
