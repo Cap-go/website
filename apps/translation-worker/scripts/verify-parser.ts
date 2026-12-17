@@ -212,6 +212,14 @@ assert(
   __translationWorkerTest.isUsableTranslatedSegment('Guaranteed Response', 'Antwort garantiert', 'de'),
   'Non-refund guarantee copy must stay usable',
 )
+assert(
+  !__translationWorkerTest.isUsableTranslatedSegment(
+    'Deploy Capgo in minutes',
+    'Prueba gratis de 14 días con garantía de devolución',
+    'es',
+  ),
+  'Forbidden guarantee copy must not be reused from memory when English source is outside the trial heuristic',
+)
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
 assert(keyedSchema.properties.translations.required.join(',') === 't0,t1', 'Batch schema did not require one translation per item id')
