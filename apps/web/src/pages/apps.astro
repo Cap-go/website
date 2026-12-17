@@ -38,7 +38,7 @@ const title = makeSeoTitle(m.oss_apps_seo_title({}, { locale }), description)
 const licenseLabel: Record<OssAppLicense, string> = {
   mit: m.oss_apps_license_mit({}, { locale }),
   agpl: m.oss_apps_license_agpl({}, { locale }),
-  public: m.oss_apps_license_public({}, { locale }),
+  public: '',
 }
 
 type AppCopyKey = OssApp['kindKey'] | OssApp['summaryKey'] | OssAppScreenshot['altKey']
@@ -90,7 +90,6 @@ const filters = [
   { id: 'all', label: m.oss_apps_stat_apps({}, { locale }), value: String(apps.length) },
   { id: 'play', label: m.oss_apps_stat_play({}, { locale }), value: String(apps.filter((app) => app.play).length) },
   { id: 'ios', label: m.oss_apps_stat_app_store({}, { locale }), value: String(apps.filter((app) => app.appStore).length) },
-  { id: 'licensed', label: m.oss_apps_stat_licensed({}, { locale }), value: String(apps.filter((app) => app.license !== 'public').length) },
 ]
 
 const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
@@ -178,7 +177,7 @@ const colors = {
       </fieldset>
       <div class="catalog">
         {apps.map((app) => (
-          <article id={app.id} data-play={app.play} data-ios={app.appStore} data-licensed={app.license !== 'public' ? '' : undefined} style={`--accent:${colors[app.id]}`}>
+          <article id={app.id} data-play={app.play} data-ios={app.appStore} style={`--accent:${colors[app.id]}`}>
             <div class="screens">
               {app.screenshots.map((shot) => (
                 <a href={shot.src} target="_blank" rel="noopener noreferrer">
@@ -189,7 +188,7 @@ const colors = {
             <div class="info">
               <div class="meta">
                 <span>{app.kind}</span>
-                <span>{app.licenseLabel}</span>
+                {app.licenseLabel && <span>{app.licenseLabel}</span>}
               </div>
               <h3 class="font-pj">{app.name}</h3>
               <p>{app.summary}</p>
@@ -353,8 +352,7 @@ const colors = {
     color: #a6e2ff;
   }
   #apps:has([value='play']:checked) article:not([data-play]),
-  #apps:has([value='ios']:checked) article:not([data-ios]),
-  #apps:has([value='licensed']:checked) article:not([data-licensed]) {
+  #apps:has([value='ios']:checked) article:not([data-ios]) {
     display: none;
   }
   .catalog {
@@ -541,6 +539,9 @@ const colors = {
       border: 0;
       gap: 0.5rem;
       margin-bottom: 1.25rem;
+    }
+    .filters label:first-of-type {
+      grid-column: 1 / -1;
     }
     .filters label:has(:checked) {
       background: #238eef22;

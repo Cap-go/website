@@ -7852,16 +7852,15 @@ const messages = {
   oss_apps_seo_title: 'Open Apps We Ship',
   oss_apps_description:
     'Explore mobile apps maintained by Capgo, from habit trackers to on-call alarms. See screenshots, browse the source on GitHub, and find available downloads.',
-  oss_apps_eyebrow: 'apps with public source',
+  oss_apps_eyebrow: 'apps on GitHub',
   oss_apps_title: 'Apps we ship in the open',
   oss_apps_lede: 'Explore the mobile apps we maintain. Try them on your phone or see how they work on GitHub.',
   oss_apps_stat_apps: 'All apps',
   oss_apps_stat_play: 'Google Play',
   oss_apps_stat_app_store: 'App Store',
-  oss_apps_stat_licensed: 'Open source',
   oss_apps_source_title: 'Source on GitHub',
   oss_apps_source_body:
-    'Every app here has a public repository. BeWise, Simple Fest, and RingOps use the MIT license. Mimesis is AGPL-3.0. Auto Browse, Monday Quest, and Forgr are public source and do not have an OSI license yet.',
+    'You can read the source code for every app on GitHub. Follow the GitHub link on any app to explore its code, browse recent changes, or report an issue.',
   oss_apps_source_cta: 'Browse Capgo on GitHub',
   oss_apps_stack_title: 'How we build these apps',
   oss_apps_stack_body:
@@ -7876,7 +7875,6 @@ const messages = {
   oss_apps_google_play: 'Google Play',
   oss_apps_license_mit: 'MIT',
   oss_apps_license_agpl: 'AGPL-3.0',
-  oss_apps_license_public: 'Public source',
   oss_apps_nav: 'Open apps',
   oss_apps_nav_tagline: 'Apps we ship in the open',
   oss_apps_kind_browser: 'AI browser',
