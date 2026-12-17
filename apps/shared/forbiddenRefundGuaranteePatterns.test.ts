@@ -13,6 +13,13 @@ test('Spanish guarantee marketing phrases still match', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Devolución del dinero garantizada durante 14 días.', 'es')).toBe(
     true,
   )
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing('Sin tarjeta de crédito, con garantía de devolución.', 'es'),
+  ).toBe(true)
+})
+
+test('French guarantee marketing is not hidden by unrelated sans negation', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Sans carte bancaire, satisfait ou remboursé.', 'fr')).toBe(true)
 })
 
 test('Japanese denials after the guarantee phrase are not treated as marketing', () => {
