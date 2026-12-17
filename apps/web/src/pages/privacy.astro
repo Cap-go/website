@@ -15,7 +15,7 @@ const bold = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 ---
 
 <Layout content={content}>
-  <div class="prose prose-sm prose-invert m-auto px-4 sm:px-6">
+  <div class="prose prose-sm prose-invert m-auto px-4 sm:px-6 lg:px-0">
     {
       Astro.locals.locale !== defaultLocale && (
         <span class="text-xs">

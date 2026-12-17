@@ -1954,7 +1954,8 @@ const messages = {
   dpa_definitions_4:
     'The parties agree that user is the data controller and that Capgo is its data processor in relation to service data that is processed in the course of providing the service.',
   dpa_definitions_title: 'Definitions',
-  dpa_last_updated: 'Last updated: December 17, 2026',
+  dpa_last_updated:
+    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   dpa_liability_indemnity_1:
     "Each party indemnifies the other and holds them harmless against all claims, actions, third party claims, losses, damages and expenses incurred by the indemnified party and arising directly or indirectly out of or in connection with a breach of this DPA. Each party's liability under this DPA is subject to the limitation of liability in the Agreement.",
   dpa_liability_indemnity_title: 'Liability and Indemnity',
@@ -3650,7 +3651,8 @@ const messages = {
   privacy_interpretation_text:
     'The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.',
   privacy_interpretation_title: 'Interpretation and Definitions',
-  privacy_last_updated: 'Last updated: December 17, 2026',
+  privacy_last_updated:
+    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   privacy_links_to_other_websites_control:
     'We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.',
   privacy_links_to_other_websites_description:
@@ -6495,7 +6497,7 @@ const messages = {
   tos_limitation_of_liability_text_2:
     'To the maximum extent permitted by applicable law, in no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever (including, but not limited to, damages for loss of profits, loss of data or other information, for business interruption, for personal injury, loss of privacy arising out of or in any way related to the use of or inability to use the Service, third-party software and/or third-party hardware used with the Service, or otherwise in connection with any provision of this Terms), even if the Company or any supplier has been advised of the possibility of such damages and even if the remedy fails of its essential purpose.',
   tos_limitation_of_liability_text_3:
-    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law.",
+    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law. Nothing in these Terms limits or excludes liability that cannot be limited or excluded under applicable law, including liability for death or personal injury caused by negligence, for fraud, or for wilful misconduct.",
   tos_limitation_of_liability_title: 'Limitation of Liability',
   tos_links_to_other_websites_text_1: 'Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company.',
   tos_links_to_other_websites_text_2:

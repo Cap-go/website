@@ -9,7 +9,7 @@ const content = { title, description }
 ---
 
 <Layout content={content}>
-  <div class="prose-sm prose prose-invert m-auto px-4 sm:px-6 py-8">
+  <div class="prose-sm prose prose-invert m-auto px-4 sm:px-6 lg:px-0 py-8">
     <h1>{m.support_policy_title({}, { locale: Astro.locals.locale })}</h1>
     <p>{m.support_policy_intro({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.support_policy_scope_title({}, { locale: Astro.locals.locale })}</h2>
