@@ -104,7 +104,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
 
 <script>
   const demo = document.querySelector<HTMLElement>('[data-update-demo]')
-  const replay = demo?.querySelector('.terminal .replay')
+  const replay = demo?.querySelector<HTMLButtonElement>('.terminal .replay')
   const result = demo?.querySelector<HTMLElement>('.result')
   if (demo && replay && result) {
     // The translation worker localizes HTML text and attributes before this script runs.
@@ -186,6 +186,11 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       if (bounds.top < 82 || bounds.bottom > innerHeight) {
         const strip = document.querySelector('.home-strip')!.getBoundingClientRect()
         const top = bounds.bottom - strip.top + 100 <= innerHeight && strip.top < bounds.top ? strip.top - 82 : bounds.top - Math.max(82, (innerHeight - bounds.height) / 2)
+        const target = tile.getBoundingClientRect()
+        const distance = Math.max(-window.scrollY, top)
+        if (tile.matches(':focus-within') && (target.top - distance < 82 || target.bottom - distance > innerHeight)) {
+          replay.focus({ preventScroll: true })
+        }
         window.scrollBy({ top, behavior: reduced.matches ? 'instant' : 'smooth' })
       }
       const urls = [1, 2].map((n) => `/customer-screens/${slug}-${n}.webp`)
