@@ -23,7 +23,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       <div class="screen">
         <div class="app-screens">
           <noscript>
-            <img src="/customer-screens/snowqueen-2.webp" width="648" height="1404" alt="Snowqueen" />
+            <img src="/customer-screens/snowqueen-2.webp" width="1206" height="2622" alt="Snowqueen" />
           </noscript>
         </div>
       </div>
@@ -94,7 +94,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         for (const n of [1, 2]) {
           const frame = document.createElement('div')
           frame.className = n === 2 ? 'app-frame updated' : 'app-frame'
-          const image = new Image(648, 1404)
+          const image = new Image(1206, 2622)
           image.alt = ''
           image.src = '/customer-screens/' + slug + '-' + n + '.webp'
           frame.append(image)
@@ -424,38 +424,12 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   }
   .app-screens {
     position: relative;
-    aspect-ratio: 648 / 1404;
+    aspect-ratio: 1206 / 2622;
     overflow: hidden;
   }
   .app-screens :global(.app-frame) {
     position: absolute;
     inset: 0;
-  }
-  /* Cover cropped system icons with the app header color, without moving or resizing the UI. */
-  .app-screens :global(.app-frame)::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--header-inset, 0);
-    background: var(--header-color, white);
-  }
-  .app-screens :global(.app-frame:has(img[src*='/liberty_financial-'])) {
-    --header-inset: 2.6%;
-  }
-  .app-screens :global(.app-frame:has(img[src*='/cinchpro-'])) {
-    --header-inset: 3.2%;
-  }
-  .app-screens :global(.app-frame:has(img[src*='/burgerfi-'])) {
-    --header-inset: 1.8%;
-    --header-color: #383838;
-  }
-  .app-screens :global(.app-frame:has(img[src$='/boston_pizza-1.webp'])) {
-    --header-inset: 4%;
-    --header-color: #cf0b2d;
-  }
-  .app-screens :global(.app-frame:has(img[src$='/boston_pizza-2.webp'])) {
-    --header-inset: 4%;
-    --header-color: #f1f1f1;
   }
   .app-screens :global(img) {
     display: block;
