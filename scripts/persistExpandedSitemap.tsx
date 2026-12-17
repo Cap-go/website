@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml } from '../apps/shared/sitemapI18n'
+import { resolveSitemapBuildId, type SitemapDeployScope } from '../apps/shared/sitemapDeployScope'
 import { writePersistedExpandedSitemap } from '../apps/shared/sitemapPersistence'
 import { TRANSLATED_LOCALES, type TranslationStoreReader } from '../apps/shared/translationReadiness'
 import { createNodeTranslationStoreFromEnv } from './sitemapR2Store'
@@ -10,6 +11,19 @@ const ORIGIN = 'https://capgo.app'
 function dryRunEnabled(argv: string[]): boolean {
   if (argv.includes('--dry-run')) return true
   return process.env.SITEMAP_PERSIST_DRY_RUN === '1'
+}
+
+function persistenceScopeFromEnv(): SitemapDeployScope {
+  const environmentId = process.env.SITEMAP_SCOPE_ENV?.trim() || 'prod'
+  const configuredBuildId = process.env.SITEMAP_BUILD_ID?.trim()
+  if (!configuredBuildId && environmentId === 'prod' && !dryRunEnabled(process.argv.slice(2))) {
+    console.error('SITEMAP_BUILD_ID is required for production R2 writes and must match the active Worker version id.')
+    process.exit(1)
+  }
+  return {
+    environmentId,
+    buildId: resolveSitemapBuildId(configuredBuildId ? { id: configuredBuildId } : null, configuredBuildId || 'seed-local'),
+  }
 }
 
 function countLocaleLocs(locs: string[]): Record<string, number> {
@@ -67,8 +81,9 @@ async function main(): Promise<void> {
     console.log(JSON.stringify({ dry_run: true, persisted: false, ...summary }, null, 2))
     return
   }
-  await writePersistedExpandedSitemap(store, body)
-  console.log(JSON.stringify({ dry_run: false, persisted: true, ...summary }, null, 2))
+  const scope = persistenceScopeFromEnv()
+  await writePersistedExpandedSitemap(store, scope, body)
+  console.log(JSON.stringify({ dry_run: false, persisted: true, sitemap_scope: scope, ...summary }, null, 2))
 }
 
 await main()

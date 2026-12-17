@@ -6,6 +6,7 @@ import type {
   TranslationStoreReader,
 } from '../apps/shared/translationReadiness'
 import {
+  PERSISTED_SITEMAP_METADATA_BUILD_ID,
   PERSISTED_SITEMAP_METADATA_SHA,
   PERSISTED_SITEMAP_METADATA_WRITTEN_AT,
 } from '../apps/shared/sitemapPersistence'
@@ -38,6 +39,7 @@ function customMetadataFromResponseHeaders(headers: Headers): Record<string, str
     const suffix = lower.slice('x-amz-meta-'.length)
     if (suffix === 'contentsha256') meta[PERSISTED_SITEMAP_METADATA_SHA] = value
     else if (suffix === 'writtenatms') meta[PERSISTED_SITEMAP_METADATA_WRITTEN_AT] = value
+    else if (suffix === 'workerbuildid') meta[PERSISTED_SITEMAP_METADATA_BUILD_ID] = value
     else meta[suffix] = value
   }
   return Object.keys(meta).length > 0 ? meta : undefined

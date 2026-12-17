@@ -237,6 +237,7 @@ jobs:
         env:
           AB_FLAG: ${{ needs.plan.outputs.flag }}
           AB_VARIANT: ${{ matrix.target.variant }}
+          SITEMAP_SCOPE_ENV: prod
         run: bun run build:worker
       - name: Deploy Worker and sync secrets
         if: needs.plan.outputs.abtest != 'true'
@@ -254,8 +255,20 @@ jobs:
           trap 'rm -f "$secrets_file"' EXIT
           : "${PERSONAL_ACCESS_TOKEN:?Missing GitHub access token}"
           jq -n '{PERSONAL_ACCESS_TOKEN: env.PERSONAL_ACCESS_TOKEN, AFFONSO_API_KEY: env.AFFONSO_API_KEY} | with_entries(select(.value != ""))' > "$secrets_file"
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/deploy-capgo-website.jsonl"
           # The plan selected main at 100%, including when ending an active split.
           ../../node_modules/.bin/cf deploy --prebuilt --force --secrets-file "$secrets_file"
+          version=$(jq -ers '[.[] | select(.type == "version-upload")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
+          echo "$version" > "$RUNNER_TEMP/sitemap-build-id.txt"
+      - name: Upload sitemap build id for R2 seed
+        if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap-build-id
+          path: ${{ runner.temp }}/sitemap-build-id.txt
+          retention-days: 1
+          if-no-files-found: error
       - name: Upload Worker version
         if: needs.plan.outputs.abtest == 'true'
         working-directory: apps/web
@@ -316,14 +329,23 @@ jobs:
         with:
           name: sitemap-seed-input
           path: apps/web/dist
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: sitemap-build-id
+          path: ${{ runner.temp }}/sitemap-build-id
       - run: bun install --frozen-lockfile --ignore-scripts
       - name: Persist expanded sitemap in R2 (production bucket)
         timeout-minutes: 25
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITEMAP_SCOPE_ENV: prod
         run: |
           set +e
+          if [ -f "$RUNNER_TEMP/sitemap-build-id/sitemap-build-id.txt" ]; then
+            export SITEMAP_BUILD_ID="$(tr -d '[:space:]' < "$RUNNER_TEMP/sitemap-build-id/sitemap-build-id.txt")"
+          fi
           bun run scripts/persistExpandedSitemap.tsx
           status=$?
           if [ "$status" -ne 0 ]; then

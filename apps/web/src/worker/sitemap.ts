@@ -2,19 +2,25 @@ import {
   expandEnglishSitemapUrls,
   parseSitemapUrlsetXml,
   renderSitemapUrlsetXml,
+  type SitemapExpansionAbortSignal,
   type SitemapUrlMeta,
 } from '../../../shared/sitemapI18n'
+import {
+  resolveSitemapDeployScope,
+  sitemapEdgeCacheRequest,
+  type SitemapDeployScope,
+  type SitemapDeployScopeEnv,
+} from '../../../shared/sitemapDeployScope'
 import { readPersistedExpandedSitemap, writePersistedExpandedSitemap } from '../../../shared/sitemapPersistence'
 import type { TranslationStoreReader } from '../../../shared/translationReadiness'
 import { workerCache } from './cached-json'
 import type { BackgroundContext } from './types'
 
-const SITEMAP_CACHE_PATH = 'https://capgo.app/__capgo-sitemap/v1/sitemap-0.xml'
 const SITEMAP_CACHE_SECONDS = 21_600
 const SITEMAP_EXPAND_CONCURRENCY = 48
 const SITEMAP_INLINE_EXPAND_BUDGET_MS = 1800
 
-type SitemapEnv = {
+type SitemapEnv = SitemapDeployScopeEnv & {
   ASSETS: { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> }
   TRANSLATION_STORE?: TranslationStoreReader
 }
@@ -46,11 +52,12 @@ async function buildExpandedSitemapXml(
   origin: string,
   englishUrls: readonly SitemapUrlMeta[],
   store: TranslationStoreReader,
-  deadlineAt?: number,
+  options?: { deadlineAt?: number; abort?: SitemapExpansionAbortSignal },
 ): Promise<string> {
   const expanded = await expandEnglishSitemapUrls(englishUrls, store, {
     concurrency: SITEMAP_EXPAND_CONCURRENCY,
-    deadlineAt,
+    deadlineAt: options?.deadlineAt,
+    abort: options?.abort,
   })
   return renderSitemapUrlsetXml(origin, expanded)
 }
@@ -74,29 +81,39 @@ function chainSitemapEdgeCachePut(
 async function revalidateExpandedSitemap(
   request: Request,
   env: SitemapEnv,
+  scope: SitemapDeployScope,
   cache: Cache | undefined,
   cacheKey: Request,
 ): Promise<void> {
   const loaded = await loadEnglishSitemapFromAssets(request, env)
   if (loaded instanceof Response || !env.TRANSLATION_STORE) return
   const { origin, englishUrls } = loaded
+  const abort: SitemapExpansionAbortSignal = { aborted: false }
   try {
-    const body = await buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE)
-    await writePersistedExpandedSitemap(env.TRANSLATION_STORE, body)
+    const body = await buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE, { abort })
+    await writePersistedExpandedSitemap(env.TRANSLATION_STORE, scope, body)
     if (cache) {
       await chainSitemapEdgeCachePut(cache, cacheKey, body, false)
     }
   } catch (error) {
     console.error('sitemap revalidate: expansion or persist failed', error)
+    throw error
   }
 }
 
 let sitemapRevalidateInFlight: Promise<void> | undefined
 
-function scheduleRevalidation(request: Request, env: SitemapEnv, ctx: BackgroundContext | undefined, cache: Cache | undefined, cacheKey: Request): void {
+function scheduleRevalidation(
+  request: Request,
+  env: SitemapEnv,
+  scope: SitemapDeployScope,
+  ctx: BackgroundContext | undefined,
+  cache: Cache | undefined,
+  cacheKey: Request,
+): void {
   if (!env.TRANSLATION_STORE) return
   if (sitemapRevalidateInFlight) return
-  const task = revalidateExpandedSitemap(request, env, cache, cacheKey).finally(() => {
+  const task = revalidateExpandedSitemap(request, env, scope, cache, cacheKey).finally(() => {
     if (sitemapRevalidateInFlight === task) sitemapRevalidateInFlight = undefined
   })
   sitemapRevalidateInFlight = task
@@ -109,12 +126,18 @@ export function resetSitemapRevalidateCoalescingForTesting(): void {
   sitemapEdgeCacheWriteChain = Promise.resolve()
 }
 
+/** Visible to unit tests only. */
+export function testSitemapDeployScope(request: Request, env: SitemapEnv): SitemapDeployScope {
+  return resolveSitemapDeployScope(request, env)
+}
+
 export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?: BackgroundContext): Promise<Response | null> {
   const pathname = new URL(request.url).pathname
   if (pathname !== '/sitemap-0.xml') return null
 
+  const scope = resolveSitemapDeployScope(request, env)
   const cache = workerCache()
-  const cacheKey = new Request(SITEMAP_CACHE_PATH, { method: 'GET' })
+  const cacheKey = sitemapEdgeCacheRequest(scope)
   const cached = cache ? await cache.match(cacheKey) : undefined
   if (cached) {
     if (request.method === 'HEAD') return new Response(null, { status: cached.status, headers: cached.headers })
@@ -126,12 +149,12 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
   if (env.TRANSLATION_STORE) {
     let persisted: string | null = null
     try {
-      persisted = await readPersistedExpandedSitemap(env.TRANSLATION_STORE)
+      persisted = await readPersistedExpandedSitemap(env.TRANSLATION_STORE, scope)
     } catch {
       persisted = null
     }
     if (persisted) {
-      scheduleRevalidation(request, env, ctx, cache, cacheKey)
+      scheduleRevalidation(request, env, scope, ctx, cache, cacheKey)
       if (cache && ctx) {
         ctx.waitUntil(chainSitemapEdgeCachePut(cache, cacheKey, persisted, true).catch(() => {}))
       }
@@ -146,13 +169,13 @@ export async function handleWebSitemap0(request: Request, env: SitemapEnv, ctx?:
   if (!env.TRANSLATION_STORE) return sitemapResponse(staticXml, request.method, headers)
 
   if (ctx) {
-    scheduleRevalidation(request, env, ctx, cache, cacheKey)
+    scheduleRevalidation(request, env, scope, ctx, cache, cacheKey)
     return sitemapResponse(staticXml, request.method, headers)
   }
 
   const deadlineAt = Date.now() + SITEMAP_INLINE_EXPAND_BUDGET_MS
   const expanded = await Promise.race([
-    buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE, deadlineAt).catch(() => null),
+    buildExpandedSitemapXml(origin, englishUrls, env.TRANSLATION_STORE, { deadlineAt }).catch(() => null),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), SITEMAP_INLINE_EXPAND_BUDGET_MS)),
   ])
   if (!expanded) return sitemapResponse(staticXml, request.method, headers)

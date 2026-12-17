@@ -75,24 +75,41 @@ export function deduplicateEnglishCanonicalSitemapUrls(urls: readonly SitemapUrl
   return [...byEnglishLoc.values()].sort((left, right) => left.loc.localeCompare(right.loc))
 }
 
-async function mapWithConcurrency<T, R>(items: readonly T[], concurrency: number, mapper: (item: T) => Promise<R>): Promise<R[]> {
+export type SitemapExpansionAbortSignal = { aborted: boolean }
+
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  concurrency: number,
+  mapper: (item: T) => Promise<R>,
+  abort?: SitemapExpansionAbortSignal,
+): Promise<R[]> {
   const results: R[] = new Array(items.length)
   let index = 0
+  let failure: unknown
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (index < items.length) {
+      if (abort?.aborted) return
       const current = index
       index += 1
-      results[current] = await mapper(items[current])
+      try {
+        results[current] = await mapper(items[current])
+      } catch (error) {
+        if (abort) abort.aborted = true
+        failure = error
+        return
+      }
     }
   })
-  await Promise.all(workers)
+  await Promise.allSettled(workers)
+  if (failure) throw failure
+  if (abort?.aborted) throw new Error('sitemap expansion aborted after failure')
   return results
 }
 
 export async function expandEnglishSitemapUrls(
   englishUrls: readonly SitemapUrlMeta[],
   store: TranslationStoreReader | undefined,
-  options?: { concurrency?: number; deadlineAt?: number },
+  options?: { concurrency?: number; deadlineAt?: number; abort?: SitemapExpansionAbortSignal },
 ): Promise<SitemapUrlMeta[]> {
   const canonicalEnglishUrls = deduplicateEnglishCanonicalSitemapUrls(englishUrls)
   if (canonicalEnglishUrls.length === 0) return []
@@ -100,20 +117,26 @@ export async function expandEnglishSitemapUrls(
   const concurrency = options?.concurrency ?? 32
   const deadlineAt = options?.deadlineAt
 
-  const perPage = await mapWithConcurrency(canonicalEnglishUrls, concurrency, async (item) => {
-    const englishPathname = new URL(item.loc).pathname
-    const readyLocales = await readyLocalesForSitemapUrl(store, item.loc, { deadlineAt })
-    const links = hreflangLinksForReadyLocales(origin, englishPathname, readyLocales)
-    return readyLocales.map(
-      (locale): SitemapUrlMeta => ({
-        loc: absoluteLocaleUrl(origin, locale, englishPathname),
-        lastmod: item.lastmod,
-        changefreq: item.changefreq,
-        priority: item.priority,
-        links,
-      }),
-    )
-  })
+  const perPage = await mapWithConcurrency(
+    canonicalEnglishUrls,
+    concurrency,
+    async (item) => {
+      if (options?.abort?.aborted) throw new Error('sitemap expansion aborted')
+      const englishPathname = new URL(item.loc).pathname
+      const readyLocales = await readyLocalesForSitemapUrl(store, item.loc, { deadlineAt })
+      const links = hreflangLinksForReadyLocales(origin, englishPathname, readyLocales)
+      return readyLocales.map(
+        (locale): SitemapUrlMeta => ({
+          loc: absoluteLocaleUrl(origin, locale, englishPathname),
+          lastmod: item.lastmod,
+          changefreq: item.changefreq,
+          priority: item.priority,
+          links,
+        }),
+      )
+    },
+    options?.abort,
+  )
 
   const expanded = perPage.flat().sort((left, right) => left.loc.localeCompare(right.loc))
   return expanded

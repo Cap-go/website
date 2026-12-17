@@ -67,3 +67,21 @@ test('absoluteLocaleUrl normalizes paths with trailing slashes', () => {
   expect(absoluteLocaleUrl(ORIGIN, 'fr', '/pricing/')).toBe('https://capgo.app/fr/pricing/')
   expect(absoluteLocaleUrl(ORIGIN, 'en', '/pricing/')).toBe('https://capgo.app/pricing/')
 })
+
+test('expandEnglishSitemapUrls stops scheduling manifest reads after first failure', async () => {
+  let manifestReads = 0
+  const store = {
+    async get() {
+      manifestReads += 1
+      throw new Error('manifest read failed')
+    },
+  }
+  const urls = [
+    { loc: 'https://capgo.app/a/' },
+    { loc: 'https://capgo.app/b/' },
+    { loc: 'https://capgo.app/c/' },
+    { loc: 'https://capgo.app/d/' },
+  ]
+  await expect(expandEnglishSitemapUrls(urls, store, { concurrency: 2 })).rejects.toThrow('manifest read failed')
+  expect(manifestReads).toBeLessThan(urls.length)
+})
