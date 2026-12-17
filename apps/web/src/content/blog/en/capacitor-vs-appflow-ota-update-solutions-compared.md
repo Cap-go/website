@@ -17,7 +17,7 @@ origin: ai
 next_blog: ''
 ---
 
-**TL;DR:** **Capgo** on Capacitor gives encrypted OTA, self-hosting options, and pricing from $12/month for long-lived apps. **Ionic Appflow** still works for existing customers but new sales stopped on **February 11, 2025** and access ends **December 31, 2027**. Compare both on the maintained [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) page.
+**TL;DR:** **Capgo** on Capacitor gives encrypted OTA, self-hosting options, and pricing from $12/month for long-lived apps. **[Ionic Appflow](/migrate/from-appflow/)** still works for existing customers but new sales stopped on **February 11, 2025** and access ends **December 31, 2027**. Compare both on the maintained [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) page.
 
 **Looking for the best OTA update solution for your app?** Here's a quick comparison of [Capacitor](https://capacitorjs.com/) (with [Capgo](https://capgo.app/)) and [Appflow](https://ionic.io/appflow/) to help you decide. [Capacitor](https://capacitorjs.com/) offers fast updates, high security, and cost-effective options, while Appflow is tied to the [Ionic](https://ionicframework.com/) ecosystem. Ionic is winding down Appflow commercial sales; existing access continues through December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)).
 

@@ -57,7 +57,7 @@ By downloading only the components that have changed, Capgo minimizes risks and 
 
 ![Appflow CI/CD Platform Interface](https://assets.seobotai.com/capgo.app/6806de1de572faef86998587/f6bc7b408415ab449b606f457e137ee1.jpg)
 
-Appflow allows live code updates but struggles with inconsistent performance and lacks built-in end-to-end encryption for payment data. This shortfall can lead to compliance issues and erode user trust, especially since it conflicts with Apple and Google’s payment-processing policies.
+[Appflow](/migrate/from-appflow/) allows live code updates but struggles with inconsistent performance and lacks built-in end-to-end encryption for payment data. This shortfall can lead to compliance issues and erode user trust, especially since it conflicts with Apple and Google’s payment-processing policies.
 
 > "@Capgo is a smart way to make hot code pushes (and not for all the money in the world like with @AppFlow) 🙂" - NASA's OSIRIS‑REx team [\[1\]](https://capgo.app/)
 

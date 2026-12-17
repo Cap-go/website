@@ -284,7 +284,7 @@ Capgo's integration with GitHub Actions simplifies the deployment process for [C
 
 Here are some standout features:
 
--   **Automated Workflows**: By configuring workflows directly in GitHub Actions, there's no need for external CI/CD hosting. This approach cuts operational costs, saving about $26,100 over five years compared to alternatives like AppFlow [\[1\]](https://capgo.app/).
+-   **Automated Workflows**: By configuring workflows directly in GitHub Actions, there's no need for external CI/CD hosting. This approach cuts operational costs, saving about $26,100 over five years compared to alternatives like [AppFlow](/migrate/from-appflow/) [\[1\]](https://capgo.app/).
 -   **Fast Deployment**: Updates can be pushed instantly, bypassing app store delays.
 -   **Strong Security**: End-to-end encryption ensures updates are delivered securely, while Capgo's channel system allows for controlled, staged rollouts.
 

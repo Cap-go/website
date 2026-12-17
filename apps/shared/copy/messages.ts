@@ -581,7 +581,7 @@ const messages = {
   appflow_faq_a4: 'Capgo delivers 1B+ updates per month to 90M+ devices. Live status and incident history are public at status.capgo.app.',
   appflow_faq_q1: 'Do I need to change my CI/CD setup?',
   appflow_faq_q2: 'What about native builds?',
-  appflow_faq_q3: 'Will this save money?',
+  appflow_faq_q3: 'How much does Ionic Appflow cost compared to Capgo?',
   appflow_faq_q4: "How's the reliability?",
   appflow_faq_q5: 'How do App Store credentials compare for native builds?',
   appflow_faq_a5:
@@ -887,9 +887,10 @@ const messages = {
     'No. Capgo can send the generated web build folder: HTML, CSS, JavaScript, assets, and pure-JavaScript package changes bundled into that output. Changes to capacitor.config.ts, native plugin configuration, native package installs or upgrades, and anything that must update the iOS or Android project through npx cap sync or npx cap copy require a native app release.',
   capacitor_config_changes_question: 'Can I update capacitor.config.ts changes via Capgo?',
   capacitor_power_approximately_1_of_apps_on_google_play_store: 'Capacitor power approximately $1% of apps on Google Play Store',
-  capflow_meta_description: 'Ionic Appflow alternative for Capacitor teams: Capgo live updates, channels, rollback, device logs, and native builds while Appflow winds down.',
+  capflow_meta_description:
+    'Appflow Live Updates started at $499/month and access ends December 31, 2027. Compare Appflow pricing and features with Capgo, from $12/month with builds.',
   capflow_nav_label: 'Ionic AppFlow vs Capgo',
-  capflow_title: 'Ionic Appflow Alternative | Capgo Live Updates',
+  capflow_title: 'Ionic Appflow Alternative and Pricing: Capgo vs Appflow',
   compare_appflow_better_1_text:
     'Ionic keeps Appflow running for existing customers until December 31, 2027. If the app will be retired or rebuilt before then, staying may cost less effort than a migration.',
   compare_appflow_better_1_title: 'Your app ends before 2028',
@@ -1026,6 +1027,21 @@ const messages = {
   compare_capawesome_ota: 'Live updates with channels, gradual rollouts, RSA bundle signing, and automatic rollback.',
   compare_capawesome_pricing:
     'Standard plan $19/month includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing. Extra MAU $1 per 1,000, extra build minutes $0.08. Advanced $199/month. Hard spend limit from $0. 14-day free trial.',
+  compare_capawesome_appflow_eyebrow: 'Leaving Appflow?',
+  compare_capawesome_appflow_title: 'Leaving Appflow? Capgo vs Capawesome for your migration',
+  compare_capawesome_appflow_lead:
+    'Both services replace Appflow Live Updates, native builds, and store publishing for Capacitor apps, and both import Appflow settings from a CLI. The differences are price, openness, and who runs the pipeline.',
+  compare_capawesome_appflow_li1:
+    'Partner status: Ionic named Capawesome its preferred Appflow migration partner in September 2026. Capgo has never been an Ionic partner, so compare the products on their merits.',
+  compare_capawesome_appflow_li2:
+    'Migration tooling: Capgo runs npx @capgo/cli@latest migrate appflow on your project and Appflow export, as a dry run first, then with --apply --create-channels. Capawesome imports an Appflow export with its own CLI.',
+  compare_capawesome_appflow_li3:
+    'Price: Capgo starts at $12/month billed yearly for 2,000 monthly active users with build minutes included. Capawesome Cloud Standard is $19/month for 10,000 monthly active users and 200 build minutes.',
+  compare_capawesome_appflow_li4:
+    "Openness: Capgo's updater (MPL-2.0) and backend (AGPL-3.0) are open source and self-hostable. Capawesome's live update plugin is MIT licensed; the cloud service is hosted only.",
+  compare_capawesome_appflow_li5:
+    'CI: Capgo keeps your GitHub Actions or GitLab CI and replaces one upload step. Capawesome Cloud can also build live updates from a git ref inside its own cloud.',
+  compare_capawesome_appflow_link: 'Migrate from Appflow to Capgo, step by step',
   compare_capawesome_rollback: 'Channels for dev, staging, production, and customer tracks. Rollouts at 10%, 25%, 50%, or 100%, and automatic rollback to the last healthy bundle.',
   compare_capawesome_source_about: 'Capawesome: About',
   compare_capawesome_source_cloud: 'Capawesome Cloud overview',
@@ -1151,7 +1167,7 @@ const messages = {
     'Capacitor wraps your existing web app in a native shell, reuses your React, Vue, Angular, or Svelte codebase, and reaches iOS and Android plugins through Capacitor. Expo targets React Native for native-rendered UI, though Expo also documents React DOM reuse through use dom components in native apps. Vue, Angular, and Svelte still need Capacitor or a WebView route.',
   compare_expo_webapp_p2:
     'If the goal is maximum code sharing with the browser, pick Capacitor. Capgo then adds live updates, signed native iOS and Android builds in the cloud, and store publishing on top of that Capacitor route.',
-  compare_appflow_coverage_title: 'Live updates, builds, store publishing, and price',
+  compare_appflow_coverage_title: 'Ionic Appflow pricing vs Capgo pricing and features',
   compare_appflow_coverage_lead:
     'Appflow is often described as updates only in third-party lists. Capgo ships all three on one plan, with public list prices checked on the vendor sites below.',
   compare_appflow_coverage_caption: 'Side-by-side coverage for teams replacing Appflow',
@@ -1954,8 +1970,7 @@ const messages = {
   dpa_definitions_4:
     'The parties agree that user is the data controller and that Capgo is its data processor in relation to service data that is processed in the course of providing the service.',
   dpa_definitions_title: 'Definitions',
-  dpa_last_updated:
-    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
+  dpa_last_updated: 'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   dpa_liability_indemnity_1:
     "Each party indemnifies the other and holds them harmless against all claims, actions, third party claims, losses, damages and expenses incurred by the indemnified party and arising directly or indirectly out of or in connection with a breach of this DPA. Each party's liability under this DPA is subject to the limitation of liability in the Agreement.",
   dpa_liability_indemnity_title: 'Liability and Indemnity',
@@ -3651,15 +3666,13 @@ const messages = {
   privacy_interpretation_text:
     'The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.',
   privacy_interpretation_title: 'Interpretation and Definitions',
-  privacy_last_updated:
-    'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
+  privacy_last_updated: 'Last updated: December 17, 2026. This version applies to new customers from that date and to existing customers from January 16, 2027.',
   privacy_links_to_other_websites_control:
     'We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.',
   privacy_links_to_other_websites_description:
     "Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.",
   privacy_links_to_other_websites_title: 'Links to Other Websites',
-  privacy_personal_data_billing:
-    'Billing details, such as billing address and tax ID. Card payments are processed by Stripe; We do not store full card numbers.',
+  privacy_personal_data_billing: 'Billing details, such as billing address and tax ID. Card payments are processed by Stripe; We do not store full card numbers.',
   privacy_personal_data_company: 'Company or organization name',
   privacy_personal_data_description:
     'While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:',
@@ -7492,8 +7505,9 @@ const messages = {
     'Voltbuilder alternative: compare Capgo and VoltBuilder for Cordova and Capacitor cloud builds, OTA live updates, channels, rollback, and device logs.',
   voltbuilder_alt_hero_title: 'Voltbuilder alternative for Capacitor live updates',
   voltbuilder_alt_blog_cta: 'Read the Voltbuilder alternative blog post',
-  review_appflow_title: 'Ionic Appflow review for Capacitor teams',
-  review_appflow_meta_description: 'Honest Capgo-voiced overview of Ionic Appflow: who it serves, the wind-down timeline, and where Capgo fits for live updates and native builds.',
+  review_appflow_title: 'Ionic Appflow Review (2026): Is It Still Worth It?',
+  review_appflow_meta_description:
+    'Honest Ionic Appflow review: what Appflow did well, what the December 31, 2027 shutdown means for existing customers, and who should stay or leave now.',
   review_appflow_hero_title: 'Ionic Appflow: what it is today',
   review_appflow_hero_subtitle: 'Appflow bundled CI, live updates, and store publishing for Ionic apps. Ionic is winding the product down, so teams need a migration plan.',
   review_appflow_what_title: 'What Appflow was',
@@ -7562,14 +7576,42 @@ const messages = {
   best_ai_tools_capacitor_setup_title: 'Set it up in two minutes',
   best_ai_tools_capacitor_setup_p1:
     'Install the skills with npx skills add Cap-go/capgo-skills, then add the hosted MCP server https://api.capgo.app/mcp to your agent and sign in. Ask your agent to build a feature, then publish it.',
-  best_appflow_alternative_title: 'Best Ionic Appflow alternative',
-  best_appflow_alternative_meta_description: 'Appflow is winding down. Compare live updates, native builds, and migration paths for Ionic and Capacitor apps.',
-  best_appflow_alternative_hero_title: 'Best Appflow alternative for Ionic teams',
-  best_appflow_alternative_hero_subtitle: 'Replace Appflow live updates and cloud builds without giving up Capacitor or your git-based CI.',
+  best_appflow_alternative_title: 'Best Appflow Alternatives: Capgo vs Capawesome vs Codemagic',
+  best_appflow_alternative_meta_description:
+    'An honest shortlist of Ionic Appflow replacements: Capgo, Capawesome Cloud, Codemagic, or self-hosting. Price, live updates, builds, and who each fits.',
+  best_appflow_alternative_hero_title: 'Best Ionic Appflow alternatives: the 2026 shortlist',
+  best_appflow_alternative_hero_subtitle:
+    'Four realistic ways to replace Appflow Live Updates and cloud builds before December 31, 2027, with who each one fits and what it costs.',
   best_appflow_alternative_body_title: 'Evaluation checklist',
   best_appflow_alternative_body_li1: 'Live update channels and rollback',
   best_appflow_alternative_body_li2: 'Native iOS and Android builds',
   best_appflow_alternative_body_li3: 'Documented migration from Appflow',
+  best_appflow_alternative_shortlist_title: 'The shortlist',
+  best_appflow_alternative_shortlist_lead:
+    'Ranked for Capacitor and Ionic teams that use Appflow Live Updates and native builds today. We make Capgo, so we list where the others fit better.',
+  best_appflow_alternative_capgo_title: '1. Capgo: best for Capacitor teams that keep their own CI',
+  best_appflow_alternative_capgo_p1:
+    'Live updates with channels, rollback, and version targeting, plus Capgo Build for signed iOS and Android builds and store uploads. Plans start at $12/month billed yearly for 2,000 monthly active users, with build minutes included. The updater (MPL-2.0) and backend (AGPL-3.0) are open source, so you can self-host later. A migration CLI reads your Appflow project and export.',
+  best_appflow_alternative_capawesome_title: "2. Capawesome Cloud: best if you want Ionic's named migration partner",
+  best_appflow_alternative_capawesome_p1:
+    'Hosted live updates, native builds, and store publishing from Capawesome (Genz IT Solutions GmbH, Germany). The Standard plan is $19/month for 10,000 monthly active users and 200 build minutes. In September 2026 Ionic named Capawesome its preferred Appflow migration partner, and its CLI imports an Appflow export. The live update plugin is MIT licensed; the cloud service is hosted only.',
+  best_appflow_alternative_codemagic_title: '3. Codemagic: best if you also ship Flutter, React Native, or native apps',
+  best_appflow_alternative_codemagic_p1:
+    'A general mobile CI/CD service where you write and maintain a codemagic.yaml pipeline for your Capacitor app. Individuals get 500 free Mac mini M2 minutes per month, then pay as you go. Live updates come from Codemagic Patch, a new self-hosted server you run yourself, so plan for that infrastructure.',
+  best_appflow_alternative_selfhost_title: '4. Self-hosting: best if data must stay on your servers',
+  best_appflow_alternative_selfhost_p1:
+    'Run the open-source Capgo updater against your own update server, or the full Capgo platform on your infrastructure. There is no vendor bill, but you own hosting, security, and on-call, and some Capgo Cloud features are not available when self-hosted.',
+  best_appflow_alternative_next_title: 'Next step',
+  best_appflow_alternative_migrate_link: 'Picked Capgo? Migrate from Appflow step by step',
+  best_appflow_alternative_faq_q1: 'Which is the best Ionic Appflow alternative?',
+  best_appflow_alternative_faq_a1:
+    "For most Capacitor teams it is Capgo or Capawesome Cloud, because both replace live updates, native builds, and store publishing on one plan. Pick Capgo for lower entry pricing, open-source code, and your own CI; pick Capawesome if Ionic's partner status matters to you.",
+  best_appflow_alternative_faq_q2: 'Are there free Ionic Appflow alternatives?',
+  best_appflow_alternative_faq_a2:
+    'Self-hosting the open-source Capgo updater costs no license fee, but you pay for hosting and engineering time. Codemagic gives individuals 500 free build minutes a month. Capgo and Capawesome offer 14-day free trials, not free plans.',
+  best_appflow_alternative_faq_q3: 'How long do I have to replace Appflow?',
+  best_appflow_alternative_faq_a3:
+    'Existing Appflow projects run until December 31, 2027. Ship the replacement store build well before then so most users have updated when Appflow stops serving bundles.',
   best_codepush_alternative_title: 'Best CodePush alternative for Capacitor',
   best_codepush_alternative_meta_description: 'After App Center CodePush, Capacitor and Ionic teams need a maintained OTA platform. Compare options and migration guides.',
   best_codepush_alternative_ranking_html:
@@ -7584,15 +7626,81 @@ const messages = {
   best_codepush_alternative_body_li1: 'Capacitor updater with signing',
   best_codepush_alternative_body_li2: 'Migration content from App Center',
   best_codepush_alternative_body_li3: 'Expo / RN teams → EAS Update, not Capgo',
-  migrate_from_appflow_title: 'Migrate from Ionic Appflow',
-  migrate_from_appflow_meta_description: 'Export Appflow workflows, switch live updates and builds to Capgo, and follow the official upgrade guide.',
-  migrate_from_appflow_hero_title: 'Leave Ionic Appflow',
-  migrate_from_appflow_hero_subtitle: 'Export release settings, map channels, and move live updates plus native builds before Appflow shutdown.',
-  migrate_from_appflow_steps_title: 'Suggested path',
-  migrate_from_appflow_steps_p1: 'Inventory Appflow features in use, open the Capgo vs Appflow comparison, then follow the documented upgrade from Appflow to Capgo.',
-  migrate_from_appflow_steps_li1: 'Compare features on the Appflow alternative page',
-  migrate_from_appflow_steps_li2: 'Run through /docs/upgrade/from-appflow-to-capgo/',
-  migrate_from_appflow_steps_li3: 'Keep CI on GitHub Actions or GitLab',
+  migrate_from_appflow_title: 'Migrate from Ionic Appflow to Capgo (Step-by-Step Guide)',
+  migrate_from_appflow_meta_description:
+    'Appflow shuts down on December 31, 2027. Move Live Updates, native builds, and store publishing to Capgo in 5 steps, starting with a one-command dry run.',
+  migrate_from_appflow_hero_title: 'Migrate from Ionic Appflow to Capgo, step by step',
+  migrate_from_appflow_hero_subtitle: 'Move Live Updates, native builds, and store publishing off Appflow with one CLI command, one plugin swap, and one store release.',
+  migrate_from_appflow_deadline_label: 'Appflow end date: December 31, 2027',
+  migrate_from_appflow_deadline_text:
+    'Ionic is winding down Appflow. Existing projects keep running until December 31, 2027, Appflow has been closed to new customers since February 11, 2025, and no new features are planned.',
+  migrate_from_appflow_deadline_source: "Read Ionic's announcement",
+  migrate_from_appflow_deadline_ionic_doc: "Ionic's Live Updates SDK migration doc",
+  migrate_from_appflow_deadline_ionic_doc_lead: 'Capgo is also listed in',
+  migrate_from_appflow_howto_title: 'How to migrate from Appflow to Capgo in 5 steps',
+  migrate_from_appflow_howto_lead: 'Run every command from the root of your Capacitor project. The first two steps only read and plan; nothing changes in your app until step 3.',
+  migrate_from_appflow_step1_title: 'Preview the migration with a dry run',
+  migrate_from_appflow_step1_text:
+    'The Capgo CLI detects cordova-plugin-ionic, @capacitor/live-updates, @ionic/appflow, and @ionic-enterprise/* packages, reads your Live Updates settings from capacitor.config.* and ionic.config.json, and prints a config diff, a channel plan, and replacement CI commands. It is a dry run by default, so no file or channel changes.',
+  migrate_from_appflow_step1_export:
+    'Have an Appflow export? Pass it with --export (a .zip or .json file) to also map apps, channels, environment variable names, native configs, and store destinations. Add --json for a machine-readable report.',
+  migrate_from_appflow_step2_title: 'Apply the config and create your channels',
+  migrate_from_appflow_step2_text:
+    'Log in once, then let the CLI write the CapacitorUpdater block into capacitor.config.* and create the channels it found. Channels that already exist in Capgo are left as they are.',
+  migrate_from_appflow_step3_title: 'Swap the Appflow plugin for the Capgo updater',
+  migrate_from_appflow_step3_text:
+    'Remove the Appflow Live Updates SDK, install @capgo/capacitor-updater, and sync the native projects. Cordova apps use @capgo/cordova-updater instead.',
+  migrate_from_appflow_step4_title: 'Call notifyAppReady() and delete the sync code',
+  migrate_from_appflow_step4_text:
+    'Capgo checks, downloads, and applies updates natively. Call notifyAppReady() once at startup and remove your LiveUpdates.sync(), download(), and reload() calls. If a new bundle never calls notifyAppReady(), Capgo rolls it back automatically.',
+  migrate_from_appflow_step5_title: 'Ship one store build, then upload bundles from CI',
+  migrate_from_appflow_step5_text:
+    'The updater is a native plugin, so publish one App Store and Google Play release that contains it. After that, replace the Appflow upload step in your pipeline with the Capgo CLI and web changes reach users without store review.',
+  migrate_from_appflow_mapping_title: 'Appflow to Capgo feature mapping',
+  migrate_from_appflow_mapping_lead: 'Every Appflow feature that Capacitor teams use has a Capgo replacement. Your CI provider stays the same.',
+  migrate_from_appflow_mapping_caption: 'Ionic Appflow features and their Capgo replacements',
+  migrate_from_appflow_mapping_col_appflow: 'Appflow feature',
+  migrate_from_appflow_mapping_col_capgo: 'Capgo replacement',
+  migrate_from_appflow_mapping_col_docs: 'Guide',
+  migrate_from_appflow_mapping_deploy: 'Deploy (Live Updates)',
+  migrate_from_appflow_mapping_deploy_capgo: '@capgo/capacitor-updater with Capgo channels, rollback, and encrypted bundles',
+  migrate_from_appflow_mapping_channels: 'Channels and automatic version matching',
+  migrate_from_appflow_mapping_channels_capgo: 'Capgo channels with version targeting, so each native version only gets compatible bundles',
+  migrate_from_appflow_mapping_package: 'Package (cloud native builds)',
+  migrate_from_appflow_mapping_package_capgo: 'Capgo Build: signed iOS and Android builds in the cloud, no Mac required',
+  migrate_from_appflow_mapping_destinations: 'Destinations (App Store and Google Play)',
+  migrate_from_appflow_mapping_destinations_capgo: 'Capgo Build uploads signed apps to App Store Connect and Google Play',
+  migrate_from_appflow_mapping_automations: 'Automations',
+  migrate_from_appflow_mapping_automations_capgo: 'GitHub Actions, GitLab CI, Jenkins, or any CI that runs the Capgo CLI',
+  migrate_from_appflow_mapping_secrets: 'Environments and secrets',
+  migrate_from_appflow_mapping_secrets_capgo: 'CI secrets plus Capgo Build signing credentials (App Store Connect API key instead of an Apple ID password)',
+  migrate_from_appflow_mapping_enterprise: 'Ionic enterprise plugins',
+  migrate_from_appflow_mapping_enterprise_capgo: 'Capgo plugin replacements for Secure Storage, Auth Connect, and Identity Vault',
+  migrate_from_appflow_changes_title: 'What changes and what stays the same',
+  migrate_from_appflow_changes_col_changes: 'What changes',
+  migrate_from_appflow_changes_col_stays: 'What stays the same',
+  migrate_from_appflow_changes_li1: 'One native plugin: @capacitor/live-updates out, @capgo/capacitor-updater in.',
+  migrate_from_appflow_changes_li2: 'One App Store and Google Play release, so users get the new plugin.',
+  migrate_from_appflow_changes_li3: 'The upload step in your CI: the Appflow CLI becomes npx @capgo/cli@latest bundle upload.',
+  migrate_from_appflow_changes_li4: 'Cloud build signing uses an App Store Connect API key (.p8) instead of an Apple ID and app-specific password.',
+  migrate_from_appflow_stays_li1: 'Your web code, framework, and Capacitor project.',
+  migrate_from_appflow_stays_li2: 'Your CI provider: GitHub Actions, GitLab CI, Jenkins, or another pipeline.',
+  migrate_from_appflow_stays_li3: 'Your channel names and release flow, recreated in Capgo.',
+  migrate_from_appflow_stays_li4: 'Users on older binaries keep getting Appflow updates until they install the new store build, so you can switch without a hard cutover.',
+  migrate_from_appflow_pricing_title: 'Appflow pricing vs Capgo pricing',
+  migrate_from_appflow_pricing_lead:
+    'Appflow Live Updates started at $499/month and is no longer sold to new customers. Every Capgo plan includes live updates, native build minutes, and store publishing, with a 14-day free trial.',
+  migrate_from_appflow_pricing_caption: 'Capgo plans in USD',
+  migrate_from_appflow_pricing_col_plan: 'Plan',
+  migrate_from_appflow_pricing_col_mau: 'Monthly active users',
+  migrate_from_appflow_pricing_col_monthly: 'Billed monthly',
+  migrate_from_appflow_pricing_col_yearly: 'Billed yearly (per month)',
+  migrate_from_appflow_pricing_appflow_row: 'Ionic Appflow Live Updates',
+  migrate_from_appflow_pricing_appflow_value: 'From $499/month, closed to new customers',
+  migrate_from_appflow_pricing_note: "Capgo prices come from the live pricing page; Appflow's last list price and sources are on the full comparison page.",
+  migrate_from_appflow_pricing_link: 'See full pricing',
+  migrate_from_appflow_pricing_compare_link: 'Capgo vs Appflow comparison',
+  migrate_from_appflow_per_month: '/month',
   migrate_from_capawesome_title: 'Migrate from Capawesome Cloud',
   migrate_from_capawesome_meta_description: 'Switch from Capawesome live updates to Capgo with the official upgrade guide and comparison page.',
   migrate_from_capawesome_hero_title: 'Leave Capawesome Cloud',
@@ -7666,6 +7774,21 @@ const messages = {
   migrate_from_appflow_faq_q4: 'When do I need to finish the migration?',
   migrate_from_appflow_faq_a4:
     'Existing Appflow projects can run until December 31, 2027. Ship the Capgo build well before then so most users have updated when Appflow stops serving bundles.',
+  migrate_from_appflow_faq_q5: 'How do I migrate from Ionic Appflow to another service?',
+  migrate_from_appflow_faq_a5:
+    'Pick a service that still sells live updates and native builds after 2027, swap the Appflow SDK for its plugin, and ship one store build. With Capgo, run npx @capgo/cli@latest migrate appflow for a dry-run plan, apply it with --apply --create-channels, install @capgo/capacitor-updater, and call notifyAppReady() at startup.',
+  migrate_from_appflow_faq_q6: 'What is the easiest way to move live updates and native builds off Ionic Appflow?',
+  migrate_from_appflow_faq_a6:
+    "Use a migration command instead of copying settings by hand. Capgo's migrate appflow command reads your Appflow config and export, creates matching channels, and prints the replacement CI commands for bundle uploads and iOS and Android cloud builds.",
+  migrate_from_appflow_faq_q7: 'Which Ionic Appflow alternative is best in 2026?',
+  migrate_from_appflow_faq_a7:
+    "For Capacitor apps that need live updates, native builds, and store publishing on one plan, Capgo and Capawesome Cloud are the closest replacements. Capgo starts at $12/month billed yearly and its updater and backend are open source; Capawesome Cloud starts at $19/month and is Ionic's named migration partner. Teams that also ship Flutter or React Native often look at Codemagic.",
+  migrate_from_appflow_faq_q8: 'Is Ionic Appflow discontinued?',
+  migrate_from_appflow_faq_a8:
+    'Yes. Ionic stopped selling Appflow to new customers on February 11, 2025, and existing projects run until December 31, 2027. No new features are planned.',
+  migrate_from_appflow_faq_q9: 'How long does an Appflow migration take?',
+  migrate_from_appflow_faq_a9:
+    'Most teams finish the code changes in under a day: the dry run takes minutes and the plugin swap is three commands. The longest part is usually store review for the one native release.',
   migrate_from_capawesome_faq_q1: 'What code changes does the Capawesome migration need?',
   migrate_from_capawesome_faq_a1:
     'Uninstall @capawesome/capacitor-live-update, install @capgo/capacitor-updater, run cap sync, and call CapacitorUpdater.notifyAppReady() at startup. Channels, bundle cleanup, and rollback are handled by Capgo.',
@@ -7884,8 +8007,7 @@ const messages = {
   oss_apps_stat_play: 'Google Play',
   oss_apps_stat_app_store: 'App Store',
   oss_apps_source_title: 'Source on GitHub',
-  oss_apps_source_body:
-    'You can read the source code for every app on GitHub. Follow the GitHub link on any app to explore its code, browse recent changes, or report an issue.',
+  oss_apps_source_body: 'You can read the source code for every app on GitHub. Follow the GitHub link on any app to explore its code, browse recent changes, or report an issue.',
   oss_apps_source_cta: 'Browse Capgo on GitHub',
   oss_apps_stack_title: 'How we build these apps',
   oss_apps_stack_body:

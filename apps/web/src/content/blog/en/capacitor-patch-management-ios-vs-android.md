@@ -216,7 +216,7 @@ Here’s a quick comparison of the two platforms:
 
 ### Capgo Benefits
 
-Navigating these platform-specific challenges requires a tool that simplifies and streamlines patch management. This is where Capgo steps in as a reliable solution for [cross-platform updates](https://capgo.app/docs/live-updates/update-behavior/). With Microsoft Code Push discontinued in 2024 and Appflow set to shut down in 2026, Capgo has become an essential tool for developers. It currently supports 1.7K production apps and has facilitated over 1.6 trillion updates [\[14\]](https://capgo.app).
+Navigating these platform-specific challenges requires a tool that simplifies and streamlines patch management. This is where Capgo steps in as a reliable solution for [cross-platform updates](https://capgo.app/docs/live-updates/update-behavior/). With Microsoft Code Push discontinued in 2024 and [Appflow](/migrate/from-appflow/) set to shut down in 2026, Capgo has become an essential tool for developers. It currently supports 1.7K production apps and has facilitated over 1.6 trillion updates [\[14\]](https://capgo.app).
 
 Here’s why Capgo stands out for cross-platform developers:
 

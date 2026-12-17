@@ -44,7 +44,7 @@ Microsoft archived `cordova-plugin-code-push`, ended Cordova support in App Cent
 
 ### Ionic Appflow
 
-`cordova-plugin-ionic` connected Cordova apps to Ionic Appflow live updates. Ionic has announced Appflow is being wound down, so teams on it are looking for a replacement too. We cover that path in the [Appflow alternative guide](/blog/alternative-to-appflow/).
+`cordova-plugin-ionic` connected Cordova apps to [Ionic Appflow](/migrate/from-appflow/) live updates. Ionic has announced Appflow is being wound down, so teams on it are looking for a replacement too. We cover that path in the [Appflow alternative guide](/blog/alternative-to-appflow/).
 
 ## What a replacement needs
 

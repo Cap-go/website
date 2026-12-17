@@ -17,7 +17,7 @@ origin: ai
 next_blog: ''
 ---
 
-**TL;DR:** Manual Capacitor versioning in `Info.plist` and `build.gradle` gives control but slows releases. **Capgo** adds live web-bundle updates from $12/month; **Appflow** automated versioning still suits some existing customers until **December 31, 2027**. See [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) for the maintained comparison table.
+**TL;DR:** Manual Capacitor versioning in `Info.plist` and `build.gradle` gives control but slows releases. **Capgo** adds live web-bundle updates from $12/month; **[Appflow](/migrate/from-appflow/)** automated versioning still suits some existing customers until **December 31, 2027**. See [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) for the maintained comparison table.
 
 **Managing app versions can be tricky.** [Capacitor](https://capacitorjs.com/) uses [manual updates](https://capgo.app/docs/getting-started/deploy/), while [Appflow](https://ionic.io/docs/appflow) automates the process. Here’s what you need to know:
 

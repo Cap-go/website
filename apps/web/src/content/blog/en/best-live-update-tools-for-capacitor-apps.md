@@ -17,7 +17,7 @@ origin: human
 next_blog: best-codepush-alternatives-for-capacitor-ionic-cordova
 ---
 
-If you are choosing a live update tool for a Capacitor or Ionic app in 2026, the shortlist is no longer just Appflow and CodePush. Start with [Capacitor live updates](https://capgo.app/live-update/) from Capgo if you want channels, rollback, and device logs in one platform. The practical options are **Capgo**, **Capawesome Cloud**, **OtaKit**, legacy **Ionic Appflow**, legacy **Microsoft CodePush / App Center**, and **Expo EAS Update** for teams that are actually on Expo or React Native. Flutter teams should use **Shorebird**, not a Capacitor OTA tool.
+If you are choosing a live update tool for a Capacitor or Ionic app in 2026, the shortlist is no longer just [Appflow](/migrate/from-appflow/) and CodePush. Start with [Capacitor live updates](https://capgo.app/live-update/) from Capgo if you want channels, rollback, and device logs in one platform. The practical options are **Capgo**, **Capawesome Cloud**, **OtaKit**, legacy **Ionic Appflow**, legacy **Microsoft CodePush / App Center**, and **Expo EAS Update** for teams that are actually on Expo or React Native. Flutter teams should use **Shorebird**, not a Capacitor OTA tool.
 
 ## Verdict
 

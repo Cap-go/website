@@ -178,7 +178,7 @@ Here’s a breakdown of the top OTA update tools for Capacitor apps:
 
 This comparison helps developers identify the best tool for delivering [fast and secure OTA updates](https://capgo.app/blog/open-source-licence/) in their Capacitor apps.
 
-The OTA tool landscape is changing rapidly. With Microsoft CodePush ending in 2024 and Appflow set to shut down by 2026, developers are exploring more sustainable options. launched in 2024, has carved out a space in the German market.
+The OTA tool landscape is changing rapidly. With Microsoft CodePush ending in 2024 and [Appflow](/migrate/from-appflow/) set to shut down by 2026, developers are exploring more sustainable options. launched in 2024, has carved out a space in the German market.
 
 > "Cancelled my @Appflow subscription after 4 years. Code-Push never seemed to work well, hopefully @CapGO has it figured out" - LeVar Berry [\[1\]](https://capgo.app/)
 

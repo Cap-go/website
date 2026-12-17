@@ -44,7 +44,7 @@ next_blog: ''
 
 ## Appflow CI/CD Core Features
 
-Appflow CI/CD offers four key features designed to simplify mobile app development and deployment. These features help automate builds, deployments, and updates across mobile platforms.
+[Appflow](/migrate/from-appflow/) CI/CD offers four key features designed to simplify mobile app development and deployment. These features help automate builds, deployments, and updates across mobile platforms.
 
 ### Direct App Updates
 

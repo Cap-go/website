@@ -82,7 +82,7 @@ Microsoft's App Center recently stopped supporting live updates for hybrid apps,
 
 > "We are currently giving a try to @Capgo since Appcenter stopped live updates support on hybrid apps and @AppFlow is way too expensive."
 
-Ionic's AppFlow remains an option, but many developers criticize its high cost and limited functionality. At $6,000 per year - compared to Capgo plans starting at $12/month with
+Ionic's [AppFlow](/migrate/from-appflow/) remains an option, but many developers criticize its high cost and limited functionality. At $6,000 per year - compared to Capgo plans starting at $12/month with
 OTA updates and about 15 native builds/month included - it's a tough sell for some. LeVar Berry expressed his frustrations:
 
 > "Cancelled my @Appflow subscription after 4 years. Code-Push never seemed to work well, hopefully @CapGO has it figured out."

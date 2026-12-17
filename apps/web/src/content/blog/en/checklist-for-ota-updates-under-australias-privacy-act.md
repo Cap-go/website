@@ -151,7 +151,7 @@ Capgo supports these requirements by offering live update solutions with strong 
 
 ## OTA Platform Comparison
 
-Here's a comparison of OTA platforms, considering compliance needs and recent market changes. Notably, Microsoft's Code Push will shut down in 2024, and Ionic's Appflow is set to close in 2026.
+Here's a comparison of OTA platforms, considering compliance needs and recent market changes. Notably, Microsoft's Code Push will shut down in 2024, and Ionic's [Appflow](/migrate/from-appflow/) is set to close in 2026.
 
 ### Security Features
 

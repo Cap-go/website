@@ -136,7 +136,7 @@ Here’s how to configure your CI/CD pipeline for phased rollouts:
 > – Bessie Cooper
 
 Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That is more affordable
-than alternatives like AppFlow, which costs around $6,000 annually [\[1\]](https://capgo.app/).
+than alternatives like [AppFlow](/migrate/from-appflow/), which costs around $6,000 annually [\[1\]](https://capgo.app/).
 
 ###### sbb-itb-f9944d2
 

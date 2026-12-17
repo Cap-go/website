@@ -155,7 +155,7 @@ Now that we've discussed rollback setup and best practices, let’s look at how 
 
 **Capgo** stands out with its **one-click rollback** to any release. It also offers **end-to-end encryption**, **real-time analytics**, advanced deployment channels, and the flexibility of both cloud-hosted and self-hosted options [\[1\]](https://capgo.app/).
 
-Meanwhile, **Appflow** has a steep annual fee and an unclear roadmap, which can make it less attractive [\[1\]](https://capgo.app/).
+Meanwhile, **[Appflow](/migrate/from-appflow/)** has a steep annual fee and an unclear roadmap, which can make it less attractive [\[1\]](https://capgo.app/).
 
 When choosing a platform, key factors to weigh include **security**, the depth of analytics, deployment flexibility, and overall cost. Capgo combines rollback reliability, strong encryption, and cost-effectiveness, making it a solid option for teams of all sizes [\[1\]](https://capgo.app/).
 

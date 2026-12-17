@@ -22,7 +22,7 @@ next_blog: ''
 ### Key Points:
 
 -   **Capgo**: Affordable (from $12/month), one-click rollback, GitHub/GitLab integration, real-time analytics, encryption, and Capgo Build for native mobile builds.
--   **Appflow**: Expensive ($6,000/year); supports snapshots but ends in 2026.
+-   **[Appflow](/migrate/from-appflow/)**: Expensive ($6,000/year); supports snapshots but ends in 2026.
 -   **Microsoft CodePush**: Discontinued in 2024, leaving hybrid app developers seeking alternatives.
 
 ### Quick Comparison:

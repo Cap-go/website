@@ -67,7 +67,7 @@ faq:
       Business at $499/month.
 ---
 
-**TL;DR:** Keep **GitHub Actions or GitLab CI** for lint, tests, and web builds, then add **Capgo** for signed native binaries, live updates, and installable previews. **Ionic Appflow** and **Microsoft App Center** are legacy paths in 2026. For maintained comparison tables, see [Capgo alternatives](/alternatives/).
+**TL;DR:** Keep **GitHub Actions or GitLab CI** for lint, tests, and web builds, then add **Capgo** for signed native binaries, live updates, and installable previews. **[Ionic Appflow](/migrate/from-appflow/)** and **Microsoft App Center** are legacy paths in 2026. For maintained comparison tables, see [Capgo alternatives](/alternatives/).
 
 The shortlist for Capacitor CI/CD has shrunk. Microsoft App Center’s build and distribute services retired on March 31, 2025. Ionic Appflow is in a multi-year wind-down. GitHub Actions, GitLab CI, Bitrise, and Codemagic are still here, and they are still good at the jobs they were designed for.
 
