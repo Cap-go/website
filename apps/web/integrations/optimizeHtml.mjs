@@ -1,4 +1,5 @@
 import { transform } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,11 +25,17 @@ async function* htmlFiles(dir) {
   }
 }
 
-export default function minifyInlineScripts() {
+export default function optimizeHtml() {
   return {
-    name: 'capgo:minify-inline-scripts',
+    name: 'capgo:optimize-html',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
+        // Hash emitted Tailwind bytes, including utilities discovered in page templates.
+        // Keep the stable asset path so older cached HTML can still load the stylesheet.
+        const css = await readFile(new URL('_astro/global.css', dir))
+        const version = createHash('sha256').update(css).digest('hex').slice(0, 16)
+        const versionedHref = `href="/_astro/global.css?v=${version}"`
+
         // Most inline scripts are identical on every page, so minify each distinct one once.
         const cache = new Map()
         const minify = (code, type) => {
@@ -50,14 +57,14 @@ export default function minifyInlineScripts() {
         let files = 0
         let saved = 0
         for await (const file of htmlFiles(fileURLToPath(dir))) {
-          const html = await readFile(file, 'utf8')
+          const original = await readFile(file, 'utf8')
+          const html = original.replace('href="/_astro/global.css"', versionedHref)
           const replacements = []
           for (const match of html.matchAll(SCRIPT_TAG)) {
             const type = scriptType(match[1])
             if (type === null || !match[2].trim()) continue
             replacements.push(minify(match[2], type).then((code) => ({ match, code })))
           }
-          if (!replacements.length) continue
           let output = ''
           let last = 0
           for (const { match, code } of await Promise.all(replacements)) {
@@ -66,10 +73,12 @@ export default function minifyInlineScripts() {
           }
           output += html.slice(last)
           if (output.length < html.length) {
-            await writeFile(file, output)
             files += 1
             saved += html.length - output.length
+          } else {
+            output = html
           }
+          if (output !== original) await writeFile(file, output)
         }
         logger.info(`minified inline scripts in ${files} pages, ${Math.round(saved / 1024)} KB saved`)
       },
