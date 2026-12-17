@@ -42,10 +42,10 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     </div>
     <div class="terminal">
       <div class="flex items-center justify-between">
-        <span class="label">Update simulation</span>
+        <span class="label">Live update</span>
         <button
           type="button"
-          class="replay invisible rounded-lg px-2 text-sky-300 hover:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-sky-300"
+          class="replay invisible rounded-lg px-2 text-sky-300 hover:bg-sky-300/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300"
           aria-label="Replay live update demo"
         >
           ↻ Replay
@@ -449,7 +449,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     left: -1%;
     bottom: 6%;
     width: 52%;
-    padding: 0 2.5cqw;
+    padding: 1.5cqw 2.5cqw 0;
     border-radius: 3cqw;
     color: white;
     background: linear-gradient(125deg, #16263e, #080e1b 80%);
@@ -473,7 +473,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
   .terminal .replay {
     min-height: 44px;
     cursor: pointer;
-    margin-right: -0.5rem;
+    margin-bottom: 1cqw;
   }
   .terminal .replay[aria-disabled] {
     cursor: default;
