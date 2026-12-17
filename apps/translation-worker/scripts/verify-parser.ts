@@ -1083,8 +1083,20 @@ try {
   )
   const fetchesBeforeAgedHit = blogOriginFetches
   const agedHitTasks: Promise<unknown>[] = []
-  const agedHitResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => agedHitTasks.push(task) })
-  await Promise.all(agedHitTasks)
+  const originalDigest = crypto.subtle.digest
+  let sourceDigests = 0
+  crypto.subtle.digest = function (algorithm, data) {
+    if (new TextDecoder().decode(data).endsWith(currentBlogHtml)) sourceDigests++
+    return originalDigest.call(crypto.subtle, algorithm, data)
+  }
+  let agedHitResponse: Response
+  try {
+    agedHitResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => agedHitTasks.push(task) })
+    await Promise.all(agedHitTasks)
+  } finally {
+    crypto.subtle.digest = originalDigest
+  }
+  assert(sourceDigests === 1, `A due HTML hit hashed the English document ${sourceDigests} times`)
   const agedHitBody = await agedHitResponse.text()
   assert(agedHitResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A 125-minute HIT did not report HIT')
   assert(agedHitResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A 125-minute HIT with a source-hash mismatch did not sync scripts')

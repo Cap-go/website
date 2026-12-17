@@ -4916,6 +4916,22 @@ function scheduleTranslationBackgroundTask(ctx: WorkerExecutionContext | undefin
   void task
 }
 
+// Each fetch creates its own URL object. Share the lazy source check between
+// the response and waitUntil without retaining a result across requests.
+const requestSources = new WeakMap<URL, Promise<{ html: string; hash: string } | null>>()
+
+function currentTranslationSource(env: Env, requestUrl: URL, locale: Locale) {
+  const existing = requestSources.get(requestUrl)
+  if (existing) return existing
+  const source = loadCurrentEnglishSourceHtml(env, requestUrl, locale).then(async (html) => {
+    if (!html) return null
+    const { hash } = await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, html)
+    return { html, hash }
+  })
+  requestSources.set(requestUrl, source)
+  return source
+}
+
 async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): Promise<void> {
   const checkKey = sourceCheckKeyFor(requestUrl, locale)
   const alreadyChecked = await caches.default.match(checkKey)
@@ -4932,13 +4948,10 @@ async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale:
     }),
   )
 
-  const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
-  if (!englishHtml) return
+  const source = await currentTranslationSource(env, requestUrl, locale)
+  if (!source || knownSourceHash === source.hash) return
 
-  const { hash: currentSourceHash } = await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)
-  if (knownSourceHash === currentSourceHash) return
-
-  await enqueueTranslation(env, requestUrl, locale, 'stale', priority, currentSourceHash)
+  await enqueueTranslation(env, requestUrl, locale, 'stale', priority, source.hash)
 }
 
 async function readCachedEnglishSourceHtml(requestUrl: URL): Promise<string | null> {
@@ -5006,7 +5019,7 @@ async function checkTranslatedSourceFreshnessSafely(env: Env, requestUrl: URL, l
 }
 
 function scheduleTranslatedSourceCheck(ctx: WorkerExecutionContext | undefined, env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): void {
-  scheduleTranslationBackgroundTask(ctx, checkTranslatedSourceFreshnessSafely(env, new URL(requestUrl), locale, translatedResponse, priority))
+  scheduleTranslationBackgroundTask(ctx, checkTranslatedSourceFreshnessSafely(env, requestUrl, locale, translatedResponse, priority))
 }
 
 function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: readonly string[] = []): string {
@@ -5081,9 +5094,9 @@ async function serveTranslatedHtml(env: Env, requestUrl: URL, locale: Locale, tr
   }
 
   try {
-    const englishHtml = await loadCurrentEnglishSourceHtml(env, requestUrl, locale)
-    if (!englishHtml) return cachedPage()
-    const currentSourceHash = (await eligibilityAwareSourceHash(env, new Request(requestUrl.toString()), requestUrl, locale, englishHtml)).hash
+    const source = await currentTranslationSource(env, requestUrl, locale)
+    if (!source) return cachedPage()
+    const { html: englishHtml, hash: currentSourceHash } = source
     const unchanged = knownSourceHash === currentSourceHash
     if (!unchanged) {
       const refreshed = await serveMatchingStoredTranslation(env, requestUrl, locale, currentSourceHash, readyLocales)
