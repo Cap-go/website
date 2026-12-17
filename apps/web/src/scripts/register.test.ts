@@ -454,6 +454,33 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
   expect(status.textContent).toBe('blocked')
 })
 
+test('the interactive Turnstile checkbox is highlighted with a hint until it is ticked', () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let onTurnstile: (event: { detail: { kind: string } }) => void = () => {}
+  const status = { textContent: '', dataset: {}, classList: { toggle() {} } }
+  const attributes = new Set<string>()
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({}), addEventListener() {}, dataset: { captchaRequired: 'tick the box' } },
+    'captcha-status': status,
+    'captcha-box': { toggleAttribute: (name: string, on: boolean) => (on ? attributes.add(name) : attributes.delete(name)) },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: {
+      getElementById: (id: string) => values[id],
+      querySelectorAll: () => [],
+      addEventListener: (_name: string, callback: typeof onTurnstile) => (onTurnstile = callback),
+    },
+    getPasswordRuleStatus: () => ({}),
+    window: { location: { search: '' } },
+  })
+  onTurnstile({ detail: { kind: 'beforeinteractive' } })
+  expect(attributes.has('data-interactive')).toBe(true)
+  expect(status.textContent).toBe('tick the box')
+  onTurnstile({ detail: { kind: 'success' } })
+  expect(attributes.has('data-interactive')).toBe(false)
+  expect(status.textContent).toBe('')
+})
+
 async function submitWithDatafast(cookie: string, apiTracked: boolean) {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
