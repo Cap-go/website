@@ -24,7 +24,19 @@ export const FORBIDDEN_REFUND_GUARANTEE_ALL = new RegExp(
   'i',
 )
 
-export function translatedSegmentAdvertisesRefundGuarantee(translated: string, locale: string): boolean {
+/** Segments whose English source is trial/pricing CTA copy (not general legal/policy prose). */
+const REFUND_GUARANTEE_SCAN_SOURCE =
+  /14[\s-]*day|free trial|\$0 today|credit card required|auto-?starts|unless canceled|trial.*card|direct_offer|money-back|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
+
+export function shouldScanSegmentSourceForRefundGuaranteeMarketing(source: string): boolean {
+  const text = source.trim()
+  if (!text) return false
+  if (FORBIDDEN_REFUND_GUARANTEE_EN.test(text)) return true
+  return REFUND_GUARANTEE_SCAN_SOURCE.test(text)
+}
+
+export function translatedSegmentAdvertisesRefundGuarantee(source: string, translated: string, locale: string): boolean {
+  if (!shouldScanSegmentSourceForRefundGuaranteeMarketing(source)) return false
   const text = translated.trim()
   if (!text) return false
   if (FORBIDDEN_REFUND_GUARANTEE_EN.test(text)) return true

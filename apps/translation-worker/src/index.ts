@@ -2252,7 +2252,7 @@ function isUsableTranslatedSegment(source: string, translated: string, locale: L
   if (!translated.trim()) return false
   if (hasStrayPlaceholder(source, translated)) return false
   if (hasUnexpectedScript(source, translated, locale)) return false
-  if (translatedSegmentAdvertisesRefundGuarantee(translated, locale)) return false
+  if (translatedSegmentAdvertisesRefundGuarantee(source, translated, locale)) return false
   return true
 }
 
@@ -5028,6 +5028,10 @@ function currentTranslationSource(env: Env, requestUrl: URL, locale: Locale) {
   return source
 }
 
+async function translationSourceCheckSuppressed(requestUrl: URL, locale: Locale): Promise<boolean> {
+  return (await caches.default.match(sourceCheckKeyFor(requestUrl, locale))) !== undefined
+}
+
 async function checkTranslatedSourceFreshness(env: Env, requestUrl: URL, locale: Locale, translatedResponse: Response, priority: boolean): Promise<void> {
   const checkKey = sourceCheckKeyFor(requestUrl, locale)
   const alreadyChecked = await caches.default.match(checkKey)
@@ -5228,7 +5232,9 @@ async function serveTranslatedHtml(
     if (!unchanged) {
       const refreshed = await serveMatchingStoredTranslation(env, requestUrl, locale, currentSourceHash, readyLocales)
       if (refreshed) return refreshed
-      scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority, currentSourceHash))
+      if (!(await translationSourceCheckSuppressed(requestUrl, locale))) {
+        scheduleTranslationBackgroundTask(ctx, enqueueTranslationSafely(env, requestUrl, locale, 'stale', priority, currentSourceHash))
+      }
     }
     // Keep current executable scripts even while a changed page waits in the queue.
     // A rollback can restore the original text hash while the cached page still borrows newer scripts.

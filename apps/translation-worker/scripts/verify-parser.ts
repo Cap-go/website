@@ -201,6 +201,14 @@ assert(
   'Cached refund-guarantee marketing segments must not be reused',
 )
 assert(
+  __translationWorkerTest.isUsableTranslatedSegment(
+    'Paid subscription fees are non-refundable except where required by law.',
+    'No se garantiza la devolución del dinero.',
+    'es',
+  ),
+  'Policy segments must not be rejected for refund wording when the English source is not trial marketing',
+)
+assert(
   __translationWorkerTest.isUsableTranslatedSegment('Guaranteed Response', 'Antwort garantiert', 'de'),
   'Non-refund guarantee copy must stay usable',
 )
