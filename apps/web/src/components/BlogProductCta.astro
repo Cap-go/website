@@ -9,6 +9,7 @@ interface Props {
   slug?: string
 }
 
+// Topical cards link to the matching product page (not /register); the sidebar SignupCta is the direct signup path.
 // Build/store topics point to Native Build; appflow, enterprise/security, and plugins/capacitor get high-intent CTAs; everything else defaults to Live Updates.
 const NATIVE_BUILD_TAGS = new Set(['ios', 'android', 'app store', 'google play', 'ci/cd'])
 
@@ -16,7 +17,6 @@ const { tag, slug = '' } = Astro.props as Props
 const locale = Astro.locals.locale
 const tags = tag.split(',').map((t) => t.trim().toLowerCase())
 const slugLower = slug.toLowerCase()
-const registerHref = getRelativeLocaleUrl(locale, 'register')
 
 interface ProductCard {
   id: string
@@ -26,8 +26,8 @@ interface ProductCard {
   primaryHref: string
   primaryLabel: string
   primaryExternal?: boolean
-  secondaryHref: string
-  secondaryLabel: string
+  secondaryHref?: string
+  secondaryLabel?: string
   secondaryExternal?: boolean
 }
 
@@ -66,10 +66,8 @@ const product: ProductCard = isAppflow
           eyebrow: `Capgo ${m.platform_native_build_name({}, { locale })}`,
           tagline: m.menu_native_build_tagline({}, { locale }),
           desc: m.platform_native_build_desc({}, { locale }),
-          primaryHref: registerHref,
-          primaryLabel: m.solutions_start_free_trial({}, { locale }),
-          secondaryHref: getRelativeLocaleUrl(locale, 'native-build'),
-          secondaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_native_build_name({}, { locale })}`,
+          primaryHref: getRelativeLocaleUrl(locale, 'native-build'),
+          primaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_native_build_name({}, { locale })}`,
         }
       : isPluginsOrCapacitor
         ? {
@@ -77,20 +75,18 @@ const product: ProductCard = isAppflow
             eyebrow: 'Capgo Cloud Build + Live Updates',
             tagline: 'Build signed binaries in the cloud and ship Capacitor updates in minutes',
             desc: 'Compile iOS and Android store builds without maintaining a Mac build farm, then push JavaScript, HTML, and CSS updates directly to users with staged rollouts and instant rollback.',
-            primaryHref: registerHref,
-            primaryLabel: m.solutions_start_free_trial({}, { locale }),
-            secondaryHref: getRelativeLocaleUrl(locale, 'native-build'),
-            secondaryLabel: `Explore Capgo ${m.platform_native_build_name({}, { locale })}`,
+            primaryHref: getRelativeLocaleUrl(locale, 'native-build'),
+            primaryLabel: `Explore Capgo ${m.platform_native_build_name({}, { locale })}`,
+            secondaryHref: getRelativeLocaleUrl(locale, 'live-update'),
+            secondaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_live_update_name({}, { locale })}`,
           }
         : {
             id: 'live-update',
             eyebrow: `Capgo ${m.platform_live_update_name({}, { locale })}`,
             tagline: m.menu_live_update_tagline({}, { locale }),
             desc: m.platform_live_update_desc({}, { locale }),
-            primaryHref: registerHref,
-            primaryLabel: m.solutions_start_free_trial({}, { locale }),
-            secondaryHref: getRelativeLocaleUrl(locale, 'live-update'),
-            secondaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_live_update_name({}, { locale })}`,
+            primaryHref: getRelativeLocaleUrl(locale, 'live-update'),
+            primaryLabel: `${m.learn_more({}, { locale })}: Capgo ${m.platform_live_update_name({}, { locale })}`,
           }
 ---
 
@@ -114,13 +110,15 @@ const product: ProductCard = isAppflow
     >
       {product.primaryLabel}
     </a>
-    <a
-      href={product.secondaryHref}
-      target={product.secondaryExternal ? '_blank' : undefined}
-      rel={product.secondaryExternal ? 'noopener noreferrer' : undefined}
-      class="inline-flex items-center text-sm font-semibold text-azure-400 underline underline-offset-4 hover:text-white"
-    >
-      {product.secondaryLabel}
-    </a>
+    {product.secondaryHref && (
+      <a
+        href={product.secondaryHref}
+        target={product.secondaryExternal ? '_blank' : undefined}
+        rel={product.secondaryExternal ? 'noopener noreferrer' : undefined}
+        class="inline-flex items-center text-sm font-semibold text-azure-400 underline underline-offset-4 hover:text-white"
+      >
+        {product.secondaryLabel}
+      </a>
+    )}
   </div>
 </aside>

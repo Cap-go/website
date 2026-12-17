@@ -17,11 +17,15 @@ const locale = Astro.locals.locale
 const { cta, tag = '', slug = '' } = Astro.props
 const register = getRelativeLocaleUrl(locale, 'register')
 const enterpriseHref = getRelativeLocaleUrl(locale, 'enterprise')
+// Topical CTAs send readers to the matching product page first; the sidebar SignupCta stays the direct signup path.
+const liveUpdateHref = getRelativeLocaleUrl(locale, 'live-update')
+const nativeBuildHref = getRelativeLocaleUrl(locale, 'native-build')
 
 const STORE_REVIEW: Cta = {
   title: 'Ship fixes without waiting on store review',
   text: 'Building a Capacitor app? Capgo live updates push JavaScript, HTML and CSS fixes to users in minutes, within App Store and Google Play rules.',
   label: 'Try Capgo live updates',
+  href: liveUpdateHref,
 }
 const APPFLOW_CTA: Cta & { id: string } = {
   id: 'appflow-migration',
@@ -42,7 +46,8 @@ const CAPACITOR_PLUGINS_CTA: Cta & { id: string } = {
   id: 'capacitor-plugins',
   title: 'Build and live-update your Capacitor app in the cloud',
   text: 'Pair maintained Capacitor plugins with Capgo Cloud Builds and instant OTA live updates to ship faster without waiting on store review.',
-  href: register,
+  label: 'Explore Capgo Build',
+  href: nativeBuildHref,
 }
 
 const TAG_CTAS: Record<string, Cta & { id: string }> = {
@@ -59,12 +64,14 @@ const TAG_CTAS: Record<string, Cta & { id: string }> = {
     title: 'Ship live updates to your Capacitor app',
     text: 'Capgo delivers JavaScript, HTML and CSS changes over the air, with channels and rollbacks, within App Store and Google Play rules.',
     label: 'Try Capgo live updates',
+    href: liveUpdateHref,
   },
   'ci/cd': {
     id: 'native-build',
     title: 'Build and ship your Capacitor app from CI',
     text: 'Capgo Build compiles and signs your iOS and Android app in the cloud, then live updates ship the fixes in between store releases.',
-    label: 'Start with Capgo',
+    label: 'Explore Capgo Build',
+    href: nativeBuildHref,
   },
   plugins: CAPACITOR_PLUGINS_CTA,
   plugin: CAPACITOR_PLUGINS_CTA,
@@ -98,7 +105,8 @@ const chosen = cta ?? mapped
 const title = chosen?.title ?? m.blog_sidebar_cta_lead({}, { locale })
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
 const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
-const href = chosen?.href ?? register
+// Frontmatter hrefs like `/native-build/` are written for English; keep the reader's locale.
+const href = chosen?.href?.startsWith('/') ? getRelativeLocaleUrl(locale, chosen.href) : (chosen?.href ?? register)
 const isExternal = chosen?.external === true || /^https?:\/\//.test(href)
 ---
 
