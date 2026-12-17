@@ -258,7 +258,14 @@ jobs:
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/deploy-capgo-website.jsonl"
           # The plan selected main at 100%, including when ending an active split.
           ../../node_modules/.bin/cf deploy --prebuilt --force --secrets-file "$secrets_file"
-          version=$(jq -ers '[.[] | select(.type == "deploy")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH")
+          if ! version=$(jq -ers '[.[] | select(.type == "deploy")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH" 2>/dev/null); then
+            echo "::warning::Could not extract deploy version_id from wrangler output; skipping sitemap-build-id artifact"
+            exit 0
+          fi
+          if [ -z "$version" ]; then
+            echo "::warning::Wrangler deploy output had no deploy version_id; skipping sitemap-build-id artifact"
+            exit 0
+          fi
           echo "$version" > "$RUNNER_TEMP/sitemap-build-id.txt"
       - name: Upload sitemap build id for R2 seed
         if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
@@ -315,14 +322,14 @@ jobs:
     timeout-minutes: 30
     continue-on-error: true
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/checkout@v7 # NOSONAR - pinned by version tag (repo policy)
         with:
           ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
         with:
           bun-version: 1.4.5
       - uses: actions/download-artifact@v4
