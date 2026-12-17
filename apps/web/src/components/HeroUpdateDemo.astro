@@ -92,10 +92,12 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
           header.querySelector('span').textContent = tile.dataset.appName
         }
         for (const n of [1, 2]) {
-          const frame = new Image(648, 1404)
-          frame.alt = ''
-          if (n === 2) frame.className = 'updated'
-          frame.src = '/customer-screens/' + slug + '-' + n + '.webp'
+          const frame = document.createElement('div')
+          frame.className = n === 2 ? 'app-frame updated' : 'app-frame'
+          const image = new Image(648, 1404)
+          image.alt = ''
+          image.src = '/customer-screens/' + slug + '-' + n + '.webp'
+          frame.append(image)
           screen.append(frame)
         }
       }
@@ -425,6 +427,36 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     aspect-ratio: 648 / 1404;
     overflow: hidden;
   }
+  .app-screens :global(.app-frame) {
+    position: absolute;
+    inset: 0;
+  }
+  /* Cover cropped system icons with the app header color, without moving or resizing the UI. */
+  .app-screens :global(.app-frame)::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--header-inset, 0);
+    background: var(--header-color, white);
+  }
+  .app-screens :global(.app-frame:has(img[src*='/liberty_financial-'])) {
+    --header-inset: 2.6%;
+  }
+  .app-screens :global(.app-frame:has(img[src*='/cinchpro-'])) {
+    --header-inset: 3.2%;
+  }
+  .app-screens :global(.app-frame:has(img[src*='/burgerfi-'])) {
+    --header-inset: 1.8%;
+    --header-color: #383838;
+  }
+  .app-screens :global(.app-frame:has(img[src$='/boston_pizza-1.webp'])) {
+    --header-inset: 4%;
+    --header-color: #cf0b2d;
+  }
+  .app-screens :global(.app-frame:has(img[src$='/boston_pizza-2.webp'])) {
+    --header-inset: 4%;
+    --header-color: #f1f1f1;
+  }
   .app-screens :global(img) {
     display: block;
     width: 100%;
@@ -433,8 +465,6 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     background: #050609;
   }
   .app-screens :global(.updated) {
-    position: absolute;
-    inset: 0;
     opacity: 0;
   }
   [data-phase='live'] :global(.updated) {
@@ -541,11 +571,11 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     .installed {
       transform-origin: center;
     }
-    [data-phase='apply'] .app-screens :global(img:not(.updated)) {
+    [data-phase='apply'] .app-screens :global(.app-frame:not(.updated)) {
       transition: filter 0.3s 0.25s;
       filter: brightness(0.55) blur(0.45cqw);
     }
-    [data-phase='live'] .app-screens :global(img:not(.updated)) {
+    [data-phase='live'] .app-screens :global(.app-frame:not(.updated)) {
       transition: filter 0s 0.44s;
     }
     [data-phase='live'] :global(.updated) {
