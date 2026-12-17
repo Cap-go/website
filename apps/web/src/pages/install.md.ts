@@ -63,7 +63,7 @@ export const GET: APIRoute = () => {
     '- Hosted MCP server (OAuth, no install): `https://api.capgo.app/mcp`',
     '- Local MCP server: `npx @capgo/cli@latest mcp`',
     '- Capacitor skills for coding agents: `npx skills add Cap-go/capgo-skills`',
-    `- Per-agent setup (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Windsurf): ${baseUrl}/agents/`,
+    `- Per-agent setup (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Windsurf): ${baseUrl}/mcp/#agents`,
     '',
     '## 5. Verify',
     '',

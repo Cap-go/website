@@ -31,7 +31,7 @@ const localUrl = (path: string) => (/^https?:\/\//.test(path) || path.startsWith
 
 const title = copy('agents_page_title')
 const description = copy('agents_page_meta_description')
-const hubUrl = getRelativeLocaleUrl(locale, 'agents')
+const hubUrl = getRelativeLocaleUrl(locale, 'mcp') + '#agents'
 const isBuilder = agent.type === 'app-builder'
 
 const stageLabels: Record<ReleaseStage, MessageKey> = {

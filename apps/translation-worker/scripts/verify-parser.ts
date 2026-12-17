@@ -870,9 +870,9 @@ try {
       },
     },
     TRANSLATION_STORE: {
-      get: async (key: string) => {
+      get: (key: string) => {
         const value = storedTranslations.get(key)
-        return value === undefined ? null : { text: async () => value }
+        return Promise.resolve(value === undefined ? null : { etag: 'version-a', text: () => Promise.resolve(value) })
       },
       put: async (key: string, value: string) => {
         storedTranslations.set(key, value)
@@ -1083,8 +1083,20 @@ try {
   )
   const fetchesBeforeAgedHit = blogOriginFetches
   const agedHitTasks: Promise<unknown>[] = []
-  const agedHitResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => agedHitTasks.push(task) })
-  await Promise.all(agedHitTasks)
+  const originalDigest = crypto.subtle.digest
+  let sourceDigests = 0
+  crypto.subtle.digest = function (algorithm, data) {
+    if (new TextDecoder().decode(data).endsWith(currentBlogHtml)) sourceDigests++
+    return originalDigest.call(crypto.subtle, algorithm, data)
+  }
+  let agedHitResponse: Response
+  try {
+    agedHitResponse = await worker.fetch(new Request(agedHitUrl), blogEnv as any, { waitUntil: (task: Promise<unknown>) => agedHitTasks.push(task) })
+    await Promise.all(agedHitTasks)
+  } finally {
+    crypto.subtle.digest = originalDigest
+  }
+  assert(sourceDigests === 1, `A due HTML hit hashed the English document ${sourceDigests} times`)
   const agedHitBody = await agedHitResponse.text()
   assert(agedHitResponse.headers.get('X-Capgo-Translation-Cache') === 'HIT', 'A 125-minute HIT did not report HIT')
   assert(agedHitResponse.headers.get('X-Capgo-Translation-Scripts') === 'synced', 'A 125-minute HIT with a source-hash mismatch did not sync scripts')
@@ -1099,6 +1111,30 @@ try {
     translationJobs.some((job) => job.url === agedHitUrl.toString() && job.sourceHash),
     'Changed source no longer queues a refresh with its new hash',
   )
+
+  // The text hash stays at A while the pending translation borrows B's scripts.
+  const rollbackUrl = new URL('https://capgo.app/de/blog/script-rollback/')
+  const rollbackKey = __translationWorkerTest.cacheKeyFor(rollbackUrl, 'de')
+  const rollbackSource = currentBlogHtml.replace('150);', '321);')
+  const rollbackHash = await __translationWorkerTest.translationSourceHash('de', rollbackSource)
+  const rollbackHeaders = {
+    'Content-Type': 'text/html',
+    'X-Capgo-Translated-At': '1',
+    'X-Capgo-Translation-Source-Hash': rollbackHash,
+  }
+  const initialPage = new Response(staleBlogHtml, { headers: rollbackHeaders })
+  const interim = await __translationWorkerTest.serveTranslatedCachedPage(blogEnv as any, rollbackUrl, 'de', initialPage, 'STALE', false)
+  assert((await interim.text()).includes('150);'), 'Pending translation did not borrow deployment B scripts')
+  const borrowed = cacheEntries.get(rollbackKey.url)!.clone()
+  borrowed.headers.delete('X-Capgo-Translation-Checked-At')
+  for (const key of cacheEntries.keys()) {
+    if (key.includes('script-rollback') && key.includes('__capgo_translation_english_source')) cacheEntries.delete(key)
+  }
+  const revertedEnv = { ...blogEnv, WEB: { fetch: () => Promise.resolve(new Response(rollbackSource, { headers: { 'Content-Type': 'text/html' } })) } }
+  const reverted = await __translationWorkerTest.serveTranslatedCachedPage(revertedEnv as any, new URL(rollbackUrl), 'de', borrowed, 'STALE', false)
+  assert((await reverted.text()).includes('321);'), 'Rollback retained deployment B scripts in the response')
+  const rollbackStoreKey = await __translationWorkerTest.translationStoreKey('pages', rollbackUrl, 'de')
+  assert(JSON.parse(storedTranslations.get(rollbackStoreKey) ?? '{}').body?.includes('321);'), 'Rollback persisted deployment B scripts in R2')
 
   const unchangedUrl = new URL('https://capgo.app/de/blog/unchanged-stale/')
   cacheEntries.set(
@@ -1143,6 +1179,39 @@ try {
   const fetchesAfterRenewal = blogOriginFetches
   await worker.fetch(new Request(unchangedUrl), blogEnv as any)
   assert(blogOriginFetches === fetchesAfterRenewal, 'Renewed page fetched origin again inside the check interval')
+  const renewedKey = __translationWorkerTest.cacheKeyFor(unchangedUrl, 'de')
+  const staleCopy = new Response('stale edge copy', { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translation-Source-Hash': unchangedHash } })
+  cacheEntries.set(renewedKey.url, staleCopy.clone())
+  await __translationWorkerTest.renewTranslatedPage(blogEnv as any, unchangedUrl, 'de', staleCopy, unchangedHash)
+  assert((await cacheEntries.get(renewedKey.url)?.clone().text())?.includes('Übersetzter Anleitungstext'), 'Fresh matching R2 winner did not replace stale edge copy')
+  await worker.fetch(new Request(unchangedUrl), blogEnv as any)
+  assert(blogOriginFetches === fetchesAfterRenewal, 'Fresh R2 winner caused an extra origin check')
+
+  // Publish B after renewal reads A but before it commits. Neither cache may regress.
+  for (const missing of [false, true]) {
+    const url = new URL('https://capgo.app/de/blog/renewal-race/')
+    const key = __translationWorkerTest.cacheKeyFor(url, 'de')
+    const pageKey = await __translationWorkerTest.translationStoreKey('pages', url, 'de')
+    const original = JSON.stringify({ ...JSON.parse(storedTranslations.get(unchangedStoreKey)!), translatedAt: 1 })
+    const newer = JSON.stringify({ ...JSON.parse(original), sourceHash: 'new', body: 'B', memory: { latest: 'B' } })
+    const store = {
+      get: () => Promise.resolve(missing ? null : { etag: 'version-a', text: () => Promise.resolve(original) }),
+      put: (name: string, value: string, options?: { onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string } }) => {
+        assert(name === pageKey, 'Renewal touched an unrelated record')
+        storedTranslations.set(pageKey, newer)
+        cacheEntries.set(key.url, new Response('B'))
+        if (missing ? options?.onlyIf?.etagDoesNotMatch === '*' : options?.onlyIf?.etagMatches === 'version-a') return Promise.resolve(null)
+        storedTranslations.set(pageKey, value)
+        return Promise.resolve({})
+      },
+    }
+    const checked = new Response('A', { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translation-Source-Hash': unchangedHash } })
+    await __translationWorkerTest.renewTranslatedPage({ ...blogEnv, TRANSLATION_STORE: store } as any, url, 'de', checked, unchangedHash)
+    assert(storedTranslations.get(pageKey) === newer, 'Renewal overwrote a concurrent R2 publication and its page memory')
+    assert((await cacheEntries.get(key.url)?.clone().text()) === 'B', 'Lost renewal race republished stale HTML to the edge')
+    storedTranslations.delete(pageKey)
+    cacheEntries.delete(key.url)
+  }
   let repeatedStaleReads = 0
   await worker.fetch(new Request(staleBlogUrl), {
     ...blogEnv,
@@ -1194,6 +1263,80 @@ try {
   const repopulatedEdgeCopy = cacheEntries.get(r2RefreshedCacheKey.url)
   assert((await repopulatedEdgeCopy?.clone().text())?.includes('Neue Fassung'), 'A fresh R2 copy did not replace the stale edge copy')
   assert(repopulatedEdgeCopy?.headers.get('Cache-Control') === 'public, max-age=21600', 'Edge copies must use the 6-hour edge cache TTL so warm POPs avoid redundant R2 reads')
+
+  // An old queue message must leave both copies of the standalone hub intact for rollback.
+  const hubUrl = new URL('https://capgo.app/de/agents/')
+  const hubKey = __translationWorkerTest.cacheKeyFor(hubUrl, 'de')
+  const hubStoreKey = await __translationWorkerTest.translationStoreKey('pages', hubUrl, 'de')
+  const hubBody = '<html lang="de"><body>Agenten</body></html>'
+  const hubRecord = JSON.stringify({
+    cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+    locale: 'de',
+    translatedAt: 1,
+    status: 200,
+    statusText: 'OK',
+    headers: [['content-type', 'text/html']],
+    bodyEncoding: 'text',
+    body: hubBody,
+  })
+  storedTranslations.set(hubStoreKey, hubRecord)
+  cacheEntries.set(hubKey.url, new Response(hubBody, { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': '1' } }))
+  __translationWorkerTest.seedSitemapPathsForTest(new Set(['/mcp/']))
+  try {
+    const job = { url: hubUrl.href, locale: 'de', cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION, reason: 'stale', sourceHash: 'changed' }
+    await worker.queue({ messages: [{ body: job as any }] }, blogEnv as any)
+    assert(storedTranslations.get(hubStoreKey) === hubRecord, 'Retired agent refresh overwrote the rollback translation in R2')
+    assert((await cacheEntries.get(hubKey.url)?.clone().text()) === hubBody, 'Retired agent refresh overwrote the edge translation')
+  } finally {
+    __translationWorkerTest.seedSitemapPathsForTest('all')
+  }
+
+  // Even a recent edge hit may predate the MCP directory rollout.
+  const mcpUrl = new URL('https://capgo.app/de/mcp/?ref=guide')
+  const mcpKey = __translationWorkerTest.cacheKeyFor(mcpUrl, 'de')
+  const mcpStoreKey = await __translationWorkerTest.translationStoreKey('pages', mcpUrl, 'de')
+  cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(mcpUrl, 'de').url, new Response('already-checked'))
+  const mergedWeb = {
+    ...blogEnv,
+    WEB: {
+      fetch: async (request: Request) => {
+        assert(new URL(request.url).pathname === '/agents/' && request.method === 'HEAD', 'Directory probe must check the old hub')
+        return new Response(null, { headers: { 'X-Capgo-Agent-Directory': 'mcp' } })
+      },
+    },
+  }
+  const directory = '<section id="agents">Einrichtung</section>'
+  for (const method of ['GET', 'HEAD']) {
+    cacheEntries.set(
+      mcpKey.url,
+      new Response('<a href="/de/agents/">Agents</a>', {
+        headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': String(Date.now() - 60000) },
+      }),
+    )
+    storedTranslations.delete(mcpStoreKey)
+    const standalone = await worker.fetch(new Request(mcpUrl, { method }), { ...blogEnv, WEB: { fetch: () => Promise.resolve(new Response(null)) } } as any)
+    assert(standalone.status === 200, `${method} redirected a current localized MCP page before web deployed`)
+    assert(method === 'HEAD' ? standalone.body === null : (await standalone.text()).includes('/de/agents/'), 'Standalone MCP translation was lost')
+    const fallback = await worker.fetch(new Request(mcpUrl, { method }), mergedWeb as any)
+    assert(fallback.status === 302 && fallback.headers.get('Location') === '/mcp/?ref=guide', 'Missing MCP directory must fall back to English')
+    storedTranslations.set(
+      mcpStoreKey,
+      JSON.stringify({
+        cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+        locale: 'de',
+        translatedAt: Date.now(),
+        status: 200,
+        statusText: 'OK',
+        headers: [['content-type', 'text/html']],
+        bodyEncoding: 'text',
+        body: `<html lang="de"><head></head><body>${directory}</body></html>`,
+      }),
+    )
+    const refreshed = await worker.fetch(new Request(mcpUrl, { method }), mergedWeb as any)
+    assert(refreshed.status === 200, `${method} ignored the refreshed MCP directory in R2`)
+    assert(method === 'HEAD' ? refreshed.body === null : (await refreshed.text()).includes(directory), 'Unexpected MCP response body')
+    assert((await cacheEntries.get(mcpKey.url)?.clone().text())?.includes(directory), 'MCP directory did not replace the old edge entry')
+  }
 
   const jsonHitUrl = new URL('https://capgo.app/de/blog/json-hit-skip-script-sync/')
   cacheEntries.set(__translationWorkerTest.sourceCheckKeyFor(jsonHitUrl, 'de').url, new Response('already-checked'))
@@ -1253,12 +1396,12 @@ try {
   const goneEnv = {
     ...env,
     WEB: {
-      fetch: async (request: Request) => {
+      fetch: (request: Request) => {
         const url = new URL(request.url)
         if (url.pathname === '/410/' || url.pathname === '/410/index.html') {
-          return new Response(brandedGoneShellHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+          return Promise.resolve(new Response(brandedGoneShellHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
         }
-        return new Response(staleEnglishGoneBlogHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+        return Promise.resolve(new Response(staleEnglishGoneBlogHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
       },
     },
   }

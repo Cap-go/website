@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
@@ -206,31 +207,24 @@ const relatedLinks = [
   <div class="cli bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Phone install · New
-        </div>
-        <h1 class="hero-banner" aria-label="Build a native app from a chat, install it on your phone">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">From a chat to your phone</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">
-          Ask your AI assistant for an app. Capgo builds the real native app and sends an install link. Open it on your iPhone or Android phone and tap Install. No computer, no
-          TestFlight, no Expo Go.
-        </p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={mcpDocsUrl}>
-              Connect the Capgo MCP
-            </a>
-            <a class="btn btn-lg btn-ghost" href={docsUrl}>
-              Read the step-by-step guide
-            </a>
+        <ProductHero
+          scene="phone-install"
+          label="Phone install"
+          headline="From chat to your phone"
+          lead="Describe an app to your AI assistant. Capgo builds it and sends an install link you can open on your iPhone or Android device."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={mcpDocsUrl}>
+                Connect the Capgo MCP
+              </a>
+              <a class="btn btn-lg btn-ghost" href={docsUrl}>
+                Read the step-by-step guide
+              </a>
+            </div>
+            <p class="hero-cta-note">Available in OpenAI (ChatGPT) — more marketplaces soon — plus Claude and any client with remote MCP.</p>
           </div>
-          <p class="hero-cta-note">Available in OpenAI (ChatGPT) — more marketplaces soon — plus Claude and any client with remote MCP.</p>
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {needs.map((item) => (
             <span>

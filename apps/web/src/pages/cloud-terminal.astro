@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import ConversionRelatedLinks from '@/components/conversion/ConversionRelatedLinks.astro'
 import Layout from '@/layouts/Layout.astro'
@@ -171,31 +172,24 @@ const relatedLinks = [
   <div class="cli bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Cloud terminal · New
-        </div>
-        <h1 class="hero-banner" aria-label="Build mobile apps from a chat">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">Build mobile apps from a chat</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">
-          No laptop, no Xcode, no terminal. Your AI assistant gets a Linux workspace through the Capgo MCP. It writes the app, builds it, and ships it as a live update or a native
-          build.
-        </p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={mcpDocsUrl}>
-              Connect the Capgo MCP
-            </a>
-            <a class="btn btn-lg btn-ghost" href={docsUrl}>
-              Read the docs
-            </a>
+        <ProductHero
+          scene="cloud-terminal"
+          label="Cloud terminal"
+          headline="Build mobile apps from chat"
+          lead="Give your AI assistant a Linux workspace connected to GitHub. It can edit code, run the CLI and ship a build while your laptop stays closed."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={mcpDocsUrl}>
+                Connect the Capgo MCP
+              </a>
+              <a class="btn btn-lg btn-ghost" href={docsUrl}>
+                Read the docs
+              </a>
+            </div>
+            <p class="hero-cta-note">Available in OpenAI (ChatGPT) — coming soon to more marketplaces — plus Claude, Cursor, VS Code, and any remote MCP client.</p>
           </div>
-          <p class="hero-cta-note">Available in OpenAI (ChatGPT) — coming soon to more marketplaces — plus Claude, Cursor, VS Code, and any remote MCP client.</p>
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {['Nothing to install', 'GitHub code sync built in', 'Minutes included in every plan'].map((item) => (
             <span>
