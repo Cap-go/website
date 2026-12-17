@@ -1143,6 +1143,14 @@ try {
   const fetchesAfterRenewal = blogOriginFetches
   await worker.fetch(new Request(unchangedUrl), blogEnv as any)
   assert(blogOriginFetches === fetchesAfterRenewal, 'Renewed page fetched origin again inside the check interval')
+  const renewedKey = __translationWorkerTest.cacheKeyFor(unchangedUrl, 'de')
+  const staleCopy = new Response('stale edge copy', { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translation-Source-Hash': unchangedHash } })
+  cacheEntries.set(renewedKey.url, staleCopy.clone())
+  await __translationWorkerTest.renewTranslatedPage(blogEnv as any, unchangedUrl, 'de', staleCopy, unchangedHash)
+  assert((await cacheEntries.get(renewedKey.url)?.clone().text())?.includes('Übersetzter Anleitungstext'), 'Fresh matching R2 winner did not replace stale edge copy')
+  await worker.fetch(new Request(unchangedUrl), blogEnv as any)
+  assert(blogOriginFetches === fetchesAfterRenewal, 'Fresh R2 winner caused an extra origin check')
+
   // Publish B after renewal reads A but before it commits. Neither cache may regress.
   for (const missing of [false, true]) {
     const url = new URL('https://capgo.app/de/blog/renewal-race/')

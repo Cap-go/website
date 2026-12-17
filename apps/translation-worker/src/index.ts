@@ -5034,7 +5034,12 @@ async function renewTranslatedPage(env: Env, requestUrl: URL, locale: Locale, ch
   const object = await env.TRANSLATION_STORE.get(key)
   const storedPage = object ? await translatedResponseFromObject(object, locale) : null
   if (object && (!object.etag || !storedPage)) return
-  if (storedPage && (readTranslationSourceHash(storedPage) !== knownSourceHash || Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)) return
+  if (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash) return
+  if (storedPage && Date.now() - readTranslatedAt(storedPage) <= FRESH_MS) {
+    // Another location renewed the same source while this request checked it.
+    await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), storedPage, requestUrl, locale)
+    return
+  }
 
   await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
     onlyIf: object ? { etagMatches: object.etag } : { etagDoesNotMatch: '*' },
