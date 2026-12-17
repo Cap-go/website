@@ -19,6 +19,11 @@ keywords: >-
 tag: Development, Android, Google Play
 published: true
 locale: en
+cta:
+  title: Build signed Android release bundles in the cloud
+  text: Capgo Build compiles and signs your Capacitor Android app, R8 and ProGuard rules included, ready to upload to Google Play.
+  href: /native-build/
+  label: Explore Capgo Build
 origin: human
 next_blog: ''
 faq:

@@ -70,7 +70,7 @@ const content = {
 <Layout content={content}>
   {enableCaptcha && <script slot="head" is:inline>
     // Defined before api.js loads: Turnstile resolves these callback names when it renders the widget.
-    ;['Success', 'Error', 'Expired', 'Timeout'].forEach(function (kind) {
+    ;['Success', 'Error', 'Expired', 'Timeout', 'BeforeInteractive'].forEach(function (kind) {
       window['capgoTurnstile' + kind] = function (detail) {
         document.dispatchEvent(new CustomEvent('capgo-turnstile', { detail: { kind: kind.toLowerCase(), code: detail } }))
         return kind === 'Error'
@@ -195,28 +195,6 @@ const content = {
                 ))}
               </ul>
             </div>
-            {enableCaptcha && (
-              <div>
-                <div
-                  class="cf-turnstile"
-                  data-sitekey={CLOUDFLARE_TURNSTILE_SITE_KEY}
-                  data-size="flexible"
-                  data-theme="dark"
-                  data-appearance="interaction-only"
-                  data-callback="capgoTurnstileSuccess"
-                  data-error-callback="capgoTurnstileError"
-                  data-expired-callback="capgoTurnstileExpired"
-                  data-timeout-callback="capgoTurnstileTimeout"
-                />
-                <p
-                  id="captcha-status"
-                  class="mt-2 hidden text-xs text-amber-300"
-                  aria-live="polite"
-                  data-retrying={m.register_captcha_retrying({}, { locale: Astro.locals.locale })}
-                  data-blocked={m.register_captcha_blocked({}, { locale: Astro.locals.locale })}
-                />
-              </div>
-            )}
             <div id="email-exists-alert" role="alert" hidden class="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-sm text-amber-100">
               {m.register_email_exists({}, { locale: Astro.locals.locale })}{' '}
               <a href="https://console.capgo.app/login/" class="font-semibold text-white underline underline-offset-2">
@@ -227,6 +205,33 @@ const content = {
                 {m.register_email_exists_reset({}, { locale: Astro.locals.locale })}
               </a>
             </div>
+            <!-- Directly above the submit button: when Turnstile switches to the "Verify you are human" box, it is highlighted here. -->
+            {enableCaptcha && (
+              <div
+                id="captcha-box"
+                class="transition-colors data-interactive:rounded-xl data-interactive:border data-interactive:border-amber-400/30 data-interactive:bg-amber-400/10 data-interactive:p-3"
+              >
+                <div
+                  class="cf-turnstile"
+                  data-sitekey={CLOUDFLARE_TURNSTILE_SITE_KEY}
+                  data-size="flexible"
+                  data-theme="dark"
+                  data-appearance="interaction-only"
+                  data-callback="capgoTurnstileSuccess"
+                  data-error-callback="capgoTurnstileError"
+                  data-expired-callback="capgoTurnstileExpired"
+                  data-timeout-callback="capgoTurnstileTimeout"
+                  data-before-interactive-callback="capgoTurnstileBeforeInteractive"
+                />
+                <p
+                  id="captcha-status"
+                  class="mt-2 hidden text-xs text-amber-300"
+                  aria-live="polite"
+                  data-retrying={m.register_captcha_retrying({}, { locale: Astro.locals.locale })}
+                  data-blocked={m.register_captcha_blocked({}, { locale: Astro.locals.locale })}
+                />
+              </div>
+            )}
             <button
               type="submit"
               data-cta-exp-button="register-submit"

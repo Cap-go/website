@@ -16,6 +16,7 @@ keywords: TalkBack, turn off TalkBack, disable TalkBack Android, TalkBack deakti
 tag: Android
 published: true
 locale: en
+cta: null
 origin: human
 next_blog: ''
 faq:

@@ -6601,7 +6601,6 @@ const messages = {
   transparency_metrics_build_success: 'Native build success, last 30 days',
   transparency_metrics_definition: 'Update rates count each app, device, and UTC day once over the last 30 days. Build success counts finished cloud builds.',
   transparency_metrics_first_try: 'Installed on first try',
-  transparency_metrics_link: 'See the full breakdown',
   transparency_metrics_live: 'Live',
   transparency_metrics_loading: 'Loading live rates…',
   transparency_metrics_rollback: 'Rolled back automatically',
