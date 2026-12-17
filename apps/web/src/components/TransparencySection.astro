@@ -40,6 +40,11 @@ const metricRows = [
   return { ...row, value: formatMetricPercent(source?.[row.key] as number | null | undefined, locale) }
 })
 
+const metricLinks = [
+  { href: getRelativeLocaleUrl(locale, 'data'), label: m.nav_live_update_data({}, { locale }) },
+  { href: getRelativeLocaleUrl(locale, 'builder-data'), label: m.nav_native_build_data({}, { locale }) },
+]
+
 const smallCards = [
   {
     title: m.transparency_code_title({}, { locale }),
@@ -126,12 +131,16 @@ const smallCards = [
             <span class="text-gray-400" data-metrics-status aria-live="polite">
               {m.transparency_metrics_loading({}, { locale })}
             </span>
-            <a
-              href={getRelativeLocaleUrl(locale, 'data')}
-              class="font-medium text-[#44BCFF]! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44BCFF] [@media(hover:hover)]:hover:text-white!"
-            >
-              {m.transparency_metrics_link({}, { locale })} <span aria-hidden="true">→</span>
-            </a>
+            <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {metricLinks.map((link) => (
+                <a
+                  href={link.href}
+                  class="font-medium text-[#44BCFF]! focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44BCFF] [@media(hover:hover)]:hover:text-white!"
+                >
+                  {link.label} <span aria-hidden="true">→</span>
+                </a>
+              ))}
+            </span>
           </div>
         </div>
       </article>
