@@ -870,9 +870,9 @@ try {
       },
     },
     TRANSLATION_STORE: {
-      get: async (key: string) => {
+      get: (key: string) => {
         const value = storedTranslations.get(key)
-        return value === undefined ? null : { text: async () => value }
+        return Promise.resolve(value === undefined ? null : { etag: 'version-a', text: () => Promise.resolve(value) })
       },
       put: async (key: string, value: string) => {
         storedTranslations.set(key, value)
@@ -1143,6 +1143,31 @@ try {
   const fetchesAfterRenewal = blogOriginFetches
   await worker.fetch(new Request(unchangedUrl), blogEnv as any)
   assert(blogOriginFetches === fetchesAfterRenewal, 'Renewed page fetched origin again inside the check interval')
+  // Publish B after renewal reads A but before it commits. Neither cache may regress.
+  for (const missing of [false, true]) {
+    const url = new URL('https://capgo.app/de/blog/renewal-race/')
+    const key = __translationWorkerTest.cacheKeyFor(url, 'de')
+    const pageKey = await __translationWorkerTest.translationStoreKey('pages', url, 'de')
+    const original = JSON.stringify({ ...JSON.parse(storedTranslations.get(unchangedStoreKey)!), translatedAt: 1 })
+    const newer = JSON.stringify({ ...JSON.parse(original), sourceHash: 'new', body: 'B', memory: { latest: 'B' } })
+    const store = {
+      get: () => Promise.resolve(missing ? null : { etag: 'version-a', text: () => Promise.resolve(original) }),
+      put: (name: string, value: string, options?: { onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string } }) => {
+        assert(name === pageKey, 'Renewal touched an unrelated record')
+        storedTranslations.set(pageKey, newer)
+        cacheEntries.set(key.url, new Response('B'))
+        if (missing ? options?.onlyIf?.etagDoesNotMatch === '*' : options?.onlyIf?.etagMatches === 'version-a') return Promise.resolve(null)
+        storedTranslations.set(pageKey, value)
+        return Promise.resolve({})
+      },
+    }
+    const checked = new Response('A', { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translation-Source-Hash': unchangedHash } })
+    await __translationWorkerTest.renewTranslatedPage({ ...blogEnv, TRANSLATION_STORE: store } as any, url, 'de', checked, unchangedHash)
+    assert(storedTranslations.get(pageKey) === newer, 'Renewal overwrote a concurrent R2 publication and its page memory')
+    assert((await cacheEntries.get(key.url)?.clone().text()) === 'B', 'Lost renewal race republished stale HTML to the edge')
+    storedTranslations.delete(pageKey)
+    cacheEntries.delete(key.url)
+  }
   let repeatedStaleReads = 0
   await worker.fetch(new Request(staleBlogUrl), {
     ...blogEnv,

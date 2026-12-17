@@ -3696,6 +3696,10 @@ async function readStoredTranslatedResponse(env: Env, requestUrl: URL, locale: L
   const object = await env.TRANSLATION_STORE.get(key)
   if (!object) return null
 
+  return translatedResponseFromObject(object, locale)
+}
+
+async function translatedResponseFromObject(object: R2ObjectBody, locale: Locale): Promise<Response | null> {
   const stored = storedTranslatedResponseFrom(parseStoredJson(await object.text()), locale)
   if (!stored) return null
 
@@ -3722,7 +3726,13 @@ async function readStoredTranslatedResponseSafely(env: Env, requestUrl: URL, loc
   }
 }
 
-async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, response: Response, pageMemory?: Map<string, string>): Promise<StoredTranslatedResponse> {
+async function writeStoredTranslatedResponse(
+  env: Env,
+  requestUrl: URL,
+  locale: Locale,
+  response: Response,
+  options?: CacheTranslatedResponseOptions,
+): Promise<StoredTranslatedResponse | null> {
   const key = await translationStoreKey('pages', requestUrl, locale)
   const headers: [string, string][] = []
   response.headers.forEach((value, name) => {
@@ -3741,11 +3751,11 @@ async function writeStoredTranslatedResponse(env: Env, requestUrl: URL, locale: 
     headers,
     bodyEncoding: isTextLikeContentType(response.headers.get('Content-Type')) ? 'text' : 'base64',
     body: '',
-    memory: pageMemory && pageMemory.size > 0 ? Object.fromEntries(pageMemory) : undefined,
+    memory: options?.pageMemory?.size ? Object.fromEntries(options.pageMemory) : undefined,
   }
   stored.body = stored.bodyEncoding === 'text' ? await response.text() : bytesToBase64(await response.arrayBuffer())
-  await env.TRANSLATION_STORE.put(key, JSON.stringify(stored))
-  return stored
+  const result = await env.TRANSLATION_STORE.put(key, JSON.stringify(stored), options?.onlyIf ? { onlyIf: options.onlyIf } : undefined)
+  return result === null ? null : stored
 }
 
 function withEdgeCacheTtl(response: Response): Response {
@@ -3805,17 +3815,18 @@ async function reconcileResponseReadinessManifest(env: Env, requestUrl: URL, loc
   await syncTranslationReadinessManifest(env, requestUrl, locale, ready)
 }
 
-type CacheTranslatedResponseOptions = {
+type CacheTranslatedResponseOptions = TranslationStorePutOptions & {
   pageMemory?: Map<string, string>
   hadExistingPage?: boolean
   requireManifestSync?: boolean
 }
 
 async function cacheTranslatedResponse(env: Env, requestUrl: URL, locale: Locale, cacheKey: Request, response: Response, options?: CacheTranslatedResponseOptions): Promise<void> {
-  const pageMemory = options?.pageMemory
   const hadExistingPage = options?.hadExistingPage ?? true
   const requireManifestSync = options?.requireManifestSync ?? true
-  const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), pageMemory)
+  const stored = await writeStoredTranslatedResponse(env, requestUrl, locale, response.clone(), options)
+  // A concurrent publication won the conditional write. Leave its edge copy and readiness intact.
+  if (!stored) return
   await caches.default.put(cacheKey, withEdgeCacheTtl(response))
   await caches.default.delete(pageR2MissKeyFor(requestUrl, locale)).catch(() => {})
   const ready = isReadyTranslation(stored, translationUrl(requestUrl, locale), locale)
@@ -5017,30 +5028,20 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
 }
 
 async function renewTranslatedPage(env: Env, requestUrl: URL, locale: Locale, checked: Response, knownSourceHash: string | null): Promise<void> {
-  // The page may have come from the edge cache, so read its page memory back from R2
-  // instead of overwriting the stored record without it.
-  let storedPage: Response | null | undefined
-  try {
-    storedPage = await readStoredTranslatedResponse(env, requestUrl, locale)
-  } catch (error) {
-    console.error('Failed to read translated page from R2', { pathname: requestUrl.pathname, locale, error: errorMessage(error) })
-  }
-  if (
-    storedPage === undefined ||
-    (storedPage && readTranslationSourceHash(storedPage) !== knownSourceHash) ||
-    (storedPage && Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)
-  ) {
-    // R2 read failed, a newer page was stored, or another POP already renewed it:
-    // refill the edge cache only and skip a redundant R2 PUT.
-    await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), checked.clone(), requestUrl, locale)
-  } else {
-    const keptMemory = storedPage ? storedPageMemoryOf(storedPage) : undefined
-    await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
-      pageMemory: keptMemory,
-      hadExistingPage: storedPage !== null,
-      requireManifestSync: false,
-    })
-  }
+  // Read memory and the version from the same snapshot. A queue consumer may
+  // publish a different translation while this request prepares its renewal.
+  const key = await translationStoreKey('pages', requestUrl, locale)
+  const object = await env.TRANSLATION_STORE.get(key)
+  const storedPage = object ? await translatedResponseFromObject(object, locale) : null
+  if (object && (!object.etag || !storedPage)) return
+  if (storedPage && (readTranslationSourceHash(storedPage) !== knownSourceHash || Date.now() - readTranslatedAt(storedPage) <= FRESH_MS)) return
+
+  await cacheTranslatedResponse(env, requestUrl, locale, cacheKeyFor(requestUrl, locale), checked.clone(), {
+    onlyIf: object ? { etagMatches: object.etag } : { etagDoesNotMatch: '*' },
+    pageMemory: storedPageMemoryOf(storedPage),
+    hadExistingPage: object !== null,
+    requireManifestSync: false,
+  })
 }
 
 async function serveMatchingStoredTranslation(env: Env, requestUrl: URL, locale: Locale, currentSourceHash: string, readyLocales: readonly string[]): Promise<Response | null> {
@@ -5723,6 +5724,7 @@ export const __translationWorkerTest = {
   clearIsolateTranslationMemory: () => isolateTranslationMemory.clear(),
   repairCachedSeoMetadata,
   serveTranslatedCachedPage,
+  renewTranslatedPage,
   translationRetryDelay,
   isRateLimitError,
   shouldBypassTranslation,
