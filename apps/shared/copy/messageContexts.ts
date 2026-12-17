@@ -3992,6 +3992,7 @@ export const messageContexts = {
   real_time_statistics: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `real_time_statistics` (Real Time Statistics).',
   refund_policy_cancellation_body: 'Page/area: Capgo marketing website. Role: Long marketing or legal paragraph. Seen in: page return.astro. Message key `refund_policy_cancellation_body` (Refund Policy Cancellation Body).',
   refund_policy_cancellation_title: 'Page/area: Capgo marketing website. Role: Section or page heading. Seen in: page return.astro. Message key `refund_policy_cancellation_title` (Refund Policy Cancellation Title).',
+  refund_policy_credits: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page return.astro. Message key `refund_policy_credits` (Refund Policy Credits).',
   refund_policy_intro: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page return.astro. Preserve Capgo product/brand and developer terms exactly. Message key `refund_policy_intro` (Refund Policy Intro).',
   refund_policy_refunds_title: 'Page/area: Capgo marketing website. Role: Section or page heading. Seen in: page return.astro. Message key `refund_policy_refunds_title` (Refund Policy Refunds Title).',
   refund_policy_tos_note: 'Page/area: Capgo marketing website. Role: Supporting note or footnote. Seen in: page return.astro. Message key `refund_policy_tos_note` (Refund Policy Terms of Service Note).',

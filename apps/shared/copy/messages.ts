@@ -3946,6 +3946,8 @@ const messages = {
   refund_policy_cancellation_body:
     'You can cancel your subscription anytime in Organization Billing settings. To avoid a charge, cancel before the scheduled start date shown in Billing for a card-required trial, or before your next renewal for a paid plan. Once canceled, a paid subscription stays active through the end of the paid period and will not renew.',
   refund_policy_cancellation_title: 'Cancellations',
+  refund_policy_credits:
+    'Prepaid credits are valid for 12 months from purchase and expire after that. Credits have no cash value and are non-refundable, except where required by law.',
   refund_policy_intro: 'Capgo provides software-as-a-service subscriptions and prepaid usage credits. Please review our free trial, cancellation, and refund terms below.',
   refund_policy_refunds_title: 'Refunds',
   refund_policy_tos_note: 'For complete legal terms, see our',
@@ -6497,7 +6499,7 @@ const messages = {
   tos_limitation_of_liability_text_2:
     'To the maximum extent permitted by applicable law, in no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever (including, but not limited to, damages for loss of profits, loss of data or other information, for business interruption, for personal injury, loss of privacy arising out of or in any way related to the use of or inability to use the Service, third-party software and/or third-party hardware used with the Service, or otherwise in connection with any provision of this Terms), even if the Company or any supplier has been advised of the possibility of such damages and even if the remedy fails of its essential purpose.',
   tos_limitation_of_liability_text_3:
-    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law. Nothing in these Terms limits or excludes liability that cannot be limited or excluded under applicable law, including liability for death or personal injury caused by negligence, for fraud, or for wilful misconduct.",
+    "Some states do not allow the exclusion of implied warranties or limitation of liability for incidental or consequential damages, which means that some of the above limitations may not apply. In these states, each party's liability will be limited to the greatest extent permitted by law. Nothing in these Terms limits or excludes liability that cannot be limited or excluded under applicable law, including liability for death or personal injury caused by negligence, for fraud, or for willful misconduct.",
   tos_limitation_of_liability_title: 'Limitation of Liability',
   tos_links_to_other_websites_text_1: 'Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company.',
   tos_links_to_other_websites_text_2:
@@ -6523,14 +6525,14 @@ const messages = {
     'Should automatic billing fail to occur for any reason, the Company will issue an electronic invoice indicating that you must proceed manually, within a certain deadline date, with the full payment corresponding to the billing period as indicated on the invoice.',
   tos_subscriptions_cancellations_subtitle: 'Subscription cancellations',
   tos_subscriptions_cancellations_text_1:
-    'You may cancel Your Subscription renewal either through Your Account settings page or by contacting the Company. You will not receive a refund for the fees You already paid for Your current Subscription period and You will be able to access the Service until the end of Your current Subscription period.',
+    'You may cancel Your Subscription renewal either from the billing settings of Your organization or by contacting the Company. You will not receive a refund for the fees You already paid for Your current Subscription period and You will be able to access the Service until the end of Your current Subscription period.',
   tos_subscriptions_credits_subtitle: 'Prepaid Credits and Plan Limits',
   tos_subscriptions_credits_text_1:
     'You can buy prepaid credits, with or without a Subscription. Credits pay for usage beyond the limits included in Your plan, such as extra native build minutes or cloud terminal minutes, and for usage without a plan. Usage is deducted from Your credit balance at the prices shown on the pricing page when the usage occurs.',
   tos_subscriptions_credits_text_2:
     'Credits are valid for 12 months from purchase and expire after that. Credits have no cash value and are non-refundable, except where required by law.',
   tos_subscriptions_credits_text_3:
-    'If Your usage goes beyond the limits of Your plan and You have no credits left, the Company may limit the Service, for example by pausing the delivery of new live updates, until You upgrade, buy credits, or Your usage is back within Your plan.',
+    'If Your usage goes beyond the limits of Your plan and You have no credits left, the Company may limit the Service, for example by stopping the delivery of further live updates to all devices, until You upgrade, buy credits, or Your usage is back within Your plan.',
   tos_subscriptions_fee_changes_subtitle: 'Fee Changes',
   tos_subscriptions_fee_changes_text_1:
     'The Company, in its sole discretion and at any time, may modify the Subscription fees. Any Subscription fee change will become effective at the end of the then-current Subscription period.',
@@ -6558,7 +6560,7 @@ const messages = {
   tos_termination_text_1:
     'We may terminate or suspend Your Account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions.',
   tos_termination_text_2:
-    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You can cancel Your Subscription from Your Account settings and delete Your Account, or contact the Company.',
+    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You can cancel Your Subscription from the billing settings of Your organization and delete Your Account, or contact the Company.',
   tos_termination_title: 'Termination',
   tos_title: 'Terms and Conditions',
   tos_translation_text:
