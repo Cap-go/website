@@ -32,8 +32,7 @@ const REFUND_GUARANTEE_SCAN_SOURCE =
 function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
   const before = text.slice(Math.max(0, matchStart - 100), matchStart)
   const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 64))
-  const matchHead = text.slice(matchStart, matchStart + 16)
-  const guaranteeClause = before.slice(-56)
+  const guaranteeClause = text.slice(Math.max(0, matchStart - 40), matchEnd)
 
   if (
     /\b(no\s+ofrecemos|no\s+se\s+garantiza|no\s+garantizamos|sans\s+garantie|pas de garantie)\b/i.test(before)
@@ -41,11 +40,10 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
     return true
   }
 
-  if (/\b(sin|ni)\s*$/i.test(before) && /^garant/i.test(matchHead)) return true
-  if (/\bno\s+ofrecemos\s*$/i.test(before) && /^garant/i.test(matchHead)) return true
+  if (/\b(sin|ni)\s+garant/i.test(guaranteeClause)) return true
   if (/\bno\s+garant/i.test(guaranteeClause)) return true
   if (/\b(not|never|without)\s+(?:a\s+)?(?:money-?back\s+)?guarant/i.test(guaranteeClause)) return true
-  if (/\b(kein|keine)\s+geld-zurück/i.test(guaranteeClause)) return true
+  if (/\b(kein|keine|keiner|keines)\s+geld-zurück/i.test(guaranteeClause)) return true
   if (/\b(non|aucune?|pas\s+de|ning[uú]n[ao]?)\s+garanti/i.test(guaranteeClause)) return true
   if (/\bsans\s+garanti/i.test(guaranteeClause)) return true
 

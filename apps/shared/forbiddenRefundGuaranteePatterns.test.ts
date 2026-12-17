@@ -20,6 +20,11 @@ test('Spanish guarantee marketing phrases still match', () => {
 
 test('French guarantee marketing is not hidden by unrelated sans negation', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Sans carte bancaire, satisfait ou remboursé.', 'fr')).toBe(true)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Aucune garantie de remboursement.', 'fr')).toBe(false)
+})
+
+test('German direct negation of money-back guarantee is not treated as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Keine Geld-zurück-Garantie.', 'de')).toBe(false)
 })
 
 test('Japanese denials after the guarantee phrase are not treated as marketing', () => {
