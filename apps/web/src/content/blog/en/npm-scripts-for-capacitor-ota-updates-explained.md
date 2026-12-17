@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-13T01:07:05.331Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/npm-scripts-for-capacitor-ota-updates-explained.webp
 head_image_alt: "npm Scripts for Capacitor OTA Updates Explained Capgo blog illustration"
 keywords: Capacitor, npm scripts, OTA updates, CI/CD, mobile app deployment, automation, app version management, security
@@ -292,11 +292,11 @@ When using npm scripts, it's essential to evaluate platforms based on encryption
 > "We practice agile development and @Capgo is mission-critical in delivering continuously to our users!"  
 > – Rodrigo Mantica [\[1\]](https://capgo.app/)
 
-The OTA update market has shifted significantly, especially after [Microsoft Code Push](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/) shut down in 2024, with [Appflow](https://ionic.io/appflow/) set to follow in 2026. Simon Flack shared his perspective on these changes:
+The OTA update market has shifted significantly, especially after [Microsoft Code Push](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/) shut down on March 31, 2025, with [Appflow](https://ionic.io/appflow/) closed to new customers and existing access ending on December 31, 2027. Simon Flack shared his perspective on these changes:
 
 > "We are currently giving a try to @Capgo since Appcenter stopped live updates support on hybrid apps and @AppFlow is way too expensive." [\[1\]](https://capgo.app/)
 
-Cost is another important consideration for teams. Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That is much lower than the $6,000 annual fees of enterprise-level alternatives [\[1\]](https://capgo.app/).
+Cost is another important consideration for teams. Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That is much lower than the annual contracts of enterprise-level alternatives [\[1\]](https://capgo.app/).
 
 When implementing npm scripts in your deployment workflow, consider these factors:
 

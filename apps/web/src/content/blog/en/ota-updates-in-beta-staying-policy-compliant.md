@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-01T02:04:08.266Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/ota-updates-in-beta-staying-policy-compliant.webp
 head_image_alt: "\"OTA Updates in Beta: Staying Policy-Compliant\" Capgo blog illustration"
 keywords: OTA updates, beta testing, compliance, app store policies, encryption, user communication, quality control
@@ -165,7 +165,7 @@ Incorporating update management into your workflow demands a focus on compliance
 
 1\. **CI/CD Pipeline Setup**
 
-Modern update tools often integrate directly with CI/CD pipelines. For instance, Capgo offers CI/CD integration and Capgo Build alongside OTA updates. Plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/). That is far more budget-friendly compared to [AppFlow](https://ionic.io/appflow)’s $6,000 annual fee [\[1\]](https://capgo.app/).
+Modern update tools often integrate directly with CI/CD pipelines. For instance, Capgo offers CI/CD integration and Capgo Build alongside OTA updates. Plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/). That is far more budget-friendly compared to a paid [AppFlow](https://ionic.io/appflow) contract [\[1\]](https://capgo.app/).
 
 2\. **Update Distribution Strategy**
 

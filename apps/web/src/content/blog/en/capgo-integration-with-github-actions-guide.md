@@ -19,7 +19,7 @@ next_blog: ''
 
 [Capgo](https://capgo.app/) and [GitHub Actions](https://docs.github.com/actions) together simplify deploying updates for [Capacitor](https://capacitorjs.com/) apps. Here's why this integration is worth your attention:
 
--   **Save Money**: Cut CI/CD costs by up to $26,100 over 5 years compared to [AppFlow](https://ionic.io/appflow/).
+-   **Save Money**: Cut CI/CD costs compared to a paid [AppFlow](https://ionic.io/appflow/) contract.
 -   **Fast Updates**: Push updates instantly with 95% of users receiving them in 24 hours.
 -   **Secure Deployments**: End-to-end encryption ensures updates are safe.
 -   **Streamlined Workflow**: Automate builds and deployments directly in your GitHub repository.
@@ -284,7 +284,7 @@ Capgo's integration with GitHub Actions simplifies the deployment process for [C
 
 Here are some standout features:
 
--   **Automated Workflows**: By configuring workflows directly in GitHub Actions, there's no need for external CI/CD hosting. This approach cuts operational costs, saving about $26,100 over five years compared to alternatives like [AppFlow](/migrate/from-appflow/) [\[1\]](https://capgo.app/).
+-   **Automated Workflows**: By configuring workflows directly in GitHub Actions, there's no need for external CI/CD hosting. This approach cuts operational costs, compared to alternatives like [AppFlow](/migrate/from-appflow/) [\[1\]](https://capgo.app/).
 -   **Fast Deployment**: Updates can be pushed instantly, bypassing app store delays.
 -   **Strong Security**: End-to-end encryption ensures updates are delivered securely, while Capgo's channel system allows for controlled, staged rollouts.
 

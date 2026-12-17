@@ -17,7 +17,7 @@ origin: ai
 next_blog: ''
 ---
 
-[Appflow](https://ionic.io/appflow/) CI/CD simplifies [mobile app updates](https://capgo.app/plugins/capacitor-updater/) with over-the-air (OTA) updates, enabling **95% of users to receive updates within 24 hours**. It offers automated tools for iOS and Android builds, app store deployments, and command-line management. However, rising costs (up to $6,000 annually) have led some teams to explore alternatives like [Capgo](https://capgo.app/), which offers faster updates and lower pricing.
+[Appflow](https://ionic.io/appflow/) CI/CD simplifies [mobile app updates](https://capgo.app/plugins/capacitor-updater/) with over-the-air (OTA) updates, enabling **95% of users to receive updates within 24 hours**. It offers automated tools for iOS and Android builds, app store deployments, and command-line management. However, its cost and Ionic's wind-down of Appflow (no new customers since February 2025, access for existing users through December 31, 2027) have led some teams to explore alternatives like [Capgo](https://capgo.app/), which offers faster updates and lower pricing.
 
 ### Key Takeaways:
 
@@ -29,7 +29,7 @@ next_blog: ''
 
 | Feature | Appflow | Capgo |
 | --- | --- | --- |
-| Annual Cost | $6,000 | From $12/month with OTA updates and ~15 native builds/month |
+| Annual Cost | Not public (closed to new customers) | From $12/month with OTA updates and ~15 native builds/month |
 | Native Build Automation | Included | Included in the same plan, extra build minutes billed by minute through credits |
 | Update Speed | Reliable | 114 ms for 5 MB bundles |
 | Trial Period | Limited | 15 days |
@@ -149,9 +149,9 @@ Capgo delivers updates impressively fast, clocking in at 114 ms for 5 MB bundles
 
 | Feature | Capgo | Appflow |
 | --- | --- | --- |
-| Annual Cost | From $12/month with OTA updates and ~15 native builds/month | $6,000 |
+| Annual Cost | From $12/month with OTA updates and ~15 native builds/month | Not public (closed to new customers) |
 | Native Build Automation | Included in the same plan, extra build minutes billed by minute through credits | Included |
-| Monthly Operations | Plan-based | ~$500 |
+| Monthly Operations | Plan-based | Contract-based |
 | Trial Period | 15 days | Limited |
 
 While Capgo offers competitive pricing and performance, other platforms cater to specific regions or rely on older methods.
@@ -214,7 +214,7 @@ When implementing CI/CD, three key factors stand out:
 | Security | End-to-end encryption | Ensures secure update delivery |
 | Compliance | App store requirement adherence | Maintains marketplace presence |
 
-Prioritizing these areas helps teams adapt to the shifting CI/CD environment. With Appflow set to discontinue in 2026, it's crucial to consider not just technical performance, but also cost efficiency, update reliability, and long-term platform stability.
+Prioritizing these areas helps teams adapt to the shifting CI/CD environment. With Appflow closed to new customers and existing access ending on December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)), it's crucial to consider not just technical performance, but also cost efficiency, update reliability, and long-term platform stability.
 
 As platforms handle 1,155.1 billion updates globally[\[1\]](https://capgo.app/), efficient and reliable update delivery remains a critical focus for modern mobile app development. Balancing performance and cost is essential when choosing the right CI/CD solution.
 

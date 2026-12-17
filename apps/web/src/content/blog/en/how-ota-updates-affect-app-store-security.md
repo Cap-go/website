@@ -158,13 +158,13 @@ A reliable OTA update platform incorporates these practices to secure and simpli
 
 ## OTA Platform Comparison
 
-When evaluating OTA update platforms, it's essential to consider stability, security features, and long-term support. The closure of [Microsoft CodePush](https://microsoft.github.io/code-push/) in 2024 and the upcoming shutdown of [Appflow](https://ionic.io/appflow/) in 2026 underscore the importance of choosing a reliable solution. This comparison highlights how strong security measures and consistent support set leading OTA platforms apart.
+When evaluating OTA update platforms, it's essential to consider stability, security features, and long-term support. The closure of [Microsoft CodePush](https://microsoft.github.io/code-push/) on March 31, 2025, and the wind-down of [Appflow](https://ionic.io/appflow/) (closed to new customers, existing access ends December 31, 2027) underscore the importance of choosing a reliable solution. This comparison highlights how strong security measures and consistent support set leading OTA platforms apart.
 
 ### Platform Features Matrix
 
 | Feature | Capgo | Appflow | CodePush |
 | --- | --- | --- | --- | --- |
-| **Active Status** | Operating since 2022 | Operating since 2024 | Closing 2026 | Closed 2024 |
+| **Active Status** | Operating since 2022 | Operating since 2024 | Access ends Dec 31, 2027 | Closed 2024 |
 | **End-to-End Encryption** | Yes | No  | No  | No  |
 | **Update Success Rate** | 82% worldwide | N/A | N/A | N/A |
 | **User Update Speed** | 95% within 24h | N/A | N/A | N/A |
@@ -179,7 +179,7 @@ Selecting the right OTA platform is crucial for ensuring app store compliance an
 > "We are currently giving a try to @Capgo since Appcenter stopped live updates support on hybrid apps and @AppFlow is way too expensive."  
 > – Simon Flack [\[1\]](https://capgo.app/)
 
-Costs for OTA and CI/CD platforms can vary widely. Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits, compared with [Appflow](/migrate/from-appflow/)'s $6,000 annual platform pricing [\[1\]](https://capgo.app/).
+Costs for OTA and CI/CD platforms can vary widely. Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits, while [Appflow](/migrate/from-appflow/) is sold on unpublished annual contracts and is closed to new customers [\[1\]](https://capgo.app/).
 
 > "Cancelled my @Appflow subscription after 4 years. Code-Push never seemed to work well, hopefully @CapGO has it figured out."  
 > – LeVar Berry [\[1\]](https://capgo.app/)

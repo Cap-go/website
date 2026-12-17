@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-29T03:24:03.406Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/ota-updates-in-cicd-security-and-compliance-tips.webp
 head_image_alt: "\"OTA Updates in CI/CD: Security and Compliance Tips\" Capgo blog illustration"
 keywords: OTA updates, CI/CD, security, compliance, encryption, app deployment, privacy laws, mobile updates
@@ -201,7 +201,7 @@ The OTA market is evolving, with new platforms offering competitive pricing and 
 | **Cost Component** | **Other OTA Solutions** | **Capgo** |
 | --- | --- | --- |
 | Monthly Operations | $300 | Starting at $12 |
-| Annual Enterprise Cost | $6,000+ | $996 |
+| Annual Enterprise Cost | Enterprise contracts | $996 |
 
 > "We practice agile development and @Capgo is mission-critical in delivering continuously to our users!" - Rodrigo Mantica, @manticarodrigo [\[1\]](https://capgo.app/)
 

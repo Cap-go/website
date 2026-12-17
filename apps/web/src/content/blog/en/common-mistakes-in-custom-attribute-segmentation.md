@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-11T14:10:29.790Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/common-mistakes-in-custom-attribute-segmentation.webp
 head_image_alt: "Common Mistakes in Custom Attribute Segmentation Capgo blog illustration"
 keywords: custom attribute segmentation, user engagement, app performance, segmentation mistakes, data compliance
@@ -119,9 +119,9 @@ When choosing tools for custom attribute segmentation, look for features that mi
 | **Hosting Options** | Cloud and self-hosted | Supports diverse deployment needs |
 | **Global Coverage** | 434ms API response time worldwide[\[1\]](https://capgo.app/) | Delivers consistent performance across regions |
 
-The segmentation tool landscape has shifted significantly in recent years. For instance, the closure of [Microsoft Code Push](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/) in 2024 and the upcoming shutdown of [AppFlow](https://ionic.io/appflow) in 2026 have driven developers to explore more reliable alternatives. These changes highlight the importance of tools that directly address segmentation challenges.
+The segmentation tool landscape has shifted significantly in recent years. For instance, the closure of [Microsoft Code Push](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/) on March 31, 2025, and the wind-down of [AppFlow](https://ionic.io/appflow) (closed to new customers, existing access ends December 31, 2027) have driven developers to explore more reliable alternatives. These changes highlight the importance of tools that directly address segmentation challenges.
 
-Metrics like update speeds and success rates emphasize reliability, ensuring active and accurately targeted user groups. Pricing also plays a big role - some platforms cost $5,000–$6,000 annually, while others are around $300 per month[\[1\]](https://capgo.app/). This range makes advanced tools accessible to smaller teams as well.
+Metrics like update speeds and success rates emphasize reliability, ensuring active and accurately targeted user groups. Pricing also plays a big role - some platforms rely on expensive annual contracts, while others are around $300 per month[\[1\]](https://capgo.app/). This range makes advanced tools accessible to smaller teams as well.
 
 Focus on tools that offer instant deployment, secure data handling, and smooth CI/CD integration. These features are essential for reducing errors and improving segmentation outcomes.
 

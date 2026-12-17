@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-06T02:16:15.693Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/capacitor-ota-updates-security-tips.webp
 head_image_alt: "\"Capacitor OTA Updates: Security Tips\" Capgo blog illustration"
 keywords: OTA updates, security, encryption, file verification, access control, mobile app updates, data protection
@@ -178,7 +178,7 @@ When choosing an OTA platform for Capacitor apps, security and reliability are c
 | End-to-End Encryption | Yes | No  | No  |
 | Update Success Rate | 82% worldwide | Limited data | Limited data |
 | Rollback Capability | Instant | Manual | Manual |
-| Market Experience | Since 2022 | Shutting down 2026 | Since 2024 |
+| Market Experience | Since 2022 | Access ends Dec 31, 2027 | Since 2024 |
 | Update Distribution | Partial updates | Full bundle | Full bundle |
 | CI/CD Integration | Included in Capgo plans from $12/month with ~15 native builds/month; extra build minutes are billed by minute through credits | Higher annual costs | Comparable |
 

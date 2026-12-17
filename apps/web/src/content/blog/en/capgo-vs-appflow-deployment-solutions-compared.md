@@ -24,7 +24,7 @@ next_blog: ''
 ### Key Takeaways:
 
 -   **Capgo**: Affordable, secure, supports [cloud and self-hosted setups](https://capgo.app/blog/self-hosted-capgo/), and integrates with external CI/CD tools like [GitHub Actions](https://docs.github.com/actions). Plans start at $12/month.
--   **Appflow**: Proprietary, cloud-only, higher costs ($5,000/year for some teams), and built-in CI/CD.
+-   **Appflow**: Proprietary, cloud-only, higher costs, built-in CI/CD, and closed to new customers.
 
 ### Quick Comparison:
 
@@ -33,7 +33,7 @@ next_blog: ''
 | **Launch Year** | 2022 | Legacy; new sales ended 2025-02-11 |
 | **Hosting Options** | Cloud or self-hosted | Cloud-only |
 | **Security** | End-to-end encryption | Update signing |
-| **Pricing** | From $12/month | ~$5,000/year for teams |
+| **Pricing** | From $12/month | Not public (closed to new customers) |
 | **CI/CD Integration** | External tools supported | Built-in system |
 
 Capgo stands out for its affordability, strong security, and flexibility, making it a top choice for developers seeking fast [differential updates](https://capgo.app/docs/live-updates/differentials/) without breaking the bank.
@@ -116,7 +116,7 @@ Here’s a quick comparison of the two platforms:
 | Feature | Capgo | Appflow |
 | --- | --- | --- |
 | CI/CD Integration | Works with external platforms like GitHub, GitLab, and Jenkins | Comes with a built-in system |
-| Operating Cost | From US$12/month | Roughly US$6,000 per year |
+| Operating Cost | From US$12/month | Not public (closed to new customers) |
 
 Now, let’s look at how these platforms handle collaboration and team workflows.
 

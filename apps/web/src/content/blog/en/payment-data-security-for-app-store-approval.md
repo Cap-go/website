@@ -20,14 +20,14 @@ next_blog: ''
 **Want your app approved by Apple or Google? Start with secure payment data.** App stores demand **end-to-end encryption** for payment data to meet compliance standards. Without it, your app could face rejection or removal. Here's what you need to know:
 
 -   **[Capgo](https://capgo.app/)**: Offers true end-to-end encryption, rollback controls, and [self-hosting options](https://capgo.app/blog/self-hosted-capgo/), with plans starting at $12/month.
--   **[Appflow](https://ionic.io/appflow/live-updates)**: Partial encryption, inconsistent performance, and $6,000/year. Scheduled to retire in 2026.
+-   **[Appflow](https://ionic.io/appflow/live-updates)**: Partial encryption, inconsistent performance, and unpublished pricing. Closed to new customers; existing access ends December 31, 2027.
 -   **[Microsoft Code Push](https://www.reddit.com/r/reactnative/comments/1dsorxn/end_of_appcenter_x_codepush_for_2025_march/)**: Discontinued in 2024, no end-to-end encryption.
 
 | **Tool** | **Encryption** | **Deployment Options** | **Cost** | **Status** |
 | --- | --- | --- | --- | --- |
 | Capgo | End-to-end | Cloud, Self-hosted | From $12/month | Active |
 | Cryptographic signing | Cloud | Similar to Capgo | Active |
-| Appflow | Partial | Cloud | $6,000/year | Retiring in 2026 |
+| Appflow | Partial | Cloud | Not public | Access ends Dec 31, 2027 |
 | Code Push | None | Cloud | N/A | Discontinued in 2024 |
 
 **Bottom Line**: Use a tool like Capgo to secure payment data, meet compliance, and avoid app store issues.
@@ -61,7 +61,7 @@ By downloading only the components that have changed, Capgo minimizes risks and 
 
 > "@Capgo is a smart way to make hot code pushes (and not for all the money in the world like with @AppFlow) 🙂" - NASA's OSIRIS‑REx team [\[1\]](https://capgo.app/)
 
-With [Ionic](https://ionicframework.com/) planning to retire Appflow in 2026, teams need to transition to solutions that ensure reliable updates and strong encryption for payment data. Up next, we’ll take a closer look at Microsoft Code Push and its approach to security.
+With [Ionic](https://ionicframework.com/) closing Appflow to new customers and ending existing access on December 31, 2027, teams need to transition to solutions that ensure reliable updates and strong encryption for payment data. Up next, we’ll take a closer look at Microsoft Code Push and its approach to security.
 
 ## 4\. [Microsoft Code Push](https://www.reddit.com/r/reactnative/comments/1dsorxn/end_of_appcenter_x_codepush_for_2025_march/) (Discontinued)
 
@@ -72,11 +72,11 @@ Microsoft Code Push was discontinued in 2024 due to ongoing reliability issues a
 Here's a breakdown of the tools based on security, compliance, deployment options, and cost:
 
 -   **Capgo**: Offers true end-to-end encryption, complies with Apple and Google standards, supports both cloud and self-hosted deployment, integrates with CI/CD pipelines, and is
-    open-source. Plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. Over five
-    years, it could save up to $26,100 compared to Appflow [\[1\]](https://capgo.app/).
+    open-source. Plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. Over several
+    years, it can cost far less than an Appflow contract [\[1\]](https://capgo.app/).
     
     
--   **Appflow**: Features partial encryption and costs $6,000 per year. However, it is scheduled to be retired in 2026 \[2\].
+-   **Appflow**: Features partial encryption and unpublished pricing. Ionic no longer sells it to new customers, and existing access ends on December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)).
     
 -   **Microsoft Code Push**: Will be discontinued in 2024. It lacks end-to-end encryption and does not support CI/CD integration [\[1\]](https://capgo.app/).
     
@@ -87,7 +87,7 @@ Here’s a breakdown of the key takeaways:
 
 -   **Implement end-to-end encryption**: Ensure updates and payment data are fully encrypted to meet app store security standards.
 -   **Manage costs effectively**: Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month. Extra build minutes beyond the included allowance are billed by
-    minute through credits. This is much lower than Appflow's $6,000 annual fee [\[1\]](https://capgo.app/).
+    minute through credits. This is much lower than a typical Appflow contract [\[1\]](https://capgo.app/).
 -   **Stay compliant**: Regularly update security measures and align with app store policies to avoid issues.
 -   **Offer deployment flexibility**: Choose between cloud or self-hosted solutions, giving you control over payment data security.
 

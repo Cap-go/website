@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-10T01:24:02.744Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/capacitor-ota-updates-boosting-low-end-device-performance.webp
 head_image_alt: "\"Capacitor OTA Updates: Boosting Low-End Device Performance\" Capgo blog illustration"
 keywords: OTA updates, low-end devices, app performance, incremental updates, mobile development
@@ -23,7 +23,7 @@ next_blog: ''
 
 -   **Smaller Updates**: Only download what’s changed, not the entire app.
 -   **Faster Rollouts**: Updates reach users in minutes, not days.
--   **Affordable**: [Capgo](https://capgo.app/)'s system costs ~$300/month compared to $6,000/month for alternatives.
+-   **Affordable**: [Capgo](https://capgo.app/)'s system costs ~$300/month, far less than enterprise alternatives.
 -   **Improved Performance**: Efficient resource use ensures smoother operation on devices with low RAM, storage, or weak networks.
 
 Capgo has already powered **947.6 million updates** across **1,400 apps**, boosting release efficiency by **81%**. Whether you’re dealing with limited storage, slow connections, or power constraints, OTA updates provide a smarter way to keep apps running smoothly.
@@ -140,7 +140,7 @@ These achievements pave the way for even more advancements in OTA delivery syste
 
 ### Future Development
 
-OTA updates for low-end devices continue to evolve. With **end-to-end encryption** ensuring [secure updates](https://capgo.app/docs/live-updates/update-behavior/) without impacting performance and integration with CI/CD platforms like [GitHub Actions](https://docs.github.com/actions) and [GitLab CI](https://docs.gitlab.com/ee/ci/) simplifying deployments, the process is becoming even smoother [\[1\]](https://capgo.app/). Cost is also a major factor: while [AppFlow](https://ionic.io/appflow/) costs $6,000 annually, Capgo plans start at $12/month and include OTA updates plus about 15 native builds per month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/). As NASA's [OSIRIS-REx](https://en.wikipedia.org/wiki/OSIRIS-REx) team pointed out:
+OTA updates for low-end devices continue to evolve. With **end-to-end encryption** ensuring [secure updates](https://capgo.app/docs/live-updates/update-behavior/) without impacting performance and integration with CI/CD platforms like [GitHub Actions](https://docs.github.com/actions) and [GitLab CI](https://docs.gitlab.com/ee/ci/) simplifying deployments, the process is becoming even smoother [\[1\]](https://capgo.app/). Cost is also a major factor: while [AppFlow](https://ionic.io/appflow/) is sold on paid annual contracts and is closed to new customers, Capgo plans start at $12/month and include OTA updates plus about 15 native builds per month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/). As NASA's [OSIRIS-REx](https://en.wikipedia.org/wiki/OSIRIS-REx) team pointed out:
 
 > "@Capgo is a smart way to make hot code pushes (and not for all the money in the world like with @AppFlow)"
 
