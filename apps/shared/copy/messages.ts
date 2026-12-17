@@ -7638,7 +7638,8 @@ const messages = {
   migrate_from_appflow_deadline_ionic_doc: "Ionic's Live Updates SDK migration doc",
   migrate_from_appflow_deadline_ionic_doc_lead: 'Capgo is also listed in',
   migrate_from_appflow_howto_title: 'How to migrate from Appflow to Capgo in 5 steps',
-  migrate_from_appflow_howto_lead: 'Run every command from the root of your Capacitor project. The first two steps only read and plan; nothing changes in your app until step 3.',
+  migrate_from_appflow_howto_lead:
+    'Run every command from the root of your Capacitor project. Step 1 only reads your project and prints a plan. From step 2 on, the CLI writes to capacitor.config.* and creates channels in Capgo, so commit your work first.',
   migrate_from_appflow_step1_title: 'Preview the migration with a dry run',
   migrate_from_appflow_step1_text:
     'The Capgo CLI detects cordova-plugin-ionic, @capacitor/live-updates, @ionic/appflow, and @ionic-enterprise/* packages, reads your Live Updates settings from capacitor.config.* and ionic.config.json, and prints a config diff, a channel plan, and replacement CI commands. It is a dry run by default, so no file or channel changes.',
@@ -7646,7 +7647,7 @@ const messages = {
     'Have an Appflow export? Pass it with --export (a .zip or .json file) to also map apps, channels, environment variable names, native configs, and store destinations. Add --json for a machine-readable report.',
   migrate_from_appflow_step2_title: 'Apply the config and create your channels',
   migrate_from_appflow_step2_text:
-    'Log in once, then let the CLI write the CapacitorUpdater block into capacitor.config.* and create the channels it found. Channels that already exist in Capgo are left as they are.',
+    'Log in once, then let the CLI write the CapacitorUpdater block into capacitor.config.* and create the channels it found. Channels that already exist in Capgo are left as they are. Review the config diff and your channel list in the Capgo dashboard before you continue, and if step 1 used --export, check that every channel from the export exists.',
   migrate_from_appflow_step3_title: 'Swap the Appflow plugin for the Capgo updater',
   migrate_from_appflow_step3_text:
     'Remove the Appflow Live Updates SDK, install @capgo/capacitor-updater, and sync the native projects. Cordova apps use @capgo/cordova-updater instead.',
@@ -7655,7 +7656,7 @@ const messages = {
     'Capgo checks, downloads, and applies updates natively. Call notifyAppReady() once at startup and remove your LiveUpdates.sync(), download(), and reload() calls. If a new bundle never calls notifyAppReady(), Capgo rolls it back automatically.',
   migrate_from_appflow_step5_title: 'Ship one store build, then upload bundles from CI',
   migrate_from_appflow_step5_text:
-    'The updater is a native plugin, so publish one App Store and Google Play release that contains it. After that, replace the Appflow upload step in your pipeline with the Capgo CLI and web changes reach users without store review.',
+    'The updater is a native plugin, so publish one App Store and Google Play release that contains it. Add the Capgo CLI upload step to your pipeline, and keep publishing to Appflow too while users on older builds still need fixes. Remove the Appflow step once most users run the Capgo build.',
   migrate_from_appflow_mapping_title: 'Appflow to Capgo feature mapping',
   migrate_from_appflow_mapping_lead: 'Every Appflow feature that Capacitor teams use has a Capgo replacement. Your CI provider stays the same.',
   migrate_from_appflow_mapping_caption: 'Ionic Appflow features and their Capgo replacements',
