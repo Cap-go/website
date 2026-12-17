@@ -1112,6 +1112,30 @@ try {
     'Changed source no longer queues a refresh with its new hash',
   )
 
+  // The text hash stays at A while the pending translation borrows B's scripts.
+  const rollbackUrl = new URL('https://capgo.app/de/blog/script-rollback/')
+  const rollbackKey = __translationWorkerTest.cacheKeyFor(rollbackUrl, 'de')
+  const rollbackSource = currentBlogHtml.replace('150);', '321);')
+  const rollbackHash = await __translationWorkerTest.translationSourceHash('de', rollbackSource)
+  const rollbackHeaders = {
+    'Content-Type': 'text/html',
+    'X-Capgo-Translated-At': '1',
+    'X-Capgo-Translation-Source-Hash': rollbackHash,
+  }
+  const initialPage = new Response(staleBlogHtml, { headers: rollbackHeaders })
+  const interim = await __translationWorkerTest.serveTranslatedCachedPage(blogEnv as any, rollbackUrl, 'de', initialPage, 'STALE', false)
+  assert((await interim.text()).includes('150);'), 'Pending translation did not borrow deployment B scripts')
+  const borrowed = cacheEntries.get(rollbackKey.url)!.clone()
+  borrowed.headers.delete('X-Capgo-Translation-Checked-At')
+  for (const key of cacheEntries.keys()) {
+    if (key.includes('script-rollback') && key.includes('__capgo_translation_english_source')) cacheEntries.delete(key)
+  }
+  const revertedEnv = { ...blogEnv, WEB: { fetch: () => Promise.resolve(new Response(rollbackSource, { headers: { 'Content-Type': 'text/html' } })) } }
+  const reverted = await __translationWorkerTest.serveTranslatedCachedPage(revertedEnv as any, new URL(rollbackUrl), 'de', borrowed, 'STALE', false)
+  assert((await reverted.text()).includes('321);'), 'Rollback retained deployment B scripts in the response')
+  const rollbackStoreKey = await __translationWorkerTest.translationStoreKey('pages', rollbackUrl, 'de')
+  assert(JSON.parse(storedTranslations.get(rollbackStoreKey) ?? '{}').body?.includes('321);'), 'Rollback persisted deployment B scripts in R2')
+
   const unchangedUrl = new URL('https://capgo.app/de/blog/unchanged-stale/')
   cacheEntries.set(
     __translationWorkerTest.cacheKeyFor(unchangedUrl, 'de').url,

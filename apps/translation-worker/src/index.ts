@@ -5103,7 +5103,8 @@ async function serveTranslatedHtml(env: Env, requestUrl: URL, locale: Locale, tr
       if (refreshed) return refreshed
     }
     // Keep current executable scripts even while a changed page waits in the queue.
-    let syncedHtml = unchanged ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
+    // A rollback can restore the original text hash while the cached page still borrows newer scripts.
+    let syncedHtml = unchanged && !responseHeaders.has(TRANSLATION_SCRIPTS_HEADER) ? translatedHtml : syncExecutableScriptsFromEnglish(translatedHtml, englishHtml)
     if (!syncedHtml.includes('capgo-edge-language-selector-hash')) {
       syncedHtml = insertBeforeClosingTag(syncedHtml, 'body', languageSelectorHashScript())
     }
