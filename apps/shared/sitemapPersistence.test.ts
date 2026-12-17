@@ -86,3 +86,13 @@ test('readPersistedExpandedSitemap rejects metadata build id mismatch', async ()
   expect(await readPersistedExpandedSitemap(mem.store, PROD_SCOPE)).toBe(SAMPLE_XML)
   expect(await readPersistedExpandedSitemap(mem.store, OTHER_BUILD_SCOPE)).toBeNull()
 })
+
+test('readPersistedExpandedSitemap rejects wrong build id on the same object key', async () => {
+  const mem = memoryStore({
+    body: SAMPLE_XML,
+    customMetadata: {
+      [PERSISTED_SITEMAP_METADATA_BUILD_ID]: OTHER_BUILD_SCOPE.buildId,
+    },
+  })
+  expect(await readPersistedExpandedSitemap(mem.store, PROD_SCOPE)).toBeNull()
+})

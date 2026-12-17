@@ -117,7 +117,9 @@ function scheduleRevalidation(
     if (sitemapRevalidateInFlight === task) sitemapRevalidateInFlight = undefined
   })
   sitemapRevalidateInFlight = task
-  if (ctx) ctx.waitUntil(task.catch(() => {}))
+  const handled = task.catch(() => {})
+  if (ctx) ctx.waitUntil(handled)
+  else void handled
 }
 
 /** Visible to unit tests only. */

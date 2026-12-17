@@ -82,8 +82,9 @@ async function main(): Promise<void> {
     return
   }
   const scope = persistenceScopeFromEnv()
-  await writePersistedExpandedSitemap(store, scope, body)
-  console.log(JSON.stringify({ dry_run: false, persisted: true, sitemap_scope: scope, ...summary }, null, 2))
+  const writeDecision = await writePersistedExpandedSitemap(store, scope, body)
+  const persisted = writeDecision === 'written' || writeDecision === 'skipped-unchanged'
+  console.log(JSON.stringify({ dry_run: false, persisted, write_decision: writeDecision, sitemap_scope: scope, ...summary }, null, 2))
 }
 
 await main()
