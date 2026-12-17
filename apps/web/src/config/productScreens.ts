@@ -167,7 +167,7 @@ const screens: Record<ProductScreenId, ProductScreen> = {
     image: `${consoleBase}/builds.webp`,
     width: 1440,
     height: 1180,
-    alt: 'Capgo builds page showing build statistics by platform, build time over 30 days, and a table of iOS and Android release builds with durations and status',
+    alt: 'Capgo build history table of iOS and Android release builds with build mode, duration, status, and failure reason',
   },
   notifications: {
     id: 'notifications',
@@ -177,7 +177,7 @@ const screens: Record<ProductScreenId, ProductScreen> = {
     points: ['APNs and FCM credentials stored encrypted', 'Per-campaign funnel: sent, received, opened', 'Silent update checks to speed up rollouts'],
     image: `${consoleBase}/notifications.webp`,
     width: 1440,
-    height: 1100,
+    height: 1280,
     alt: 'Capgo notifications broadcasts view with a campaign list and delivery stats for a campaign: queued, sent, received, opened, and failed',
   },
   security: {
