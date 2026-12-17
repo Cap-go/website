@@ -44,6 +44,9 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
   if (/\bpas\s+de\s+remboursement\s+garanti/i.test(guaranteeClause)) return true
   if (/\baucun\s+remboursement\s+garanti/i.test(guaranteeClause)) return true
   if (/\bsans\s+garanti/i.test(guaranteeClause)) return true
+  if (/\btidak\s+ada\s+garansi/i.test(guaranteeClause)) return true
+  if (/\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i.test(guaranteeClause)) return true
+  if (/(?:不|没有)提供.{0,6}退款保证|不提供退款保证|没有退款保证/.test(guaranteeClause)) return true
 
   if (/^(?:は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
     return true

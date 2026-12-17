@@ -32,6 +32,12 @@ test('Japanese denials after the guarantee phrase are not treated as marketing',
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('返金保証はありません。', 'ja')).toBe(false)
 })
 
+test('Indonesian, Italian, and Chinese direct denials are not treated as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Tidak ada garansi uang kembali.', 'id')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Non è prevista alcuna garanzia di rimborso.', 'it')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
+})
+
 test('Japanese guarantee marketing still matches', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('14日間の返金保証付きトライアル。', 'ja')).toBe(true)
 })
