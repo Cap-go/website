@@ -98,8 +98,9 @@ const totalStars = getTotalStars()
                     style={`animation-duration: ${Math.round(((rowIndex % 2 === 1 ? 48 : 40) * row.length) / wallRowSlots[rowIndex])}s`}
                     class:list={['app-wall-row flex w-max gap-3', rowIndex % 2 === 1 && 'app-wall-row--reverse']}
                   >
-                    {[...row, ...row].map((logo) => (
+                    {[...row, ...row].map((logo, index) => (
                       <span
+                        aria-hidden={index >= row.length ? 'true' : undefined}
                         data-preview={Container === 'template' ? logo.slug : undefined}
                         data-app-name={logo.name}
                         class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2D30] ring-1 ring-white/5"
