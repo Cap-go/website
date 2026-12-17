@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Four App Store rejections under 2.1(b), 3.1.2(c), 5.1.1(iv) and 5.1.2 cleared mostly without a new build">
+  <title>Four App Store rejections under 2.1(b), 3.1.2(c), 5.1.1(iv) and 5.1.2 cleared mostly without a new build</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="20" y="36" width="62" height="48" rx="8" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="28" y="54" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">2.1(b)</text>
+  <text x="28" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">IAP attach</text>
+  <rect x="90" y="36" width="62" height="48" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="98" y="54" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="700">3.1.2(c)</text>
+  <text x="98" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">EULA link</text>
+  <rect x="160" y="36" width="62" height="48" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="168" y="54" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="700">5.1.1(iv)</text>
+  <text x="168" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">Allow btn</text>
+  <rect x="230" y="36" width="70" height="48" rx="8" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="238" y="54" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6" font-weight="700">5.1.2</text>
+  <text x="238" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">contacts</text>
+  <rect x="32" y="96" width="256" height="52" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <text x="44" y="114" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">metadata + Resolution Center reply</text>
+  <rect x="44" y="122" width="72" height="14" rx="7" fill="#1F2937" stroke="#44BCFF" stroke-width="1"/>
+  <text x="52" y="132" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">Continue</text>
+  <path d="M128 129 L156 129" fill="none" stroke="#A3E635" stroke-width="2"/>
+  <path d="M148 121 L156 129 L148 137" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+  <text x="164" y="132" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5.5">no new binary</text>
+  <rect x="48" y="156" width="224" height="28" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="60" y="174" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">attach IAP, Terms in listing, neutral pre prompt</text>
+</svg>
