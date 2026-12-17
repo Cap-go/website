@@ -4,9 +4,21 @@ import { translatedTextAdvertisesRefundGuaranteeMarketing } from './forbiddenRef
 test('Spanish denial of money-back guarantee is not treated as marketing', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('No se garantiza la devolución del dinero.', 'es')).toBe(false)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Sin garantía de devolución del dinero.', 'es')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('No ofrecemos garantía de devolución.', 'es')).toBe(false)
 })
 
 test('Spanish guarantee marketing phrases still match', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Prueba con garantía de devolución de 14 días.', 'es')).toBe(true)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Reembolso garantizado si no estás satisfecho.', 'es')).toBe(true)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('Devolución del dinero garantizada durante 14 días.', 'es')).toBe(
+    true,
+  )
+})
+
+test('Japanese denials after the guarantee phrase are not treated as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('返金保証はありません。', 'ja')).toBe(false)
+})
+
+test('Japanese guarantee marketing still matches', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('14日間の返金保証付きトライアル。', 'ja')).toBe(true)
 })

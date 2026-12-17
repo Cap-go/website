@@ -6,7 +6,8 @@ export const FORBIDDEN_REFUND_GUARANTEE_EN =
 /** Per-locale patterns for translated marketing copy (lowercase matching in callers). */
 export const FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE: Record<string, RegExp> = {
   de: /geld-zurück-garantie|geld zurück garantie/i,
-  es: /garantía de devolución|garantia de reembolso|garantía de reembolso|reembolso garantizado/i,
+  es:
+    /garantía de devolución|garantia de reembolso|garantía de reembolso|reembolso garantizado|devolución del dinero garantizada|devolucion del dinero garantizada/i,
   fr: /garantie de remboursement|remboursement garanti|satisfait ou remboursé/i,
   id: /garansi uang kembali|jaminan uang kembali/i,
   it: /garanzia di rimborso|rimborso garantito|soddisfatti o rimborsati|soddisfatto o rimborsato/i,
@@ -28,16 +29,37 @@ export const FORBIDDEN_REFUND_GUARANTEE_ALL = new RegExp(
 const REFUND_GUARANTEE_SCAN_SOURCE =
   /14[\s-]*day|free trial|\$0 today|credit card required|auto-?starts|unless canceled|trial.*card|direct_offer|money-back|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
 
-const GUARANTEE_DENIAL_BEFORE_MATCH =
-  /(?:\bno\b|\bnot\b|\bnever\b|\bwithout\b|\bsin\b|\bni\b|\bning[uú]n[ao]s?\b|\bsauf\b|\bpas de\b|\bkein(?:e|er|es)?\b|\bnon\b)\s*$/i
+function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
+  const before = text.slice(Math.max(0, matchStart - 100), matchStart)
+  const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 64))
+
+  if (
+    /\b(no\s+ofrecemos|no\s+se\s+garantiza|no\s+garantizamos|sans\s+garantie|pas de garantie)\b[^.!?]{0,48}$/i.test(
+      before,
+    )
+  ) {
+    return true
+  }
+
+  const denialBefore = before.match(
+    /\b(no|not|never|without|sin|ni|non|sans|pas|kein|keine|keiner|keines|aucune?|ning[uú]n[ao]?)\b[^.!?]{0,56}$/i,
+  )
+  if (denialBefore) return true
+
+  if (/^(?:は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
+    return true
+  }
+
+  return false
+}
 
 function textContainsForbiddenGuaranteeMarketing(text: string, pattern: RegExp): boolean {
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`
   const re = new RegExp(pattern.source, flags)
   for (const match of text.matchAll(re)) {
     if (match.index === undefined) continue
-    const before = text.slice(Math.max(0, match.index - 96), match.index)
-    if (GUARANTEE_DENIAL_BEFORE_MATCH.test(before)) continue
+    const matchEnd = match.index + match[0].length
+    if (isNegatedGuaranteePhrase(text, match.index, matchEnd)) continue
     return true
   }
   return false
