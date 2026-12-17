@@ -15,6 +15,20 @@ const status = sharp(root + 'public/date-picker/screenshots/ios-date-picker.png'
 
 // First row of app content in each 648 × 1404 source, below embedded device chrome.
 export const contentStart: Record<keyof typeof screens, number> = {
+  finax: 90,
+  nx: 40,
+  vella: 115,
+  poplin: 90,
+  remnote: 130,
+  vaia: 130,
+  styleseat: 130,
+  pizza_hut: 130,
+  '360player': 130,
+  vestwell: 130,
+  sd_worx: 130,
+  happypal: 130,
+  slovak_lines: 130,
+  revel: 90,
   bad_daddys: 48,
   boston_pizza: 57,
   burgerfi: 24,
