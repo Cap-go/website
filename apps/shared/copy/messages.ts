@@ -6518,12 +6518,19 @@ const messages = {
   tos_severability_waiver_title: 'Severability and Waiver',
   tos_subscriptions_billing_subtitle: 'Billing',
   tos_subscriptions_billing_text_1:
-    'You shall provide the Company with accurate and complete billing information including full name, address, state, zip code, telephone number, and a valid payment method information.',
+    'You shall provide the Company with accurate and complete billing information, including Your name or company name, billing address, tax ID where applicable, and a valid payment method.',
   tos_subscriptions_billing_text_2:
     'Should automatic billing fail to occur for any reason, the Company will issue an electronic invoice indicating that you must proceed manually, within a certain deadline date, with the full payment corresponding to the billing period as indicated on the invoice.',
   tos_subscriptions_cancellations_subtitle: 'Subscription cancellations',
   tos_subscriptions_cancellations_text_1:
     'You may cancel Your Subscription renewal either through Your Account settings page or by contacting the Company. You will not receive a refund for the fees You already paid for Your current Subscription period and You will be able to access the Service until the end of Your current Subscription period.',
+  tos_subscriptions_credits_subtitle: 'Prepaid Credits and Plan Limits',
+  tos_subscriptions_credits_text_1:
+    'You can buy prepaid credits, with or without a Subscription. Credits pay for usage beyond the limits included in Your plan, such as extra native build minutes or cloud terminal minutes, and for usage without a plan. Usage is deducted from Your credit balance at the prices shown on the pricing page when the usage occurs.',
+  tos_subscriptions_credits_text_2:
+    'Credits are valid for 12 months from purchase and expire after that. Credits have no cash value and are non-refundable, except where required by law.',
+  tos_subscriptions_credits_text_3:
+    'If Your usage goes beyond the limits of Your plan and You have no credits left, the Company may limit the Service, for example by pausing the delivery of new live updates, until You upgrade, buy credits, or Your usage is back within Your plan.',
   tos_subscriptions_fee_changes_subtitle: 'Fee Changes',
   tos_subscriptions_fee_changes_text_1:
     'The Company, in its sole discretion and at any time, may modify the Subscription fees. Any Subscription fee change will become effective at the end of the then-current Subscription period.',
