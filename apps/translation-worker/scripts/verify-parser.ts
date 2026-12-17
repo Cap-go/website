@@ -192,6 +192,18 @@ const refundStyleGuide = translationStyleGuide('Indonesian')
 assert(refundStyleGuide.includes('case-by-case'), 'Generic style guide must match /return/ refund discretion')
 assert(refundStyleGuide.includes('at least 14 full days'), 'Generic style guide must match /return/ trial wording')
 assert(refundStyleGuide.includes('Garansi uang kembali'), 'Generic style guide must ban Indonesian money-back marketing phrase')
+assert(
+  !__translationWorkerTest.isUsableTranslatedSegment(
+    '14-day free trial ($0 today)',
+    'Uji coba gratis 14 hari dengan Garansi uang kembali',
+    'id',
+  ),
+  'Cached refund-guarantee marketing segments must not be reused',
+)
+assert(
+  __translationWorkerTest.isUsableTranslatedSegment('Guaranteed Response', 'Antwort garantiert', 'de'),
+  'Non-refund guarantee copy must stay usable',
+)
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
 assert(keyedSchema.properties.translations.required.join(',') === 't0,t1', 'Batch schema did not require one translation per item id')

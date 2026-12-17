@@ -3,6 +3,7 @@ import { withAffonsoClick, type AffonsoEnv } from '../../shared/affonso'
 import { resolveAppleRejectionStoriesPathRedirect } from '../../shared/appleRejectionStoriesPathRedirect'
 import { resolveTranslationContexts as lookupTranslationContexts } from '../../shared/copy/translationContextLookup'
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
+import { translatedSegmentAdvertisesRefundGuarantee } from '../../shared/forbiddenRefundGuaranteePatterns'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
 import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
@@ -2251,6 +2252,7 @@ function isUsableTranslatedSegment(source: string, translated: string, locale: L
   if (!translated.trim()) return false
   if (hasStrayPlaceholder(source, translated)) return false
   if (hasUnexpectedScript(source, translated, locale)) return false
+  if (translatedSegmentAdvertisesRefundGuarantee(translated, locale)) return false
   return true
 }
 
