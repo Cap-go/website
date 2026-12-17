@@ -9,9 +9,9 @@ import { getTotalStars } from '@/services/github'
 import transparency from '@/data/transparency.json'
 import { formatMetricPercent } from '@/lib/transparencyMetrics'
 
-// Only show customers with a matching screenshot pair, as in the homepage strip.
+// Keep all customer logos visible. Only apps with screenshot pairs open in the phone.
 const appLogos = customerApps.map(({ name, icon }) => ({ name, slug: icon.replace('/logo_cloud/', '').replace('_logo.webp', '') }))
-const allLogos = [...featuredCustomerLogos, ...appLogos].filter((logo) => Object.hasOwn(screens, logo.slug))
+const allLogos = [...featuredCustomerLogos, ...appLogos]
 // Without JS each row keeps its original slot count; with JS every logo is shown at the original scroll speed.
 // Same 30-day build-time snapshot as the live delivery metrics card; that card's script swaps in the live value for both.
 const updateSuccessRate = formatMetricPercent(transparency.metrics?.live?.success_rate, Astro.locals.locale)
@@ -101,7 +101,7 @@ const totalStars = getTotalStars()
                     {[...row, ...row].map((logo, index) => (
                       <span
                         aria-hidden={index >= row.length ? 'true' : undefined}
-                        data-preview={Container === 'template' ? logo.slug : undefined}
+                        data-preview={Container === 'template' && Object.hasOwn(screens, logo.slug) ? logo.slug : undefined}
                         data-app-name={logo.name}
                         class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2D30] ring-1 ring-white/5"
                       >

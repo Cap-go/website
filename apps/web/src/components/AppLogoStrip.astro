@@ -52,7 +52,7 @@ const featuredApps = featuredCustomerLogos.map(({ name, slug, role }) => ({
   icon: `/logo_cloud/${slug}_logo.webp`,
   subtitle: m[role]({}, { locale }),
 }))
-const allApps = [...publicStoreApps, ...featuredApps].filter((app) => !homepage || Object.hasOwn(screens, app.slug))
+const allApps = [...publicStoreApps, ...featuredApps]
 const flagshipApps = allApps.filter((app) => flagshipRank.has(app.name)).sort((a, b) => (flagshipRank.get(a.name) ?? 0) - (flagshipRank.get(b.name) ?? 0))
 const remainingApps = allApps.filter((app) => !flagshipRank.has(app.name))
 const stripApps = [...flagshipApps, ...remainingApps]
@@ -101,7 +101,7 @@ const stats = m.app_strip_stats(
                 <ul class="flex shrink-0 gap-3" aria-hidden={copy === 1 ? 'true' : undefined}>
                   {apps.map((app) => (
                     <li
-                      data-preview={homepage && Container === 'template' ? app.slug : undefined}
+                      data-preview={homepage && Container === 'template' && Object.hasOwn(screens, app.slug) ? app.slug : undefined}
                       data-app-name={homepage ? app.name : undefined}
                       class="relative flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] py-2 pr-4 pl-2"
                     >
