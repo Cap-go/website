@@ -182,7 +182,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         return image
       })
       try {
-        await Promise.all(images.map((image) => image.decode()))
+        // The screens must load; a failed icon falls back to the initial badge in the header.
+        await Promise.all(images.map((image, i) => (i < app.urls.length ? image.decode() : image.decode().catch(() => {}))))
       } catch {
         if (run !== revision) return
         if (playable) replay.removeAttribute('aria-disabled')
