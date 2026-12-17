@@ -36,3 +36,12 @@ test('built pricing HTML never advertises a refund or money-back guarantee in an
     }
   }
 })
+
+test('built English native-build HTML never advertises a refund or money-back guarantee', () => {
+  const distPath = join(import.meta.dir, '..', 'dist', 'native-build', 'index.html')
+  if (!existsSync(distPath)) {
+    throw new Error(`Missing ${distPath}. Run "bun run build:web" before this test.`)
+  }
+  const html = readFileSync(distPath, 'utf8')
+  expect(html, `en native-build (${distPath})`).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_EN)
+})
