@@ -31,6 +31,16 @@
         track.replaceChildren(...sample, ...duplicate)
       }
     }
+    // A logo that fails to load (blocked, network error) shows the app's initial instead of the broken-image icon.
+    for (const img of template.content.querySelectorAll('img')) {
+      img.addEventListener('error', () => {
+        const badge = document.createElement('span')
+        badge.className = `${img.className} flex items-center justify-center bg-white/10 text-sm font-semibold text-white`
+        badge.setAttribute('aria-hidden', 'true')
+        badge.textContent = img.alt.trim().charAt(0).toUpperCase()
+        img.replaceWith(badge)
+      }, { once: true })
+    }
     template.replaceWith(template.content)
   }
 </script>
