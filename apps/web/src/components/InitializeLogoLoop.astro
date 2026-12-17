@@ -18,7 +18,7 @@
       const sample = pool.slice(0, Number(track.dataset.logoSlots))
       const clone = (tile) => {
         const copy = tile.cloneNode(true)
-        if (tile.hasAttribute('data-preview')) copy.setAttribute('aria-hidden', 'true')
+        if (!strip || tile.hasAttribute('data-preview')) copy.setAttribute('aria-hidden', 'true')
         return copy
       }
       // Fill wide viewports without adding keyboard stops for repeated previews.
