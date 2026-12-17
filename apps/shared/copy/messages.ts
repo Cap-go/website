@@ -6560,7 +6560,7 @@ const messages = {
   tos_termination_text_1:
     'We may terminate or suspend Your Account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions.',
   tos_termination_text_2:
-    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You can cancel Your Subscription from the billing settings of Your organization and delete Your Account, or contact the Company.',
+    'Upon termination, Your right to use the Service will cease immediately. If You wish to terminate Your Account, You can cancel Your Subscription from the billing settings of Your organization, delete Your Account from Your account settings, or contact the Company.',
   tos_termination_title: 'Termination',
   tos_title: 'Terms and Conditions',
   tos_translation_text:
