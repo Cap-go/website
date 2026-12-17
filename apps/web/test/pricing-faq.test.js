@@ -2,10 +2,32 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 import {
-  FORBIDDEN_REFUND_GUARANTEE_ALL,
   FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE,
   FORBIDDEN_REFUND_GUARANTEE_EN,
+  translatedTextAdvertisesRefundGuaranteeMarketing,
 } from './forbidden-refund-guarantee-patterns.js'
+
+function englishMessageCatalogValue(messages, key) {
+  const anchor = messages.indexOf(`${key}:`)
+  expect(anchor, key).toBeGreaterThanOrEqual(0)
+  const after = messages.slice(anchor + key.length + 1).trimStart()
+  const quote = after[0]
+  expect(quote === "'" || quote === '"', key).toBe(true)
+  let i = 1
+  let value = ''
+  while (i < after.length) {
+    const char = after[i]
+    if (char === '\\') {
+      value += after[i + 1]
+      i += 2
+      continue
+    }
+    if (char === quote) return value
+    value += char
+    i += 1
+  }
+  expect(false, `${key} message value not terminated`).toBe(true)
+}
 
 const testUrls = {
   docsMauUrl: 'https://capgo.app/docs/faq/#what-counts-as-a-mau-for-capgo',
@@ -105,11 +127,8 @@ test('pricing and native-build direct-offer message keys never advertise a money
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   for (const keys of Object.values(DIRECT_OFFER_MESSAGE_KEYS)) {
     for (const key of keys) {
-      const start = messages.indexOf(`${key}:`)
-      expect(start, key).toBeGreaterThanOrEqual(0)
-      const slice = messages.slice(start, start + 800)
-      expect(slice, key).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_EN)
-      expect(slice, key).not.toMatch(FORBIDDEN_REFUND_GUARANTEE_ALL)
+      const value = englishMessageCatalogValue(messages, key)
+      expect(translatedTextAdvertisesRefundGuaranteeMarketing(value, 'en'), key).toBe(false)
     }
   }
 })
