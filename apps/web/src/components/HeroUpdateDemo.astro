@@ -119,6 +119,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     const name = demo.querySelector<HTMLElement>('.app-identity span')!
     const icon = demo.querySelector<HTMLImageElement>('.app-identity img')!
     const frames = Array.from(screen.querySelectorAll('img'))
+    screen.dataset.fallback = labels.error
     type AppPreview = { name: string; icon: string; urls: string[] }
     const display = (app: AppPreview) => {
       name.textContent = app.name
@@ -129,6 +130,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     }
     let observer: IntersectionObserver | undefined
     let revision = 0
+    let playable = false
     const reset = () => {
       revision++
       observer?.disconnect()
@@ -136,7 +138,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       return revision
     }
     const play = () => {
-      if (replay.hasAttribute('aria-disabled')) return
+      if (!playable || replay.hasAttribute('aria-disabled')) return
       const run = reset()
       replay.setAttribute('aria-disabled', 'true')
       show('ready', labels.ready)
@@ -155,7 +157,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     const switchScreens = async (app: AppPreview) => {
       const run = reset()
       replay.setAttribute('aria-disabled', 'true')
-      show('live', labels.loading)
+      show(playable ? 'live' : 'loading', labels.loading)
       const images = [...app.urls, app.icon].map((url) => {
         const image = new Image()
         image.src = url
@@ -165,8 +167,8 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         await Promise.all(images.map((image) => image.decode()))
       } catch {
         if (run !== revision) return
-        replay.removeAttribute('aria-disabled')
-        show('live', labels.error)
+        if (playable) replay.removeAttribute('aria-disabled')
+        show(playable ? 'live' : 'error', labels.error)
         return
       }
       if (run !== revision) return
@@ -175,6 +177,7 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       if (!reduced.matches) await screen.animate([opened, closed], { duration: 180, easing: 'ease-in' }).finished
       if (run !== revision) return
       display(app)
+      playable = true
       replay.removeAttribute('aria-disabled')
       play()
       if (!reduced.matches) screen.animate([closed, opened], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' })
@@ -235,9 +238,20 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
         buttons[next].focus()
       }
     }
-    replay.classList.remove('invisible')
-    replay.addEventListener('click', play)
-    if (!reduced.matches) {
+    const initialize = async () => {
+      replay.setAttribute('aria-disabled', 'true')
+      show('loading', labels.loading)
+      const decoded = await Promise.allSettled(frames.map((frame) => frame.decode()))
+      // A logo selection takes precedence over any pending initial load.
+      if (revision !== 0) return
+      if (decoded.length !== 2 || decoded.some((frame) => frame.status === 'rejected')) {
+        show('error', labels.error)
+        return
+      }
+      playable = true
+      replay.removeAttribute('aria-disabled')
+      show('live', labels.live)
+      if (reduced.matches) return
       observer = new IntersectionObserver(
         ([entry]) => {
           if (revision !== 0 || entry.intersectionRatio < 0.6) return
@@ -247,6 +261,9 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
       )
       observer.observe(demo)
     }
+    replay.classList.remove('invisible')
+    replay.addEventListener('click', play)
+    void initialize()
   }
 </script>
 
@@ -406,6 +423,19 @@ const hub = capgoRegions.find((region) => region.code === 'EU')
     height: 100%;
     object-fit: contain;
     background: #050609;
+  }
+  [data-phase='error'] .app-screens :global(.app-frame),
+  [data-phase='loading'] .app-screens :global(.app-frame) {
+    visibility: hidden;
+  }
+  [data-phase='error'] .app-screens::after {
+    content: attr(data-fallback);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 3cqw;
   }
   .app-screens :global(.updated) {
     opacity: 0;
