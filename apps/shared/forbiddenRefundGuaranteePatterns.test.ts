@@ -38,6 +38,16 @@ test('Indonesian, Italian, and Chinese direct denials are not treated as marketi
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
 })
 
+test('Fullwidth punctuation separates denial from a later guarantee claim', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证！退款保证14天。', 'zh')).toBe(true)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
+})
+
+test('Line-wrapped Spanish denial is not treated as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('No ofrecemos\ngarantía de devolución.', 'es')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('No ofrecemos garantía de devolución.', 'es')).toBe(false)
+})
+
 test('Denial in a prior clause does not suppress a later guarantee claim', () => {
   expect(
     translatedTextAdvertisesRefundGuaranteeMarketing(

@@ -33,7 +33,7 @@ function negationClauseStart(text: string, matchStart: number): number {
   const windowStart = Math.max(0, matchStart - 40)
   const before = text.slice(windowStart, matchStart)
   let clauseStart = windowStart
-  for (const separator of ['.', '!', '?', '。', '\n', ';', ',', '，']) {
+  for (const separator of ['.', '!', '?', '。', '！', '？', ';', '；', ',', '，']) {
     const index = before.lastIndexOf(separator)
     if (index >= 0) clauseStart = Math.max(clauseStart, windowStart + index + 1)
   }
