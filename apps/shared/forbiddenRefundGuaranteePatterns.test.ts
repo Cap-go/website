@@ -36,6 +36,20 @@ test('Indonesian, Italian, and Chinese direct denials are not treated as marketi
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Tidak ada garansi uang kembali.', 'id')).toBe(false)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('Non è prevista alcuna garanzia di rimborso.', 'it')).toBe(false)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保證。', 'zh')).toBe(false)
+})
+
+test('Repeated Chinese denials do not count as marketing', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('没有退款保证也没有退款保证', 'zh')).toBe(false)
+})
+
+test('An earlier prefix denial does not suppress a later affirmative guarantee', () => {
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing('Sin garantía de devolución pero reembolso garantizado.', 'es'),
+  ).toBe(true)
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing('No money-back guarantee but a satisfaction guarantee.', 'en'),
+  ).toBe(true)
 })
 
 test('Fullwidth punctuation separates denial from a later guarantee claim', () => {
