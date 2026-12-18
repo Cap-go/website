@@ -7,7 +7,7 @@ export const FORBIDDEN_REFUND_GUARANTEE_EN =
 export const FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE: Record<string, RegExp> = {
   de: /geld-zurück-garantie|geld zurück garantie/i,
   es:
-    /garantía de devolución|garantia de reembolso|garantía de reembolso|reembolso garantizado|devolución del dinero garantizada|devolucion del dinero garantizada/i,
+    /garantía de devolución|garantia de reembolso|garantía de reembolso|reembolso garantizado|devolución del dinero garantizada|devolucion del dinero garantizada|ofrecemos\s+devolución\s+del\s+dinero|devolución del dinero si no\s+est[aá]/i,
   fr: /garantie de remboursement|remboursement garanti|satisfait ou remboursé/i,
   id: /garansi uang kembali|jaminan uang kembali/i,
   it: /garanzia di rimborso|rimborso garantito|soddisfatti o rimborsati|soddisfatto o rimborsato/i,
@@ -74,8 +74,8 @@ function chineseRefundGuaranteeOccurrenceIsNegated(
   const segment = text.slice(clauseStart, matchEnd)
   const denialPatterns = [
     /不提供退款保[证證]/,
-    /没有退款保[证證]/,
-    /(?:不|没有)提供[^退款保\n]{0,6}退款保[证證]/,
+    /[没沒]有退款保[证證]/,
+    /(?:不|[没沒]有)提供[^退款保\n]{0,6}退款保[证證]/,
   ] as const
   for (const pat of denialPatterns) {
     const re = new RegExp(pat.source, 'g')
@@ -95,6 +95,8 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
 
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(sin|ni)\s+garant/i)) return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+ofrecemos\s+garant/i)) return true
+  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(no\s+ofrecemos|sin)\s+devolución del dinero/i))
+    return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+se\s+garantiza/i)) return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+garantizamos/i)) return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+garant/i)) return true
@@ -108,7 +110,27 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
     )
   )
     return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(kein|keine|keiner|keines)\s+geld-zurück/i))
+  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(no|not|never|without)\s+(?:a\s+)?refund\s+guarantee/i))
+    return true
+  if (
+    clauseDenialPatternNegatesMatch(
+      text,
+      clauseStart,
+      matchStart,
+      matchEnd,
+      /\b(no|not|never|without)\s+(?:a\s+)?(?:\d+-day\s+)?satisfaction\s+guarantee/i,
+    )
+  )
+    return true
+  if (
+    clauseDenialPatternNegatesMatch(
+      text,
+      clauseStart,
+      matchStart,
+      matchEnd,
+      /\b(kein|keine|keiner|keines)\s+geld(?:[\s-]+zurück)(?:[\s-]+garantie)?/i,
+    )
+  )
     return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(non|aucune?|pas\s+de|ning[uú]n[ao]?)\s+garanti/i))
     return true
@@ -116,8 +138,18 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
     return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\baucun\s+remboursement\s+garanti/i))
     return true
+  if (
+    clauseDenialPatternNegatesMatch(
+      text,
+      clauseStart,
+      matchStart,
+      matchEnd,
+      /\b(sans|pas\s+de)\s+garanti\w*\s+(?:[«"]\s*)?satisfait ou remboursé/i,
+    )
+  )
+    return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bsans\s+garanti/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\btidak\s+ada\s+garansi/i)) return true
+  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\btidak\s+ada\s+(?:garansi|jaminan)/i)) return true
   if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i))
     return true
   if (chineseRefundGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
