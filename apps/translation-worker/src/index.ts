@@ -6109,7 +6109,12 @@ const baseWorker = {
             resetAt: new Date(error.resetAt).toISOString(),
             retryDelaySeconds: delaySeconds,
           })
-          await scheduleTranslationQueueDeferral(env, job, message, error.resetAt)
+          await scheduleTranslationQueueDeferral(env, job, message, error.resetAt).catch((redispatchError) => {
+            console.error('Failed to schedule deferred translation job', {
+              jobId: job.jobId,
+              error: errorMessage(redispatchError),
+            })
+          })
           continue
         }
         const retryDelaySeconds = translationRetryDelay(error, message.attempts)

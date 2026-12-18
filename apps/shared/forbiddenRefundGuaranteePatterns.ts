@@ -90,13 +90,13 @@ function chineseGuaranteeOccurrenceIsNegated(
   const denialPatterns = [
     /不提供退款保[证證]/,
     /[没沒]有退款保[证證]/,
-    /(?:不|[没沒]有)提供[^退款保\n]{0,6}退款保[证證]/,
+    /(?:不|[没沒]有)提供(?:(?![但提供])[^退款保\n]){0,6}退款保[证證]/,
     /不提供满意保[证證]/,
     /不提供滿意保[证證]/,
     /[没沒]有满意保[证證]/,
     /[没沒]有滿意保[证證]/,
-    /(?:不|[没沒]有)提供[^满意保\n]{0,6}满意保[证證]/,
-    /(?:不|[没沒]有)提供[^滿意保\n]{0,6}滿意保[证證]/,
+    /(?:不|[没沒]有)提供(?:(?![但提供])[^满意保\n]){0,6}满意保[证證]/,
+    /(?:不|[没沒]有)提供(?:(?![但提供])[^滿意保\n]){0,6}滿意保[证證]/,
   ] as const
   for (const pat of denialPatterns) {
     const re = new RegExp(pat.source, 'g')
@@ -138,7 +138,11 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
   }
   if (chineseGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
 
-  if (/^(?:은|는|は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
+  if (
+    /^(?:은|는|は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|없음|없어요|하지\s*않)/.test(
+      after.trimStart(),
+    )
+  ) {
     return true
   }
 
