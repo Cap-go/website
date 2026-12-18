@@ -652,7 +652,10 @@ assert(response.ok, 'Coordinator rejected initial queue job')
 assert((await response.json()).queued === true, 'Coordinator did not enqueue the initial job')
 response = await coordinator.fetch(coordinatorRequest(queueJob))
 assert(response.ok, 'Coordinator rejected duplicate queue job')
-assert((await response.json()).queued === false, 'Coordinator enqueued a duplicate job for the same page')
+{
+  const body = (await response.json()) as { queued?: boolean; alreadyPending?: boolean }
+  assert(body.queued === false && body.alreadyPending === true, 'Coordinator did not mark hashless duplicate miss as already pending')
+}
 assert(queued.length === 1, 'Coordinator sent duplicate normal queue messages')
 
 response = await coordinator.fetch(coordinatorRequest({ ...queueJob, priority: true }))

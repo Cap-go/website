@@ -35,6 +35,9 @@ const denialCases: readonly LocaleCase[] = [
   ['No money-back guarantee.', 'en', false],
   ['No refund guarantee.', 'en', false],
   ['No satisfaction guarantee.', 'en', false],
+  ['No 14-day guarantee.', 'en', false],
+  ['我们没有满意保证。', 'zh', false],
+  ['환불 보장은 없습니다.', 'ko', false],
 ]
 
 const marketingCases: readonly LocaleCase[] = [

@@ -5868,8 +5868,7 @@ export class TranslationCoordinator {
       // after completion; queued work can be superseded or promoted immediately.
       if ((record.activeUntil ?? 0) > now) return jsonResponse({ queued: false, coordinatorBusy: true })
       if ((!job.sourceHash || record.sourceHash === job.sourceHash) && (record.priority || !job.priority)) {
-        const alreadyPending = Boolean(job.sourceHash && record.sourceHash === job.sourceHash)
-        return jsonResponse({ queued: false, ...(alreadyPending ? { alreadyPending: true } : {}) })
+        return jsonResponse({ queued: false, alreadyPending: true })
       }
     }
     return this.enqueue(job)

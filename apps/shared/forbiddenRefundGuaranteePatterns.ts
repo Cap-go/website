@@ -63,9 +63,24 @@ function clauseDenialPatternNegatesMatch(
   return false
 }
 
-const CHINESE_REFUND_GUARANTEE_SUFFIX = /退款保[证證]$/
+const CHINESE_GUARANTEE_DENIAL_SUFFIXES = [/退款保[证證]$/, /满意保[证證]$/, /滿意保[证證]$/] as const
 
-function chineseRefundGuaranteeOccurrenceIsNegated(
+function chineseGuaranteeDenialSpansMatch(
+  denialText: string,
+  clauseStart: number,
+  matchStart: number,
+  matchEnd: number,
+  m: RegExpMatchArray,
+): boolean {
+  if (m.index === undefined) return false
+  if (!CHINESE_GUARANTEE_DENIAL_SUFFIXES.some((suffix) => suffix.test(denialText))) return false
+  const guaranteeChars = denialText.match(/保[证證]$/)?.[0] ?? '保证'
+  const deniedGuaranteeStart = clauseStart + m.index + m[0].length - guaranteeChars.length
+  const deniedGuaranteeEnd = clauseStart + m.index + m[0].length
+  return denialSpanOverlapsMatch(deniedGuaranteeStart, deniedGuaranteeEnd, matchStart, matchEnd)
+}
+
+function chineseGuaranteeOccurrenceIsNegated(
   text: string,
   clauseStart: number,
   matchStart: number,
@@ -76,14 +91,17 @@ function chineseRefundGuaranteeOccurrenceIsNegated(
     /不提供退款保[证證]/,
     /[没沒]有退款保[证證]/,
     /(?:不|[没沒]有)提供[^退款保\n]{0,6}退款保[证證]/,
+    /不提供满意保[证證]/,
+    /不提供滿意保[证證]/,
+    /[没沒]有满意保[证證]/,
+    /[没沒]有滿意保[证證]/,
+    /(?:不|[没沒]有)提供[^满意保\n]{0,6}满意保[证證]/,
+    /(?:不|[没沒]有)提供[^滿意保\n]{0,6}滿意保[证證]/,
   ] as const
   for (const pat of denialPatterns) {
     const re = new RegExp(pat.source, 'g')
     for (const m of segment.matchAll(re)) {
-      if (m.index === undefined || !CHINESE_REFUND_GUARANTEE_SUFFIX.test(m[0])) continue
-      const deniedGuaranteeStart = clauseStart + m.index + m[0].length - 4
-      const deniedGuaranteeEnd = clauseStart + m.index + m[0].length
-      if (denialSpanOverlapsMatch(deniedGuaranteeStart, deniedGuaranteeEnd, matchStart, matchEnd)) return true
+      if (chineseGuaranteeDenialSpansMatch(m[0], clauseStart, matchStart, matchEnd, m)) return true
     }
   }
   return false
@@ -99,6 +117,8 @@ const CLAUSE_BOUND_DENIAL_PATTERNS = [
   /\b(no|not|never|without)\s+(?:a\s+)?(?:money-?back\s+)?guarant/i,
   /\b(no|not|never|without)\s+(?:a\s+)?refund\s+guarantee/i,
   /\b(no|not|never|without)\s+(?:a\s+)?(?:\d+-day\s+)?satisfaction\s+guarantee/i,
+  /\b(no|not|never|without)\s+(?:a\s+)?\d+[\s-]*day\s+guarantee/i,
+  /환불\s*보장(?:은|는)?\s*(?:없습니다|없음|없어)/i,
   /\b(kein|keine|keiner|keines)\s+geld(?:[\s-]+zurück)(?:[\s-]+garantie)?/i,
   /\b(non|aucune?|pas\s+de|ning[uú]n[ao]?)\s+garanti/i,
   /\bpas\s+de\s+remboursement\s+garanti/i,
@@ -116,9 +136,9 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
   for (const pattern of CLAUSE_BOUND_DENIAL_PATTERNS) {
     if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, pattern)) return true
   }
-  if (chineseRefundGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
+  if (chineseGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
 
-  if (/^(?:は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
+  if (/^(?:은|는|は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
     return true
   }
 
