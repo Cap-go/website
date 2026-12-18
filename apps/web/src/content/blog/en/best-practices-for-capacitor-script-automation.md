@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-21T11:08:30.579Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/best-practices-for-capacitor-script-automation.webp
 head_image_alt: "Best Practices for Capacitor Script Automation Capgo blog illustration"
 keywords: Capacitor, script automation, CI/CD, mobile updates, performance optimization, security practices
@@ -234,7 +234,7 @@ Capgo sets a high bar, but it’s worth considering how other tools stack up in 
 | Update Speed | Real-time to hours | Influences deployment efficiency |
 | Security Level | Basic signing to E2E encryption | Affects update protection |
 | Hosting Options | Cloud-only to self-hosted | Impacts compliance flexibility |
-| Cost Structure | $300-$6,000 annually | Shapes scalability planning |
+| Cost Structure | From a few hundred dollars a year to enterprise contracts | Shapes scalability planning |
 
 Evaluating these metrics helps development teams choose a tool that fits their [update strategy](https://capgo.app/docs/live-updates/differentials/). As noted by NASA’s [OSIRIS-REx](https://en.wikipedia.org/wiki/OSIRIS-REx) team:
 

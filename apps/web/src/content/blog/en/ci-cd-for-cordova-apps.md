@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /cordova.webp
 head_image_alt: "Apache Cordova app moving through a CI/CD pipeline to the App Store and Google Play"
 keywords: Cordova CI/CD, Cordova build pipeline, Cordova GitHub Actions, Cordova iOS build, Cordova Android AAB, Cordova live updates, App Center Cordova replacement, Cordova to Capacitor
@@ -36,7 +36,7 @@ Three events shaped Cordova CI/CD:
 
 - **PhoneGap Build** shut down on October 1, 2020.
 - **Microsoft App Center** retired on March 31, 2025. Build, distribution, and the hosted CodePush service ended with it.
-- **Ionic Appflow** stopped new sales in February 2025. Existing customers keep access until December 31, 2027.
+- **[Ionic Appflow](/migrate/from-appflow/)** stopped new sales in February 2025. Existing customers keep access until December 31, 2027.
 
 Cordova itself still works. The Apache project ships `cordova-android` and `cordova-ios` releases, and plenty of internal and enterprise apps run on it. The gap is the managed layer: signing storage, store uploads, and over-the-air updates. You now assemble those from a CI service plus a few tools.
 

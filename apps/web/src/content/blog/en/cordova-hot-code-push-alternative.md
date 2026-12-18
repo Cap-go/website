@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /cordova.webp
 head_image_alt: "Cordova logo illustration for a Cordova hot code push alternative guide"
 keywords: cordova hot code push alternative, cordova-hot-code-push-plugin, cordova codepush alternative, cordova live update, cordova ota update, @capgo/cordova-updater
@@ -44,7 +44,7 @@ Microsoft archived `cordova-plugin-code-push`, ended Cordova support in App Cent
 
 ### Ionic Appflow
 
-`cordova-plugin-ionic` connected Cordova apps to Ionic Appflow live updates. Ionic has announced Appflow is being wound down, so teams on it are looking for a replacement too. We cover that path in the [Appflow alternative guide](/blog/alternative-to-appflow/).
+`cordova-plugin-ionic` connected Cordova apps to [Ionic Appflow](/migrate/from-appflow/) live updates. Ionic has announced Appflow is being wound down, so teams on it are looking for a replacement too. We cover that path in the [Appflow alternative guide](/blog/alternative-to-appflow/).
 
 ## What a replacement needs
 

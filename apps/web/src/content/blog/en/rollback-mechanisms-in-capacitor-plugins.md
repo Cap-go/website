@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-05T02:56:05.350Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/rollback-mechanisms-in-capacitor-plugins.webp
 head_image_alt: "Rollback Mechanisms in Capacitor Plugins Capgo blog illustration"
 keywords: Capacitor plugins, rollback mechanisms, version control, update stability, monitoring framework
@@ -158,7 +158,7 @@ Here’s a quick comparison of Capgo and the Capacitor Live Update Plugin:
 
 > "Capgo is a must-have tool for developers who want to be more productive. Avoiding review for bug fixes is golden." - Bessie Cooper [\[1\]](https://capgo.app/)
 
-With [Appflow](https://ionic.io/appflow/)'s scheduled shutdown in 2026, developers are looking for reliable and cost-efficient rollback solutions to keep their projects running smoothly.
+With [Appflow](https://ionic.io/appflow/) closed to new customers and existing access ending on December 31, 2027, developers are looking for reliable and cost-efficient rollback solutions to keep their projects running smoothly.
 
 ## Testing and Fixing Rollbacks
 
