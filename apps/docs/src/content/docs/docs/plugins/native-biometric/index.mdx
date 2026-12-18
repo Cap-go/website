@@ -34,6 +34,7 @@ The plugin major version follows Capacitor: v8 for Capacitor 8 (actively maintai
 - `getSecureCredentials` - Read credentials only after a native biometric check.
 - `isCredentialsSaved` and `deleteCredentials` - Build onboarding, locked-state, and logout flows.
 - `isAvailable` and `verifyIdentity` - Check authentication availability and prompt the user when needed.
+- `confirmationRequired: false` - On Android, let face unlock finish without the extra confirm tap. It defaults to `true`, the system may ignore it, and iOS ignores it. See [Getting started](/docs/plugins/native-biometric/getting-started/).
 
 ## Public API
 
