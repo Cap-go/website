@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-03T03:02:24.801Z
-updated_at: 2026-12-17T00:00:00.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/apple-policy-updates-for-capacitor-apps-2025.webp
 head_image_alt: "Apple Policy Updates for Capacitor Apps 2025 Capgo blog illustration"
 keywords: Capacitor, Apple policies, app compliance, security standards, performance benchmarks, OTA updates, encryption

@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-30T02:25:03.907Z
-updated_at: 2026-12-17T00:00:00.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/staged-rollouts-vs-full-releases-comparison.webp
 head_image_alt: "\"Staged Rollouts vs Full Releases: Comparison\" Capgo blog illustration"
 keywords: staged rollouts, full releases, app updates, risk management, deployment strategies, user feedback

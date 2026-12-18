@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-17T01:02:12.522Z
-updated_at: 2026-12-17T00:00:00.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capacitor-ota-updates-cicd-integration-guide.webp
 head_image_alt: "\"Capacitor OTA Updates: CI/CD Integration Guide\" Capgo blog illustration"
 keywords: Capacitor, OTA updates, CI/CD, app deployment, automation, mobile development, versioning, error tracking

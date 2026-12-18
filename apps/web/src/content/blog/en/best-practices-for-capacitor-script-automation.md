@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-21T11:08:30.579Z
-updated_at: 2026-12-17T00:00:00.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/best-practices-for-capacitor-script-automation.webp
 head_image_alt: "Best Practices for Capacitor Script Automation Capgo blog illustration"
 keywords: Capacitor, script automation, CI/CD, mobile updates, performance optimization, security practices
