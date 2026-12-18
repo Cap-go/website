@@ -38,7 +38,7 @@ const denialCases: readonly LocaleCase[] = [
   ['No 14-day guarantee.', 'en', false],
   ['我们没有满意保证。', 'zh', false],
   ['我们不提供满意保证。', 'zh', false],
-  ['我们不提供退款保证。', 'zh', false],
+  ['我们不提供供应商的退款保证。', 'zh', false],
   ['환불 보장은 없습니다.', 'ko', false],
   ['환불 보장은 없음.', 'ko', false],
   ['환불 보장은 없어요.', 'ko', false],
@@ -65,6 +65,9 @@ const marketingCases: readonly LocaleCase[] = [
   ['我们不提供退款保证，还有14天退款保证。', 'zh', true],
   ['我们不提供支持但提供满意保证。', 'zh', true],
   ['我们不提供咨询但提供退款保证。', 'zh', true],
+  ['我们不提供支持却有退款保证。', 'zh', true],
+  ['我们不提供支持却有满意保证。', 'zh', true],
+  ['我们不提供支持却有滿意保證。', 'zh', true],
   ['환불 보장은 없음. 만족 보장이 있습니다.', 'ko', true],
   [
     'Non è prevista alcuna garanzia di rimborso. Offriamo garanzia di rimborso 14 giorni.',

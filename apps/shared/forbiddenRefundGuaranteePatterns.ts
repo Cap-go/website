@@ -65,6 +65,14 @@ function clauseDenialPatternNegatesMatch(
 
 const CHINESE_GUARANTEE_DENIAL_SUFFIXES = [/退款保[证證]$/, /满意保[证證]$/, /滿意保[证證]$/] as const
 
+/** Affirmative connectors or verbs that must not appear inside zh denial intervening gaps. */
+const CHINESE_DENIAL_INTERVENING_AFFIRMATIVE =
+  '(?!但是|但|却|卻|不过|不過|然而|而是|而|仍然|仍|还是|還是|提供|享有|附带|附帶|包含|含有|给予|給予|赠送|贈送|拥有|擁有|具有|有|、|，|。|；|：)'
+
+function chineseDenialInterveningGap(stopClass: string): string {
+  return `(?:${CHINESE_DENIAL_INTERVENING_AFFIRMATIVE}[^${stopClass}\n]){0,6}`
+}
+
 function chineseGuaranteeDenialSpansMatch(
   denialText: string,
   clauseStart: number,
@@ -90,13 +98,13 @@ function chineseGuaranteeOccurrenceIsNegated(
   const denialPatterns = [
     /不提供退款保[证證]/,
     /[没沒]有退款保[证證]/,
-    /(?:不|[没沒]有)提供(?:(?![但提供])[^退款保\n]){0,6}退款保[证證]/,
+    new RegExp(`(?:不|[没沒]有)提供${chineseDenialInterveningGap('退款保')}退款保[证證]`),
     /不提供满意保[证證]/,
     /不提供滿意保[证證]/,
     /[没沒]有满意保[证證]/,
     /[没沒]有滿意保[证證]/,
-    /(?:不|[没沒]有)提供(?:(?![但提供])[^满意保\n]){0,6}满意保[证證]/,
-    /(?:不|[没沒]有)提供(?:(?![但提供])[^滿意保\n]){0,6}滿意保[证證]/,
+    new RegExp(`(?:不|[没沒]有)提供${chineseDenialInterveningGap('满意保')}满意保[证證]`),
+    new RegExp(`(?:不|[没沒]有)提供${chineseDenialInterveningGap('滿意保')}滿意保[证證]`),
   ] as const
   for (const pat of denialPatterns) {
     const re = new RegExp(pat.source, 'g')

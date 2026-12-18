@@ -4504,15 +4504,22 @@ async function scheduleTranslationQueueDeferral(env: Env, job: TranslationJob, m
     message.retry!({ delaySeconds })
     return
   }
-  const redispatch = await coordinatorAction(env, { ...job, deferUntil: deferUntilMs }, 'reschedule')
-  if (redispatch.queued !== true) {
+  const warnRedispatchFailed = (extra?: Record<string, unknown>) => {
     console.warn('Could not redispatch deferred translation job after queue deliveries exhausted', {
       pathname: logPathnameFromUrl(job.url),
       locale: job.locale,
       jobId: job.jobId,
       deferUntil: new Date(deferUntilMs).toISOString(),
-      obsolete: redispatch.obsolete === true,
+      ...extra,
     })
+  }
+  try {
+    const redispatch = await coordinatorAction(env, { ...job, deferUntil: deferUntilMs }, 'reschedule')
+    if (redispatch.queued !== true) {
+      warnRedispatchFailed({ obsolete: redispatch.obsolete === true })
+    }
+  } catch (redispatchError) {
+    warnRedispatchFailed({ error: errorMessage(redispatchError) })
   }
 }
 
@@ -6109,12 +6116,7 @@ const baseWorker = {
             resetAt: new Date(error.resetAt).toISOString(),
             retryDelaySeconds: delaySeconds,
           })
-          await scheduleTranslationQueueDeferral(env, job, message, error.resetAt).catch((redispatchError) => {
-            console.error('Failed to schedule deferred translation job', {
-              jobId: job.jobId,
-              error: errorMessage(redispatchError),
-            })
-          })
+          await scheduleTranslationQueueDeferral(env, job, message, error.resetAt)
           continue
         }
         const retryDelaySeconds = translationRetryDelay(error, message.attempts)
