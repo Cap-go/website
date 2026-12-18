@@ -142,7 +142,7 @@ Keep the Cloudflare deployment on its current build. If the app has server route
 
 If the app has server routes, set `MOBILE_BUILD` in cloud step 6 to the separate mobile static build command that writes `webDir`, not `npm run build`. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6 (refresh the SHA after step 8 if you committed cap sync changes).
 
-4. **Local store build (alternative to item 3).** Use a fresh temp clone so gitignored files (such as `.env.local`) cannot leak `NEXT_PUBLIC_*` into the build. Block 1 syncs and records the commit. Block 2 clones again at the store-build commit, sets `NEXT_PUBLIC_*` from shell variables you define (same values you recorded in Step 4), runs `cap sync`, then `build request` from that same directory. Edit the quoted strings at the top of each block; omit any `export NEXT_PUBLIC_*` line your app does not use.
+4. **Local store build (alternative to item 3).** Use a fresh temp clone so gitignored files (such as `.env.local`) are not in the working tree. Block 1 syncs and records the commit. Block 2 clones again at the store-build commit, unsets any `NEXT_PUBLIC_*` the parent shell exported, sets `NEXT_PUBLIC_*` from shell variables you define (same values you recorded in Step 4), runs `cap sync`, then `build request` from that same directory. Edit the quoted strings at the top of each block; omit any `export NEXT_PUBLIC_*` line your app does not use.
 
 ```bash
 # Local store build block 1: sync branch and record commit
@@ -167,7 +167,6 @@ STORE_BUILD_COMMIT="paste-git-rev-parse-from-block-1"
 CAPGO_APP_ID="com.yourcompany.yourapp"
 API_URL="https://api.yourapp.com"
 MOBILE_BUILD="npm run build"
-export NEXT_PUBLIC_API_URL="$API_URL"
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
 git clone "$REPO_URL" "$WORKDIR" || exit 1
@@ -176,6 +175,8 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
 test -f package-lock.json || { echo "package-lock.json missing at store-build commit"; exit 1; }
 npm ci || exit 1
+for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 npx cap sync || exit 1
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
@@ -224,7 +225,6 @@ NATIVE_VERSION="1.0.0"
 BASELINE_BUNDLE_VERSION="$NATIVE_VERSION"
 WEB_DIR="dist"
 MOBILE_BUILD="npm run build"
-export NEXT_PUBLIC_API_URL="$API_URL"
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
 npx @capgo/cli@latest channel set production "$CAPGO_APP_ID" --disable-auto-update metadata || exit 1
 WORKDIR=$(mktemp -d)
@@ -234,12 +234,14 @@ cd "$WORKDIR" || exit 1
 git checkout "$STORE_BUILD_COMMIT" || exit 1
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm ci || exit 1
+for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
 npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --bundle "$BASELINE_BUNDLE_VERSION" --min-update-version "$NATIVE_VERSION" || exit 1
 '
 
-# Baseline: NATIVE_VERSION is the installed native semver on the platform you target (do not change on retry). If iOS and Android store versions differ, default to per-platform channels: channel add production-ios and production-android, then channel set production-ios $CAPGO_APP_ID --ios --no-android --disable-auto-update metadata and channel set production-android $CAPGO_APP_ID --android --no-ios --disable-auto-update metadata; set each as Default Download Channel for its platform on App Information ([default channel configuration](/docs/webapp/main-app-page/#default-channel-configuration)). Use --channel production-ios or --channel production-android (and the same name in channel currentBundle) for that platform's baseline and OTA uploads instead of production. Use one shared baseline on production only when both platforms run the same native plugins: set --bundle at least as high as both native versions and set --min-update-version to the lower native version so both can receive it. Set BASELINE_BUNDLE_VERSION="$NATIVE_VERSION" for the first attempt when both platforms share the same version. --min-update-version must stay at the value you chose for targeting ([version targeting](/docs/live-updates/version-targeting/)). --bundle must be semver >= the native version of each platform that should receive the bundle. Capgo cannot reuse a bundle name: if the version exists, pick a new unused --bundle only (for example 1.0.1) and keep --min-update-version unchanged. Do not use --auto-bump on baseline. Later OTA blocks use --auto-bump above this baseline.
+# Baseline: NATIVE_VERSION is the installed native semver on the platform you target (do not change on retry). If iOS and Android store versions differ, default to per-platform channels: channel add production-ios and production-android, then channel set production-ios $CAPGO_APP_ID --ios --no-android --disable-auto-update metadata and channel set production-android $CAPGO_APP_ID --android --no-ios --disable-auto-update metadata; set each as Default Download Channel for its platform on App Information ([default channel configuration](/docs/webapp/main-app-page/#default-channel-configuration)). Use --channel production-ios or --channel production-android (and the same name in channel currentBundle) for that platform's baseline and OTA uploads instead of production. Use one shared baseline on production only when every installed binary at or above the lower native version (the --min-update-version floor) already includes every native plugin the baseline bundle calls; otherwise use production-ios and production-android above with a separate floor per platform. When a shared baseline is safe, set --bundle at least as high as both current store native versions and set --min-update-version to the lower native version so both can receive it. Set BASELINE_BUNDLE_VERSION="$NATIVE_VERSION" for the first attempt when both platforms share the same version. --min-update-version must stay at the value you chose for targeting ([version targeting](/docs/live-updates/version-targeting/)). --bundle must be semver >= the native version of each platform that should receive the bundle. Capgo cannot reuse a bundle name: if the version exists, pick a new unused --bundle only (for example 1.0.1) and keep --min-update-version unchanged. Do not use --auto-bump on baseline. Later OTA blocks use --auto-bump above this baseline.
 
 # Each later OTA update. Skip until the baseline blocks above succeeded.
 # Cloud terminal OTA: one capgo_terminal_run_command per numbered step. Push <deployment-branch> to GitHub before step 3. Step 3 pull and step 4 checkout use the same <deployment-branch>.
@@ -265,13 +267,14 @@ DEPLOYMENT_BRANCH="main"
 API_URL="https://api.yourapp.com"
 WEB_DIR="dist"
 MOBILE_BUILD="npm run build"
-export NEXT_PUBLIC_API_URL="$API_URL"
 WORKDIR=$(mktemp -d)
 trap "rm -rf \"$WORKDIR\"" EXIT
 git clone --branch "$DEPLOYMENT_BRANCH" "$REPO_URL" "$WORKDIR" || exit 1
 cd "$WORKDIR" || exit 1
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm ci || exit 1
+for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
