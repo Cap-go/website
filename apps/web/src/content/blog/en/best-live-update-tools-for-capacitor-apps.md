@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-07-28T00:00:00.000Z
-updated_at: 2026-10-22T00:00:00.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /blog-images/capacitor-plugin-options-for-ota-updates.webp
 head_image_alt: "Best Capacitor and Ionic live update tools in 2026 Capgo blog illustration"
 keywords: Capacitor live update tools, Ionic live updates, best Capacitor OTA updates, over the air app updates, Capgo, Capawesome Cloud, OtaKit, Ionic Appflow, CodePush, Expo EAS Update
