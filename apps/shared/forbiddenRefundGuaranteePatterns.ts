@@ -89,69 +89,33 @@ function chineseRefundGuaranteeOccurrenceIsNegated(
   return false
 }
 
+const CLAUSE_BOUND_DENIAL_PATTERNS = [
+  /\b(sin|ni)\s+garant/i,
+  /\bno\s+ofrecemos\s+garant/i,
+  /\b(no\s+ofrecemos|sin)\s+devolución del dinero/i,
+  /\bno\s+se\s+garantiza/i,
+  /\bno\s+garantizamos/i,
+  /\bno\s+garant/i,
+  /\b(no|not|never|without)\s+(?:a\s+)?(?:money-?back\s+)?guarant/i,
+  /\b(no|not|never|without)\s+(?:a\s+)?refund\s+guarantee/i,
+  /\b(no|not|never|without)\s+(?:a\s+)?(?:\d+-day\s+)?satisfaction\s+guarantee/i,
+  /\b(kein|keine|keiner|keines)\s+geld(?:[\s-]+zurück)(?:[\s-]+garantie)?/i,
+  /\b(non|aucune?|pas\s+de|ning[uú]n[ao]?)\s+garanti/i,
+  /\bpas\s+de\s+remboursement\s+garanti/i,
+  /\baucun\s+remboursement\s+garanti/i,
+  /\b(sans|pas\s+de)\s+garanti\w*\s+(?:[«"]\s*)?satisfait ou remboursé/i,
+  /\bsans\s+garanti/i,
+  /\btidak\s+ada\s+(?:garansi|jaminan)/i,
+  /\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i,
+] as const
+
 function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
   const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 64))
   const clauseStart = negationClauseStart(text, matchStart)
 
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(sin|ni)\s+garant/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+ofrecemos\s+garant/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(no\s+ofrecemos|sin)\s+devolución del dinero/i))
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+se\s+garantiza/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+garantizamos/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bno\s+garant/i)) return true
-  if (
-    clauseDenialPatternNegatesMatch(
-      text,
-      clauseStart,
-      matchStart,
-      matchEnd,
-      /\b(no|not|never|without)\s+(?:a\s+)?(?:money-?back\s+)?guarant/i,
-    )
-  )
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(no|not|never|without)\s+(?:a\s+)?refund\s+guarantee/i))
-    return true
-  if (
-    clauseDenialPatternNegatesMatch(
-      text,
-      clauseStart,
-      matchStart,
-      matchEnd,
-      /\b(no|not|never|without)\s+(?:a\s+)?(?:\d+-day\s+)?satisfaction\s+guarantee/i,
-    )
-  )
-    return true
-  if (
-    clauseDenialPatternNegatesMatch(
-      text,
-      clauseStart,
-      matchStart,
-      matchEnd,
-      /\b(kein|keine|keiner|keines)\s+geld(?:[\s-]+zurück)(?:[\s-]+garantie)?/i,
-    )
-  )
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\b(non|aucune?|pas\s+de|ning[uú]n[ao]?)\s+garanti/i))
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bpas\s+de\s+remboursement\s+garanti/i))
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\baucun\s+remboursement\s+garanti/i))
-    return true
-  if (
-    clauseDenialPatternNegatesMatch(
-      text,
-      clauseStart,
-      matchStart,
-      matchEnd,
-      /\b(sans|pas\s+de)\s+garanti\w*\s+(?:[«"]\s*)?satisfait ou remboursé/i,
-    )
-  )
-    return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bsans\s+garanti/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\btidak\s+ada\s+(?:garansi|jaminan)/i)) return true
-  if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, /\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i))
-    return true
+  for (const pattern of CLAUSE_BOUND_DENIAL_PATTERNS) {
+    if (clauseDenialPatternNegatesMatch(text, clauseStart, matchStart, matchEnd, pattern)) return true
+  }
   if (chineseRefundGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
 
   if (/^(?:は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
