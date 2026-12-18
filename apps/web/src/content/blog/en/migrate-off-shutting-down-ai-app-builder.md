@@ -109,7 +109,7 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 
 1. Enroll in the Apple Developer Program and create a Google Play developer account.
 2. On your computer, clone the converted repository once with `git clone <your GitHub repository URL>`, `cd` into the project folder and run `npm install`. Inside that project directory, run `npx @capgo/cli@latest login`, then `npx @capgo/cli@latest build init` once per platform. `login` asks for your Capgo API key: create or copy one in the Capgo console under **Settings > Organization > API Keys** ([API keys docs](/docs/webapp/api-keys/)). `build init` creates and saves your signing credentials ([CLI reference](/docs/cli/reference/build/#build-init)). When it offers to start a build at the end, decline, so you build once below with the latest web files. For cloud builds, store the credentials on Capgo with `npx @capgo/cli@latest build credentials push com.yourcompany.yourapp --platform <ios|android> --mode merge` ([web app to mobile guide](/docs/ai/webapp-to-mobile/)). Replace `com.yourcompany.yourapp` with your own app ID in this command and in every build and channel command below. Never put signing secrets in a chat.
-3. **Cloud terminal store build (web build and cap sync only).** In every numbered cloud step below that sets `API_URL`, replace `https://api.yourapp.com` with your deployed API URL (the same value as in the Step 4 assistant prompt). Push `<deployment-branch>` to GitHub (same branch as **Builds > Credentials**), open a new session, then run each step below. **Remote sync** uses `capgo_terminal_git_pull` (`app_id` only) only: it runs as root git with Capgo's saved token and checks out `<deployment-branch>` into `/workspace/project`. Never run `git fetch`, `git pull`, or `git clone` over the network inside `capgo_terminal_run_command`. After a pull, only local git commands (`git checkout` of a ref already in the workspace, `git status`, `git rev-parse`) may run in the shell. In step 2, `git checkout <deployment-branch>` must use the same branch name Capgo just pulled. If checkout fails, push the branch, run `capgo_terminal_git_pull` again, then retry step 2. The repo must already contain a committed `package-lock.json` (from Step 4). Step 4 prints `STORE_BUILD_COMMIT` and every `NEXT_PUBLIC_*` you will use in step 6 and in the mobile build. Copy that output somewhere durable before the session ends. Pass `NEXT_PUBLIC_*` inline on the build command only (not `.env.local` or other gitignored files). `@capgo/cli build request` waits until the remote Mac build finishes; there is no no-wait flag, so it cannot finish inside the 120 second terminal limit. After step 7, commit `ios/`, `android/`, and any lockfile updates, run `capgo_terminal_git_push`, then use item 4 on your computer for both `build request` commands. The terminal wipes its disk when the session ends.
+3. **Cloud terminal store build (web build and cap sync only).** In every numbered cloud step below that sets `API_URL`, replace `https://api.yourapp.com` with your deployed API URL (the same value as in the Step 4 assistant prompt). Push `<deployment-branch>` to GitHub (same branch as **Builds > Credentials**), open a new session, then run each step below. **Remote sync** uses `capgo_terminal_git_pull` (`app_id` only) only: it runs as root git with Capgo's saved token and checks out `<deployment-branch>` into `/workspace/project`. Never run `git fetch`, `git pull`, or `git clone` over the network inside `capgo_terminal_run_command`. After a pull, only local git commands (`git checkout` of a ref already in the workspace, `git status`, `git rev-parse`) may run in the shell. In step 2, `git checkout <deployment-branch>` must use the same branch name Capgo just pulled. If checkout fails, push the branch, run `capgo_terminal_git_pull` again, then retry step 2. The repo must already contain a committed `package-lock.json` (from Step 4). Step 4 prints `STORE_BUILD_COMMIT` and echoes `NEXT_PUBLIC_API_URL`; add `echo` lines for any other `NEXT_PUBLIC_*` keys your mobile build needs, and set those same keys in cloud step 6 and in local item 4 block 2. Copy that output somewhere durable before the session ends. Pass `NEXT_PUBLIC_*` inline on the build command only (not `.env.local` or other gitignored files). `@capgo/cli build request` waits until the remote Mac build finishes; there is no no-wait flag, so it cannot finish inside the 120 second terminal limit. After step 7, commit `ios/`, `android/`, and any lockfile updates, run `capgo_terminal_git_push`, then use item 4 on your computer for both `build request` commands. The terminal wipes its disk when the session ends.
 
 ```bash
 # Step 5 cloud store build. One capgo_terminal_run_command per numbered sh -c (120s limit). Working tree: /workspace/project.
@@ -120,10 +120,10 @@ The assistant uses `capgo_start_terminal`, `capgo_terminal_git_pull` and `capgo_
 # 5. sh -c 'set -e; [ -f /tmp/capgo-store-step3.ok ] || exit 1; cd /workspace/project || exit 1; npm ci || exit 1; touch /tmp/capgo-store-step4.ok'
 # 6. sh -c 'set -e; [ -f /tmp/capgo-store-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; API_URL="https://api.yourapp.com"; export NEXT_PUBLIC_API_URL="$API_URL"; [ -n "$MOBILE_BUILD" ] || exit 1; sh -c "$MOBILE_BUILD" || exit 1; touch /tmp/capgo-store-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-store-step5.ok ] || exit 1; cd /workspace/project || exit 1; npx cap sync || exit 1; touch /tmp/capgo-store-step6.ok'
-# 8. capgo_terminal_git_push with app_id only after committing cap sync outputs. Stop if it does not succeed. Re-run git rev-parse on <deployment-branch> if the push added a commit; update <store-build-commit> before item 4 build request.
+# 8. capgo_terminal_git_push with app_id only after committing cap sync outputs. Stop if it does not succeed. Re-run local item 4 block 1 git rev-parse after any new commits on <deployment-branch> (including this push) before build request or Step 6 baseline checkout.
 ```
 
-If the app has server routes, set `MOBILE_BUILD` in cloud step 6 to the separate mobile static build command that writes `webDir`, not `npm run build`. Save the printed `STORE_BUILD_COMMIT` as `<store-build-commit>` for Step 6 (refresh the SHA after step 8 if you committed cap sync changes).
+If the app has server routes, set `MOBILE_BUILD` in cloud step 6 to the separate mobile static build command that writes `webDir`, not `npm run build`. Use local item 4 block 1 `git rev-parse HEAD` (after `git pull`) as `<store-build-commit>` for Step 6 baseline checkout and for local block 2; do not use cloud step 4 `STORE_BUILD_COMMIT` for baseline (another commit may land before `build request`).
 
 4. **Local store build (alternative to item 3).** Use a fresh temp clone so gitignored files (such as `.env.local`) are not in the working tree. Block 1 syncs and records the commit. Block 2 clones again at the store-build commit, unsets any `NEXT_PUBLIC_*` the parent shell exported, sets `NEXT_PUBLIC_*` from shell variables you define (same values you recorded in Step 4), runs `cap sync`, then `build request` from that same directory. Edit the quoted strings at the top of each block; omit any `export NEXT_PUBLIC_*` line your app does not use.
 
@@ -158,7 +158,7 @@ git checkout "$STORE_BUILD_COMMIT" || exit 1
 git status --porcelain | grep -q . && { echo "working tree not clean"; exit 1; }
 test -f package-lock.json || { echo "package-lock.json missing at store-build commit"; exit 1; }
 npm ci || exit 1
-for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+for _k in $(set | sed -n "s/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p"); do unset "$_k" 2>/dev/null || true; done
 export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 npx cap sync || exit 1
@@ -188,7 +188,7 @@ npx @capgo/cli@latest channel add production com.yourcompany.yourapp --default |
 # Once: first bundle after store binaries are live (native baseline; semver users installed, often package.json version)
 # Mobile build: keep npm run build in MOBILE_BUILD if the app has no server routes.
 # If it has server routes, use the separate mobile static build command that writes webDir.
-# Store build commit: <store-build-commit> from Step 5 (local git rev-parse HEAD after pull, or cloud STORE_BUILD_COMMIT from step 4).
+# Store build commit: <store-build-commit> from Step 5 local item 4 block 1 git rev-parse HEAD after git pull (same commit block 2 builds for build request). Do not use cloud step 4 STORE_BUILD_COMMIT for baseline checkout.
 # Cloud terminal baseline: one capgo_terminal_run_command per numbered step (120s limit). Working tree: /workspace/project (from capgo_terminal_git_pull). In steps 6 and 7 set WEB_DIR to the mobile build output (capacitor.config webDir). Use WEB_DIR in the ls check and on bundle upload with --path "$WEB_DIR".
 # 1. sh -c 'set -e; rm -f /tmp/capgo-baseline-step*.ok; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; touch /tmp/capgo-baseline-step1.ok'
 # 2. sh -c 'set -e; [ -f /tmp/capgo-baseline-step1.ok ] || exit 1; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest channel set production com.yourcompany.yourapp --disable-auto-update metadata || exit 1; touch /tmp/capgo-baseline-step2.ok'
@@ -217,7 +217,7 @@ cd "$WORKDIR" || exit 1
 git checkout "$STORE_BUILD_COMMIT" || exit 1
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm ci || exit 1
-for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+for _k in $(set | sed -n "s/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p"); do unset "$_k" 2>/dev/null || true; done
 export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
@@ -256,7 +256,7 @@ git clone --branch "$DEPLOYMENT_BRANCH" "$REPO_URL" "$WORKDIR" || exit 1
 cd "$WORKDIR" || exit 1
 [ -n "$MOBILE_BUILD" ] || { echo "MOBILE_BUILD not set"; exit 1; }
 npm ci || exit 1
-for _k in $(set | sed -n 's/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$_k" 2>/dev/null || true; done
+for _k in $(set | sed -n "s/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p"); do unset "$_k" 2>/dev/null || true; done
 export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
