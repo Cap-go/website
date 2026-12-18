@@ -53,6 +53,9 @@ export default defineConfig(({ mode, isPreview }) => {
   const production = !development && !isPreview
   const builder = production ? 'https://builder.capgo.app' : 'https://builder-preprod.capgo.app'
   const experiment = production && process.env.AB_VARIANT
+  const sitemapScopeEnv =
+    process.env.SITEMAP_SCOPE_ENV?.trim() ||
+    (development ? 'dev' : production ? 'prod' : '')
   return {
     worker: {
       name: development ? 'capgo-website-development' : 'capgo-website',
@@ -77,6 +80,8 @@ export default defineConfig(({ mode, isPreview }) => {
         BUILDER_VARIANTS_URL: bindings.text(builder + '/variants/public'),
         AB_FLAG: experiment ? bindings.text(process.env.AB_FLAG ?? '') : undefined,
         AB_VARIANT: experiment ? bindings.text(experiment) : undefined,
+        WORKER_VERSION_METADATA: bindings.versionMetadata(),
+        SITEMAP_SCOPE_ENV: bindings.text(sitemapScopeEnv),
       },
     },
   }

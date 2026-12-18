@@ -11,10 +11,13 @@ export type TranslationStorePutOptions = {
     etagMatches?: string
     etagDoesNotMatch?: string
   }
+  customMetadata?: Record<string, string>
 }
 export type TranslationStoreObject = {
   text(): Promise<string>
   etag?: string
+  customMetadata?: Record<string, string>
+  uploaded?: Date
 }
 export type TranslationStoreReader = {
   get(key: string): Promise<TranslationStoreObject | null>
@@ -296,6 +299,26 @@ export async function updateTranslationReadinessManifest(
   }
 
   throw new Error(`Translation readiness manifest update exhausted retries for ${url.pathname}`)
+}
+
+/** Sitemap expansion only: one manifest GET per URL, never the 8-locale page probe (too slow at ~1k URLs). */
+export async function readyLocalesForSitemapListing(store: TranslationStoreReader | undefined, url: URL): Promise<string[]> {
+  if (!store) return ['en']
+  const manifestKey = await translationReadinessManifestKey(url)
+  const manifestObject = await store.get(manifestKey)
+  if (!manifestObject) return ['en']
+  let raw: string
+  try {
+    raw = await manifestObject.text()
+  } catch (error) {
+    throw error instanceof Error ? error : new Error(String(error))
+  }
+  try {
+    const manifestLocales = parseReadinessManifest(JSON.parse(raw))
+    return manifestLocales ?? ['en']
+  } catch {
+    return ['en']
+  }
 }
 
 export async function readyTranslationLocales(store: TranslationStoreReader | undefined, url: URL, cache?: Cache): Promise<string[]> {

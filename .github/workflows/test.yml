@@ -120,6 +120,7 @@ jobs:
           ORAMA_CLOUD_API_KEY: ${{ secrets.ORAMA_CLOUD_API_KEY }}
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
+      - run: bun test scripts/persistExpandedSitemap.offline.test.ts
       - run: cd apps/web && bun run check:worker
       - run: bun scripts/check-local-translation-store.ts web
 

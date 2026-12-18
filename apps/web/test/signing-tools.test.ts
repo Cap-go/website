@@ -1,7 +1,13 @@
-import { afterAll, describe, expect, it } from 'bun:test'
-import { getForge as getP12Forge, resetForgeCacheForTesting } from '../src/lib/tools/p12'
-import { getForge as getSigningForge, normalizeAndroidKeystoreInput, normalizeIosCertificateInput, ToolInputError } from '../src/lib/tools/signing'
-import { getForge as getUdidForge } from '../src/lib/tools/udid'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { getForge as getP12Forge, resetForgeCacheForTesting as resetP12ForgeCacheForTesting } from '../src/lib/tools/p12'
+import {
+  getForge as getSigningForge,
+  normalizeAndroidKeystoreInput,
+  normalizeIosCertificateInput,
+  resetForgeCacheForTesting as resetSigningForgeCacheForTesting,
+  ToolInputError,
+} from '../src/lib/tools/signing'
+import { getForge as getUdidForge, resetForgeCacheForTesting as resetUdidForgeCacheForTesting } from '../src/lib/tools/udid'
 
 const baseIdentity = {
   commonName: 'Example App',
@@ -47,7 +53,11 @@ describe('signing tools input validation', () => {
 })
 
 describe('forge lazy loader retryability', () => {
-  afterAll(resetForgeCacheForTesting)
+  afterEach(() => {
+    resetP12ForgeCacheForTesting()
+    resetSigningForgeCacheForTesting()
+    resetUdidForgeCacheForTesting()
+  })
 
   it('clears cached forgePromise on rejection in signing.ts so retries succeed', async () => {
     await expect(getSigningForge(() => Promise.reject(new Error('transient chunk error')))).rejects.toThrow('transient chunk error')
