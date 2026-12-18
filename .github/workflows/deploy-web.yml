@@ -7,6 +7,11 @@ concurrency:
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run_sitemap_persist:
+        description: Build web and dry-run sitemap persist only (no worker deploy or R2 writes)
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -25,9 +30,54 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
+  dry-run-sitemap-persist:
+    name: Dry-run sitemap persist
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: '--max-old-space-size=16384'
+      UV_THREADPOOL_SIZE: '32'
+    steps:
+      - uses: actions/checkout@v7 # NOSONAR - pinned by version tag (repo policy)
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
+        with:
+          bun-version: 1.4.5
+      - name: Cache Astro build
+        uses: actions/cache@v5
+        with:
+          path: |
+            apps/web/.astro
+            node_modules/.astro
+            node_modules/.cache
+          key: ${{ runner.os }}-astro-web-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('apps/web/**', 'apps/shared/**', 'scripts/**', 'configs.json') }}
+          restore-keys: |
+            ${{ runner.os }}-astro-web-${{ hashFiles('**/bun.lock') }}-
+            ${{ runner.os }}-astro-web-
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run clean:build-cache
+      - run: bun run build:web
+        env:
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          ORAMA_CLOUD_API_KEY: ${{ secrets.ORAMA_CLOUD_API_KEY }}
+          ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
+          CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
+      - run: bun run verify:after:web
+      - name: Dry-run expanded sitemap persist (no R2 writes)
+        timeout-minutes: 25
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run scripts/persistExpandedSitemap.tsx --dry-run
+
   ios-udid-signing-cert:
     name: iOS UDID signing cert
-    if: github.repository == 'Cap-go/website'
+    if: github.repository == 'Cap-go/website' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
@@ -63,6 +113,7 @@ jobs:
 
   plan:
     name: Plan deploy
+    if: github.event_name != 'workflow_dispatch' || inputs.dry_run_sitemap_persist != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -112,7 +163,7 @@ jobs:
     name: Build ${{ matrix.target.ref }}
     runs-on: ubuntu-latest
     needs: plan
-    if: needs.plan.outputs.skip != 'true'
+    if: needs.plan.outputs.skip != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -172,11 +223,21 @@ jobs:
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
       # astro check runs after the build (it rewrites .astro/), in parallel with the sitemap/SEO/contrast checks.
       - run: bun run verify:after:web
+      - name: Upload sitemap for optional R2 seed job
+        if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap-seed-input
+          path: apps/web/dist/sitemap-0.xml
+          retention-days: 1
+          if-no-files-found: error
       - name: Package Worker and static assets
         working-directory: apps/web
         env:
           AB_FLAG: ${{ needs.plan.outputs.flag }}
           AB_VARIANT: ${{ matrix.target.variant }}
+          SITEMAP_SCOPE_ENV: prod
         run: bun run build:worker
       - name: Deploy Worker and sync secrets
         if: needs.plan.outputs.abtest != 'true'
@@ -194,8 +255,27 @@ jobs:
           trap 'rm -f "$secrets_file"' EXIT
           : "${PERSONAL_ACCESS_TOKEN:?Missing GitHub access token}"
           jq -n '{PERSONAL_ACCESS_TOKEN: env.PERSONAL_ACCESS_TOKEN, AFFONSO_API_KEY: env.AFFONSO_API_KEY} | with_entries(select(.value != ""))' > "$secrets_file"
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/deploy-capgo-website.jsonl"
           # The plan selected main at 100%, including when ending an active split.
           ../../node_modules/.bin/cf deploy --prebuilt --force --secrets-file "$secrets_file"
+          if ! version=$(jq -ers '[.[] | select(.type == "deploy")] | last | .version_id | select(test("^[0-9a-f-]{36}$"))' "$WRANGLER_OUTPUT_FILE_PATH" 2>/dev/null); then
+            echo "::warning::Could not extract deploy version_id from wrangler output; skipping sitemap-build-id artifact"
+            exit 0
+          fi
+          if [ -z "$version" ]; then
+            echo "::warning::Wrangler deploy output had no deploy version_id; skipping sitemap-build-id artifact"
+            exit 0
+          fi
+          echo "$version" > "$RUNNER_TEMP/sitemap-build-id.txt"
+      - name: Upload sitemap build id for R2 seed
+        if: needs.plan.outputs.abtest != 'true' && matrix.target.ref == 'main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap-build-id
+          path: ${{ runner.temp }}/sitemap-build-id.txt
+          retention-days: 1
+          if-no-files-found: error
       - name: Upload Worker version
         if: needs.plan.outputs.abtest == 'true'
         working-directory: apps/web
@@ -231,11 +311,60 @@ jobs:
           path: ${{ runner.temp }}/version-${{ matrix.target.variant }}.txt
           retention-days: 1
 
+  seed-persisted-sitemap:
+    name: Seed persisted sitemap (optional)
+    runs-on: ubuntu-latest
+    needs: [plan, build]
+    if: >-
+      needs.plan.outputs.skip != 'true' &&
+      needs.plan.outputs.abtest != 'true' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7 # NOSONAR - pinned by version tag (repo policy)
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2 # NOSONAR - pinned by version tag (repo policy)
+        with:
+          bun-version: 1.4.5
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitemap-seed-input
+          path: apps/web/dist
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: sitemap-build-id
+          path: ${{ runner.temp }}/sitemap-build-id
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Persist expanded sitemap in R2 (production bucket)
+        timeout-minutes: 25
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITEMAP_SCOPE_ENV: prod
+        run: |
+          set +e
+          if [ -f "$RUNNER_TEMP/sitemap-build-id/sitemap-build-id.txt" ]; then
+            export SITEMAP_BUILD_ID="$(tr -d '[:space:]' < "$RUNNER_TEMP/sitemap-build-id/sitemap-build-id.txt")"
+          fi
+          bun run scripts/persistExpandedSitemap.tsx
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::Sitemap R2 seed failed (exit $status). Deploy already finished; the worker serves the static English sitemap until persisted XML exists and revalidates in waitUntil."
+          fi
+          exit 0
+
   split:
     name: Split traffic main/abtest
     runs-on: ubuntu-latest
     needs: [plan, build]
-    if: needs.plan.outputs.abtest == 'true'
+    if: needs.plan.outputs.abtest == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run_sitemap_persist == true)
     timeout-minutes: 10
     steps:
       # actions/checkout v5

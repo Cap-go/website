@@ -10,6 +10,7 @@ import {
   translationReadinessCacheKey,
   translationReadinessManifestKey,
   updateTranslationReadinessManifest,
+  readyLocalesForSitemapListing,
   withTranslationReadiness,
   type TranslationStorePutOptions,
   type TranslationStoreReader,
@@ -424,6 +425,30 @@ test('manifest update throws when CAS retries are exhausted so queue jobs retry'
     put: async () => null,
   }
   await expect(updateTranslationReadinessManifest(alwaysContendingStore, frenchUrl, 'fr', true)).rejects.toThrow(/exhausted retries/i)
+})
+
+test('readyLocalesForSitemapListing propagates manifest body read failures', async () => {
+  const store: TranslationStoreReader = {
+    get: async () => ({
+      text: async () => {
+        throw new Error('R2 read truncated')
+      },
+    }),
+    put: async () => null,
+    delete: async () => {},
+  }
+  await expect(readyLocalesForSitemapListing(store, url)).rejects.toThrow(/R2 read truncated/)
+})
+
+test('readyLocalesForSitemapListing treats malformed manifest JSON as English-only', async () => {
+  const store: TranslationStoreReader = {
+    get: async () => ({
+      text: async () => 'not-json',
+    }),
+    put: async () => null,
+    delete: async () => {},
+  }
+  await expect(readyLocalesForSitemapListing(store, url)).resolves.toEqual(['en'])
 })
 
 test('the localized agent directory redirect is reversible and old MCP translations fall back to English', async () => {

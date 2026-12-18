@@ -24,6 +24,8 @@ describe('capgo-website Cloudflare runWorkerFirst static routing', () => {
   test('isolates preview and development bindings from production', () => {
     expect(config.env.CAPGO_API.worker).toBe('capgo_api-prod')
     expect(config.env.TRANSLATION_STORE.name).toBe('capgo-translation-cache')
+    expect(config.env.SITEMAP_SCOPE_ENV.value).toBe('prod')
+    expect(config.env.WORKER_VERSION_METADATA.type).toBe('version-metadata')
     expect(config.env.PUBLIC_MCP_RATE_LIMITER.namespace).toBe('1001')
     for (const ctx of [
       { mode: 'development', isPreview: false },
@@ -33,6 +35,7 @@ describe('capgo-website Cloudflare runWorkerFirst static routing', () => {
       expect(worker.name).toBe(ctx.isPreview ? 'capgo-website' : 'capgo-website-development')
       expect(worker.env.CAPGO_API).toBeUndefined()
       expect(worker.env.TRANSLATION_STORE.name).toBe('capgo-translation-cache-development')
+      expect(worker.env.SITEMAP_SCOPE_ENV.value).toBe(ctx.isPreview ? '' : 'dev')
       expect(worker.env.PUBLIC_MCP_RATE_LIMITER.namespace).toBe('1002')
       expect(worker.env.BUILDER_METRICS_URL.value).toBe('https://builder-preprod.capgo.app/stats/public')
     }
