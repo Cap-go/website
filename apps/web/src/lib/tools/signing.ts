@@ -3,6 +3,10 @@ import { createHash } from 'node:crypto'
 let forgePromise: Promise<any> | undefined
 type ForgeKeyPair = { privateKey: any; publicKey: any }
 
+export function resetForgeCacheForTesting(): void {
+  forgePromise = undefined
+}
+
 export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
   forgePromise ??= loader()
     .then((module) => module?.default ?? module)

@@ -63,7 +63,7 @@ jobs:
           ORAMA_CLOUD_ENDPOINT: ${{ secrets.ORAMA_CLOUD_ENDPOINT }}
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
 
-      - run: cd apps/web && CLOUDFLARE_PREVIEW_BUILD=true bun run build:worker
+      - run: cd apps/web && CLOUDFLARE_PREVIEW_BUILD=true SITEMAP_SCOPE_ENV=preview/${{ needs.resolve-preview-name.outputs.name }} bun run build:worker
 
       - name: Enable workers.dev Preview URLs (production route stays off)
         working-directory: apps/web

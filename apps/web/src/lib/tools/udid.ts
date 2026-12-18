@@ -1,5 +1,9 @@
 let forgePromise: Promise<any> | undefined
 
+export function resetForgeCacheForTesting(): void {
+  forgePromise = undefined
+}
+
 export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
   forgePromise ??= loader()
     .then((module) => module?.default ?? module)

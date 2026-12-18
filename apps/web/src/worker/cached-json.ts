@@ -8,6 +8,7 @@ const STALE_CLIENT_TTL_SECONDS = 60
 const inFlightRefreshes = new Map<string, Promise<string>>()
 
 export function workerCache(): Cache | undefined {
+  if (typeof caches === 'undefined') return undefined
   const store = caches as CacheStorage & { default?: Cache }
   return store.default
 }
