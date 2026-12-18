@@ -114,7 +114,7 @@ Website: [Expo Application Services](https://expo.dev/pricing)
 <a id="5-ionic-appflow"></a>
 ## 5. Ionic Appflow
 
-Ionic Appflow is the classic turnkey option for **Capacitor and Cordova** teams that want cloud builds plus live updates in one service. It covers native builds, app-store submission helpers, and Live Updates for JS, CSS, and assets, so it maps neatly to teams that ship web-heavy mobile apps and want a guided release path. For Ionic projects, the attraction has always been convenience.
+[Ionic Appflow](/migrate/from-appflow/) is the classic turnkey option for **Capacitor and Cordova** teams that want cloud builds plus live updates in one service. It covers native builds, app-store submission helpers, and Live Updates for JS, CSS, and assets, so it maps neatly to teams that ship web-heavy mobile apps and want a guided release path. For Ionic projects, the attraction has always been convenience.
 
 The catch is lifecycle risk. The enterprise plan sales are discontinued and Appflow is scheduled for end of life on December 31, 2027, so this is not a platform I'd standardize on without a migration plan. If your team still depends on it, the release conversation should include a timeline for transition, not just a feature review. The [Capgo alternative to Appflow](https://capgo.app/blog/alternative-to-appflow/) is relevant if you're mapping that path now.
 

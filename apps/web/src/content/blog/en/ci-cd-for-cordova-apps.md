@@ -36,7 +36,7 @@ Three events shaped Cordova CI/CD:
 
 - **PhoneGap Build** shut down on October 1, 2020.
 - **Microsoft App Center** retired on March 31, 2025. Build, distribution, and the hosted CodePush service ended with it.
-- **Ionic Appflow** stopped new sales in February 2025. Existing customers keep access until December 31, 2027.
+- **[Ionic Appflow](/migrate/from-appflow/)** stopped new sales in February 2025. Existing customers keep access until December 31, 2027.
 
 Cordova itself still works. The Apache project ships `cordova-android` and `cordova-ios` releases, and plenty of internal and enterprise apps run on it. The gap is the managed layer: signing storage, store uploads, and over-the-air updates. You now assemble those from a CI service plus a few tools.
 

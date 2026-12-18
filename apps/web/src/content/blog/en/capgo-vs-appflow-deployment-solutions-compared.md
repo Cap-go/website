@@ -17,7 +17,7 @@ origin: ai
 next_blog: ''
 ---
 
-**TL;DR:** **Capgo** delivers Capacitor OTA with end-to-end encryption, self-hosting, and plans from $12/month. **Ionic Appflow** remains an option for existing customers until **December 31, 2027**, but Ionic stopped new sales on **February 11, 2025**. Compare both on [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/).
+**TL;DR:** **Capgo** delivers Capacitor OTA with end-to-end encryption, self-hosting, and plans from $12/month. **[Ionic Appflow](/migrate/from-appflow/)** remains an option for existing customers until **December 31, 2027**, but Ionic stopped new sales on **February 11, 2025**. Compare both on [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/).
 
 **Looking for the best tool for Over-the-Air (OTA) [app updates](https://capgo.app/plugins/capacitor-updater/)?** Here's a quick breakdown: [Capgo](https://capgo.app/) delivers updates instantly with end-to-end encryption and flexible hosting options, while [Appflow](https://ionic.io/appflow/) is a long-standing Ionic solution. Ionic is winding down new Appflow sales; existing access continues through December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)).
 

@@ -64,7 +64,7 @@ Here’s what Capgo offers:
 
 ![Appflow CI/CD Platform Interface](https://assets.seobotai.com/capgo.app/67ff0458b0912f75a97f0549/d621f8c4ec61e7471b0153517889f4cc.jpg)
 
-Appflow is set to shut down in 2026, with pricing starting at $6,000 annually [\[1\]](https://capgo.app/).
+[Appflow](/migrate/from-appflow/) is set to shut down in 2026, with pricing starting at $6,000 annually [\[1\]](https://capgo.app/).
 
 > "Jumped over to @Capgo after @AppFlow hit us with a $5000 bill for the year to continue. Loving Capgo so far. Thanks for @Capgo, it's a great product." - jermaine [\[1\]](https://capgo.app/)
 

@@ -4,13 +4,45 @@ import ConversionLandingLayout from '@/components/conversion/ConversionLandingLa
 import { getRelativeLocaleUrl } from '@/services/links'
 import m from '@/copy/messages'
 import { pageDates, toIsoDate } from '@/data/pageDates'
-import { createLdJsonGraph, createServiceLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { createFAQPageLdJson, createItemListLdJson, createLdJsonGraph, createServiceLdJson, createWebPageLdJson } from '@/lib/ldJson'
 
 const locale = Astro.locals.locale
 const title = m.best_appflow_alternative_title({}, { locale })
 const description = m.best_appflow_alternative_meta_description({}, { locale })
 const dates = pageDates['best/appflow-alternative']
 const compareUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
+const migrateUrl = getRelativeLocaleUrl(locale, 'migrate/from-appflow')
+const shortlist = [
+  {
+    title: m.best_appflow_alternative_capgo_title({}, { locale }),
+    text: m.best_appflow_alternative_capgo_p1({}, { locale }),
+    name: 'Capgo',
+    url: `${Astro.locals.runtimeConfig.public.baseUrl}/`,
+  },
+  {
+    title: m.best_appflow_alternative_capawesome_title({}, { locale }),
+    text: m.best_appflow_alternative_capawesome_p1({}, { locale }),
+    name: 'Capawesome Cloud',
+    url: 'https://capawesome.io/cloud/',
+  },
+  {
+    title: m.best_appflow_alternative_codemagic_title({}, { locale }),
+    text: m.best_appflow_alternative_codemagic_p1({}, { locale }),
+    name: 'Codemagic',
+    url: 'https://codemagic.io/',
+  },
+  {
+    title: m.best_appflow_alternative_selfhost_title({}, { locale }),
+    text: m.best_appflow_alternative_selfhost_p1({}, { locale }),
+    name: 'Self-hosted Capgo updater',
+    url: `${Astro.locals.runtimeConfig.public.baseUrl}/docs/self-hosting/getting-started/`,
+  },
+]
+const faq = [
+  { question: m.best_appflow_alternative_faq_q1({}, { locale }), answer: m.best_appflow_alternative_faq_a1({}, { locale }) },
+  { question: m.best_appflow_alternative_faq_q2({}, { locale }), answer: m.best_appflow_alternative_faq_a2({}, { locale }) },
+  { question: m.best_appflow_alternative_faq_q3({}, { locale }), answer: m.best_appflow_alternative_faq_a3({}, { locale }) },
+]
 
 const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   name: title,
@@ -31,6 +63,12 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
       dateModified: toIsoDate(dates.updatedAt),
       inLanguage: locale,
     }),
+    createItemListLdJson(Astro.locals.runtimeConfig.public, {
+      url: Astro.url.href,
+      name: m.best_appflow_alternative_hero_title({}, { locale }),
+      items: shortlist.map((item) => ({ name: item.name, url: item.url, description: item.text })),
+    }),
+    createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faq }),
   ],
 })
 
@@ -39,7 +77,9 @@ const content = { title, description, ldJSON, image: `${Astro.locals.runtimeConf
 const relatedLinks = [
   { label: m.capflow_title({}, { locale }), href: compareUrl },
   { label: m.review_appflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'reviews/appflow') },
-  { label: m.migrate_from_appflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'migrate/from-appflow') },
+  { label: m.migrate_from_appflow_title({}, { locale }), href: migrateUrl },
+  { label: 'Capgo vs Capawesome', href: getRelativeLocaleUrl(locale, 'alternatives/capawesome') },
+  { label: 'Best Capacitor cloud build services', href: getRelativeLocaleUrl(locale, 'best/capacitor-cloud-build') },
   { label: 'Appflow shutdown alternative (blog)', href: getRelativeLocaleUrl(locale, 'blog/appflow-shutdown-alternative') },
 ]
 ---
@@ -54,10 +94,23 @@ const relatedLinks = [
       title: m.best_appflow_alternative_body_title({}, { locale }),
       paragraphs: [m.best_appflow_alternative_body_p1({}, { locale })],
       listItems: [m.best_appflow_alternative_body_li1({}, { locale }), m.best_appflow_alternative_body_li2({}, { locale }), m.best_appflow_alternative_body_li3({}, { locale })],
-      htmlParagraphs: [m.best_appflow_alternative_ranking_html({}, { locale }).replace('/alternatives/ionic-appflow/', compareUrl)],
+    },
+    {
+      title: m.best_appflow_alternative_shortlist_title({}, { locale }),
+      paragraphs: [m.best_appflow_alternative_shortlist_lead({}, { locale })],
+    },
+    ...shortlist.map((item) => ({ title: item.title, paragraphs: [item.text] })),
+    {
+      title: m.best_appflow_alternative_next_title({}, { locale }),
+      paragraphs: [],
+      htmlParagraphs: [
+        m.best_appflow_alternative_ranking_html({}, { locale }).replace('/alternatives/ionic-appflow/', compareUrl),
+        `<a class="text-emerald-400 underline" href="${migrateUrl}">${m.best_appflow_alternative_migrate_link({}, { locale })}</a>`,
+      ],
     },
   ]}
   relatedLinks={relatedLinks}
+  faq={faq}
   updatedAt={dates.updatedAt}
 >
   <AppflowMigrateCliCard slot="before-sections" locale={locale} variant="compact" />

@@ -28,7 +28,7 @@ faq:
     answer: "Yes, the build itself runs xcodebuild on macOS. A hosted CI with macOS runners or a cloud build service supplies that Mac, so your developers do not need one."
 ---
 
-The best CI/CD platform for a Cordova app in 2026 is usually a general CI that can run the Cordova CLI on Linux for Android and on macOS for iOS: GitHub Actions, GitLab CI, Bitrise, Codemagic, Appcircle, CircleCI, or Azure DevOps. What none of them replace is the managed live update service Cordova teams got from App Center and Appflow. This comparison covers build support, signing, store publishing, live updates, and long-term outlook for each option.
+The best CI/CD platform for a Cordova app in 2026 is usually a general CI that can run the Cordova CLI on Linux for Android and on macOS for iOS: GitHub Actions, GitLab CI, Bitrise, Codemagic, Appcircle, CircleCI, or Azure DevOps. What none of them replace is the managed live update service Cordova teams got from App Center and [Appflow](/migrate/from-appflow/). This comparison covers build support, signing, store publishing, live updates, and long-term outlook for each option.
 
 ## Where Cordova CI/CD stands
 

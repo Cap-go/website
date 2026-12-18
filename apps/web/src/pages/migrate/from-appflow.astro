@@ -1,24 +1,121 @@
 ---
-import AppflowMigrateCliCard from '@/components/AppflowMigrateCliCard.astro'
+import AppflowMigrateCommandBar from '@/components/AppflowMigrateCommandBar.astro'
 import ConversionLandingLayout from '@/components/conversion/ConversionLandingLayout.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
 import m from '@/copy/messages'
 import { pageDates, toIsoDate } from '@/data/pageDates'
-import { createFAQPageLdJson, createLdJsonGraph, createServiceLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { getPlans } from '@/lib/siteData'
+import { planYearlyPrice } from '@/lib/planCopy'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createServiceLdJson, createWebPageLdJson } from '@/lib/ldJson'
 
 const locale = Astro.locals.locale
-const title = m.migrate_from_appflow_title({}, { locale })
-const description = m.migrate_from_appflow_meta_description({}, { locale })
+const config = Astro.locals.runtimeConfig.public
+const copy = (key: string) => m[key]({}, { locale })
+const title = copy('migrate_from_appflow_title')
+const description = copy('migrate_from_appflow_meta_description')
 
 const dates = pageDates['migrate/from-appflow']
 const faq = [
-  { question: m.migrate_from_appflow_faq_q1({}, { locale }), answer: m.migrate_from_appflow_faq_a1({}, { locale }) },
-  { question: m.migrate_from_appflow_faq_q2({}, { locale }), answer: m.migrate_from_appflow_faq_a2({}, { locale }) },
-  { question: m.migrate_from_appflow_faq_q3({}, { locale }), answer: m.migrate_from_appflow_faq_a3({}, { locale }) },
-  { question: m.migrate_from_appflow_faq_q4({}, { locale }), answer: m.migrate_from_appflow_faq_a4({}, { locale }) },
+  { question: copy('migrate_from_appflow_faq_q5'), answer: copy('migrate_from_appflow_faq_a5') },
+  { question: copy('migrate_from_appflow_faq_q6'), answer: copy('migrate_from_appflow_faq_a6') },
+  { question: copy('migrate_from_appflow_faq_q7'), answer: copy('migrate_from_appflow_faq_a7') },
+  { question: copy('migrate_from_appflow_faq_q8'), answer: copy('migrate_from_appflow_faq_a8') },
+  { question: copy('migrate_from_appflow_faq_q1'), answer: copy('migrate_from_appflow_faq_a1') },
+  { question: copy('migrate_from_appflow_faq_q2'), answer: copy('migrate_from_appflow_faq_a2') },
+  { question: copy('migrate_from_appflow_faq_q3'), answer: copy('migrate_from_appflow_faq_a3') },
+  { question: copy('migrate_from_appflow_faq_q9'), answer: copy('migrate_from_appflow_faq_a9') },
+  { question: copy('migrate_from_appflow_faq_q4'), answer: copy('migrate_from_appflow_faq_a4') },
 ]
 
-const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
+const ionicAnnouncementUrl = 'https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products'
+const ionicSdkMigrationUrl = 'https://ionic.io/docs/appflow/deploy/sdk/migration'
+const docsUrl = getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo')
+const cliMigrateRefUrl = getRelativeLocaleUrl(locale, 'docs/cli/reference/migrate')
+const compareUrl = getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow')
+const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
+
+const steps = [
+  { n: 1, title: copy('migrate_from_appflow_step1_title'), text: copy('migrate_from_appflow_step1_text'), commands: ['npx @capgo/cli@latest migrate appflow'], extra: 'export' },
+  {
+    n: 2,
+    title: copy('migrate_from_appflow_step2_title'),
+    text: copy('migrate_from_appflow_step2_text'),
+    commands: ['npx @capgo/cli@latest login', 'npx @capgo/cli@latest migrate appflow --apply --create-channels'],
+  },
+  {
+    n: 3,
+    title: copy('migrate_from_appflow_step3_title'),
+    text: copy('migrate_from_appflow_step3_text'),
+    commands: ['npm uninstall @capacitor/live-updates', 'npm install @capgo/capacitor-updater', 'npx cap sync'],
+  },
+  {
+    n: 4,
+    title: copy('migrate_from_appflow_step4_title'),
+    text: copy('migrate_from_appflow_step4_text'),
+    code: "import { CapacitorUpdater } from '@capgo/capacitor-updater'\n\nCapacitorUpdater.notifyAppReady()",
+  },
+  { n: 5, title: copy('migrate_from_appflow_step5_title'), text: copy('migrate_from_appflow_step5_text'), commands: ['npx @capgo/cli@latest bundle upload --channel production'] },
+]
+
+const mapping = [
+  {
+    appflow: copy('migrate_from_appflow_mapping_deploy'),
+    capgo: copy('migrate_from_appflow_mapping_deploy_capgo'),
+    href: 'docs/upgrade/from-appflow-to-capgo',
+    guide: 'Appflow to Capgo upgrade guide',
+  },
+  {
+    appflow: copy('migrate_from_appflow_mapping_channels'),
+    capgo: copy('migrate_from_appflow_mapping_channels_capgo'),
+    href: 'docs/live-updates/version-targeting',
+    guide: 'Version targeting',
+  },
+  { appflow: copy('migrate_from_appflow_mapping_package'), capgo: copy('migrate_from_appflow_mapping_package_capgo'), href: 'docs/builder', guide: 'Capgo Build' },
+  {
+    appflow: copy('migrate_from_appflow_mapping_destinations'),
+    capgo: copy('migrate_from_appflow_mapping_destinations_capgo'),
+    href: 'docs/builder/ios',
+    guide: 'iOS builds and TestFlight',
+  },
+  {
+    appflow: copy('migrate_from_appflow_mapping_automations'),
+    capgo: copy('migrate_from_appflow_mapping_automations_capgo'),
+    href: 'docs/live-updates/integrations/github-actions',
+    guide: 'GitHub Actions',
+  },
+  {
+    appflow: copy('migrate_from_appflow_mapping_secrets'),
+    capgo: copy('migrate_from_appflow_mapping_secrets_capgo'),
+    href: 'docs/builder/credentials',
+    guide: 'Build credentials',
+  },
+  {
+    appflow: copy('migrate_from_appflow_mapping_enterprise'),
+    capgo: copy('migrate_from_appflow_mapping_enterprise_capgo'),
+    href: 'ionic-enterprise-plugins',
+    guide: 'Ionic enterprise plugin alternatives',
+  },
+].map((row) => ({ ...row, href: getRelativeLocaleUrl(locale, row.href) }))
+
+const changes = [
+  copy('migrate_from_appflow_changes_li1'),
+  copy('migrate_from_appflow_changes_li2'),
+  copy('migrate_from_appflow_changes_li3'),
+  copy('migrate_from_appflow_changes_li4'),
+]
+const stays = [copy('migrate_from_appflow_stays_li1'), copy('migrate_from_appflow_stays_li2'), copy('migrate_from_appflow_stays_li3'), copy('migrate_from_appflow_stays_li4')]
+
+const plans = getPlans()
+  .filter((plan) => plan.name !== 'Free' && Number.isFinite(plan.price_y))
+  .map((plan) => ({
+    name: plan.name,
+    mau: `${plan.mau.toLocaleString('en-US')}${plan.name === 'Enterprise' ? '+' : ''}`,
+    monthly: plan.price_m,
+    yearly: Math.round(planYearlyPrice(plan) / 12),
+  }))
+const perMonth = copy('migrate_from_appflow_per_month')
+
+const serviceLdJson = createServiceLdJson(config, {
   name: title,
   description,
   url: Astro.url.href,
@@ -26,10 +123,10 @@ const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   areaServed: ['Worldwide'],
 })
 
-const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
+const ldJSON = createLdJsonGraph(config, serviceLdJson, {
   includeOrganization: true,
   additionalEntities: [
-    createWebPageLdJson(Astro.locals.runtimeConfig.public, {
+    createWebPageLdJson(config, {
       name: title,
       description,
       url: Astro.url.href,
@@ -37,45 +134,233 @@ const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJso
       dateModified: toIsoDate(dates.updatedAt),
       inLanguage: locale,
     }),
-    createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faq }),
+    createHowToLdJson(config, {
+      url: Astro.url.href,
+      name: copy('migrate_from_appflow_howto_title'),
+      description,
+      tools: ['Capgo CLI', '@capgo/capacitor-updater'],
+      steps: steps.map((step) => ({ name: step.title, text: step.text })),
+    }),
+    createFAQPageLdJson(config, { url: Astro.url.href, questions: faq }),
   ],
 })
 
-const content = { title, description, ldJSON, image: `${Astro.locals.runtimeConfig.public.baseUrl}/capgo_social.png` }
-
-const docsUrl = getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo')
-const cliMigrateRefUrl = getRelativeLocaleUrl(locale, 'docs/cli/reference/migrate')
+const content = { title, description, ldJSON, image: `${config.baseUrl}/capgo_social.png` }
 
 const relatedLinks = [
   { label: 'CLI reference: migrate appflow', href: cliMigrateRefUrl },
-  { label: m.capflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives/ionic-appflow') },
-  { label: m.review_appflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'reviews/appflow') },
-  { label: 'Official upgrade guide', href: docsUrl },
-  { label: m.best_appflow_alternative_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/appflow-alternative') },
+  { label: 'Appflow to Capgo upgrade guide (docs)', href: docsUrl },
+  { label: copy('capflow_title'), href: compareUrl },
+  { label: copy('best_appflow_alternative_title'), href: getRelativeLocaleUrl(locale, 'best/appflow-alternative') },
+  { label: copy('review_appflow_title'), href: getRelativeLocaleUrl(locale, 'reviews/appflow') },
+  { label: 'Capgo vs Capawesome', href: getRelativeLocaleUrl(locale, 'alternatives/capawesome') },
+  { label: 'Ionic Appflow shutdown: what to do next (blog)', href: getRelativeLocaleUrl(locale, 'blog/appflow-shutdown-alternative') },
 ]
+
+const card = 'rounded-lg border border-gray-700 bg-gray-800/50 p-6 sm:p-8'
+const h2 = 'mb-4 text-2xl font-bold text-gray-100'
+const link = 'text-emerald-400 underline'
 ---
 
 <ConversionLandingLayout
   locale={locale}
   content={content}
-  heroTitle={m.migrate_from_appflow_hero_title({}, { locale })}
-  heroSubtitle={m.migrate_from_appflow_hero_subtitle({}, { locale })}
+  heroTitle={copy('migrate_from_appflow_hero_title')}
+  heroSubtitle={copy('migrate_from_appflow_hero_subtitle')}
   sections={[
     {
-      title: m.migrate_from_appflow_steps_title({}, { locale }),
-      paragraphs: [m.migrate_from_appflow_steps_p1({}, { locale })],
-      listItems: [m.migrate_from_appflow_steps_li1({}, { locale }), m.migrate_from_appflow_steps_li2({}, { locale }), m.migrate_from_appflow_steps_li3({}, { locale })],
-      htmlParagraphs: [`<a class="text-emerald-400 underline" href="${docsUrl}">${m.documentation({}, { locale })}: from-appflow-to-capgo</a>`],
-    },
-    {
-      title: m.migrate_from_appflow_skip_title({}, { locale }),
+      title: copy('migrate_from_appflow_skip_title'),
       paragraphs: [],
-      listItems: [m.migrate_from_appflow_skip_li1({}, { locale }), m.migrate_from_appflow_skip_li2({}, { locale })],
+      listItems: [copy('migrate_from_appflow_skip_li1'), copy('migrate_from_appflow_skip_li2')],
     },
   ]}
   relatedLinks={relatedLinks}
   faq={faq}
   updatedAt={dates.updatedAt}
 >
-  <AppflowMigrateCliCard slot="before-sections" locale={locale} variant="showcase" />
+  <div slot="before-sections" class="space-y-8">
+    <aside class="rounded-lg border border-amber-400/40 bg-amber-400/10 p-5 sm:p-6" aria-labelledby="appflow-deadline-label">
+      <p id="appflow-deadline-label" class="font-mono text-sm font-semibold tracking-wider text-amber-200 uppercase">
+        {copy('migrate_from_appflow_deadline_label')}
+      </p>
+      <p class="mt-2 text-lg text-gray-100">{copy('migrate_from_appflow_deadline_text')}</p>
+      <p class="mt-2 text-sm text-gray-300">
+        <a class={link} href={ionicAnnouncementUrl} rel="noopener noreferrer" target="_blank">
+          {copy('migrate_from_appflow_deadline_source')}
+        </a>
+        . {copy('migrate_from_appflow_deadline_ionic_doc_lead')}{' '}
+        <a class={link} href={ionicSdkMigrationUrl} rel="noopener noreferrer" target="_blank">
+          {copy('migrate_from_appflow_deadline_ionic_doc')}
+        </a>
+        .
+      </p>
+    </aside>
+
+    <section class={card} aria-labelledby="appflow-howto-title">
+      <h2 id="appflow-howto-title" class={h2}>
+        {copy('migrate_from_appflow_howto_title')}
+      </h2>
+      <p class="text-gray-300">{copy('migrate_from_appflow_howto_lead')}</p>
+      <ol class="mt-6 space-y-8">
+        {steps.map((step) => (
+          <li id={`step-${step.n}`} class="scroll-mt-24">
+            <h3 class="flex items-center gap-3 text-xl font-semibold text-white">
+              <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 font-mono text-sm font-bold text-cyan-200 ring-1 ring-cyan-400/30">
+                {step.n}
+              </span>
+              {step.title}
+            </h3>
+            <p class="mt-3 text-gray-300">{step.text}</p>
+            {step.commands?.map((command) => (
+              <AppflowMigrateCommandBar command={command} label="Terminal" compact class="mt-3" />
+            ))}
+            {step.code && <pre class="mt-3 overflow-x-auto rounded-xl border border-white/15 bg-slate-950/90 px-4 py-3 font-mono text-[13px] leading-6 text-slate-200"><code>{step.code}</code></pre>}
+            {step.extra === 'export' && (
+              <>
+                <p class="mt-4 text-sm text-gray-400">{copy('migrate_from_appflow_step1_export')}</p>
+                <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow --export ./appflow-export.zip" label="With an Appflow export" compact class="mt-3" />
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p class="mt-8 text-sm text-gray-400">
+        <a class={link} href={docsUrl}>
+          Full Appflow to Capgo upgrade guide
+        </a>{' '}
+        ·{' '}
+        <a class={link} href={cliMigrateRefUrl}>
+          All migrate appflow flags
+        </a>
+      </p>
+    </section>
+
+    <section class={card} aria-labelledby="appflow-mapping-title">
+      <h2 id="appflow-mapping-title" class={h2}>
+        {copy('migrate_from_appflow_mapping_title')}
+      </h2>
+      <p class="text-gray-300">{copy('migrate_from_appflow_mapping_lead')}</p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full min-w-xl text-left text-sm text-gray-300">
+          <caption class="sr-only">{copy('migrate_from_appflow_mapping_caption')}</caption>
+          <thead class="border-b border-gray-700 text-gray-100">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">
+                {copy('migrate_from_appflow_mapping_col_appflow')}
+              </th>
+              <th scope="col" class="py-3 pr-4 font-semibold">
+                {copy('migrate_from_appflow_mapping_col_capgo')}
+              </th>
+              <th scope="col" class="py-3 font-semibold">
+                {copy('migrate_from_appflow_mapping_col_docs')}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-700/70">
+            {mapping.map((row) => (
+              <tr>
+                <th scope="row" class="py-3 pr-4 align-top font-medium text-gray-100">
+                  {row.appflow}
+                </th>
+                <td class="py-3 pr-4 align-top">{row.capgo}</td>
+                <td class="py-3 align-top">
+                  <a class={link} href={row.href}>
+                    {row.guide}
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class={card} aria-labelledby="appflow-changes-title">
+      <h2 id="appflow-changes-title" class={h2}>
+        {copy('migrate_from_appflow_changes_title')}
+      </h2>
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div>
+          <h3 class="text-lg font-semibold text-white">{copy('migrate_from_appflow_changes_col_changes')}</h3>
+          <ul class="mt-3 ml-6 list-disc space-y-2 text-gray-300">
+            {changes.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-white">{copy('migrate_from_appflow_changes_col_stays')}</h3>
+          <ul class="mt-3 ml-6 list-disc space-y-2 text-gray-300">
+            {stays.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class={card} aria-labelledby="appflow-pricing-title">
+      <h2 id="appflow-pricing-title" class={h2}>
+        {copy('migrate_from_appflow_pricing_title')}
+      </h2>
+      <p class="text-gray-300">{copy('migrate_from_appflow_pricing_lead')}</p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full min-w-lg text-left text-sm text-gray-300">
+          <caption class="sr-only">{copy('migrate_from_appflow_pricing_caption')}</caption>
+          <thead class="border-b border-gray-700 text-gray-100">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">
+                {copy('migrate_from_appflow_pricing_col_plan')}
+              </th>
+              <th scope="col" class="py-3 pr-4 font-semibold">
+                {copy('migrate_from_appflow_pricing_col_mau')}
+              </th>
+              <th scope="col" class="py-3 pr-4 font-semibold">
+                {copy('migrate_from_appflow_pricing_col_monthly')}
+              </th>
+              <th scope="col" class="py-3 font-semibold">
+                {copy('migrate_from_appflow_pricing_col_yearly')}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-700/70">
+            {plans.map((plan) => (
+              <tr>
+                <th scope="row" class="py-3 pr-4 font-medium text-gray-100">
+                  Capgo {plan.name}
+                </th>
+                <td class="py-3 pr-4 tabular-nums">{plan.mau}</td>
+                <td class="py-3 pr-4 tabular-nums">
+                  ${plan.monthly}
+                  {perMonth}
+                </td>
+                <td class="py-3 tabular-nums">
+                  ${plan.yearly}
+                  {perMonth}
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="row" class="py-3 pr-4 font-medium text-gray-100">
+                {copy('migrate_from_appflow_pricing_appflow_row')}
+              </th>
+              <td class="py-3 pr-4" colspan="3">
+                {copy('migrate_from_appflow_pricing_appflow_value')}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-gray-400">
+        {copy('migrate_from_appflow_pricing_note')}{' '}
+        <a class={link} href={pricingUrl}>
+          {copy('migrate_from_appflow_pricing_link')}
+        </a>{' '}
+        ·{' '}
+        <a class={link} href={compareUrl}>
+          {copy('migrate_from_appflow_pricing_compare_link')}
+        </a>
+      </p>
+    </section>
+  </div>
 </ConversionLandingLayout>

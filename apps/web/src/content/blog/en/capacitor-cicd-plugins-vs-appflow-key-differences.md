@@ -20,7 +20,7 @@ next_blog: ''
 **Looking for a better way to manage updates for your [Capacitor](https://capacitorjs.com/) apps?** With [Microsoft CodePush](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/) shutting down in 2024 and [Appflow](https://ionic.io/appflow/) scheduled to close in 2026, developers are turning to alternatives like Capacitor CI/CD plugins. Here's a quick breakdown:
 
 -   **Capacitor CI/CD Plugins**: Open-source, customizable, and integrates with tools like [GitHub Actions](https://docs.github.com/actions) and [GitLab CI](https://docs.gitlab.com/ee/ci/). Offers features like live updates, end-to-end encryption, partial updates, and native builds. Capgo plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits.
--   **Appflow**: A centralized platform for builds and deployments but lacks flexibility. Costs $6,000/year and will be discontinued in 2026.
+-   **[Appflow](/migrate/from-appflow/)**: A centralized platform for builds and deployments but lacks flexibility. Costs $6,000/year and will be discontinued in 2026.
 
 ### Quick Comparison
 

@@ -101,7 +101,7 @@ Capgo fits that job because it provides:
 - Delta updates for smaller payloads.
 - Native builds in the same operational platform.
 - Self-hosting options for teams that need infrastructure control.
-- A Capacitor-focused migration path from App Center and Appflow.
+- A Capacitor-focused migration path from App Center and [Appflow](/migrate/from-appflow/).
 
 If your question is "what replaces CodePush for Capacitor?", the answer is not "use Expo". Expo EAS Update is strong for Expo and React Native, but Capacitor teams need a Capacitor-native updater.
 

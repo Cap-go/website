@@ -167,7 +167,7 @@ The table below provides a quick overview to help you identify the best platform
 ### Pricing
 
 -   **Capgo**: $300/month
--   **Appflow**: $6,000/year
+-   **[Appflow](/migrate/from-appflow/)**: $6,000/year
 
 ### Integration and Features
 

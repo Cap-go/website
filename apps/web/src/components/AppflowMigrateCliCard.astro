@@ -33,7 +33,7 @@ const actions: ActionLink[] = isShowcase
       { href: docsUpgradeUrl, label: 'Read full upgrade docs →', style: 'link' },
     ]
   : [
-      { href: migratePageUrl, label: 'See full migration walkthrough', style: 'primary' },
+      { href: migratePageUrl, label: 'Migrate from Appflow: step-by-step guide', style: 'primary' },
       { href: registerUrl, label: 'Start free trial', style: 'secondary' },
       { href: cliRefUrl, label: 'CLI flags reference →', style: 'link' },
     ]
@@ -70,9 +70,11 @@ const workflowSteps = [
 
 <section
   aria-labelledby={titleId}
-  class={isShowcase
-    ? 'overflow-hidden rounded-2xl border border-cyan-400/25 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(68_188_255/0.12),transparent_60%)] bg-gray-800/80 p-6 shadow-xl shadow-black/25 sm:p-8'
-    : 'overflow-hidden rounded-xl border border-cyan-400/25 bg-[radial-gradient(75%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] bg-gray-800/80 p-6 sm:p-8'}
+  class={
+    isShowcase
+      ? 'overflow-hidden rounded-2xl border border-cyan-400/25 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(68_188_255/0.12),transparent_60%)] bg-gray-800/80 p-6 shadow-xl shadow-black/25 sm:p-8'
+      : 'overflow-hidden rounded-xl border border-cyan-400/25 bg-[radial-gradient(75%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] bg-gray-800/80 p-6 sm:p-8'
+  }
 >
   <div class:list={['flex flex-wrap items-center', isShowcase ? 'gap-2.5' : 'gap-2']}>
     <span class="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider text-cyan-200 uppercase">
