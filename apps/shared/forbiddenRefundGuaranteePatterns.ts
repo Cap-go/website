@@ -40,9 +40,28 @@ function negationClauseStart(text: string, matchStart: number): number {
   return clauseStart
 }
 
+function chineseRefundGuaranteeOccurrenceIsNegated(
+  text: string,
+  clauseStart: number,
+  matchStart: number,
+  matchEnd: number,
+): boolean {
+  const segment = text.slice(clauseStart, matchEnd)
+  const denialPatterns = [/不提供退款保证/, /没有退款保证/, /(?:不|没有)提供[^退款保证\n]{0,6}退款保证/] as const
+  for (const pat of denialPatterns) {
+    const m = segment.match(pat)
+    if (!m || m.index === undefined) continue
+    const deniedGuaranteeStart = clauseStart + m.index + m[0].length - 4
+    const deniedGuaranteeEnd = clauseStart + m.index + m[0].length
+    if (matchStart < deniedGuaranteeEnd && matchEnd > deniedGuaranteeStart) return true
+  }
+  return false
+}
+
 function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
   const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 64))
-  const guaranteeClause = text.slice(negationClauseStart(text, matchStart), matchEnd)
+  const clauseStart = negationClauseStart(text, matchStart)
+  const guaranteeClause = text.slice(clauseStart, matchEnd)
 
   if (/\b(sin|ni)\s+garant/i.test(guaranteeClause)) return true
   if (/\bno\s+ofrecemos\s+garant/i.test(guaranteeClause)) return true
@@ -57,7 +76,7 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
   if (/\bsans\s+garanti/i.test(guaranteeClause)) return true
   if (/\btidak\s+ada\s+garansi/i.test(guaranteeClause)) return true
   if (/\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i.test(guaranteeClause)) return true
-  if (/(?:不|没有)提供.{0,6}退款保证|不提供退款保证|没有退款保证/.test(guaranteeClause)) return true
+  if (chineseRefundGuaranteeOccurrenceIsNegated(text, clauseStart, matchStart, matchEnd)) return true
 
   if (/^(?:は|을|를)?\s*(?:ありません|いたしません|しません|提供しません|できません|없습니다|하지\s*않)/.test(after.trimStart())) {
     return true

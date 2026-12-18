@@ -43,6 +43,10 @@ test('Fullwidth punctuation separates denial from a later guarantee claim', () =
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
 })
 
+test('Line-wrapped Chinese denial does not suppress a later guarantee on the next line', () => {
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证\n退款保证14天', 'zh')).toBe(true)
+})
+
 test('Line-wrapped Spanish denial is not treated as marketing', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('No ofrecemos\ngarantía de devolución.', 'es')).toBe(false)
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('No ofrecemos garantía de devolución.', 'es')).toBe(false)
