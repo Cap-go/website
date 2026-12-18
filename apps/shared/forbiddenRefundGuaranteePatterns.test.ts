@@ -38,6 +38,22 @@ test('Indonesian, Italian, and Chinese direct denials are not treated as marketi
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证。', 'zh')).toBe(false)
 })
 
+test('Denial in a prior clause does not suppress a later guarantee claim', () => {
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing(
+      'Tidak ada garansi uang kembali. Dapatkan garansi uang kembali 14 hari.',
+      'id',
+    ),
+  ).toBe(true)
+  expect(translatedTextAdvertisesRefundGuaranteeMarketing('我们不提供退款保证，还有14天退款保证。', 'zh')).toBe(true)
+  expect(
+    translatedTextAdvertisesRefundGuaranteeMarketing(
+      'Non è prevista alcuna garanzia di rimborso. Offriamo garanzia di rimborso 14 giorni.',
+      'it',
+    ),
+  ).toBe(true)
+})
+
 test('Japanese guarantee marketing still matches', () => {
   expect(translatedTextAdvertisesRefundGuaranteeMarketing('14日間の返金保証付きトライアル。', 'ja')).toBe(true)
 })

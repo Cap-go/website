@@ -29,9 +29,20 @@ export const FORBIDDEN_REFUND_GUARANTEE_ALL = new RegExp(
 const REFUND_GUARANTEE_SCAN_SOURCE =
   /14[\s-]*day|free trial|\$0 today|credit card required|auto-?starts|unless canceled|trial.*card|direct_offer|money-back|satisfaction guarantee|refund guarantee|geld-zurück-garantie/i
 
+function negationClauseStart(text: string, matchStart: number): number {
+  const windowStart = Math.max(0, matchStart - 40)
+  const before = text.slice(windowStart, matchStart)
+  let clauseStart = windowStart
+  for (const separator of ['.', '!', '?', '。', '\n', ';', ',', '，']) {
+    const index = before.lastIndexOf(separator)
+    if (index >= 0) clauseStart = Math.max(clauseStart, windowStart + index + 1)
+  }
+  return clauseStart
+}
+
 function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
   const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 64))
-  const guaranteeClause = text.slice(Math.max(0, matchStart - 40), matchEnd)
+  const guaranteeClause = text.slice(negationClauseStart(text, matchStart), matchEnd)
 
   if (/\b(sin|ni)\s+garant/i.test(guaranteeClause)) return true
   if (/\bno\s+ofrecemos\s+garant/i.test(guaranteeClause)) return true
