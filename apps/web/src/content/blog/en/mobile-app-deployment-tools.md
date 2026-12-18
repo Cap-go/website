@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-10-05T07:07:28.253Z
-updated_at: 2026-10-15T12:22:05.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: 'https://cdnimg.co/c504846a-b33a-4018-bc93-5bfa9be0f3af/c3d6aeaa-f9ce-47f7-a4c7-6a65d79900e5/mobile-app-deployment-tools-tech-illustration.jpg'
 head_image_alt: 10 Mobile App Deployment Tools for 2026
 keywords: 'mobile app deployment tools, mobile CI/CD, app release management, OTA app updates, mobile DevOps'
@@ -114,7 +114,7 @@ Website: [Expo Application Services](https://expo.dev/pricing)
 <a id="5-ionic-appflow"></a>
 ## 5. Ionic Appflow
 
-Ionic Appflow is the classic turnkey option for **Capacitor and Cordova** teams that want cloud builds plus live updates in one service. It covers native builds, app-store submission helpers, and Live Updates for JS, CSS, and assets, so it maps neatly to teams that ship web-heavy mobile apps and want a guided release path. For Ionic projects, the attraction has always been convenience.
+[Ionic Appflow](/migrate/from-appflow/) is the classic turnkey option for **Capacitor and Cordova** teams that want cloud builds plus live updates in one service. It covers native builds, app-store submission helpers, and Live Updates for JS, CSS, and assets, so it maps neatly to teams that ship web-heavy mobile apps and want a guided release path. For Ionic projects, the attraction has always been convenience.
 
 The catch is lifecycle risk. The enterprise plan sales are discontinued and Appflow is scheduled for end of life on December 31, 2027, so this is not a platform I'd standardize on without a migration plan. If your team still depends on it, the release conversation should include a timeline for transition, not just a feature review. The [Capgo alternative to Appflow](https://capgo.app/blog/alternative-to-appflow/) is relevant if you're mapping that path now.
 

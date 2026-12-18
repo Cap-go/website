@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-20T15:10:20.942Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capgo-ota-updates-vs-manual-submissions.webp
 head_image_alt: "Capgo OTA Updates vs Manual Submissions Capgo blog illustration"
 keywords: OTA updates, manual submissions, app development, user experience, deployment speed
@@ -261,7 +261,7 @@ What sets Capgo apart is its ability to push updates in real time. You can test 
 ### How does the cost of Capgo's OTA updates compare to traditional app store update costs?
 
 Capgo's OTA updates provide a **more budget-friendly option** compared to the traditional app store update process. With Capgo, you're looking at plans starting from **$12 per
-month**. When you stack that up against competitors like [Appflow](https://ionic.io/appflow/), which charges roughly **$6,000 annually** for similar services, the savings become
+month**. When you stack that up against competitors like [Appflow](https://ionic.io/appflow/), which sells similar services on paid annual contracts and is now closed to new customers, the savings become
 clear.
 
 Traditional app store submissions, on the other hand, come with recurring expenses like **Apple's $99 annual Developer Program fee** and a **30% commission** on in-app purchases. Plus, Capgo saves you from the hassle of waiting for app store approvals, letting you roll out updates instantly and simplify your workflow.

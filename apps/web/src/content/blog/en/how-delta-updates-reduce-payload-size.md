@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-20T03:28:37.844Z
-updated_at: 2026-11-05T10:04:09.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/how-delta-updates-reduce-payload-size.webp
 head_image_alt: "How Delta Updates Reduce Payload Size Capgo blog illustration"
 keywords: delta update, delta updates, differential update, mise à jour delta, OTA updates, Capacitor live updates, bandwidth savings
@@ -238,7 +238,7 @@ To ensure security, Capgo uses true end-to-end encryption for all updates. This 
 
 ### Comparing Capgo to Alternatives
 
-Capgo offers a combination of cost savings and performance advantages that stand out in the delta update market. A cost analysis shows potential savings of **$26,100 over 5 years** when paired with CI/CD tools [\[1\]](https://capgo.app/).
+Capgo offers a combination of cost savings and performance advantages that stand out in the delta update market. A cost analysis shows **significant savings over several years** when paired with CI/CD tools [\[1\]](https://capgo.app/).
 
 NASA's [OSIRIS-REx](https://en.wikipedia.org/wiki/OSIRIS-REx) team praised Capgo's efficiency:
 

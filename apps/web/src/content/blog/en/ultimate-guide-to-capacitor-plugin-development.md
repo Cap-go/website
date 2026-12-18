@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-25T06:22:55.260Z
-updated_at: 2026-11-15T14:49:31.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/ultimate-guide-to-capacitor-plugin-development.webp
 head_image_alt: "Ultimate Guide to Capacitor Plugin Development Capgo blog illustration"
 keywords: Capacitor, mobile apps, plugin development, iOS, Android, JavaScript, web technologies, security, performance, testing
@@ -355,7 +355,7 @@ For added convenience, Capgo integrates with semantic-release, automating versio
 
 ### Capgo vs Other Update Solutions
 
-Capgo stands out in the live update space, especially as other solutions phase out. [Microsoft CodePush](http://microsoft.github.io/code-push/docs/getting-started.html) was discontinued in 2024, and [Ionic](https://ionicframework.com/)'s Appflow is set to shut down in 2026, leaving Capgo as a strong alternative.
+Capgo stands out in the live update space, especially as other solutions phase out. [Microsoft CodePush](http://microsoft.github.io/code-push/docs/getting-started.html) was retired on March 31, 2025, and [Ionic](https://ionicframework.com/)'s [Appflow](/migrate/from-appflow/) is closed to new customers, with existing access ending on December 31, 2027, leaving Capgo as a strong alternative.
 
 Pricing is another area where Capgo shines.
 
@@ -363,8 +363,8 @@ Here’s a quick comparison:
 
 | Feature | Capgo | Appflow | CodePush |
 | --- | --- | --- | --- |
-| **Status** | Active | Shutting down 2026 | Discontinued 2024 |
-| **Pricing** | $12–$249/month | $5,000+/year | Free (discontinued) |
+| **Status** | Active | Access ends Dec 31, 2027 | Discontinued 2024 |
+| **Pricing** | $12–$249/month | Not public (closed to new customers) | Free (discontinued) |
 | **Encryption** | End-to-end | Code signing only | Basic |
 | **Platform Support** | Capacitor 8 | Ionic/Capacitor | React Native |
 

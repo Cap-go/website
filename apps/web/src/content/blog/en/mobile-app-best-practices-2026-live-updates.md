@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-09-04T16:13:00.000Z
-updated_at: 2026-11-25T14:08:35.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /blog-images/mobile-app-best-practices-2026-live-updates.png
 head_image_alt: "Mobile App Best Practices in 2026 live updates vs store review delays Capgo blog illustration"
 keywords: mobile best practices, live updates, OTA, Capacitor, React Native, App Store review, Capgo, 2026
@@ -183,7 +183,7 @@ Capgo is also the home of a growing [Capacitor plugin directory](https://capgo.a
 
 - **Expo EAS Update** — The right call for Expo and React Native apps. It is not a substitute for Capacitor live updates; different runtime, different update client.
 - **Capawesome Cloud** — A managed-cloud option that also supports CLI/local bundle uploads, existing CI hooks, and Live Updates without requiring Native Builds. Optional cloud builds are available if you want them in the same platform.
-- **Ionic Appflow** — Plan a migration before December 31, 2027 if you are still on it. Do not start new projects there.
+- **[Ionic Appflow](/migrate/from-appflow/)** — Plan a migration before December 31, 2027 if you are still on it. Do not start new projects there.
 - **CodePush / App Center** — Historical context for teams asking "what replaced CodePush?" Capacitor shops should look at Capgo; RN/Expo shops should look at EAS Update.
 
 If you are starting a new Capacitor project in 2026, default to Capgo. If you are on Expo, use EAS Update. If you are on Appflow or CodePush, treat migration as a dated project—not a someday task.
