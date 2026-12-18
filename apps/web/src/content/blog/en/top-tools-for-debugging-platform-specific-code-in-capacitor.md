@@ -271,7 +271,7 @@ Capgo's instant updates help maintain app stability by avoiding app store delays
 
 > "We practice agile development and @Capgo is mission-critical in delivering continuously to our users!" [\[1\]](https://capgo.app/)
 
-With Microsoft's CodePush shutting down in 2024 and [Appflow](/migrate/from-appflow/) set to close in 2026, tools like Capgo are becoming increasingly important for maintaining continuous delivery and keeping users satisfied.
+With Microsoft's CodePush retired in March 2025 and [Appflow](/migrate/from-appflow/) closed to new customers (existing access ends December 31, 2027), tools like Capgo are becoming increasingly important for maintaining continuous delivery and keeping users satisfied.
 
 ## Debugging Guidelines
 

@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-03T03:02:24.801Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/apple-policy-updates-for-capacitor-apps-2025.webp
 head_image_alt: "Apple Policy Updates for Capacitor Apps 2025 Capgo blog illustration"
 keywords: Capacitor, Apple policies, app compliance, security standards, performance benchmarks, OTA updates, encryption
@@ -31,11 +31,11 @@ next_blog: ''
 
 | Feature | Capgo (TEAM Plan) | [Appflow](https://ionic.io/appflow/) |
 | --- | --- | --- | --- |
-| Annual Cost | $996 | $6,000 | Similar to Capgo |
+| Annual Cost | $996 | Not public (closed to new customers) | Similar to Capgo |
 | Encryption | End-to-end | Basic signing | Basic signing |
 | Update Speed | 95% within 24h | Variable | Variable |
 | Compliance Tools | Comprehensive | Limited | Basic |
-| Market Experience | Since 2022 | Shutting down 2026 | Since 2024 |
+| Market Experience | Since 2022 | Access ends Dec 31, 2027 | Since 2024 |
 
 Developers should act now to ensure compliance and avoid disruptions. Update your [Capacitor framework](https://capgo.app/blog/capacitor-comprehensive-guide/), follow Apple's new policies, and consider tools like Capgo for seamless updates.
 
@@ -108,11 +108,11 @@ Here’s how Capgo stacks up against other tools for managing updates in Capacit
 
 | Feature | Capgo (TEAM Plan) | Appflow |
 | --- | --- | --- | --- |
-| Annual Cost | $996 | $6,000 | Similar to Capgo |
+| Annual Cost | $996 | Not public (closed to new customers) | Similar to Capgo |
 | Encryption | End-to-end | Basic signing | Basic signing |
 | Update Speed | 95% within 24h | Variable | Variable |
 | Compliance Tools | Comprehensive | Limited | Basic |
-| Market Experience | Since 2022 | Shutting down 2026 | Since 2024 |
+| Market Experience | Since 2022 | Access ends Dec 31, 2027 | Since 2024 |
 
 > "@Capgo is a smart way to make hot code pushes (and not for all the money in the world like with @AppFlow) 🙂" - NASA's OSIRIS-REx team [\[1\]](https://capgo.app/)
 

@@ -34,7 +34,7 @@ next_blog: ''
 | Platform | Key Features | Limitations | Cost |
 | --- | --- | --- | --- |
 | **Capgo** | Secure OTA, CI/CD ready, user targeting | Initial setup effort | From $12/month with OTA updates and ~15 native builds/month |
-| **AppFlow** | Ionic integration, enterprise support | High cost barrier | $6,000/year |
+| **AppFlow** | Ionic integration, enterprise support | High cost barrier, closed to new customers | Not public |
 | **[App Center](https://visualstudio.microsoft.com/app-center/)** | Free tier, Microsoft-backed | No hybrid app support | Free tier available |
 
 Capgo is ideal for developers needing **fast, compliant updates** without breaking the bank. It’s praised for its ease of use, affordability, and reliability in production environments.
@@ -82,7 +82,7 @@ Microsoft's App Center recently stopped supporting live updates for hybrid apps,
 
 > "We are currently giving a try to @Capgo since Appcenter stopped live updates support on hybrid apps and @AppFlow is way too expensive."
 
-Ionic's [AppFlow](/migrate/from-appflow/) remains an option, but many developers criticize its high cost and limited functionality. At $6,000 per year - compared to Capgo plans starting at $12/month with
+Ionic's [AppFlow](/migrate/from-appflow/) remains an option, but many developers criticize its high cost and limited functionality. Ionic no longer sells it to new customers, existing access ends on December 31, 2027, and its paid plans - compared to Capgo plans starting at $12/month with
 OTA updates and about 15 native builds/month included - it's a tough sell for some. LeVar Berry expressed his frustrations:
 
 > "Cancelled my @Appflow subscription after 4 years. Code-Push never seemed to work well, hopefully @CapGO has it figured out."
@@ -91,7 +91,7 @@ To better understand the landscape, here's a quick comparison of key OTA platfor
 
 | Platform | Key Features | Limitations | Cost Structure |
 | --- | --- | --- | --- |
-| AppFlow | Built-in Ionic integration | Functionality concerns | $6,000/year |
+| AppFlow | Built-in Ionic integration | Functionality concerns, closed to new customers | Not public |
 | App Center | Backed by Microsoft | No hybrid app support | Free tier available |
 | Capgo | End-to-end encryption; CI/CD ready | Still maturing as a platform | From $12/month with OTA updates and ~15 native builds/month |
 
@@ -109,7 +109,7 @@ Take a closer look at OTA update methods, drawing insights from real-world examp
 | --- | --- | --- | --- |
 | Traditional App Store | • Built-in user trust  <br>• Guaranteed compliance  <br>• No extra infrastructure needed | • Long approval times  <br>• Limited update frequency  <br>• Higher development effort | Base app store fees |
 | Capgo OTA | • Instant updates  <br>• End-to-end encryption  <br>• CI/CD integration  <br>• Control over user assignments | • Initial setup effort  <br>• Platform-specific limitations | From $12/month with OTA updates and ~15 native builds/month |
-| AppFlow | • Seamless Ionic integration  <br>• Enterprise-grade support  <br>• Comprehensive tools | • High upfront cost barrier | $6,000/year |
+| AppFlow | • Seamless Ionic integration  <br>• Enterprise-grade support  <br>• Comprehensive tools | • High upfront cost barrier  <br>• Closed to new customers | Not public |
 
 This table highlights the balance between fast OTA updates and conventional app store methods. Capgo stands out by offering **instant deployments** and **strong security measures**, addressing common delays and risks tied to app store updates.
 

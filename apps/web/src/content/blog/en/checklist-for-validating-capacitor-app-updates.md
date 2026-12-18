@@ -30,12 +30,12 @@ next_blog: ''
 
 | Feature | Capgo | [Appflow](https://ionic.io/appflow/) |
 | --- | --- | --- | --- |
-| **Launch Year** | 2022 | 2024 | Shutting down 2026 |
+| **Launch Year** | 2022 | 2024 | Access ends Dec 31, 2027 |
 | **End-to-End Encryption** | Yes | No  | No  |
 | **Update Success Rate** | 82% | Not published | Not published |
 | **Distribution Speed** | 95% within 24h | Varies | Varies |
 | **[Self-Hosted Option](https://capgo.app/blog/self-hosted-capgo/)** | Yes | No  | No  |
-| **Pricing** | $300/month | Matches Capgo | $6,000/year |
+| **Pricing** | $300/month | Matches Capgo | Not public (closed to new customers) |
 
 Follow this checklist and choose the right tools to ensure every update is fast, secure, and reliable.
 
@@ -155,7 +155,7 @@ The table below provides a quick overview to help you identify the best platform
 
 | Feature | Capgo | Appflow |
 | --- | --- | --- | --- |
-| **Launch Year** | 2022 | 2024 | Shutting down 2026 |
+| **Launch Year** | 2022 | 2024 | Access ends Dec 31, 2027 |
 | **End-to-End Encryption** | Yes[\[1\]](https://capgo.app/) | No  | No  |
 | **Update Success Rate** | 82%[\[1\]](https://capgo.app/) | Not published | Not published |
 | **Distribution Speed** | 95% within 24 h[\[1\]](https://capgo.app/) | Varies by provider | Varies by provider |
@@ -167,7 +167,7 @@ The table below provides a quick overview to help you identify the best platform
 ### Pricing
 
 -   **Capgo**: $300/month
--   **[Appflow](/migrate/from-appflow/)**: $6,000/year
+-   **[Appflow](/migrate/from-appflow/)**: paid annual contracts; closed to new customers
 
 ### Integration and Features
 

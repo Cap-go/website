@@ -151,7 +151,7 @@ Capgo supports these requirements by offering live update solutions with strong 
 
 ## OTA Platform Comparison
 
-Here's a comparison of OTA platforms, considering compliance needs and recent market changes. Notably, Microsoft's Code Push will shut down in 2024, and Ionic's [Appflow](/migrate/from-appflow/) is set to close in 2026.
+Here's a comparison of OTA platforms, considering compliance needs and recent market changes. Notably, Microsoft retired CodePush with App Center on March 31, 2025, and Ionic's [Appflow](/migrate/from-appflow/) is closed to new customers, with existing access ending on December 31, 2027.
 
 ### Security Features
 
@@ -171,7 +171,7 @@ Capgo offers end-to-end encryption and achieves an 82% update success rate [\[1\
 Here’s a breakdown of costs for different OTA solutions:
 
 -   **Standard CI/CD infrastructure**: varies by provider usage
--   **Enterprise solutions (e.g., Appflow)**: $6,000/year
+-   **Enterprise solutions (e.g., Appflow)**: annual contracts; Appflow is closed to new customers
 -   **Capgo**: starts at $12/month with OTA updates and about 15 native builds/month; extra build minutes are billed by minute through credits
 
 While cost is a factor, the platform's structure also impacts compliance and efficiency.

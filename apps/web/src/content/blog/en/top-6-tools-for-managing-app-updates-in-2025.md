@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-02-06T06:07:22.508Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/top-6-tools-for-managing-app-updates-in-2025.webp
 head_image_alt: "Top 6 Tools for Managing App Updates in 2025 Capgo blog illustration"
 keywords: app updates, mobile development, software management, security tools, cloud solutions, CI/CD integration
@@ -21,7 +21,7 @@ next_blog: ''
 
 -   **[Capgo](https://capgo.app/)**: Best for [Capacitor apps](https://capgo.app/blog/capacitor-comprehensive-guide/) with instant over-the-air (OTA) updates and strong encryption.
 -   **[Automox](https://www.automox.com/)**: Ideal for managing updates across Windows, macOS, and Linux with automated patching.
--   **[Ionic Appflow](https://ionic.io/appflow/)**: Simplifies hybrid app updates with CI/CD integration and live updates.
+-   **[Ionic Appflow](https://ionic.io/appflow/)**: Simplifies hybrid app updates with CI/CD integration and live updates. Ionic stopped new Appflow sales in February 2025; existing users keep access through December 31, 2027.
 -   **[Microsoft Intune](https://www.microsoft.com/en-us/security/business/microsoft-intune)**: Enterprise-level endpoint management with advanced security and compliance.
 -   **[Jamf Pro](https://www.jamf.com/products/jamf-pro/)**: Tailored for Apple devices, featuring automated patching and deployment tracking.
 -   **[CodePush](https://learn.microsoft.com/en-us/appcenter/distribution/codepush/)**: Lightweight OTA updates for React Native and Ionic apps with differential updates.
@@ -32,7 +32,7 @@ next_blog: ''
 | --- | --- | --- | --- |
 | **Capgo** | Capacitor apps | OTA updates, encryption, CI/CD integration | $12/month |
 | **Automox** | Cross-platform updates | Automated patching, compliance reporting | Custom pricing |
-| **Ionic Appflow** | Hybrid app development | CI/CD integration, live updates | $49/month |
+| **Ionic Appflow** | Hybrid app development | CI/CD integration, live updates | Closed to new customers |
 | **Microsoft Intune** | Enterprise security | Endpoint management, Azure integration | Part of Microsoft 365 |
 | **Jamf Pro** | Apple ecosystems | Patch automation, compliance tools | $3.33/device/month |
 | **CodePush** | Frequent updates | Differential updates, rollback support | Part of App Center |
@@ -90,7 +90,7 @@ Automox simplifies the update process with its wide app compatibility and automa
 
 Ionic Appflow is a platform built to simplify app updates and streamline [hybrid mobile app development](https://capgo.app/blog/cordova-hybrid-app-development/) for iOS and Android. Designed to work seamlessly with the Ionic framework, it tackles common developer challenges like security, speed, and version control.
 
-One standout feature is its **over-the-air (OTA) updates**, which let developers skip the lengthy app store approval process. This is especially useful for rolling out important updates quickly. Pricing is flexible, with options for different needs: **Starter ($49/month)** for smaller projects, **Growth ($99/month)** for teams, and **Enterprise (custom pricing)** for larger organizations.
+One standout feature is its **over-the-air (OTA) updates**, which let developers skip the lengthy app store approval process. This is especially useful for rolling out important updates quickly. Ionic stopped selling Appflow to new customers in February 2025, and existing users keep access through December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)).
 
 The platform also integrates automated build processes directly with GitHub and Bitbucket. By triggering builds whenever code is committed, it keeps updates aligned with source code changes and simplifies the deployment workflow.
 

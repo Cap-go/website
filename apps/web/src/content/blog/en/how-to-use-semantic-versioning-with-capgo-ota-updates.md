@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-03T04:48:38.491Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/how-to-use-semantic-versioning-with-capgo-ota-updates.webp
 head_image_alt: "How to Use Semantic Versioning with Capgo OTA Updates Capgo blog illustration"
 keywords: Semantic Versioning, Capgo, OTA updates, Capacitor apps, version control, app updates, deployment, CI/CD
@@ -312,7 +312,7 @@ Here’s what developers are saying:
 
 The MAJOR.MINOR.PATCH versioning system makes it easy to communicate breaking changes, new features, and bug fixes [\[5\]](https://aws.amazon.com/blogs/devops/using-semantic-versioning-to-simplify-release-management/). This is especially helpful for teams managing several releases each week through Capgo's platform.
 
-Capgo’s [encrypted solution](https://capgo.app/docs/cli/migrations/encryption/), integrated with CI/CD tools, is also budget-friendly - cutting costs by up to $26,100 over five years [\[1\]](https://capgo.app/). Its customizable channels ensure updates reach the right users at the right time.
+Capgo’s [encrypted solution](https://capgo.app/docs/cli/migrations/encryption/), integrated with CI/CD tools, is also budget-friendly - cutting costs over several years [\[1\]](https://capgo.app/). Its customizable channels ensure updates reach the right users at the right time.
 
 > "We practice agile development and @Capgo is mission-critical in delivering continuously to our users!" - Rodrigo Mantica [\[1\]](https://capgo.app/)
 

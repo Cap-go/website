@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-30T02:25:03.907Z
-updated_at: 2026-12-03T12:43:54.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/staged-rollouts-vs-full-releases-comparison.webp
 head_image_alt: "\"Staged Rollouts vs Full Releases: Comparison\" Capgo blog illustration"
 keywords: staged rollouts, full releases, app updates, risk management, deployment strategies, user feedback
@@ -269,7 +269,7 @@ Here’s how Capgo stacks up against competitors:
 | Service | Pricing Model | Monthly Operating Cost |
 | --- | --- | --- |
 | **Capgo** | From $12/month with OTA updates and ~15 native builds/month; extra build minutes are billed by minute through credits | Plan-based |
-| **[Appflow](https://ionic.io/appflow)** | N/A | $500 ($6,000 annually) |
+| **[Appflow](https://ionic.io/appflow)** | Paid annual contracts | Not public (closed to new customers) |
 
 > "Capgo is a smart way to make hot code pushes (and not for all the money in the world like with @Appflow) :-)" – NASA's OSIRIS-REx [\[1\]](https://capgo.app/)
 

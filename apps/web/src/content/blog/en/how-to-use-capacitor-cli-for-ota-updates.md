@@ -41,7 +41,7 @@ Over-The-Air (OTA) updates let you deliver app fixes and features directly to us
 
 ### Tool Comparison:
 
-| Feature | Capgo | [Appflow](https://ionic.io/appflow/) (Shutting Down 2026) | Microsoft CodePush (Discontinued 2024) |
+| Feature | Capgo | [Appflow](https://ionic.io/appflow/) (Access ends Dec 31, 2027) | Microsoft CodePush (Retired March 2025) |
 | --- | --- | --- | --- | --- |
 | **Market Focus** | Global | German Market | Enterprise | \-  |
 | **Security** | End-to-end encryption | Basic signing | Basic signing | \-  |
@@ -168,7 +168,7 @@ Here’s a breakdown of the top OTA update tools for Capacitor apps:
 
 | Feature | Capgo | Appflow | Microsoft CodePush |
 | --- | --- | --- | --- | --- |
-| Status | Active | Active | Shutting down 2026 | Discontinued 2024 |
+| Status | Active | Active | Access ends Dec 31, 2027 | Discontinued 2024 |
 | Market Focus | Global | German Market | Enterprise | \-  |
 | Launch Year | 2022 | 2024 | \-  | \-  |
 | Security | End-to-end encryption | Basic signing | Basic signing | \-  |
@@ -178,7 +178,7 @@ Here’s a breakdown of the top OTA update tools for Capacitor apps:
 
 This comparison helps developers identify the best tool for delivering [fast and secure OTA updates](https://capgo.app/blog/open-source-licence/) in their Capacitor apps.
 
-The OTA tool landscape is changing rapidly. With Microsoft CodePush ending in 2024 and [Appflow](/migrate/from-appflow/) set to shut down by 2026, developers are exploring more sustainable options. launched in 2024, has carved out a space in the German market.
+The OTA tool landscape is changing rapidly. With Microsoft CodePush retired in March 2025 and [Appflow](/migrate/from-appflow/) closed to new customers (existing access ends December 31, 2027), developers are exploring more sustainable options. launched in 2024, has carved out a space in the German market.
 
 > "Cancelled my @Appflow subscription after 4 years. Code-Push never seemed to work well, hopefully @CapGO has it figured out" - LeVar Berry [\[1\]](https://capgo.app/)
 

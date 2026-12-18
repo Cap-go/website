@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-27T10:45:18.129Z
-updated_at: 2026-12-03T12:43:54.000Z
+updated_at: 2026-12-17T00:00:00.000Z
 head_image: /blog-images/how-to-optimize-capacitor-update-rollouts.webp
 head_image_alt: "How to Optimize Capacitor Update Rollouts Capgo blog illustration"
 keywords: Capacitor, app updates, staged rollouts, delta updates, network performance, real-time updates, user retention, mobile apps
@@ -153,7 +153,7 @@ Once security is locked in, the platform's broader advantages come into focus.
 
 ### Benefits of Using Capgo
 
-Capgo isn't just about speed - it also provides a safety net with its one-click rollback feature, allowing you to revert to a previous version if an update causes issues [\[10\]](https://capgo.app). Cost-wise, it's a smart choice: plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That costs less than half of [AppFlow](https://ionic.io/appflow/)'s first-year expenses and saves $26,100 over five years [\[10\]](https://capgo.app).
+Capgo isn't just about speed - it also provides a safety net with its one-click rollback feature, allowing you to revert to a previous version if an update causes issues [\[10\]](https://capgo.app). Cost-wise, it's a smart choice: plans start at $12/month and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That typically costs far less than an [AppFlow](https://ionic.io/appflow/) contract [\[10\]](https://capgo.app).
 
 Another standout feature is Capgo’s open-source nature, which eliminates vendor lock-in and offers full transparency in how updates are handled. Organizations can choose between using Capgo’s cloud infrastructure or hosting it themselves, depending on their needs [\[10\]](https://capgo.app).
 

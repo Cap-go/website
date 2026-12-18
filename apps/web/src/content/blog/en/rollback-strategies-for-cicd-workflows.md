@@ -22,7 +22,7 @@ next_blog: ''
 ### Key Points:
 
 -   **Capgo**: Affordable (from $12/month), one-click rollback, GitHub/GitLab integration, real-time analytics, encryption, and Capgo Build for native mobile builds.
--   **[Appflow](/migrate/from-appflow/)**: Expensive ($6,000/year); supports snapshots but ends in 2026.
+-   **[Appflow](/migrate/from-appflow/)**: Expensive; supports snapshots but is closed to new customers, and existing access ends December 31, 2027.
 -   **Microsoft CodePush**: Discontinued in 2024, leaving hybrid app developers seeking alternatives.
 
 ### Quick Comparison:
@@ -32,7 +32,7 @@ next_blog: ''
 | Rollback Options | One-click rollback | Snapshots | Discontinued |
 | CI/CD Integration | GitHub, GitLab, [Jenkins](https://www.jenkins.io/) | Limited | None |
 | Security | End-to-end encryption | Update signing | Update signing |
-| Pricing | From $12/month with OTA updates and ~15 native builds/month; extra build minutes are billed by minute through credits | $6,000/year | Free (discontinued) |
+| Pricing | From $12/month with OTA updates and ~15 native builds/month; extra build minutes are billed by minute through credits | Not public (closed to new customers) | Free (discontinued) |
 
 **Bottom Line:** With CodePush gone and Appflow nearing its end, **Capgo** stands out as a cost-effective, secure, and feature-rich solution for rollback management.
 
@@ -75,7 +75,7 @@ By combining fast rollback capabilities with real-time analytics and error track
 
 ![Appflow CI/CD Platform Interface](https://assets.seobotai.com/capgo.app/6806ece2e572faef86999f28/e3b5a6ca6da391fe9a61210f3bd95bb8.jpg)
 
-Appflow charges approximately $6,000 per year for its CI/CD plan, leading many teams to explore more affordable rollback options. One of its key features is the ability to create release snapshots, allowing developers to quickly revert to any previous build when needed.
+Appflow's CI/CD plans are expensive, leading many teams to explore more affordable rollback options. One of its key features is the ability to create release snapshots, allowing developers to quickly revert to any previous build when needed.
 
 Developer Simon Flack shared his experience:
 
@@ -98,7 +98,7 @@ Here's a breakdown of rollback features, CI/CD integration, security, and pricin
 | Rollback Options | One-click rollback to any previous version [\[1\]](https://capgo.app/) | –   | Discontinued |
 | CI/CD Integration | GitHub Actions, GitLab CI, Jenkins [\[1\]](https://capgo.app/) | –   | –   |
 | Security | End-to-end encryption (meets Apple and Google requirements) [\[1\]](https://capgo.app/) | Update signing | Update signing |
-| Pricing Model | Starts at $12/month with OTA updates and ~15 native builds/month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/) | $6,000/year [\[1\]](https://capgo.app/) | Free (discontinued) |
+| Pricing Model | Starts at $12/month with OTA updates and ~15 native builds/month; extra build minutes are billed by minute through credits [\[1\]](https://capgo.app/) | Not public (closed to new customers) [\[1\]](https://capgo.app/) | Free (discontinued) |
 
 This comparison emphasizes Capgo's strengths in cost, security, and CI/CD integration.
 
@@ -113,7 +113,7 @@ Next, we'll summarize the key takeaways from this comparison.
 
 After evaluating rollback features, security, integration, and cost, here’s what development teams in the US should keep in mind.
 
-With Microsoft CodePush set to retire in 2024 and Appflow wrapping up in 2026, finding a reliable CI/CD rollback solution is critical for developers.
+With Microsoft CodePush retired in March 2025 and Appflow access ending on December 31, 2027, finding a reliable CI/CD rollback solution is critical for developers.
 
 Key factors to consider include **end-to-end encryption** for Apple and Android platforms, **native support for GitHub/GitLab CI**, a balance between setup effort and subscription costs, and **clear rollback metrics**.
 

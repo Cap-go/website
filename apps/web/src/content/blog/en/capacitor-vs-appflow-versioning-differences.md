@@ -22,7 +22,7 @@ next_blog: ''
 **Managing app versions can be tricky.** [Capacitor](https://capacitorjs.com/) uses [manual updates](https://capgo.app/docs/getting-started/deploy/), while [Appflow](https://ionic.io/docs/appflow) automates the process. Here’s what you need to know:
 
 -   **Capacitor:** Manual versioning requires editing files like `Info.plist` (iOS) and `build.gradle` (Android). This gives control but risks errors and slows updates.
--   **Appflow:** Automates versioning with CI/CD tools for faster releases but costs ~$6,000/year and may lack flexibility.
+-   **Appflow:** Automates versioning with CI/CD tools for faster releases but is expensive, closed to new customers, and may lack flexibility.
 
 **Key changes in the market:**
 
@@ -36,7 +36,7 @@ next_blog: ''
 | --- | --- | --- | --- |
 | **Versioning** | Manual edits | Automated via CI/CD | Live updates |
 | **Update Speed** | Slower (App Store delays) | Faster (Code-push) | Near-instant |
-| **Cost** | Free tools | ~$6,000/year | Starting at $12/month |
+| **Cost** | Free tools | Not public (closed to new customers) | Starting at $12/month |
 | **Error Risk** | Higher (manual errors) | Lower | Lower |
 | **End Date** | Active | Access through 2027-12-31 | Active |
 
@@ -76,7 +76,7 @@ Here’s a comparison of the key features from each platform, focusing on how th
 
 -   **Version control**: One relies on manual configuration files, while the other uses automated CI/CD processes.
 -   **Update distribution**: Traditional app-store submissions versus [live code-push updates](https://capgo.app/sponsor/).
--   **Cost**: One offers free tools, while the other can cost around $5,000 per year.
+-   **Cost**: One offers free tools, while the other requires a paid Appflow contract.
 -   **Deployment speed**: App-store reviews can take multiple days, while live code-push allows for near-instant deployment.
 
 These differences impact how quickly updates can be released, the level of risk involved, and overall expenses.
@@ -107,7 +107,7 @@ While automation can solve some of these issues, it’s not without its drawback
 
 ### Drawbacks of Automated Version Control
 
-Appflow simplifies the process by automating version updates and deployments. However, this convenience comes at a steep price. With an annual subscription cost of approximately $5,000, it can significantly strain a development team's budget, prompting some to explore more cost-effective options [\[1\]](https://capgo.app/).
+Appflow simplifies the process by automating version updates and deployments. However, this convenience comes at a steep price. Its annual subscription can significantly strain a development team's budget, prompting some to explore more cost-effective options [\[1\]](https://capgo.app/).
 
 ## New Version Control Options
 
@@ -129,7 +129,7 @@ Capgo offers a solution for teams looking to streamline version control without 
 The version control market is shifting as older services phase out. Teams now need to focus on cost, speed, and compliance when choosing a strategy. Here's a snapshot of the current options:
 
 -   **Capgo** (launched 2022): Active, starting at $12/month, supports live updates
--   **Appflow**: New sales discontinued **February 11, 2025**; existing access through **December 31, 2027**, priced around $6,000/year for typical teams [\[1\]](https://capgo.app/), offers [automated updates](https://capgo.app/docs/live-updates/update-behavior/)
+-   **Appflow**: New sales discontinued **February 11, 2025**; existing access through **December 31, 2027**, paid annual contracts [\[1\]](https://capgo.app/), offers [automated updates](https://capgo.app/docs/live-updates/update-behavior/)
 
 These tools are stepping in to fill the void left by App Center retirement on **March 31, 2025** and Appflow's multi-year wind-down through **December 31, 2027**.
 
@@ -140,7 +140,7 @@ Managing version control for Capacitor apps involves a mix of manual workflows, 
 ### Key Takeaways
 
 -   **Manual updates**: Offer detailed control but come with the risk of human error.
--   **Appflow automation**: Simplifies releases but comes with a price tag of $6,000 per year [\[1\]](https://capgo.app/).
+-   **Appflow automation**: Simplifies releases but requires a paid annual contract, and access ends on December 31, 2027 [\[1\]](https://capgo.app/).
 -   **Live-update platforms**: Tools like Capgo make it easier to roll out fixes and new features quickly.
 
 When deciding between manual updates, automated pipelines, or live-update platforms, teams should consider their release frequency, budget, and the need for speed and compliance. Each approach has its strengths and trade-offs.
