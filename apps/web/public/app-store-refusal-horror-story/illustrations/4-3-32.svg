@@ -25,7 +25,7 @@
   <rect x="260" y="88" width="28" height="36" rx="6" fill="#22C55E" opacity="0.3"/>
   <circle cx="268" cy="132" r="7" fill="#FDE047" opacity="0.5"/>
   <circle cx="282" cy="126" r="5" fill="#FDE047" opacity="0.4"/>
-  <path d="M266 150 L278 162 L290 148" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M264 146 L274 155 L288 142" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="248" y="178" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6" font-weight="600">same listing</text>
   <text x="248" y="190" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">approved</text>
 </svg>
