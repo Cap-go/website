@@ -63,11 +63,11 @@ function clauseDenialPatternNegatesMatch(
   return false
 }
 
-const CHINESE_GUARANTEE_DENIAL_SUFFIXES = [/退款保[证證]$/, /满意保[证證]$/, /滿意保[证證]$/] as const
+const CHINESE_GUARANTEE_DENIAL_SUFFIXES = [/退款保[证證]$/, /满意保[证證]$/, /滿意保[证證]$/, /无理由退款$/] as const
 
 /** Affirmative connectors or verbs that must not appear inside zh denial intervening gaps. */
 const CHINESE_DENIAL_INTERVENING_AFFIRMATIVE =
-  '(?!但是|但|却|卻|不过|不過|然而|而是|而|仍然|仍|还是|還是|却有|卻有|还有|還有|也有|提供|享有|附带|附帶|包含|含有|带有|帶有|给予|給予|赠送|贈送|拥有|擁有|具有|、|，|。|；|：)'
+  '(?!但是|但|却|卻|不过|不過|然而|而是|而|仍然|仍|还是|還是|却有|卻有|还有|還有|也有|且有|提供|享有|附带|附帶|包含|含有|带有|帶有|给予|給予|赠送|贈送|拥有|擁有|具有|、|，|。|；|：)'
 
 function chineseDenialInterveningGap(stopClass: string): string {
   return `(?:${CHINESE_DENIAL_INTERVENING_AFFIRMATIVE}[^${stopClass}\n]){0,6}`
@@ -82,7 +82,7 @@ function chineseGuaranteeDenialSpansMatch(
 ): boolean {
   if (m.index === undefined) return false
   if (!CHINESE_GUARANTEE_DENIAL_SUFFIXES.some((suffix) => suffix.test(denialText))) return false
-  const guaranteeChars = denialText.match(/保[证證]$/)?.[0] ?? '保证'
+  const guaranteeChars = denialText.match(/(?:保[证證]|无理由退款)$/)?.[0] ?? '保证'
   const deniedGuaranteeStart = clauseStart + m.index + m[0].length - guaranteeChars.length
   const deniedGuaranteeEnd = clauseStart + m.index + m[0].length
   return denialSpanOverlapsMatch(deniedGuaranteeStart, deniedGuaranteeEnd, matchStart, matchEnd)
@@ -105,6 +105,8 @@ function chineseGuaranteeOccurrenceIsNegated(
     /[没沒]有滿意保[证證]/,
     new RegExp(`(?:不|[没沒]有)提供${chineseDenialInterveningGap('满意保')}满意保[证證]`),
     new RegExp(`(?:不|[没沒]有)提供${chineseDenialInterveningGap('滿意保')}滿意保[证證]`),
+    /不提供无理由退款/,
+    /[没沒]有无理由退款/,
   ] as const
   for (const pat of denialPatterns) {
     const re = new RegExp(pat.source, 'g')
@@ -116,6 +118,7 @@ function chineseGuaranteeOccurrenceIsNegated(
 }
 
 const CLAUSE_BOUND_DENIAL_PATTERNS = [
+  /\bsin\s+reembolso\s+garantizado\b/i,
   /\b(sin|ni)\s+garant/i,
   /\bno\s+ofrecemos\s+garant/i,
   /\b(no\s+ofrecemos|sin)\s+devolución del dinero/i,
@@ -135,6 +138,7 @@ const CLAUSE_BOUND_DENIAL_PATTERNS = [
   /\bsans\s+garanti/i,
   /\btidak\s+ada\s+(?:garansi|jaminan)/i,
   /\bnon\s+è\s+prevista\s+alcuna\s+garanzia/i,
+  /\bnessuna\s+garanzia\s+di\s+rimborso\b/i,
 ] as const
 
 function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: number): boolean {
@@ -157,6 +161,10 @@ function isNegatedGuaranteePhrase(text: string, matchStart: number, matchEnd: nu
   return false
 }
 
+function normalizeGuaranteeMarketingScanText(text: string): string {
+  return text.trim().replace(/\s+/g, ' ')
+}
+
 function textContainsForbiddenGuaranteeMarketing(text: string, pattern: RegExp): boolean {
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`
   const re = new RegExp(pattern.source, flags)
@@ -171,7 +179,7 @@ function textContainsForbiddenGuaranteeMarketing(text: string, pattern: RegExp):
 
 /** True when translated text advertises a refund or money-back guarantee (denials of a guarantee are ignored). */
 export function translatedTextAdvertisesRefundGuaranteeMarketing(translated: string, locale: string): boolean {
-  const text = translated.trim()
+  const text = normalizeGuaranteeMarketingScanText(translated)
   if (!text) return false
   if (textContainsForbiddenGuaranteeMarketing(text, FORBIDDEN_REFUND_GUARANTEE_EN)) return true
   const localePattern = FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE[locale]
