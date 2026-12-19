@@ -31,6 +31,11 @@ Available local tools include:
 - `capgo_star_repository`, `capgo_star_all_repositories`
 - `capgo_get_account_id`, `capgo_doctor`, `capgo_get_stats`, `capgo_observe`
 - `capgo_request_build`, `capgo_get_build_status`, `capgo_get_build_logs`, `capgo_generate_encryption_keys`
+- `capgo_search_docs`, `capgo_submit_doc_feedback`
+
+### Send docs feedback
+
+`capgo_submit_doc_feedback` sends a question, frustration, bug report or suggestion about a capgo.app docs page to the Capgo docs team, using your saved API key when you are logged in. It takes `page` (docs URL or `/docs/...` path), `kind` (`question`, `frustration`, `bug` or `suggestion`), `message`, and optional `context`, `orgId`, `cliVersion` and `sdkVersion`. It is the MCP equivalent of [`docs feedback`](/docs/cli/reference/docs/), with the same validation, secret scrubbing, deduplication and rate limits.
 
 ## Example configuration
 
