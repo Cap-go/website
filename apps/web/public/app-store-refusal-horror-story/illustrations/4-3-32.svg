@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="First game rejected as pizza shop clone under 4.3, rethemed to farming and approved on same listing">
+  <title>First game rejected as pizza shop clone under 4.3, rethemed to farming and approved on same listing</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="20" y="36" width="96" height="128" rx="14" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <circle cx="68" cy="58" r="16" fill="#F87171" opacity="0.25"/>
+  <path d="M56 58 A12 12 0 0 1 80 58" fill="#F87171" opacity="0.5"/>
+  <circle cx="62" cy="54" r="3" fill="#FBBF24"/>
+  <circle cx="74" cy="54" r="3" fill="#A3E635"/>
+  <rect x="36" y="82" width="64" height="10" rx="5" fill="#374151"/>
+  <rect x="36" y="98" width="48" height="8" rx="4" fill="#374151" opacity="0.65"/>
+  <text x="32" y="148" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">4.3 Spam</text>
+  <text x="32" y="160" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">pizza template</text>
+  <path d="M124 100 H148" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="148,100 142,96 142,104" fill="#44BCFF"/>
+  <rect x="156" y="44" width="52" height="112" rx="12" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <path d="M168 58 L196 58 L182 78 Z" fill="#A3E635" opacity="0.5"/>
+  <rect x="170" y="84" width="24" height="32" rx="4" fill="#A3E635" opacity="0.35"/>
+  <circle cx="178" cy="124" r="8" fill="#FBBF24" opacity="0.4"/>
+  <circle cx="194" cy="118" r="6" fill="#FBBF24" opacity="0.35"/>
+  <text x="164" y="144" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">retheme</text>
+  <path d="M216 100 H240" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="240,100 234,96 234,104" fill="#44BCFF"/>
+  <rect x="248" y="36" width="52" height="128" rx="14" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <path d="M258 56 L290 56 L274 78 Z" fill="#A3E635" opacity="0.55"/>
+  <rect x="260" y="88" width="28" height="36" rx="6" fill="#22C55E" opacity="0.3"/>
+  <circle cx="268" cy="132" r="7" fill="#FDE047" opacity="0.5"/>
+  <circle cx="282" cy="126" r="5" fill="#FDE047" opacity="0.4"/>
+  <path d="M266 150 L278 162 L290 148" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="248" y="178" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6" font-weight="600">same listing</text>
+  <text x="248" y="190" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">approved</text>
+</svg>
