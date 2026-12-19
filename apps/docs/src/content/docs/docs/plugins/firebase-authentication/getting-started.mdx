@@ -63,6 +63,29 @@ const result = await FirebaseAuthentication.confirmVerificationCode({
 // The result holds sensitive values: use it without logging it.
 ```
 
+## Google Sign-In with App Check (iOS)
+
+If App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console, Google Sign-In on iOS must send an App Check token. Set `useAppCheckForGoogleSignIn` to `true` in your Capacitor configuration and the plugin configures the Google Sign-In SDK on startup to attach an App Check token to sign-in requests. The Google Sign-In SDK attaches the token only when token retrieval succeeds. If retrieval fails, the request is sent without an App Check token, and with enforcement enabled the sign-in can then fail. If sign-in fails with enforcement on, check the App Check setup below (App Attest capability and environment, or a registered debug token on the simulator).
+
+```json
+{
+  "plugins": {
+    "FirebaseAuthentication": {
+      "providers": ["google.com"],
+      "useAppCheckForGoogleSignIn": true
+    }
+  }
+}
+```
+
+- The option defaults to `false` and only has an effect on iOS, and only if `google.com` is part of `providers`.
+- If you use **CocoaPods**, add the `CapgoCapacitorFirebaseAuthentication/Google` subspec to your `Podfile` (usually `ios/App/Podfile`) under `# Add your Pods here`: `pod 'CapgoCapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capgo/capacitor-firebase-authentication'`. The default `Lite` subspec does not include the Google Sign-In handler.
+- Set up App Check first (see the [Firebase App Check plugin](/docs/plugins/firebase-app-check/)) and register your app and provider in the Firebase console.
+- For physical devices, add the **App Attest** capability to your app target in Xcode and set the App Attest environment in your `.entitlements` file to `production`. Development builds run from Xcode otherwise use the App Attest sandbox, whose tokens App Check rejects. See [Get started with App Check for Google Sign-In on iOS](https://developers.google.com/identity/sign-in/ios/appcheck/get-started).
+- On the iOS simulator, the Google Sign-In SDK uses the App Check debug provider instead of App Attest. To test with enforcement enabled, copy the debug token from the Xcode console and register it in the Firebase console (**Manage debug tokens**). See [Use App Check with the debug provider](https://developers.google.com/identity/sign-in/ios/appcheck/debug-provider).
+- The `GIDClientID` key must be present in your app's `Info.plist` (usually `ios/App/App/Info.plist`). Set its value to the `CLIENT_ID` value from your `GoogleService-Info.plist` file. If it is missing, or the Google Sign-In SDK rejects the App Check configuration, the plugin logs a `[FirebaseAuthentication]` message in the native console.
+- Requires the first `@capgo/capacitor-firebase-authentication` release that includes [Cap-go/capacitor-firebase#38](https://github.com/Cap-go/capacitor-firebase/pull/38) (the next release after 8.6.3). Version 8.6.3 and earlier ignore this option.
+
 ## Common pitfalls
 
 - **Listeners**: remove handles when screens unmount.
