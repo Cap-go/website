@@ -1,6 +1,86 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-32.0.10",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.10",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.10",
+    "pubDate": "2026-12-19T01:35:12.000Z",
+    "description": "🆕 Changelog Fixed Spread version retention checks over the day : Improved the scheduling of version retention tasks to distribute the load more evenly throughout the day, preventing potential spikes in resource usage. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.9...capgo-32.0.10"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app cli-8.129.7",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.7",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.7",
+    "pubDate": "2026-12-18T16:16:54.000Z",
+    "description": "🆕 Changelog Removed Removed the Supabase triggers Edge Function and associated Deno configuration. Dropped Deno tests and Supabase Edge Function deployments; all requests are now routed to Cloudflare Workers. Eliminated hosted Supabase Auth fallbacks in the console auth relay and API checks, enforcing the use of the internal GoTrue binding. Stopped the release pipeline from deploying directly to the Supabase project. Added Introduced strict workerd leak tests for queue Durable Objects to ens..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.9",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.9",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.9",
+    "pubDate": "2026-12-18T22:09:12.000Z",
+    "description": "🆕 Changelog Removed Removed the environment configuration and associated assets to simplify deployment workflows. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.8...capgo-32.0.9"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.8",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.8",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.8",
+    "pubDate": "2026-12-18T21:45:06.000Z",
+    "description": "🆕 Changelog Fixed Ensured that all authentication requests, including those made within the local development stack, are routed exclusively through the GoTrue binding to resolve connectivity and consistency issues. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.7...capgo-32.0.8"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.7",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.7",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.7",
+    "pubDate": "2026-12-18T21:35:23.000Z",
+    "description": "🆕 Changelog Changed Refactored local development workflow to remove dependency on starting the Supabase service, improving development environment setup and stability. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.7...capgo-32.0.7"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.6",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.6",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.6",
+    "pubDate": "2026-12-18T16:17:52.000Z",
+    "description": "🆕 Changelog Fixed Console: Prevent race conditions by ensuring other open dialogs are handled before displaying the trial card prompt. Doctor: Ensure actionable diagnostic results are correctly returned to MCP and SDK callers. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.5...capgo-32.0.6"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.5",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.5",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.5",
+    "pubDate": "2026-12-18T15:29:51.000Z",
+    "description": "🆕 Changelog Fixed Resolved an issue where calls to failed to establish a connection to Supabase. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.4...capgo-32.0.5"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.4",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.4",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.4",
+    "pubDate": "2026-12-18T14:47:40.000Z",
+    "description": "🆕 Changelog Fixed Prevent cache invalidation for soft-deleted bundles : Stopped the cache from purging lookups when a bundle is soft-deleted. This ensures that cached metadata remains consistent and prevents potential resolution errors or unnecessary cache misses during soft delete operations. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.3...capgo-32.0.4"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.3",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.3",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.3",
+    "pubDate": "2026-12-18T13:10:03.000Z",
+    "description": "🆕 Changelog Fixed Prevented false alarms in replication : Stopped erroneous alerts from triggering when a replica binding unexpectedly lands on the primary node, ensuring more accurate monitoring and reducing unnecessary notifications. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.2...capgo-32.0.3"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.2",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.2",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.2",
+    "pubDate": "2026-12-18T06:41:28.000Z",
+    "description": "🆕 Changelog Fixed Distinguish invitation account creation failures in telemetry Description : Improved error reporting to specifically identify and track failures related to creating accounts during the user invitation process. Impact : This enhances the observability of the invitation workflow, allowing for more precise debugging and monitoring of onboarding issues without altering functional behavior for end-users. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-3..."
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app cli-8.129.6",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.6",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.6",
@@ -240,164 +320,84 @@
     "description": "🆕 Changelog Changed Optimized table rendering performance during search interactions by preventing unnecessary row re-renders on each keystroke. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.4...capgo-31.1.25"
   },
   {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.24",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.24",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.24",
-    "pubDate": "2026-12-16T22:26:14.000Z",
-    "description": "🆕 Changelog Fixed Corrected the response to blocked store review requests to report \"no new version available\" instead of incorrectly indicating a new version is pending. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.23...capgo-31.1.24"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.23",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.23",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.23",
-    "pubDate": "2026-12-16T21:57:15.000Z",
-    "description": "🆕 Changelog Fixed Corrected the replication endpoint to read from the EU replica, ensuring accurate data retrieval for regional compliance and performance optimization. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/notifications-9.2.2...capgo-31.1.23"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.22",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.22",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.22",
-    "pubDate": "2026-12-16T21:50:27.000Z",
-    "description": "🆕 Changelog Changed Upgraded Vite to 8.4.4 and implemented for improved console build performance. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.21...capgo-31.1.22"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.21",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.21",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.21",
-    "pubDate": "2026-12-16T21:29:10.000Z",
-    "description": "🆕 Changelog Fixed Record DataFast signup goals accurately from the API to ensure proper attribution and tracking data integrity --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.20...capgo-31.1.21"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.20",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.20",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.20",
-    "pubDate": "2026-12-16T20:06:56.000Z",
-    "description": "🆕 Changelog Fixed Prevented the release process from closing the hosted PostgREST instance, ensuring continuous service availability during CI/CD operations --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.19...capgo-31.1.20"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.19",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.19",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.19",
-    "pubDate": "2026-12-16T19:25:21.000Z",
-    "description": "🆕 Changelog Fixed Corrected CI verification to use the runner's CA bundle for the PostgREST close step, ensuring reliable and secure certificate validation during continuous integration runs. Removed Eliminated the transition logic for migrating from Supabase to PlanetScale, cleaning up legacy code and reducing maintenance overhead now that the migration phase is complete. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.18...capgo-31.1.19"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.18",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.18",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.18",
-    "pubDate": "2026-12-16T18:50:34.000Z",
-    "description": "🆕 Changelog Changed Retired the Google Cloud SQL read replica to optimize database infrastructure and reduce maintenance overhead. Updated CI/CD pipeline configurations to reflect the retirement of the read replica. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.17...capgo-31.1.18"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.12",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.12",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.12",
-    "pubDate": "2026-12-16T10:34:53.000Z",
-    "description": "🆕 Changelog Changed Enable replication-window migration rule in CI to ensure consistent database behavior during replication operations. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.11...capgo-31.1.12"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.11",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.11",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.11",
-    "pubDate": "2026-12-16T09:17:47.000Z",
-    "description": "🆕 Changelog Fixed API : Implement a single retry mechanism for initial Analytics Engine timeouts occurring on device pages to improve reliability. Terminal : Ensure all database writes are completed before committing terminal sessions to prevent data integrity issues. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.10...capgo-31.1.11"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.10",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.10",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.10",
-    "pubDate": "2026-12-16T09:15:44.000Z",
-    "description": "🆕 Changelog Changed Updated database migration process to prioritize pushing migrations to PlanetScale first during the replication window, ensuring better synchronization and reliability for production data updates. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.9...capgo-31.1.10"
+    "category": "release",
+    "title": "capacitor-accelerometer 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:29:31.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-accelerometer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-accelerometer 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-accelerometer/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:44:01.000Z",
-    "description": "🆕 Changelog Changed Updated the related plugins documentation to move the \"Related Capgo Plugins\" section above the API heading for improved discoverability. Added links to related Capgo plugins in the README. Updated the AI model used for changelog generation from the retired to with fallback configurations. Migrated the sibling-backport process to use a centralized reusable workflow defined in the Cap-go organization. Fixed Hardened the Codex authentication process, improved credential iso..."
+    "title": "capacitor-admob 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:26:12.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial period. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-admob/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-admob 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-admob/releases/tag/9.0.2",
-    "pubDate": "2026-12-11T12:42:12.000Z",
-    "description": "🆕 Changelog Changed Updated the internal changelog generation AI model to Qwen3.8-27b, including fallback mechanisms, to improve documentation accuracy and reliability. Docs Added a \"Related Capgo Plugins\" section to the README to provide users with links to compatible ecosystem plugins. Reorganized the README structure by moving the \"Related Capgo Plugins\" section above the API heading for improved readability and navigation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-admob..."
+    "title": "capacitor-age-range 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:53:59.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to standardize \"14-day free trial\" wording across documentation for consistency and clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-age-range/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-age-range 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-age-range/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T22:04:05.000Z",
-    "description": "🆕 Changelog Added Sibling Backport Automation : Integrated a centralized, hardened reusable workflow for AI-assisted sibling backports, enhancing consistency and reliability across related projects. README Enhancements : Added links to related Capgo plugins and reorganized the \"Related Capgo Plugins\" section for better discoverability. Changed Changelog Generation : Updated the underlying model used for AI-generated changelogs from to with additional fallbacks to improve output quality and a..."
+    "title": "capacitor-alarm 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:37:50.000Z",
+    "description": "🆕 Changelog Changed Updated trial period documentation to clarify the use of \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-alarm/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-alarm 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-alarm/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T12:43:23.000Z",
-    "description": "🆕 Changelog Changed Migrated the automated changelog generation model from the retired to (with fallbacks) to ensure continued reliability of release notes. Documentation Added links to related Capgo plugins in the README. Moved the \"Related Capgo Plugins\" section to appear above the API heading for better visibility and context. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-alarm/compare/9.0.0...9.0.1"
+    "title": "capacitor-android-age-signals 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:25:47.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to explicitly reference the 14-day free trial --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-age-signals/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-android-age-signals 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-android-age-signals/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:42:22.000Z",
-    "description": "🆕 Changelog Added Introduced a centralized reusable workflow for sibling backports to streamline CI processes. Added links to related Capgo plugins in the README documentation. Implemented AI-powered sibling backport CI capabilities. Changed Updated the AI changelog model from to with fallback options to ensure reliability. Repositioned the \"Related Capgo Plugins\" section in the README to appear above the API heading for better visibility. Modified backport pull requests to remain in draft s..."
+    "title": "capacitor-android-inline-install 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:33:39.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to clarify the 14-day free trial wording for improved clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-inline-install/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-android-inline-install 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-android-inline-install/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T12:37:30.000Z",
-    "description": "🆕 Changelog Changed Moved the \"Related Capgo Plugins\" section above the \"API\" heading in the README to improve documentation structure and readability. Added Included links to related Capgo plugins in the README to facilitate discovery of complementary tools and enhance user experience. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-inline-install/compare/9.0.0...9.0.1"
+    "title": "capacitor-android-kiosk 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:23:29.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a \"14-day free trial\" in user-facing documentation. Upgraded the automated changelog generation model to with fallback support to replace the retired model. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-kiosk/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-android-kiosk 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-android-kiosk/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:01:34.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . Fixed Align Android toolchain with official Capacitor 8 versions ( 15). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-kiosk/compare/8.3.5...9.0.0"
+    "title": "capacitor-android-sms-retriever 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:57:54.000Z",
+    "description": "🆕 Changelog Changed Updated marketing documentation to reflect the 14-day free trial wording, ensuring consistent communication of trial duration across all user-facing materials. Switched the automated changelog generation model from the retired Kimi-k2 to Qwen3.8-27B, with configured fallbacks to ensure continuous and reliable release notes generation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-sms-retriever/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-android-sms-retriever 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-android-sms-retriever/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:17:19.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 16). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-sms-retriever/compare/8.1.4...9.0.0"
+    "title": "capacitor-android-usagestatsmanager 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:32:00.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to standardize the \"14-day free trial\" wording across documentation. Upgraded the CI/CD pipeline's AI changelog generation model from the retired Kimi-K2 to Qwen3.8-27B, including fallback mechanisms to ensure reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-usagestatsmanager/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-android-usagestatsmanager 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-android-usagestatsmanager/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:01:41.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 64). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-android-usagestatsmanager/compare/8.2.19...9.0.0"
-  },
-  {
-    "category": "release",
-    "title": "capacitor-app-attest 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.1",
-    "pubDate": "2026-12-13T21:58:48.000Z",
-    "description": "🆕 Changelog Added Include updated list of related Capgo plugins in the README with dedicated links. Implement AI-assisted sibling backport CI to automate synchronization workflows. Changed Relocate the \"Related Capgo Plugins\" section in the README to appear above the API heading for improved navigation. Update the AI model used for changelog generation from to with fallback mechanisms. Centralize the reusable workflow for sibling backports to utilize the shared Cap-go repository configuratio..."
+    "title": "capacitor-app-attest 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-app-attest/releases/tag/9.1.2",
+    "pubDate": "2026-12-18T23:27:48.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reflect \"14-day free trial\" instead of previous trial duration terminology. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-attest/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
@@ -409,11 +409,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-app-tracking-transparency 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:50:53.000Z",
-    "description": "🆕 Changelog Fixed Hardened Sibling Backport Workflow : Improved security and reliability of the automated backport process by isolating credentials, enhancing Codex authentication, and ensuring proper environment verification. Corrected Backport Diff Filtering : Fixed an issue where backport diffs were not correctly filtered per commit, ensuring more accurate patch application. Stabilized Pull Request States : Backport pull requests are now kept in draft status until native CI checks complet..."
+    "title": "capacitor-app-tracking-transparency 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-app-tracking-transparency/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:59:59.000Z",
+    "description": "🆕 Changelog Changelog was not generated automatically for this release. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-app-tracking-transparency/compare/9.0.2...9.0.2"
   },
   {
     "category": "release",
@@ -425,51 +425,51 @@
   },
   {
     "category": "release",
-    "title": "capacitor-appinsights 8.0.66",
-    "link": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.66",
-    "guid": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.66",
-    "pubDate": "2026-12-08T06:00:47.000Z",
-    "description": "🆕 Changelog Changed Update dependency to v1.4.5 ( 79) and maintain lockfile ( 82). Publish PR beta releases to the npm dist-tag instead of . Fixed Update dependency to v4.6.0 ( 81). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appinsights/compare/8.0.65...8.0.66"
+    "title": "capacitor-appinsights 8.0.67",
+    "link": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.67",
+    "guid": "https://github.com/Cap-go/capacitor-appinsights/releases/tag/8.0.67",
+    "pubDate": "2026-12-18T23:51:45.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial period, ensuring consistent and accurate messaging for new users. Refined the internal change log generation process to utilize more reliable AI models, improving the accuracy and quality of automated release notes. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appinsights/compare/8.0.66...8.0.67"
   },
   {
     "category": "release",
-    "title": "capacitor-appsflyer 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:32:05.000Z",
-    "description": "🆕 Changelog Added Add method ( 17). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appsflyer/compare/9.0.0...9.1.0"
+    "title": "capacitor-appsflyer 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-appsflyer/releases/tag/9.1.2",
+    "pubDate": "2026-12-18T23:23:55.000Z",
+    "description": "🆕 Changelog Changed Updated product documentation to use \"14-day free trial\" wording for consistent messaging. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-appsflyer/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-asset-cache 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:27:36.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 12). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-asset-cache/compare/8.1.10...9.0.0"
+    "title": "capacitor-asset-cache 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-asset-cache/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:41:18.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to specify the 14-day free trial period, replacing previous trial duration wording for accuracy. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-asset-cache/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-audio-recorder 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:54:38.000Z",
-    "description": "🆕 Changelog Changed Documentation : Improved README structure by moving the \"Related Capgo Plugins\" section above the API heading and adding links to related plugins for better discoverability. CI/CD : Updated the AI model used for generating changelogs from the retired to with fallbacks to ensure stable release automation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audio-recorder/compare/9.0.0...9.0.1"
+    "title": "capacitor-audio-recorder 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-audio-recorder/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:38:39.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial offering --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audio-recorder/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-audiosession 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:49:42.000Z",
-    "description": "🆕 Changelog Added Included links to related Capgo plugins in the documentation to improve discoverability and integration guidance. Implemented an automated sibling backport workflow using centralized reusable actions to streamline cross-repository synchronization. Changed Replaced the retired AI model used for changelog generation with and established fallback options to ensure continuous operation. Restructured the to move the \"Related Capgo Plugins\" section above the API heading for bette..."
+    "title": "capacitor-audiosession 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-audiosession/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:43:46.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to clarify the 14-day free trial duration and benefits. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-audiosession/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-auto 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:36:17.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 15). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-auto/compare/8.1.16...9.0.0"
+    "title": "capacitor-auto 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-auto/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:28:30.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to clarify that the trial period is a 14-day free trial. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-auto/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -489,27 +489,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-background-task 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:12:50.000Z",
-    "description": "🆕 Changelog Added Add method ( 16). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-task/compare/9.0.0...9.1.0"
+    "title": "capacitor-background-task 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-background-task/releases/tag/9.1.1",
+    "pubDate": "2026-12-18T23:49:30.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to consistently use \"14-day free trial\" terminology, improving clarity for new users during the onboarding process. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-background-task/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
-    "title": "capacitor-badge 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.2",
-    "pubDate": "2026-12-13T21:45:43.000Z",
-    "description": "🆕 Changelog Added Centralized Cap-go sibling-backport reusable workflow for improved consistency across projects. Related Capgo Plugins section in the README with links to companion plugins. Changed Moved the \"Related Capgo Plugins\" section in the README to appear above the API heading for better visibility. Updated the Related Plugins section in the documentation. Fixed Hardened Codex authentication, credential isolation, and verification environments to improve security and stability durin..."
+    "title": "capacitor-badge 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-badge/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:55:14.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the 14-day free trial for improved clarity and consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-badge/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-barcode-scanner 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.2",
-    "pubDate": "2026-12-13T21:37:23.000Z",
-    "description": "🆕 Changelog Added Introduced a centralized sibling-backport reusable workflow to streamline the backporting process across repositories. Added AI-powered sibling backport CI integration to support automated synchronization tasks. Included related Capgo plugins links in the README documentation. Changed Standardized the usage of the centralized Cap-go/.github sibling-backport workflow. Reorganized the README by moving the \"Related Capgo Plugins\" section above the API heading. Updated the \"Rel..."
+    "title": "capacitor-barcode-scanner 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-barcode-scanner/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:32:31.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reflect a 14-day free trial instead of previous trial terminology --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-barcode-scanner/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -521,19 +521,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-bluedriver 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.0",
-    "pubDate": "2026-12-10T15:21:33.000Z",
-    "description": "🆕 Changelog Added Introduce plugin for BlueDriver Pro OBD-II scanners. Add full OBD-II diagnostics including readiness, freeze frame, mode 06, CALID/CVN, battery check, and full scan. Fixed Align iOS SwiftPM and CocoaPods product name with Capacitor CLI ( ). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluedriver/commits/9.0.0"
+    "title": "capacitor-bluedriver 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-bluedriver/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:41:34.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the \"14-day free trial\" instead of previous trial duration wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluedriver/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-bluetooth-low-energy 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:51:00.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 32). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluetooth-low-energy/compare/8.2.12...9.0.0"
+    "title": "capacitor-bluetooth-low-energy 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-bluetooth-low-energy/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:26:13.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to explicitly reference the \"14-day free trial\" wording for improved clarity regarding trial duration. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-bluetooth-low-energy/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -545,11 +545,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-calendar 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:10:53.000Z",
-    "description": "🆕 Changelog Added Add method ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-calendar/compare/9.0.0...9.1.0"
+    "title": "capacitor-calendar 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-calendar/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:00:45.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a 14-day free trial. Enhanced changelog generation reliability by switching the underlying AI model to with fallback mechanisms, replacing the retired model. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-calendar/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
@@ -561,27 +561,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-compass 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:40:03.000Z",
-    "description": "🆕 Changelog Added Included links to related Capgo plugins in the README documentation to enhance discoverability. Changed Reorganized the README by moving the \"Related Capgo Plugins\" section above the API heading for better logical flow. Updated the internal CI changelog generation to use the model with fallbacks, replacing the retired model. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-compass/compare/9.0.0...9.0.1"
+    "title": "capacitor-compass 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-compass/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:44:02.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify \"14-day free trial\" wording, clarifying the duration of the trial period for users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-compass/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-contacts 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:34:40.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 30). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contacts/compare/8.1.12...9.0.0"
+    "title": "capacitor-contacts 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-contacts/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:41:36.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a \"14-day free trial\" period for clearer user expectations. Internal Modernized the CI pipeline by replacing the retired model with (with fallbacks) for automated changelog generation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contacts/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-contentsquare 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:48:12.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 20). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-contentsquare/compare/8.1.19...9.0.0"
+    "title": "capacitor-contentsquare 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-contentsquare/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:17:57.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a \"14-day free trial\" instead of previous trial wording to ensure clarity in user-facing documentation. Fixed Resolved an issue where the automated changelog generation process was failing due to the retirement of the underlying language model. Internal Modernized the CI/CD pipeline by switching the AI model used for changelog generation from the retired to with configured fallbacks to improve reliability. --- 🔗 Full Changelog : https://..."
   },
   {
     "category": "release",
@@ -601,27 +601,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-date-picker 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.1",
-    "pubDate": "2026-12-06T15:32:04.000Z",
-    "description": "🆕 Changelog Fixed Return the native plugin version from ( 26) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-date-picker/compare/9.1.0...9.1.1"
+    "title": "capacitor-date-picker 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-date-picker/releases/tag/9.1.2",
+    "pubDate": "2026-12-18T23:30:03.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the new 14-day free trial wording for improved clarity on trial terms. Enhanced the automated changelog generation process to ensure greater reliability and accuracy in release notes. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-date-picker/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-device-info 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:50:46.000Z",
-    "description": "🆕 Changelog Fixed Strengthened credential isolation and verification environments to enhance the security of the automated synchronization process. Hardened Codex authentication mechanisms to ensure secure handling of access tokens. Ensured backport pull requests remain in draft status until native CI passes, preventing premature merges. Refined the backport diff filtering logic to operate per commit, ensuring accurate changes are applied. Improved state management by persisting the \"NOT APP..."
+    "title": "capacitor-device-info 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-device-info/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:47:53.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to consistently reference the \"14-day free trial\" wording across documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-info/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-device-integrity 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.1",
-    "pubDate": "2026-12-13T21:38:12.000Z",
-    "description": "🆕 Changelog Added Included a \"Related Capgo Plugins\" section in the documentation to provide direct links to complementary plugins. Changed Updated the AI model used for changelog generation from to with configured fallbacks. Transitioned to a centralized, reusable sibling-backport workflow from the repository to streamline CI processes. Fixed Hardened the synchronization process for the integration, including improvements to Codex authentication, credential isolation, and verification envir..."
+    "title": "capacitor-device-integrity 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-device-integrity/releases/tag/9.1.2",
+    "pubDate": "2026-12-18T23:40:04.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reference the \"14-day free trial\" offering for clarity and accuracy. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-device-integrity/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
@@ -649,19 +649,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-env 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:13:27.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 77) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-env/compare/8.1.56...9.0.0"
+    "title": "capacitor-env 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-env/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:36:41.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial duration for improved accuracy and user clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-env/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-facebook-analytics 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:48:39.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 25) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-facebook-analytics/compare/8.1.22...9.0.0"
+    "title": "capacitor-facebook-analytics 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-facebook-analytics/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:10:10.000Z",
+    "description": "🆕 Changelog Changed Updated pricing documentation to reflect \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-facebook-analytics/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -673,43 +673,43 @@
   },
   {
     "category": "release",
-    "title": "capacitor-file 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:10:37.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file/compare/8.0.26...9.0.0"
+    "title": "capacitor-file 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-file/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:44:39.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to use \"14-day free trial\" wording for consistency across the project. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-file-compressor 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:00:53.000Z",
-    "description": "🆕 Changelog Changed Improved readability of the README by moving the \"Related Capgo Plugins\" section above the API heading. Updated the automated changelog generation process to use a more robust AI model, ensuring continued reliable documentation updates. Added Added links to related Capgo plugins in the documentation to facilitate easier discovery and integration of complementary tools. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-compressor/compare/9.0.0...9.0.1"
+    "title": "capacitor-file-compressor 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-file-compressor/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:42:31.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the \"14-day free trial\" offering instead of previous trial duration wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-compressor/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-file-opener 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:25:45.000Z",
-    "description": "🆕 Changelog Changed Released version 9.0.1. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-opener/compare/9.0.0...9.0.1"
+    "title": "capacitor-file-opener 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-file-opener/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:48:29.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify the \"14-day free trial\" duration for consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-opener/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-file-picker 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.2",
-    "pubDate": "2026-12-13T21:46:25.000Z",
-    "description": "🆕 Changelog Added Sibling Backport Automation : Introduced AI-powered sibling backport CI and reusable workflows to automatically synchronize and test changes with related repositories. README Documentation : Added \"Related Capgo Plugins\" section to the README, placing links above the API heading to improve plugin discoverability. Fixed Backport Workflow Reliability : Hardened the sibling backport process by filtering diffs per commit, persisting cursors, and ensuring required PR sections ar..."
+    "title": "capacitor-file-picker 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-file-picker/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:57:06.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial wording --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-picker/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-file-sharer 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:57:40.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of in CI --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-sharer/compare/8.1.18...9.0.0"
+    "title": "capacitor-file-sharer 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-file-sharer/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:33:09.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the \"14-day free trial\" --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-file-sharer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -721,11 +721,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-gtm 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:34:54.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 79) Changed Update CI workflows: use latest major action tags ( 59), avoid queued beta comment jobs on same-repo PRs ( 64), publish PR betas to the dist-tag, and fix workflow permissions for beta comments Update documentation with AI maintenance and human review notes ( 74, 75) Update to v1.4.5 ( 71, 72, 77), to v26 ( 73), and lock file dependencies Fixed Align Android toolchain with official Capacitor 8 versions ( 76) Update depende..."
+    "title": "capacitor-gtm 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-gtm/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:21:47.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify \"14-day free trial\" wording for clarity Upgraded the automated changelog generation model to with configured fallbacks to replace the retired model, ensuring reliable release documentation generation --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-gtm/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -737,27 +737,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-home-indicator 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:00:35.000Z",
-    "description": "🆕 Changelog Changed Updated the CI pipeline to replace the retired model with for AI-generated changelogs, including configuration for fallback models to ensure reliability. Documentation Added links to related Capgo plugins in the README. Reorganized the README structure by moving the \"Related Capgo Plugins\" section above the API heading for improved navigation and discoverability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-home-indicator/compare/9.0.0...9.0.1"
+    "title": "capacitor-home-indicator 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-home-indicator/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:39:21.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a \"14-day free trial\" instead of the previous wording, ensuring clearer communication of the trial period duration to users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-home-indicator/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-ibeacon 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:22:52.000Z",
-    "description": "🆕 Changelog Added Included links to related Capgo plugins in the project documentation to enhance discoverability and integration guidance. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ibeacon/compare/9.0.0...9.0.1"
+    "title": "capacitor-ibeacon 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-ibeacon/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:35:54.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the 14-day free trial for improved clarity and consistency in user-facing documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ibeacon/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-in-app-review 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:06:20.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 15). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-in-app-review/compare/8.2.11...9.0.0"
+    "title": "capacitor-in-app-review 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-in-app-review/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:54:04.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a 14-day free trial instead of the previous wording --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-in-app-review/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -769,43 +769,43 @@
   },
   {
     "category": "release",
-    "title": "capacitor-incoming-call-kit 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.2",
-    "pubDate": "2026-12-11T12:44:02.000Z",
-    "description": "🆕 Changelog Changed Updated documentation structure to list Related Capgo Plugins directly above the API section for improved navigability. Added Added links to related Capgo plugins in the project documentation. Fixed Resolved CI configuration issues by updating the AI changelog model from the retired to with fallback options to ensure continuous integration reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-incoming-call-kit/compare/9.0.1...9.0.2"
+    "title": "capacitor-incoming-call-kit 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-incoming-call-kit/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:04:34.000Z",
+    "description": "🆕 Changelog Changed Updated marketing documentation to specify the \"14-day free trial\" period for new accounts. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-incoming-call-kit/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-install-referrer 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:23:44.000Z",
-    "description": "🆕 Changelog Changed Updated the AI model used for generating changelogs in the CI pipeline from the retired to (with fallbacks), ensuring continued automated release notes generation. Repositioned the \"Related Capgo Plugins\" section in the README to appear above the \"API\" heading for improved document structure and discoverability. Added Added links to related Capgo plugins in the README to enhance integration opportunities and user resource accessibility. --- 🔗 Full Changelog : https://git..."
+    "title": "capacitor-install-referrer 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-install-referrer/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:43:48.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect \"14-day free trial\" wording for clarity and accuracy --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-install-referrer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-intent-launcher 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:53:43.000Z",
-    "description": "🆕 Changelog Added Introduced links to related Capgo plugins in the README for easier discovery of complementary tools. Implemented AI-assisted sibling backport CI to automate the synchronization process across repositories. Changed Updated the AI model used for generating changelogs from the retired to , including fallback mechanisms for improved reliability. Refactored the sibling-backport workflow to utilize centralized reusable workflows, reducing code duplication and maintenance overhead..."
+    "title": "capacitor-intent-launcher 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-intent-launcher/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:04:37.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reference the 14-day free trial --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intent-launcher/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-intercom 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:31:13.000Z",
-    "description": "🆕 Changelog Added Add method ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intercom/compare/9.0.0...9.1.0"
+    "title": "capacitor-intercom 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-intercom/releases/tag/9.1.1",
+    "pubDate": "2026-12-18T23:45:47.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial wording Updated the CI pipeline's AI changelog generation model from to with fallback configurations --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intercom/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
-    "title": "capacitor-intune 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:35:49.000Z",
-    "description": "🆕 Changelog Added Add method ( 16). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intune/compare/9.0.0...9.1.0"
+    "title": "capacitor-intune 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-intune/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:22:07.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to consistently use \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-intune/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
@@ -817,51 +817,51 @@
   },
   {
     "category": "release",
-    "title": "capacitor-ivs-player 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T13:37:33.000Z",
-    "description": "🆕 Changelog Fixed Relayout the IVS player on device fold, unfold, and rotation ( 133). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ivs-player/compare/9.0.1...9.0.2"
+    "title": "capacitor-ivs-player 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-ivs-player/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:38:27.000Z",
+    "description": "🆕 Changelog Changed Updated pricing copy to specify \"14-day free trial\" for improved clarity. Changed Refined AI changelog generation process to utilize the model with fallback mechanisms, replacing the previously retired model to ensure reliability and continued functionality. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ivs-player/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-jw-player 9.0.3",
-    "link": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.3",
-    "guid": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.3",
-    "pubDate": "2026-12-06T13:37:48.000Z",
-    "description": "🆕 Changelog Fixed Make the player foldable-safe and update the example app for foldable devices ( 142). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-jw-player/compare/9.0.2...9.0.3"
+    "title": "capacitor-jw-player 9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-jw-player/releases/tag/9.0.4",
+    "pubDate": "2026-12-18T23:46:49.000Z",
+    "description": "🆕 Changelog Changed Updated trial period documentation to reflect the 14-day free trial duration. Updated the CI pipeline's AI changelog generation model to use with fallbacks, replacing the retired model to ensure continued automated release notes generation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-jw-player/compare/9.0.3...9.0.4"
   },
   {
     "category": "release",
-    "title": "capacitor-keep-awake 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:39:50.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 16). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-keep-awake/compare/8.1.22...9.0.0"
+    "title": "capacitor-keep-awake 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-keep-awake/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:04:39.000Z",
+    "description": "🆕 Changelog Changed Updated free trial terminology to specify a 14-day duration for clearer user expectations. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-keep-awake/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-launch-navigator 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:15:13.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 69). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-launch-navigator/compare/8.1.10...9.0.0"
+    "title": "capacitor-launch-navigator 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-launch-navigator/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T23:48:29.000Z",
+    "description": "🆕 Changelog Changed Updated free trial documentation to explicitly specify a 14-day duration for improved clarity Updated CI configuration to utilize the model for automated changelog generation, replacing the previously used --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-launch-navigator/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-light-sensor 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:47:20.000Z",
-    "description": "🆕 Changelog Added Introduced related Capgo plugins links in the README for easier plugin discovery. Implemented AI sibling backport CI to automate and verify code synchronization across repositories. Added support for centralized Cap-go/.github sibling-backport reusable workflows to streamline release processes. Changed Updated the \"Related Capgo Plugins\" section in the README to appear above the API heading for improved structure. Switched the AI changelog generation model from the retired ..."
+    "title": "capacitor-light-sensor 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-light-sensor/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:47:57.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to specify the \"14-day free trial\" period, ensuring clarity on trial duration for new users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-light-sensor/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-live-activities 2.0.1",
-    "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.1",
-    "pubDate": "2026-12-13T21:54:47.000Z",
-    "description": "🆕 Changelog Added Included links to related Capgo plugins in the README documentation. Implemented automated sibling backport capabilities with AI assistance for continuous integration. Changed Updated the AI model used for changelog generation from Kimi-K2 to Qwen3.8-27B to ensure continued reliability and fallback support. Migrated to a centralized reusable workflow for sibling backports, aligning with the main Cap-go repository standards. Refined the README structure by placing the \"Relat..."
+    "title": "capacitor-live-activities 2.0.2",
+    "link": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-live-activities/releases/tag/2.0.2",
+    "pubDate": "2026-12-18T23:50:39.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reflect the 14-day free trial period. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-live-activities/compare/2.0.1...2.0.2"
   },
   {
     "category": "release",
@@ -873,59 +873,59 @@
   },
   {
     "category": "release",
-    "title": "capacitor-llm 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.1",
-    "pubDate": "2026-12-14T17:25:23.000Z",
-    "description": "🆕 Changelog Changed Documentation : Enhanced the project README with long-tail search engine optimization (SEO) keywords specific to the Capacitor LLM plugin to improve discoverability and user onboarding. CI/CD Pipeline : Updated the automated changelog generation workflow to utilize the AI model with configured fallbacks, replacing the previously retired model to ensure continuous and reliable release documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-llm/compare/9...."
+    "title": "capacitor-llm 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-llm/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:45:04.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial duration --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-llm/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-media-saver 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.2",
-    "pubDate": "2026-12-11T12:42:07.000Z",
-    "description": "🆕 Changelog Changed Reorganized the README documentation to place the \"Related Capgo Plugins\" section above the API heading for improved navigation and visibility. Added Added links to related Capgo plugins in the README to facilitate easier discovery of complementary tools. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-saver/compare/9.0.1...9.0.2"
+    "title": "capacitor-media-saver 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-media-saver/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:56:15.000Z",
+    "description": "🆕 Changelog Changed Updated trial offer documentation to use \"14-day free trial\" wording --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-saver/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-media-session 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:52:47.000Z",
-    "description": "🆕 Changelog Changed Streamlined the release automation by adopting a centralized reusable workflow for sibling backports, improving consistency across Capgo projects. Updated the AI changelog model to a current, supported model with automatic fallbacks to ensure reliable changelog generation. Improved README navigation by placing the Related Capgo Plugins section above the API heading for better discoverability. Fixed Hardened the sibling backport process to properly isolate credentials and ..."
+    "title": "capacitor-media-session 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:38:13.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to standardize \"14-day free trial\" wording --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-mock-location-detector 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:24:54.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 14). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mock-location-detector/compare/8.0.12...9.0.0"
+    "title": "capacitor-mock-location-detector 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-mock-location-detector/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:00:07.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to consistently use \"14-day free trial\" wording, ensuring accurate and clear messaging regarding trial period duration. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mock-location-detector/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-mqtt 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:23:37.000Z",
-    "description": "🆕 Changelog Added Add method ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mqtt/compare/9.0.0...9.1.0"
+    "title": "capacitor-mqtt 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-mqtt/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:07:09.000Z",
+    "description": "🆕 Changelog Changed Updated marketing documentation to reflect \"14-day free trial\" wording for improved clarity and consistency. Internal Modernized CI/CD changelog generation pipeline by replacing the retired model with and implementing robust fallback mechanisms. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mqtt/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
-    "title": "capacitor-mute 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:52:23.000Z",
-    "description": "🆕 Changelog Added Introduce related Capgo plugins section in the README to assist with ecosystem discovery. Implement AI-powered sibling backport CI workflow to automate code synchronization from upstream repositories. Add related Capgo plugins links to the project documentation. Changed Migrate AI changelog generation model from to with additional fallback options. Reorganize README structure to place the \"Related Capgo Plugins\" section above the API heading for improved visibility. Standar..."
+    "title": "capacitor-mute 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-mute/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:18:52.000Z",
+    "description": "🆕 Changelog Changed Updated free trial messaging to reference a 14-day free trial. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mute/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-mux-player 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T13:38:47.000Z",
-    "description": "🆕 Changelog Fixed Report native player dismissal and preserve playback across device fold changes ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mux-player/compare/9.0.1...9.0.2"
+    "title": "capacitor-mux-player 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-mux-player/releases/tag/9.0.3",
+    "pubDate": "2026-12-18T23:55:20.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect \"14-day free trial\" wording for improved clarity and consistency with current service offerings. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-mux-player/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -937,35 +937,35 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-biometric 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:31:33.000Z",
-    "description": "🆕 Changelog Added Documentation : Added links to related Capgo plugins and the AI sibling backport CI process in the project README. Changed Internal Tooling : Updated the AI model used for automated changelog generation from to (with fallbacks) to align with current model availability and performance standards. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-biometric/compare/9.0.0...9.0.1"
+    "title": "capacitor-native-biometric 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-native-biometric/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:57:51.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect 14-day free trial wording for improved clarity and consistency. Fixed Resolved issues in the automated synchronization and backport workflows to ensure more reliable code integration. Improved credential handling and verification environments to enhance the security of automated authentication processes. Ensured backport pull requests remain in draft status until native CI runs are completed, preventing premature merges. Refined diff filte..."
   },
   {
     "category": "release",
-    "title": "capacitor-native-loader 9.0.3",
-    "link": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.3",
-    "guid": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.3",
-    "pubDate": "2026-12-06T15:12:40.000Z",
-    "description": "🆕 Changelog Fixed Return the native plugin version from ( 21). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-loader/compare/9.0.2...9.0.3"
+    "title": "capacitor-native-loader 9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-native-loader/releases/tag/9.0.4",
+    "pubDate": "2026-12-18T23:59:44.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to use \"14-day free trial\" wording for clearer messaging regarding trial periods. Deprecated No changes. Removed No changes. Fixed No changes. Security No changes. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-loader/compare/9.0.3...9.0.4"
   },
   {
     "category": "release",
-    "title": "capacitor-native-map 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:57:41.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 12). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-map/compare/8.1.6...9.0.0"
+    "title": "capacitor-native-map 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-native-map/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:40:40.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect 14-day free trial wording Upgraded internal AI changelog generation model to improve reliability and performance --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-map/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-native-market 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:38:34.000Z",
-    "description": "🆕 Changelog Added Introduced a centralized sibling-backport reusable workflow to streamline version synchronization across related repositories. Added links to related Capgo plugins in the documentation to improve discoverability. Implemented a new AI sibling backport Continuous Integration (CI) process to assist with automated code merging. Changed Updated the AI model used for changelog generation from to with configured fallbacks to ensure reliability. Standardized the backport process to..."
+    "title": "capacitor-native-market 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-native-market/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:52:47.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect \"14-day free trial\" wording --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-market/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -985,19 +985,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-settings 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.2",
-    "pubDate": "2026-12-13T21:41:07.000Z",
-    "description": "🆕 Changelog Added Included a new section in the README linking to related Capgo plugins for easier discovery of compatible tools. Changed Refined the README layout by placing the \"Related Capgo Plugins\" section directly above the API documentation for improved readability. Fixed Enhanced credential isolation and authentication verification to improve the security and reliability of the sibling backport workflow. Ensured code formatting is applied automatically and keeps backport pull request..."
+    "title": "capacitor-native-settings 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-native-settings/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:07:39.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to standardize the \"14-day free trial\" wording across documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-settings/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-nativegeocoder 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:00:38.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 228). Changed Update dependency to v4.6.0 ( 227). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nativegeocoder/compare/8.0.65...9.0.0"
+    "title": "capacitor-nativegeocoder 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-nativegeocoder/releases/tag/9.0.1",
+    "pubDate": "2026-12-18T19:13:20.000Z",
+    "description": "🆕 Changelog Changed Documentation : Enhanced the README with long-tail SEO keywords to improve search engine visibility and discoverability of the Capacitor Native Geocoder plugin. Internal : Updated the AI model used for automated changelog generation, replacing the retired model with and configuring fallback mechanisms for reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nativegeocoder/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1009,131 +1009,131 @@
   },
   {
     "category": "release",
-    "title": "capacitor-neon 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.1",
-    "pubDate": "2026-12-02T00:57:43.000Z",
-    "description": "🆕 Changelog Fixed Regenerate using bun 1.3.11 ( 5). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-neon/compare/9.0.0...9.0.1"
+    "title": "capacitor-neon 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-neon/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:01:59.000Z",
+    "description": "🆕 Changelog Changed Updated Documentation : Revised marketing copy to clarify the 14-day free trial offer, ensuring consistent messaging across documentation. Infrastructure Update : Upgraded the internal AI model used for changelog generation to improve reliability and maintain compatibility with current service providers. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-neon/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-network-diagnostics 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:12:42.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 14). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-network-diagnostics/compare/8.0.17...9.0.0"
+    "title": "capacitor-network-diagnostics 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-network-diagnostics/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:44:42.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reference the 14-day free trial wording for consistency across product materials. Upgraded the AI model used for automated changelog generation to (with configured fallbacks), replacing the retired model to ensure continued service availability and reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-network-diagnostics/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-nfc 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.1",
-    "pubDate": "2026-12-14T17:26:00.000Z",
-    "description": "🆕 Changelog Added Included optimized long-tail SEO content for the Capacitor NFC plugin in the project documentation to improve discoverability and search engine ranking. Changed Updated the automated changelog generation pipeline to utilize a more robust AI model configuration with fallback mechanisms, ensuring continued reliability for release notes. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nfc/compare/9.0.0...9.0.1"
+    "title": "capacitor-nfc 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-nfc/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:41:05.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to accurately reflect the 14-day free trial period. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-nfc/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-oauth 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T22:17:40.000Z",
-    "description": "🆕 Changelog Added Included a \"Related Capgo Plugins\" section in the README to provide quick links to companion plugins. Changed Reorganized the README to display the \"Related Capgo Plugins\" section above the API documentation for improved navigation. Updated the iOS Podspec and Xcode scheme names to to ensure consistency with the Capacitor SPM product name. Fixed Resolved iOS integration issues by aligning local project names with the official Capacitor SPM product name, ensuring successful ..."
+    "title": "capacitor-oauth 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-oauth/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:22:13.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify the duration of the free trial as 14 days for improved clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-oauth/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-ocr 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T02:27:04.000Z",
-    "description": "🆕 Changelog Changed Updated internal release metadata to version 9.0.1 --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ocr/compare/9.0.0...9.0.1"
+    "title": "capacitor-ocr 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-ocr/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:00:21.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial period. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ocr/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-passkey 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:13:47.000Z",
-    "description": "🆕 Changelog Added Include links to related Capgo plugins in the project documentation to assist users in discovering complementary tools. Changed Rearranged the section to appear directly above the API heading in the README for improved visibility and logical flow. Updated the internal AI model used for changelog generation from the retired to with fallbacks to ensure continued functionality. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-passkey/compare/9.0.0...9.0.1"
+    "title": "capacitor-passkey 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-passkey/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:29:08.000Z",
+    "description": "🆕 Changelog Changed Updated trial period documentation to explicitly reference the 14-day free trial duration for improved clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-passkey/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-patch v9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.0",
-    "pubDate": "2026-12-01T18:00:43.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 17). Changed Publish PR beta packages to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-patch/compare/v8.3.12...v9.0.0"
+    "title": "capacitor-patch v9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-patch/releases/tag/v9.0.1",
+    "pubDate": "2026-12-18T23:36:15.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial wording Replaced the AI model used for changelog generation with (including fallbacks) to replace the retired model --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-patch/compare/v9.0.0...v9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-pay 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T12:57:38.000Z",
-    "description": "🆕 Changelog Changed Updated the AI model used for automated changelog generation from to with fallbacks to ensure continued functionality as the previous model has been retired. Added Added links to related Capgo plugins in the README documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pay/compare/9.0.0...9.0.1"
+    "title": "capacitor-pay 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-pay/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:12:41.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify \"14-day free trial\" instead of generic trial language. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pay/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-pdf-generator 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:01:03.000Z",
-    "description": "🆕 Changelog Breaking Changes Add Capacitor 9 support ( 65). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-generator/compare/8.0.54...9.0.0"
+    "title": "capacitor-pdf-generator 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-pdf-generator/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:57:50.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the \"14-day free trial\" for improved clarity and consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-generator/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-pdf-viewer 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T13:36:43.000Z",
-    "description": "🆕 Changelog Fixed Keep PDF viewer layout accurate on foldable devices and during live resizes ( 15). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-viewer/compare/9.0.1...9.0.2"
+    "title": "capacitor-pdf-viewer 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-pdf-viewer/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:26:34.000Z",
+    "description": "🆕 Changelog Changed Documentation : Updated wording to reference the 14-day free trial. Documentation : Reorganized the README to place \"Related Capgo Plugins\" above the API heading for better visibility. Added Documentation : Added links to related Capgo plugins in the README. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pdf-viewer/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-pedometer 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:56:05.000Z",
-    "description": "🆕 Changelog Added Introduced a centralized, reusable workflow for AI-assisted sibling backports to streamline automated code synchronization. Added links to related Capgo plugins in the README for improved discoverability and integration guidance. Included a new AI model configuration for changelog generation, replacing retired models with updated alternatives and fallbacks. Changed Reorganized the README documentation to place the \"Related Capgo Plugins\" section above the API heading for be..."
+    "title": "capacitor-pedometer 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-pedometer/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:15:08.000Z",
+    "description": "🆕 Changelog Changed Updated free trial wording to reference a 14-day period for improved clarity in documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pedometer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-permissions 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:38:53.000Z",
-    "description": "🆕 Changelog Added Added links to related Capgo plugins in the README documentation. Introduced an AI-powered sibling backport CI workflow to automate code synchronization processes. Changed Updated the AI changelog generation model from the retired to with configurable fallbacks. Switched to a centralized reusable workflow for sibling backporting from . Reorganized the README structure to place the \"Related Capgo Plugins\" section above the API heading. Enhanced the sibling-backport workflow ..."
+    "title": "capacitor-permissions 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-permissions/releases/tag/9.0.2",
+    "pubDate": "2026-12-18T23:57:28.000Z",
+    "description": "🆕 Changelog Changed Updated product documentation to consistently use \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-permissions/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-persistent-account 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:45:38.000Z",
-    "description": "🆕 Changelog Added Implemented AI-driven sibling backport CI to automate and synchronize changes across related projects. Added links to related Capgo plugins in the README documentation. Changed Migrated to a centralized, reusable workflow for sibling backports to streamline release synchronization. Updated the AI model used for changelog generation from to with fallback support. Reorganized the README to place the \"Related Capgo Plugins\" section above the API heading for better visibility. ..."
+    "title": "capacitor-persistent-account 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-persistent-account/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:11:35.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reference the 14-day free trial. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-account/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-persistent-uuid 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:35:21.000Z",
-    "description": "🆕 Changelog Changed Documentation : Updated the README to place the \"Related Capgo Plugins\" section above the API heading and added links to related Capgo plugins for improved discoverability and context. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-uuid/compare/9.0.0...9.0.1"
+    "title": "capacitor-persistent-uuid 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-persistent-uuid/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:42:51.000Z",
+    "description": "🆕 Changelog Changed Updated free trial wording to specify a 14-day period, ensuring clearer communication of trial duration for new users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persistent-uuid/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-persona 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:19:21.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-persona/compare/8.2.5...9.0.0"
+    "title": "capacitor-persona 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-persona/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:35:31.000Z",
+    "description": "Changelog Changed Updated marketing copy to reflect the 14-day free trial duration. Enhanced the internal AI model pipeline for changelog generation by switching from the retired Kimi-K2 model to Qwen3.8-27B, including robust fallback mechanisms to ensure reliability. --- Full changelog: https://github.com/Cap-go/capacitor-persona/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
-    "title": "capacitor-photo-library 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:42:41.000Z",
-    "description": "🆕 Changelog Added Included links to related Capgo plugins in the project README. Implemented an automated AI-driven workflow for sibling backporting. Changed Updated the README structure to place the \"Related Capgo Plugins\" section above the API heading. Migrated the AI changelog generation model from to with fallback options. Consolidated the backport process to use a centralized reusable workflow. Enhanced the synchronization process by propagating hardened workflow configurations and test..."
+    "title": "capacitor-photo-library 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-photo-library/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:09:28.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to standardize \"14-day free trial\" wording across documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-photo-library/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
@@ -1145,83 +1145,83 @@
   },
   {
     "category": "release",
-    "title": "capacitor-pretty-toast 9.2.0",
-    "link": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.0",
-    "guid": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.0",
-    "pubDate": "2026-12-06T15:11:14.000Z",
-    "description": "🆕 Changelog Added Add method ( 54). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pretty-toast/compare/9.1.1...9.2.0"
+    "title": "capacitor-pretty-toast 9.2.2",
+    "link": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.2",
+    "guid": "https://github.com/Cap-go/capacitor-pretty-toast/releases/tag/9.2.2",
+    "pubDate": "2026-12-19T00:35:39.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reference the \"14-day free trial\" for improved clarity and consistency. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-pretty-toast/compare/9.2.1...9.2.2"
   },
   {
     "category": "release",
-    "title": "capacitor-printer 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:50:26.000Z",
-    "description": "🆕 Changelog Added Added links to related Capgo plugins in the documentation. Changed Updated the AI changelog generation model from to with fallbacks to improve reliability. Moved the \"Related Capgo Plugins\" section above the API heading in the README for better readability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-printer/compare/9.0.0...9.0.1"
+    "title": "capacitor-printer 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-printer/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:03:04.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-printer/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-privacy-screen 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.2",
-    "pubDate": "2026-12-06T15:19:48.000Z",
-    "description": "🆕 Changelog Fixed Return the native plugin version from ( 25). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-privacy-screen/compare/9.0.1...9.0.2"
+    "title": "capacitor-privacy-screen 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-privacy-screen/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:46:38.000Z",
+    "description": "🆕 Changelog Changed Documentation : Updated marketing copy to reflect the 14-day free trial period, ensuring product descriptions accurately match current offer terms. CI Pipeline : Upgraded the AI model used for automated changelog generation from the retired to , including configuration for fallback models to improve reliability and longevity of the build process. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-privacy-screen/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-proximity 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:39:46.000Z",
-    "description": "🆕 Changelog Added AI Sibling Backport CI : Implemented automated CI workflows to handle AI-assisted sibling backports, including new README links for related Capgo plugins. Backport Workflow Enhancements : Added logic to persist cursors and filter backport diffs per commit to improve accuracy. Changed AI Changelog Model : Updated the AI model used for changelog generation from the retired to with configured fallbacks. README Structure : Repositioned the \"Related Capgo Plugins\" section to app..."
+    "title": "capacitor-proximity 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-proximity/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:31:14.000Z",
+    "description": "🆕 Changelog Changed Updated documentation wording to reference the 14-day free trial period for clarity and consistency with current offer details. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-proximity/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-realtimekit 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:01:42.000Z",
-    "description": "🆕 Changelog Changed Updated internal AI changelog generation model to with fallbacks, replacing the retired model to ensure continuous changelog automation. Documentation Added links to related Capgo plugins in the README. Repositioned the \"Related Capgo Plugins\" section to appear above the \"API\" heading in the README for improved readability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-realtimekit/compare/9.0.0...9.0.1"
+    "title": "capacitor-realtimekit 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-realtimekit/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:24:53.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial offer --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-realtimekit/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-recaptcha 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:39:29.000Z",
-    "description": "🆕 Changelog Changed Improved README documentation by repositioning the Related Capgo Plugins section above the API heading for better visibility and navigation. Added Added links to related Capgo plugins in the README to help users discover complementary tools and integrations. Fixed Updated the CI changelog generation to use an actively maintained AI model, replacing the retired kimi-k2 with qwen3.8-27b and configured fallbacks to ensure reliable automated changelog generation. --- 🔗 Full ..."
+    "title": "capacitor-recaptcha 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-recaptcha/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:02:15.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference a 14-day free trial period, ensuring alignment with current product offerings. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-recaptcha/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-rich-notifications 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:58:11.000Z",
-    "description": "🆕 Changelog Added Added related Capgo plugins section to the README documentation. Integrated centralized sibling-backport reusable workflows for enhanced repository synchronization. Introduced AI-driven sibling backport CI capabilities to streamline automated updates. Changed Updated the AI model used for changelog generation from the retired to with fallback options. Reorganized README structure to place the \"Related Capgo Plugins\" section above the API heading. Hardened the sibling-backpo..."
+    "title": "capacitor-rich-notifications 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-rich-notifications/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:30:53.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reference the \"14-day free trial\" offering --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rich-notifications/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-ricoh360-camera-plugin 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.1",
-    "pubDate": "2026-12-06T13:34:01.000Z",
-    "description": "🆕 Changelog Fixed Make live preview foldable-safe and update the example app for foldable layouts ( 28). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/compare/9.0.0...9.0.1"
+    "title": "capacitor-ricoh360-camera-plugin 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:35:15.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect \"14-day free trial\" wording for clarity and accuracy. Optimized the CI pipeline's AI changelog generation by replacing the retired model with , including robust fallback mechanisms to ensure reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ricoh360-camera-plugin/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-rudderstack 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:43:36.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 17). Changed Publish PR beta releases to the npm dist-tag instead of . --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rudderstack/compare/8.1.19...9.0.0"
+    "title": "capacitor-rudderstack 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-rudderstack/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:26:22.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to clarify the 14-day free trial terms for improved user understanding. Upgraded the AI model used for changelog generation to ensure continued reliability and support. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-rudderstack/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-screen-orientation 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:34:26.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 28) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-orientation/compare/8.4.5...9.0.0"
+    "title": "capacitor-screen-orientation 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-screen-orientation/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:07:02.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the 14-day free trial wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-screen-orientation/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1233,11 +1233,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-secure-storage 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.2",
-    "pubDate": "2026-12-13T21:39:56.000Z",
-    "description": "🆕 Changelog Added Added links to related Capgo plugins in the README. Introduced an AI-driven sibling backport CI workflow to automate synchronization processes. Changed Standardized the reusable workflow to utilize the centralized repository. Propagated hardened sibling-backport workflows and tests from . Reorganized the README to place the \"Related Capgo Plugins\" section above the API heading for better visibility. Fixed Hardened Codex authentication, credential isolation, and verification..."
+    "title": "capacitor-secure-storage 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-secure-storage/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:13:11.000Z",
+    "description": "🆕 Changelog Changed Updated marketing documentation to standardize the \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-secure-storage/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
@@ -1257,19 +1257,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-sheets v9.0.3",
-    "link": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.3",
-    "guid": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.3",
-    "pubDate": "2026-12-06T13:34:46.000Z",
-    "description": "🆕 Changelog Fixed Improve foldable support by re-snapping sheets after a mid-motion fold and keeping demos out of side safe areas ( 89) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sheets/compare/v9.0.2...v9.0.3"
+    "title": "capacitor-sheets v9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-sheets/releases/tag/v9.0.4",
+    "pubDate": "2026-12-18T23:55:08.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to use consistent \"14-day free trial\" wording for clarity and accuracy. Upgraded the AI model used for automated changelog generation from the retired Kimi-K2 to Qwen3.8-27B, including configuration for fallback models to ensure reliability. Added Included links to related Capgo plugins in the project README to improve discoverability of complementary tools. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sheets/compare/v9.0.3...v9.0.4"
   },
   {
     "category": "release",
-    "title": "capacitor-sim 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:00:02.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 67) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sim/compare/8.0.56...9.0.0"
+    "title": "capacitor-sim 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-sim/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:44:44.000Z",
+    "description": "🆕 Changelog Changed Updated product documentation to reflect the \"14-day free trial\" offer wording for improved clarity and accuracy. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-sim/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1297,43 +1297,43 @@
   },
   {
     "category": "release",
-    "title": "capacitor-ssl-pinning 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.1",
-    "pubDate": "2026-12-06T15:19:24.000Z",
-    "description": "🆕 Changelog Fixed Return the native plugin version from ( 19) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ssl-pinning/compare/9.0.0...9.0.1"
+    "title": "capacitor-ssl-pinning 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-ssl-pinning/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:13:00.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to reflect the \"14-day free trial\" wording for consistency and clarity. Upgraded the AI model used for changelog generation from the retired to , with fallback mechanisms to ensure reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-ssl-pinning/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-streamcall 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.2",
-    "pubDate": "2026-12-11T13:27:20.000Z",
-    "description": "🆕 Changelog Changed Documentation : Moved the \"Related Capgo Plugins\" section above the \"API\" heading in the README for improved visibility and logical flow. Documentation : Added links to related Capgo plugins in the README to facilitate easier discovery of compatible ecosystem tools. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-streamcall/compare/9.0.1...9.0.2"
+    "title": "capacitor-streamcall 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-streamcall/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:34:09.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial duration for improved clarity. Security Updated Vite to v7.3.8 to address known security vulnerabilities. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-streamcall/compare/9.0.2...9.0.3"
   },
   {
     "category": "release",
-    "title": "capacitor-stripe-identity 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:34:31.000Z",
-    "description": "🆕 Changelog Added Add method ( 18). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-identity/compare/9.0.0...9.1.0"
+    "title": "capacitor-stripe-identity 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-stripe-identity/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:08:36.000Z",
+    "description": "🆕 Changelog Changed Updated free trial messaging to explicitly state the 14-day duration --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-identity/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-stripe-pay 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:56:01.000Z",
-    "description": "🆕 Changelog Added Add method ( 22). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-pay/compare/9.0.0...9.1.0"
+    "title": "capacitor-stripe-pay 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-stripe-pay/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:41:59.000Z",
+    "description": "🆕 Changelog Changed Updated product documentation to clarify the \"14-day free trial\" wording for improved user clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-pay/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-stripe-terminal 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:21:59.000Z",
-    "description": "🆕 Changelog Added Add method ( 18). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-terminal/compare/9.0.0...9.1.0"
+    "title": "capacitor-stripe-terminal 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-stripe-terminal/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:48:28.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to clarify the \"14-day free trial\" wording for better accuracy. Relocated the \"Related Capgo Plugins\" section in the README to appear above the API heading for improved discoverability. Added Added links to related Capgo plugins in the README to help users discover complementary tools. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-stripe-terminal/compare/9.1.0...9.1.1"
   },
   {
     "category": "release",
@@ -1345,11 +1345,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-textinteraction 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:21:55.000Z",
-    "description": "🆕 Changelog Breaking Changes Add support for Capacitor 9 ( 62). --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-textinteraction/compare/8.1.12...9.0.0"
+    "title": "capacitor-textinteraction 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-textinteraction/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:24:14.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to standardize \"14-day free trial\" wording for consistency across user-facing documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-textinteraction/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
@@ -1361,27 +1361,27 @@
   },
   {
     "category": "release",
-    "title": "capacitor-twilio-video 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.1",
-    "pubDate": "2026-12-13T21:51:22.000Z",
-    "description": "🆕 Changelog Added Introduce AI-driven sibling backport CI to automate related plugin updates and maintain synchronization with upstream repositories. Add related Capgo Plugins links to the README for easier discovery of ecosystem components. Changed Update the README structure to place the \"Related Capgo Plugins\" section above the API heading for improved visibility. Switch to a centralized, reusable sibling-backport workflow from Cap-go/.github to standardize automation across projects. Mig..."
+    "title": "capacitor-twilio-video 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-twilio-video/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:36:37.000Z",
+    "description": "🆕 Changelog Changed Updated pricing documentation to use \"14-day free trial\" wording for clearer and more consistent user communication --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-video/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-twilio-voice 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.1",
-    "pubDate": "2026-12-13T21:51:05.000Z",
-    "description": "🆕 Changelog Added Integrate related Capgo plugins documentation links into the README. Establish AI-driven sibling backport CI capabilities to streamline automated release synchronization. Changed Relocate the \"Related Capgo Plugins\" section to appear above the API heading in the README for improved visibility. Transition the AI changelog generation model from the retired to with configured fallbacks. Adopt the centralized sibling-backport reusable workflow for repository operations. Fixed E..."
+    "title": "capacitor-twilio-voice 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-twilio-voice/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:09:43.000Z",
+    "description": "🆕 Changelog Changed Updated free trial documentation wording to specify a 14-day duration, clarifying the trial period for new users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-twilio-voice/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-updater 8.54.6",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.6",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.6",
-    "pubDate": "2026-12-17T03:02:10.000Z",
-    "description": "🆕 Changelog Fixed Android : Resolved a WebView 83 crash that occurred when holding plugin traffic across direct-update page transitions, ensuring stable navigation and state retention. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/8.54.5...8.54.6"
+    "title": "capacitor-updater 8.54.7",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.7",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.7",
+    "pubDate": "2026-12-18T22:36:27.000Z",
+    "description": "🆕 Changelog Added Configure optional native features during Capacitor sync, allowing projects to enable native capabilities as part of their standard sync workflow. Changed Improve iOS test reliability by synchronizing manifest downloads, loopback server startup, version checks, shared download waiters, and deferred recovery flows, reducing flaky test outcomes. Signal iOS readiness more promptly in CI and wait directly for recovery state, shortening test feedback cycles. Isolate dropped requ..."
   },
   {
     "category": "release",
@@ -1393,19 +1393,19 @@
   },
   {
     "category": "release",
-    "title": "capacitor-uwb 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:03:52.000Z",
-    "description": "🆕 Changelog Changed Documentation : Moved the \"Related Capgo Plugins\" section above the API heading in the README to improve information hierarchy. Documentation : Added links to related Capgo plugins in the README to enhance discoverability and ecosystem integration. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uwb/compare/9.0.0...9.0.1"
+    "title": "capacitor-uwb 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-uwb/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:37:37.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference the 14-day free trial instead of the previous wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-uwb/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-verisoul 9.1.1",
-    "link": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.1",
-    "guid": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.1",
-    "pubDate": "2026-12-11T12:54:10.000Z",
-    "description": "🆕 Changelog Changed Updated the internal AI changelog generation model to ensure continuity and reliability of automated release notes. Reorganized the README documentation to improve navigation clarity. Added Included links to related Capgo plugins in the project README. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-verisoul/compare/9.1.0...9.1.1"
+    "title": "capacitor-verisoul 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-verisoul/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:21:33.000Z",
+    "description": "🆕 Changelog Changed Updated product wording to reference the \"14-day free trial\" across documentation, ensuring consistent communication of trial period details to users. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-verisoul/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
@@ -1417,51 +1417,51 @@
   },
   {
     "category": "release",
-    "title": "capacitor-video-thumbnails 9.0.1",
-    "link": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.1",
-    "guid": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.1",
-    "pubDate": "2026-12-11T13:49:56.000Z",
-    "description": "🆕 Changelog Changed Updated the AI model used for automated changelog generation, migrating from the retired model to with configured fallbacks. Reorganized the project README to place the \"Related Capgo Plugins\" section above the \"API\" heading for improved discoverability. Added Included links to related Capgo plugins in the project documentation. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-thumbnails/compare/9.0.0...9.0.1"
+    "title": "capacitor-video-thumbnails 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-video-thumbnails/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:14:33.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to consistently use \"14-day free trial\" wording for clarity. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-video-thumbnails/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-volume-buttons 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T20:13:48.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 17) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-volume-buttons/compare/8.1.8...9.0.0"
+    "title": "capacitor-volume-buttons 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-volume-buttons/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:25:37.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reference a 14-day free trial instead of previous trial duration wording Replaced the retired AI model used for automated changelog generation with , including fallback configurations to ensure reliability --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-volume-buttons/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-watch 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:08:00.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 64) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-watch/compare/8.2.4...9.0.0"
+    "title": "capacitor-watch 9.0.1",
+    "link": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.1",
+    "guid": "https://github.com/Cap-go/capacitor-watch/releases/tag/9.0.1",
+    "pubDate": "2026-12-19T00:59:24.000Z",
+    "description": "🆕 Changelog Changed Documentation : Updated marketing copy to reference a \"14-day free trial\" instead of previous wording. CI Pipeline : Updated the AI model used for generating changelogs from to with additional fallback options to ensure reliability after the retirement of the previous model. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-watch/compare/9.0.0...9.0.1"
   },
   {
     "category": "release",
-    "title": "capacitor-webview-crash 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:29:38.000Z",
-    "description": "🆕 Changelog Added Add method ( 26) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-crash/compare/9.0.0...9.1.0"
+    "title": "capacitor-webview-crash 9.1.1",
+    "link": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.1",
+    "guid": "https://github.com/Cap-go/capacitor-webview-crash/releases/tag/9.1.1",
+    "pubDate": "2026-12-19T00:36:01.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to specify \"14-day free trial\" wording for clarity and accuracy Improved documentation for AI changelog generation by updating the model configuration to use with fallbacks, replacing the retired model Added Added \"Related Capgo Plugins\" section to the README with links to relevant plugins Positioned the \"Related Capgo Plugins\" section above the API heading in the README for better visibility --- 🔗 Full Changelog : https://github.com/Cap-go/capacito..."
   },
   {
     "category": "release",
-    "title": "capacitor-webview-guardian 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T21:20:15.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 111) Changed Publish PR betas to the npm dist-tag instead of Update dependency to v1.4.5 ( 108) Update Capacitor dependencies to v8.6.2 ( 107) and v8.6.3 ( 109) Update dependency to v8.4.0 ( 110) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-guardian/compare/8.1.7...9.0.0"
+    "title": "capacitor-webview-guardian 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-webview-guardian/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:25:06.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to standardize \"14-day free trial\" wording for consistency across all user-facing materials. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-guardian/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
-    "title": "capacitor-webview-version-checker 9.1.0",
-    "link": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.0",
-    "guid": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.0",
-    "pubDate": "2026-12-06T15:21:38.000Z",
-    "description": "🆕 Changelog Added Add method ( 25) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-version-checker/compare/9.0.0...9.1.0"
+    "title": "capacitor-webview-version-checker 9.1.2",
+    "link": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.2",
+    "guid": "https://github.com/Cap-go/capacitor-webview-version-checker/releases/tag/9.1.2",
+    "pubDate": "2026-12-19T00:38:52.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to specify a \"14-day free trial\" instead of generic trial wording, providing clearer information to prospective users regarding the duration of the complimentary period. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-webview-version-checker/compare/9.1.1...9.1.2"
   },
   {
     "category": "release",
@@ -1473,11 +1473,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-widget-kit 9.0.4",
-    "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.4",
-    "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.4",
-    "pubDate": "2026-12-13T21:54:39.000Z",
-    "description": "🆕 Changelog Added Included a new \"Related Capgo Plugins\" section in the README to improve discoverability of compatible tools. Implemented an automated sibling-backport workflow to streamline code synchronization across related repositories. Changed Migrated the AI model used for automated changelog generation from to with fallback mechanisms to ensure availability. Centralized the use of the sibling-backport reusable workflow to improve maintenance consistency. Fixed Enhanced the reliabilit..."
+    "title": "capacitor-widget-kit 9.0.5",
+    "link": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.5",
+    "guid": "https://github.com/Cap-go/capacitor-widget-kit/releases/tag/9.0.5",
+    "pubDate": "2026-12-19T00:28:42.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial duration. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-widget-kit/compare/9.0.4...9.0.5"
   },
   {
     "category": "release",
@@ -1489,26 +1489,26 @@
   },
   {
     "category": "release",
-    "title": "capacitor-youtube-player 9.0.3",
-    "link": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.3",
-    "guid": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.3",
-    "pubDate": "2026-12-10T16:34:10.000Z",
-    "description": "🆕 Changelog Fixed Fix compilation of the Capacitor 9 patch and default to a non-YouTube ( 93) --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-youtube-player/compare/9.0.2...9.0.3"
+    "title": "capacitor-youtube-player 9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-youtube-player/releases/tag/9.0.4",
+    "pubDate": "2026-12-19T00:16:09.000Z",
+    "description": "🆕 Changelog Changed Updated marketing copy to reflect the 14-day free trial period. Updated the AI changelog generation model from the retired to , including configuration for fallback models. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-youtube-player/compare/9.0.3...9.0.4"
   },
   {
     "category": "release",
-    "title": "capacitor-zebra-datawedge 9.0.0",
-    "link": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
-    "guid": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.0",
-    "pubDate": "2026-12-01T19:33:38.000Z",
-    "description": "🆕 Changelog Breaking Changes Support Capacitor 9 ( 34) Changed Publish PR betas to the npm dist-tag instead of --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zebra-datawedge/compare/8.2.9...9.0.0"
+    "title": "capacitor-zebra-datawedge 9.0.2",
+    "link": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.2",
+    "guid": "https://github.com/Cap-go/capacitor-zebra-datawedge/releases/tag/9.0.2",
+    "pubDate": "2026-12-19T00:40:43.000Z",
+    "description": "🆕 Changelog Added Added links to related Capgo plugins in the README to improve discoverability of ecosystem integrations. Changed Updated documentation to use \"14-day free trial\" wording for consistency with current product offerings. Repositioned the \"Related Capgo Plugins\" section in the README to appear above the API heading for better user flow. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zebra-datawedge/compare/9.0.1...9.0.2"
   },
   {
     "category": "release",
-    "title": "capacitor-zip 9.0.2",
-    "link": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.2",
-    "guid": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.2",
-    "pubDate": "2026-12-11T13:05:47.000Z",
-    "description": "🆕 Changelog Changed Replaced the AI model used for automated changelog generation from to with fallback configurations, improving the reliability and accuracy of release notes generation. Documentation Updated the README to include a \"Related Capgo Plugins\" section with relevant links, positioned directly above the API heading for improved discoverability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zip/compare/9.0.1...9.0.2"
+    "title": "capacitor-zip 9.0.3",
+    "link": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.3",
+    "guid": "https://github.com/Cap-go/capacitor-zip/releases/tag/9.0.3",
+    "pubDate": "2026-12-19T00:36:25.000Z",
+    "description": "🆕 Changelog Changed Updated documentation to use \"14-day free trial\" wording. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-zip/compare/9.0.2...9.0.3"
   }
 ]
