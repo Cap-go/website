@@ -65,9 +65,55 @@ function clauseDenialPatternNegatesMatch(
 
 const CHINESE_GUARANTEE_DENIAL_SUFFIXES = [/退款保[证證]$/, /满意保[证證]$/, /滿意保[证證]$/, /无理由退款$/] as const
 
+function chineseInterveningAffirmativeLookaheadToken(token: string): string {
+  if (token.length <= 1) return token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return [...token].map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')
+}
+
 /** Affirmative connectors or verbs that must not appear inside zh denial intervening gaps. */
-const CHINESE_DENIAL_INTERVENING_AFFIRMATIVE =
-  '(?!但是|但|却|卻|不过|不過|然而|而是|而|仍然|仍|还是|還是|却有|卻有|还有|還有|也有|且有|提供|享有|附带|附帶|包含|含有|带有|帶有|给予|給予|赠送|贈送|拥有|擁有|具有|、|，|。|；|：)'
+const CHINESE_DENIAL_INTERVENING_AFFIRMATIVE = `(?!${[
+  '但是',
+  '但',
+  '却',
+  '卻',
+  '不过',
+  '不過',
+  '然而',
+  '而是',
+  '而',
+  '仍然',
+  '仍',
+  '还是',
+  '還是',
+  '却有',
+  '卻有',
+  '还有',
+  '還有',
+  '也有',
+  '且有',
+  '提供',
+  '享有',
+  '附带',
+  '附帶',
+  '包含',
+  '含有',
+  '带有',
+  '帶有',
+  '给予',
+  '給予',
+  '赠送',
+  '贈送',
+  '拥有',
+  '擁有',
+  '具有',
+  '、',
+  '，',
+  '。',
+  '；',
+  '：',
+]
+  .map(chineseInterveningAffirmativeLookaheadToken)
+  .join('|')})`
 
 function chineseDenialInterveningGap(stopClass: string): string {
   return `(?:${CHINESE_DENIAL_INTERVENING_AFFIRMATIVE}[^${stopClass}\n]){0,6}`

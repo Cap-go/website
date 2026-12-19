@@ -75,6 +75,7 @@ const marketingCases: readonly LocaleCase[] = [
   ['我们不提供支持却有满意保证。', 'zh', true],
   ['我们不提供支持却有滿意保證。', 'zh', true],
   ['我们不提供支持且有退款保证。', 'zh', true],
+  ['我们不提供支持且\n有退款保证。', 'zh', true],
   ['Garansi\u00a0uang kembali selama 14 hari.', 'id', true],
   ['Garansi\nuang kembali selama 14 hari.', 'id', true],
   ['Sin reembolso garantizado. Reembolso garantizado en 14 días.', 'es', true],
