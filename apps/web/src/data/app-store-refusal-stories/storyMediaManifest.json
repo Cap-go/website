@@ -537,5 +537,13 @@
   "developer-account-approval-took-three-months-then-app-review-took-two-days": null,
   "slow-motion-video-app-rejected-guideline-5-fraudulent-or-reckless-approved-after-clarification-no-changes": null,
   "four-rejections-2-1-b-3-1-2-c-5-1-1-iv-5-1-2-most-fixed-without-new-build": null,
-  "individual-to-llc-account-conversion-agreements-stuck-pending-new-legal-entity-testflight-blocked": null
+  "individual-to-llc-account-conversion-agreements-stuck-pending-new-legal-entity-testflight-blocked": null,
+  "first-game-rejected-under-4-3-as-pizza-shop-clone-approved-after-retheming-to-farming-game": null,
+  "first-app-stuck-nearly-three-months-two-22-day-review-waits-while-live-on-other-stores": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-stuck-nearly-three-months-two-22-day-review-waits-while-live-on-other-stores.webp",
+    "alt": "App Store Connect App Review submissions table showing version 1.0.2 submitted on November 24 still in Waiting for Review status, with the app icon, app name, and submitting team name hidden",
+    "width": 1198,
+    "height": 319
+  },
+  "three-consecutive-rejections-for-5-6-1-age-gate-5-1-2-i-consent-order-and-2-5-4-background-mode": null
 }
