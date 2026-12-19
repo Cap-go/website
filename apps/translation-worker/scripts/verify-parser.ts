@@ -3,6 +3,7 @@ import messages from '../../shared/copy/messages'
 import { isGonePath } from '../../shared/gonePaths.ts'
 import { translationReadinessManifestKey } from '../../shared/translationReadiness'
 import worker, { __translationWorkerTest, TranslationCoordinator } from '../src/index'
+import { translationStyleGuide } from '../src/style-guides'
 
 function assert(condition: unknown, message: string): void {
   if (!condition) throw new Error(message)
@@ -182,7 +183,43 @@ assert(
 )
 const emptySuffixContext = __translationWorkerTest.resolveTranslationContexts(['1 build hour'])[0]
 assert(typeof emptySuffixContext === 'string' && emptySuffixContext.includes('native_build_builder_build_hour'), 'Empty placeholder suffix did not resolve build-hour context')
-assert(__translationWorkerTest.TRANSLATION_CACHE_VERSION.includes('deepseek-style-guides-v1'), 'Cache version was not bumped for the DeepSeek model and style guides')
+assert(
+  __translationWorkerTest.TRANSLATION_MEMORY_VERSION === '2026-10-25-style-guides-v4',
+  'Pricing refund refresh must not bump translation memory site-wide',
+)
+assert(__translationWorkerTest.TRANSLATION_RENDER_VERSION?.includes('pricing-refund-copy-v1'), 'Render version was not bumped for pricing refund copy refresh')
+const refundStyleGuide = translationStyleGuide('Indonesian')
+assert(refundStyleGuide.includes('case-by-case'), 'Generic style guide must match /return/ refund discretion')
+assert(refundStyleGuide.includes('at least 14 full days'), 'Generic style guide must match /return/ trial wording')
+assert(refundStyleGuide.includes('Garansi uang kembali'), 'Generic style guide must ban Indonesian money-back marketing phrase')
+assert(
+  !__translationWorkerTest.isUsableTranslatedSegment(
+    '14-day free trial ($0 today)',
+    'Uji coba gratis 14 hari dengan Garansi uang kembali',
+    'id',
+  ),
+  'Cached refund-guarantee marketing segments must not be reused',
+)
+assert(
+  __translationWorkerTest.isUsableTranslatedSegment(
+    'Paid subscription fees are non-refundable except where required by law.',
+    'No se garantiza la devolución del dinero.',
+    'es',
+  ),
+  'Policy segments must not be rejected for refund wording when the English source is not trial marketing',
+)
+assert(
+  __translationWorkerTest.isUsableTranslatedSegment('Guaranteed Response', 'Antwort garantiert', 'de'),
+  'Non-refund guarantee copy must stay usable',
+)
+assert(
+  !__translationWorkerTest.isUsableTranslatedSegment(
+    'Deploy Capgo in minutes',
+    'Prueba gratis de 14 días con garantía de devolución',
+    'es',
+  ),
+  'Forbidden guarantee copy must not be reused from memory when English source is outside the trial heuristic',
+)
 
 const keyedSchema = __translationWorkerTest.translationBatchJsonSchema(2) as { properties: { translations: { required: string[] } } }
 assert(keyedSchema.properties.translations.required.join(',') === 't0,t1', 'Batch schema did not require one translation per item id')
@@ -615,7 +652,10 @@ assert(response.ok, 'Coordinator rejected initial queue job')
 assert((await response.json()).queued === true, 'Coordinator did not enqueue the initial job')
 response = await coordinator.fetch(coordinatorRequest(queueJob))
 assert(response.ok, 'Coordinator rejected duplicate queue job')
-assert((await response.json()).queued === false, 'Coordinator enqueued a duplicate job for the same page')
+{
+  const body = (await response.json()) as { queued?: boolean; alreadyPending?: boolean }
+  assert(body.queued === false && body.alreadyPending === true, 'Coordinator did not mark hashless duplicate miss as already pending')
+}
 assert(queued.length === 1, 'Coordinator sent duplicate normal queue messages')
 
 response = await coordinator.fetch(coordinatorRequest({ ...queueJob, priority: true }))
@@ -628,6 +668,14 @@ response = await coordinator.fetch(coordinatorRequest({ ...queueJob, priority: t
 assert(response.ok, 'Coordinator rejected source-specific refresh')
 assert((await response.json()).queued === true, 'Coordinator dropped a source-specific refresh behind an older pending job')
 assert(priorityQueued.length === 2, 'Coordinator did not queue the source-specific refresh')
+
+response = await coordinator.fetch(coordinatorRequest({ ...queueJob, priority: true, sourceHash }))
+assert(response.ok, 'Coordinator rejected duplicate source-specific refresh while pending')
+{
+  const body = (await response.json()) as { queued?: boolean; alreadyPending?: boolean }
+  assert(body.queued === false && body.alreadyPending === true, 'Coordinator did not mark same-hash refresh as already pending')
+}
+assert(priorityQueued.length === 2, 'Already-pending source hash must not enqueue another queue message')
 
 response = await coordinator.fetch(coordinatorRequest(queueJob, '/complete'))
 assert(response.ok, 'Coordinator rejected completion for older pending job')
@@ -2132,6 +2180,7 @@ console.log('Sitemap gate checks passed')
 {
   const budgetStorage = new Map<string, unknown>()
   const deferredQueues: unknown[] = []
+  const deferredQueueSends: Array<{ message: unknown; delaySeconds?: number }> = []
   const budgetCoordinator = new TranslationCoordinator(
     {
       storage: {
@@ -2144,7 +2193,8 @@ console.log('Sitemap gate checks passed')
     },
     {
       TRANSLATION_QUEUE: {
-        send: async (message: unknown) => {
+        send: async (message: unknown, options?: { delaySeconds?: number }) => {
+          deferredQueueSends.push({ message, delaySeconds: options?.delaySeconds })
           deferredQueues.push(message)
         },
       },
@@ -2202,13 +2252,45 @@ console.log('Sitemap gate checks passed')
     }),
   )
   assert((await deferRes.json()).cleared === true, 'Coordinator /defer did not clear active lease')
+  const deferredClaimRes = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/claim', { method: 'POST', body: JSON.stringify(claimedJob) }),
+  )
+  const deferredClaim = (await deferredClaimRes.json()) as { claimed?: boolean; deferredUntil?: number }
+  assert(deferredClaim.claimed === false && deferredClaim.deferredUntil === deferUntil, 'Deferred claim did not surface deferredUntil')
+  const sixHoursFromNow = Date.now() + 6 * 60 * 60 * 1000
+  assert(
+    __translationWorkerTest.translationDeferRetryDelaySeconds(sixHoursFromNow) > 3600,
+    'Budget defer retry must not be capped at one hour when reset is later',
+  )
+  assert(
+    __translationWorkerTest.translationDeferRetryDelaySeconds(sixHoursFromNow) <= __translationWorkerTest.TRANSLATION_QUEUE_MAX_RETRY_DELAY_SECONDS,
+    'Budget defer retry exceeded queue max delay',
+  )
+  assert(__translationWorkerTest.translationQueueCanMessageRetry({ attempts: 1, retry: () => {} }), 'First delivery should allow queue retry')
+  assert(
+    !__translationWorkerTest.translationQueueCanMessageRetry({ attempts: __translationWorkerTest.TRANSLATION_QUEUE_MAX_DELIVERIES, retry: () => {} }),
+    'Exhausted queue deliveries must redispatch instead of message.retry',
+  )
+  const beforeReschedule = deferredQueues.length
+  const rescheduleRes = await budgetCoordinator.fetch(
+    new Request('https://translation-coordinator/reschedule', { method: 'POST', body: JSON.stringify(claimedJob) }),
+  )
+  assert((await rescheduleRes.json()).queued === true, 'Coordinator /reschedule failed to enqueue continuation')
+  assert(deferredQueues.length === beforeReschedule + 1, 'Reschedule did not send a fresh queue message')
+  {
+    const lastSend = deferredQueueSends[deferredQueueSends.length - 1]
+    assert(lastSend?.delaySeconds !== undefined && lastSend.delaySeconds > 60, 'Reschedule must delay queue delivery until deferUntil')
+  }
   const blockedPriority = await budgetCoordinator.fetch(
     new Request('https://translation-coordinator/enqueue', {
       method: 'POST',
       body: JSON.stringify({ ...deferJob, priority: true, sourceHash: '2'.repeat(64) }),
     }),
   )
-  assert((await blockedPriority.json()).queued === false, 'Deferred job was re-enqueued before deferUntil')
+  {
+    const body = (await blockedPriority.json()) as { queued?: boolean; coordinatorDeferred?: boolean }
+    assert(body.queued === false && body.coordinatorDeferred === true, 'Deferred job was re-enqueued before deferUntil')
+  }
   try {
     Date.now = () => deferUntil + 1000
     const afterReset = await budgetCoordinator.fetch(new Request('https://translation-coordinator/enqueue', { method: 'POST', body: JSON.stringify(deferJob) }))
@@ -2356,7 +2438,7 @@ console.log('Sitemap gate checks passed')
     const sourceCheckEntry = edgeStore.get(__translationWorkerTest.sourceCheckKeyFor(new URL(job.url), 'fr').url)
     assert(sourceCheckEntry?.headers.get('Cache-Control') === 'public, max-age=7200', 'Source freshness check marker must use 2-hour TTL (max-age=7200)')
 
-    // Daily AI budget circuit breaker in queue: when tripped, ACK without retrying and keep serving existing page!
+    // Daily AI budget circuit breaker in queue: when tripped, defer coordinator and retry the message after reset.
     let retriedOnBudget = false
     const budgetEnv = {
       ...testEnv,
@@ -2383,6 +2465,16 @@ console.log('Sitemap gate checks passed')
     __translationWorkerTest.clearIsolateTranslationMemory()
     await __translationWorkerTest.translateBatchWithMemory(limitedEnv as any, 'fr', ['Unique budget seed one'])
     assert(exhaustedCalls === 1, 'First call within budget did not execute')
+    const budgetResetAt = Date.now() + 3_600_000
+    await __translationWorkerTest.rememberDailyAiBudgetExhausted(limitedEnv as any, {
+      allowed: false,
+      day: new Date().toISOString().slice(0, 10),
+      calls: 1,
+      callLimit: 1,
+      tokens: 0,
+      tokenLimit: 4_000_000,
+      resetAt: budgetResetAt,
+    })
     currentHtml = makeHtml('Brand new budget blocked heading', 'Brand new budget blocked footer', 'ccc333')
     await worker.queue(
       {
@@ -2398,7 +2490,7 @@ console.log('Sitemap gate checks passed')
       limitedEnv as any,
     )
     assert(exhaustedCalls === 1, 'Queue job called Workers AI after daily budget was exhausted')
-    assert(!retriedOnBudget, 'Budget-exceeded queue job retried in a loop instead of deferring')
+    assert(retriedOnBudget, 'Budget-exceeded queue job must retry after deferral instead of being dropped')
     // Existing translated page from deploy-2 is still served cleanly (fail open).
     const failOpenTasks: Promise<unknown>[] = []
     const failOpenResponse = await worker.fetch(new Request('https://capgo.app/fr/cost-opt/'), budgetEnv as any, {

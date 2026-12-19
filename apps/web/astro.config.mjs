@@ -6,7 +6,7 @@ import config from '../../configs.json'
 import { buildSharedAstroBaseConfig, buildSharedIntegrations, buildSharedViteConfig } from '../shared/astro-config.mjs'
 import { buildPluginIcons, getBuildConcurrency, getPageLastModDates, normalizeDirectoryPath } from '../shared/astro-utils.mjs'
 import optimizeHtml from './integrations/optimizeHtml.mjs'
-import { defaultLocale } from './src/services/locale'
+import { defaultLocale, locales } from './src/services/locale'
 
 const CPU_COUNT = getBuildConcurrency()
 const SRC_DIR = `${normalizeDirectoryPath(fileURLToPath(new URL('./src/', import.meta.url)))}/`
@@ -25,6 +25,7 @@ export default defineConfig({
   ...buildSharedAstroBaseConfig({
     siteDomain: SITE_DOMAIN,
     defaultLocale,
+    locales,
     cpuCount: CPU_COUNT,
     // Minified HTML is ~6% smaller over the wire; the web build stays fast enough to afford it.
     compressHTML: true,

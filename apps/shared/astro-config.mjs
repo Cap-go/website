@@ -22,7 +22,7 @@ function withSitemapLastMod(item, pageLastModDates) {
   return item
 }
 
-export function buildSharedAstroBaseConfig({ siteDomain, defaultLocale, cpuCount, build = {}, compressHTML = false }) {
+export function buildSharedAstroBaseConfig({ siteDomain, defaultLocale, locales = [defaultLocale], cpuCount, build = {}, compressHTML = false }) {
   const { output = 'server', ...buildOptions } = build
   const baseConfig = {
     trailingSlash: 'always',
@@ -30,7 +30,7 @@ export function buildSharedAstroBaseConfig({ siteDomain, defaultLocale, cpuCount
     output,
     compressHTML,
     i18n: {
-      locales: [defaultLocale],
+      locales,
       defaultLocale,
       routing: {
         redirectToDefaultLocale: false,

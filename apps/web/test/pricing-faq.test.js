@@ -1,6 +1,33 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
+import {
+  FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE,
+  FORBIDDEN_REFUND_GUARANTEE_EN,
+  translatedTextAdvertisesRefundGuaranteeMarketing,
+} from './forbidden-refund-guarantee-patterns.js'
+
+function englishMessageCatalogValue(messages, key) {
+  const anchor = messages.indexOf(`${key}:`)
+  expect(anchor, key).toBeGreaterThanOrEqual(0)
+  const after = messages.slice(anchor + key.length + 1).trimStart()
+  const quote = after[0]
+  expect(quote === "'" || quote === '"', key).toBe(true)
+  let i = 1
+  let value = ''
+  while (i < after.length) {
+    const char = after[i]
+    if (char === '\\') {
+      value += after[i + 1]
+      i += 2
+      continue
+    }
+    if (char === quote) return value
+    value += char
+    i += 1
+  }
+  expect(false, `${key} message value not terminated`).toBe(true)
+}
 
 const testUrls = {
   docsMauUrl: 'https://capgo.app/docs/faq/#what-counts-as-a-mau-for-capgo',
@@ -69,6 +96,41 @@ test('pricing FAQ covers pause/downgrade, switch to annual, and Appflow CLI migr
   expect(migrateAppflow?.answer).toContain('npx @capgo/cli migrate appflow')
   expect(migrateAppflow?.answer).toContain('CapacitorUpdater')
   expect(migrateAppflow?.answer).not.toContain('`')
+})
+
+const DIRECT_OFFER_MESSAGE_KEYS = {
+  pricing: [
+    'plans_that_scale_with_your_business_direct',
+    'pricing_auto_billing_trial_card',
+    'pricing_explainer_trial_direct',
+    'free_trial_explanation_direct',
+    'pricing_faq_trial_support_subtitle_direct',
+    'compare_cta_subtitle_direct',
+  ],
+  nativeBuild: [
+    'native_build_v2_comp_try_l_direct',
+    'native_build_v2_comp_try_capgo_hook_direct',
+    'native_build_builder_pricing_text_direct',
+    'direct_offer_guarantee',
+    'direct_offer_guarantee_note',
+  ],
+}
+
+test('forbidden refund-guarantee patterns cover every supported translation locale', () => {
+  expect(Object.keys(FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE).sort()).toEqual(['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'])
+  for (const [locale, pattern] of Object.entries(FORBIDDEN_REFUND_GUARANTEE_BY_LOCALE)) {
+    expect(pattern.source.length, locale).toBeGreaterThan(0)
+  }
+})
+
+test('pricing and native-build direct-offer message keys never advertise a money-back guarantee', () => {
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  for (const keys of Object.values(DIRECT_OFFER_MESSAGE_KEYS)) {
+    for (const key of keys) {
+      const value = englishMessageCatalogValue(messages, key)
+      expect(translatedTextAdvertisesRefundGuaranteeMarketing(value, 'en'), key).toBe(false)
+    }
+  }
 })
 
 test('pricing copy never advertises a money-back guarantee and aligns support, SLA, and custom payment across plans', () => {
