@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="macOS clipboard app rejected four times for iCloud subtitle Downloads folder and missing Accessibility prompt">
+  <title>macOS clipboard app rejected four times for iCloud subtitle Downloads folder and missing Accessibility prompt</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="16" y="28" width="128" height="96" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <circle cx="28" cy="40" r="4" fill="#EF4444"/>
+  <circle cx="40" cy="40" r="4" fill="#FBBF24"/>
+  <circle cx="52" cy="40" r="4" fill="#A3E635"/>
+  <text x="68" y="44" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Clipboard</text>
+  <rect x="24" y="52" width="112" height="10" rx="3" fill="#1F2937"/>
+  <rect x="24" y="68" width="88" height="8" rx="3" fill="#1F2937" opacity="0.6"/>
+  <rect x="24" y="82" width="96" height="8" rx="3" fill="#1F2937" opacity="0.4"/>
+  <rect x="24" y="100" width="72" height="14" rx="6" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="30" y="110" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">iCloud sync</text>
+  <line x1="68" y1="102" x2="90" y2="112" stroke="#EF4444" stroke-width="1.5"/>
+  <line x1="90" y1="102" x2="68" y2="112" stroke="#EF4444" stroke-width="1.5"/>
+  <rect x="152" y="32" width="72" height="52" rx="8" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="162" y="50" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">subtitle</text>
+  <text x="160" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">trademark</text>
+  <rect x="152" y="92" width="72" height="40" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <path d="M168 108 H200 V120 H168 Z" fill="none" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="162" y="124" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="4.5">Downloads</text>
+  <rect x="232" y="32" width="72" height="100" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="242" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="600">4x</text>
+  <text x="242" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">rejected</text>
+  <text x="242" y="84" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">~2 weeks</text>
+  <circle cx="268" cy="108" r="14" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="254" y="112" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4">A11y</text>
+  <text x="242" y="124" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4">no prompt</text>
+  <rect x="16" y="136" width="144" height="48" rx="8" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="26" y="156" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">fresh install test</text>
+  <rect x="26" y="164" width="56" height="12" rx="4" fill="#1F2937"/>
+  <text x="32" y="173" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">missing</text>
+  <rect x="168" y="136" width="136" height="48" rx="8" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <path d="M188 158 L198 168 L220 148" fill="none" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="228" y="164" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">live</text>
+  <text x="176" y="178" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">Mac App Store</text>
+</svg>
