@@ -62,6 +62,7 @@ const appleRejectionStoryBatchDefinitions = [
   { id: 'batch-52', label: 'Batch 52', publishedOn: '2026-12-17' },
   { id: 'batch-53', label: 'Batch 53', publishedOn: '2026-12-18' },
   { id: 'batch-54', label: 'Batch 54', publishedOn: '2026-12-19' },
+  { id: 'batch-55', label: 'Batch 55', publishedOn: '2026-12-20' },
 ] as const
 
 export const appleRejectionStoryBatches = appleRejectionStoryBatchDefinitions.map((batch) => ({
