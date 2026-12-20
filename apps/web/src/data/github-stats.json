@@ -1,11 +1,11 @@
 {
   "repositoryCount": 155,
   "contributorCount": 623,
-  "versionCount": 17863,
-  "releaseCount": 9187,
+  "versionCount": 17868,
+  "releaseCount": 9192,
   "closedIssueCount": 1846,
-  "mergedPullRequestCount": 11418,
-  "resolvedItemCount": 13264,
+  "mergedPullRequestCount": 11425,
+  "resolvedItemCount": 13271,
   "totalStars": 3274,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -138,19 +138,19 @@
       "url": "https://github.com/Cap-go/capacitor-updater",
       "stars": 894,
       "contributors": 55,
-      "versionTags": 834,
-      "releases": 277,
+      "versionTags": 835,
+      "releases": 278,
       "closedIssues": 277,
-      "mergedPullRequests": 607
+      "mergedPullRequests": 610
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6319,
-      "releases": 2056,
+      "versionTags": 6323,
+      "releases": 2060,
       "closedIssues": 424,
-      "mergedPullRequests": 3352
+      "mergedPullRequests": 3356
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",

@@ -1,6 +1,38 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-32.1.1",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.1",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.1",
+    "pubDate": "2026-12-20T02:51:26.000Z",
+    "description": "🆕 Changelog Fixed Improved Onboarding Error Recovery : Enhanced the onboarding flow to better assist users when invalid branch names or app IDs are detected, providing clearer guidance for correction. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.1.0...capgo-32.1.1"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.1.0",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.0",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.0",
+    "pubDate": "2026-12-20T02:39:08.000Z",
+    "description": "🆕 Changelog Added Introduced a \"Clear all\" option in the console notifications menu, allowing users to quickly dismiss all active notifications at once. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.12...capgo-32.1.0"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.12",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.12",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.12",
+    "pubDate": "2026-12-19T08:20:01.000Z",
+    "description": "🆕 Changelog Fixed Authentication : Reordered the 2FA authentication flow for organizations with 2FA enforcement. Users are now prompted to complete two-factor authentication before updating their password. This ensures that the identity is fully verified prior to sensitive credential changes, improving security and preventing potential lockout scenarios. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.11...capgo-32.0.12"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.0.11",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.11",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.11",
+    "pubDate": "2026-12-19T05:53:51.000Z",
+    "description": "🆕 Changelog Fixed Bento : Prevented Bento fields from being cleared when an empty string is assigned, ensuring data integrity for form inputs. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.10...capgo-32.0.11"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-32.0.10",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.10",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.10",
@@ -286,38 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.29",
     "pubDate": "2026-12-16T23:59:24.000Z",
     "description": "🆕 Changelog Performance Optimized API key search and rendering : Improved performance when displaying and searching API key bindings in the console by adding database indexing, resulting in faster load times for large numbers of keys. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.5...capgo-31.1.29"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.28",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.28",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.28",
-    "pubDate": "2026-12-16T23:51:58.000Z",
-    "description": "🆕 Changelog Removed Removed the field from the API catalog and related skill definitions to clean up the documentation and schema. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.27...capgo-31.1.28"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.27",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.27",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.27",
-    "pubDate": "2026-12-16T23:16:09.000Z",
-    "description": "🆕 Changelog Changed Optimized manifest viewer performance : Avoided tracking individual files within the manifest, significantly reducing resource consumption and improving the speed of large manifest views. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.26...capgo-31.1.27"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.26",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.26",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.26",
-    "pubDate": "2026-12-16T22:57:27.000Z",
-    "description": "🆕 Changelog Changed Optimized console output by reusing formatters, reducing overhead during logging operations Improved chart rendering performance by preventing unnecessary registration of theme listeners when hovering over charts --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.1.25...capgo-31.1.26"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.1.25",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.25",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.1.25",
-    "pubDate": "2026-12-16T22:33:24.000Z",
-    "description": "🆕 Changelog Changed Optimized table rendering performance during search interactions by preventing unnecessary row re-renders on each keystroke. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.129.4...capgo-31.1.25"
   },
   {
     "category": "release",
@@ -1377,11 +1377,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-updater 8.54.7",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.7",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.7",
-    "pubDate": "2026-12-18T22:36:27.000Z",
-    "description": "🆕 Changelog Added Configure optional native features during Capacitor sync, allowing projects to enable native capabilities as part of their standard sync workflow. Changed Improve iOS test reliability by synchronizing manifest downloads, loopback server startup, version checks, shared download waiters, and deferred recovery flows, reducing flaky test outcomes. Signal iOS readiness more promptly in CI and wait directly for recovery state, shortening test feedback cycles. Isolate dropped requ..."
+    "title": "capacitor-updater 9.1.5",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.5",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.5",
+    "pubDate": "2026-12-20T01:51:38.000Z",
+    "description": "🆕 Changelog Added Extended core contract test cases to improve coverage and reliability of the main application logic. Changed Reduced iOS Maestro cold startup time and optimized the launch process to execute XCTest once, improving CI performance for iOS builds. Updated CI workflow to queue v9 backport conflicts as non-blocking drafts and removed Codex integration from this specific process. Fixed Corrected the default configuration for containerized applications using , ensuring is now disa..."
   },
   {
     "category": "release",
