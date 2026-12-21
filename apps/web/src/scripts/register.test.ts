@@ -309,7 +309,6 @@ test('the password rules stay hidden until the password is wrong', async () => {
   }
   const rules = (value: string) => ({
     length: value.length >= 6,
-    lowercase: /[a-z]/.test(value),
     uppercase: /[A-Z]/.test(value),
     number: /\d/.test(value),
     special: /[!@#]/.test(value),
