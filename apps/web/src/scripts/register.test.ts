@@ -542,3 +542,35 @@ test('an API without the tracked flag still gets the browser event even when the
   expect(signupRequests[0].datafast_visitor_id).toBe('a3ab2331-989f-4cfa-91c6-2461c9e3c6bd')
   expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
 })
+
+test('re-submitting the same weak password flags the missing rules and reports it once', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const captures: string[] = []
+  const classes = new Map<string, boolean>()
+  const rule = { dataset: { passwordRule: 'special' }, classList: { toggle: (name: string, on: boolean) => classes.set(name, on) } }
+  const password = { value: 'Abcdef1', addEventListener() {}, setAttribute() {}, removeAttribute() {}, focus() {} }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+    email: { value: 'signup@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
+    password,
+    'password-requirements': { hidden: true },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [rule], querySelector: () => null },
+    getPasswordRuleStatus: (value: string) => ({ special: /[!@#]/.test(value) }),
+    getPasswordRequirementErrors: (value: string) => (/[!@#]/.test(value) ? [] : ['one special character']),
+    formatPasswordRequirementErrors: () => '',
+    window: { location: { search: '' }, posthog: { capture: (_event: string, props?: { code: string }) => props && captures.push(props.code) } },
+    navigator: {},
+    URLSearchParams,
+  })
+  await handler({ preventDefault() {} })
+  await handler({ preventDefault() {} })
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password')).toEqual(['weak_password'])
+  expect(classes.get('is-missing')).toBe(true)
+  password.value = 'Abcdef2'
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password').length).toBe(2)
+})
