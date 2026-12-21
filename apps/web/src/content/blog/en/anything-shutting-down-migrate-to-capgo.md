@@ -83,7 +83,7 @@ Open `package.json` to see which framework your web app uses. You need it for th
 
 ## Step 3: Host the web app and the backend on Cloudflare
 
-1. Create a Worker connected to your repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
+1. Create a Worker connected to your repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Set the production branch in **Settings > Builds** (often `main`). Every push to that branch deploys.
 2. Serve the front end as [static assets](https://developers.cloudflare.com/workers/static-assets/). If the web app is Next.js, follow Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Move backend functions (sign-up emails, integrations, AI calls) into Worker routes. Add the secrets from your export in the dashboard or with [Wrangler secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. Use your first export to upload assets to storage you control and update URLs in the app while you stand up the Worker (an empty or schema-only database is fine for smoke tests). Files users add on Anything after that export appear only in a later export.
@@ -98,7 +98,7 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with N
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
-3. Under that app's **Builds > Credentials**, save the GitHub repository, the branch Capgo should sync (use this exact name as `<deployment-branch>` everywhere in this guide), and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
+3. Under that app's **Builds > Credentials**, save the GitHub repository and the branch Capgo should sync. Use the same branch as the Workers Builds production branch from Step 3 (this exact name is `<deployment-branch>` everywhere in this guide). If Capgo sync uses a different branch, merge its commits into the production branch so Cloudflare deploys them. Add a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
 5. Replace `https://api.yourapp.com` in the prompt with your deployed API URL before you send it. Then ask:
 
@@ -114,7 +114,7 @@ commit ios/ and android/ with the other changes. Ensure package-lock.json is com
 and commit the lockfile if the export did not include one), then push the changes to GitHub.
 ```
 
-The terminal deletes its files when the session ends, so the assistant pushes to GitHub before it stops. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
+The terminal deletes its files when the session ends, so the assistant pushes to GitHub on `<deployment-branch>` before it stops. Cloudflare Workers Builds deploys only the production branch from Step 3. Keep Capgo sync on that branch, or merge `<deployment-branch>` into it after each assistant push, so the web app updates. Long installs can pass the 120 second limit for one command, so it splits `npm install` and `npm run build`.
 
 Keep the Cloudflare deployment on its current build. If the app has server routes, the separate static build is for the Capacitor app only: use it wherever this guide says `npm run build` for the mobile app.
 

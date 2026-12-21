@@ -74,7 +74,7 @@ Rocket's export includes environment templates with placeholder values (`.env` f
 
 ## Step 3: Host the web app and API on Cloudflare
 
-1. Create a Worker connected to the repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), so every push deploys.
+1. Create a Worker connected to the repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Set the production branch in **Settings > Builds** (often `main`). Every push to that branch deploys.
 2. Deploy the Next.js app with Cloudflare's [Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/).
 3. Add the real keys you collected in Step 1 as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/), using the variable names from your environment template. The template values are placeholders. Worker secrets are only available to the running Worker, not during the build. If the build reads public values such as `NEXT_PUBLIC_*`, also add them under **Settings > Build > Build variables and secrets** ([Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)).
 4. If the app uses an external database, it keeps running where it is: point the Worker at it with the same keys. To bring Postgres closer to Cloudflare, use [Hyperdrive](https://developers.cloudflare.com/hyperdrive/).
@@ -89,7 +89,7 @@ The [Capgo cloud terminal](/docs/ai/cloud-terminal/) is a Linux workspace with N
 
 1. [Create a Capgo account](https://capgo.app/register/). The free trial includes 60 cloud terminal minutes.
 2. In the Capgo console, create an app for your bundle ID (for example `com.yourcompany.yourapp`).
-3. Under that app's **Builds > Credentials**, save the GitHub repository, the branch Capgo should sync (use this exact name as `<deployment-branch>` everywhere in this guide), and a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
+3. Under that app's **Builds > Credentials**, save the GitHub repository and the branch Capgo should sync. Use the same branch as the Workers Builds production branch from Step 3 (this exact name is `<deployment-branch>` everywhere in this guide). If Capgo sync uses a different branch, merge its commits into the production branch so Cloudflare deploys them. Add a fine-grained personal access token with **Contents: Read and write** on the repository. Never paste the token into the chat.
 4. Connect the hosted MCP server `https://api.capgo.app/mcp` in Claude, ChatGPT or Cursor ([how to connect](/docs/ai/mcp/#connect-your-client)).
 5. Replace `https://api.yourapp.com` in the prompt with your deployed API URL before you send it. Then ask:
 
@@ -105,7 +105,7 @@ commit ios/ and android/ with the other changes. Ensure package-lock.json is com
 and commit the lockfile if missing), then push the changes to GitHub.
 ```
 
-The terminal deletes its files when the session ends, so the assistant pushes to GitHub before stopping. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
+The terminal deletes its files when the session ends, so the assistant pushes to GitHub on `<deployment-branch>` before stopping. Cloudflare Workers Builds deploys only the production branch from Step 3. Keep Capgo sync on that branch, or merge `<deployment-branch>` into it after each assistant push, so the web app updates. For the Next.js static export details, see [building a native mobile app with Next.js and Capacitor](/blog/building-a-native-mobile-app-with-nextjs-and-capacitor/).
 
 **About Rocket Flutter apps.** Rocket's docs list Flutter for mobile apps. Capgo builds Capacitor apps from a web app, so a Flutter project is not covered here. Start from the Next.js web app.
 
