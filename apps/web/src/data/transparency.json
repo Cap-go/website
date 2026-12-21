@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T03:05:52.050Z",
+  "updatedAt": "2026-12-21T03:05:09.984Z",
   "advisories": {
     "total": 132,
     "severities": {
@@ -36,44 +36,43 @@
   },
   "releases": [
     {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.1.1",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.1",
-      "publishedAt": "2026-12-20T02:51:26Z"
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "9.1.7",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.7",
+      "publishedAt": "2026-12-20T17:13:40Z"
     },
     {
       "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.1.0",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.0",
-      "publishedAt": "2026-12-20T02:39:08Z"
+      "tag": "capgo-32.1.2",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.2",
+      "publishedAt": "2026-12-20T07:50:27Z"
     },
     {
       "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.5",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.5",
-      "publishedAt": "2026-12-20T01:51:38Z"
+      "tag": "9.1.6",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.6",
+      "publishedAt": "2026-12-20T04:23:13Z"
     },
     {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.0.12",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.12",
-      "publishedAt": "2026-12-19T08:20:01Z"
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "6.54.14",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/6.54.14",
+      "publishedAt": "2026-12-20T03:46:55Z"
     },
     {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.0.11",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.11",
-      "publishedAt": "2026-12-19T05:53:51Z"
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "7.54.14",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/7.54.14",
+      "publishedAt": "2026-12-20T03:46:38Z"
     }
   ],
   "metrics": {
     "live": {
-      "success_rate": 82.1,
-      "first_try_rate": 97.7,
-      "rollback_rate": 16.3,
-      "updated_at": "2026-12-20T03:05:38.275Z",
+      "success_rate": 81.9,
+      "first_try_rate": 97.5,
+      "rollback_rate": 16.2,
+      "updated_at": "2026-12-21T02:42:22.641Z",
       "daily": [
-        86.7,
         85,
         83.3,
         80.4,
@@ -102,12 +101,13 @@
         80,
         83.2,
         86.4,
-        83.5
+        83.5,
+        81.2
       ]
     },
     "builder": {
-      "success_rate": 79.1,
-      "updated_at": "2026-12-20T03:05:38.173Z"
+      "success_rate": 80.2,
+      "updated_at": "2026-12-21T02:42:22.693Z"
     }
   }
 }
