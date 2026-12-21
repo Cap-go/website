@@ -1,6 +1,6 @@
 ---
 title: Capgo public MCP
-description: Search docs, find plugins, and discover free browser tools without signing in.
+description: Search docs, find plugins, discover free browser tools, and get a browser signup link without signing in.
 canonical: https://capgo.app/mcp/public.md
 ---
 

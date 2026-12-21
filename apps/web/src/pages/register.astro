@@ -1,7 +1,9 @@
 ---
 import DirectOfferDetails from '@/components/DirectOfferDetails.astro'
+import PayAsYouGoCopy from '@/components/pricing/PayAsYouGoCopy.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
+import { PLAN_PRICES_PATH } from '@/lib/currency'
 import { getRelativeLocaleUrl } from '@/services/links'
 import 'toastify-js/src/toastify.css'
 
@@ -20,6 +22,8 @@ const passwordRules = [
   { key: 'number', label: m.password_rule_number({}, { locale: Astro.locals.locale }) },
   { key: 'special', label: m.password_rule_special({}, { locale: Astro.locals.locale }) },
 ]
+// This page omits the footer that normally supplies the currency endpoint.
+const planPricesUrl = `${Astro.locals.runtimeConfig.public.baseApiUrl}${PLAN_PRICES_PATH}`
 const pricingUrl = getRelativeLocaleUrl(Astro.locals.locale, 'pricing')
 const registerCanonical = new URL(getRelativeLocaleUrl(Astro.locals.locale, 'register'), Astro.site ?? Astro.url.origin).toString()
 const content = {
@@ -213,6 +217,9 @@ const content = {
         </div>
       </div>
       <div class="mt-5 text-center text-sm text-slate-400">
+        <p data-trial-copy data-plan-prices-url={planPricesUrl} class="mb-2 text-[13px] leading-5">
+          <PayAsYouGoCopy />
+        </p>
         <a href={pricingUrl} class="underline-offset-4 hover:text-white hover:underline">
           {m.register_pricing_link({}, { locale: Astro.locals.locale })}
         </a>
@@ -228,4 +235,7 @@ const content = {
 
 <script>
   import '@/scripts/register'
+  import { initCurrency } from '@/scripts/currency'
+
+  initCurrency()
 </script>

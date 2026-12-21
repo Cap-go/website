@@ -80,7 +80,7 @@ describe('webmcp tools resilience', () => {
     const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
     let focused = ''
     const email = { value: '', validity: { valid: true }, dispatchEvent() {}, focus() { focused = 'email' } }
-    const password = { focus() { focused = 'password' } }
+    const password = { value: '', invalid: false, getAttribute() { return String(this.invalid) }, focus() { focused = 'password' } }
     const form = { querySelector: (selector: string) => selector === '#email' ? email : password }
     Object.defineProperty(globalThis, 'document', { configurable: true, value: { getElementById: () => form } })
     try {
@@ -90,6 +90,18 @@ describe('webmcp tools resilience', () => {
       expect(focused).toBe('password')
       expect(applySignupPrefill({ email: 'other@example.com' })).toEqual([])
       expect(email.value).toBe('dev@example.com')
+      password.value = 'Example123!'
+      focused = 'submit'
+      applySignupPrefill({})
+      expect(focused).toBe('submit')
+      password.invalid = true
+      applySignupPrefill({})
+      expect(focused).toBe('password')
+      password.invalid = false
+      password.value = 'incomplete'
+      focused = ''
+      applySignupPrefill({})
+      expect(focused).toBe('password')
       email.validity.valid = false
       applySignupPrefill({})
       expect(focused).toBe('email')

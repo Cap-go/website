@@ -1,4 +1,5 @@
 import { defineTool } from '@nekuda/webmcp-sdk'
+import { getPasswordRequirementErrors } from '../services/registration'
 
 export const SIGNUP_PREFILL_KEY = 'capgo:webmcp:signup-prefill'
 
@@ -149,7 +150,10 @@ export function applySignupPrefill(prefill: SignupPrefill): string[] {
     filled.push('email')
   }
   if (email && (!email.value || !email.validity.valid)) email.focus()
-  else form.querySelector<HTMLInputElement>('#password')?.focus()
+  else {
+    const password = form.querySelector<HTMLInputElement>('#password')
+    if (password && (password.getAttribute('aria-invalid') === 'true' || getPasswordRequirementErrors(password.value).length > 0)) password.focus()
+  }
   return filled
 }
 
