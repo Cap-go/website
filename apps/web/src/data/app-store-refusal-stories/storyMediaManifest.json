@@ -553,5 +553,13 @@
     "width": 1200,
     "height": 756
   },
-  "macos-clipboard-app-approved-after-four-rejections-icloud-subtitle-downloads-folder-and-missing-accessibility-prompt": null
+  "macos-clipboard-app-approved-after-four-rejections-icloud-subtitle-downloads-folder-and-missing-accessibility-prompt": null,
+  "paywall-try-for-zero-dollars-cta-rejected-as-manipulative-approved-with-continue": {
+    "src": "/app-store-refusal-horror-story/screenshots/paywall-try-for-zero-dollars-cta-rejected-as-manipulative-approved-with-continue.webp",
+    "alt": "App Review rejection crop of an iOS subscription paywall with red boxes highlighting the 3 days free then $39.99 per year pricing block and the Try for $0.00 button above No payment due now",
+    "width": 1200,
+    "height": 1200
+  },
+  "two-updates-rejected-for-stale-privacy-label-after-removing-tracking-sdks-approved-without-new-build": null,
+  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null
 }
