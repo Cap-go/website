@@ -236,14 +236,10 @@ npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel 
 # 6. sh -c 'set -e; [ -f /tmp/capgo-ota-step4.ok ] || exit 1; cd /workspace/project || exit 1; MOBILE_BUILD="npm run build"; API_URL="https://api.yourapp.com"; WEB_DIR="dist"; export NEXT_PUBLIC_API_URL="$API_URL"; sh -c "$MOBILE_BUILD" || exit 1; [ -n "$(ls -A "$WEB_DIR")" ] || exit 1; touch /tmp/capgo-ota-step5.ok'
 # 7. sh -c 'set -e; [ -f /tmp/capgo-ota-step5.ok ] || exit 1; cd /workspace/project || exit 1; CAPGO_APP_ID="com.yourcompany.yourapp"; WEB_DIR="dist"; { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1; npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1; touch /tmp/capgo-ota-step6.ok'
 
-# Local OTA block 1: Capgo CLI auth, then currentBundle (login must succeed first)
+# Local OTA: auth, currentBundle preflight, clone, install, build, upload (one fail-fast block)
 sh -c 'set -e
 { [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
 npx @capgo/cli@latest channel currentBundle production com.yourcompany.yourapp --quiet || exit 1
-'
-
-# Local OTA block 2: clone, install, build, upload
-sh -c 'set -e
 CAPGO_APP_ID="com.yourcompany.yourapp"
 REPO_URL="https://github.com/you/your-repo.git"
 DEPLOYMENT_BRANCH="main"
@@ -260,7 +256,6 @@ for _k in $(set | sed -n "s/^\(NEXT_PUBLIC_[A-Za-z0-9_]*\)=.*/\1/p"); do unset "
 export NEXT_PUBLIC_API_URL="$API_URL"
 sh -c "$MOBILE_BUILD" || exit 1
 [ -n "$(ls -A "$WEB_DIR")" ] || { echo "build output empty"; exit 1; }
-{ [ -n "$CAPGO_TOKEN" ] || npx @capgo/cli@latest login; } || exit 1
 npx @capgo/cli@latest bundle upload "$CAPGO_APP_ID" --path "$WEB_DIR" --channel production --auto-bump --fail-on-incompatible --auto-min-update-version || exit 1
 '
 ```
