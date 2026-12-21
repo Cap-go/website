@@ -50,8 +50,10 @@ function syncPasswordRules() {
 }
 
 password?.addEventListener?.('input', () => {
-  password.removeAttribute('aria-invalid')
   syncPasswordRules()
+  if (password.hasAttribute('aria-invalid') && getPasswordRequirementErrors(password.value).length === 0) {
+    password.removeAttribute('aria-invalid')
+  }
 })
 password?.addEventListener?.('focus', syncPasswordRules)
 

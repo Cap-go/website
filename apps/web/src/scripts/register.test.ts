@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { isValidEmail } from '../services/registration'
+import { getPasswordRequirementErrors, getPasswordRuleStatus, isValidEmail } from '../services/registration'
 
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
@@ -305,6 +305,7 @@ test('registration shows only the remaining rules, including after clearing or e
     value: '',
     addEventListener: (name: string, callback: () => void) => (listeners[name] = callback),
     setAttribute() {},
+    hasAttribute: (name: string) => name === 'aria-invalid' && invalid,
     removeAttribute(name: string) {
       if (name === 'aria-invalid') invalid = false
     },
@@ -316,20 +317,13 @@ test('registration shows only the remaining rules, including after clearing or e
     password,
     'password-requirements': list,
   }
-  const rules = (value: string) => ({
-    length: value.length >= 6,
-    lowercase: /[a-z]/.test(value),
-    uppercase: /[A-Z]/.test(value),
-    number: /\d/.test(value),
-    special: /[!@#]/.test(value),
-  })
-  const items = Object.keys(rules('')).map(passwordRule => ({ dataset: { passwordRule }, hidden: false }))
+  const items = Object.keys(getPasswordRuleStatus('')).map(passwordRule => ({ dataset: { passwordRule }, hidden: false }))
   const visible = () => items.filter(item => !item.hidden).map(item => item.dataset.passwordRule)
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => items, querySelector: () => null },
-    getPasswordRuleStatus: rules,
+    getPasswordRuleStatus,
     isValidEmail,
-    getPasswordRequirementErrors: () => [],
+    getPasswordRequirementErrors,
     formatPasswordRequirementErrors: () => '',
     window: { location: { search: '' } },
     navigator: {},
@@ -343,11 +337,17 @@ test('registration shows only the remaining rules, including after clearing or e
   expect(list.hidden).toBe(false)
   expect(visible()).toHaveLength(5)
   type('abc')
-  expect(invalid).toBe(false)
+  expect(invalid).toBe(true)
   expect(visible()).toEqual(['length', 'uppercase', 'number', 'special'])
   type('Abcdef1')
   expect(visible()).toEqual(['special'])
-  type('Abcdef1!')
+  expect(invalid).toBe(true)
+  // The checklist can be complete while the UTF-8 byte limit still fails.
+  type('Abcdef1!' + 'é'.repeat(33))
+  expect(list.hidden).toBe(true)
+  expect(invalid).toBe(true)
+  type('Abcdef1!' + 'é'.repeat(32))
+  expect(invalid).toBe(false)
   expect(list.hidden).toBe(true)
   type('Abcdef!')
   expect(list.hidden).toBe(false)
@@ -360,7 +360,7 @@ test('a full-length password that misses a rule shows the rules while typing', a
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
-  const password = { value: '', removeAttribute() {}, addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
+  const password = { value: '', hasAttribute: () => false, removeAttribute() {}, addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
     password,
