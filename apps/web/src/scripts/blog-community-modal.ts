@@ -241,7 +241,7 @@ export function initBlogCommunityModal(options: BlogCommunityModalOptions = {}):
   function onScroll() {
     if (!dialog || !article || document.querySelector('dialog[open]')) return
     const rect = article.getBoundingClientRect()
-    if (-rect.top < rect.height * 0.5) return
+    if (-rect.top < rect.height * 0.8) return
     window.removeEventListener('scroll', onScroll)
     dialog.showModal()
     loadTurnstile()
