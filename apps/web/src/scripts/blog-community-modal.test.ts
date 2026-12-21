@@ -20,7 +20,7 @@ class FakeElement {
   resetCalls = 0
   submitButton: FakeElement | null = null
   valid = true
-  rect = { top: -600, height: 1000 }
+  rect = { top: -850, height: 1000 }
 
   addEventListener(type: string, listener: Listener) {
     const list = this.listeners.get(type) ?? []
@@ -237,6 +237,7 @@ function setupModal(options: SetupOptions = {}) {
   })
 
   return {
+    article,
     dialog,
     form,
     input,
@@ -253,6 +254,16 @@ function setupModal(options: SetupOptions = {}) {
 }
 
 describe('blog-community-modal', () => {
+  it('stays closed before 80% of the article and opens past it', async () => {
+    const { article, dialog, triggerScroll } = setupModal()
+    article.rect = { top: -700, height: 1000 }
+    await triggerScroll()
+    expect(dialog.opened).toBe(false)
+    article.rect = { top: -800, height: 1000 }
+    await triggerScroll()
+    expect(dialog.opened).toBe(true)
+  })
+
   it('marks aria-invalid and focuses input on invalid email, clears on input, and does not reset Turnstile', async () => {
     const { form, input, status, resetWidgetIds } = setupModal()
     input.value = 'not-an-email'
