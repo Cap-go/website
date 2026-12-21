@@ -75,7 +75,7 @@ console.log({
 });
 ```
 
-The full API reference lives in the [plugin docs](/docs/plugins/watch/) and the [plugin page](/plugins/capacitor-watch/).
+The full API reference lives in the [plugin docs](/docs/plugins/watch/) and the [Capacitor Watch plugin page](/plugins/capacitor-watch/).
 
 ## Step 2: Add a watchOS target in Xcode
 

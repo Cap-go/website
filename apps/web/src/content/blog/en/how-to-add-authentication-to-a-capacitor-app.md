@@ -252,7 +252,7 @@ const { value } = await NativeBiometric.getSecureData({
 // exchange `value` with your server for a fresh access token
 ```
 
-With `accessControl` set, the OS releases the value only after a successful biometric check, so the protection is enforced by the Keychain or Keystore, not by JavaScript. Pair it with server-side session expiry and, for high-risk apps, root and jailbreak detection. More in [Biometric authentication in Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
+With `accessControl` set, the OS releases the value only after a successful biometric check, so the protection is enforced by the Keychain or Keystore, not by JavaScript. Pair it with server-side session expiry and, for high-risk apps, root and jailbreak detection. More in the [biometric authentication guide for Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
 
 ## Choosing a method
 

@@ -365,4 +365,4 @@ Data migration code is JavaScript, so it can ship with [Capgo live updates](/liv
 - **`@capgo/capacitor-data-storage-sqlite`** if what you really need is a string key-value store backed by SQLite. See [key-value storage in Capacitor](/blog/capacitor-key-value-storage/).
 - **An ORM or query builder on top**: [Kysely](/blog/kysely-capacitor-sqlite/) works with Fast SQL through a short custom driver. [Drizzle](/blog/drizzle-orm-capacitor-sqlite/) currently fits the community plugin better.
 
-The full Fast SQL API is in the [plugin docs](/docs/plugins/fast-sql/) and on the [plugin page](/plugins/capacitor-fast-sql/).
+The full Fast SQL API is in the [plugin docs](/docs/plugins/fast-sql/) and on the [Capacitor Fast SQL plugin page](/plugins/capacitor-fast-sql/).

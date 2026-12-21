@@ -47,7 +47,7 @@ next_blog: ''
 | `@capgo/capacitor-native-biometric` | Capacitor 8 (plugin v8; v7 for Capacitor 7) | Biometric check plus secure credential storage, Keychain/Keystore | Credential management and Identity Vault replacement |
 | Other community plugins | All versions | Biometric and device credential support | Flexible authentication options |
 
-[Biometric authentication in Capacitor apps](https://capgo.app/plugins/capacitor-native-biometric/) is a secure and user-friendly way to protect sensitive data. The full article details setup steps, code examples, testing strategies, and security standards.
+[Capacitor Native Biometric plugin](https://capgo.app/plugins/capacitor-native-biometric/) is a secure and user-friendly way to protect sensitive data. The full article details setup steps, code examples, testing strategies, and security standards.
 
 ## Ionic Biometric (FaceID / FingerPrint) Authentication
 

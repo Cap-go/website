@@ -411,7 +411,7 @@ For ongoing problems, check the plugin's GitHub repository for reported issues o
 
 ![Capgo Live Update Dashboard Interface](https://mars-images.imgix.net/seobot/screenshots/capgo.app-26aea05b7e2e737b790a9becb40f7bc5-2025-03-18.jpg?auto=compress)
 
-Once you've addressed common integration issues, Capgo makes managing updates for your [Capacitor apps](https://capgo.app/top_capacitor_app/) a breeze.
+Once you've addressed common integration issues, Capgo makes managing updates for your [top Capacitor apps showcase](https://capgo.app/top_capacitor_app/) a breeze.
 
 ### About Capgo
 
