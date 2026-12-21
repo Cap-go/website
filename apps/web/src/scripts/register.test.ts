@@ -549,7 +549,8 @@ test('re-submitting the same weak password flags the missing rules and reports i
   const captures: string[] = []
   const classes = new Map<string, boolean>()
   const rule = { dataset: { passwordRule: 'special' }, classList: { toggle: (name: string, on: boolean) => classes.set(name, on) } }
-  const password = { value: 'Abcdef1', addEventListener() {}, setAttribute() {}, removeAttribute() {}, focus() {} }
+  const passwordListeners: Record<string, () => void> = {}
+  const password = { value: 'Abcdef1', addEventListener: (name: string, callback: () => void) => (passwordListeners[name] = callback), setAttribute() {}, removeAttribute() {}, focus() {} }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
     email: { value: 'signup@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
@@ -573,4 +574,12 @@ test('re-submitting the same weak password flags the missing rules and reports i
   password.value = 'Abcdef2'
   await handler({ preventDefault() {} })
   expect(captures.filter((code) => code === 'weak_password').length).toBe(2)
+  // Going back to an already reported weak password does not report it again.
+  password.value = 'Abcdef1'
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password').length).toBe(2)
+  // Fixing the password turns the flagged rule back to green.
+  password.value = 'Abcdef1!'
+  passwordListeners.input()
+  expect(classes.get('is-missing')).toBe(false)
 })

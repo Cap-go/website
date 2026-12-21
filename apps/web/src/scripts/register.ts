@@ -46,7 +46,7 @@ const passwordRequirements = document.getElementById('password-requirements') as
 let passwordRulesRevealed = false
 let passwordRulesFlagged = false
 // Visitors re-click submit while fixing the password: report each rejected password once, not every click.
-let lastWeakPassword: string | undefined
+const reportedWeakPasswords = new Set<string>()
 
 function passwordRulesMet() {
   return Object.values(getPasswordRuleStatus(password?.value ?? '')).every(Boolean)
@@ -239,8 +239,8 @@ form?.addEventListener('submit', async (e) => {
 
   const passwordErrors = getPasswordRequirementErrors(password.value)
   if (passwordErrors.length > 0) {
-    if (password.value !== lastWeakPassword) (window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'weak_password' })
-    lastWeakPassword = password.value
+    if (!reportedWeakPasswords.has(password.value)) (window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'weak_password' })
+    reportedWeakPasswords.add(password.value)
     password.setAttribute('aria-invalid', 'true')
     password.focus()
     // Missing rules show in the checklist under the field; only the byte limit, which it does not list, needs a toast.
