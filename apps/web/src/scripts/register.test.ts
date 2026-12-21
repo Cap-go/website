@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { isValidEmail } from '../services/registration'
 
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
@@ -23,6 +24,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
         throw new Error('Stop the test before any auth IO')
       },
       RegisterApiError: Error,
+      isValidEmail,
       getPasswordRequirementErrors: () => [],
       getPasswordRuleStatus: () => ({}),
       formatPasswordRequirementErrors: () => '',
@@ -70,6 +72,7 @@ test('a submit before the invisible CAPTCHA finishes waits for its token instead
       throw new Error('Stop the test before any auth IO')
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -135,6 +138,7 @@ test('registration without profile names preserves referral attribution and the 
       return { user: { id: 'fake-user-id' }, session: { access_token: 'fake-access', refresh_token: 'fake-refresh' } }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -207,6 +211,7 @@ test('a failed API request restores signup for retry without reporting success',
       throw new TypeError('Network unavailable')
     },
     RegisterApiError: class extends Error {},
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -256,6 +261,7 @@ function runRegisterWithApiError(error: unknown) {
       throw typeof error === 'function' ? error(RegisterApiError) : error
     },
     RegisterApiError,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -322,6 +328,7 @@ test('registration shows only the remaining rules, including after clearing or e
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => items, querySelector: () => null },
     getPasswordRuleStatus: rules,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     formatPasswordRequirementErrors: () => '',
     window: { location: { search: '' } },
@@ -409,6 +416,7 @@ test('a tracker that throws after signup still sends the new account to the cons
       return { user: { id: 'fake-user-id' }, session: { access_token: 'fake-access', refresh_token: 'fake-refresh' } }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -515,6 +523,7 @@ async function submitWithDatafast(cookie: string, apiTracked: boolean) {
       return { user: { id: 'fake-user-id' }, session: { access_token: 'a', refresh_token: 'r' }, ...(apiTracked ? { datafast_signup_tracked: true } : {}) }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',

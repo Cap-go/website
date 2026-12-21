@@ -11,7 +11,7 @@ import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/pub
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
 import { postJson } from '../src/scripts/tool-client'
-import { applySignupPrefill, askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
+import { applySignupPrefill, askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins, startSignup } from '../src/webmcp/tools'
 import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
 import { handlePublicMcp } from '../src/worker/public-mcp'
@@ -102,12 +102,45 @@ describe('webmcp tools resilience', () => {
       focused = ''
       applySignupPrefill({})
       expect(focused).toBe('password')
+      email.value = 'dev@localhost'
+      applySignupPrefill({})
+      expect(focused).toBe('email')
+      focused = ''
+      email.value = 'dev@example.com'
       email.validity.valid = false
       applySignupPrefill({})
       expect(focused).toBe('email')
     } finally {
       if (original) Object.defineProperty(globalThis, 'document', original)
       else Reflect.deleteProperty(globalThis, 'document')
+    }
+  })
+
+  test('navigation only reports an email as queued after storage succeeds', async () => {
+    const globals = ['document', 'location', 'sessionStorage']
+    const originals = globals.map(key => Object.getOwnPropertyDescriptor(globalThis, key))
+    let blocked = false
+    const storage = {
+      setItem() {
+        if (blocked) throw new Error('Storage unavailable')
+      },
+    }
+    try {
+      Object.defineProperties(globalThis, {
+        document: { configurable: true, value: { documentElement: { lang: 'en' }, getElementById: () => null } },
+        location: { configurable: true, value: { origin: 'https://example.com', assign() {} } },
+        sessionStorage: { configurable: true, value: storage },
+      })
+      const input = { email: 'dev@example.com' }
+      expect(await startSignup.execute(input)).toMatchObject({ status: 'navigating', queued: ['email'], prefilled: [] })
+      blocked = true
+      expect(await startSignup.execute(input)).toMatchObject({ status: 'navigating', queued: [], prefilled: [] })
+    } finally {
+      globals.forEach((key, index) => {
+        const original = originals[index]
+        if (original) Object.defineProperty(globalThis, key, original)
+        else Reflect.deleteProperty(globalThis, key)
+      })
     }
   })
 

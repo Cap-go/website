@@ -1,5 +1,5 @@
 import { defineTool } from '@nekuda/webmcp-sdk'
-import { getPasswordRequirementErrors } from '../services/registration'
+import { getPasswordRequirementErrors, isValidEmail } from '../services/registration'
 
 export const SIGNUP_PREFILL_KEY = 'capgo:webmcp:signup-prefill'
 
@@ -149,7 +149,7 @@ export function applySignupPrefill(prefill: SignupPrefill): string[] {
     email.dispatchEvent(new Event('input', { bubbles: true }))
     filled.push('email')
   }
-  if (email && (!email.value || !email.validity.valid)) email.focus()
+  if (email && (!email.validity.valid || !isValidEmail(email.value.trim()))) email.focus()
   else {
     const password = form.querySelector<HTMLInputElement>('#password')
     if (password && (password.getAttribute('aria-invalid') === 'true' || getPasswordRequirementErrors(password.value).length > 0)) password.focus()
@@ -239,7 +239,7 @@ export const startSignup = defineTool<SignupPrefill>({
   source: 'merchant_authored',
   intent: 'act',
   description:
-    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the visitor must choose a password, pass the captcha, and press the submit button themselves. Returns the signup URL and which fields were prefilled.',
+    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the visitor must choose a password, pass the captcha, and press the submit button themselves. Returns the signup URL. Queued fields are pending navigation. Prefilled fields were applied to the open form.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -254,15 +254,15 @@ export const startSignup = defineTool<SignupPrefill>({
     if (document.getElementById('registerForm')) {
       return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill({ email }), nextStep }
     }
-    let prefilled: string[] = []
+    const queued: string[] = []
     try {
       sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify({ email }))
-      if (email) prefilled = ['email']
+      if (email) queued.push('email')
     } catch {
       // Storage can be blocked in private/sandboxed contexts; still navigate to signup.
     }
     location.assign(url)
-    return { status: 'navigating', url: url.toString(), prefilled, nextStep }
+    return { status: 'navigating', url: url.toString(), queued, prefilled: [], nextStep }
   },
 })
 

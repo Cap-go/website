@@ -1,5 +1,5 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
-import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
+import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, isValidEmail, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
 
@@ -150,12 +150,6 @@ async function waitForCaptchaId() {
     await new Promise((resolve) => setTimeout(resolve, CAPTCHA_POLL_MS))
   }
   return getCaptchaId()
-}
-
-// Validation functions
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
 }
 
 // The DataFast script sets this cookie on every capgo.app page. Sending it lets the API record the signup goal: the
