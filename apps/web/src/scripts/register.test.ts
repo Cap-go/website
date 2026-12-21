@@ -290,15 +290,18 @@ test('an API password rejection shows the server reason', async () => {
   expect(run.toasts).toEqual(['This password appeared in a data breach. Choose a different one.'])
 })
 
-test('the password rules stay hidden until the password is wrong', async () => {
+test('registration shows only the remaining rules, including after clearing or editing a valid password', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
+  let invalid = true
   const password = {
     value: '',
     addEventListener: (name: string, callback: () => void) => (listeners[name] = callback),
     setAttribute() {},
-    removeAttribute() {},
+    removeAttribute(name: string) {
+      if (name === 'aria-invalid') invalid = false
+    },
     focus() {},
   }
   const values: Record<string, unknown> = {
@@ -314,8 +317,10 @@ test('the password rules stay hidden until the password is wrong', async () => {
     number: /\d/.test(value),
     special: /[!@#]/.test(value),
   })
+  const items = Object.keys(rules('')).map(passwordRule => ({ dataset: { passwordRule }, hidden: false }))
+  const visible = () => items.filter(item => !item.hidden).map(item => item.dataset.passwordRule)
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
-    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => items, querySelector: () => null },
     getPasswordRuleStatus: rules,
     getPasswordRequirementErrors: () => [],
     formatPasswordRequirementErrors: () => '',
@@ -327,21 +332,28 @@ test('the password rules stay hidden until the password is wrong', async () => {
     password.value = value
     listeners.input()
   }
-  listeners.focus?.()
-  expect(list.hidden).toBe(true)
-  type('abc')
-  expect(list.hidden).toBe(true)
-  listeners.blur()
+  listeners.focus()
   expect(list.hidden).toBe(false)
+  expect(visible()).toHaveLength(5)
+  type('abc')
+  expect(invalid).toBe(false)
+  expect(visible()).toEqual(['length', 'uppercase', 'number', 'special'])
+  type('Abcdef1')
+  expect(visible()).toEqual(['special'])
   type('Abcdef1!')
   expect(list.hidden).toBe(true)
+  type('Abcdef!')
+  expect(list.hidden).toBe(false)
+  expect(visible()).toEqual(['number'])
+  type('')
+  expect(visible()).toHaveLength(5)
 })
 
 test('a full-length password that misses a rule shows the rules while typing', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
-  const password = { value: '', addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
+  const password = { value: '', removeAttribute() {}, addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
     password,
