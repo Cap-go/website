@@ -73,7 +73,7 @@ export const GET: APIRoute = () => {
     '## Reference',
     '',
     `- Human page: ${baseUrl}/simulator/`,
-    '- Device API: https://ios-emulator.capgo.app/docs/',
+    '- Device API: https://ios-emulator.capgo.app/',
     `- Site index: ${baseUrl}/llms.txt`,
     '',
   ].join('\n')
