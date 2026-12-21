@@ -1,4 +1,5 @@
 import { defineTool } from '@nekuda/webmcp-sdk'
+import { getPasswordRequirementErrors, isValidEmail } from '../services/registration'
 
 export const SIGNUP_PREFILL_KEY = 'capgo:webmcp:signup-prefill'
 
@@ -142,14 +143,17 @@ export function applySignupPrefill(prefill: SignupPrefill): string[] {
   const form = document.getElementById('registerForm')
   if (!form) throw new Error('Signup form not found on this page')
   const filled: string[] = []
-  for (const [field, value] of Object.entries(prefill)) {
-    const input = form.querySelector<HTMLInputElement>(`#${field}`)
-    if (!input || typeof value !== 'string' || !value) continue
-    input.value = value
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    filled.push(field)
+  const email = form.querySelector<HTMLInputElement>('#email')
+  if (email && !email.value && prefill.email?.trim()) {
+    email.value = prefill.email.trim()
+    email.dispatchEvent(new Event('input', { bubbles: true }))
+    filled.push('email')
   }
-  form.querySelector<HTMLInputElement>('#password')?.focus()
+  if (email && (!email.validity.valid || !isValidEmail(email.value.trim()))) email.focus()
+  else {
+    const password = form.querySelector<HTMLInputElement>('#password')
+    if (password && (password.getAttribute('aria-invalid') === 'true' || getPasswordRequirementErrors(password.value).length > 0)) password.focus()
+  }
   return filled
 }
 
@@ -235,7 +239,7 @@ export const startSignup = defineTool<SignupPrefill>({
   source: 'merchant_authored',
   intent: 'act',
   description:
-    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the visitor must choose a password, pass the captcha, and press the submit button themselves. Returns the signup URL and which fields were prefilled.',
+    'Open the Capgo free account signup form and prefill the visitor email when provided. Name is collected later in the Capgo console onboarding. Use when the visitor wants to create a Capgo account or start a trial. Does NOT create the account: the visitor must choose a password, pass the captcha, and press the submit button themselves. Returns the signup URL. Queued fields are pending navigation. Prefilled fields were applied to the open form.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -245,19 +249,20 @@ export const startSignup = defineTool<SignupPrefill>({
   },
   async execute(prefill) {
     const url = new URL(localePath('/register/'), location.origin)
-    const nextStep = 'Visitor must enter a password, complete the captcha, and submit the form.'
+    const nextStep = 'The visitor must confirm their email, choose a password, complete verification and submit in the browser. Never ask for a password.'
+    const email = typeof prefill.email === 'string' ? prefill.email.trim() : ''
     if (document.getElementById('registerForm')) {
-      return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill(prefill), nextStep }
+      return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill({ email }), nextStep }
     }
-    let prefilled: string[] = []
+    const queued: string[] = []
     try {
-      sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify(prefill))
-      prefilled = Object.keys(prefill)
+      sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify({ email }))
+      if (email) queued.push('email')
     } catch {
       // Storage can be blocked in private/sandboxed contexts; still navigate to signup.
     }
     location.assign(url)
-    return { status: 'navigating', url: url.toString(), prefilled, nextStep }
+    return { status: 'navigating', url: url.toString(), queued, prefilled: [], nextStep }
   },
 })
 
