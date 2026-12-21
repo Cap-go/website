@@ -3607,7 +3607,6 @@ export const messageContexts = {
   password_placeholder: 'Page/area: Capgo marketing website. Role: Form input placeholder. Seen in: page register.astro. Message key `password_placeholder` (Password Placeholder).',
   password_requirements: 'Page/area: Capgo marketing website. Role: Website copy sentence. Message key `password_requirements` (Password Requirements).',
   password_rule_length: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `password_rule_length` (Password Rule Length).',
-  password_rule_lowercase: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `password_rule_lowercase` (Password Rule Lowercase).',
   password_rule_number: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `password_rule_number` (Password Rule Number).',
   password_rule_special: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `password_rule_special` (Password Rule Special).',
   password_rule_uppercase: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `password_rule_uppercase` (Password Rule Uppercase).',

@@ -44,7 +44,6 @@ const featuredApps = customerApps.slice(0, 6)
 const featuredReview = capgoReviews[0]
 const passwordRules = [
   { key: 'length', label: m.password_rule_length({}, { locale: Astro.locals.locale }) },
-  { key: 'lowercase', label: m.password_rule_lowercase({}, { locale: Astro.locals.locale }) },
   { key: 'uppercase', label: m.password_rule_uppercase({}, { locale: Astro.locals.locale }) },
   { key: 'number', label: m.password_rule_number({}, { locale: Astro.locals.locale }) },
   { key: 'special', label: m.password_rule_special({}, { locale: Astro.locals.locale }) },
@@ -145,7 +144,7 @@ const content = {
                   id="password"
                   type="password"
                   autocomplete="new-password"
-                  passwordrules="minlength: 6; required: lower; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
+                  passwordrules="minlength: 6; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
                   aria-describedby="password-requirements"
                   required
                   class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
@@ -352,6 +351,10 @@ const content = {
   }
   .password-rule.is-met {
     color: #6ee7b7;
+  }
+  .password-rule.is-missing {
+    color: #fca5a5;
+    font-weight: 600;
   }
   .password-rule.is-met [data-rule-check] {
     display: inline;
