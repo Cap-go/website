@@ -62,7 +62,11 @@ export function getRelativeLocaleUrl(locale: string, path = ''): string {
   let relative = getAstroRelativeLocaleUrl(locale, canonical)
   const { pathname, suffix } = splitPathSuffix(relative)
   const pathnameNoSlash = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
-  if (pathHasFileExtension(pathnameNoSlash) && pathname.endsWith('/')) {
+  if (
+    pathHasFileExtension(pathnameNoSlash) &&
+    !pathnameNoSlash.endsWith('.html') &&
+    pathname.endsWith('/')
+  ) {
     relative = `${pathnameNoSlash}${suffix}`
   }
   return relative
