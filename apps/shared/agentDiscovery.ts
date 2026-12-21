@@ -116,7 +116,7 @@ Interpreted web updates still have to keep the app's reviewed purpose, and they 
 
 1. Read [${CAPGO_ORIGIN}/llms.txt](${CAPGO_ORIGIN}/llms.txt) and the OpenAPI spec at [${CAPGO_ORIGIN}/openapi.json](${CAPGO_ORIGIN}/openapi.json).
 2. Read [${CAPGO_ORIGIN}/auth.md](${CAPGO_ORIGIN}/auth.md) for how to get credentials (OAuth or API key).
-3. For public docs search, plugin discovery, and free browser-tool guidance, connect to \`${PUBLIC_MCP_URL}\` without credentials. Setup: [public MCP guide](${CAPGO_ORIGIN}/mcp/public.md).
+3. For public docs search, plugin discovery, browser signup (via \`capgo_start_signup\`), and free browser-tool guidance, connect to \`${PUBLIC_MCP_URL}\` without credentials. Setup: [public MCP guide](${CAPGO_ORIGIN}/mcp/public.md).
 4. Connect to the Capgo MCP server at \`${HOSTED_MCP_URL}\` (Streamable HTTP) with OAuth or \`Authorization: Bearer <Capgo API key>\` for account tools (apps, channels, rollouts, devices, stats, builds, webhooks, notifications) and docs search. Setup: [${MCP_DOCS_URL}](${MCP_DOCS_URL})
 5. To upload a bundle or request a native build from local files, run \`npx @capgo/cli@latest mcp\` locally after \`npx @capgo/cli@latest login\`.
 6. For raw REST, send header \`x-api-key: <key>\` to \`${CAPGO_API_ORIGIN}\`. Legacy \`authorization: <key>\` (no Bearer prefix) is still accepted.
@@ -351,7 +351,7 @@ export function mcpManifest() {
     publicServers: [
       {
         name: 'capgo-public',
-        description: 'Search docs, find plugins, and discover free browser tools without an account.',
+        description: 'Search docs, find plugins, get a signup link, and discover free browser tools without an account.',
         transport: { type: 'streamable-http', url: PUBLIC_MCP_URL },
         authentication: { required: false },
         serverCard: `${CAPGO_ORIGIN}/mcp/public/server-card.json`,

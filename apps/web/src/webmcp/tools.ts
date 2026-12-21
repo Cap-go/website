@@ -142,14 +142,14 @@ export function applySignupPrefill(prefill: SignupPrefill): string[] {
   const form = document.getElementById('registerForm')
   if (!form) throw new Error('Signup form not found on this page')
   const filled: string[] = []
-  for (const [field, value] of Object.entries(prefill)) {
-    const input = form.querySelector<HTMLInputElement>(`#${field}`)
-    if (!input || typeof value !== 'string' || !value) continue
-    input.value = value
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    filled.push(field)
+  const email = form.querySelector<HTMLInputElement>('#email')
+  if (email && !email.value && prefill.email?.trim()) {
+    email.value = prefill.email.trim()
+    email.dispatchEvent(new Event('input', { bubbles: true }))
+    filled.push('email')
   }
-  form.querySelector<HTMLInputElement>('#password')?.focus()
+  if (email && (!email.value || !email.validity.valid)) email.focus()
+  else form.querySelector<HTMLInputElement>('#password')?.focus()
   return filled
 }
 
@@ -245,14 +245,15 @@ export const startSignup = defineTool<SignupPrefill>({
   },
   async execute(prefill) {
     const url = new URL(localePath('/register/'), location.origin)
-    const nextStep = 'Visitor must enter a password, complete the captcha, and submit the form.'
+    const nextStep = 'The visitor must confirm their email, choose a password, complete verification and submit in the browser. Never ask for a password.'
+    const email = typeof prefill.email === 'string' ? prefill.email.trim() : ''
     if (document.getElementById('registerForm')) {
-      return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill(prefill), nextStep }
+      return { status: 'awaiting_user', url: url.toString(), prefilled: applySignupPrefill({ email }), nextStep }
     }
     let prefilled: string[] = []
     try {
-      sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify(prefill))
-      prefilled = Object.keys(prefill)
+      sessionStorage.setItem(SIGNUP_PREFILL_KEY, JSON.stringify({ email }))
+      if (email) prefilled = ['email']
     } catch {
       // Storage can be blocked in private/sandboxed contexts; still navigate to signup.
     }

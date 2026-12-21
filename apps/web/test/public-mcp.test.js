@@ -35,7 +35,7 @@ test('initializes and lists only public tools through the website worker without
   expect(initialized.headers.get('www-authenticate')).toBeNull()
   expect(await initialized.json()).toMatchObject({ id: 'init', result: { protocolVersion: '2025-11-25', serverInfo: { name: 'capgo-public' } } })
   const listed = await rpc('tools/list')
-  expect(listed.result.tools.map((tool) => tool.name)).toEqual(['capgo_search_docs', 'capgo_list_plugins', 'capgo_list_free_tools'])
+  expect(listed.result.tools.map((tool) => tool.name)).toEqual(['capgo_search_docs', 'capgo_list_plugins', 'capgo_list_free_tools', 'capgo_start_signup'])
   for (const tool of listed.result.tools) {
     expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false })
     expect(tool.inputSchema.type).toBe('object')
@@ -45,9 +45,25 @@ test('initializes and lists only public tools through the website worker without
     capgo_search_docs: true,
     capgo_list_plugins: false,
     capgo_list_free_tools: false,
+    capgo_start_signup: false,
   })
   const protectedCall = await rpc('tools/call', { name: 'capgo_list_apps', arguments: {} })
   expect(protectedCall.result.isError).toBe(true)
+})
+
+test('signup hands off to the browser without collecting credentials or accepting redirects', async () => {
+  const name = 'capgo_start_signup'
+  for (const params of [{ name }, { name, arguments: {} }]) {
+    expect(content(await rpc('tools/call', params))).toMatchObject({
+      status: 'awaiting_user',
+      url: 'https://capgo.app/register/?utm_source=mcp&utm_medium=assistant',
+    })
+  }
+  for (const key of ['email', 'password', 'redirect']) {
+    const response = await rpc('tools/call', { name, arguments: { [key]: 'unexpected-value' } })
+    expect(response.result.isError).toBe(true)
+    expect(JSON.stringify(response)).not.toContain('unexpected-value')
+  }
 })
 
 test('plugin discovery searches and paginates the real registry', async () => {
@@ -101,6 +117,16 @@ test('free tools return existing browser destinations and local signing guidance
     'https://capgo.app/tools/ios-certificate-generator/',
     'https://capgo.app/tools/ios-udid-finder/',
     'https://capgo.app/tools/android-keystore-generator/',
+    'https://capgo.app/tools/ios-provisioning-profile-inspector/',
+    'https://capgo.app/tools/p12-certificate-converter/',
+    'https://capgo.app/tools/android-sha256-fingerprint-extractor/',
+    'https://capgo.app/tools/deep-link-validator/',
+    'https://capgo.app/tools/ios-privacy-manifest-generator/',
+    'https://capgo.app/tools/app-icon-splash-generator/',
+    'https://capgo.app/tools/ipa-apk-analyzer/',
+    'https://capgo.app/tools/mobile-safe-area-simulator/',
+    'https://capgo.app/tools/app-store-screenshot-generator/',
+    'https://capgo.app/tools/mobile-permissions-generator/',
   ])
   expect(result.tools[0].instructions).toContain('Keep signing material local')
 })

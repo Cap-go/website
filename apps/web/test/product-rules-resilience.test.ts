@@ -11,7 +11,7 @@ import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/pub
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
 import { postJson } from '../src/scripts/tool-client'
-import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
+import { applySignupPrefill, askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
 import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
 import { handlePublicMcp } from '../src/worker/public-mcp'
@@ -74,6 +74,29 @@ describe('webmcp tools resilience', () => {
     expect(parseSignupPrefill('[]')).toBeNull()
     expect(parseSignupPrefill('null')).toBeNull()
     expect(parseSignupPrefill(JSON.stringify({ email: '  dev@example.com  ' }))).toEqual({ email: 'dev@example.com' })
+  })
+
+  test('signup focuses the next field and preserves an existing email', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+    let focused = ''
+    const email = { value: '', validity: { valid: true }, dispatchEvent() {}, focus() { focused = 'email' } }
+    const password = { focus() { focused = 'password' } }
+    const form = { querySelector: (selector: string) => selector === '#email' ? email : password }
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: { getElementById: () => form } })
+    try {
+      expect(applySignupPrefill({})).toEqual([])
+      expect(focused).toBe('email')
+      expect(applySignupPrefill({ email: 'dev@example.com' })).toEqual(['email'])
+      expect(focused).toBe('password')
+      expect(applySignupPrefill({ email: 'other@example.com' })).toEqual([])
+      expect(email.value).toBe('dev@example.com')
+      email.validity.valid = false
+      applySignupPrefill({})
+      expect(focused).toBe('email')
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'document', original)
+      else Reflect.deleteProperty(globalThis, 'document')
+    }
   })
 
   test('ask_capgo degrades gracefully on partial failure and retries both sources on the next call', async () => {
