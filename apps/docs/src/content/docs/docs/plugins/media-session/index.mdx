@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-media-session"
-description: "Capacitor plugin to expose media session controls of the device."
+title: "@capgo/capacitor-media-session: Lock Screen"
+description: "Capacitor media session plugin and Ionic media session plugin: lock screen controls, notification media controls, and headset actions for audio and video in Capacitor."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Capacitor plugin to expose media session controls of the device."
+  tagline: "Wire your Capacitor player into lock screen controls, notification media controls, and headset remotes with metadata, playback state, and action handlers."
   actions:
     - text: Get started
       link: /docs/plugins/media-session/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-media-session` wires your Capacitor player into the OS **now playing** surface: lock screen, notification controls, headsets, and CarPlay style remotes. Set title and artwork, publish playback state, and react to play, pause, seek, and skip actions from native UI.
+`@capgo/capacitor-media-session` is a Capacitor media session plugin for Ionic and Capacitor players that need native **now playing** surfaces: lock screen controls, notification media controls, Bluetooth headsets, and in-car remotes. Call `setMetadata()` for title and artwork, `setPlaybackState()` and `setPositionState()` for progress, and `setActionHandler()` for play, pause, seek, and skip from hardware buttons.
 
-Use it for podcasts, music, audiobooks, and long form video where users expect hardware button control.
+Typical fits: podcasts, music, audiobooks, and long form video where users expect lock screen and notification transport controls without leaving your WebView player.
 
 ## Platform support
 

@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-alarm"
-description: "Manage native alarm Capacitor plugin."
+title: "@capgo/capacitor-alarm: Native Alarms"
+description: "Capacitor alarm plugin and Ionic alarm plugin: Capacitor iOS AlarmKit alarms, Capacitor Android alarm clock intents, permissions, and listing alarms on iOS 26+."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Schedule native alarms and notifications even when app is closed"
+  tagline: "Create native iOS AlarmKit and Android alarm clock alarms from your Capacitor app, open the system alarm UI, and check permissions."
   actions:
     - text: Get started
       link: /docs/plugins/alarm/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-Schedule native alarms and notifications even when app is closed
+`@capgo/capacitor-alarm` is a Capacitor alarm plugin for Ionic and Capacitor apps that delegate wake times to the platform clock apps. On iOS it uses AlarmKit when available (`createAlarm()`, list with `getAlarms()` on iOS 26+). On Android it opens the alarm clock via the Alarm Clock intent (`createAlarm()`), including optional exact alarm permission flows through `requestPermissions()`. Use `openAlarms()` to jump users to the native alarm list, and `getOSInfo()` to read capability flags before you call UI.
 
-Start with `createAlarm()` and the other core methods listed below.
+Web is not supported: the web implementation returns `success: false` for native alarm actions and reports `supportsNativeAlarms: false` from `getOSInfo()`.
 
 ## Platform support
 
@@ -32,7 +32,7 @@ Start with `createAlarm()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | Partial | See getting started |
+| Web | No | No native alarm integration; guard with `Capacitor.getPlatform()` |
 
 ## Core Capabilities
 
