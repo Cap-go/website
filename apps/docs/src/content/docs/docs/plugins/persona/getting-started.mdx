@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: "Install @capgo/capacitor-intune and start using its current Capacitor API."
+description: "Install @capgo/capacitor-persona and launch Persona Inquiry flows in your Capacitor app."
 sidebar:
   order: 2
 ---
@@ -16,295 +16,129 @@ bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
 Then use the following prompt:
 
 ```text
-Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-intune` plugin in my project.
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-persona` plugin in my project.
 ```
 
 If you prefer Manual Setup, install the plugin by running the following commands and follow the platform-specific instructions below:
 
 ```bash
-bun add @capgo/capacitor-intune
+bun add @capgo/capacitor-persona
 bunx cap sync
 ```
 
 ## Import
 
 ```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
+import { Persona } from '@capgo/capacitor-persona';
 ```
 
 ## Quick start
 
+Register listeners before you start an Inquiry, then launch the flow with a template ID from the Persona Dashboard.
+
 ```typescript
 import { Persona } from '@capgo/capacitor-persona';
 
-await Persona.startInquiry({});
+const complete = await Persona.addListener('inquiryComplete', (result) => {
+  console.log(result.inquiryId, result.status, result.fields);
+});
+
+const canceled = await Persona.addListener('inquiryCanceled', (result) => {
+  console.log(result.inquiryId, result.sessionToken);
+});
+
+const errored = await Persona.addListener('inquiryError', (result) => {
+  console.error(result.error, result.errorCode, result.cause);
+});
+
+await Persona.startInquiry({
+  templateId: 'itmpl_EXAMPLE',
+  environment: 'sandbox',
+  referenceId: 'user_123',
+  fields: {
+    name_first: 'Alex',
+    age: 29,
+    is_verified_user: true,
+  },
+});
+
+// Call complete.remove(), canceled.remove(), and errored.remove() when the screen unmounts.
 ```
+
+Provide exactly one of `inquiryId`, `templateId`, or `templateVersion` in `startInquiry` options.
+
+## Example: resume an inquiry
+
+```typescript
+await Persona.startInquiry({
+  inquiryId: 'inq_EXAMPLE',
+  sessionToken: 'SESSION_TOKEN_FROM_YOUR_BACKEND',
+  environment: 'production',
+});
+```
+
+## Listen to events
+
+`addListener` returns a handle. Call `handle.remove()` when the screen unmounts, or `Persona.removeAllListeners()` to clear every listener.
+
+Use Persona webhooks on your backend for authoritative verification status. SDK callbacks are best for UX, not compliance decisions.
+
+## Plugin version
+
+```typescript
+const { version } = await Persona.getPluginVersion();
+console.log(version);
+```
+
+On web, `getPluginVersion` resolves with `{ version: 'web' }`. On native binaries older than 9.1.0 the call rejects with code `UNIMPLEMENTED`.
 
 ## Common pitfalls
 
 - **Listeners**: remove handles when screens unmount.
 - **Native sync**: run `bunx cap sync` after plugin upgrades.
+- **Start options**: pass only one of `inquiryId`, `templateId`, or `templateVersion`.
 - **Source of truth**: trust `src/definitions.ts` in the GitHub repo.
 
-## API Overview
+## Requirements
 
-### `acquireToken`
+- Capacitor 8+ (match the plugin major version to your Capacitor major version)
+- iOS deployment target 15.0 or newer
+- Current Xcode release supported by the Persona iOS SDK bundled in this plugin
 
-Present the Microsoft sign-in flow and return an access token plus the account metadata.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.acquireToken({ scopes: ['openid'] });
-// The result holds sensitive values: use it without logging it.
-```
-
-### `acquireTokenSilent`
-
-Acquire a token from the MSAL cache for a previously signed-in user.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.acquireTokenSilent({
-  scopes: ['openid'],
-  accountId: 'acquireToken',
-});
-// The result holds sensitive values: use it without logging it.
-```
-
-### `registerAndEnrollAccount`
-
-Register a previously authenticated account with Intune and start enrollment.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-await IntuneMAM.registerAndEnrollAccount({ accountId: 'account-id-123' });
-```
-
-### `loginAndEnrollAccount`
-
-Ask Intune to authenticate and enroll a user without first requesting an app token.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-await IntuneMAM.loginAndEnrollAccount();
-```
-
-### `enrolledAccount`
-
-Return the currently enrolled Intune account, if one is available.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.enrolledAccount();
-console.log(result);
-```
-
-### `deRegisterAndUnenrollAccount`
-
-Deregister the account from Intune and trigger selective wipe when applicable.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-await IntuneMAM.deRegisterAndUnenrollAccount({ accountId: 'account-id-123' });
-```
-
-### `logoutOfAccount`
-
-Sign the user out of MSAL without unenrolling the Intune account.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-await IntuneMAM.logoutOfAccount({ accountId: 'account-id-123' });
-```
-
-### `appConfig`
-
-Fetch the remote Intune app configuration for a managed account.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.appConfig({ accountId: 'account-id-123' });
-console.log(result);
-```
-
-### `getPolicy`
-
-Fetch the currently effective Intune app protection policy for a managed account.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.getPolicy({ accountId: 'account-id-123' });
-console.log(result);
-```
-
-### `groupName`
-
-Convenience helper that resolves the `GroupName` app configuration value when present.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.groupName({ accountId: 'account-id-123' });
-console.log(result);
-```
-
-### `sdkVersion`
-
-Return the native Intune and MSAL SDK versions bundled by this plugin.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-const result = await IntuneMAM.sdkVersion();
-console.log(result);
-```
-
-### `displayDiagnosticConsole`
-
-Show the native Intune diagnostics UI.
-
-```typescript
-import { IntuneMAM } from '@capgo/capacitor-intune';
-
-await IntuneMAM.displayDiagnosticConsole();
-```
+See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.plist usage strings and Android manifest notes.
 
 ## Type Reference
 
-### `AcquireTokenOptions`
-Interactive token acquisition options.
+### `StartInquiryOptions`
+
+Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `sessionToken`, `referenceId`, `accountId`, `environment`, `locale`, and `fields`.
+
+### `InquiryCompleteInfo`
+
 ```typescript
-export interface AcquireTokenOptions {
-  /**
-   * Scopes to request, for example `https://graph.microsoft.com/.default`.
-   */
-  scopes: string[];
-
-  /**
-   * When true, always show the Microsoft account picker or sign-in UI.
-   *
-   * @default false
-   */
-  forcePrompt?: boolean;
-
-  /**
-   * Optional login hint for the interactive sign-in flow.
-   */
-  loginHint?: string;
+export interface InquiryCompleteInfo {
+  inquiryId: string;
+  status: string;
+  fields: Record<string, PersonaResultFieldValue>;
 }
 ```
 
-### `IntuneMAMAcquireToken`
+### `InquiryCanceledInfo`
+
 ```typescript
-export interface IntuneMAMAcquireToken {
-  accountId: string;
-  accessToken: string;
-  accountIdentifier: string;
-  idToken?: string;
-  username?: string;
-  tenantId?: string;
-  authority?: string;
+export interface InquiryCanceledInfo {
+  inquiryId?: string;
+  sessionToken?: string;
 }
 ```
 
-### `AcquireTokenSilentOptions`
-Silent token acquisition options.
+### `InquiryErrorInfo`
+
 ```typescript
-export interface AcquireTokenSilentOptions {
-  /**
-   * Scopes to request, for example `https://graph.microsoft.com/.default`.
-   */
-  scopes: string[];
-
-  /**
-   * Microsoft Entra object ID returned by `acquireToken` or `enrolledAccount`.
-   */
-  accountId: string;
-
-  /**
-   * When true, bypass the cached access token and request a fresh one.
-   *
-   * @default false
-   */
-  forceRefresh?: boolean;
-}
-```
-
-### `RegisterAndEnrollAccountOptions`
-```typescript
-export interface RegisterAndEnrollAccountOptions {
-  /**
-   * Microsoft Entra object ID returned by `acquireToken`.
-   */
-  accountId: string;
-}
-```
-
-### `IntuneMAMUser`
-```typescript
-export interface IntuneMAMUser {
-  accountId: string;
-  accountIdentifier?: string;
-  username?: string;
-  tenantId?: string;
-  authority?: string;
-}
-```
-
-### `IntuneMAMAppConfig`
-```typescript
-export interface IntuneMAMAppConfig {
-  accountId: string;
-  fullData: Record<string, string>[];
-  values: Record<string, string>;
-  conflicts: string[];
-}
-```
-
-### `IntuneMAMPolicy`
-```typescript
-export interface IntuneMAMPolicy {
-  accountId: string;
-  isPinRequired?: boolean;
-  isManagedBrowserRequired?: boolean;
-  isScreenCaptureAllowed?: boolean;
-  isContactSyncAllowed?: boolean;
-  isAppSharingAllowed?: boolean;
-  isFileEncryptionRequired?: boolean;
-  notificationPolicy?: string;
-}
-```
-
-### `IntuneMAMGroupName`
-```typescript
-export interface IntuneMAMGroupName {
-  accountId: string;
-  groupName?: string;
-}
-```
-
-### `IntuneMAMVersionInfo`
-```typescript
-export interface IntuneMAMVersionInfo {
-  platform: 'ios' | 'android';
-  intuneSdkVersion: string;
-  msalVersion?: string;
-}
-```
-
-### `IntuneMAMChangeEvent`
-```typescript
-export interface IntuneMAMChangeEvent {
-  accountId?: string;
+export interface InquiryErrorInfo {
+  error: string;
+  errorCode?: string;
+  cause?: string;
 }
 ```
 
@@ -314,4 +148,4 @@ This page is generated from the plugin's `src/definitions.ts`. Re-run the sync w
 
 ## Keep going from Getting Started
 
-If you are using **Getting Started** to plan dashboard and API operations, connect it with [Using @capgo/capacitor-persona](/plugins/capacitor-persona/) for the native capability in Using @capgo/capacitor-persona, [API Overview](/docs/public-api/) for the implementation detail in API Overview, [Introduction](/docs/webapp/) for the implementation detail in Introduction, [API Keys](/docs/public-api/api-keys/) for the implementation detail in API Keys, and [Devices](/docs/public-api/devices/) for the implementation detail in Devices.
+If you are using **Getting Started** to plan authentication and account flows, connect it with [Using @capgo/capacitor-persona](/plugins/capacitor-persona/) for the native capability in Using @capgo/capacitor-persona, [@capgo/capacitor-social-login](/docs/plugins/social-login/) for the implementation detail in @capgo/capacitor-social-login, [@capgo/capacitor-passkey](/docs/plugins/passkey/) for the implementation detail in @capgo/capacitor-passkey, [@capgo/capacitor-native-biometric](/docs/plugins/native-biometric/) for the implementation detail in @capgo/capacitor-native-biometric, and [Two-factor authentication](/docs/webapp/mfa/) for the implementation detail in Two-factor authentication.
