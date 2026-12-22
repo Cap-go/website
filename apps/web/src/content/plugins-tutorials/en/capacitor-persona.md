@@ -60,9 +60,10 @@ Provide exactly one of `inquiryId`, `templateId`, or `templateVersion` when you 
 await Persona.startInquiry({
   inquiryId: 'inq_EXAMPLE',
   sessionToken: 'SESSION_TOKEN_FROM_YOUR_BACKEND',
-  environment: 'production',
 });
 ```
+
+When you resume with `inquiryId`, do not pass `environment` on iOS.
 
 Use Persona webhooks on your backend for authoritative verification status. SDK callbacks are best for UX, not compliance decisions.
 
