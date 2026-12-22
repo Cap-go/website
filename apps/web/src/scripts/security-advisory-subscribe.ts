@@ -142,6 +142,7 @@ function renderTurnstile() {
         turnstileNeedsReset = true
         interactiveRequired = false
         resolveWaiters('')
+        return true
       },
       'expired-callback': () => {
         latestToken = ''
@@ -227,6 +228,7 @@ async function waitForTurnstileToken(): Promise<string> {
   executeTurnstile()
   const afterExecute = getTurnstileToken()
   if (afterExecute) return afterExecute
+  if (turnstileNeedsReset || interactiveRequired) return ''
 
   return new Promise((resolve) => {
     let settled = false

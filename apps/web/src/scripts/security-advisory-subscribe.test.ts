@@ -306,7 +306,7 @@ describe('security-advisory-subscribe', () => {
     expect(status.dataset.tone).toBe('success')
   })
 
-  it('recovers after a Turnstile error or expired token by resetting and re-executing on the next submit', async () => {
+  it('recovers after a Turnstile error by resetting and re-executing on the next submit', async () => {
     let sentToken = ''
     const { form, emailInput, status, getExecuteCalls, getResetCalls } = await setupForm({
       turnstileToken: '',
@@ -393,6 +393,94 @@ describe('security-advisory-subscribe', () => {
     await submitPromise
 
     expect(sentToken).toBe('deferred-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('pre-warms Turnstile on email focus without re-executing before submit', async () => {
+    let sentToken = ''
+    const { form, emailInput, status, getExecuteCalls, getRenderedOptions } = await setupForm({
+      turnstileToken: '',
+      fetchImpl: async (_url, init) => {
+        const headers = init?.headers as Record<string, string>
+        sentToken = headers?.['X-Turnstile-Token'] ?? ''
+        return new Response(JSON.stringify({ ok: true }), { status: 202 })
+      },
+    })
+
+    await emailInput.dispatch('focus')
+    expect(getExecuteCalls()).toBe(1)
+
+    getRenderedOptions()?.callback?.('prewarmed-token')
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+
+    expect(getExecuteCalls()).toBe(1)
+    expect(sentToken).toBe('prewarmed-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('recovers after an expired token by resetting and re-executing on submit', async () => {
+    let sentToken = ''
+    const { form, emailInput, status, getExecuteCalls, getResetCalls, getRenderedOptions } = await setupForm({
+      turnstileToken: '',
+      onExecute: (opts) => {
+        setTimeout(() => opts.callback?.('refreshed-token'), 10)
+      },
+      fetchImpl: async (_url, init) => {
+        const headers = init?.headers as Record<string, string>
+        sentToken = headers?.['X-Turnstile-Token'] ?? ''
+        return new Response(JSON.stringify({ ok: true }), { status: 202 })
+      },
+    })
+
+    getRenderedOptions()?.callback?.('stale-token')
+    getRenderedOptions()?.['expired-callback']?.()
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+
+    expect(getExecuteCalls()).toBe(1)
+    expect(getResetCalls()).toBe(2)
+    expect(sentToken).toBe('refreshed-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('recovers after a Turnstile timeout and fails fast when execute throws synchronously', async () => {
+    let sentToken = ''
+    let shouldThrow = false
+    const { form, emailInput, status, mockTurnstile, getExecuteCalls, getResetCalls } = await setupForm({
+      turnstileToken: '',
+      onExecute: (opts, count) => {
+        if (shouldThrow) throw new Error('execute failed')
+        if (count === 1) {
+          setTimeout(() => opts['timeout-callback']?.(), 10)
+        } else {
+          setTimeout(() => opts.callback?.('post-timeout-token'), 10)
+        }
+      },
+      fetchImpl: async (_url, init) => {
+        const headers = init?.headers as Record<string, string>
+        sentToken = headers?.['X-Turnstile-Token'] ?? ''
+        return new Response(JSON.stringify({ ok: true }), { status: 202 })
+      },
+    })
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+    expect(status.dataset.tone).toBe('error')
+
+    shouldThrow = true
+    const start = Date.now()
+    await form.dispatch('submit')
+    expect(Date.now() - start).toBeLessThan(1000)
+    expect(status.dataset.tone).toBe('error')
+
+    shouldThrow = false
+    expect(typeof mockTurnstile.execute).toBe('function')
+    await form.dispatch('submit')
+    expect(getExecuteCalls()).toBe(3)
+    expect(getResetCalls()).toBe(3)
+    expect(sentToken).toBe('post-timeout-token')
     expect(status.dataset.tone).toBe('success')
   })
 })
