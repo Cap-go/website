@@ -76,7 +76,7 @@ await Persona.startInquiry({
 });
 ```
 
-When you resume with `inquiryId`, do not pass `environment` on iOS.
+When you resume with `inquiryId`, do not pass `environment` on iOS or Android.
 
 ## Listen to events
 
@@ -103,7 +103,8 @@ On web, `getPluginVersion` resolves with `{ version: 'web' }`. On native binarie
 ## Requirements
 
 - Capacitor 8+ (match the plugin major version to your Capacitor major version)
-- iOS deployment target 15.0 or newer
+- iOS deployment target 16.0 or newer for the current `@capgo/capacitor-persona` install (podspec and SwiftPM pin iOS 16)
+- Plugin 8.x releases still target iOS 15.0; pin `@capgo/capacitor-persona@^8.0.0` if you must stay on iOS 15
 - Current Xcode release supported by the Persona iOS SDK bundled in this plugin
 
 See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.plist usage strings and Android manifest notes.
@@ -112,7 +113,7 @@ See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.p
 
 ### `StartInquiryOptions`
 
-Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `sessionToken`, `referenceId`, `accountId`, `environment`, `locale`, and `fields`.
+Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `sessionToken`, `referenceId`, `accountId`, `locale`, and `fields`. Optional `environment` (`sandbox` or `production`) applies only when you launch from `templateId` or `templateVersion`, not when resuming with `inquiryId`.
 
 ### `PersonaResultFieldValue`
 

@@ -63,7 +63,7 @@ await Persona.startInquiry({
 });
 ```
 
-When you resume with `inquiryId`, do not pass `environment` on iOS.
+When you resume with `inquiryId`, do not pass `environment` on iOS or Android. Use `environment` only for template-based launches (`templateId` or `templateVersion`).
 
 Use Persona webhooks on your backend for authoritative verification status. SDK callbacks are best for UX, not compliance decisions.
 
