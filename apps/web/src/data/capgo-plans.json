@@ -208,7 +208,7 @@
     "bandwidth": 100000,
     "mau": 1000000,
     "market_desc": "Best for scalling enterprises",
-    "build_time_unit": 1200000,
+    "build_time_unit": 120000,
     "credit_id": "prod_TINXCAiTb8Vsxc",
     "native_build_concurrency": 6,
     "stripe_id_us": "prod_VDt2pia049SqpU",
