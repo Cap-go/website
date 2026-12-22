@@ -46,13 +46,12 @@ const PASSWORD_MIN_LENGTH = 6
 const PASSWORD_MAX_BYTES = 72
 const PASSWORD_SPECIAL_CHARACTERS = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/
 
-export type PasswordRule = 'length' | 'lowercase' | 'uppercase' | 'number' | 'special'
+export type PasswordRule = 'length' | 'uppercase' | 'number' | 'special'
 
 // Drives the live checklist under the password field so mobile users fix the password before submitting.
 export function getPasswordRuleStatus(password: string): Record<PasswordRule, boolean> {
   return {
     length: password.length >= PASSWORD_MIN_LENGTH,
-    lowercase: /[a-z]/.test(password),
     uppercase: /[A-Z]/.test(password),
     number: /\d/.test(password),
     special: PASSWORD_SPECIAL_CHARACTERS.test(password),
@@ -62,7 +61,6 @@ export function getPasswordRuleStatus(password: string): Record<PasswordRule, bo
 export function getPasswordRequirementErrors(password: string): string[] {
   const errors: string[] = []
   if (password.length < PASSWORD_MIN_LENGTH) errors.push(`at least ${PASSWORD_MIN_LENGTH} characters`)
-  if (!/[a-z]/.test(password)) errors.push('one lowercase letter')
   if (!/[A-Z]/.test(password)) errors.push('one uppercase letter')
   if (!/\d/.test(password)) errors.push('one number')
   if (!PASSWORD_SPECIAL_CHARACTERS.test(password)) errors.push('one special character (for example ! @ # - _ ?)')

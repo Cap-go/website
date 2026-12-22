@@ -2,10 +2,28 @@ import { afterEach, describe, expect, it } from 'bun:test'
 
 type Listener = (event: Event) => void | Promise<void>
 
+interface MockTurnstileOptions {
+  sitekey: string
+  theme?: string
+  size?: string
+  appearance?: string
+  execution?: string
+  callback?: (token: string) => void
+  'before-interactive-callback'?: () => void
+  'after-interactive-callback'?: () => void
+  'error-callback'?: (code?: string) => boolean | void
+  'expired-callback'?: () => void
+  'timeout-callback'?: () => void
+}
+
 class FakeElement {
   id = ''
   value = ''
   textContent = ''
+  src = ''
+  async = false
+  defer = false
+  onerror: (() => void) | null = null
   disabled = false
   readOnly = false
   noValidate = false
@@ -74,6 +92,9 @@ afterEach(() => {
 async function setupForm(
   options: {
     turnstileToken?: string
+    deferTurnstileScript?: boolean
+    throwOnGetResponse?: boolean
+    onExecute?: (callbacks: MockTurnstileOptions, executeCount: number) => void
     fetchImpl?: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>
     posthogCapture?: (event: string, props: Record<string, unknown>) => void
     messages?: Partial<Record<string, string>>
@@ -86,6 +107,7 @@ async function setupForm(
   submitButton.textContent = 'Subscribe'
   form.submitButton = submitButton
   const turnstileWidget = new FakeElement()
+  turnstileWidget.dataset.sitekey = '1x00000000000000000000AA'
 
   const hiddenMessages = new Map<string, FakeElement>()
   const defaults: Record<string, string> = {
@@ -103,7 +125,6 @@ async function setupForm(
     hiddenMessages.set(id, el)
   }
 
-  const docListeners = new Map<string, Listener[]>()
   const elements: Record<string, FakeElement> = {
     'security-advisory-subscribe-form': form,
     'security-advisory-email': emailInput,
@@ -112,45 +133,56 @@ async function setupForm(
   }
 
   let currentToken = options.turnstileToken ?? ''
+  let renderCalls = 0
+  let executeCalls = 0
   let resetCalls = 0
+  let renderedOptions: MockTurnstileOptions | null = null
+  const appendedScripts: FakeElement[] = []
+
+  const mockTurnstile = {
+    render: (_container: HTMLElement, opts: MockTurnstileOptions) => {
+      renderCalls += 1
+      renderedOptions = opts
+      return 'widget-1'
+    },
+    execute: (_widgetId?: string) => {
+      executeCalls += 1
+      if (renderedOptions) options.onExecute?.(renderedOptions, executeCalls)
+    },
+    getResponse: () => {
+      if (options.throwOnGetResponse) throw new Error('Widget not ready')
+      return currentToken
+    },
+    reset: () => {
+      resetCalls += 1
+      currentToken = ''
+    },
+  }
 
   globalThis.document = {
+    head: {
+      appendChild(el: FakeElement) {
+        appendedScripts.push(el)
+        return el
+      },
+    },
+    createElement() {
+      return new FakeElement()
+    },
     getElementById(id: string) {
       return elements[id] ?? hiddenMessages.get(id) ?? null
     },
-    addEventListener(type: string, listener: Listener) {
-      const list = docListeners.get(type) ?? []
-      list.push(listener)
-      docListeners.set(type, list)
-    },
-    removeEventListener(type: string, listener: Listener) {
-      const list = docListeners.get(type) ?? []
-      docListeners.set(
-        type,
-        list.filter((entry) => entry !== listener),
-      )
-    },
-    dispatchEvent(event: Event) {
-      const list = [...(docListeners.get(event.type) ?? [])]
-      for (const listener of list) void listener(event)
-      return true
-    },
   } as unknown as Document
 
-  globalThis.window = {
-    turnstile: {
-      getResponse: () => currentToken,
-      reset: () => {
-        resetCalls += 1
-        currentToken = ''
-      },
-    },
+  const win: Record<string, unknown> = {
+    turnstile: options.deferTurnstileScript ? undefined : mockTurnstile,
     posthog: options.posthogCapture ? { capture: options.posthogCapture } : undefined,
     setInterval: globalThis.setInterval.bind(globalThis),
     clearInterval: globalThis.clearInterval.bind(globalThis),
     setTimeout: globalThis.setTimeout.bind(globalThis),
     clearTimeout: globalThis.clearTimeout.bind(globalThis),
-  } as unknown as Window & typeof globalThis
+  }
+  globalThis.window = win as unknown as Window & typeof globalThis
 
   globalThis.fetch = (
     options.fetchImpl ?? (async () => new Response(JSON.stringify({ ok: true }), { status: 200 }))
@@ -164,11 +196,28 @@ async function setupForm(
     emailInput,
     status,
     submitButton,
+    turnstileWidget,
+    appendedScripts,
+    mockTurnstile,
+    win,
+    getRenderCalls: () => renderCalls,
+    getExecuteCalls: () => executeCalls,
     getResetCalls: () => resetCalls,
+    getRenderedOptions: () => renderedOptions,
     setToken: (token: string) => {
       currentToken = token
     },
   }
+}
+
+function createCaptureFetch(status = 202) {
+  let sentToken = ''
+  const fetchImpl = async (_url: URL | RequestInfo, init?: RequestInit) => {
+    const headers = init?.headers as Record<string, string> | undefined
+    sentToken = headers?.['X-Turnstile-Token'] ?? ''
+    return new Response(JSON.stringify({ ok: true }), { status })
+  }
+  return { fetchImpl, getSentToken: () => sentToken }
 }
 
 describe('security-advisory-subscribe', () => {
@@ -240,25 +289,156 @@ describe('security-advisory-subscribe', () => {
     expect(getResetCalls()).toBe(1)
   })
 
-  it('waits briefly for a Turnstile token that arrives just after submit', async () => {
-    let called = false
-    const { form, emailInput, status, setToken } = await setupForm({
-      turnstileToken: '',
-      fetchImpl: async () => {
-        called = true
-        return new Response(JSON.stringify({ ok: true }), { status: 201 })
+  it('renders Turnstile once with execution=execute and interaction-only, and executes on submit when no token is ready', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, getRenderCalls, getExecuteCalls, getRenderedOptions } = await setupForm({
+      onExecute: (opts) => setTimeout(() => opts.callback?.('executed-token'), 15),
+      fetchImpl: capture.fetchImpl,
+    })
+
+    expect(getRenderCalls()).toBe(1)
+    expect(getRenderedOptions()?.execution).toBe('execute')
+    expect(getRenderedOptions()?.appearance).toBe('interaction-only')
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+
+    expect(getRenderCalls()).toBe(1)
+    expect(getExecuteCalls()).toBe(1)
+    expect(capture.getSentToken()).toBe('executed-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('recovers after a Turnstile error by resetting and re-executing on the next submit', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, getExecuteCalls, getResetCalls } = await setupForm({
+      onExecute: (opts, count) => {
+        if (count === 1) setTimeout(() => opts['error-callback']?.('600010'), 10)
+        else setTimeout(() => opts.callback?.('recovered-token'), 10)
       },
+      fetchImpl: capture.fetchImpl,
     })
 
     emailInput.value = 'team@example.com'
-    setTimeout(() => {
-      setToken('late-token')
-      document.dispatchEvent(new CustomEvent('capgo-security-advisory-turnstile', { detail: { kind: 'success', code: 'late-token' } }))
-    }, 20)
+    await form.dispatch('submit')
+    expect(status.dataset.tone).toBe('error')
+    expect(status.textContent).toBe('Complete the verification check, then try again.')
 
     await form.dispatch('submit')
+    expect(getExecuteCalls()).toBe(2)
+    expect(getResetCalls()).toBe(2)
+    expect(capture.getSentToken()).toBe('recovered-token')
+    expect(status.dataset.tone).toBe('success')
+  })
 
-    expect(called).toBe(true)
+  it('surfaces interactive challenge without resetting widget, then submits once user completes it', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, turnstileWidget, getResetCalls, getRenderedOptions } = await setupForm({
+      onExecute: (opts) => setTimeout(() => opts['before-interactive-callback']?.(), 10),
+      fetchImpl: capture.fetchImpl,
+    })
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+    expect(status.dataset.tone).toBe('error')
+    expect(turnstileWidget.scrolled).toBe(true)
+    expect(getResetCalls()).toBe(0)
+
+    getRenderedOptions()?.callback?.('interactive-solved-token')
+    await form.dispatch('submit')
+    expect(capture.getSentToken()).toBe('interactive-solved-token')
+    expect(status.dataset.tone).toBe('success')
+    expect(getResetCalls()).toBe(1)
+  })
+
+  it('handles throwing getResponse and deferred Turnstile script load cleanly', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, appendedScripts, mockTurnstile, win } = await setupForm({
+      deferTurnstileScript: true,
+      throwOnGetResponse: true,
+      onExecute: (opts) => setTimeout(() => opts.callback?.('deferred-token'), 10),
+      fetchImpl: capture.fetchImpl,
+    })
+
+    expect(appendedScripts.length).toBe(1)
+    expect(appendedScripts[0].src).toContain('render=explicit')
+
+    emailInput.value = 'team@example.com'
+    const submitPromise = form.dispatch('submit')
+    setTimeout(() => {
+      win.turnstile = mockTurnstile
+      ;(win.capgoSecurityAdvisoryTurnstileLoaded as (() => void) | undefined)?.()
+    }, 15)
+    await submitPromise
+
+    expect(capture.getSentToken()).toBe('deferred-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('pre-warms Turnstile on email focus without re-executing before submit', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, getExecuteCalls, getRenderedOptions } = await setupForm({
+      fetchImpl: capture.fetchImpl,
+    })
+
+    await emailInput.dispatch('focus')
+    expect(getExecuteCalls()).toBe(1)
+
+    getRenderedOptions()?.callback?.('prewarmed-token')
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+
+    expect(getExecuteCalls()).toBe(1)
+    expect(capture.getSentToken()).toBe('prewarmed-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('recovers after an expired token by resetting and re-executing on submit', async () => {
+    const capture = createCaptureFetch()
+    const { form, emailInput, status, getExecuteCalls, getResetCalls, getRenderedOptions } = await setupForm({
+      onExecute: (opts) => setTimeout(() => opts.callback?.('refreshed-token'), 10),
+      fetchImpl: capture.fetchImpl,
+    })
+
+    getRenderedOptions()?.callback?.('stale-token')
+    getRenderedOptions()?.['expired-callback']?.()
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+
+    expect(getExecuteCalls()).toBe(1)
+    expect(getResetCalls()).toBe(2)
+    expect(capture.getSentToken()).toBe('refreshed-token')
+    expect(status.dataset.tone).toBe('success')
+  })
+
+  it('recovers after a Turnstile timeout and fails fast when execute throws synchronously', async () => {
+    const capture = createCaptureFetch()
+    let shouldThrow = false
+    const { form, emailInput, status, getExecuteCalls, getResetCalls } = await setupForm({
+      onExecute: (opts, count) => {
+        if (shouldThrow) throw new Error('execute failed')
+        if (count === 1) setTimeout(() => opts['timeout-callback']?.(), 10)
+        else setTimeout(() => opts.callback?.('post-timeout-token'), 10)
+      },
+      fetchImpl: capture.fetchImpl,
+    })
+
+    emailInput.value = 'team@example.com'
+    await form.dispatch('submit')
+    expect(status.dataset.tone).toBe('error')
+
+    shouldThrow = true
+    const start = Date.now()
+    await form.dispatch('submit')
+    expect(Date.now() - start).toBeLessThan(1000)
+    expect(status.dataset.tone).toBe('error')
+
+    shouldThrow = false
+    await form.dispatch('submit')
+    expect(getExecuteCalls()).toBe(3)
+    expect(getResetCalls()).toBe(3)
+    expect(capture.getSentToken()).toBe('post-timeout-token')
     expect(status.dataset.tone).toBe('success')
   })
 })

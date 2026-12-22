@@ -55,6 +55,7 @@ const pluginEntries = [
   ['Alarm', 'alarm'],
   ['Android Inline Install', 'android-inline-install'],
   ['Android Kiosk', 'android-kiosk'],
+  ['Android Restore Credentials', 'android-restore-credentials'],
   ['Android SMS Retriever', 'android-sms-retriever'],
   ['Android Usage Stats', 'android-usagestatsmanager'],
   ['App Attest', 'app-attest', [linkItem('iOS setup', '/docs/plugins/app-attest/ios'), linkItem('Android setup', '/docs/plugins/app-attest/android')]],

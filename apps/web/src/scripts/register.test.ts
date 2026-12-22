@@ -309,7 +309,6 @@ test('the password rules stay hidden until the password is wrong', async () => {
   }
   const rules = (value: string) => ({
     length: value.length >= 6,
-    lowercase: /[a-z]/.test(value),
     uppercase: /[A-Z]/.test(value),
     number: /\d/.test(value),
     special: /[!@#]/.test(value),
@@ -541,4 +540,45 @@ test('an API without the tracked flag still gets the browser event even when the
   const { signupRequests, datafastEvents } = await submitWithDatafast('datafast_visitor_id=a3ab2331-989f-4cfa-91c6-2461c9e3c6bd', false)
   expect(signupRequests[0].datafast_visitor_id).toBe('a3ab2331-989f-4cfa-91c6-2461c9e3c6bd')
   expect(datafastEvents).toEqual([['signup', { email: 'signup@example.com' }]])
+})
+
+test('re-submitting the same weak password flags the missing rules and reports it once', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const captures: string[] = []
+  const classes = new Map<string, boolean>()
+  const rule = { dataset: { passwordRule: 'special' }, classList: { toggle: (name: string, on: boolean) => classes.set(name, on) } }
+  const passwordListeners: Record<string, () => void> = {}
+  const password = { value: 'Abcdef1', addEventListener: (name: string, callback: () => void) => (passwordListeners[name] = callback), setAttribute() {}, removeAttribute() {}, focus() {} }
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+    email: { value: 'signup@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
+    password,
+    'password-requirements': { hidden: true },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [rule], querySelector: () => null },
+    getPasswordRuleStatus: (value: string) => ({ special: /[!@#]/.test(value) }),
+    getPasswordRequirementErrors: (value: string) => (/[!@#]/.test(value) ? [] : ['one special character']),
+    formatPasswordRequirementErrors: () => '',
+    window: { location: { search: '' }, posthog: { capture: (_event: string, props?: { code: string }) => props && captures.push(props.code) } },
+    navigator: {},
+    URLSearchParams,
+  })
+  await handler({ preventDefault() {} })
+  await handler({ preventDefault() {} })
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password')).toEqual(['weak_password'])
+  expect(classes.get('is-missing')).toBe(true)
+  password.value = 'Abcdef2'
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password').length).toBe(2)
+  // Going back to an already reported weak password does not report it again.
+  password.value = 'Abcdef1'
+  await handler({ preventDefault() {} })
+  expect(captures.filter((code) => code === 'weak_password').length).toBe(2)
+  // Fixing the password turns the flagged rule back to green.
+  password.value = 'Abcdef1!'
+  passwordListeners.input()
+  expect(classes.get('is-missing')).toBe(false)
 })

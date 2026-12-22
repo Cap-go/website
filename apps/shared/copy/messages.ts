@@ -3481,7 +3481,6 @@ const messages = {
   password_placeholder: 'Enter your password',
   password_requirements: 'At least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character.',
   password_rule_length: 'At least 6 characters',
-  password_rule_lowercase: 'A lowercase letter',
   password_rule_uppercase: 'An uppercase letter',
   password_rule_number: 'A number',
   password_rule_special: 'A special character (! @ # - _ ?)',
