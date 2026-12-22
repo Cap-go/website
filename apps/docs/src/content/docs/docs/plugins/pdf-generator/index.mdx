@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-pdf-generator"
-description: "Generate PDF files from HTML strings or URLs on iOS and Android."
+title: "@capgo/capacitor-pdf-generator: HTML to PDF"
+description: "Capacitor PDF generator and Ionic HTML to PDF plugin. Convert HTML strings or URLs to A3/A4 PDFs as base64 or native share sheets on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Create PDF documents from HTML templates for invoices, reports, and receipts"
+  tagline: "Ionic HTML to PDF and Capacitor PDF generation from URLs or HTML strings on iOS and Android."
   actions:
     - text: Get started
       link: /docs/plugins/pdf-generator/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-Create PDF documents from HTML templates for invoices, reports, and receipts
+`@capgo/capacitor-pdf-generator` is a Capacitor PDF generator plugin and practical cordova-pdf-generator alternative for Ionic HTML to PDF workflows. Use `fromURL()` to render a remote or local page, or `fromData()` to convert an HTML string into A3 or A4 PDF output on device.
 
-Start with `fromURL()` and the other core methods listed below.
+Typical fits: invoices, receipts, reports, and export sheets you open with the native share UI after generation.
 
 ## Platform support
 
@@ -32,7 +32,7 @@ Start with `fromURL()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| Web | No | Guard with `Capacitor.getPlatform()` (`fromURL()` and `fromData()` throw unimplemented on web). |
 
 ## Core Capabilities
 

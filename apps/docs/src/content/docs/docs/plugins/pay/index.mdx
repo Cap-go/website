@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-pay"
-description: "Capacitor plugin to trigger native payment for iOS(Apple pay) and Android(Google Pay)."
+title: "@capgo/capacitor-pay: Apple Pay & Google Pay"
+description: "Capacitor Apple Pay and Google Pay plugin for Ionic and Capacitor apps. Check availability and open native PassKit and Google Pay sheets on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Accept payments with Apple Pay and Google Pay for seamless checkout experience"
+  tagline: "Capacitor Apple Pay and Google Pay for Ionic apps: check availability and open native payment sheets on iOS and Android."
   actions:
     - text: Get started
       link: /docs/plugins/pay/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-Accept payments with Apple Pay and Google Pay for seamless checkout experience
+`@capgo/capacitor-pay` is a Capacitor pay plugin for native checkout with Apple Pay on iOS and Google Pay on Android. Ionic and Capacitor apps use the same API: call `isPayAvailable()` to see if the current device can pay, then `requestPayment()` to present PassKit or the Google Pay sheet with your merchant configuration.
 
-Start with `isPayAvailable()` and the other core methods listed below.
+Typical fits: storefront apps, subscriptions, donations, and any flow that should skip manual card entry when wallet pay is enabled.
 
 ## Platform support
 
@@ -32,7 +32,7 @@ Start with `isPayAvailable()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | Partial | See getting started |
+| Web | No | Stub (`isPayAvailable()` returns `false`, `requestPayment()` throws unimplemented). |
 
 ## Core Capabilities
 
