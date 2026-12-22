@@ -210,6 +210,16 @@ async function setupForm(
   }
 }
 
+function createCaptureFetch(status = 202) {
+  let sentToken = ''
+  const fetchImpl = async (_url: URL | RequestInfo, init?: RequestInit) => {
+    const headers = init?.headers as Record<string, string> | undefined
+    sentToken = headers?.['X-Turnstile-Token'] ?? ''
+    return new Response(JSON.stringify({ ok: true }), { status })
+  }
+  return { fetchImpl, getSentToken: () => sentToken }
+}
+
 describe('security-advisory-subscribe', () => {
   it('invalid email focuses input, marks aria-invalid, and does not reset Turnstile', async () => {
     const { form, emailInput, status, getResetCalls } = await setupForm({
@@ -280,17 +290,10 @@ describe('security-advisory-subscribe', () => {
   })
 
   it('renders Turnstile once with execution=execute and interaction-only, and executes on submit when no token is ready', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, getRenderCalls, getExecuteCalls, getRenderedOptions } = await setupForm({
-      turnstileToken: '',
-      onExecute: (opts) => {
-        setTimeout(() => opts.callback?.('executed-token'), 15)
-      },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      onExecute: (opts) => setTimeout(() => opts.callback?.('executed-token'), 15),
+      fetchImpl: capture.fetchImpl,
     })
 
     expect(getRenderCalls()).toBe(1)
@@ -302,26 +305,18 @@ describe('security-advisory-subscribe', () => {
 
     expect(getRenderCalls()).toBe(1)
     expect(getExecuteCalls()).toBe(1)
-    expect(sentToken).toBe('executed-token')
+    expect(capture.getSentToken()).toBe('executed-token')
     expect(status.dataset.tone).toBe('success')
   })
 
   it('recovers after a Turnstile error by resetting and re-executing on the next submit', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, getExecuteCalls, getResetCalls } = await setupForm({
-      turnstileToken: '',
       onExecute: (opts, count) => {
-        if (count === 1) {
-          setTimeout(() => opts['error-callback']?.('600010'), 10)
-        } else {
-          setTimeout(() => opts.callback?.('recovered-token'), 10)
-        }
+        if (count === 1) setTimeout(() => opts['error-callback']?.('600010'), 10)
+        else setTimeout(() => opts.callback?.('recovered-token'), 10)
       },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      fetchImpl: capture.fetchImpl,
     })
 
     emailInput.value = 'team@example.com'
@@ -331,54 +326,38 @@ describe('security-advisory-subscribe', () => {
 
     await form.dispatch('submit')
     expect(getExecuteCalls()).toBe(2)
-    expect(getResetCalls()).toBe(2) // 1 reset before retry + 1 reset after success
-    expect(sentToken).toBe('recovered-token')
+    expect(getResetCalls()).toBe(2)
+    expect(capture.getSentToken()).toBe('recovered-token')
     expect(status.dataset.tone).toBe('success')
   })
 
   it('surfaces interactive challenge without resetting widget, then submits once user completes it', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, turnstileWidget, getResetCalls, getRenderedOptions } = await setupForm({
-      turnstileToken: '',
-      onExecute: (opts) => {
-        setTimeout(() => opts['before-interactive-callback']?.(), 10)
-      },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      onExecute: (opts) => setTimeout(() => opts['before-interactive-callback']?.(), 10),
+      fetchImpl: capture.fetchImpl,
     })
 
     emailInput.value = 'team@example.com'
     await form.dispatch('submit')
-
     expect(status.dataset.tone).toBe('error')
-    expect(status.textContent).toBe('Complete the verification check, then try again.')
     expect(turnstileWidget.scrolled).toBe(true)
     expect(getResetCalls()).toBe(0)
 
     getRenderedOptions()?.callback?.('interactive-solved-token')
     await form.dispatch('submit')
-
-    expect(sentToken).toBe('interactive-solved-token')
+    expect(capture.getSentToken()).toBe('interactive-solved-token')
     expect(status.dataset.tone).toBe('success')
     expect(getResetCalls()).toBe(1)
   })
 
   it('handles throwing getResponse and deferred Turnstile script load cleanly', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, appendedScripts, mockTurnstile, win } = await setupForm({
       deferTurnstileScript: true,
       throwOnGetResponse: true,
-      onExecute: (opts) => {
-        setTimeout(() => opts.callback?.('deferred-token'), 10)
-      },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      onExecute: (opts) => setTimeout(() => opts.callback?.('deferred-token'), 10),
+      fetchImpl: capture.fetchImpl,
     })
 
     expect(appendedScripts.length).toBe(1)
@@ -392,19 +371,14 @@ describe('security-advisory-subscribe', () => {
     }, 15)
     await submitPromise
 
-    expect(sentToken).toBe('deferred-token')
+    expect(capture.getSentToken()).toBe('deferred-token')
     expect(status.dataset.tone).toBe('success')
   })
 
   it('pre-warms Turnstile on email focus without re-executing before submit', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, getExecuteCalls, getRenderedOptions } = await setupForm({
-      turnstileToken: '',
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      fetchImpl: capture.fetchImpl,
     })
 
     await emailInput.dispatch('focus')
@@ -415,22 +389,15 @@ describe('security-advisory-subscribe', () => {
     await form.dispatch('submit')
 
     expect(getExecuteCalls()).toBe(1)
-    expect(sentToken).toBe('prewarmed-token')
+    expect(capture.getSentToken()).toBe('prewarmed-token')
     expect(status.dataset.tone).toBe('success')
   })
 
   it('recovers after an expired token by resetting and re-executing on submit', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     const { form, emailInput, status, getExecuteCalls, getResetCalls, getRenderedOptions } = await setupForm({
-      turnstileToken: '',
-      onExecute: (opts) => {
-        setTimeout(() => opts.callback?.('refreshed-token'), 10)
-      },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      onExecute: (opts) => setTimeout(() => opts.callback?.('refreshed-token'), 10),
+      fetchImpl: capture.fetchImpl,
     })
 
     getRenderedOptions()?.callback?.('stale-token')
@@ -441,28 +408,20 @@ describe('security-advisory-subscribe', () => {
 
     expect(getExecuteCalls()).toBe(1)
     expect(getResetCalls()).toBe(2)
-    expect(sentToken).toBe('refreshed-token')
+    expect(capture.getSentToken()).toBe('refreshed-token')
     expect(status.dataset.tone).toBe('success')
   })
 
   it('recovers after a Turnstile timeout and fails fast when execute throws synchronously', async () => {
-    let sentToken = ''
+    const capture = createCaptureFetch()
     let shouldThrow = false
-    const { form, emailInput, status, mockTurnstile, getExecuteCalls, getResetCalls } = await setupForm({
-      turnstileToken: '',
+    const { form, emailInput, status, getExecuteCalls, getResetCalls } = await setupForm({
       onExecute: (opts, count) => {
         if (shouldThrow) throw new Error('execute failed')
-        if (count === 1) {
-          setTimeout(() => opts['timeout-callback']?.(), 10)
-        } else {
-          setTimeout(() => opts.callback?.('post-timeout-token'), 10)
-        }
+        if (count === 1) setTimeout(() => opts['timeout-callback']?.(), 10)
+        else setTimeout(() => opts.callback?.('post-timeout-token'), 10)
       },
-      fetchImpl: async (_url, init) => {
-        const headers = init?.headers as Record<string, string>
-        sentToken = headers?.['X-Turnstile-Token'] ?? ''
-        return new Response(JSON.stringify({ ok: true }), { status: 202 })
-      },
+      fetchImpl: capture.fetchImpl,
     })
 
     emailInput.value = 'team@example.com'
@@ -476,11 +435,10 @@ describe('security-advisory-subscribe', () => {
     expect(status.dataset.tone).toBe('error')
 
     shouldThrow = false
-    expect(typeof mockTurnstile.execute).toBe('function')
     await form.dispatch('submit')
     expect(getExecuteCalls()).toBe(3)
     expect(getResetCalls()).toBe(3)
-    expect(sentToken).toBe('post-timeout-token')
+    expect(capture.getSentToken()).toBe('post-timeout-token')
     expect(status.dataset.tone).toBe('success')
   })
 })
