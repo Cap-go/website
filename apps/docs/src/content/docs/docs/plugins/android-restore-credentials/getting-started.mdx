@@ -78,11 +78,8 @@ async function tryRestoreSession() {
 
   const verifyResponse = await verifyRestoreAssertionOnServer(result.responseJson);
   if (verifyResponse.status === 401) {
-    // Permanent revocation: dual clear so a later sign-in re-registers a fresh key.
-    await AndroidRestoreCredentials.clearRestoreCredential({
-      clearActiveCredentialState: true,
-      clearSyncMarker: true,
-    });
+    // Permanent revocation: clear synced + revoked key safely.
+    await clearRestoreCredentialSafely();
     return false;
   }
 
@@ -90,10 +87,16 @@ async function tryRestoreSession() {
   return verifyResponse.ok;
 }
 
-// 3. Always perform a dual clear on sign-out or remote session invalidation
-async function signOut() {
+async function clearRestoreCredentialSafely() {
   const { supported } = await AndroidRestoreCredentials.isSupported();
   if (!supported) return;
+
+  try {
+    // Clear synced first so a failed clearRestoreCredential() never blocks future registration.
+    await AndroidRestoreCredentials.setSyncMarker({ synced: false });
+  } catch (error) {
+    console.warn('Failed to clear Android restore sync marker', error);
+  }
 
   try {
     await AndroidRestoreCredentials.clearRestoreCredential({
@@ -104,6 +107,11 @@ async function signOut() {
     // On CLEAR_FAILED, the write-ahead pendingClear marker still suppresses retrieval.
     console.warn('Failed to clear Android restore credential', error);
   }
+}
+
+// 3. Always perform a dual clear on sign-out or remote session invalidation
+async function signOut() {
+  await clearRestoreCredentialSafely();
 }
 ```
 
@@ -136,24 +144,21 @@ async function saveSessionForDeviceMigration(userId: string, userName: string, r
 
 async function restoreSessionFromLargeBlob() {
   const support = await AndroidRestoreCredentials.isSupported();
-  // Require a secure lock screen before silently restoring a token-only session.
-  if (!support.supported || !support.isDeviceSecure) return false;
+  // Require largeBlob support (GMS 26.43+) and a secure lock screen before silently restoring a token-only session.
+  if (!support.supported || !support.largeBlobSupported || !support.isDeviceSecure) return false;
 
   const result = await AndroidRestoreCredentials.readLargeBlob();
   if (!result.hasCredential || !result.data) {
-    // Do NOT delete the restore key if data is null — GMS may still be updating past 26.43.
+    // Leave the restore key intact if no blob payload is returned yet.
     return false;
   }
 
   const { refreshToken } = JSON.parse(result.data);
   const exchangeResponse = await exchangeRefreshTokenWithBackend(refreshToken);
   if (exchangeResponse.status === 401) {
-    // Permanent revocation: dual clear so a later sign-in re-registers a fresh key.
+    // Permanent revocation: clear synced + revoked key safely (uses clearRestoreCredentialSafely() from Path 1 above).
     // Do NOT clear on offline or 5xx transient failures, or you will destroy the only restorable copy.
-    await AndroidRestoreCredentials.clearRestoreCredential({
-      clearActiveCredentialState: true,
-      clearSyncMarker: true,
-    });
+    await clearRestoreCredentialSafely();
     return false;
   }
   return exchangeResponse.ok;
@@ -225,7 +230,7 @@ Register the agent inside `android/app/src/main/AndroidManifest.xml`:
 ```
 
 - Do **not** add `android:fullBackupOnly="true"` if your app already uses a legacy key-value `BackupAgent` — adding it switches the app to full backup.
-- Exclude raw auth tokens and hardware-bound `AndroidKeyStore` ciphertext from backup in `data_extraction_rules.xml` (both `<cloud-backup>` and `<device-transfer>`). The plugin's `synced` and `pendingClear` markers are already stored in `Context.getNoBackupFilesDir()`.
+- Exclude raw auth tokens and hardware-bound `AndroidKeyStore` ciphertext from backup in `data_extraction_rules.xml` via `android:dataExtractionRules` (both `<cloud-backup>` and `<device-transfer>` on Android 12+ / API 31+) **and** in `res/xml/full_backup_content.xml` via `android:fullBackupContent` (using `<full-backup-content>` `<exclude>` rules on Android 9–11 / API 28–30). The plugin's `synced` and `pendingClear` markers are already stored in `Context.getNoBackupFilesDir()`.
 - Push notification tokens (FCM) are **not** restored automatically — fetch and upload a fresh token after session restoration.
 
 For `largeBlob`-only apps without a WebAuthn server, call `RestoreCredentialsBackupHelper.onRestoreFinishedReadLargeBlob(this, null, RestoreCredentialsBackupHelper.DEFAULT_TIMEOUT_MS, largeBlobCallback)`, where `largeBlobCallback` is a `RestoreCredentialsBackupHelper.LargeBlobCallback` (with three-argument `onSuccess(@NonNull String responseJson, @Nullable String largeBlobBase64Url, @Nullable String largeBlobText)`), not the `RestoreCredentialsBackupHelper.Callback` used in the WebAuthn snippet above.

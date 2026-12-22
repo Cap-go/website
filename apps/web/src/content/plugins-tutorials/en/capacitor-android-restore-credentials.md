@@ -46,13 +46,32 @@ async function tryRestoreSession() {
 
   const verifyResponse = await verifyRestoreAssertionOnServer(restored.responseJson);
   if (verifyResponse.status === 401) {
+    await clearRestoreCredentialSafely();
+    return false;
+  }
+  return verifyResponse.ok;
+}
+
+async function clearRestoreCredentialSafely() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return;
+
+  try {
+    // Clear synced first so a failed clearRestoreCredential() never blocks future registration.
+    await AndroidRestoreCredentials.setSyncMarker({ synced: false });
+  } catch (err) {
+    console.warn('Failed to clear Android restore sync marker', err);
+  }
+
+  try {
     await AndroidRestoreCredentials.clearRestoreCredential({
       clearActiveCredentialState: true,
       clearSyncMarker: true,
     });
-    return false;
+  } catch (err) {
+    // On CLEAR_FAILED, the write-ahead pendingClear marker still suppresses retrieval.
+    console.warn('Failed to clear Android restore credential', err);
   }
-  return verifyResponse.ok;
 }
 
 // 2. Only when the user has an authenticated session and !synced: register a restore key
@@ -75,17 +94,7 @@ async function registerRestoreKey() {
 
 // 3. Call on sign-out or remote session invalidation (dual clear + pendingClear marker)
 async function signOut() {
-  const { supported } = await AndroidRestoreCredentials.isSupported();
-  if (!supported) return;
-
-  try {
-    await AndroidRestoreCredentials.clearRestoreCredential({
-      clearActiveCredentialState: true,
-      clearSyncMarker: true,
-    });
-  } catch (err) {
-    console.warn('Failed to clear Android restore credential', err);
-  }
+  await clearRestoreCredentialSafely();
 }
 ```
 
@@ -96,14 +105,14 @@ Requires Google Play services `264300000` (v26.43)+:
 ```typescript
 import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-credentials';
 
-async function saveSessionForDeviceMigration(refreshToken: string) {
+async function saveSessionForDeviceMigration(userId: string, userName: string, refreshToken: string) {
   const support = await AndroidRestoreCredentials.isSupported();
   if (!support.largeBlobSupported) return;
 
   const created = await AndroidRestoreCredentials.createLocalRestoreCredential({
     rpName: 'My App',
-    userId: 'user-123',
-    userName: 'ada@example.com',
+    userId,
+    userName,
   });
 
   if (created.largeBlobSupported) {
@@ -119,7 +128,7 @@ async function saveSessionForDeviceMigration(refreshToken: string) {
 // On the new device (when no local session exists):
 async function restoreSessionFromLargeBlob() {
   const support = await AndroidRestoreCredentials.isSupported();
-  if (!support.supported || !support.isDeviceSecure) return false;
+  if (!support.supported || !support.largeBlobSupported || !support.isDeviceSecure) return false;
 
   const blob = await AndroidRestoreCredentials.readLargeBlob();
   if (!blob.hasCredential || !blob.data) return false;
@@ -127,10 +136,8 @@ async function restoreSessionFromLargeBlob() {
   const { refreshToken } = JSON.parse(blob.data);
   const res = await exchangeRefreshTokenWithBackend(refreshToken);
   if (res.status === 401) {
-    await AndroidRestoreCredentials.clearRestoreCredential({
-      clearActiveCredentialState: true,
-      clearSyncMarker: true,
-    });
+    // Uses clearRestoreCredentialSafely() from above.
+    await clearRestoreCredentialSafely();
     return false;
   }
   return res.ok;
