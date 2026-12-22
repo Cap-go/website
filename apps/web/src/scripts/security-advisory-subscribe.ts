@@ -27,7 +27,7 @@ interface TurnstileApi {
 
 const TURNSTILE_SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=capgoSecurityAdvisoryTurnstileLoaded'
-const TURNSTILE_WAIT_MS = 10_000
+const TURNSTILE_WAIT_MS = 5000
 const TURNSTILE_POLL_MS = 100
 
 function isValidEmail(email: string): boolean {
