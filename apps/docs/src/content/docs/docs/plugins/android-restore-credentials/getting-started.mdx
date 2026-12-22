@@ -1,0 +1,231 @@
+---
+title: "Getting Started — Android Restore Credentials Setup"
+description: "Install @capgo/capacitor-android-restore-credentials on Capacitor 8 or 9, wire WebAuthn or largeBlob flows, and add Tier 1 BackupAgent restoration."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-android-restore-credentials` plugin in my project.
+```
+
+If you prefer Manual Setup, install the major version matching your Capacitor installation and sync your native projects:
+
+```bash
+# Capacitor 9 (npm dist-tag: latest)
+bun add @capgo/capacitor-android-restore-credentials
+
+# Capacitor 8 (npm dist-tag: lts-v8)
+bun add @capgo/capacitor-android-restore-credentials@^8.0.0
+
+bunx cap sync
+```
+
+## Requirements
+
+- **Android:** Android 9 (API level 28) or higher.
+- **Google Play services:** `242200000` (v24.22)+ for standard WebAuthn restore keys; `264300000` (v26.43)+ for `largeBlob`.
+- **Dependencies:** `androidx.credentials:credentials:1.6.0` and `androidx.credentials:credentials-play-services-auth:1.6.0` (declared by the plugin).
+- **No `assetlinks.json`:** Restore Credentials binds keys to your package name and signing-certificate SHA-256 hash automatically.
+- **No `android:allowBackup` override:** The plugin manifest declares `<queries>` for `com.google.android.gms` only; your host app retains control of `android:allowBackup`.
+
+## Path 1: Standard WebAuthn Verification (Recommended)
+
+```typescript
+import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-credentials';
+
+// 1. After sign-in / sign-up (or on launch if already signed in and !synced)
+async function registerRestoreKey() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return;
+
+  const { synced } = await AndroidRestoreCredentials.getSyncMarker();
+  if (synced) return;
+
+  const creationOptionsJson = await fetchCreationOptionsFromServer();
+  const created = await AndroidRestoreCredentials.createRestoreCredential({
+    requestJson: creationOptionsJson,
+    isCloudBackupEnabled: true, // automatically falls back to false on E2eeUnavailableException
+  });
+
+  await verifyAndStoreRestoreKeyOnServer(created.responseJson);
+  await AndroidRestoreCredentials.setSyncMarker({ synced: true });
+}
+
+// 2. Tier 2 foreground fallback on new device launch (when no local session exists)
+async function tryRestoreSession() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return false;
+
+  const requestOptionsJson = await fetchUnauthenticatedRequestOptionsFromServer();
+  const result = await AndroidRestoreCredentials.getRestoreCredential({
+    requestJson: requestOptionsJson,
+  });
+
+  if (!result.hasCredential || !result.responseJson) {
+    return false;
+  }
+
+  const verifyResponse = await verifyRestoreAssertionOnServer(result.responseJson);
+  if (verifyResponse.status === 401) {
+    // Permanent revocation: clear the stale local key.
+    await AndroidRestoreCredentials.clearRestoreCredential();
+    return false;
+  }
+
+  // On success, leave synced unset so the new device creates its own fresh restore key.
+  return verifyResponse.ok;
+}
+
+// 3. Always perform a dual clear on sign-out or remote session invalidation
+async function signOut() {
+  await AndroidRestoreCredentials.clearRestoreCredential({
+    clearActiveCredentialState: true,
+    clearSyncMarker: true,
+  });
+}
+```
+
+## Path 2: `largeBlob` Session/Token Restore (No WebAuthn Server)
+
+Requires Google Play services `264300000` (v26.43)+. Older versions degrade gracefully without failing key creation (`largeBlobSupported: false`).
+
+```typescript
+import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-credentials';
+
+async function saveSessionForDeviceMigration(userId: string, userName: string, refreshToken: string) {
+  const support = await AndroidRestoreCredentials.isSupported();
+  if (!support.largeBlobSupported) return;
+
+  const created = await AndroidRestoreCredentials.createLocalRestoreCredential({
+    rpName: 'My App',
+    userId,
+    userName,
+  });
+
+  if (created.largeBlobSupported) {
+    const written = await AndroidRestoreCredentials.writeLargeBlob({
+      data: JSON.stringify({ refreshToken }),
+    });
+    if (written.written) {
+      await AndroidRestoreCredentials.setSyncMarker({ synced: true });
+    }
+  }
+}
+
+async function restoreSessionFromLargeBlob() {
+  const support = await AndroidRestoreCredentials.isSupported();
+  if (!support.supported) return false;
+
+  const result = await AndroidRestoreCredentials.readLargeBlob();
+  if (!result.hasCredential || !result.data) {
+    // Do NOT delete the restore key if data is null — GMS may still be updating past 26.43.
+    return false;
+  }
+
+  const { refreshToken } = JSON.parse(result.data);
+  const ok = await exchangeRefreshTokenWithBackend(refreshToken);
+  if (!ok) {
+    await AndroidRestoreCredentials.clearRestoreCredential();
+    return false;
+  }
+  return true;
+}
+```
+
+> **Security note:** Because Restore Credentials runs silently (`uv = false`) and token-only apps skip WebAuthn signature verification, check `isSupported().isDeviceSecure` before displaying sensitive data, rotate refresh tokens on exchange, overwrite `largeBlob` whenever tokens rotate, and always call `clearRestoreCredential()` on sign-out.
+
+## Tier 1 Background Restoration (`BackupAgent.onRestoreFinished`)
+
+If your app keeps `android:allowBackup="true"` (the Android default), add a `BackupAgent` subclass so Android restores the session in the background during device setup before the user opens the app:
+
+```java
+package com.example.app;
+
+import android.app.backup.BackupAgent;
+import android.app.backup.BackupDataInput;
+import android.app.backup.BackupDataOutput;
+import android.os.ParcelFileDescriptor;
+import androidx.annotation.NonNull;
+import app.capgo.androidrestorecredentials.RestoreCredentialsBackupHelper;
+
+public class AppBackupAgent extends BackupAgent {
+    @Override
+    public void onBackup(ParcelFileDescriptor oldState, BackupDataOutput data, ParcelFileDescriptor newState) {}
+
+    @Override
+    public void onRestore(BackupDataInput data, int appVersionCode, ParcelFileDescriptor newState) {}
+
+    @Override
+    public void onRestoreFinished() {
+        super.onRestoreFinished();
+        String requestOptionsJson = fetchUnauthenticatedRequestOptionsFromServer();
+        RestoreCredentialsBackupHelper.onRestoreFinished(
+            this,
+            requestOptionsJson,
+            RestoreCredentialsBackupHelper.DEFAULT_TIMEOUT_MS, // 15s (under Android's 30s limit)
+            new RestoreCredentialsBackupHelper.Callback() {
+                @Override
+                public void onSuccess(@NonNull String responseJson) {
+                    verifyAndPersistSessionOnServer(responseJson);
+                    // Refresh and upload FCM token here if your app uses push notifications.
+                }
+
+                @Override
+                public void onNoCredential() {}
+
+                @Override
+                public void onError(@NonNull String code, @NonNull String message) {
+                    // Leave the restore key intact so Tier 2 foreground launch can retry.
+                }
+            }
+        );
+    }
+}
+```
+
+Register the agent inside `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<application
+    android:allowBackup="true"
+    android:backupAgent=".AppBackupAgent"
+    android:fullBackupOnly="true">
+    <property
+        android:name="android.app.backup.PROPERTY_USE_RESTRICTED_BACKUP_MODE"
+        android:value="false" />
+</application>
+```
+
+For `largeBlob`-only apps without a WebAuthn server, call `RestoreCredentialsBackupHelper.onRestoreFinishedReadLargeBlob(this, null, RestoreCredentialsBackupHelper.DEFAULT_TIMEOUT_MS, callback)`.
+
+## Backend Guidelines (WebAuthn Path)
+
+1. **Separate restore keys from passkeys:** Store restore keys under a dedicated type (`up = true`, `uv = false`, `signCount = 0`, `BE = true`, `BS = false`) so they never appear in passkey management UIs.
+2. **Validate `clientDataJSON.origin`:** Google Play services sets `android:apk-key-hash:<unpadded-base64url-sha256>` of your app signing certificate. Allow only your Play App Signing release certificate origin in production.
+3. **Support `1:N` multidevice mapping:** Users may hold one active restore key per device; transferring copies the same `credId` onto the new device.
+4. **Transition TTL vs immediate revocation:** Single-device sign-out before a transfer completes shares the same `credId`. Use a transition TTL if continuity matters, or revoke immediately when required by policy.
+5. **Authoritative revocation:** Immediately deactivate affected `credId`(s) on password reset, global sign-out, or lost/stolen device reports (return HTTP `401 Unauthorized`).
+
+## Error Codes
+
+| Code | Meaning |
+| --- | --- |
+| `UNSUPPORTED` | Non-Android platform, API level < 28, missing/outdated Google Play services, or Credential Manager unavailable. |
+| `INVALID_REQUEST` | Invalid JSON, missing `challenge` / `rp.id` / `user.id`, invalid `rpId`, or conflicting `largeBlob.read` + `largeBlob.write`. |
+| `E2EE_UNAVAILABLE` | Cloud backup creation failed without E2EE enrollment (only surfaced when `fallbackToDeviceToDevice: false`). |
+| `LARGE_BLOB_TOO_LARGE` | Decoded `largeBlob` payload exceeds 16,384 bytes (16 KiB). |
+| `LARGE_BLOB_UNSUPPORTED` | Reserved error code for unsupported `largeBlob` operations. |
+| `CLEAR_FAILED` | Clearing the restore key failed (the write-ahead `pendingClear` marker remains active to suppress retrieval). |
+| `CANCELLED` | Operation cancelled by the system or caller. |
+| `UNKNOWN` | Unexpected native or timeout error. |

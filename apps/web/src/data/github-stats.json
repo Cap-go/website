@@ -1,11 +1,11 @@
 {
-  "repositoryCount": 155,
+  "repositoryCount": 156,
   "contributorCount": 624,
-  "versionCount": 17888,
-  "releaseCount": 9209,
+  "versionCount": 17890,
+  "releaseCount": 9211,
   "closedIssueCount": 1847,
-  "mergedPullRequestCount": 11444,
-  "resolvedItemCount": 13291,
+  "mergedPullRequestCount": 11449,
+  "resolvedItemCount": 13296,
   "totalStars": 3273,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -438,7 +438,7 @@
       "versionTags": 81,
       "releases": 65,
       "closedIssues": 3,
-      "mergedPullRequests": 63
+      "mergedPullRequests": 64
     },
     "Cap-go/capacitor-alarm": {
       "url": "https://github.com/Cap-go/capacitor-alarm",
@@ -447,7 +447,7 @@
       "versionTags": 76,
       "releases": 65,
       "closedIssues": 4,
-      "mergedPullRequests": 17
+      "mergedPullRequests": 18
     },
     "Cap-go/capacitor-android-inline-install": {
       "url": "https://github.com/Cap-go/capacitor-android-inline-install",
@@ -663,7 +663,7 @@
       "versionTags": 81,
       "releases": 53,
       "closedIssues": 6,
-      "mergedPullRequests": 31
+      "mergedPullRequests": 32
     },
     "Cap-go/capacitor-media-session": {
       "url": "https://github.com/Cap-go/capacitor-media-session",
@@ -870,7 +870,7 @@
       "versionTags": 29,
       "releases": 28,
       "closedIssues": 2,
-      "mergedPullRequests": 16
+      "mergedPullRequests": 17
     },
     "Cap-go/capacitor-persona": {
       "url": "https://github.com/Cap-go/capacitor-persona",
@@ -969,7 +969,7 @@
       "versionTags": 72,
       "releases": 69,
       "closedIssues": 0,
-      "mergedPullRequests": 48
+      "mergedPullRequests": 49
     },
     "Cap-go/capacitor-contacts": {
       "url": "https://github.com/Cap-go/capacitor-contacts",
@@ -1402,6 +1402,15 @@
       "releases": 3,
       "closedIssues": 0,
       "mergedPullRequests": 1
+    },
+    "Cap-go/capacitor-android-restore-credentials": {
+      "url": "https://github.com/Cap-go/capacitor-android-restore-credentials",
+      "stars": 0,
+      "contributors": 1,
+      "versionTags": 2,
+      "releases": 2,
+      "closedIssues": 0,
+      "mergedPullRequests": 0
     }
   }
 }
