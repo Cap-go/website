@@ -40,11 +40,11 @@ Register listeners before you start an Inquiry, then launch the flow with a temp
 import { Persona } from '@capgo/capacitor-persona';
 
 const complete = await Persona.addListener('inquiryComplete', (result) => {
-  console.log(result.inquiryId, result.status, result.fields);
+  console.log(result.inquiryId, result.status);
 });
 
 const canceled = await Persona.addListener('inquiryCanceled', (result) => {
-  console.log(result.inquiryId, result.sessionToken);
+  console.log(result.inquiryId ?? 'canceled');
 });
 
 const errored = await Persona.addListener('inquiryError', (result) => {
@@ -112,6 +112,12 @@ See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.p
 ### `StartInquiryOptions`
 
 Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `sessionToken`, `referenceId`, `accountId`, `environment`, `locale`, and `fields`.
+
+### `PersonaResultFieldValue`
+
+```typescript
+export type PersonaResultFieldValue = string | number | boolean | string[] | null;
+```
 
 ### `InquiryCompleteInfo`
 

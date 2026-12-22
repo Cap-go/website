@@ -37,7 +37,7 @@ import { Persona } from '@capgo/capacitor-persona';
 import { Persona } from '@capgo/capacitor-persona';
 
 const complete = await Persona.addListener('inquiryComplete', (result) => {
-  console.log(result.inquiryId, result.status, result.fields);
+  console.log(result.inquiryId, result.status);
 });
 
 await Persona.startInquiry({
@@ -49,7 +49,7 @@ await Persona.startInquiry({
   },
 });
 
-complete.remove();
+// Call complete.remove() when the screen unmounts.
 ```
 
 Provide exactly one of `inquiryId`, `templateId`, or `templateVersion` when you call `startInquiry`.
