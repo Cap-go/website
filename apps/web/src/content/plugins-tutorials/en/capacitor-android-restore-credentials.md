@@ -7,6 +7,8 @@ Meet Google Play's April 2027 **Zero-Tap Sign-In** restoration requirement in Ca
 
 Works alongside any authentication method (email/password, OTP, OAuth, SSO, passkeys, or custom JWT) with no Social Login SDK and no `assetlinks.json` required. For complete setup guides including `BackupAgent.onRestoreFinished()` and backend verification rules, see the [Android Restore Credentials plugin documentation](/docs/plugins/android-restore-credentials/).
 
+> **Platform note:** Restore Credentials is **Android-only** at runtime (Android 9+ with Google Play services). Always gate calls with `isSupported()` — on iOS and web, `isSupported()` resolves `{ supported: false, largeBlobSupported: false }`, while Android-only methods reject.
+
 ## Install
 
 ```bash
@@ -30,11 +32,37 @@ import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-cred
 ```typescript
 import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-credentials';
 
-// 1. After sign-in (or on launch when already signed in and !synced)
-const { supported } = await AndroidRestoreCredentials.isSupported();
-const { synced } = await AndroidRestoreCredentials.getSyncMarker();
+// 1. On startup when no local session exists: try unauthenticated restore first
+async function tryRestoreSession() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return false;
 
-if (supported && !synced) {
+  const requestOptionsJson = await fetchUnauthenticatedRequestOptionsFromServer();
+  const restored = await AndroidRestoreCredentials.getRestoreCredential({
+    requestJson: requestOptionsJson,
+  });
+
+  if (!restored.hasCredential || !restored.responseJson) return false;
+
+  const verifyResponse = await verifyRestoreAssertionOnServer(restored.responseJson);
+  if (verifyResponse.status === 401) {
+    await AndroidRestoreCredentials.clearRestoreCredential({
+      clearActiveCredentialState: true,
+      clearSyncMarker: true,
+    });
+    return false;
+  }
+  return verifyResponse.ok;
+}
+
+// 2. Only when the user has an authenticated session and !synced: register a restore key
+async function registerRestoreKey() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return;
+
+  const { synced } = await AndroidRestoreCredentials.getSyncMarker();
+  if (synced) return;
+
   const creationOptionsJson = await fetchCreationOptionsFromServer();
   const created = await AndroidRestoreCredentials.createRestoreCredential({
     requestJson: creationOptionsJson,
@@ -45,21 +73,20 @@ if (supported && !synced) {
   await AndroidRestoreCredentials.setSyncMarker({ synced: true });
 }
 
-// 2. On first launch on a new device (when no local session exists)
-const requestOptionsJson = await fetchUnauthenticatedRequestOptionsFromServer();
-const restored = await AndroidRestoreCredentials.getRestoreCredential({
-  requestJson: requestOptionsJson,
-});
+// 3. Call on sign-out or remote session invalidation (dual clear + pendingClear marker)
+async function signOut() {
+  const { supported } = await AndroidRestoreCredentials.isSupported();
+  if (!supported) return;
 
-if (restored.hasCredential && restored.responseJson) {
-  await verifyRestoreAssertionOnServer(restored.responseJson);
+  try {
+    await AndroidRestoreCredentials.clearRestoreCredential({
+      clearActiveCredentialState: true,
+      clearSyncMarker: true,
+    });
+  } catch (err) {
+    console.warn('Failed to clear Android restore credential', err);
+  }
 }
-
-// 3. On sign-out or HTTP 401 revocation (dual clear + write-ahead pending-clear marker)
-await AndroidRestoreCredentials.clearRestoreCredential({
-  clearActiveCredentialState: true,
-  clearSyncMarker: true,
-});
 ```
 
 ## Quick Start (`largeBlob` Token Restore — No WebAuthn Server)
@@ -69,8 +96,10 @@ Requires Google Play services `264300000` (v26.43)+:
 ```typescript
 import { AndroidRestoreCredentials } from '@capgo/capacitor-android-restore-credentials';
 
-const support = await AndroidRestoreCredentials.isSupported();
-if (support.largeBlobSupported) {
+async function saveSessionForDeviceMigration(refreshToken: string) {
+  const support = await AndroidRestoreCredentials.isSupported();
+  if (!support.largeBlobSupported) return;
+
   const created = await AndroidRestoreCredentials.createLocalRestoreCredential({
     rpName: 'My App',
     userId: 'user-123',
@@ -78,18 +107,33 @@ if (support.largeBlobSupported) {
   });
 
   if (created.largeBlobSupported) {
-    await AndroidRestoreCredentials.writeLargeBlob({
-      data: JSON.stringify({ refreshToken: 'YOUR_REFRESH_TOKEN' }),
+    const written = await AndroidRestoreCredentials.writeLargeBlob({
+      data: JSON.stringify({ refreshToken }),
     });
-    await AndroidRestoreCredentials.setSyncMarker({ synced: true });
+    if (written.written) {
+      await AndroidRestoreCredentials.setSyncMarker({ synced: true });
+    }
   }
 }
 
-// On the new device:
-const blob = await AndroidRestoreCredentials.readLargeBlob();
-if (blob.hasCredential && blob.data) {
+// On the new device (when no local session exists):
+async function restoreSessionFromLargeBlob() {
+  const support = await AndroidRestoreCredentials.isSupported();
+  if (!support.supported || !support.isDeviceSecure) return false;
+
+  const blob = await AndroidRestoreCredentials.readLargeBlob();
+  if (!blob.hasCredential || !blob.data) return false;
+
   const { refreshToken } = JSON.parse(blob.data);
-  await exchangeRefreshTokenWithBackend(refreshToken);
+  const res = await exchangeRefreshTokenWithBackend(refreshToken);
+  if (res.status === 401) {
+    await AndroidRestoreCredentials.clearRestoreCredential({
+      clearActiveCredentialState: true,
+      clearSyncMarker: true,
+    });
+    return false;
+  }
+  return res.ok;
 }
 ```
 
