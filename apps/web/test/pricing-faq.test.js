@@ -185,3 +185,32 @@ test('comparison pricing override replacement handles both comma and conjunction
     expect(transformed).toContain('14-day free trial (credit card required).')
   }
 })
+
+test('pricing surfaces align on iOS & Android coverage and the shared 1x Android / 2x iOS build pool', () => {
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
+  const comparePlans = readFileSync(new URL('../src/components/pricing/ComparePlans.astro', import.meta.url), 'utf8')
+  const creditPricing = readFileSync(new URL('../src/components/pricing/CreditPricing.astro', import.meta.url), 'utf8')
+  const pricingMd = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
+
+  expect(plans).toContain('nativeBuildAllowanceBreakdown')
+  expect(plans).toContain('m.pricing_plan_ios_android')
+  expect(plans).toContain('m.pricing_plan_build_shared_pool_note')
+  expect(plans).toContain('m.pricing_plan_build_android_amount')
+  expect(plans).toContain('m.pricing_plan_build_ios_amount')
+  expect(plans).not.toContain('m.pricing_plan_native_build_hours')
+  expect(plans).not.toContain('m.pricing_plan_cloud_terminal_minutes')
+
+  expect(comparePlans).toContain('nativeBuildAllowanceBreakdown')
+  expect(comparePlans).toContain("value: () => 'iOS & Android'")
+  expect(comparePlans).toContain("value: () => 'Shared pool (Android 1x, iOS 2x)'")
+
+  expect(creditPricing).toContain('m.credits_build_time_platform_info')
+  expect(pricingMd).toContain('nativeBuildAllowanceBreakdown')
+  expect(pricingMd).toContain('Android builds count 1x and iOS builds count 2x')
+
+  expect(messages).toContain("pricing_native_build_queue_priority_enterprise: 'Highest'")
+  expect(messages).toContain('Android builds count 1x and iOS builds count 2x')
+  expect(messages).toContain('Android counts 1x and iOS counts 2x')
+  expect(messages).toContain('Android bills 1x and iOS bills 2x')
+})
