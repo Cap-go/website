@@ -561,5 +561,13 @@
     "height": 1200
   },
   "two-updates-rejected-for-stale-privacy-label-after-removing-tracking-sdks-approved-without-new-build": null,
-  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null
+  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null,
+  "macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning": {
+    "src": "/app-store-refusal-horror-story/screenshots/macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning.webp",
+    "alt": "Redacted App Store Connect rejection message for a macOS app update citing Guideline 4.1(a) Design Copycats over brand trademarks in screenshots, an Extended Review warning, and Guideline 5.2.1 Legal Intellectual Property over controlling external hardware from multiple brands without authorization",
+    "width": 1200,
+    "height": 1036
+  },
+  "two-ios-apps-rejected-same-day-for-proof-they-were-real-approved-after-iphone-walkthrough": null,
+  "ios-app-rejected-under-2-3-10-for-fake-status-bar-and-phone-frame-plus-4-3-similarity": null
 }
