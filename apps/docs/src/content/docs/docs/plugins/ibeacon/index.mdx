@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-ibeacon` is a Capacitor iBeacon plugin for Ionic apps that need BLE beacon proximity on iOS and Android. Call `startMonitoringForRegion()` and `stopMonitoringForRegion()` for region enter and exit events, and `startRangingBeaconsInRegion()` for continuous distance updates while users are nearby. Request location authorization with `requestWhenInUseAuthorization()` or `requestAlwaysAuthorization()` before ranging or background monitoring, and listen with `addListener()` for ranging and region callbacks.
+`@capgo/capacitor-ibeacon` is a Capacitor iBeacon plugin for Ionic apps that need BLE beacon proximity on iOS and Android. Call `startMonitoringForRegion()` and `stopMonitoringForRegion()` for region enter and exit events, and `startRangingBeaconsInRegion()` for continuous distance updates while users are nearby. For foreground ranging and monitoring, call `requestWhenInUseAuthorization()` first. Background region monitoring needs `requestAlwaysAuthorization()` (required for background monitoring per the API). Listen with `addListener()` for ranging and region callbacks.
 
-On iOS you can advertise as a beacon with `startAdvertising()`. On Android, use `enableBackgroundMode()` and `setBackgroundScanPeriod()` after always location access for reliable background scans.
+On iOS you can advertise as a beacon with `startAdvertising()`. On Android, call `enableBackgroundMode()` and `setBackgroundScanPeriod()` only after `requestAlwaysAuthorization()` grants always location access for reliable background scans.
 
 Start with `startMonitoringForRegion()` and the other core methods listed below.
 

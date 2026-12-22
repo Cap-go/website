@@ -22,7 +22,7 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-admob` bridges the Google Mobile Ads SDKs for Capacitor and Ionic on iOS and Android. Call `start()`, then `adCreate()`, `adLoad()`, `adShow()`, and `adHide()` to run banner, interstitial, rewarded, and rewarded interstitial placements from one TypeScript surface. Tune requests with `configure()` and `configRequest()`. Collect GDPR and EEA ad consent with Google UMP through `requestConsentInfo()` and `showConsentForm()` before loading ads. Handle iOS App Tracking Transparency with `trackingAuthorizationStatus()` and `requestTrackingAuthorization()`.
+`@capgo/capacitor-admob` bridges the Google Mobile Ads SDKs for Capacitor and Ionic on iOS and Android. Call `start()`, then `adCreate()`, `adLoad()`, `adShow()`, and `adHide()` to run banner, interstitial, rewarded, and rewarded interstitial placements from one TypeScript surface. Tune requests with `configure()` and `configRequest()`. Handle iOS App Tracking Transparency with `trackingAuthorizationStatus()` and `requestTrackingAuthorization()`, and subscribe to ad events with `addListener()`.
 
 The web implementation is a no-op stub that logs calls; guard ad code with `Capacitor.getPlatform()` on web builds.
 
