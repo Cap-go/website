@@ -6,7 +6,7 @@ export const story: AppleRejectionStory = {
   sortOrder: 220,
   title:
     'Two iOS apps rejected on the same day with no bugs cited; both approved after sending a real-iPhone walkthrough and full feature documentation',
-  guidelineLabel: 'Guideline 2.1 App Completeness (proof of real functionality; guideline number not stated)',
+  guidelineLabel: 'Guideline 2.1 App Completeness (inferred, the rejection did not cite a guideline number)',
   tags: ['2-1'],
   platform: 'iOS',
   body: 'An iOS developer had two separate apps rejected on the same day even though neither build had a bug or crash reported. App Review instead asked for proof that the apps were real, working products rather than incomplete or placeholder submissions.',
