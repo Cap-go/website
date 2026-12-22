@@ -11,11 +11,11 @@ import { Icon as AstroIcon } from 'astro-icon/components'
 
 const locale = Astro.locals.locale ?? defaultLocale
 const pluginByPackage = new Map(actions.flatMap((action) => (action.name ? [[action.name, action] as const] : [])))
-const { docsSlugs } = await getPluginDocsSlugs(locale)
+const { docsSlugs, localizedDocsSlugs } = await getPluginDocsSlugs(locale)
 const pluginPageHref = (plugin: { name: string; slug: string }) => {
   const registryPlugin = pluginByPackage.get(plugin.name)
   if (!registryPlugin?.href) return getRelativeLocaleUrl(locale, `plugins/${plugin.slug}`)
-  return getPluginPageHref(registryPlugin, docsSlugs, getRelativeLocaleUrl, locale)
+  return getPluginPageHref(registryPlugin, docsSlugs, getRelativeLocaleUrl, locale, localizedDocsSlugs)
 }
 const brand = Astro.locals.runtimeConfig.public.brand
 const description = m.oss_apps_description({}, { locale })

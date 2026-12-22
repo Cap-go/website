@@ -672,7 +672,7 @@ const secondaryButtonClass =
             {relatedPlugins.map((related) => (
               <li>
                 <a
-                  href={getPluginPageHref(related, docsSlugs, getRelativeLocaleUrl, locale)}
+                  href={getPluginPageHref(related, docsSlugs, getRelativeLocaleUrl, locale, localizedDocsSlugs)}
                   class:list={[cardClass, 'flex h-full cursor-pointer gap-4 p-5 transition hover:border-white/20 hover:bg-white/[0.05]']}
                 >
                   {related.icon && <PluginIcon icon={related.icon} name={related.title} className="shrink-0" />}
