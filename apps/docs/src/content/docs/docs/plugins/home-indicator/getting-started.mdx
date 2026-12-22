@@ -72,11 +72,11 @@ if (hidden) {
 
 Hide the home indicator at the bottom of the screen.
 
-This visually hides the iOS home indicator bar, providing a more immersive
+On iOS, this visually hides the home indicator bar, providing a more immersive
 full-screen experience. Users can still swipe up to access home, but the
 indicator will not be visible until they start the gesture.
 
-iOS only. Has no effect on Android or web.
+On Android, this hides the navigation bar for immersive fullscreen. No effect on web.
 
 ```typescript
 import { HomeIndicator } from '@capgo/capacitor-home-indicator';
@@ -88,10 +88,10 @@ await HomeIndicator.hide();
 
 Show the home indicator at the bottom of the screen.
 
-This restores the default iOS home indicator visibility, making it
+On iOS, this restores the default home indicator visibility, making it
 always visible to the user. This is the default behavior.
 
-iOS only. Has no effect on Android or web.
+On Android, this shows the navigation bar again. No effect on web.
 
 ```typescript
 import { HomeIndicator } from '@capgo/capacitor-home-indicator';
