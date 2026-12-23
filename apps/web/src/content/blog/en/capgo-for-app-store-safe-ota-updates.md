@@ -51,7 +51,7 @@ Capgo works effortlessly with popular CI/CD platforms like **[GitHub Actions](ht
 
 The platform's **user assignment system** gives developers precise control over update distribution. This feature allows for targeted rollouts and beta testing while staying within app store policies. As colenso shared:
 
-> "We rolled out [Capgo OTA](https://development.capgo.app/) updates in production for our user base of +5000. We're seeing very smooth operation almost all our users are upto date within minutes of the OTA being deployed to @Capgo."
+> "We rolled out [Capgo OTA](https://capgo.app/) updates in production for our user base of +5000. We're seeing very smooth operation almost all our users are upto date within minutes of the OTA being deployed to @Capgo."
 
 Here’s a quick overview of Capgo's standout features:
 
