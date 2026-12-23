@@ -106,7 +106,7 @@ The key is the `--self-assign` flag when creating the channel. This enables test
 
 ### Setting Up Capgo Token
 
-1. Go to your [Capgo dashboard](https://console.capgo.app/)
+1. Go to your [Capgo dashboard](https://console.capgo.app)
 2. Navigate to Settings > API Keys
 3. Generate a new key with `all` permissions
 4. Add it as `CAPGO_TOKEN` in your GitHub repository secrets
