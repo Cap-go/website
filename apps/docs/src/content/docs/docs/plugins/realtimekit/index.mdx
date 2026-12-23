@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-realtimekit"
-description: "Cloudflare Calls integration for Capacitor apps with built-in UI for meetings."
+title: "Capacitor RealtimeKit Plugin"
+description: "Cloudflare RealtimeKit Capacitor plugin for iOS and Android: initialize the SDK and join video meetings with the built-in UI. Ionic video call plugin powered by participant auth tokens."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Cloudflare Calls integration with built-in UI for video meetings and real-time communication"
+  tagline: "Cloudflare RealtimeKit video meetings in Capacitor with a native built-in call UI."
   actions:
     - text: Get started
       link: /docs/plugins/realtimekit/getting-started/
@@ -22,17 +22,15 @@ hero:
 
 ## Overview
 
-Cloudflare Calls integration with built-in UI for video meetings and real-time communication
-
-Start with `initialize()` and the other core methods listed below.
+`@capgo/capacitor-realtimekit` connects Cloudflare RealtimeKit to Ionic and Capacitor apps as a Capacitor video meeting plugin. Your backend issues a participant auth token; the app calls `initialize()` once at startup, then `startMeeting()` with `authToken`, `enableAudio`, and `enableVideo` to present the native meeting UI. Use it when you want an Ionic video call plugin with minimal WebView wiring on mobile.
 
 ## Platform support
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| iOS | Yes | Native |
-| Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| iOS | Yes | `initialize()` and `startMeeting()` with built-in UI |
+| Android | Yes | `initialize()` and `startMeeting()` with built-in UI |
+| Web | No | Guard with `Capacitor.getPlatform()` |
 
 ## Core Capabilities
 

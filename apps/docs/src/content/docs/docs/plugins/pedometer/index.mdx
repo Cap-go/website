@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-pedometer"
-description: "Capacitor plugin for accessing pedometer data including steps, distance, pace, cadence, and floors."
+title: "Capacitor Pedometer Plugin"
+description: "Capacitor pedometer and step counter plugin for Ionic apps: live step updates on Android, Core Motion history and distance on iOS. Ionic pedometer API with permissions and measurement events."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Capacitor plugin for accessing pedometer data including steps, distance, pace, cadence, and floors."
+  tagline: "Capacitor step counter and Ionic pedometer data with live updates on native platforms."
   actions:
     - text: Get started
       link: /docs/plugins/pedometer/getting-started/
@@ -22,15 +22,15 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-pedometer` streams step counts and motion metrics for fitness and wellness features. iOS can return historical ranges with distance, pace, cadence, and floors from Core Motion. Android uses the hardware step counter sensor.
+`@capgo/capacitor-pedometer` is a Capacitor pedometer plugin for fitness and wellness features. Use it as an Ionic pedometer integration to stream step counts with `startMeasurementUpdates()` and the `measurement` listener. On iOS, `getMeasurement()` queries Core Motion for a date range and can return distance, pace, cadence, and floors. On Android, the hardware step counter sensor drives live updates after you grant `ACTIVITY_RECOGNITION`. Call `isAvailable()` before relying on optional metrics.
 
 ## Platform support
 
-| Platform | Support |
-| --- | --- |
-| iOS | Core Motion, richer metrics |
-| Android | Step sensor live updates |
-| Web | No |
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Apple Core Motion; historical `getMeasurement()` with richer metrics; motion permission |
+| Android | Yes | Hardware step sensor; live updates via `startMeasurementUpdates()`; `ACTIVITY_RECOGNITION` |
+| Web | No | Not available; hide step UI on web builds |
 
 ## Core Capabilities
 
