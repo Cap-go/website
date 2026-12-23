@@ -81,8 +81,8 @@ if (info.platform === 'android') {
 
 ### `createAlarm`
 
-Create a native OS alarm using the platform clock app.
-On Android this uses the Alarm Clock intent; on iOS this uses AlarmKit if available (iOS 16+).
+Create a native alarm. On Android this uses the Alarm Clock intent.
+On iOS this schedules an app-owned AlarmKit alarm when available (iOS 16+); it does not appear in Apple Clock.
 
 ```typescript
 import { CapgoAlarm } from '@capgo/capacitor-alarm';
@@ -172,7 +172,7 @@ alarms.forEach(alarm => {
 ## Type Reference
 
 ### `NativeAlarmCreateOptions`
-Options for creating a native OS alarm via the platform clock app.
+Options for creating a native alarm. Android targets the platform alarm clock; iOS targets AlarmKit app-owned alarms.
 ```typescript
 export interface NativeAlarmCreateOptions {
   /** Hour of day in 24h format (0-23) */
