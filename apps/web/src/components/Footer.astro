@@ -66,6 +66,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { name: m.ci_cd_integration({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'ci_cd') },
       { name: m.pricing({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'pricing') },
       { name: m.enterprise_title({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'enterprise') },
+      { name: m.register({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'register') },
     ],
   },
   {
@@ -136,6 +137,9 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { name: m.jobs({}, { locale: Astro.locals.locale }), href: 'https://console.algora.io/org/capgo/bounties?status=open/', external: true },
       { name: m.contributing({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'contributing') },
       { name: m.sponsor({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'sponsor') },
+      { name: m.open_source({}, { locale: Astro.locals.locale }), href: 'https://github.com/Cap-go/', external: true },
+      { name: m.carbon_removal({}, { locale: Astro.locals.locale }), href: 'https://climate.stripe.com/vxDf62', external: true },
+      { name: m.build_in_public_on_twitter({}, { locale: Astro.locals.locale }), href: 'https://x.com/martindonadieu/', external: true },
       { name: m.imprint({}, { locale: Astro.locals.locale }), href: getRelativeLocaleUrl(Astro.locals.locale, 'imprint') },
     ],
   },
