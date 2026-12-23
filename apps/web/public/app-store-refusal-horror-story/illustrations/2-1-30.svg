@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Eight rejections over 58 days, Multiseat Purchases subscription failure, approved in four minutes">
+  <title>Eight rejections over 58 days then four minute approval</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">58 days, 8 rejections</text>
+  <rect x="20" y="30" width="200" height="56" rx="10" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="32" y="48" fill="#F87171" font-family="system-ui,sans-serif" font-size="6" font-weight="700">walkthrough, CTA, trial, iPad subs</text>
+  <text x="32" y="60" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">sources, samples, plan wording</text>
+  <rect x="32" y="68" width="88" height="14" rx="4" fill="#1F2937" stroke="#FBBF24" stroke-width="1"/>
+  <text x="38" y="78" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">Multiseat on, SDK mismatch</text>
+  <rect x="232" y="30" width="68" height="56" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="244" y="48" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="700">connect</text>
+  <text x="244" y="62" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">defaults</text>
+  <text x="244" y="76" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">checked</text>
+  <rect x="20" y="98" width="280" height="84" rx="12" fill="#111827" stroke="#A3E635" stroke-width="2"/>
+  <text x="34" y="118" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7" font-weight="600">fixed subs and How it works sources</text>
+  <text x="34" y="134" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">cited studies, own rules labeled</text>
+  <rect x="34" y="144" width="72" height="22" rx="8" fill="#052e16" stroke="#4ADE80" stroke-width="1.5"/>
+  <text x="46" y="159" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="8" font-weight="700">4 min</text>
+  <text x="116" y="159" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6">approved live</text>
+</svg>
