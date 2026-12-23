@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /capacitor-guide.webp
 head_image_alt: "Capacitor logo for a guide on using SQLite in a Capacitor app"
 keywords: sqlite capacitor, capacitor sqlite, capacitor sqlite plugin, sqlite ionic capacitor, capacitor fast sql, offline database capacitor, capacitor 8 sqlite
@@ -387,4 +387,4 @@ Raw SQL is fine for small apps. Once you have more than a few tables, a typed la
 - [TypeORM with Capacitor and SQLite](/blog/typeorm-capacitor-sqlite/): decorators and repositories.
 - [Key-value storage options in Capacitor](/blog/capacitor-key-value-storage/): when Preferences or a KV table on SQLite is enough.
 
-The plugin reference lives in the [Fast SQL docs](/docs/plugins/fast-sql/) and the [plugin page](/plugins/capacitor-fast-sql/). Fast SQL needs a native rebuild when you add it or change its configuration. If you do not want to maintain a Mac for that, [Capgo Build](/native-build/) can produce signed iOS and Android binaries in the cloud. Since April 2026 App Store uploads must be built with Xcode 26 or later, so check your build machine before the next release.
+The plugin reference lives in the [Fast SQL docs](/docs/plugins/fast-sql/) and the [Capacitor Fast SQL plugin page](/plugins/capacitor-fast-sql/). Fast SQL needs a native rebuild when you add it or change its configuration. If you do not want to maintain a Mac for that, [Capgo Build](/native-build/) can produce signed iOS and Android binaries in the cloud. Since April 2026 App Store uploads must be built with Xcode 26 or later, so check your build machine before the next release.

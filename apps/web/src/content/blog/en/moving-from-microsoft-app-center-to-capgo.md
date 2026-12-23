@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2022-03-21T00:00:00.000Z
-updated_at: 2026-08-27T16:41:24.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /app_center.webp
 head_image_alt: "Moving from Microsoft App Center to Capgo for Live App Updates Capgo blog illustration"
 keywords: Microsoft, App Center, mobile app development, live updates, OTA updates, continuous integration, mobile app updates
@@ -24,7 +24,7 @@ Microsoft recently announced that they will be [discontinuing support for apps r
 
 Capacitor is a new way of building native mobile apps with Ionic, and most Cordova plugins are supported in Capacitor. Capgo provides a live update functionality similar to CodePush, but without platform dependencies and immediate app publishing. With Capgo, development teams can outsource the complicated app delivery process and focus entirely on the unique features of their Ionic app. Additionally, unlike App Center, Capgo is 100% focused on hybrid architectures like Capacitor.
 
-Capacitor customers can easily migrate from Microsoft App Center to Capgo in just a few steps using my [migration guide](https://capgo.app/blog/appcenter-migration/), which walks you through the entire process. Capgo includes a complete list of features that Capacitor users can take advantage of.
+Capacitor customers can easily migrate from Microsoft App Center to Capgo in just a few steps using my [App Center migration guide](https://capgo.app/blog/appcenter-migration/), which walks you through the entire process. Capgo includes a complete list of features that Capacitor users can take advantage of.
 
 If you’re interested in learning more about migrating from Microsoft App Center to Capgo, create your [free Capgo account](/register/) today.
 

@@ -126,11 +126,15 @@ export const getPluginPageHref = (
   docsSlugs: Iterable<string>,
   getRelativeLocaleUrl: (locale: string, path: string) => string,
   locale: string,
+  localizedDocsSlugs?: Iterable<string>,
 ): string => {
   const slug = getSlug(plugin.href)
   const docsSlug = resolvePluginDocsSlug(plugin, docsSlugs)
   if (docsSlug && pluginMarketingRedirectsToDocs(slug)) {
-    return getRelativeLocaleUrl(locale, `docs/plugins/${docsSlug}/`)
+    const localized =
+      localizedDocsSlugs instanceof Set ? localizedDocsSlugs : localizedDocsSlugs ? new Set(localizedDocsSlugs) : new Set<string>()
+    const docsLocale = localized.has(docsSlug) ? locale : (defaultLocale as Locales)
+    return getRelativeLocaleUrl(docsLocale, `docs/plugins/${docsSlug}/`)
   }
   return getRelativeLocaleUrl(locale, `plugins/${slug}`)
 }

@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-25T00:21:37.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /mfa-login.webp
 head_image_alt: "Login screen of a Capacitor app offering social, SSO and passkey sign-in"
 keywords: capacitor authentication, add authentication to capacitor app, ionic capacitor login, capacitor social login, capacitor oauth, capacitor passkeys, capacitor biometric login, capacitor firebase auth, capacitor supabase auth, capacitor neon auth
@@ -252,7 +252,7 @@ const { value } = await NativeBiometric.getSecureData({
 // exchange `value` with your server for a fresh access token
 ```
 
-With `accessControl` set, the OS releases the value only after a successful biometric check, so the protection is enforced by the Keychain or Keystore, not by JavaScript. Pair it with server-side session expiry and, for high-risk apps, root and jailbreak detection. More in [Biometric authentication in Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
+With `accessControl` set, the OS releases the value only after a successful biometric check, so the protection is enforced by the Keychain or Keystore, not by JavaScript. Pair it with server-side session expiry and, for high-risk apps, root and jailbreak detection. More in the [biometric authentication guide for Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
 
 ## Choosing a method
 
