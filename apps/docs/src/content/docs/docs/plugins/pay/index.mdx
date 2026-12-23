@@ -32,7 +32,7 @@ Typical fits: storefront apps, subscriptions, donations, and any flow that shoul
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | No | Stub (`isPayAvailable()` returns `false`, `requestPayment()` throws unimplemented). |
+| Web | No | Stub (on Web, `isPayAvailable()` resolves to a `PayAvailabilityResult` with `available: false` and `platform: 'web'`; `requestPayment()` throws unimplemented). |
 
 ## Core Capabilities
 

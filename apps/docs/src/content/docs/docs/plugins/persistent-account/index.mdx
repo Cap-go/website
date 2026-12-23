@@ -1,6 +1,6 @@
 ---
 title: "@capgo/capacitor-persistent-account: Keychain & Account"
-description: "Capacitor persistent account and iOS Keychain plugin for Ionic and Capacitor apps. Save and read user account data across reinstalls on iOS, Android, and Web."
+description: "Capacitor persistent account and iOS Keychain plugin for Ionic and Capacitor apps. Save and read user account data across reinstalls on iOS and Android. On Web, uses browser localStorage (not native uninstall persistence)."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Capacitor secure storage and iOS Keychain account data that survives app reinstalls on native platforms."
+  tagline: "Capacitor secure storage and iOS Keychain account data across reinstalls on iOS; on Android, retention depends on AccountManager data surviving uninstall."
   actions:
     - text: Get started
       link: /docs/plugins/persistent-account/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-persistent-account` is a Capacitor persistent account plugin for Ionic and Capacitor apps that need to persist data after uninstall on iOS and Android. Use `saveAccount()` to store account payloads in the platform keychain or secure storage, and `readAccount()` to restore them after reinstall.
+`@capgo/capacitor-persistent-account` is a Capacitor persistent account plugin for Ionic and Capacitor apps that need to persist data after uninstall on iOS and Android. On iOS, account payloads use Keychain-backed storage. On Android, reinstall recovery depends on whether the system preserves AccountManager data. Use `saveAccount()` to store account payloads and `readAccount()` to restore them when the platform still has the data.
 
-On iOS this maps to Keychain-backed storage (a practical Ionic keychain and Capacitor keychain option). Typical fits: silent re-login tokens, account identifiers, and onboarding state you do not want users to re-enter after reinstall.
+On iOS this maps to Keychain-backed storage (a practical Ionic keychain and Capacitor keychain option). On native iOS and Android, typical fits include silent re-login tokens, account identifiers, and onboarding state you do not want users to re-enter after reinstall. On Web, `localStorage` is available but is not suitable for secrets; it is not encrypted and does not survive clearing site data.
 
 ## Platform support
 
