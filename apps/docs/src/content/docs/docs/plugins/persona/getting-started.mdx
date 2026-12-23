@@ -136,13 +136,13 @@ On web, `getPluginVersion` resolves with `{ version: 'web' }`. On plugin 9.1.0+ 
 - Plugin v8.x releases target iOS 15.0; use the Capacitor 8 install line above when your app stays on Capacitor 8
 - Current Xcode release supported by the Persona iOS SDK bundled in this plugin
 
-See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.plist usage strings and Android manifest notes.
+See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.plist usage strings and Android setup notes.
 
 ## Type Reference
 
 ### `StartInquiryOptions`
 
-Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `sessionToken` and `locale` (available for both template and resumed `inquiryId` launches). Optional `referenceId`, `accountId`, `fields`, and `environment` (`sandbox` or `production`) apply only when you launch from `templateId` or `templateVersion`, not when resuming with `inquiryId`.
+Launch options for `startInquiry`. Provide exactly one of `inquiryId`, `templateId`, or `templateVersion`, plus optional `locale` (available for both template and resumed `inquiryId` launches). Optional `sessionToken` applies only when resuming with `inquiryId`. Optional `referenceId`, `accountId`, `fields`, and `environment` (`sandbox` or `production`) apply only when you launch from `templateId` or `templateVersion`, not when resuming with `inquiryId`.
 
 ### `PersonaResultFieldValue`
 
