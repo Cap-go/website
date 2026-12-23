@@ -152,4 +152,4 @@ Capgo adds queue APIs (`setQueue`, `queueNext`, `queuePrevious`) and route helpe
 - Cordova upstream: [https://github.com/apache/cordova-plugin-media](https://github.com/apache/cordova-plugin-media)
 - Recording follow-up: [/blog/cordova-plugin-media-recorder-alternative/](/blog/cordova-plugin-media-recorder-alternative/)
 
-Playback changes ship in a native binary, so plan a store build with [Capgo Build](/native-build/). For the full Cordova to Capacitor move, read the [migration guide](/blog/migrating-cordova-to-capacitor/).
+Playback changes ship in a native binary, so plan a store build with [Capgo Build](/native-build/). For the full Cordova to Capacitor move, read the [Cordova to Capacitor migration guide](/blog/migrating-cordova-to-capacitor/).

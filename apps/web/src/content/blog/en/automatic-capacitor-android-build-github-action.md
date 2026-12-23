@@ -419,7 +419,7 @@ jobs:
 - [Manage Dev and Prod Builds with GitHub Actions](/blog/manage-dev-and-prod-build-with-github-actions/) - Environment management
 
 ### Alternative CI/CD Platforms
-- [Build with GitLab CI](/blog/automatic-capacitor-android-build-gitlab/) - GitLab alternative for Android
+- [Automatic Capacitor Android build with GitLab CI](/blog/automatic-capacitor-android-build-gitlab/) - GitLab alternative for Android
 - [Build with CodeMagic](/blog/automatic-capacitor-ios-build-codemagic/) - CodeMagic setup guide
 
 ### Live Updates & Deployment

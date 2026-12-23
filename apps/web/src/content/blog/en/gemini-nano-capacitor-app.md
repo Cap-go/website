@@ -65,7 +65,7 @@ bun add @capgo/capacitor-llm
 bunx cap sync
 ```
 
-The plugin follows Capacitor's major version: use 8.x with Capacitor 8. No Android manifest changes are needed for Gemini Nano. Full reference: [plugin docs](/docs/plugins/llm/) and [plugin page](/plugins/capacitor-llm/).
+The plugin follows Capacitor's major version: use 8.x with Capacitor 8. No Android manifest changes are needed for Gemini Nano. Full reference: [plugin docs](/docs/plugins/llm/) and [Capacitor LLM plugin page](/plugins/capacitor-llm/).
 
 ## Step 1: Load Gemini Nano and check readiness
 

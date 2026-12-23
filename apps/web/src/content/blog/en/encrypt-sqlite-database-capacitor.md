@@ -155,7 +155,7 @@ const { value: key } = await NativeBiometric.getSecureData({
 });
 ```
 
-`BIOMETRY_ANY` survives a new fingerprint or face being enrolled. `BIOMETRY_CURRENT_SET` invalidates the key when enrollment changes, which is stricter but means the local database becomes unreadable when the user adds a fingerprint. Only choose it if the data can be resynced from your server. More on prompts and fallbacks in [biometric authentication in Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
+`BIOMETRY_ANY` survives a new fingerprint or face being enrolled. `BIOMETRY_CURRENT_SET` invalidates the key when enrollment changes, which is stricter but means the local database becomes unreadable when the user adds a fingerprint. Only choose it if the data can be resynced from your server. More on prompts and fallbacks in the [biometric authentication guide for Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
 
 ### Where not to put the key
 

@@ -550,7 +550,7 @@ You can use Xcode to build and sign your app, as always.
 - [Automatic Capacitor iOS Build with Match](/blog/automatic-capacitor-ios-build-github-action-with-match/) - Alternative using Fastlane Match
 
 ### Alternative CI/CD Platforms
-- [Build with GitLab CI](/blog/automatic-build-and-release-with-gitlab/) - GitLab alternative
+- [Automatic build and release with GitLab CI](/blog/automatic-build-and-release-with-gitlab/) - GitLab alternative
 - [Build with CodeMagic](/blog/automatic-capacitor-ios-build-codemagic/) - CodeMagic setup guide
 
 ### Live Updates & Deployment
