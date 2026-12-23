@@ -19,29 +19,37 @@ Then use the following prompt:
 Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-persona` plugin in my project.
 ```
 
-If you prefer Manual Setup, install the major version matching your Capacitor installation and sync your native projects. Unversioned installs resolve to plugin v9 (`latest`), which targets Capacitor 9 only.
+If you prefer Manual Setup, use one Capacitor major block below. Do not run both install commands in the same project.
+
+#### Capacitor 9
 
 Bun:
 
 ```bash
-# Capacitor 9 (npm dist-tag: latest)
 bun add @capgo/capacitor-persona
-
-# Capacitor 8 (plugin v8.x line)
-bun add @capgo/capacitor-persona@^8.0.0
-
 bunx cap sync
 ```
 
 npm:
 
 ```bash
-# Capacitor 9 (npm dist-tag: latest)
 npm install @capgo/capacitor-persona
+npx cap sync
+```
 
-# Capacitor 8 (plugin v8.x line)
+#### Capacitor 8
+
+Bun:
+
+```bash
+bun add @capgo/capacitor-persona@^8.0.0
+bunx cap sync
+```
+
+npm:
+
+```bash
 npm install @capgo/capacitor-persona@^8.0.0
-
 npx cap sync
 ```
 
@@ -105,12 +113,14 @@ Use Persona webhooks on your backend for authoritative verification status. SDK 
 
 ## Plugin version
 
+Requires `@capgo/capacitor-persona` **9.1.0** or newer. Plugin v8.x does not declare `getPluginVersion` in its published TypeScript API, so Capacitor 8 apps on the v8 line cannot compile this call.
+
 ```typescript
 const { version } = await Persona.getPluginVersion();
 console.log(version);
 ```
 
-On web, `getPluginVersion` resolves with `{ version: 'web' }`. On native binaries older than 9.1.0 the call rejects with code `UNIMPLEMENTED`.
+On web, `getPluginVersion` resolves with `{ version: 'web' }`. On plugin 9.1.0+ with a native binary built before that method existed, the call rejects at runtime with code `UNIMPLEMENTED` (the method is still present in the installed package types).
 
 ## Common pitfalls
 
