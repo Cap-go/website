@@ -1,13 +1,22 @@
 ---
 import { ossApps, type OssApp, type OssAppLicense, type OssAppScreenshot } from '@/config/ossApps'
+import { actions } from '@/config/plugins'
 import Layout from '@/layouts/Layout.astro'
 import { createItemListLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import m from '@/copy/messages'
 import { defaultLocale } from '@/services/locale'
 import { getRelativeLocaleUrl } from '@/services/links'
+import { getPluginDocsSlugs, getPluginPageHref } from '@/services/pluginDocs'
 import { Icon as AstroIcon } from 'astro-icon/components'
 
 const locale = Astro.locals.locale ?? defaultLocale
+const pluginByPackage = new Map(actions.flatMap((action) => (action.name ? [[action.name, action] as const] : [])))
+const { docsSlugs, localizedDocsSlugs } = await getPluginDocsSlugs(locale)
+const pluginPageHref = (plugin: { name: string; slug: string }) => {
+  const registryPlugin = pluginByPackage.get(plugin.name)
+  if (!registryPlugin?.href) return getRelativeLocaleUrl(locale, `plugins/${plugin.slug}`)
+  return getPluginPageHref(registryPlugin, docsSlugs, getRelativeLocaleUrl, locale, localizedDocsSlugs)
+}
 const brand = Astro.locals.runtimeConfig.public.brand
 const description = m.oss_apps_description({}, { locale })
 
@@ -217,7 +226,7 @@ const colors = {
                     {app.plugins.map((plugin) => (
                       <li>
                         <a
-                          href={getRelativeLocaleUrl(locale, `plugins/${plugin.slug}`)}
+                          href={pluginPageHref(plugin)}
                           class="inline-block rounded-md bg-white/5 px-2.5 py-2 text-xs text-slate-200 hover:bg-white/10"
                         >
                           {plugin.title}
