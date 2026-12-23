@@ -19,11 +19,30 @@ Then use the following prompt:
 Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-persona` plugin in my project.
 ```
 
-If you prefer Manual Setup, install the plugin by running the following commands and follow the platform-specific instructions below:
+If you prefer Manual Setup, install the major version matching your Capacitor installation and sync your native projects. Unversioned installs resolve to plugin v9 (`latest`), which targets Capacitor 9 only.
+
+Bun:
 
 ```bash
+# Capacitor 9 (npm dist-tag: latest)
 bun add @capgo/capacitor-persona
+
+# Capacitor 8 (plugin v8.x line)
+bun add @capgo/capacitor-persona@^8.0.0
+
 bunx cap sync
+```
+
+npm:
+
+```bash
+# Capacitor 9 (npm dist-tag: latest)
+npm install @capgo/capacitor-persona
+
+# Capacitor 8 (plugin v8.x line)
+npm install @capgo/capacitor-persona@^8.0.0
+
+npx cap sync
 ```
 
 ## Import
@@ -102,9 +121,9 @@ On web, `getPluginVersion` resolves with `{ version: 'web' }`. On native binarie
 
 ## Requirements
 
-- Capacitor 8+ (match the plugin major version to your Capacitor major version)
-- iOS deployment target 16.0 or newer for the current `@capgo/capacitor-persona` install (podspec and SwiftPM pin iOS 16)
-- Plugin 8.x releases still target iOS 15.0; pin `@capgo/capacitor-persona@^8.0.0` if you must stay on iOS 15
+- Plugin v9.x for Capacitor 9 and plugin v8.x for Capacitor 8 ([compatibility table](https://github.com/Cap-go/capacitor-persona/#compatibility) in the plugin repo)
+- iOS deployment target 16.0 or newer for plugin v9 (podspec and SwiftPM pin iOS 16)
+- Plugin v8.x releases target iOS 15.0; use the Capacitor 8 install line above when your app stays on Capacitor 8
 - Current Xcode release supported by the Persona iOS SDK bundled in this plugin
 
 See the [GitHub README](https://github.com/Cap-go/capacitor-persona/) for Info.plist usage strings and Android manifest notes.
