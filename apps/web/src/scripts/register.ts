@@ -40,9 +40,13 @@ function restoreSubmitLabel() {
 
 // The rule checklist stays out of the way until a password is wrong: leaving the field with missing rules,
 // typing a full-length password that still misses one, or submitting. Once shown it ticks rules live and
-// hides again when every rule is met.
+// hides again when every rule is met. After a rejected submit the missing rules turn red, so a second click
+// visibly points at what to fix instead of looking like nothing happened.
 const passwordRequirements = document.getElementById('password-requirements') as HTMLElement | null
 let passwordRulesRevealed = false
+let passwordRulesFlagged = false
+// Visitors re-click submit while fixing the password: report each rejected password once, not every click.
+const reportedWeakPasswords = new Set<string>()
 
 function passwordRulesMet() {
   return Object.values(getPasswordRuleStatus(password?.value ?? '')).every(Boolean)
@@ -51,7 +55,9 @@ function passwordRulesMet() {
 function syncPasswordRules() {
   const status = getPasswordRuleStatus(password?.value ?? '')
   document.querySelectorAll<HTMLElement>('[data-password-rule]').forEach((item) => {
-    item.classList.toggle('is-met', Boolean(status[item.dataset.passwordRule as keyof typeof status]))
+    const met = Boolean(status[item.dataset.passwordRule as keyof typeof status])
+    item.classList.toggle('is-met', met)
+    item.classList.toggle('is-missing', passwordRulesFlagged && !met)
   })
   if (passwordRequirements) passwordRequirements.hidden = !passwordRulesRevealed || passwordRulesMet()
 }
@@ -233,11 +239,15 @@ form?.addEventListener('submit', async (e) => {
 
   const passwordErrors = getPasswordRequirementErrors(password.value)
   if (passwordErrors.length > 0) {
-    ;(window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'weak_password' })
+    if (!reportedWeakPasswords.has(password.value)) (window as any).posthog?.capture('website_signup_error', { stage: 'validation', code: 'weak_password' })
+    reportedWeakPasswords.add(password.value)
     password.setAttribute('aria-invalid', 'true')
     password.focus()
     // Missing rules show in the checklist under the field; only the byte limit, which it does not list, needs a toast.
-    if (!passwordRulesMet()) return revealPasswordRules()
+    if (!passwordRulesMet()) {
+      passwordRulesFlagged = true
+      return revealPasswordRules()
+    }
     return Toastify({
       text: formatPasswordRequirementErrors(passwordErrors),
       duration: 8000,

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Capacitor app login gate with three screens locked and one open, then guest browse with login only on save or pay">
+  <title>Guest browsing vs forced sign in on Capacitor iOS app</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="20" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">3 rejections</text>
+  <rect x="20" y="28" width="138" height="72" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="28" y="44" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">Before</text>
+  <rect x="28" y="50" width="26" height="36" rx="4" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="32" y="68" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">1</text>
+  <rect x="60" y="50" width="26" height="36" rx="4" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="66" y="68" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">2</text>
+  <rect x="92" y="50" width="26" height="36" rx="4" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="98" y="68" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">3</text>
+  <rect x="124" y="46" width="28" height="44" rx="5" fill="#1F2937" stroke="#EF4444" stroke-width="2"/>
+  <text x="130" y="72" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">login</text>
+  <text x="28" y="92" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">only 1 screen open</text>
+  <rect x="168" y="28" width="132" height="72" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="176" y="44" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7" font-weight="700">After</text>
+  <rect x="176" y="50" width="22" height="32" rx="4" fill="#1F2937" stroke="#44BCFF" stroke-width="1"/>
+  <rect x="202" y="50" width="22" height="32" rx="4" fill="#1F2937" stroke="#44BCFF" stroke-width="1"/>
+  <rect x="228" y="50" width="22" height="32" rx="4" fill="#1F2937" stroke="#44BCFF" stroke-width="1"/>
+  <rect x="254" y="50" width="36" height="32" rx="4" fill="#111827" stroke="#FBBF24" stroke-width="1.2"/>
+  <text x="258" y="68" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="4">save</text>
+  <text x="176" y="92" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">guest browse, login to pay</text>
+  <path d="M158 64 H168" stroke="#9CA3AF" stroke-width="1.5"/>
+  <polygon points="168,64 164,61 164,67" fill="#9CA3AF"/>
+  <rect x="20" y="112" width="280" height="76" rx="12" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="34" y="132" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7" font-weight="600">Audit every path</text>
+  <text x="34" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">Capacitor web app: no login wall on browse flows</text>
+  <text x="34" y="160" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">Approved after full guest fix</text>
+  <circle cx="276" cy="140" r="10" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M272 140 L280 140 M276 136 V144" stroke="#44BCFF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

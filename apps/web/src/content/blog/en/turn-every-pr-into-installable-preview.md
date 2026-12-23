@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2026-01-22T00:00:00.000Z
-updated_at: 2026-08-27T16:41:24.000Z
+updated_at: 2026-12-22T13:04:21.000Z
 head_image: /capgo_ci-cd-illustration.webp
 head_image_alt: "Turn Every Pull Request Into an Installable Preview Capgo blog illustration"
 keywords: pr preview, pull request, OTA updates, capacitor, capgo, live updates, QA testing, feature preview, github actions
@@ -106,7 +106,7 @@ The key is the `--self-assign` flag when creating the channel. This enables test
 
 ### Setting Up Capgo Token
 
-1. Go to your [Capgo dashboard](https://web.capgo.app)
+1. Go to your [Capgo dashboard](https://console.capgo.app)
 2. Navigate to Settings > API Keys
 3. Generate a new key with `all` permissions
 4. Add it as `CAPGO_TOKEN` in your GitHub repository secrets
