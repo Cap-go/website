@@ -11,6 +11,7 @@ const astroGetRelativeLocaleUrl = (locale: string, path?: string) =>
     format: 'directory',
     defaultLocale,
     locales,
+    domains: undefined,
     strategy: 'pathname-prefix-other-locales',
   })
 
