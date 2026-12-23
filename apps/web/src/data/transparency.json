@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T03:05:09.984Z",
+  "updatedAt": "2026-12-23T03:05:08.978Z",
   "advisories": {
     "total": 132,
     "severities": {
@@ -36,45 +36,43 @@
   },
   "releases": [
     {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.7",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.7",
-      "publishedAt": "2026-12-20T17:13:40Z"
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.3.3",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.3",
+      "publishedAt": "2026-12-23T02:32:43Z"
     },
     {
       "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.1.2",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.2",
-      "publishedAt": "2026-12-20T07:50:27Z"
+      "tag": "cli-8.132.3",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.3",
+      "publishedAt": "2026-12-22T20:52:56Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "cli-8.132.2",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.2",
+      "publishedAt": "2026-12-22T20:33:19Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "cli-8.132.1",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.1",
+      "publishedAt": "2026-12-22T19:57:09Z"
     },
     {
       "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.6",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.6",
-      "publishedAt": "2026-12-20T04:23:13Z"
-    },
-    {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "6.54.14",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/6.54.14",
-      "publishedAt": "2026-12-20T03:46:55Z"
-    },
-    {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "7.54.14",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/7.54.14",
-      "publishedAt": "2026-12-20T03:46:38Z"
+      "tag": "9.1.8",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.8",
+      "publishedAt": "2026-12-22T19:25:54Z"
     }
   ],
   "metrics": {
     "live": {
       "success_rate": 81.9,
       "first_try_rate": 97.5,
-      "rollback_rate": 16.2,
-      "updated_at": "2026-12-21T02:42:22.641Z",
+      "rollback_rate": 15.9,
+      "updated_at": "2026-12-23T03:04:55.118Z",
       "daily": [
-        85,
-        83.3,
         80.4,
         86.7,
         84.3,
@@ -102,12 +100,14 @@
         83.2,
         86.4,
         83.5,
-        81.2
+        81.2,
+        82.5,
+        83.7
       ]
     },
     "builder": {
-      "success_rate": 80.2,
-      "updated_at": "2026-12-21T02:42:22.693Z"
+      "success_rate": 79.6,
+      "updated_at": "2026-12-20T14:15:58.216Z"
     }
   }
 }

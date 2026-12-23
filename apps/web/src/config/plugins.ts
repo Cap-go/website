@@ -227,7 +227,8 @@ const actionDefinitionRows =
 @capgo/capacitor-file-opener|github.com/Cap-go|Open local PDFs, documents, images, videos, and APKs with the default native viewer or app chooser|https://github.com/Cap-go/capacitor-file-opener/|File Opener
 @capgo/capacitor-media-saver|github.com/Cap-go|Save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery with Scoped Storage|https://github.com/Cap-go/capacitor-media-saver/|Media Saver
 @capgo/capacitor-oauth|github.com/Cap-go|Generic OAuth 2.0 and OpenID Connect authentication with PKCE S256, OIDC discovery, and native system browsers|https://github.com/Cap-go/capacitor-oauth/|OAuth
-@capgo/capacitor-ocr|github.com/Cap-go|Offline on-device OCR text recognition powered by Apple Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-ocr/|OCR`
+@capgo/capacitor-ocr|github.com/Cap-go|Offline on-device OCR text recognition powered by Apple Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-ocr/|OCR
+@capgo/capacitor-android-restore-credentials|github.com/Cap-go|Zero-tap sign-in restoration on new Android devices using Google Credential Manager Restore Credentials and largeBlob|https://github.com/Cap-go/capacitor-android-restore-credentials/|Android Restore Credentials`
     .trim()
     .split('\n')
 
@@ -401,6 +402,7 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-media-saver': 'Photo',
   '@capgo/capacitor-oauth': 'Key',
   '@capgo/capacitor-ocr': 'Document',
+  '@capgo/capacitor-android-restore-credentials': 'ShieldCheck',
 }
 
 const pluginNamesByCategory = {
@@ -438,6 +440,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-webview-version-checker',
     '@capgo/capacitor-secure-storage',
     '@capgo/capacitor-oauth',
+    '@capgo/capacitor-android-restore-credentials',
   ],
   analytics: [
     '@capgo/capacitor-appsflyer',

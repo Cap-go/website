@@ -195,7 +195,7 @@
   },
   {
     "created_at": "2022-08-24T16:07:00.000000Z",
-    "updated_at": "2026-12-04T02:46:29.221710Z",
+    "updated_at": "2026-12-22T21:51:54.755256Z",
     "name": "Enterprise",
     "description": "plan.payasyougo.desc",
     "price_m": 249,
@@ -208,7 +208,7 @@
     "bandwidth": 100000,
     "mau": 1000000,
     "market_desc": "Best for scalling enterprises",
-    "build_time_unit": 1200000,
+    "build_time_unit": 120000,
     "credit_id": "prod_TINXCAiTb8Vsxc",
     "native_build_concurrency": 6,
     "stripe_id_us": "prod_VDt2pia049SqpU",
