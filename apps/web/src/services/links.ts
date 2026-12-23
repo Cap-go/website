@@ -59,21 +59,18 @@ function pathHasFileExtension(pathname: string): boolean {
 
 export function getRelativeLocaleUrl(locale: string, path = ''): string {
   if (/^https?:\/\//i.test(path)) return path
-  const canonical = canonicalizeInternalPath(path)
-  const { pathname: canonicalPathname, suffix: canonicalSuffix } = splitPathSuffix(canonical)
-  const relativePath = getAstroRelativeLocaleUrl(locale, canonicalPathname)
-  const { pathname, suffix: astroSuffix } = splitPathSuffix(relativePath)
-  const suffix = canonicalSuffix || astroSuffix
+  let url = getAstroRelativeLocaleUrl(locale, canonicalizeInternalPath(path))
+  const { pathname, suffix } = splitPathSuffix(url)
   const pathnameNoSlash = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
-  let normalizedPathname = pathname
-  if (
-    pathHasFileExtension(pathnameNoSlash) &&
-    !pathnameNoSlash.endsWith('.html') &&
-    pathname.endsWith('/')
-  ) {
-    normalizedPathname = pathnameNoSlash
+  if (pathHasFileExtension(pathnameNoSlash) && !pathnameNoSlash.endsWith('.html') && pathname.endsWith('/')) {
+    url = `${pathnameNoSlash}${suffix}`
   }
-  return `${normalizedPathname}${suffix}`
+  const { pathname: localizedPathname, suffix: localizedSuffix } = splitPathSuffix(url)
+  if (localizedSuffix.startsWith('#')) {
+    const hashSuffix = localizedSuffix.endsWith('/') ? localizedSuffix.slice(0, -1) : localizedSuffix
+    return `${localizedPathname}${hashSuffix}`
+  }
+  return url
 }
 
 export function getAbsoluteLocaleUrl(baseUrl: string, locale: string, path = ''): string {
