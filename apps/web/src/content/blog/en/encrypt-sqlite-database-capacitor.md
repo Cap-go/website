@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /capgo_plugins.webp
 head_image_alt: "Capgo logo for a guide on encrypting a SQLite database in Capacitor with SQLCipher"
 keywords: encrypt sqlite capacitor, capacitor sqlcipher, encrypted sqlite ionic, capacitor database encryption, sqlcipher ios android, capacitor secure database
@@ -155,7 +155,7 @@ const { value: key } = await NativeBiometric.getSecureData({
 });
 ```
 
-`BIOMETRY_ANY` survives a new fingerprint or face being enrolled. `BIOMETRY_CURRENT_SET` invalidates the key when enrollment changes, which is stricter but means the local database becomes unreadable when the user adds a fingerprint. Only choose it if the data can be resynced from your server. More on prompts and fallbacks in [biometric authentication in Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
+`BIOMETRY_ANY` survives a new fingerprint or face being enrolled. `BIOMETRY_CURRENT_SET` invalidates the key when enrollment changes, which is stricter but means the local database becomes unreadable when the user adds a fingerprint. Only choose it if the data can be resynced from your server. More on prompts and fallbacks in the [biometric authentication guide for Capacitor apps](/blog/biometric-authentication-in-capacitor-apps/).
 
 ### Where not to put the key
 
