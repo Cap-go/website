@@ -22,7 +22,7 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-home-indicator` helps Ionic and Capacitor apps run edge to edge without persistent system chrome. On iOS, `hide()` and `show()` control the home indicator bar at the bottom of Face ID devices (check state with `isHidden()`). On Android, the same methods toggle navigation bar visibility for immersive fullscreen. On Android 11 and later, the native plugin also updates safe area CSS variables (`setCssVar()`); on Android 10 and earlier those variables are not written.
+`@capgo/capacitor-home-indicator` helps Ionic and Capacitor apps run edge to edge without persistent system chrome. On iOS, `hide()` and `show()` control the home indicator bar at the bottom of Face ID devices (check state with `isHidden()`). On Android, the same methods toggle navigation bar visibility for immersive fullscreen. On Android 11 and later, the native plugin automatically injects safe area CSS variables into the WebView when system bar insets change; on Android 10 and earlier those variables are not written.
 
 Start with `hide()` and the other core methods listed below.
 
