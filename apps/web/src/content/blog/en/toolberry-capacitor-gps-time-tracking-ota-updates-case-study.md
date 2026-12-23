@@ -7,8 +7,8 @@ author_image_url: https://toolberry.net/_astro/home.DQp3zOsk.png
 author_url: https://toolberry.net/
 created_at: 2026-12-23T09:00:00.000Z
 updated_at: 2026-12-23T09:00:00.000Z
-head_image: /rapido_cloud_study_case.webp
-head_image_alt: ToolBerry field service app GPS time tracking and Capgo OTA updates case study
+head_image: /blog-images/how-background-tasks-work-in-capacitor.webp
+head_image_alt: Illustration of background tasks and live update control in a Capacitor app
 keywords: Capacitor, Capgo, background geolocation, live updates, OTA updates, Google sign-in, offline-first, field service app
 tag: Case Study, Capacitor, Mobile
 published: true
