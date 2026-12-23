@@ -7,12 +7,19 @@ Launch Persona identity verification inquiries with native iOS and Android SDKs.
 
 ## Install
 
+Install the plugin major that matches your Capacitor major. Unversioned `bun add` resolves to plugin v9 (`latest`), which targets Capacitor 9 only.
+
 ```bash
+# Capacitor 9 (npm dist-tag: latest)
 bun add @capgo/capacitor-persona
+
+# Capacitor 8 (plugin v8.x line)
+bun add @capgo/capacitor-persona@^8.0.0
+
 bunx cap sync
 ```
 
-`bunx cap sync` copies the plugin's native code into your native projects. Run it again after every plugin upgrade.
+`bunx cap sync` copies the plugin's native code into your native projects. Run it again after every plugin upgrade. See [Getting Started](/docs/plugins/persona/getting-started/) for npm install lines and requirements.
 
 ## Import
 
