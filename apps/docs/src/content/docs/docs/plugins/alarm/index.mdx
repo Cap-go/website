@@ -36,7 +36,7 @@ Web is not supported: the web implementation returns `success: false` for native
 
 ## Core Capabilities
 
-- `createAlarm` - Create a native alarm. On Android this uses the Alarm Clock intent. On iOS this schedules an app-owned AlarmKit alarm when available (iOS 16+); it does not appear in Apple Clock.
+- `createAlarm` - Create a native alarm. On Android this uses the Alarm Clock intent. On iOS this schedules an app-owned AlarmKit alarm when available (iOS 26+); it does not appear in Apple Clock.
 - `openAlarms` - Open the platform's native alarm list UI, if available.
 - `getOSInfo` - Get information about the OS and capabilities.
 - `requestPermissions` - Request relevant permissions for alarm usage on the platform. On Android, may route to settings for exact alarms.
@@ -45,7 +45,7 @@ Web is not supported: the web implementation returns `success: false` for native
 
 | Method | Description |
 | --- | --- |
-| `createAlarm` | Create a native alarm. On Android this uses the Alarm Clock intent. On iOS this schedules an app-owned AlarmKit alarm when available (iOS 16+); it does not appear in Apple Clock. |
+| `createAlarm` | Create a native alarm. On Android this uses the Alarm Clock intent. On iOS this schedules an app-owned AlarmKit alarm when available (iOS 26+); it does not appear in Apple Clock. |
 | `openAlarms` | Open the platform's native alarm list UI, if available. |
 | `getOSInfo` | Get information about the OS and capabilities. |
 | `requestPermissions` | Request relevant permissions for alarm usage on the platform. On Android, may route to settings for exact alarms. |
