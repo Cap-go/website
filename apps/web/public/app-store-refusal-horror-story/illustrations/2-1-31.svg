@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Automated entitlement rejection cleared after same build resubmitted with TestFlight proof">
-  <title>Missing entitlement automated reject, same build cleared in two days</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Entitlement rejection cleared after same build resubmitted with TestFlight proof">
+  <title>Missing entitlement reject, same build cleared in two days</title>
   <rect width="320" height="200" fill="#0F172A" rx="16"/>
   <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">entitlement already approved</text>
   <rect x="20" y="30" width="118" height="68" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
-  <text x="32" y="48" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">automated reject</text>
+  <text x="32" y="48" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">rejected</text>
   <text x="32" y="62" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">missing entitlement</text>
   <rect x="32" y="70" width="92" height="14" rx="4" fill="#1F2937" stroke="#FBBF24" stroke-width="1"/>
   <text x="38" y="80" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">11 days prior OK</text>
