@@ -824,7 +824,7 @@ const messages = {
   build_in_public_on_twitter: 'Build in public on Twitter',
   build_minutes: 'build minutes',
   build_time_explanation:
-    'Build time refers to the time Capgo spends building your native app in the cloud using Capgo Build, our cloud-based solution for iOS and Android. It allows you to build your app from any computer without needing a Mac, simplifies CI/CD workflows, and enables teammates who are not familiar with native builds to generate builds reliably. Using the Capgo CLI, you can trigger builds in a simple and reproducible way, often faster and easier than managing your own CI/CD setup. When the native build queue is busy, higher plans start sooner; every waiting build gains priority over time so nobody waits forever.',
+    'Build time refers to the time Capgo spends building your native app in the cloud using Capgo Build, our cloud-based solution for iOS and Android. Your included build hours are shared across both platforms: Android builds count 1x and iOS builds count 2x (so 2 build hours cover up to 2 hours of Android builds or 1 hour of iOS builds). It allows you to build your app from any computer without needing a Mac, simplifies CI/CD workflows, and enables teammates who are not familiar with native builds to generate builds reliably. Using the Capgo CLI, you can trigger builds in a simple and reproducible way, often faster and easier than managing your own CI/CD setup. When the native build queue is busy, higher plans start sooner; every waiting build gains priority over time so nobody waits forever.',
   built_for_devs_badge: 'DEVELOPER FRIENDLY',
   built_for_devs_code_comment: 'My App',
   built_for_devs_cta: 'Try for free',
@@ -1068,7 +1068,8 @@ const messages = {
   compare_capgo_pricing_direct: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial (credit card required, $0 today). No free plan.',
   compare_capgo_rollback:
     'Dynamic channels, device and channel overrides, progressive rollouts, automatic rollback when a bundle fails to start, and one-click revert to a previous bundle.',
-  compare_capgo_support: 'Discord and email with the engineers who build Capgo. Priority plugin fixes on Maker, Team, and Enterprise plans, and Premium Support for production deadlines.',
+  compare_capgo_support:
+    'Discord and email with the engineers who build Capgo. Priority plugin fixes on Maker, Team, and Enterprise plans, and Premium Support for production deadlines.',
   compare_codepush_better_1_text:
     'Capgo updates Capacitor, Cordova, and Electron apps, not React Native. React Native teams can look at EAS Update or run the standalone CodePush server.',
   compare_codepush_better_1_title: 'Your app is React Native',
@@ -1565,16 +1566,28 @@ const messages = {
   pricing_explainer_bandwidth_body:
     'No. Bandwidth is unlimited on every plan and with pay-as-you-go credits. We measure it and show it in your console, but never limit it or bill it.',
   pricing_explainer_bandwidth_title: 'Is bandwidth limited?',
-  pricing_explainer_build_body: "Time spent compiling your iOS and Android binaries on Capgo's macOS M4 machines. Extra build minutes use credits.",
+  pricing_explainer_build_body:
+    "Shared pool for compiling your iOS and Android binaries on Capgo's macOS M4 machines. Android counts 1x and iOS counts 2x (for example, 2 build hours cover up to 2h of Android or 1h of iOS). Extra build minutes use credits.",
   pricing_explainer_build_title: 'What are build hours?',
   pricing_native_build_queue_priority_label: 'Native build queue priority',
   pricing_native_build_queue_priority_solo: 'Standard',
   pricing_native_build_queue_priority_maker: 'Elevated',
   pricing_native_build_queue_priority_team: 'High',
-  pricing_native_build_queue_priority_enterprise: 'Highest priority',
-  pricing_plan_native_build_hours: 'for native iOS & Android',
+  pricing_native_build_queue_priority_enterprise: 'Highest',
+  pricing_plan_live_updates_label: 'Live Updates',
+  pricing_plan_native_builds_label: 'Native Builds',
+  pricing_plan_ios_android: 'iOS & Android',
+  pricing_plan_unlimited_updates: 'Unlimited updates',
+  pricing_plan_build_hour_per_month: '{count} build hour/month',
+  pricing_plan_build_hours_per_month: '{count} build hours/month',
+  pricing_plan_build_minutes_per_month: '{count} build minutes/month',
+  pricing_plan_build_android_amount: '{amount} Android',
+  pricing_plan_build_ios_amount: '{amount} iOS',
+  pricing_plan_or: 'or',
+  pricing_plan_build_shared_pool_note: 'Shared pool · iOS uses 2x',
+  pricing_plan_queue_priority_label: 'Queue priority',
   pricing_plan_observe_events: '{count} events/month',
-  pricing_plan_cloud_terminal_minutes: '{count} cloud terminal minutes/month',
+  pricing_plan_terminal_minutes_per_month: '{count} minutes/month',
   pricing_plan_cloud_terminal_detail: 'for AI agents, {sessions} at once',
   pricing_plan_native_notifications: 'Native notifications',
   native_build_queue_priority_explanation:
@@ -1615,6 +1628,7 @@ const messages = {
   pricing_appflow_compare_lead: 'Ionic stopped new Appflow sales on February 11, 2025 and is ending access for existing customers on December 31, 2027.',
   pricing_appflow_compare_cta: 'Read the Appflow migration guide',
   pricing_credits_all_usage: 'All usage',
+  credits_build_time_platform_info: 'Build minutes are shared across iOS and Android: Android bills 1x and iOS bills 2x.',
   credits_terminal_usage_info: 'Cloud terminal minutes beyond your plan allowance (or without a plan) are billed per minute from credits.',
   cloud_terminal: 'Cloud Terminal',
   pricing_calculator_best_fit: 'Best fit',
@@ -4676,7 +4690,8 @@ const messages = {
   solutions_cordova_to_capacitor_benefit1_desc:
     'Capgo maintains Capacitor plugins for biometrics, social login, SQLite, in-app purchases, in-app browser, background location, and more. They are open source under MPL-2.0.',
   solutions_cordova_to_capacitor_benefit1_title: 'Free replacement plugins',
-  solutions_cordova_to_capacitor_benefit2_desc: 'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
+  solutions_cordova_to_capacitor_benefit2_desc:
+    'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
   solutions_cordova_to_capacitor_benefit2_title: 'Priority plugin fixes',
   solutions_cordova_to_capacitor_benefit3_desc:
     '@capgo/cordova-updater brings Capgo live updates to Cordova iOS 7+ and Android 13+. After the move, keep the same Capgo app ID and channels and switch to the Capacitor plugin.',
@@ -5593,7 +5608,8 @@ const messages = {
   solutions_ionic_enterprise_plugins_note3_title: 'Secure Storage to SQLite',
   solutions_ionic_enterprise_plugins_notes_label: 'Before you switch',
   solutions_ionic_enterprise_plugins_notes_title: 'What changes for the three most used plugins',
-  solutions_ionic_enterprise_plugins_support1_desc: 'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
+  solutions_ionic_enterprise_plugins_support1_desc:
+    'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
   solutions_ionic_enterprise_plugins_support1_title: 'Priority plugin fixes',
   solutions_ionic_enterprise_plugins_support2_desc: 'We scope Ionic Enterprise plugin migrations as fixed-price projects, and can build a plugin you need that does not exist yet.',
   solutions_ionic_enterprise_plugins_support2_title: 'Migration help',

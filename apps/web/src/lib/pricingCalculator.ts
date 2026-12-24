@@ -15,7 +15,7 @@ export type PricingUsage = {
 
 export type BuildInput = {
   apps: number
-  // 1 for iOS or Android only, 2 for both.
+  // Billable platform weight: 1 for Android (1x), 2 for iOS (2x), 3 for iOS + Android (1x + 2x).
   platforms: number
   buildsPerMonth: number
   minutesPerBuild: number
@@ -36,7 +36,7 @@ export type CostEstimate = {
   totalMonthly: number
 }
 
-// Every app builds on every selected platform, so iOS + Android doubles the build time.
+// Billable platform weights reflect the shared pool: Android bills 1x, iOS bills 2x, and iOS + Android bills 3x.
 export function deriveUsage(mau: number, build: BuildInput): PricingUsage {
   return {
     mau,
@@ -88,9 +88,7 @@ export function priceCreditTiers(steps: CreditStep[], value: number, included = 
 export function creditsCost(steps: CreditStep[], usage: PricingUsage, plan: PricingPlan | null) {
   const billable = plan ? getOverageUsage(usage, plan) : usage
   const ofType = (type: string) => steps.filter((step) => step.type === type)
-  return (
-    priceCreditTiers(ofType('mau'), billable.mau, plan?.mau ?? 0) + priceCreditTiers(ofType('build_time'), billable.buildSeconds, plan?.buildSeconds ?? 0)
-  )
+  return priceCreditTiers(ofType('mau'), billable.mau, plan?.mau ?? 0) + priceCreditTiers(ofType('build_time'), billable.buildSeconds, plan?.buildSeconds ?? 0)
 }
 
 export function estimateCost(steps: CreditStep[], usage: PricingUsage, plan: PricingPlan | null, yearly: boolean): CostEstimate {
