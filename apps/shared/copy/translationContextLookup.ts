@@ -14,6 +14,14 @@ type PlaceholderTemplate = {
   pattern: RegExp
 }
 
+const PLACEHOLDER_PATTERN = /\{[A-Za-z0-9_]+\}/g
+
+function templateSpecificity(source: string) {
+  const placeholderCount = source.match(PLACEHOLDER_PATTERN)?.length ?? 0
+  const literalLength = source.replace(PLACEHOLDER_PATTERN, '').length
+  return { literalLength, placeholderCount }
+}
+
 const placeholderTemplates: PlaceholderTemplate[] = Object.entries(translationContextByText)
   .filter(([source]) => source.includes('{'))
   .map(([source, context]) => ({
@@ -21,7 +29,13 @@ const placeholderTemplates: PlaceholderTemplate[] = Object.entries(translationCo
     context,
     pattern: new RegExp(`^${escapeRegExp(source).replace(/\\{[A-Za-z0-9_]+\\}/g, '.*?')}$`),
   }))
-  .sort((left, right) => right.source.length - left.source.length)
+  .sort((left, right) => {
+    const leftSpec = templateSpecificity(left.source)
+    const rightSpec = templateSpecificity(right.source)
+    if (rightSpec.literalLength !== leftSpec.literalLength) return rightSpec.literalLength - leftSpec.literalLength
+    if (leftSpec.placeholderCount !== rightSpec.placeholderCount) return leftSpec.placeholderCount - rightSpec.placeholderCount
+    return right.source.length - left.source.length
+  })
 
 export function resolveTranslationContext(text: string): string | undefined {
   const normalized = normalizeTranslationLookupText(text)

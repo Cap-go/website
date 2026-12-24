@@ -5,6 +5,7 @@ import type { Database } from '@/services/supabase.types'
 import m from '@/copy/messages'
 import { pluginCountLabel } from '@/config/plugins'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
+import { nativeBuildAllowanceBreakdown } from '@/lib/nativeBuildAllowance'
 import { storageGbHoursPerMonth } from '@/lib/storageGbHours'
 import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 
@@ -30,17 +31,18 @@ interface CompareSection {
   items: CompareItem[]
 }
 
-function buildTimeDisplay(buildTimeSeconds: number) {
-  if (!buildTimeSeconds) return '—'
+function buildTimeDisplay(buildTimeSeconds: number, isEnterprise = false) {
+  const breakdown = nativeBuildAllowanceBreakdown(buildTimeSeconds, isEnterprise)
+  if (!breakdown) return '—'
 
-  const buildTimeHours = Math.floor(buildTimeSeconds / 3600)
-  const buildTimeMinutes = Math.floor(buildTimeSeconds / 60)
+  const base =
+    breakdown.totalHours >= 1
+      ? breakdown.totalHours === 1 && !breakdown.plus
+        ? '1 build hour/mo'
+        : `${breakdown.totalHours}${breakdown.plus} ${m.build_hours({}, { locale: Astro.locals.locale })}/mo`
+      : `${breakdown.totalMinutes}${breakdown.plus} ${m.build_minutes({}, { locale: Astro.locals.locale })}/mo`
 
-  if (buildTimeHours >= 1) {
-    return buildTimeHours === 1 ? '1 build hour' : `${buildTimeHours} ${m.build_hours({}, { locale: Astro.locals.locale })}`
-  }
-
-  return `${buildTimeMinutes} ${m.build_minutes({}, { locale: Astro.locals.locale })}`
+  return `${base} (${breakdown.androidLabel} Android or ${breakdown.iosLabel} iOS)`
 }
 
 function priceParts(plan: Database['public']['Tables']['plans']['Row']) {
@@ -183,6 +185,10 @@ const rows: CompareSection[] = [
     group: 'Live Updates',
     items: [
       {
+        label: 'Platforms',
+        value: () => 'iOS & Android',
+      },
+      {
         label: m.monthly_active_users({}, { locale: Astro.locals.locale }),
         emphasis: true,
         faqHref: '#faq-mau',
@@ -239,7 +245,12 @@ const rows: CompareSection[] = [
       {
         label: 'Native build time',
         faqHref: '#faq-build-time',
-        value: (plan: Database['public']['Tables']['plans']['Row']) => `${buildTimeDisplay(plan.build_time_unit ?? 0)}${plan.name === 'Enterprise' ? '+' : ''}`,
+        value: (plan: Database['public']['Tables']['plans']['Row']) => buildTimeDisplay(plan.build_time_unit ?? 0, plan.name === 'Enterprise'),
+      },
+      {
+        label: 'iOS & Android build rate',
+        faqHref: '#faq-build-time',
+        value: () => 'Shared pool (Android 1x, iOS 2x)',
       },
       {
         label: 'Build machines',
@@ -304,7 +315,7 @@ const rows: CompareSection[] = [
       },
       {
         label: m.priority_bug_fixes_on_our_plugins({}, { locale: Astro.locals.locale }),
-        value: () => true,
+        value: (plan: Database['public']['Tables']['plans']['Row']) => included(plan.name, ['Maker', 'Team', 'Enterprise']),
       },
     ],
   },
