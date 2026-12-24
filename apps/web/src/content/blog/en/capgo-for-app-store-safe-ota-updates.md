@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-07T03:24:24.255Z
-updated_at: 2026-12-18T15:43:56.000Z
+updated_at: 2026-12-23T21:56:25.000Z
 head_image: /blog-images/capgo-for-app-store-safe-ota-updates.webp
 head_image_alt: "Capgo for App Store-Safe OTA Updates Capgo blog illustration"
 keywords: OTA updates, app development, mobile updates, app store compliance, CI/CD integration
@@ -51,7 +51,7 @@ Capgo works effortlessly with popular CI/CD platforms like **[GitHub Actions](ht
 
 The platform's **user assignment system** gives developers precise control over update distribution. This feature allows for targeted rollouts and beta testing while staying within app store policies. As colenso shared:
 
-> "We rolled out [Capgo OTA](https://development.capgo.app/) updates in production for our user base of +5000. We're seeing very smooth operation almost all our users are upto date within minutes of the OTA being deployed to @Capgo."
+> "We rolled out [Capgo OTA](https://capgo.app/) updates in production for our user base of +5000. We're seeing very smooth operation almost all our users are upto date within minutes of the OTA being deployed to @Capgo."
 
 Here’s a quick overview of Capgo's standout features:
 

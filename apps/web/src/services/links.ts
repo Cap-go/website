@@ -53,8 +53,27 @@ export function canonicalizeInternalPath(value = ''): string {
   return `${canonicalPathname}${query}${hash || sourceHash}`
 }
 
+function pathHasFileExtension(pathname: string): boolean {
+  return /\.[a-z0-9]{2,8}$/i.test(pathname)
+}
+
 export function getRelativeLocaleUrl(locale: string, path = ''): string {
-  return getAstroRelativeLocaleUrl(locale, canonicalizeInternalPath(path))
+  if (/^https?:\/\//i.test(path)) return path
+  const canonical = canonicalizeInternalPath(path)
+  const { pathname: canonicalPathname, suffix: canonicalSuffix } = splitPathSuffix(canonical)
+  const relativePath = getAstroRelativeLocaleUrl(locale, canonicalPathname)
+  const { pathname, suffix: astroSuffix } = splitPathSuffix(relativePath)
+  const suffix = canonicalSuffix || astroSuffix
+  const pathnameNoSlash = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
+  let normalizedPathname = pathname
+  if (
+    pathHasFileExtension(pathnameNoSlash) &&
+    !pathnameNoSlash.endsWith('.html') &&
+    pathname.endsWith('/')
+  ) {
+    normalizedPathname = pathnameNoSlash
+  }
+  return `${normalizedPathname}${suffix}`
 }
 
 export function getAbsoluteLocaleUrl(baseUrl: string, locale: string, path = ''): string {
