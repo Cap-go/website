@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import m from '../../shared/copy/messages.ts'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
 const testUrls = {
@@ -187,10 +188,10 @@ test('comparison pricing override replacement handles both comma and conjunction
 })
 
 test('pricing surfaces align on iOS & Android coverage and the shared 1x Android / 2x iOS build pool', () => {
-  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
   const plans = readFileSync(new URL('../src/components/pricing/Plans.astro', import.meta.url), 'utf8')
   const comparePlans = readFileSync(new URL('../src/components/pricing/ComparePlans.astro', import.meta.url), 'utf8')
   const creditPricing = readFileSync(new URL('../src/components/pricing/CreditPricing.astro', import.meta.url), 'utf8')
+  const calculator = readFileSync(new URL('../src/components/pricing/PricingCalculator.astro', import.meta.url), 'utf8')
   const pricingMd = readFileSync(new URL('../src/pages/pricing.md.ts', import.meta.url), 'utf8')
 
   expect(plans).toContain('nativeBuildAllowanceBreakdown')
@@ -206,11 +207,16 @@ test('pricing surfaces align on iOS & Android coverage and the shared 1x Android
   expect(comparePlans).toContain("value: () => 'Shared pool (Android 1x, iOS 2x)'")
 
   expect(creditPricing).toContain('m.credits_build_time_platform_info')
+  expect(calculator).toContain('IOS_BUILD_TIME_MULTIPLIER')
+  expect(calculator).toContain('ANDROID_BUILD_TIME_MULTIPLIER')
+  expect(calculator).toContain('m.credits_build_time_platform_info')
   expect(pricingMd).toContain('nativeBuildAllowanceBreakdown')
   expect(pricingMd).toContain('Android builds count 1x and iOS builds count 2x')
 
-  expect(messages).toContain("pricing_native_build_queue_priority_enterprise: 'Highest'")
-  expect(messages).toContain('Android builds count 1x and iOS builds count 2x')
-  expect(messages).toContain('Android counts 1x and iOS counts 2x')
-  expect(messages).toContain('Android bills 1x and iOS bills 2x')
+  expect(m.pricing_native_build_queue_priority_enterprise()).toBe('Highest')
+  expect(m.pricing_plan_ios_android()).toBe('iOS & Android')
+  expect(m.pricing_plan_build_shared_pool_note()).toContain('iOS uses 2x')
+  expect(m.build_time_explanation()).toContain('Android builds count 1x and iOS builds count 2x')
+  expect(m.pricing_explainer_build_body()).toContain('Android counts 1x and iOS counts 2x')
+  expect(m.credits_build_time_platform_info()).toContain('Android bills 1x and iOS bills 2x')
 })

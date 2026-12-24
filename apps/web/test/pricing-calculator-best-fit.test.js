@@ -14,7 +14,7 @@ const plans = plansData
     price_y: plan.price_y || 0,
   }))
 const steps = credits.filter((step) => ['mau', 'build_time'].includes(step.type))
-const noBuilds = { apps: 0, platforms: 2, buildsPerMonth: 0, minutesPerBuild: 6 }
+const noBuilds = { apps: 0, platforms: 3, buildsPerMonth: 0, minutesPerBuild: 6 }
 const fewBuilds = { apps: 1, platforms: 1, buildsPerMonth: 1, minutesPerBuild: 5 }
 
 test('100 MAU and a few builds picks pay as you go with the credits estimate', () => {
@@ -36,18 +36,20 @@ test('500 MAU keeps the normal plan pick (Solo)', () => {
 })
 
 test('few MAU but heavy builds picks a plan when it beats pay as you go', () => {
-  const usage = deriveUsage(0, { apps: 50, platforms: 2, buildsPerMonth: 100, minutesPerBuild: 15 })
+  const usage = deriveUsage(0, { apps: 50, platforms: 3, buildsPerMonth: 100, minutesPerBuild: 15 })
   const plan = recommendOption(plans, steps, usage, false)
   expect(plan).not.toBeNull()
   expect(estimateCost(steps, usage, plan, false).totalMonthly).toBeLessThan(estimateCost(steps, usage, null, false).totalMonthly)
 })
 
-test('build minutes past the plan quota are billed', () => {
+test('build minutes past the plan quota are billed with 1x Android / 2x iOS weights', () => {
   const solo = plans.find((plan) => plan.name === 'Solo')
-  const within = deriveUsage(500, { apps: 1, platforms: 1, buildsPerMonth: 10, minutesPerBuild: 6 })
-  const over = deriveUsage(500, { apps: 1, platforms: 2, buildsPerMonth: 10, minutesPerBuild: 6 })
-  expect(creditsCost(steps, within, solo)).toBe(0)
-  expect(creditsCost(steps, over, solo)).toBeGreaterThan(0)
+  const androidWithin = deriveUsage(500, { apps: 1, platforms: 1, buildsPerMonth: 10, minutesPerBuild: 6 })
+  const iosOver = deriveUsage(500, { apps: 1, platforms: 2, buildsPerMonth: 10, minutesPerBuild: 6 })
+  const bothOver = deriveUsage(500, { apps: 1, platforms: 3, buildsPerMonth: 10, minutesPerBuild: 6 })
+  expect(creditsCost(steps, androidWithin, solo)).toBe(0)
+  expect(creditsCost(steps, iosOver, solo)).toBeGreaterThan(0)
+  expect(creditsCost(steps, bothOver, solo)).toBeGreaterThan(creditsCost(steps, iosOver, solo))
 })
 
 test('pay as you go usage rows are never over a plan quota', () => {
