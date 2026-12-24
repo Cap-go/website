@@ -22,7 +22,7 @@ hero:
 
 ## Overview
 
-`@capgo/capacitor-alarm` is a Capacitor alarm plugin for Ionic and Capacitor apps. On Android, `createAlarm()` opens the platform alarm clock via the Alarm Clock intent, including optional exact alarm permission flows through `requestPermissions()`. On iOS, `createAlarm()` schedules app-owned alarms through AlarmKit when available; those alarms are not shown in Apple Clock. Use `getAlarms()` on iOS 26+ to list alarms your app scheduled, `openAlarms()` to open the Apple Clock app, and `getOSInfo()` to read capability flags before you call UI.
+`@capgo/capacitor-alarm` is a Capacitor alarm plugin for Ionic and Capacitor apps. On Android, `createAlarm()` opens the system alarm clock via the Alarm Clock intent. It does not request exact alarm permission. If your app needs that permission, call `requestPermissions({ exactAlarm: true })` separately. On iOS, `createAlarm()` schedules app-owned alarms through AlarmKit when available; those alarms are not shown in Apple Clock. Use `getAlarms()` on iOS 26+ to list alarms your app scheduled, `openAlarms()` to open the Apple Clock app, and `getOSInfo()` to read capability flags before you call UI.
 
 Web is not supported: the web implementation returns `success: false` for native alarm actions and reports `supportsNativeAlarms: false` from `getOSInfo()`.
 
