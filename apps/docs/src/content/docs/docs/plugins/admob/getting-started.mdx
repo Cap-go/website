@@ -110,7 +110,7 @@ await AdMob.configRequest({
 
 ### `adCreate`
 
-Create a new ad instance. After `start()`, prefer the `BannerAd`, `InterstitialAd`, `RewardedAd`, and `RewardedInterstitialAd` wrappers; they pass `cls` for you. Direct `adCreate()` calls must include `cls` (the ad class name).
+Create a new ad instance. After `start()`, prefer the `BannerAd`, `InterstitialAd`, `RewardedAd`, and `RewardedInterstitialAd` wrappers; they pass `cls` and `id` for you. For direct `adCreate()` calls, include `cls` (the ad class name) and a numeric `id`.
 
 ```typescript
 import { Capacitor } from '@capacitor/core';
