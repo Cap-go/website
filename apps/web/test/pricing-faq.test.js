@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import m from '../../shared/copy/messages.ts'
+import { resolveTranslationContext } from '../../shared/copy/translationContextLookup.ts'
 import { buildPricingFaqLdJsonQuestions, buildPricingFaqSections } from '../src/lib/pricingFaqContent.ts'
 
 const testUrls = {
@@ -219,4 +220,13 @@ test('pricing surfaces align on iOS & Android coverage and the shared 1x Android
   expect(m.build_time_explanation()).toContain('Android builds count 1x and iOS builds count 2x')
   expect(m.pricing_explainer_build_body()).toContain('Android counts 1x and iOS counts 2x')
   expect(m.credits_build_time_platform_info()).toContain('Android bills 1x and iOS bills 2x')
+})
+
+test('translation context lookup prefers more specific /month pricing templates over {suffix} templates', () => {
+  expect(resolveTranslationContext('1 build hour/month')).toContain('pricing_plan_build_hour_per_month')
+  expect(resolveTranslationContext('2 build hours/month')).toContain('pricing_plan_build_hours_per_month')
+  expect(resolveTranslationContext('33+ build hours/month')).toContain('pricing_plan_build_hours_per_month')
+  expect(resolveTranslationContext('30 build minutes/month')).toContain('pricing_plan_build_minutes_per_month')
+  expect(resolveTranslationContext('2 build hours')).toContain('native_build_builder_build_hours')
+  expect(resolveTranslationContext('33 build hours+')).toContain('native_build_builder_build_hours')
 })

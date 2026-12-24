@@ -33,7 +33,6 @@ const productionRules = [
   '!/oss-apps/*',
   '!/social/*',
   '!/social-login-assets/*',
-  '!/pr-screenshots/*',
   '!/ads/*',
   '!/calendar/*',
   '!/date-picker/*',
