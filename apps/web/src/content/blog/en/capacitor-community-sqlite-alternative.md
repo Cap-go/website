@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /capgo_plugins.webp
 head_image_alt: "Capgo logo for a guide on alternatives to the Capacitor community SQLite plugin"
 keywords: capacitor community sqlite alternative, capacitor-community/sqlite, capacitor sqlite plugin, capacitor fast sql, migrate capacitor sqlite, ionic sqlite alternative
@@ -365,4 +365,4 @@ Data migration code is JavaScript, so it can ship with [Capgo live updates](/liv
 - **`@capgo/capacitor-data-storage-sqlite`** if what you really need is a string key-value store backed by SQLite. See [key-value storage in Capacitor](/blog/capacitor-key-value-storage/).
 - **An ORM or query builder on top**: [Kysely](/blog/kysely-capacitor-sqlite/) works with Fast SQL through a short custom driver. [Drizzle](/blog/drizzle-orm-capacitor-sqlite/) currently fits the community plugin better.
 
-The full Fast SQL API is in the [plugin docs](/docs/plugins/fast-sql/) and on the [plugin page](/plugins/capacitor-fast-sql/).
+The full Fast SQL API is in the [plugin docs](/docs/plugins/fast-sql/) and on the [Capacitor Fast SQL plugin page](/plugins/capacitor-fast-sql/).

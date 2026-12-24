@@ -37,9 +37,15 @@ test('500 MAU keeps the normal plan pick (Solo)', () => {
 
 test('few MAU but heavy builds picks a plan when it beats pay as you go', () => {
   const usage = deriveUsage(0, { apps: 50, platforms: 3, buildsPerMonth: 100, minutesPerBuild: 15 })
-  const plan = recommendOption(plans, steps, usage, false)
+  const generousPlans = plans.map((plan) => (plan.name === 'Enterprise' ? { ...plan, buildSeconds: 1200000 } : plan))
+  const plan = recommendOption(generousPlans, steps, usage, false)
   expect(plan).not.toBeNull()
   expect(estimateCost(steps, usage, plan, false).totalMonthly).toBeLessThan(estimateCost(steps, usage, null, false).totalMonthly)
+})
+
+test('0 MAU and heavy builds picks pay as you go with current plan build allowances', () => {
+  const usage = deriveUsage(0, { apps: 50, platforms: 3, buildsPerMonth: 100, minutesPerBuild: 15 })
+  expect(recommendOption(plans, steps, usage, false)).toBeNull()
 })
 
 test('build minutes past the plan quota are billed with 1x Android / 2x iOS weights', () => {

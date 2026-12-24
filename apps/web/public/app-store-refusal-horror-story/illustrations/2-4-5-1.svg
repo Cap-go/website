@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="macOS 1.10 rejected for default Downloads save path after one week, fixed and seven more days in December review">
+  <title>macOS screenshot app default Downloads rejected on 1.10 update</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="32" width="144" height="100" rx="10" fill="#111827" stroke="#374151" stroke-width="2"/>
+  <circle cx="36" cy="44" r="4" fill="#EF4444"/>
+  <circle cx="48" cy="44" r="4" fill="#FBBF24"/>
+  <circle cx="60" cy="44" r="4" fill="#A3E635"/>
+  <text x="72" y="48" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Screenshot app</text>
+  <rect x="36" y="58" width="88" height="8" rx="3" fill="#1F2937"/>
+  <rect x="36" y="74" width="104" height="44" rx="6" fill="#0F172A" stroke="#9CA3AF" stroke-width="1"/>
+  <path d="M48 96 L112 96 L112 108 L48 108 Z" fill="#1F2937"/>
+  <rect x="40" y="124" width="100" height="22" rx="6" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="48" y="139" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">save: Downloads</text>
+  <rect x="184" y="36" width="112" height="40" rx="10" fill="#111827" stroke="#4ADE80" stroke-width="1.5"/>
+  <text x="196" y="54" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">v1.9 approved</text>
+  <text x="196" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">1 day</text>
+  <rect x="184" y="84" width="112" height="48" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="196" y="102" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">v1.10 queue</text>
+  <text x="196" y="118" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">7 days December</text>
+  <text x="196" y="130" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">unchanged since 1.0</text>
+  <rect x="24" y="144" width="272" height="44" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="38" y="164" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Pick folder on first save</text>
+  <text x="38" y="178" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">1h fix, then 7 more days waiting</text>
+  <rect x="214" y="154" width="68" height="22" rx="8" fill="#052e16" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="232" y="169" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7" font-weight="700">~2 wk</text>
+</svg>

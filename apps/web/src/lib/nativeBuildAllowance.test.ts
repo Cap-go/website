@@ -34,6 +34,13 @@ describe('nativeBuildAllowanceBreakdown', () => {
       androidLabel: '10h',
       iosLabel: '5h',
     })
+    expect(nativeBuildAllowanceBreakdown(120000, true)).toEqual({
+      plus: '+',
+      totalHours: 33,
+      totalMinutes: 2000,
+      androidLabel: '33h 20m+',
+      iosLabel: '16h 40m+',
+    })
     expect(nativeBuildAllowanceBreakdown(1200000, true)).toEqual({
       plus: '+',
       totalHours: 333,
