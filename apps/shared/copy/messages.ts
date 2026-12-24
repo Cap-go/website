@@ -1068,7 +1068,7 @@ const messages = {
   compare_capgo_pricing_direct: 'From $12/month billed yearly or $14 billed monthly. 14-day free trial (credit card required, $0 today). No free plan.',
   compare_capgo_rollback:
     'Dynamic channels, device and channel overrides, progressive rollouts, automatic rollback when a bundle fails to start, and one-click revert to a previous bundle.',
-  compare_capgo_support: 'Discord and email with the engineers who build Capgo. Priority plugin fixes on any plan, and Premium Support for production deadlines.',
+  compare_capgo_support: 'Discord and email with the engineers who build Capgo. Priority plugin fixes on Maker, Team, and Enterprise plans, and Premium Support for production deadlines.',
   compare_codepush_better_1_text:
     'Capgo updates Capacitor, Cordova, and Electron apps, not React Native. React Native teams can look at EAS Update or run the standalone CodePush server.',
   compare_codepush_better_1_title: 'Your app is React Native',
@@ -1537,7 +1537,7 @@ const messages = {
   plugins_license_body: 'Every Capgo plugin is free to use under the Mozilla Public License 2.0, including in commercial apps. Read, fork, and audit the source on GitHub.',
   plugins_license_cta: 'Browse the source',
   plugins_license_title: 'Free and open source',
-  plugins_priority_body: 'Customers on any Capgo plan get their plugin bug fixes and feature requests handled first by the team that maintains them.',
+  plugins_priority_body: 'Customers on Maker, Team, and Enterprise plans get their plugin bug fixes and feature requests handled first by the team that maintains them.',
   plugins_priority_cta: 'See plans',
   plugins_priority_title: 'Priority support with a Capgo plan',
   plugins_catalog_docs_link: '{title} documentation',
@@ -3481,6 +3481,7 @@ const messages = {
   password_placeholder: 'Enter your password',
   password_requirements: 'At least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character.',
   password_rule_length: 'At least 6 characters',
+  password_rule_lowercase: 'A lowercase letter',
   password_rule_uppercase: 'An uppercase letter',
   password_rule_number: 'A number',
   password_rule_special: 'A special character (! @ # - _ ?)',
@@ -4675,7 +4676,7 @@ const messages = {
   solutions_cordova_to_capacitor_benefit1_desc:
     'Capgo maintains Capacitor plugins for biometrics, social login, SQLite, in-app purchases, in-app browser, background location, and more. They are open source under MPL-2.0.',
   solutions_cordova_to_capacitor_benefit1_title: 'Free replacement plugins',
-  solutions_cordova_to_capacitor_benefit2_desc: 'On any Capgo plan, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
+  solutions_cordova_to_capacitor_benefit2_desc: 'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
   solutions_cordova_to_capacitor_benefit2_title: 'Priority plugin fixes',
   solutions_cordova_to_capacitor_benefit3_desc:
     '@capgo/cordova-updater brings Capgo live updates to Cordova iOS 7+ and Android 13+. After the move, keep the same Capgo app ID and channels and switch to the Capacitor plugin.',
@@ -4803,7 +4804,7 @@ const messages = {
     'The local server can list and create apps, upload and list bundles, manage channels, check native compatibility, read stats, and request native builds. It uses your Capgo CLI login.',
   solutions_cordova_to_capacitor_ai_faq3_q: 'What can the Capgo MCP server do?',
   solutions_cordova_to_capacitor_ai_faq4_a:
-    'No. Capgo plugins are open source under MPL-2.0. A Capgo plan adds live updates, native builds, and priority handling of your plugin bug reports.',
+    'No. Capgo plugins are open source under MPL-2.0. Capgo plans add live updates and native builds, with priority handling of your plugin bug reports on Maker, Team, and Enterprise plans.',
   solutions_cordova_to_capacitor_ai_faq4_q: 'Do the Capgo plugins in the map cost anything?',
   solutions_cordova_to_capacitor_ai_faq5_a:
     'Hand the hard parts to our team. We run Cordova to Capacitor migrations as fixed-price projects, and Premium Support gives you direct access to Capacitor engineers.',
@@ -4865,7 +4866,7 @@ const messages = {
   solutions_cordova_to_capacitor_ai_step4_title: '4) Build + Sync',
   solutions_cordova_to_capacitor_ai_section_plugins_title: 'Plugin Replacement Map (Capgo-First)',
   solutions_cordova_to_capacitor_ai_section_plugins_body:
-    'Replace high-risk plugins first: login, payments, storage, and background services. Capgo plugins are free and open source under MPL-2.0, and on any Capgo plan your plugin bug reports get priority.',
+    'Replace high-risk plugins first: login, payments, storage, and background services. Capgo plugins are free and open source under MPL-2.0, and on Maker, Team, and Enterprise plans your plugin bug reports get priority.',
   solutions_cordova_to_capacitor_ai_table_use_case: 'Use Case',
   solutions_cordova_to_capacitor_ai_table_cordova_plugin: 'Cordova Plugin (Examples)',
   solutions_cordova_to_capacitor_ai_table_replacement: 'Recommended Capacitor Replacement',
@@ -5531,15 +5532,15 @@ const messages = {
   solutions_ionic_enterprise_plugins_badge: 'For teams on Ionic Enterprise plugins',
   solutions_ionic_enterprise_plugins_cta_guides: 'See replacements and guides',
   solutions_ionic_enterprise_plugins_cta_subtitle:
-    'Start with the migration guides and the free plugins. Add a Capgo plan for priority fixes, or bring in our team to run the migration.',
+    'Start with the migration guides and the free plugins. Add a Maker, Team, or Enterprise plan for priority fixes, or bring in our team to run the migration.',
   solutions_ionic_enterprise_plugins_cta_title: 'Plan your move off Ionic Enterprise plugins',
   solutions_ionic_enterprise_plugins_description:
-    'Replace Ionic Identity Vault, Auth Connect, and Secure Storage with open-source Capgo plugins (MPL-2.0), migration guides, and priority plugin fixes on any plan.',
+    'Replace Ionic Identity Vault, Auth Connect, and Secure Storage with open-source Capgo plugins (MPL-2.0), migration guides, and priority plugin fixes on Maker, Team, and Enterprise plans.',
   solutions_ionic_enterprise_plugins_fact1: 'Open source under MPL-2.0',
   solutions_ionic_enterprise_plugins_fact2: 'A migration guide per plugin',
-  solutions_ionic_enterprise_plugins_fact3: 'Priority plugin fixes on any plan',
+  solutions_ionic_enterprise_plugins_fact3: 'Priority plugin fixes on Maker, Team, and Enterprise',
   solutions_ionic_enterprise_plugins_faq1_a:
-    'Yes. They are open source under MPL-2.0, and you can use them without a Capgo plan. A plan adds priority handling of your plugin bug reports, plus live updates and native builds.',
+    'Yes. They are open source under MPL-2.0, and you can use them without a Capgo plan. Capgo plans add live updates and native builds, with priority handling of your plugin bug reports on Maker, Team, and Enterprise plans.',
   solutions_ionic_enterprise_plugins_faq1_q: 'Are the Capgo plugins free?',
   solutions_ionic_enterprise_plugins_faq2_a:
     'It replaces the credential vault: save, check, read, and delete credentials with biometric-protected reads. Timeout locks and privacy screens become app code, and custom-passcode and memory-only modes are not supported.',
@@ -5556,7 +5557,7 @@ const messages = {
   solutions_ionic_enterprise_plugins_faq_desc: "What teams ask before they replace Ionic's commercial plugins.",
   solutions_ionic_enterprise_plugins_faq_title: 'Ionic Enterprise plugin questions',
   solutions_ionic_enterprise_plugins_hero_subtitle:
-    'Ionic has announced that its commercial products, including Appflow, are winding down. Capgo maintains open-source Capacitor replacements under MPL-2.0, with a migration guide for each plugin and priority fixes on any Capgo plan.',
+    'Ionic has announced that its commercial products, including Appflow, are winding down. Capgo maintains open-source Capacitor replacements under MPL-2.0, with a migration guide for each plugin and priority fixes on Maker, Team, and Enterprise plans.',
   solutions_ionic_enterprise_plugins_hero_title: 'Replace Identity Vault, Auth Connect, and Secure Storage with open-source plugins',
   solutions_ionic_enterprise_plugins_how1_body: 'Find every @ionic-enterprise package in your app and match it to its Capgo replacement in the table above.',
   solutions_ionic_enterprise_plugins_how1_title: 'List the Ionic packages you use',
@@ -5592,7 +5593,7 @@ const messages = {
   solutions_ionic_enterprise_plugins_note3_title: 'Secure Storage to SQLite',
   solutions_ionic_enterprise_plugins_notes_label: 'Before you switch',
   solutions_ionic_enterprise_plugins_notes_title: 'What changes for the three most used plugins',
-  solutions_ionic_enterprise_plugins_support1_desc: 'On any Capgo plan, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
+  solutions_ionic_enterprise_plugins_support1_desc: 'On Maker, Team, and Enterprise plans, your plugin bug reports and feature requests are handled first by the team that maintains the plugins.',
   solutions_ionic_enterprise_plugins_support1_title: 'Priority plugin fixes',
   solutions_ionic_enterprise_plugins_support2_desc: 'We scope Ionic Enterprise plugin migrations as fixed-price projects, and can build a plugin you need that does not exist yet.',
   solutions_ionic_enterprise_plugins_support2_title: 'Migration help',
@@ -6842,7 +6843,7 @@ const messages = {
     'Capgo states that plugins are released under the Mozilla Public License 2.0 unless a repository notes otherwise. You can read, fork, and audit code on GitHub without paying a separate plugin license.',
   why_plugins_reason3_title: 'Open source under MPL\u20112.0',
   why_plugins_reason4_body:
-    'Capgo builds and runs capacitor-updater, the cloud console, and native build tooling on one platform. Customers on any Capgo plan get plugin bug fixes and feature requests handled first by the team that maintains the packages, while the plugins themselves stay free under MPL\u20112.0.',
+    'Capgo builds and runs capacitor-updater, the cloud console, and native build tooling on one platform. Customers on Maker, Team, and Enterprise plans get plugin bug fixes and feature requests handled first by the team that maintains the packages, while the plugins themselves stay free under MPL\u20112.0.',
   why_plugins_reason4_title: 'Maintained by the live update platform team',
   why_plugins_reason5_body:
     'Documented plugins include Starlight guides on capgo.app/docs and English tutorials linked from the directory. Browse the <a href="{pluginsUrl}">plugin directory</a>, open <a href="{versioningDocsUrl}">Capgo versioning documentation</a> for LTS tags, and follow published migration guides when you replace Ionic enterprise or community packages.',
@@ -7274,6 +7275,7 @@ const messages = {
   native_build_v2_cta_meta2: '14-day free trial',
   native_build_v2_cta_meta3: 'Cancel anytime',
   solution_app_examples_eyebrow: 'Apps built with Capacitor',
+  solution_app_examples_disclaimer: 'Public store data is shown for context only. This is not a customer, endorsement, or private billing-status claim.',
   solution_app_examples_webapp_to_mobile_app_1_note: 'Audience polling product used on the web and on phones, where presenters and participants expect the same flows.',
   solution_app_examples_webapp_to_mobile_app_2_note: 'Marketplace with a large web product where hiring, messaging, and account screens also ship in a store app.',
   solution_app_examples_webapp_to_mobile_app_3_note: 'TV listings service with a busy website and a store app that shows the same guide and editorial content.',
