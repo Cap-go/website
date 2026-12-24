@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-admob"
-description: "Capacitor plugin to bridge AdMob SDKs for iOS and Android."
+title: "@capgo/capacitor-admob: Google Mobile Ads"
+description: "Show banner, interstitial, rewarded, and rewarded interstitial ads with Google AdMob in Capacitor apps on iOS and Android. Manage user consent with UMP."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Monetize your app with Google AdMob banner, interstitial, and rewarded ads"
+  tagline: "Show Google Mobile Ads banner, interstitial, rewarded, and rewarded interstitial ads in your Capacitor iOS and Android app with load and show control."
   actions:
     - text: Get started
       link: /docs/plugins/admob/getting-started/
@@ -22,7 +22,9 @@ hero:
 
 ## Overview
 
-Monetize your app with Google AdMob banner, interstitial, and rewarded ads
+`@capgo/capacitor-admob` bridges the Google Mobile Ads SDKs for Capacitor and Ionic on iOS and Android. Call `start()`, then create placements with the MobileAd wrappers `BannerAd`, `InterstitialAd`, `RewardedAd`, and `RewardedInterstitialAd`, which call `adCreate()`, `adLoad()`, and `adShow()` for you. If you call `adCreate()` directly, pass the ad class name (`cls`), a numeric instance `id`, and your AdMob ad unit ID (`adUnitId`). Use `adHide()` for banner ads only; do not call it on interstitial or rewarded formats (on Android those ad types throw when hide is invoked). Tune requests with `configure()` and `configRequest()`. Handle iOS App Tracking Transparency with `trackingAuthorizationStatus()` and `requestTrackingAuthorization()`, and subscribe to ad events with `addListener()`.
+
+The web implementation is a no-op stub that logs calls; guard ad code with `Capacitor.getPlatform()` on web builds.
 
 Start with `start()` and the other core methods listed below.
 

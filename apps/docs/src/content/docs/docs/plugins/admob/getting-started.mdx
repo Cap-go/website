@@ -110,14 +110,24 @@ await AdMob.configRequest({
 
 ### `adCreate`
 
-Create a new ad instance.
+Create a new ad instance. After `start()`, prefer the `BannerAd`, `InterstitialAd`, `RewardedAd`, and `RewardedInterstitialAd` wrappers; they pass `cls` and `id` for you. For direct `adCreate()` calls, pass the ad class name (`cls`), a numeric instance `id`, and your AdMob ad unit ID (`adUnitId`). Reuse the same `id` with `adLoad()` and `adShow()`.
 
 ```typescript
-import { AdMob } from '@capgo/capacitor-admob';
+import { Capacitor } from '@capacitor/core';
+import { AdMob, BannerAd } from '@capgo/capacitor-admob';
 
-await AdMob.adCreate({
-  adUnitId: 'ca-app-pub-3940256099942544/1033173712'
+await AdMob.start();
+
+const bannerAdUnitId =
+  Capacitor.getPlatform() === 'ios'
+    ? 'ca-app-pub-3940256099942544/2934735716'
+    : 'ca-app-pub-3940256099942544/6300978111';
+
+const banner = new BannerAd({
+  adUnitId: bannerAdUnitId,
+  position: 'bottom',
 });
+await banner.load();
 ```
 
 ### `adIsLoaded`
