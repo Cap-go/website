@@ -1,12 +1,12 @@
 {
   "repositoryCount": 156,
   "contributorCount": 624,
-  "versionCount": 17910,
-  "releaseCount": 9231,
+  "versionCount": 17926,
+  "releaseCount": 9246,
   "closedIssueCount": 1847,
-  "mergedPullRequestCount": 11626,
-  "resolvedItemCount": 13473,
-  "totalStars": 3275,
+  "mergedPullRequestCount": 11649,
+  "resolvedItemCount": 13496,
+  "totalStars": 3276,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -138,19 +138,19 @@
       "url": "https://github.com/Cap-go/capacitor-updater",
       "stars": 894,
       "contributors": 55,
-      "versionTags": 841,
-      "releases": 284,
+      "versionTags": 844,
+      "releases": 287,
       "closedIssues": 277,
-      "mergedPullRequests": 614
+      "mergedPullRequests": 618
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6344,
-      "releases": 2078,
+      "versionTags": 6347,
+      "releases": 2080,
       "closedIssues": 424,
-      "mergedPullRequests": 3403
+      "mergedPullRequests": 3407
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -168,16 +168,16 @@
       "versionTags": 22,
       "releases": 20,
       "closedIssues": 1,
-      "mergedPullRequests": 49
+      "mergedPullRequests": 50
     },
     "Cap-go/capacitor-uploader": {
       "url": "https://github.com/Cap-go/capacitor-uploader",
       "stars": 30,
       "contributors": 6,
-      "versionTags": 193,
-      "releases": 107,
+      "versionTags": 194,
+      "releases": 108,
       "closedIssues": 14,
-      "mergedPullRequests": 149
+      "mergedPullRequests": 150
     },
     "Cap-go/capacitor-uwb": {
       "url": "https://github.com/Cap-go/capacitor-uwb",
@@ -372,10 +372,10 @@
       "url": "https://github.com/Cap-go/capacitor-streamcall",
       "stars": 16,
       "contributors": 7,
-      "versionTags": 250,
-      "releases": 121,
+      "versionTags": 251,
+      "releases": 122,
       "closedIssues": 14,
-      "mergedPullRequests": 142
+      "mergedPullRequests": 143
     },
     "Cap-go/capacitor-autofill-save-password": {
       "url": "https://github.com/Cap-go/capacitor-autofill-save-password",
@@ -388,7 +388,7 @@
     },
     "Cap-go/capacitor-social-login": {
       "url": "https://github.com/Cap-go/capacitor-social-login",
-      "stars": 224,
+      "stars": 225,
       "contributors": 25,
       "versionTags": 360,
       "releases": 144,
@@ -435,19 +435,19 @@
       "url": "https://github.com/Cap-go/capacitor-admob",
       "stars": 14,
       "contributors": 4,
-      "versionTags": 81,
-      "releases": 65,
+      "versionTags": 82,
+      "releases": 66,
       "closedIssues": 3,
-      "mergedPullRequests": 64
+      "mergedPullRequests": 65
     },
     "Cap-go/capacitor-alarm": {
       "url": "https://github.com/Cap-go/capacitor-alarm",
       "stars": 15,
       "contributors": 3,
-      "versionTags": 76,
-      "releases": 65,
+      "versionTags": 77,
+      "releases": 66,
       "closedIssues": 4,
-      "mergedPullRequests": 18
+      "mergedPullRequests": 19
     },
     "Cap-go/capacitor-android-inline-install": {
       "url": "https://github.com/Cap-go/capacitor-android-inline-install",
@@ -588,10 +588,10 @@
       "url": "https://github.com/Cap-go/capacitor-gtm",
       "stars": 12,
       "contributors": 3,
-      "versionTags": 75,
-      "releases": 62,
+      "versionTags": 76,
+      "releases": 63,
       "closedIssues": 6,
-      "mergedPullRequests": 58
+      "mergedPullRequests": 59
     },
     "Cap-go/capacitor-rudderstack": {
       "url": "https://github.com/Cap-go/capacitor-rudderstack",
@@ -669,10 +669,10 @@
       "url": "https://github.com/Cap-go/capacitor-media-session",
       "stars": 13,
       "contributors": 5,
-      "versionTags": 72,
-      "releases": 62,
+      "versionTags": 73,
+      "releases": 63,
       "closedIssues": 4,
-      "mergedPullRequests": 49
+      "mergedPullRequests": 50
     },
     "Cap-go/capacitor-mux-player": {
       "url": "https://github.com/Cap-go/capacitor-mux-player",
@@ -687,10 +687,10 @@
       "url": "https://github.com/Cap-go/capacitor-pay",
       "stars": 13,
       "contributors": 5,
-      "versionTags": 71,
-      "releases": 61,
+      "versionTags": 72,
+      "releases": 62,
       "closedIssues": 1,
-      "mergedPullRequests": 58
+      "mergedPullRequests": 59
     },
     "Cap-go/capacitor-privacy-screen": {
       "url": "https://github.com/Cap-go/capacitor-privacy-screen",
@@ -714,10 +714,10 @@
       "url": "https://github.com/Cap-go/capacitor-pdf-generator",
       "stars": 12,
       "contributors": 2,
-      "versionTags": 71,
-      "releases": 60,
+      "versionTags": 72,
+      "releases": 61,
       "closedIssues": 2,
-      "mergedPullRequests": 52
+      "mergedPullRequests": 53
     },
     "Cap-go/capacitor-pdf-viewer": {
       "url": "https://github.com/Cap-go/capacitor-pdf-viewer",
@@ -834,7 +834,7 @@
       "versionTags": 82,
       "releases": 73,
       "closedIssues": 3,
-      "mergedPullRequests": 74
+      "mergedPullRequests": 75
     },
     "Cap-go/capacitor-wechat": {
       "url": "https://github.com/Cap-go/capacitor-wechat",
@@ -849,10 +849,10 @@
       "url": "https://github.com/Cap-go/capacitor-ibeacon",
       "stars": 13,
       "contributors": 4,
-      "versionTags": 73,
-      "releases": 64,
+      "versionTags": 74,
+      "releases": 65,
       "closedIssues": 5,
-      "mergedPullRequests": 64
+      "mergedPullRequests": 65
     },
     "Cap-go/capacitor-nfc": {
       "url": "https://github.com/Cap-go/capacitor-nfc",
@@ -1002,10 +1002,10 @@
       "url": "https://github.com/Cap-go/capacitor-realtimekit",
       "stars": 12,
       "contributors": 2,
-      "versionTags": 63,
-      "releases": 59,
+      "versionTags": 64,
+      "releases": 60,
       "closedIssues": 1,
-      "mergedPullRequests": 54
+      "mergedPullRequests": 55
     },
     "Cap-go/capacitor-pedometer": {
       "url": "https://github.com/Cap-go/capacitor-pedometer",
@@ -1095,7 +1095,7 @@
       "versionTags": 44,
       "releases": 42,
       "closedIssues": 7,
-      "mergedPullRequests": 24
+      "mergedPullRequests": 25
     },
     "Cap-go/capacitor-zebra-datawedge": {
       "url": "https://github.com/Cap-go/capacitor-zebra-datawedge",
@@ -1104,7 +1104,7 @@
       "versionTags": 25,
       "releases": 24,
       "closedIssues": 3,
-      "mergedPullRequests": 29
+      "mergedPullRequests": 30
     },
     "Cap-go/capacitor-network-diagnostics": {
       "url": "https://github.com/Cap-go/capacitor-network-diagnostics",
@@ -1122,7 +1122,7 @@
       "versionTags": 47,
       "releases": 45,
       "closedIssues": 8,
-      "mergedPullRequests": 34
+      "mergedPullRequests": 35
     },
     "Cap-go/capacitor-screen-orientation": {
       "url": "https://github.com/Cap-go/capacitor-screen-orientation",

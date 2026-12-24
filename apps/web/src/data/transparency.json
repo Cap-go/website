@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T03:05:08.978Z",
+  "updatedAt": "2026-12-24T03:05:15.525Z",
   "advisories": {
     "total": 132,
     "severities": {
@@ -37,33 +37,33 @@
   "releases": [
     {
       "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.3.3",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.3",
-      "publishedAt": "2026-12-23T02:32:43Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "cli-8.132.3",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.3",
-      "publishedAt": "2026-12-22T20:52:56Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "cli-8.132.2",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.2",
-      "publishedAt": "2026-12-22T20:33:19Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "cli-8.132.1",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.1",
-      "publishedAt": "2026-12-22T19:57:09Z"
+      "tag": "capgo-32.3.5",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.5",
+      "publishedAt": "2026-12-23T23:05:00Z"
     },
     {
       "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.8",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.8",
-      "publishedAt": "2026-12-22T19:25:54Z"
+      "tag": "8.54.10",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.10",
+      "publishedAt": "2026-12-23T14:23:37Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.3.4",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.4",
+      "publishedAt": "2026-12-23T11:47:43Z"
+    },
+    {
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "8.54.9",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.9",
+      "publishedAt": "2026-12-23T11:07:22Z"
+    },
+    {
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "9.1.9",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.9",
+      "publishedAt": "2026-12-23T05:58:12Z"
     }
   ],
   "metrics": {
@@ -106,8 +106,8 @@
       ]
     },
     "builder": {
-      "success_rate": 79.6,
-      "updated_at": "2026-12-20T14:15:58.216Z"
+      "success_rate": 81,
+      "updated_at": "2026-12-23T03:04:55.193Z"
     }
   }
 }
