@@ -1,12 +1,12 @@
 {
   "repositoryCount": 156,
   "contributorCount": 624,
-  "versionCount": 17926,
-  "releaseCount": 9246,
+  "versionCount": 17934,
+  "releaseCount": 9254,
   "closedIssueCount": 1847,
-  "mergedPullRequestCount": 11649,
-  "resolvedItemCount": 13496,
-  "totalStars": 3276,
+  "mergedPullRequestCount": 11658,
+  "resolvedItemCount": 13505,
+  "totalStars": 3277,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -21,10 +21,10 @@
       "url": "https://github.com/Cap-go/capacitor-native-navigation",
       "stars": 50,
       "contributors": 5,
-      "versionTags": 87,
-      "releases": 83,
+      "versionTags": 88,
+      "releases": 84,
       "closedIssues": 19,
-      "mergedPullRequests": 88
+      "mergedPullRequests": 89
     },
     "Cap-go/capacitor-native-map": {
       "url": "https://github.com/Cap-go/capacitor-native-map",
@@ -147,10 +147,10 @@
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6347,
-      "releases": 2080,
+      "versionTags": 6353,
+      "releases": 2086,
       "closedIssues": 424,
-      "mergedPullRequests": 3407
+      "mergedPullRequests": 3413
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -267,7 +267,7 @@
       "versionTags": 567,
       "releases": 216,
       "closedIssues": 230,
-      "mergedPullRequests": 476
+      "mergedPullRequests": 477
     },
     "Cap-go/capacitor-mqtt": {
       "url": "https://github.com/Cap-go/capacitor-mqtt",
@@ -669,10 +669,10 @@
       "url": "https://github.com/Cap-go/capacitor-media-session",
       "stars": 13,
       "contributors": 5,
-      "versionTags": 73,
-      "releases": 63,
+      "versionTags": 74,
+      "releases": 64,
       "closedIssues": 4,
-      "mergedPullRequests": 50
+      "mergedPullRequests": 51
     },
     "Cap-go/capacitor-mux-player": {
       "url": "https://github.com/Cap-go/capacitor-mux-player",
@@ -1261,7 +1261,7 @@
     },
     "Cap-go/capacitor-widget-kit": {
       "url": "https://github.com/Cap-go/capacitor-widget-kit",
-      "stars": 12,
+      "stars": 13,
       "contributors": 4,
       "versionTags": 25,
       "releases": 23,

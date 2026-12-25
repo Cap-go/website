@@ -1,6 +1,54 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-32.3.12",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.12",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.12",
+    "pubDate": "2026-12-25T02:52:26.000Z",
+    "description": "🆕 Changelog Fixed Default console signup newsletter opt-in to true --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.11...capgo-32.3.12"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.11",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.11",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.11",
+    "pubDate": "2026-12-25T02:40:19.000Z",
+    "description": "🆕 Changelog Fixed Scope pending cache loads to individual Worker requests to prevent state leakage and ensure correct behavior in multi-request environments. Changed Sync Supabase schema and generated types to reflect the latest database structure. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.10...capgo-32.3.11"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.9",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.9",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.9",
+    "pubDate": "2026-12-24T18:31:28.000Z",
+    "description": "🆕 Changelog Fixed Prevented blank organization names in invitation emails by implementing a fallback value, ensuring invitations are valid and readable. Changed Updated Supabase schema and generated types to align with the latest backend structure. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.8...capgo-32.3.9"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.8",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.8",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.8",
+    "pubDate": "2026-12-24T18:04:27.000Z",
+    "description": "🆕 Changelog Fixed App Version Immutability : Fixed an issue where clients could inadvertently modify the timestamp of an App Version. The field is now strictly immutable for clients, ensuring data integrity and preventing accidental or malicious alterations to version creation history. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.7...capgo-32.3.8"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.7",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.7",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.7",
+    "pubDate": "2026-12-24T10:14:25.000Z",
+    "description": "🆕 Changelog Fixed Corrected Supabase CLI configuration resolution to ensure backend config files are properly copied into the temporary working directory, resolving issues where the CLI failed to initialize or read settings correctly during CI execution. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.6...capgo-32.3.7"
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.10",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.10",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.10",
+    "pubDate": "2026-12-24T22:49:51.000Z",
+    "description": "🆕 Changelog Fixed Clear channel overrides when an app is transferred to a new organization, preventing stale configuration data from persisting after ownership changes. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.9...capgo-32.3.10"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app capgo-32.3.5",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.5",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.5",
@@ -270,54 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.2",
     "pubDate": "2026-12-18T06:41:28.000Z",
     "description": "🆕 Changelog Fixed Distinguish invitation account creation failures in telemetry Description : Improved error reporting to specifically identify and track failures related to creating accounts during the user invitation process. Impact : This enhances the observability of the invitation workflow, allowing for more precise debugging and monitoring of onboarding issues without altering functional behavior for end-users. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-3..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.129.6",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.6",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.6",
-    "pubDate": "2026-12-17T02:58:39.000Z",
-    "description": "🆕 Changelog Fixed Restored weekly website console screenshot refresh to ensure accurate visual monitoring of the console interface. Accepted short semver versions in bundle cleanup to improve command-line tool compatibility and flexibility when managing package versions. Changed Optimized console performance across 22 code paths by eliminating duplicate data reads and reducing unnecessary rendering work. Reduced overhead for device and log downloads , minimized idle listener usage, and decre..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-32.0.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.1",
-    "pubDate": "2026-12-17T15:52:21.000Z",
-    "description": "🆕 Changelog Changed Updated CI workflows to execute Playwright tests, visual diff checks, and marketing screenshot generation against the local stack. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.0...capgo-32.0.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-32.0.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.0",
-    "pubDate": "2026-12-17T15:37:54.000Z",
-    "description": "🆕 Changelog Removed Removed the Supabase triggers Edge Function and associated Deno configuration to simplify the architecture and reduce dependency surface area. Breaking Change : Users relying on the specific Supabase trigger Edge Function or the removed Deno config file will need to migrate to the new event handling mechanism or remove references to these files. Changed Hardened Queue Durable Object tests by implementing strict WorkerD leak detection to ensure resource management integrit..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.3.1",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.3.1",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.3.1",
-    "pubDate": "2026-12-17T14:59:04.000Z",
-    "description": "🆕 Changelog Fixed Generate database types and without requiring the Supabase CLI Link the Drizzle socket-close issue to the workerd transport for better issue tracking --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-31.3.0...capgo-31.3.1"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.3.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.3.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.3.0",
-    "pubDate": "2026-12-17T13:57:39.000Z",
-    "description": "🆕 Changelog Changed Reworked the API key creation form to improve usability and streamline the key management workflow. Updated the agent documentation publishing process to deliver PR evidence as GitHub Pull Request artifacts, ensuring better visibility and easier access to build/test results. Security Enforced mandatory hashing for all API keys upon creation, enhancing data protection and reducing security risks associated with plaintext storage. --- 🔗 Full Changelog : https://github.com/..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-31.2.0",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.2.0",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-31.2.0",
-    "pubDate": "2026-12-17T11:53:51.000Z",
-    "description": "🆕 Changelog Removed Deno Test Support : Removed infrastructure for running Deno-based tests. Supabase Edge Function Deploys : Removed the ability to deploy functions directly to Supabase Edge Functions. Changed Function Routing : Routed all requests to Cloudflare Workers by default. Migration Note : Projects previously using Supabase Edge Functions must update their configuration to ensure function calls are directed to Cloudflare Workers. Existing local development and production setups rel..."
   },
   {
     "category": "release",
@@ -897,11 +897,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-media-session 9.0.3",
-    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.3",
-    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.3",
-    "pubDate": "2026-12-23T10:02:35.000Z",
-    "description": "🆕 Changelog Changed Enforced Java 21 for the Android build environment, requiring developers to use this specific JDK version for compilation and development tasks. Documentation Updated README documentation to improve search engine optimization (SEO) for media session-related keywords, enhancing project discoverability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/9.0.2...9.0.3"
+    "title": "capacitor-media-session 9.0.4",
+    "link": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.4",
+    "guid": "https://github.com/Cap-go/capacitor-media-session/releases/tag/9.0.4",
+    "pubDate": "2026-12-24T20:26:49.000Z",
+    "description": "🆕 Changelog Added Provision an iPhone simulator automatically when iOS verification is executed without a specific destination specified. Fixed Resolved an issue where iOS verification would fail if no target destination was provided, by ensuring a compatible simulator is available for the build process. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-media-session/compare/9.0.3...9.0.4"
   },
   {
     "category": "release",
@@ -977,11 +977,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-native-navigation 9.2.3",
-    "link": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.3",
-    "guid": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.3",
-    "pubDate": "2026-12-22T02:00:24.000Z",
-    "description": "🆕 Changelog Fixed iOS : Removed vertical bar runtime subclassing to ensure compatibility with App Store 2.5.2. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-navigation/compare/9.2.2...9.2.3"
+    "title": "capacitor-native-navigation 9.2.4",
+    "link": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.4",
+    "guid": "https://github.com/Cap-go/capacitor-native-navigation/releases/tag/9.2.4",
+    "pubDate": "2026-12-24T18:05:10.000Z",
+    "description": "🆕 Changelog Fixed Resolved an issue on iOS where the navbar experienced a scroll collapse jump during interaction, improving navigation stability and user experience. Changed Updated the Android build process to enforce Java 21, ensuring compatibility with modern development environments and tooling. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-native-navigation/compare/9.2.3...9.2.4"
   },
   {
     "category": "release",
