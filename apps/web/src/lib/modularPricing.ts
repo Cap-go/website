@@ -6,7 +6,8 @@ export const PRICING_EXP_STATUS_META_NAME = 'capgo-pricing-exp-status' as const
 export const PRICING_EXP_QUERY_PARAM = 'pricing_exp' as const
 export const MODULAR_SELECTION_STORAGE_KEY = 'capgo_modular_pricing_selection' as const
 export const MODULAR_SELECTION_COOKIE_NAME = 'capgo_modular_pricing_selection' as const
-export const MODULAR_SELECTION_MAX_AGE_SECONDS = 24 * 60 * 60
+/** Long enough for a sign-in detour through the console, short enough not to reach an unrelated signup. */
+export const MODULAR_SELECTION_MAX_AGE_SECONDS = 30 * 60
 
 export const PRICING_EXP_VARIANTS = ['control', 'modular_pricing'] as const
 export type PricingExpVariant = (typeof PRICING_EXP_VARIANTS)[number]
@@ -413,7 +414,11 @@ export interface ModularSelectionStorageLike {
 
 export interface ModularSelectionStorageEnv {
   readonly sessionStorage?: ModularSelectionStorageLike | null
-  readonly document?: { cookie: string; referrer?: string } | null
+  readonly document?: {
+    cookie: string
+    referrer?: string
+    querySelector?(selector: string): { getAttribute?(name: string): string | null } | null
+  } | null
   readonly location?: { hostname?: string; protocol?: string; search?: string } | null
 }
 
@@ -495,7 +500,7 @@ function readSelectionCookie(doc: { cookie: string } | null | undefined): string
 
 type BrowserStorageGlobals = {
   sessionStorage?: ModularSelectionStorageLike | null
-  document?: { cookie: string; referrer?: string } | null
+  document?: ModularSelectionStorageEnv['document']
   location?: { hostname?: string; protocol?: string; search?: string } | null
 }
 
@@ -555,6 +560,14 @@ export function isNonBuilderRegisterHref(href: string | null | undefined, origin
   }
 }
 
+function readCookieModularPricingSelection(env: ModularSelectionStorageEnv): ModularPricingSelection | null {
+  try {
+    return deserializeModularPricingSelection(readSelectionCookie(env.document))
+  } catch {
+    return null
+  }
+}
+
 export function readStoredModularPricingSelection(env?: ModularSelectionStorageEnv): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
   try {
@@ -563,20 +576,28 @@ export function readStoredModularPricingSelection(env?: ModularSelectionStorageE
   } catch {
     // Ignore storage read failures and fall back to cookie.
   }
-  try {
-    return deserializeModularPricingSelection(readSelectionCookie(resolved.document))
-  } catch {
-    return null
-  }
+  return readCookieModularPricingSelection(resolved)
 }
 
-function cameFromPricingPage(env: ModularSelectionStorageEnv): boolean {
+/**
+ * Stored selection for a /register/ page opened without builder params. It is only restored when the visit continues
+ * the builder flow: from another /register/ page (locale switch), or back from the console sign-in or OAuth screens
+ * while the short-lived cookie is still there. Any other arrival (homepage, blog, plan CTA, direct) is a new visit.
+ */
+function readContinuedModularPricingSelection(env: ModularSelectionStorageEnv): ModularPricingSelection | null {
   try {
     const referrer = new URL(env.document?.referrer ?? '')
-    return referrer.hostname === env.location?.hostname && /^(?:\/[a-z]{2})?\/pricing\/?$/.test(referrer.pathname)
+    if (referrer.origin === 'https://console.capgo.app') return readCookieModularPricingSelection(env)
+    if (referrer.hostname === env.location?.hostname && isTranslationRegisterPath(referrer.pathname)) return readStoredModularPricingSelection(env)
   } catch {
-    return false
+    // No referrer: a direct visit.
   }
+  return null
+}
+
+/** The Worker marks register pages too when PRICING_EXP_DISABLED is set. */
+function isPricingExpDisabledOnPage(env: ModularSelectionStorageEnv): boolean {
+  return env.document?.querySelector?.(`meta[name="${PRICING_EXP_STATUS_META_NAME}"]`)?.getAttribute?.('content') === 'disabled'
 }
 
 export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): void {
@@ -599,17 +620,10 @@ export function captureModularPricingSelectionFromSearch(
 ): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
   const effectiveSearch = search !== undefined ? search : resolved.location?.search
-  const fromUrl = parseModularPricingSelection(effectiveSearch)
-  if (fromUrl) {
-    persistModularPricingSelection(fromUrl, resolved)
-    return fromUrl
-  }
-  // A plain plan CTA clicked on the pricing page is a newer choice than a stack stored earlier.
-  if (cameFromPricingPage(resolved)) {
-    clearModularPricingSelection(resolved)
-    return null
-  }
-  return readStoredModularPricingSelection(resolved)
+  const selection = isPricingExpDisabledOnPage(resolved) ? null : (parseModularPricingSelection(effectiveSearch) ?? readContinuedModularPricingSelection(resolved))
+  if (selection) persistModularPricingSelection(selection, resolved)
+  else if (readStoredModularPricingSelection(resolved)) clearModularPricingSelection(resolved)
+  return selection
 }
 
 export function toModularSelectionEventProps(selection: ModularPricingSelection | null | undefined): Record<string, string> {

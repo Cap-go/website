@@ -31,16 +31,12 @@ function getModularStorageEnv(): ModularSelectionStorageEnv {
   }
 }
 
-function readModularSelection() {
-  return captureModularPricingSelectionFromSearch(window.location?.search, getModularStorageEnv())
-}
-
-// Capture and persist any sanitized modular pricing selection on load so reloads and OAuth sign-in links keep it.
-const initialModularSelection = readModularSelection()
-if (initialModularSelection) {
+// Capture any sanitized modular pricing selection once on load: the stored copy may expire while the form is open.
+const modularSelection = captureModularPricingSelectionFromSearch(window.location?.search, getModularStorageEnv())
+if (modularSelection) {
   document.querySelectorAll?.<HTMLAnchorElement>('a[href^="https://console.capgo.app/login"]').forEach((anchor) => {
     const href = anchor.getAttribute('href')
-    if (href) anchor.setAttribute('href', decorateConsoleLoginUrl(href, initialModularSelection))
+    if (href) anchor.setAttribute('href', decorateConsoleLoginUrl(href, modularSelection))
   })
 }
 
@@ -348,7 +344,6 @@ form?.addEventListener('submit', async (e) => {
   }
   // The account exists from here on: confirm it, and never let a tracker error keep the visitor on this page.
   setSubmitLabel(pageText('registerRedirecting'))
-  const modularSelection = readModularSelection()
   const modularEventProps = toModularSelectionEventProps(modularSelection)
   try {
     // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.

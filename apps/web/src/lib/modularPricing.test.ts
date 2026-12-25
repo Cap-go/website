@@ -198,6 +198,7 @@ describe('modularPricing catalog & calculator', () => {
     }
     let cookieJar = ''
     const documentStub = {
+      referrer: 'https://capgo.app/register/',
       get cookie() {
         return cookieJar
       },
@@ -226,7 +227,7 @@ describe('modularPricing catalog & calculator', () => {
     expect(cookieJar).toContain('domain=.capgo.app')
     expect(cookieJar).toContain('; secure')
 
-    // Reload without query params restores from sessionStorage
+    // Locale switch without query params restores from sessionStorage
     expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
 
     // OAuth redirect / new tab without sessionStorage falls back to cookie
@@ -492,6 +493,8 @@ describe('modularPricing catalog & calculator', () => {
       .split('</script>')[0]
       .replace(/^[ \t]*import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
     const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(scriptSource)
+    const posthogEvents: Array<[string, Record<string, unknown>]> = []
+    const datafastEvents: Array<[string, Record<string, string>]> = []
 
     runInNewContext(transpiled, {
       addonDisplayMonthlyPrice,
@@ -506,7 +509,11 @@ describe('modularPricing catalog & calculator', () => {
       readStoredAttribution: () => null,
       resolveModularRegisterBasePath,
       scaleDisplayMonthlyPrice,
-      window: { location: { origin: 'https://capgo.app', href: 'https://capgo.app/fr/pricing/' } },
+      window: {
+        location: { origin: 'https://capgo.app', href: 'https://capgo.app/fr/pricing/' },
+        posthog: { capture: (event: string, props: Record<string, unknown>) => posthogEvents.push([event, props]) },
+        datafast: (event: string, props: Record<string, string>) => datafastEvents.push([event, props]),
+      },
       document: {
         readyState: 'complete',
         getElementById: () => null,
@@ -560,6 +567,13 @@ describe('modularPricing catalog & calculator', () => {
     expect(bundleEntName.hidden).toBe(false)
     expect(bundleSecName.hidden).toBe(true)
     expect(addonsList.children[0].children[0].textContent).toBe('Pack Entreprise Tout-en-un')
+
+    // DataFast accepts at most 10 custom parameters per event; PostHog keeps the full payload.
+    primaryCta.click()
+    expect(datafastEvents.map(([event]) => event)).toEqual([...Array(5).fill('pricing_web_addon_toggled'), 'pricing_web_builder_cta_clicked'])
+    expect(Math.max(...datafastEvents.map(([, props]) => Object.keys(props).length))).toBeLessThanOrEqual(10)
+    expect(datafastEvents[0][1]).toMatchObject({ addon_id: 'custom_domain', selected: 'true', selected_addons: 'custom_domain' })
+    expect(posthogEvents[0][1]).toMatchObject({ addon_id: 'custom_domain', selected: true, selected_addon_count: 1 })
   })
 })
 

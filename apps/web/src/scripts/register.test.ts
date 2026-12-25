@@ -642,7 +642,7 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
   }
   let cookieJar = ''
 
-  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean }) {
+  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean }) {
     if (options?.clearSession) sessionMap.clear()
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
     const values: Record<string, unknown> = {
@@ -675,7 +675,9 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
         cookieJar = value.split(';')[0]
       },
       getElementById: (id: string) => values[id],
-      querySelector: () => null,
+      referrer: options?.referrer ?? '',
+      querySelector: (selector: string) =>
+        options?.disabled && selector === 'meta[name="capgo-pricing-exp-status"]' ? { getAttribute: () => 'disabled' } : null,
       querySelectorAll: (selector: string) => (selector === 'a[href^="https://console.capgo.app/login"]' ? [loginLink] : []),
     }
     runInNewContext(transpiled, {
@@ -705,12 +707,12 @@ test('preserves sanitized modular pricing selection through reloads and OAuth li
   })
   expect(new URL(arrived.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
 
-  // Visit 2: reload /register/ without query params before signup — restores from sessionStorage
-  const reloaded = await runRegisterPage('', { submit: false })
+  // Visit 2: locale switch from /register/ without query params before signup — restores from sessionStorage
+  const reloaded = await runRegisterPage('', { submit: false, referrer: 'https://capgo.app/register/' })
   expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
 
-  // Visit 3: OAuth / new tab without sessionStorage — restores from cookie and submits signup
-  const submitted = await runRegisterPage('', { clearSession: true })
+  // Visit 3: back from the console sign-in / OAuth screens without sessionStorage — restores from cookie and submits signup
+  const submitted = await runRegisterPage('', { clearSession: true, referrer: 'https://console.capgo.app/' })
   expect(new URL(submitted.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
   expect(new URL(submitted.redirectHref).searchParams.get('to')).toBe(expectedTo)
   expect(submitted.captures[1]).toEqual({
@@ -739,7 +741,7 @@ test('preserves sanitized modular pricing selection through reloads and OAuth li
   ])
 
   // Visit 4: a subsequent plain /register/ signup within 24h must NOT inherit the old selection
-  const subsequent = await runRegisterPage('')
+  const subsequent = await runRegisterPage('', { referrer: 'https://capgo.app/register/' })
   expect(new URL(subsequent.decoratedLoginHref).searchParams.get('to')).toBeNull()
   expect(new URL(subsequent.redirectHref).searchParams.get('to')).toBe('/app')
   expect(subsequent.captures[1].properties).toEqual({
@@ -758,4 +760,41 @@ test('ignores invalid modular pricing parameters and keeps default console redir
     signup_confirmation: 'client',
     email: 'clean@example.com',
   })
+})
+
+const MODULAR_SEARCH = '?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly'
+
+function expectPlainSignup(page: Awaited<ReturnType<ReturnType<typeof createModularRegisterHarness>>>) {
+  expect(page.decoratedLoginHref).toBe('https://console.capgo.app/login/')
+  expect(new URL(page.redirectHref).searchParams.get('to')).toBe('/app')
+  expect(page.captures.find(({ event }) => event === 'user_signed_up')?.properties).toEqual({
+    signup_confirmation: 'client',
+    email: 'modular@example.com',
+    signup_source: 'pricing',
+  })
+  expect(page.datafastEvents).toEqual([['signup', { email: 'modular@example.com' }]])
+}
+
+test('an abandoned modular selection does not reach a later signup that starts elsewhere', async () => {
+  for (const referrer of ['', 'https://capgo.app/', 'https://capgo.app/blog/some-post/', 'https://www.google.com/', 'https://capgo.app/fr/pricing/']) {
+    const runRegisterPage = createModularRegisterHarness()
+    await runRegisterPage(MODULAR_SEARCH, { submit: false, referrer: 'https://capgo.app/pricing/' })
+    expectPlainSignup(await runRegisterPage('', { referrer }))
+  }
+})
+
+test('an unrelated register visit also drops the selection for the pages after it', async () => {
+  const runRegisterPage = createModularRegisterHarness()
+  await runRegisterPage(MODULAR_SEARCH, { submit: false })
+  await runRegisterPage('', { submit: false, referrer: 'https://capgo.app/' })
+  expectPlainSignup(await runRegisterPage('', { referrer: 'https://capgo.app/register/' }))
+})
+
+test('the kill switch marker on /register/ stops tracking and forwarding direct and stored modular selections', async () => {
+  const direct = createModularRegisterHarness()
+  expectPlainSignup(await direct(MODULAR_SEARCH, { disabled: true }))
+
+  const stored = createModularRegisterHarness()
+  await stored(MODULAR_SEARCH, { submit: false })
+  expectPlainSignup(await stored('', { disabled: true, referrer: 'https://capgo.app/register/' }))
 })

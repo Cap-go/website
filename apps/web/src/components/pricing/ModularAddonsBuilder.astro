@@ -349,6 +349,8 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
             stringProps[key] = String(value)
           }
         }
+        // DataFast accepts at most 10 custom parameters per event; the count can be derived from selected_addons.
+        if (eventName === 'pricing_web_addon_toggled') delete stringProps.selected_addon_count
         win.datafast(eventName, stringProps)
       }
     } catch {

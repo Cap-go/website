@@ -514,7 +514,7 @@ test('localized pricing gets its experiment variant after the shared translation
   })
   try {
     const env = { TRANSLATION_STORE: { get: async () => null, head: async () => null, put: async () => null } } as unknown as Parameters<typeof worker.fetch>[1]
-    const visit = (query: string, extra = {}) => worker.fetch(new Request(`https://capgo.app/fr/pricing/${query}`), { ...env, ...extra })
+    const visit = (query: string, extra = {}, page = 'pricing') => worker.fetch(new Request(`https://capgo.app/fr/${page}/${query}`), { ...env, ...extra })
 
     const treatment = await visit('?pricing_exp=modular_pricing')
     expect(treatment.headers.get('Cache-Control')).toBe('private, no-store')
@@ -528,6 +528,11 @@ test('localized pricing gets its experiment variant after the shared translation
     // Every variant shares one cached translation, and nothing personalized is written back to it.
     expect(new Set(cachedUrls).size).toBe(1)
     expect(cachedUrls[0]).not.toContain('pricing_exp')
+
+    // The kill switch reaches localized register pages too, and only then.
+    const statusMeta = '<meta name="capgo-pricing-exp-status" content="disabled">'
+    expect(await (await visit('', { PRICING_EXP_DISABLED: '1' }, 'register')).text()).toContain(statusMeta)
+    expect(await (await visit('', {}, 'register')).text()).not.toContain(statusMeta)
     expect(puts.join('')).not.toContain('capgo-pricing-exp-')
   } finally {
     Object.assign(globalThis, { caches: originalCaches })

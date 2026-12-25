@@ -1,4 +1,5 @@
 import { splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
+import { isTranslationRegisterPath } from '../../../shared/translationQueryParams'
 import {
   isPricingExpVariant,
   parsePricingExpOverride,
@@ -301,10 +302,13 @@ export async function withPricingExperiment(
   if (response.headers.has('X-Capgo-Pricing-Exp')) return response
 
   const url = new URL(request.url)
-  if (!isPricingExperimentPath(url.pathname)) return response
+  const isPricingPage = isPricingExperimentPath(url.pathname)
+  if (!isPricingPage && !isTranslationRegisterPath(url.pathname)) return response
 
   // Explicit kill switch: always emit disabled marker + control variant, overriding ?pricing_exp=.
+  // Register pages get it too, so register.ts stops tracking and forwarding a modular selection.
   if (isPricingExpDisabled(env)) return tagPricingDisabled(response)
+  if (!isPricingPage) return response
 
   // Deterministic QA & screenshot override (?pricing_exp=modular_pricing|control) bypasses bot filter & remote fetch.
   const overrideVariant = parsePricingExpOverride(url.searchParams)

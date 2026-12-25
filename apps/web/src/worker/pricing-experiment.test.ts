@@ -271,6 +271,26 @@ describe('withPricingExperiment', () => {
     expect(seenDistinctIds).toEqual([vid!, vid!])
   })
 
+  test('the kill switch also marks register pages, which stay untouched while the experiment runs', async () => {
+    const forbiddenFetch = (() => {
+      throw new Error('register pages never evaluate the flag')
+    }) as unknown as typeof fetch
+    const visit = (path: string, env = {}, headers = {}) => {
+      const page = samplePricingHtml()
+      const request = new Request(`https://capgo.app${path}`, { headers: { 'user-agent': 'Mozilla/5.0 Chrome/125.0', ...headers } })
+      return withPricingExperiment(request, page, env, undefined, { cache: null, fetchImpl: forbiddenFetch }).then((res) => ({ page, res }))
+    }
+    for (const path of ['/register/?pricing_exp=modular_pricing&scale=growth', '/fr/register/']) {
+      const running = await visit(path)
+      expect(running.res).toBe(running.page)
+      const stopped = await visit(path, { PRICING_EXP_DISABLED: '1' })
+      expect(await stopped.res.text()).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
+      expect(stopped.res.headers.get('Cache-Control')).toBe('private, no-store')
+      const origin = await visit(path, { PRICING_EXP_DISABLED: '1' }, { 'X-Capgo-Translation-Origin': 'english' })
+      expect(origin.res).toBe(origin.page)
+    }
+  })
+
   test('pricing.astro inline fallback respects PRICING_EXP_DISABLED=1 and restricts client fallback to preview hosts', async () => {
     const pricingAstro = readFileSync(new URL('../pages/pricing.astro', import.meta.url), 'utf8')
     const inlineScript = pricingAstro.split('<script is:inline>')[1]?.split('</script>')[0] ?? ''
