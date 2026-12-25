@@ -4,16 +4,22 @@ import { runInNewContext } from 'node:vm'
 import {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingLocaleSwitch,
   clearModularPricingSelection,
   decorateConsoleLoginUrl,
+  markModularPricingLocaleSwitch,
+  resolveModularLocaleSwitchTargetPath,
   toModularSelectionEventProps,
 } from '../lib/modularPricing'
 
 const modularPricingGlobals = {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingLocaleSwitch,
   clearModularPricingSelection,
   decorateConsoleLoginUrl,
+  markModularPricingLocaleSwitch,
+  resolveModularLocaleSwitchTargetPath,
   toModularSelectionEventProps,
 }
 
@@ -642,10 +648,22 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
   }
   let cookieJar = ''
 
-  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean; cookie?: string; interruptRedirect?: boolean }) {
+  return async function runRegisterPage(
+    search: string,
+    options?: {
+      clearSession?: boolean
+      submit?: boolean
+      referrer?: string
+      pathname?: string
+      disabled?: boolean
+      cookie?: string
+      interruptRedirect?: boolean
+    },
+  ) {
     if (options?.clearSession) sessionMap.clear()
     if (options?.cookie) cookieJar = options.cookie
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+    const clickListeners: Array<(event: Record<string, unknown>) => void> = []
     const values: Record<string, unknown> = {
       registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
       email: { value: defaults?.email ?? 'modular@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
@@ -664,7 +682,7 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
     const datafastEvents: unknown[] = []
     const interrupted = Promise.withResolvers<void>()
     const windowStub = {
-      location: { href: '', hostname: 'capgo.app', protocol: 'https:', search },
+      location: { href: '', origin: 'https://capgo.app', hostname: 'capgo.app', pathname: options?.pathname ?? '/register/', protocol: 'https:', search },
       sessionStorage: sessionStorageStub,
       posthog: { capture: (event: string, properties?: Record<string, unknown>) => captures.push({ event, properties }) },
       datafast: (...args: unknown[]) => datafastEvents.push(args),
@@ -678,6 +696,9 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
       },
       getElementById: (id: string) => values[id],
       referrer: options?.referrer ?? '',
+      addEventListener: (name: string, callback: (event: Record<string, unknown>) => void) => {
+        if (name === 'click') clickListeners.push(callback)
+      },
       querySelector: (selector: string) =>
         options?.disabled && selector === 'meta[name="capgo-pricing-exp-status"]' ? { getAttribute: () => 'disabled' } : null,
       querySelectorAll: (selector: string) => (selector === 'a[href^="https://console.capgo.app/login"]' ? [loginLink] : []),
@@ -693,10 +714,26 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
       window: windowStub,
       ...(options?.interruptRedirect ? { setTimeout: () => interrupted.resolve() } : {}),
     })
+    const clickLink = (href: string, clickOptions?: { button?: number; metaKey?: boolean; target?: string; download?: boolean; defaultPrevented?: boolean }) => {
+      const anchor = {
+        getAttribute: (name: string) => (name === 'href' ? href : name === 'target' ? (clickOptions?.target ?? null) : null),
+        hasAttribute: (name: string) => name === 'download' && Boolean(clickOptions?.download),
+      }
+      const event = {
+        button: clickOptions?.button ?? 0,
+        metaKey: Boolean(clickOptions?.metaKey),
+        ctrlKey: false,
+        shiftKey: false,
+        altKey: false,
+        defaultPrevented: Boolean(clickOptions?.defaultPrevented),
+        target: { closest: (sel: string) => (sel === 'a[href]' ? anchor : null) },
+      }
+      for (const listener of clickListeners) listener(event)
+    }
     if (options?.submit !== false) {
       await Promise.race([handler({ preventDefault() {} }), interrupted.promise])
     }
-    return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href }
+    return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href, clickLink }
   }
 }
 
@@ -819,4 +856,35 @@ test('returning from the console restores the selection of this tab, not the one
   const otherTab = encodeURIComponent('{"pricing_exp":"modular_pricing","scale":"hyper","addons":[]}')
   const back = await runRegisterPage('', { submit: false, cookie: `capgo_modular_pricing_selection=${otherTab}`, referrer: 'https://console.capgo.app/' })
   expect(new URL(back.decoratedLoginHref).searchParams.get('to')).toContain('scale=growth')
+})
+
+test('switching registration language preserves modular pricing selection under Referrer-Policy: strict-origin', async () => {
+  const runRegisterPage = createModularRegisterHarness()
+  const expectedTo = '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly'
+
+  // Arrive on /register/ with builder params, then click the French language switcher link.
+  const englishPage = await runRegisterPage(MODULAR_SEARCH, { submit: false, pathname: '/register/', referrer: 'https://capgo.app/' })
+  englishPage.clickLink('/fr/register/')
+
+  // Navigate to /fr/register/ with stripped query params and origin-only referrer ("https://capgo.app/").
+  const frenchPage = await runRegisterPage('', { submit: false, pathname: '/fr/register/', referrer: 'https://capgo.app/' })
+  expect(new URL(frenchPage.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+
+  // Chained locale switch (/fr/register/ -> /de/register/) also preserves selection through signup.
+  frenchPage.clickLink('/de/register/')
+  const germanSubmit = await runRegisterPage('', { pathname: '/de/register/', referrer: 'https://capgo.app/' })
+  expect(new URL(germanSubmit.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(germanSubmit.captures.find(({ event }) => event === 'user_signed_up')?.properties).toMatchObject({
+    pricing_exp: 'modular_pricing',
+    pricing_scale: 'growth',
+    pricing_addons: 'custom_domain',
+    pricing_interval: 'yearly',
+  })
+
+  // Modified / new-tab clicks on a language link must NOT arm the same-tab continuation handoff.
+  const freshRun = createModularRegisterHarness()
+  const page = await freshRun(MODULAR_SEARCH, { submit: false, pathname: '/register/' })
+  page.clickLink('/fr/register/', { metaKey: true })
+  page.clickLink('/fr/register/', { target: '_blank' })
+  expectPlainSignup(await freshRun('', { pathname: '/fr/register/', referrer: 'https://capgo.app/' }))
 })

@@ -2,8 +2,11 @@ import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } f
 import {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingLocaleSwitch,
   clearModularPricingSelection,
   decorateConsoleLoginUrl,
+  markModularPricingLocaleSwitch,
+  resolveModularLocaleSwitchTargetPath,
   toModularSelectionEventProps,
   type ModularSelectionStorageEnv,
   type ModularSelectionStorageLike,
@@ -37,6 +40,24 @@ if (modularSelection) {
   document.querySelectorAll?.<HTMLAnchorElement>('a[href^="https://console.capgo.app/login"]').forEach((anchor) => {
     const href = anchor.getAttribute('href')
     if (href) anchor.setAttribute('href', decorateConsoleLoginUrl(href, modularSelection))
+  })
+  // Preserve selection across same-tab register locale switches even when Referrer-Policy: strict-origin strips paths.
+  document.addEventListener?.('click', (event) => {
+    const mouseEvent = event as MouseEvent
+    if (mouseEvent.defaultPrevented || mouseEvent.button !== 0 || mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey) {
+      return
+    }
+    const target = mouseEvent.target as Element | null
+    const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+    if (!anchor || anchor.hasAttribute?.('download')) return
+    const linkTarget = anchor.getAttribute?.('target')?.trim()
+    if (linkTarget && linkTarget !== '_self') return
+    const baseOrigin =
+      window.location?.origin ||
+      (window.location?.protocol && window.location?.hostname ? `${window.location.protocol}//${window.location.hostname}` : 'https://capgo.app')
+    const targetPath = resolveModularLocaleSwitchTargetPath(anchor.getAttribute('href'), baseOrigin)
+    if (targetPath) markModularPricingLocaleSwitch(targetPath, getModularStorageEnv())
+    else clearModularPricingLocaleSwitch(getModularStorageEnv())
   })
 }
 

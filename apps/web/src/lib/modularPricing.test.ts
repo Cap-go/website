@@ -8,7 +8,9 @@ import {
   buildModularRegisterUrl,
   calculateModularPricing,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingLocaleSwitch,
   clearModularPricingSelection,
+  consumeModularPricingLocaleSwitch,
   decorateConsoleLoginUrl,
   deserializeModularPricingSelection,
   ENTERPRISE_ALL_IN_BUNDLE,
@@ -16,7 +18,10 @@ import {
   isModularAddonId,
   isNonBuilderRegisterHref,
   isUsageScaleId,
+  markModularPricingLocaleSwitch,
   MODULAR_ADDONS,
+  MODULAR_LOCALE_SWITCH_STORAGE_KEY,
+  MODULAR_LOCALE_SWITCH_TTL_MS,
   MODULAR_SELECTION_COOKIE_NAME,
   MODULAR_SELECTION_STORAGE_KEY,
   MODULAR_SELECTION_TTL_MS,
@@ -25,6 +30,7 @@ import {
   parsePricingExpOverride,
   persistModularPricingSelection,
   readStoredModularPricingSelection,
+  resolveModularLocaleSwitchTargetPath,
   resolveModularRegisterBasePath,
   sanitizeModularPricingSelection,
   scaleDisplayMonthlyPrice,
@@ -419,7 +425,7 @@ describe('modularPricing catalog & calculator', () => {
           for (const fn of this.listeners.click ?? []) fn()
         },
         focus() {
-          focused = this
+          focused = el
         },
         appendChild(child) {
           this.children.push(child)
@@ -830,4 +836,80 @@ test('ignores scale or add-ons that do not come from the modular builder', () =>
   for (const search of ['?scale=growth&addons=custom_domain', '?pricing_exp=control&scale=growth', '?pricing_exp=modular_pricing', '?pricing_exp=modular_pricing&scale=constructor']) {
     expect(parseModularPricingSelection(search)).toBeNull()
   }
+})
+
+test('restores locale-switch selection under Referrer-Policy: strict-origin via one-shot sessionStorage handoff', () => {
+  const store = new Map<string, string>()
+  let currentTime = 1_700_000_000_000
+  let cookieJar = ''
+  const doc = {
+    referrer: 'https://capgo.app/',
+    get cookie() {
+      return cookieJar
+    },
+    set cookie(value: string) {
+      cookieJar = value.split(';')[0]
+    },
+  }
+  const location = { hostname: 'capgo.app', origin: 'https://capgo.app', pathname: '/register/', protocol: 'https:', search: '' }
+  const env = {
+    sessionStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+    document: doc,
+    location,
+    now: () => currentTime,
+  }
+
+  const captured = captureModularPricingSelectionFromSearch(
+    '?pricing_exp=modular_pricing&scale=growth&addons=custom_domain,sso_rbac_audit&interval=yearly',
+    env,
+  )
+  expect(captured?.scale).toBe('growth')
+
+  // Clicking a language link records a short-lived one-shot handoff targeting /fr/register.
+  const targetPath = resolveModularLocaleSwitchTargetPath('/fr/register/', 'https://capgo.app')
+  expect(targetPath).toBe('/fr/register')
+  expect(markModularPricingLocaleSwitch(targetPath, env)).toBe(true)
+  expect(store.has(MODULAR_LOCALE_SWITCH_STORAGE_KEY)).toBe(true)
+
+  // Under Referrer-Policy: strict-origin, document.referrer only has the origin ("https://capgo.app/").
+  location.pathname = '/fr/register/'
+  doc.referrer = 'https://capgo.app/'
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+  // The handoff token is consumed immediately on read.
+  expect(store.has(MODULAR_LOCALE_SWITCH_STORAGE_KEY)).toBe(false)
+
+  // An unrelated arrival on /register/ with origin-only referrer (no handoff token) clears the stored selection.
+  location.pathname = '/register/'
+  doc.referrer = 'https://capgo.app/'
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+  expect(cookieJar).toBe(`${MODULAR_SELECTION_COOKIE_NAME}=`)
+
+  // Re-capture and verify mismatched-target and expired tokens do NOT restore the selection.
+  expect(captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=scale', env)?.scale).toBe('scale')
+  expect(markModularPricingLocaleSwitch('/de/register/', env)).toBe(true)
+  location.pathname = '/fr/register/'
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_LOCALE_SWITCH_STORAGE_KEY)).toBe(false)
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+
+  expect(captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=hyper', env)?.scale).toBe('hyper')
+  expect(markModularPricingLocaleSwitch('/es/register/', env)).toBe(true)
+  currentTime += MODULAR_LOCALE_SWITCH_TTL_MS
+  location.pathname = '/es/register/'
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_LOCALE_SWITCH_STORAGE_KEY)).toBe(false)
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+
+  // Clearing handoff explicitly and target-path validation for non-register / cross-origin links.
+  expect(markModularPricingLocaleSwitch('/ja/register', env)).toBe(true)
+  clearModularPricingLocaleSwitch(env)
+  expect(consumeModularPricingLocaleSwitch('/ja/register/', env)).toBe(false)
+  expect(resolveModularLocaleSwitchTargetPath('/pricing/', 'https://capgo.app')).toBeNull()
+  expect(resolveModularLocaleSwitchTargetPath('https://evil.example/fr/register/', 'https://capgo.app')).toBeNull()
+  expect(resolveModularLocaleSwitchTargetPath('/FR/Register', 'https://capgo.app')).toBe('/fr/register')
 })

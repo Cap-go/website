@@ -5,6 +5,8 @@ export const PRICING_EXP_META_NAME = 'capgo-pricing-exp-variant' as const
 export const PRICING_EXP_STATUS_META_NAME = 'capgo-pricing-exp-status' as const
 export const PRICING_EXP_QUERY_PARAM = 'pricing_exp' as const
 export const MODULAR_SELECTION_STORAGE_KEY = 'capgo_modular_pricing_selection' as const
+export const MODULAR_LOCALE_SWITCH_STORAGE_KEY = 'capgo_modular_pricing_locale_switch' as const
+export const MODULAR_LOCALE_SWITCH_TTL_MS = 60 * 1000
 export const MODULAR_SELECTION_COOKIE_NAME = 'capgo_modular_pricing_selection' as const
 /** Long enough for a sign-in detour through the console, short enough not to reach an unrelated signup. */
 export const MODULAR_SELECTION_MAX_AGE_SECONDS = 30 * 60
@@ -420,7 +422,7 @@ export interface ModularSelectionStorageEnv {
     referrer?: string
     querySelector?(selector: string): { getAttribute?(name: string): string | null } | null
   } | null
-  readonly location?: { hostname?: string; protocol?: string; search?: string } | null
+  readonly location?: { hostname?: string; origin?: string; pathname?: string; protocol?: string; search?: string } | null
   readonly now?: () => number
 }
 
@@ -503,7 +505,7 @@ function readSelectionCookie(doc: { cookie: string } | null | undefined): string
 type BrowserStorageGlobals = {
   sessionStorage?: ModularSelectionStorageLike | null
   document?: ModularSelectionStorageEnv['document']
-  location?: { hostname?: string; protocol?: string; search?: string } | null
+  location?: { hostname?: string; origin?: string; pathname?: string; protocol?: string; search?: string } | null
 }
 
 function resolveBrowserStorageEnv(env?: ModularSelectionStorageEnv): ModularSelectionStorageEnv {
@@ -625,13 +627,95 @@ export function readStoredModularPricingSelection(env?: ModularSelectionStorageE
   return readCookieModularPricingSelection(resolved)
 }
 
+function normalizeRegisterPathname(pathname: string | null | undefined): string | null {
+  if (typeof pathname !== 'string') return null
+  const trimmed = pathname.trim()
+  if (!trimmed || !isTranslationRegisterPath(trimmed)) return null
+  return trimmed.replace(/\/+$/, '').toLowerCase() || '/'
+}
+
+function dropLocaleSwitchHandoff(storage: ModularSelectionStorageLike | null | undefined): void {
+  try {
+    if (typeof storage?.removeItem === 'function') storage.removeItem(MODULAR_LOCALE_SWITCH_STORAGE_KEY)
+    else storage?.setItem(MODULAR_LOCALE_SWITCH_STORAGE_KEY, '')
+  } catch {
+    // Storage may be unavailable in private browsing or restricted contexts.
+  }
+}
+
+export function resolveModularLocaleSwitchTargetPath(href: string | null | undefined, origin = 'https://capgo.app'): string | null {
+  const trimmed = href?.trim()
+  if (!trimmed) return null
+  try {
+    const baseOrigin = origin && origin !== 'null' ? origin.trim() : 'https://capgo.app'
+    const resolvedBase = new URL(baseOrigin || 'https://capgo.app')
+    const parsed = new URL(trimmed, resolvedBase)
+    if (parsed.origin !== resolvedBase.origin) return null
+    return normalizeRegisterPathname(parsed.pathname)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Records a short-lived, one-shot same-tab handoff before a register locale switch.
+ * Needed because `_headers` sets `Referrer-Policy: strict-origin`, which strips pathnames from `document.referrer`.
+ */
+export function markModularPricingLocaleSwitch(targetPathname: string | null | undefined, env?: ModularSelectionStorageEnv): boolean {
+  const targetPath = normalizeRegisterPathname(targetPathname)
+  if (!targetPath) return false
+  const resolved = resolveBrowserStorageEnv(env)
+  if (!resolved.sessionStorage) return false
+  try {
+    resolved.sessionStorage.setItem(MODULAR_LOCALE_SWITCH_STORAGE_KEY, JSON.stringify({ targetPath, createdAt: resolveNow(resolved) }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function clearModularPricingLocaleSwitch(env?: ModularSelectionStorageEnv): void {
+  const resolved = resolveBrowserStorageEnv(env)
+  dropLocaleSwitchHandoff(resolved.sessionStorage)
+}
+
+export function consumeModularPricingLocaleSwitch(currentPathname: string | null | undefined, env?: ModularSelectionStorageEnv): boolean {
+  const resolved = resolveBrowserStorageEnv(env)
+  let raw: string | null = null
+  try {
+    raw = resolved.sessionStorage?.getItem(MODULAR_LOCALE_SWITCH_STORAGE_KEY) ?? null
+  } catch {
+    raw = null
+  }
+  if (raw !== null) dropLocaleSwitchHandoff(resolved.sessionStorage)
+  if (!raw) return false
+  const normalizedCurrent = normalizeRegisterPathname(currentPathname)
+  if (!normalizedCurrent) return false
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const targetPath = normalizeRegisterPathname(typeof parsed?.targetPath === 'string' ? parsed.targetPath : null)
+    const createdAt = parsed?.createdAt
+    const now = resolveNow(resolved)
+    return (
+      targetPath === normalizedCurrent &&
+      typeof createdAt === 'number' &&
+      Number.isFinite(createdAt) &&
+      now >= createdAt &&
+      now - createdAt < MODULAR_LOCALE_SWITCH_TTL_MS
+    )
+  } catch {
+    return false
+  }
+}
+
 /**
  * Stored selection for a /register/ page opened without builder params. It is only restored when the visit continues
- * the builder flow: from another /register/ page (locale switch), or back from the console sign-in or OAuth screens.
- * This tab's own copy wins over the cookie, which other tabs share. Any other arrival (homepage, blog, plan CTA,
- * direct) is a new visit.
+ * the builder flow: via the one-shot locale-switch handoff, from another /register/ page (when referrer includes path),
+ * or back from the console sign-in or OAuth screens. This tab's own copy wins over the cookie, which other tabs share.
+ * Any other arrival (homepage, blog, plan CTA, direct) is a new visit.
  */
-function readContinuedModularPricingSelection(env: ModularSelectionStorageEnv): ModularPricingSelection | null {
+function readContinuedModularPricingSelection(env: ModularSelectionStorageEnv, fromLocaleSwitch: boolean): ModularPricingSelection | null {
+  if (fromLocaleSwitch) return readStoredModularPricingSelection(env)
   try {
     const referrer = new URL(env.document?.referrer ?? '')
     const fromRegister = referrer.hostname === env.location?.hostname && isTranslationRegisterPath(referrer.pathname)
@@ -650,6 +734,7 @@ function isPricingExpDisabledOnPage(env: ModularSelectionStorageEnv): boolean {
 export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): void {
   const resolved = resolveBrowserStorageEnv(env)
   dropSessionSelection(resolved.sessionStorage)
+  dropLocaleSwitchHandoff(resolved.sessionStorage)
   writeSelectionCookie(resolved, '', 0)
 }
 
@@ -659,7 +744,10 @@ export function captureModularPricingSelectionFromSearch(
 ): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
   const effectiveSearch = search !== undefined ? search : resolved.location?.search
-  const selection = isPricingExpDisabledOnPage(resolved) ? null : (parseModularPricingSelection(effectiveSearch) ?? readContinuedModularPricingSelection(resolved))
+  const fromLocaleSwitch = consumeModularPricingLocaleSwitch(resolved.location?.pathname, resolved)
+  const selection = isPricingExpDisabledOnPage(resolved)
+    ? null
+    : (parseModularPricingSelection(effectiveSearch) ?? readContinuedModularPricingSelection(resolved, fromLocaleSwitch))
   if (selection) persistModularPricingSelection(selection, resolved)
   else if (readStoredModularPricingSelection(resolved)) clearModularPricingSelection(resolved)
   return selection

@@ -44,6 +44,7 @@ function bootPosthogStub(
     metas?: Record<string, string>
     storage?: Map<string, string>
     documentStub?: { cookie: string }
+    pathname?: string
     failSetItem?: boolean
     failGetItem?: boolean
   } = {},
@@ -53,7 +54,7 @@ function bootPosthogStub(
   const documentStub = options.documentStub ?? { cookie: '' }
   const windowStub = {
     capgoThirdParty: { load() {} },
-    location: { hostname: 'capgo.app', protocol: 'https:' },
+    location: { hostname: 'capgo.app', protocol: 'https:', ...(options.pathname !== undefined ? { pathname: options.pathname } : {}) },
     posthog: [] as unknown as PostHogStub,
   }
   runInNewContext(posthogScript(), {
@@ -408,5 +409,81 @@ test('clears stale pricing super-properties on unrecognized variants, QA overrid
     replayStub(stub, ph, 'loaded-first')
     expect(properties, testCase.name).toEqual({ '$feature/unrelated': 'keep' })
     expect(events, testCase.name).toEqual([{ event: '$pageview', '$feature/unrelated': 'keep' }])
+  }
+})
+
+test('does not restore stored treatment or emit pending exposure when pricing response is marked unavailable', () => {
+  for (const order of ['loaded-first', 'stub-first'] as const) {
+    // Stored modular_pricing variant with NO exposed marker (pending exposure) plus existing super-properties.
+    const storage = new Map<string, string>([['capgo_pricing_exp_variant', 'modular_pricing']])
+    const { ph, properties, events } = createMockPostHogClient({
+      '$feature/unrelated': 'keep',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    })
+    const stub = bootPosthogStub({
+      pathname: '/pricing/',
+      metas: { 'capgo-pricing-exp-status': 'unavailable' },
+      storage,
+    })
+    replayStub(stub, ph, order)
+
+    expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+    expect(storage.has('capgo_pricing_exp_exposed:modular_pricing')).toBe(false)
+    expect(properties).toEqual({ '$feature/unrelated': 'keep' })
+    expect(events).toEqual([{ event: '$pageview', '$feature/unrelated': 'keep' }])
+
+    // Subsequent downstream /register/ visit stays clean and does not emit a pending exposure.
+    const registerClient = createMockPostHogClient({ '$feature/unrelated': 'keep' })
+    const registerStub = bootPosthogStub({ pathname: '/register/', storage })
+    registerStub.capture('user_signed_up', { signup_confirmation: 'client' })
+    replayStub(registerStub, registerClient.ph, order)
+    expect(registerClient.properties).toEqual({ '$feature/unrelated': 'keep' })
+    expect(registerClient.events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(0)
+  }
+})
+
+test('does not restore stored treatment or emit exposure on an unmarked pricing page such as a stale localized translation', () => {
+  for (const pathname of ['/pricing/', '/pricing', '/fr/pricing/', '/de/pricing']) {
+    const storage = new Map<string, string>([['capgo_pricing_exp_variant', 'modular_pricing']])
+    const { ph, properties, events } = createMockPostHogClient({
+      '$feature/unrelated': 'keep',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    })
+    const stub = bootPosthogStub({ pathname, storage })
+    replayStub(stub, ph, 'loaded-first')
+
+    expect(storage.has('capgo_pricing_exp_variant'), pathname).toBe(false)
+    expect(storage.has('capgo_pricing_exp_exposed:modular_pricing'), pathname).toBe(false)
+    expect(properties, pathname).toEqual({ '$feature/unrelated': 'keep' })
+    expect(events, pathname).toEqual([{ event: '$pageview', '$feature/unrelated': 'keep' }])
+  }
+})
+
+test('downstream /register/ and localized /fr/register/ pages still restore stored treatment and recover pending exposure', () => {
+  for (const pathname of ['/register/', '/fr/register/']) {
+    const storage = new Map<string, string>([['capgo_pricing_exp_variant', 'modular_pricing']])
+    const { ph, properties, events } = createMockPostHogClient()
+    const stub = bootPosthogStub({ pathname, storage })
+    stub.capture('user_signed_up', { signup_confirmation: 'client' })
+    replayStub(stub, ph, 'loaded-first')
+
+    const expectedProps = {
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    }
+    expect(properties, pathname).toEqual(expectedProps)
+    expect(storage.get('capgo_pricing_exp_exposed:modular_pricing'), pathname).toBe('1')
+    expect(events, pathname).toEqual([
+      {
+        event: '$feature_flag_called',
+        ...expectedProps,
+        $feature_flag: 'pricing-decoupled-web-exp',
+        $feature_flag_response: 'modular_pricing',
+      },
+      { event: '$pageview', ...expectedProps },
+      { event: 'user_signed_up', ...expectedProps, signup_confirmation: 'client' },
+    ])
   }
 })
