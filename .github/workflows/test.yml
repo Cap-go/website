@@ -16,6 +16,7 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  PRICING_EXP_DISABLED: ${{ vars.PRICING_EXP_DISABLED }}
 
 jobs:
   changes:
