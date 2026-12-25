@@ -301,6 +301,36 @@ describe('modularPricing catalog & calculator', () => {
     }
   })
 
+  test('a failed session write in one tab does not make another tab lose its own selection', () => {
+    // Both tabs share the cookie. Only the storage of the second tab stops accepting writes and removals.
+    const document = { cookie: '', referrer: '' }
+    const openTab = () => {
+      const store = new Map<string, string>()
+      const tab = { full: false }
+      const guard = () => {
+        if (tab.full) throw new Error('QuotaExceededError')
+      }
+      const sessionStorage = {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => (guard(), void store.set(key, value)),
+        removeItem: (key: string) => (guard(), void store.delete(key)),
+      }
+      return { tab, env: { sessionStorage, document, location: { hostname: 'capgo.app', protocol: 'https:', search: '' } } }
+    }
+    const first = openTab()
+    const second = openTab()
+    const firstChoice = captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=growth&addons=custom_domain', first.env)
+    captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=payg', second.env)
+    second.tab.full = true
+    const newer = captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=hyper', second.env)
+    expect(document.cookie).toContain('session_stale')
+
+    // The tab whose write failed skips its older copy, and the other tab keeps its own selection after the console.
+    document.referrer = 'https://console.capgo.app/'
+    expect(captureModularPricingSelectionFromSearch('', second.env)).toEqual(newer)
+    expect(captureModularPricingSelectionFromSearch('', first.env)).toEqual(firstChoice)
+  })
+
   test('identifies non-builder register links cleanly so clicking plan cards clears stale modular selections', () => {
     expect(isNonBuilderRegisterHref('/register/', 'https://capgo.app')).toBe(true)
     expect(isNonBuilderRegisterHref('/fr/register/', 'https://capgo.app')).toBe(true)

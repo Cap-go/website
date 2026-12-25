@@ -547,7 +547,10 @@ function writeSelectionCookie(env: ModularSelectionStorageEnv, value: string, ma
   }
 }
 
-/** Set in the cookie when an older session value could be neither replaced nor removed, so readers skip it. */
+/**
+ * Set in the cookie to the older session value that could be neither replaced nor removed. Tabs share the cookie, so
+ * only the tab that still holds this exact value skips its session copy.
+ */
 const SESSION_STALE_KEY = 'session_stale'
 const SESSION_EXPIRES_AT_KEY = 'expiresAt'
 
@@ -567,9 +570,19 @@ function dropSessionSelection(storage: ModularSelectionStorageLike | null | unde
   }
 }
 
-function isSessionSelectionStale(env: ModularSelectionStorageEnv): boolean {
+function readRawSessionSelection(env: ModularSelectionStorageEnv): string | null {
   try {
-    return JSON.parse(readSelectionCookie(env.document) || '{}')?.[SESSION_STALE_KEY] === true
+    return env.sessionStorage?.getItem(MODULAR_SELECTION_STORAGE_KEY) || null
+  } catch {
+    return null
+  }
+}
+
+function isSessionSelectionStale(env: ModularSelectionStorageEnv): boolean {
+  const raw = readRawSessionSelection(env)
+  if (!raw) return false
+  try {
+    return JSON.parse(readSelectionCookie(env.document) || '{}')?.[SESSION_STALE_KEY] === raw
   } catch {
     return false
   }
@@ -586,7 +599,10 @@ export function persistModularPricingSelection(selection: ModularPricingSelectio
     resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, sessionJson)
   } catch {
     // Quota or restricted storage: an older selection must not outlive this one, so the cookie takes over.
-    if (!dropSessionSelection(resolved.sessionStorage)) cookieValue = JSON.stringify({ ...sanitized, [SESSION_STALE_KEY]: true })
+    if (!dropSessionSelection(resolved.sessionStorage)) {
+      const staleSession = readRawSessionSelection(resolved)
+      if (staleSession) cookieValue = JSON.stringify({ ...sanitized, [SESSION_STALE_KEY]: staleSession })
+    }
   }
   writeSelectionCookie(resolved, cookieValue, MODULAR_SELECTION_MAX_AGE_SECONDS)
 }
