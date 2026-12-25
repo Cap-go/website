@@ -239,6 +239,7 @@ test('retains pricing-decoupled-web-exp attribution on /register/ when the prici
   expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBeUndefined()
 
   // Land on /register/ with a brand-new PostHog client and no pricing meta tags.
+  // Pending exposure from /pricing/ must be captured once before $pageview and queued signup.
   const registerClient = createMockPostHogClient()
   const registerStub = bootPosthogStub({ storage })
   registerStub.capture('user_signed_up', { signup_confirmation: 'client' })
@@ -249,15 +250,27 @@ test('retains pricing-decoupled-web-exp attribution on /register/ when the prici
     pricing_exp_variant: 'modular_pricing',
   }
   expect(registerClient.properties).toEqual(expectedProps)
+  expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBe('1')
   expect(registerClient.events).toEqual([
+    {
+      event: '$feature_flag_called',
+      ...expectedProps,
+      $feature_flag: 'pricing-decoupled-web-exp',
+      $feature_flag_response: 'modular_pricing',
+    },
     { event: '$pageview', ...expectedProps },
     { event: 'user_signed_up', ...expectedProps, signup_confirmation: 'client' },
   ])
 
-  // Explicit disabled status clears both the persisted variant and PostHog super-properties.
+  // Subsequent downstream page in the same session must NOT emit a duplicate exposure.
+  replayStub(bootPosthogStub({ storage }), registerClient.ph, 'loaded-first')
+  expect(registerClient.events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(1)
+
+  // Explicit disabled status clears persisted variant, exposure dedup key, and PostHog super-properties.
   const disabledStub = bootPosthogStub({ metas: { 'capgo-pricing-exp-status': 'disabled' }, storage })
   replayStub(disabledStub, registerClient.ph, 'loaded-first')
   expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+  expect(storage.has('capgo_pricing_exp_exposed:modular_pricing')).toBe(false)
   expect(registerClient.properties).toEqual({})
 
   // Subsequent downstream page with a fresh client stays clean.
@@ -270,6 +283,7 @@ test('retains pricing-decoupled-web-exp attribution on /register/ when the prici
 test('does not emit pricing-decoupled-web-exp exposure and clears stale super-properties and modular selection when status is disabled', () => {
   const storage = new Map<string, string>([
     ['capgo_pricing_exp_variant', 'modular_pricing'],
+    ['capgo_pricing_exp_exposed:modular_pricing', '1'],
     ['capgo_modular_pricing_selection', '{"pricing_exp":"modular_pricing","scale":"growth","addons":["managed_byoc"]}'],
   ])
   const documentStub = { cookie: 'capgo_modular_pricing_selection=%7B%22scale%22%3A%22growth%22%7D' }
@@ -286,16 +300,26 @@ test('does not emit pricing-decoupled-web-exp exposure and clears stale super-pr
   expect(events).toEqual([{ event: '$pageview' }])
   expect(properties).toEqual({})
   expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+  expect(storage.has('capgo_pricing_exp_exposed:modular_pricing')).toBe(false)
   expect(storage.has('capgo_modular_pricing_selection')).toBe(false)
   expect(documentStub.cookie).toBe('capgo_modular_pricing_selection=; path=/; max-age=0; samesite=lax; domain=.capgo.app; secure')
 })
 
-test('does not emit pricing-decoupled-web-exp exposure for QA query overrides', () => {
-  const { ph, properties, events } = createMockPostHogClient()
-  const stub = bootPosthogStub({
+test('does not emit pricing-decoupled-web-exp exposure for QA query overrides on pricing or downstream pages', () => {
+  const storage = new Map<string, string>()
+  const pricingClient = createMockPostHogClient()
+  const pricingStub = bootPosthogStub({
     metas: { 'capgo-pricing-exp-status': 'override', 'capgo-pricing-exp-variant': 'modular_pricing' },
+    storage,
   })
-  replayStub(stub, ph, 'loaded-first')
-  expect(events).toEqual([{ event: '$pageview' }])
-  expect(properties).toEqual({})
+  replayStub(pricingStub, pricingClient.ph, 'loaded-first')
+  expect(pricingClient.events).toEqual([{ event: '$pageview' }])
+  expect(pricingClient.properties).toEqual({})
+  expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+
+  // Navigating to /register/ after a QA override must stay clean as well.
+  const registerClient = createMockPostHogClient()
+  replayStub(bootPosthogStub({ storage }), registerClient.ph, 'loaded-first')
+  expect(registerClient.events).toEqual([{ event: '$pageview' }])
+  expect(registerClient.properties).toEqual({})
 })

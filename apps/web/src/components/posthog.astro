@@ -80,6 +80,8 @@
       client.unregister('pricing_exp_variant')
       try {
         sessionStorage.removeItem(VARIANT_STORAGE_KEY)
+        sessionStorage.removeItem('capgo_pricing_exp_exposed:control')
+        sessionStorage.removeItem('capgo_pricing_exp_exposed:modular_pricing')
         sessionStorage.removeItem('capgo_modular_pricing_selection')
       } catch {}
       try {
@@ -115,6 +117,7 @@
           '$feature/pricing-decoupled-web-exp': storedVariant,
           pricing_exp_variant: storedVariant,
         })
+        return storedVariant
       }
     }
     return null

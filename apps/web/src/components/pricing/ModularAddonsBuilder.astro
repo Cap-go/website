@@ -579,7 +579,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
       // Bundle savings banner (toggle server-rendered variants and update numeric spans only)
       if (bundleBannerEl) {
         if (activeBundle && breakdown.bundleSavingsMonthlyUsd > 0) {
-          const shownSavings = addonDisplayMonthlyPrice(breakdown.bundleSavingsMonthlyUsd, billing)
+          const shownSavings = Math.max(0, shownCoveredAlaCarte - shownBundlePrice)
           const bonusCount = breakdown.bonusIncludedAddons.length
           bundleBannerEl.hidden = false
           if (bundleSavingsAmountEl) bundleSavingsAmountEl.textContent = `$${shownSavings}`

@@ -689,6 +689,30 @@ describe('modularPricing catalog & calculator', () => {
     expect(bundleAlaCarte.textContent).toBe('$165')
     expect(bundleSavingsAmt.textContent).toBe('$41')
   })
+
+  test('bundle banner savings always equals shown covered a-la-carte minus shown bundle price on yearly and monthly billing', () => {
+    const { billingMonthlyBtn, billingYearlyBtn, addonBtns, bundleBanner, bundlePrice, bundleAlaCarte, bundleSavingsAmt } = mountModularBuilder()
+
+    // Previously-drifting yearly combo: Custom Domain ($19) + Per-Device Channels ($19) + Serving Regions ($29) + Build Speed ($29) + SSO ($99) = $195/mo.
+    // Yearly rounds $195 -> $163 and $149 -> $124, so displayed savings must be 163 - 124 = $39 (not Math.round(46 * 10 / 12) = $38).
+    for (const id of ['custom_domain', 'device_channels', 'serving_regions', 'build_speed', 'sso_rbac_audit']) {
+      addonBtns.get(id)!.click()
+    }
+    expect(bundleBanner.hidden).toBe(false)
+    expect(bundleAlaCarte.textContent).toBe('$163')
+    expect(bundlePrice.textContent).toBe('$124')
+    expect(bundleSavingsAmt.textContent).toBe('$39')
+
+    // Monthly billing matches exact integer difference: $195 - $149 = $46.
+    billingMonthlyBtn.click()
+    expect(bundleAlaCarte.textContent).toBe('$195')
+    expect(bundlePrice.textContent).toBe('$149')
+    expect(bundleSavingsAmt.textContent).toBe('$46')
+
+    // Toggling back to yearly keeps arithmetic consistent.
+    billingYearlyBtn.click()
+    expect(Number(bundleSavingsAmt.textContent.slice(1))).toBe(Number(bundleAlaCarte.textContent.slice(1)) - Number(bundlePrice.textContent.slice(1)))
+  })
 })
 
 test('expired sessionStorage modular selection is rejected and cleared after 30 minutes instead of writing a fresh cookie', () => {
