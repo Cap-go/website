@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import {
   buildConsoleRedirectTarget,
   buildModularAnalyticsPayload,
@@ -17,6 +18,7 @@ import {
   parsePricingExpOverride,
   persistModularPricingSelection,
   readStoredModularPricingSelection,
+  resolveModularRegisterBasePath,
   sanitizeModularPricingSelection,
   SECURITY_DELIVERY_BUNDLE,
   toModularSelectionEventProps,
@@ -133,6 +135,26 @@ describe('modularPricing catalog & calculator', () => {
     expect(buildModularRegisterUrl('/fr/register/', 'payg', ['managed_byoc'])).toBe(
       '/fr/register/?pricing_exp=modular_pricing&scale=payg&addons=managed_byoc',
     )
+  })
+
+  test('derives localized register base path from the initial CTA href and preserves locale when rebuilding URLs', () => {
+    const localizedBase = resolveModularRegisterBasePath('/fr/register/?pricing_exp=modular_pricing&scale=2k', 'https://capgo.app')
+    expect(localizedBase).toBe('/fr/register/')
+    expect(buildModularRegisterUrl(localizedBase, 'growth', ['sso_rbac_audit', 'custom_domain'], 'monthly')).toBe(
+      '/fr/register/?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=monthly',
+    )
+
+    expect(resolveModularRegisterBasePath('https://capgo.app/es/register/?pricing_exp=modular_pricing&scale=starter', 'https://capgo.app')).toBe('/es/register/')
+    expect(resolveModularRegisterBasePath('/register/?pricing_exp=modular_pricing&scale=starter', 'http://localhost:4321')).toBe('/register/')
+    expect(resolveModularRegisterBasePath('', 'https://capgo.app')).toBe('/register/')
+    expect(resolveModularRegisterBasePath(null, 'https://capgo.app')).toBe('/register/')
+    expect(resolveModularRegisterBasePath('https://evil.example/register/', 'https://capgo.app')).toBe('/register/')
+    expect(resolveModularRegisterBasePath('javascript:alert(1)', 'https://capgo.app')).toBe('/register/')
+
+    // Guard against reintroducing unlocalized data-register-base overrides in ModularAddonsBuilder.astro.
+    const builderSource = readFileSync(new URL('../components/pricing/ModularAddonsBuilder.astro', import.meta.url), 'utf8')
+    expect(builderSource).not.toContain('data-register-base')
+    expect(builderSource).toContain("resolveModularRegisterBasePath(primaryCtaEl?.getAttribute('href'), window.location.origin)")
   })
 
   test('parses and sanitizes modular pricing query selections strictly', () => {

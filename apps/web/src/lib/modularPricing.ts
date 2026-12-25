@@ -354,6 +354,22 @@ export function calculateModularPricing(
   }
 }
 
+export function resolveModularRegisterBasePath(initialHref: string | null | undefined, origin = 'https://capgo.app'): string {
+  const trimmed = initialHref?.trim()
+  if (!trimmed) return '/register/'
+  try {
+    const baseOrigin = origin && origin !== 'null' ? origin.trim() : 'https://capgo.app'
+    const resolvedBase = new URL(baseOrigin || 'https://capgo.app')
+    const parsed = new URL(trimmed, resolvedBase)
+    if (parsed.origin !== resolvedBase.origin || !parsed.pathname.startsWith('/')) {
+      return '/register/'
+    }
+    return parsed.pathname
+  } catch {
+    return '/register/'
+  }
+}
+
 export function buildModularRegisterUrl(
   baseRegisterPath: string,
   scaleId: UsageScaleId,

@@ -34,7 +34,6 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
   class="mt-6 scroll-mt-24 overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-950 shadow-sm"
   aria-labelledby="modular-builder-heading"
   data-modular-builder
-  data-register-base={registerBasePath}
   data-initial-billing={initialBilling}
   data-initial-scale={initialScale}
 >
@@ -304,6 +303,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
     isUsageScaleId,
     MODULAR_ADDONS,
     MODULAR_USAGE_SCALES,
+    resolveModularRegisterBasePath,
     scaleDisplayMonthlyPrice,
     type BillingInterval,
     type ModularAddonId,
@@ -338,7 +338,11 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
     if (!root || root.dataset.modularBound === '1') return
     root.dataset.modularBound = '1'
 
-    const registerBase = root.dataset.registerBase || '/register/'
+    const primaryCtaEl = root.querySelector<HTMLAnchorElement>('[data-builder-primary-cta]')
+    const demoCtaEl = root.querySelector<HTMLAnchorElement>('[data-builder-demo-cta]')
+    const demoNoteEl = root.querySelector<HTMLElement>('[data-builder-demo-note]')
+
+    const registerBase = resolveModularRegisterBasePath(primaryCtaEl?.getAttribute('href'), window.location.origin)
     let billing: BillingInterval = root.dataset.initialBilling === 'monthly' ? 'monthly' : 'yearly'
     let scaleId: UsageScaleId = isUsageScaleId(root.dataset.initialScale) ? root.dataset.initialScale : 'starter'
     const selectedAddons = new Set<ModularAddonId>()
@@ -364,10 +368,6 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
     const bundleSavingsEl = root.querySelector<HTMLElement>('[data-bundle-savings]')
     const bundleTitleEl = root.querySelector<HTMLElement>('[data-bundle-title]')
     const bundleDetailEl = root.querySelector<HTMLElement>('[data-bundle-detail]')
-
-    const primaryCtaEl = root.querySelector<HTMLAnchorElement>('[data-builder-primary-cta]')
-    const demoCtaEl = root.querySelector<HTMLAnchorElement>('[data-builder-demo-cta]')
-    const demoNoteEl = root.querySelector<HTMLElement>('[data-builder-demo-note]')
 
     function createSummaryRow(label: string, valueText: string, struckText?: string) {
       const row = document.createElement('div')

@@ -15,6 +15,23 @@ const modularPricingGlobals = {
   toModularSelectionEventProps,
 }
 
+const baseRegisterGlobals = {
+  ...modularPricingGlobals,
+  RegisterApiError: Error,
+  getPasswordRequirementErrors: () => [],
+  getPasswordRuleStatus: () => ({}),
+  formatPasswordRequirementErrors: () => '',
+  getSignupUserMetadataForRegistration: () => ({}),
+  getSignupAttributionForEvents: () => ({}),
+  getRegistrationDevice: () => ({}),
+  navigator: { userAgent: 'test', maxTouchPoints: 0 },
+  URLSearchParams,
+  URL,
+  crypto,
+  TextEncoder,
+  setTimeout: (callback: () => void) => callback(),
+}
+
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(source)
@@ -608,10 +625,9 @@ test('re-submitting the same weak password flags the missing rules and reports i
   expect(classes.get('is-missing')).toBe(false)
 })
 
-test('preserves sanitized modular pricing selection through registration, analytics, OAuth sign-in links, reloads, and console redirect', async () => {
+function createModularRegisterHarness(defaults?: { email?: string; attribution?: Record<string, unknown> }) {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(source)
-
   const sessionMap = new Map<string, string>()
   const sessionStorageStub = {
     getItem: (key: string) => sessionMap.get(key) ?? null,
@@ -621,13 +637,12 @@ test('preserves sanitized modular pricing selection through registration, analyt
   }
   let cookieJar = ''
 
-  async function runRegisterPage(search: string, options?: { clearSession?: boolean }) {
+  return async function runRegisterPage(search: string, options?: { clearSession?: boolean }) {
     if (options?.clearSession) sessionMap.clear()
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
-    const button = { disabled: false }
     const values: Record<string, unknown> = {
-      registerForm: { querySelector: () => button, addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
-      email: { value: 'modular@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
+      registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+      email: { value: defaults?.email ?? 'modular@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
       password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
     }
     const loginLink = {
@@ -659,30 +674,22 @@ test('preserves sanitized modular pricing selection through registration, analyt
       querySelectorAll: (selector: string) => (selector === 'a[href^="https://console.capgo.app/login"]' ? [loginLink] : []),
     }
     runInNewContext(transpiled, {
-      ...modularPricingGlobals,
+      ...baseRegisterGlobals,
       document: documentStub,
-      getSignupUserMetadataForRegistration: () => ({}),
-      getSignupAttributionForEvents: () => ({ signup_source: 'pricing' }),
-      getRegistrationDevice: () => ({}),
+      getSignupAttributionForEvents: () => defaults?.attribution ?? { signup_source: 'pricing' },
       registerUser: async () => ({
         user: { id: 'modular-user-id' },
         session: { access_token: 'tok-access', refresh_token: 'tok-refresh' },
       }),
-      RegisterApiError: Error,
-      getPasswordRequirementErrors: () => [],
-      getPasswordRuleStatus: () => ({}),
-      formatPasswordRequirementErrors: () => '',
       window: windowStub,
-      navigator: { userAgent: 'test', maxTouchPoints: 0 },
-      URLSearchParams,
-      URL,
-      crypto,
-      TextEncoder,
-      setTimeout: (callback: () => void) => callback(),
     })
     await handler({ preventDefault() {} })
     return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href }
   }
+}
+
+test('preserves sanitized modular pricing selection through registration, analytics, OAuth sign-in links, reloads, and console redirect', async () => {
+  const runRegisterPage = createModularRegisterHarness()
 
   // Visit 1: arrive from modular builder CTA with mixed valid/invalid addons
   const first = await runRegisterPage('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,invalid_addon,custom_domain&interval=yearly')
@@ -727,44 +734,10 @@ test('preserves sanitized modular pricing selection through registration, analyt
 })
 
 test('ignores invalid modular pricing parameters and keeps default console redirect clean', async () => {
-  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
-  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
-  const values: Record<string, unknown> = {
-    registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
-    email: { value: 'clean@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
-    password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
-  }
-  const captures: Array<{ event: string; properties?: Record<string, unknown> }> = []
-  const windowStub = {
-    location: { href: '', hostname: 'capgo.app', protocol: 'https:', search: '?pricing_exp=evil&scale=hacked&addons=nope&interval=weekly' },
-    sessionStorage: { getItem: () => null, setItem() {} },
-    posthog: { capture: (event: string, properties?: Record<string, unknown>) => captures.push({ event, properties }) },
-  }
-  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
-    ...modularPricingGlobals,
-    document: { cookie: '', getElementById: (id: string) => values[id], querySelector: () => null, querySelectorAll: () => [] },
-    getSignupUserMetadataForRegistration: () => ({}),
-    getSignupAttributionForEvents: () => ({}),
-    getRegistrationDevice: () => ({}),
-    registerUser: async () => ({
-      user: { id: 'clean-user-id' },
-      session: { access_token: 'tok-access', refresh_token: 'tok-refresh' },
-    }),
-    RegisterApiError: Error,
-    getPasswordRequirementErrors: () => [],
-    getPasswordRuleStatus: () => ({}),
-    formatPasswordRequirementErrors: () => '',
-    window: windowStub,
-    navigator: { userAgent: 'test', maxTouchPoints: 0 },
-    URLSearchParams,
-    URL,
-    crypto,
-    TextEncoder,
-    setTimeout: (callback: () => void) => callback(),
-  })
-  await handler({ preventDefault() {} })
-  expect(new URL(windowStub.location.href).searchParams.get('to')).toBe('/app')
-  expect(captures[1].properties).toEqual({
+  const runRegisterPage = createModularRegisterHarness({ email: 'clean@example.com', attribution: {} })
+  const result = await runRegisterPage('?pricing_exp=evil&scale=hacked&addons=nope&interval=weekly')
+  expect(new URL(result.redirectHref).searchParams.get('to')).toBe('/app')
+  expect(result.captures[1].properties).toEqual({
     signup_confirmation: 'client',
     email: 'clean@example.com',
   })
