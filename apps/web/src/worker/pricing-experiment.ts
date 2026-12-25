@@ -229,13 +229,10 @@ async function evaluatePricingVariant(
 const TREATMENT_SELECTOR = '[data-pricing-exp-only="modular_pricing"]'
 
 /**
- * Applies a decided variant to the page. A cached translation made before the experiment has no treatment markup and
- * shows control whatever the decision is, so it is not marked as treatment and records no exposure.
+ * Applies a decided variant to the page. A cached translation made before the experiment has no treatment markup, so
+ * both groups see the same page: neither is marked, and neither records an exposure.
  */
 async function renderPricingVariant(response: Response, headers: Headers, variant: PricingExpVariant, status?: 'override'): Promise<Response> {
-  const init = { status: response.status, statusText: response.statusText, headers }
-  if (variant === 'control') return buildPricingRewriter(variant, status).transform(new Response(response.body, init))
-
   // The variant meta goes into <head>, before the markup it depends on, so the page has to be read first.
   const html = await response.text()
   let hasTreatment = false
@@ -247,7 +244,9 @@ async function renderPricingVariant(response: Response, headers: Headers, varian
     })
     .transform(new Response(html))
     .text()
-  return buildPricingRewriter(hasTreatment ? variant : null, status).transform(new Response(html, init))
+  return buildPricingRewriter(hasTreatment ? variant : null, status).transform(
+    new Response(html, { status: response.status, statusText: response.statusText, headers }),
+  )
 }
 
 function buildPricingRewriter(variant: PricingExpVariant | null, status?: 'override'): HTMLRewriter {

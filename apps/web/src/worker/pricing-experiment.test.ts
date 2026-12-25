@@ -148,14 +148,14 @@ describe('withPricingExperiment', () => {
     expect(second.headers.get('Set-Cookie')).toBeNull()
   })
 
-  test('keeps the decision but does not mark treatment on a page without treatment markup', async () => {
+  test.each(['modular_pricing', 'control'])('keeps the %s decision but does not mark a page without treatment markup', async (variant) => {
     resetPricingExpBackoffForTests()
     // A translation cached before the experiment. The selector text in a script is not treatment markup.
     const staleHtml = `<!doctype html><html lang="fr"><head><title>Tarifs</title></head><body><div data-pricing-exp-root data-pricing-exp="control">Forfaits</div><script>document.querySelectorAll('[data-pricing-exp-only="modular_pricing"]')</script></body></html>`
     let calls = 0
-    const treatmentFetch = (async () => {
+    const variantFetch = (async () => {
       calls++
-      return Response.json({ flags: { [PRICING_EXP_FLAG_KEY]: { enabled: true, variant: 'modular_pricing', failed: false } } })
+      return Response.json({ flags: { [PRICING_EXP_FLAG_KEY]: { enabled: true, variant, failed: false } } })
     }) as unknown as typeof fetch
     const visit = (query = '') =>
       withPricingExperiment(
@@ -163,21 +163,37 @@ describe('withPricingExperiment', () => {
         new Response(staleHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
         {},
         undefined,
-        { cache: null, fetchImpl: treatmentFetch },
+        { cache: null, fetchImpl: variantFetch },
       )
 
     const assigned = await visit()
     expect(calls).toBe(1)
-    expect(assigned.headers.get('X-Capgo-Pricing-Exp')).toBe('modular_pricing')
+    expect(assigned.headers.get('X-Capgo-Pricing-Exp')).toBe(variant)
     expect(assigned.headers.get('Cache-Control')).toBe('private, no-store')
     expect(assigned.headers.get('Set-Cookie')).toContain('capgo_pricing_vid=')
     expect(await assigned.text()).toBe(staleHtml)
 
     // A QA override keeps its status, so the page still records nothing.
-    const override = await (await visit('?pricing_exp=modular_pricing')).text()
+    const override = await (await visit(`?pricing_exp=${variant}`)).text()
     expect(override).toContain('<meta name="capgo-pricing-exp-status" content="override">')
     expect(override).not.toContain('capgo-pricing-exp-variant')
     expect(override).toContain('data-pricing-exp="control"')
+  })
+
+  test('marks an assigned control page that has the treatment markup', async () => {
+    resetPricingExpBackoffForTests()
+    const controlFetch = (async () =>
+      Response.json({ flags: { [PRICING_EXP_FLAG_KEY]: { enabled: true, variant: 'control', failed: false } } })) as unknown as typeof fetch
+    const response = await withPricingExperiment(
+      new Request('https://capgo.app/fr/pricing/', { headers: { 'user-agent': 'Mozilla/5.0 Safari/605.1.15' } }),
+      samplePricingHtml(),
+      {},
+      undefined,
+      { cache: null, fetchImpl: controlFetch },
+    )
+    const body = await response.text()
+    expect(body).toContain('<meta name="capgo-pricing-exp-variant" content="control">')
+    expect(body).toContain('data-pricing-exp-only="modular_pricing" hidden')
   })
 
   test('fails closed to untouched control on bots, disabled flag, non-pricing paths, translation origin, 304, and disabled env', async () => {
