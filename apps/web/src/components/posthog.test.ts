@@ -39,7 +39,15 @@ function createMockPostHogClient(
   return { ph, properties, events }
 }
 
-function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Map<string, string>; documentStub?: { cookie: string }; failSetItem?: boolean } = {}) {
+function bootPosthogStub(
+  options: {
+    metas?: Record<string, string>
+    storage?: Map<string, string>
+    documentStub?: { cookie: string }
+    failSetItem?: boolean
+    failGetItem?: boolean
+  } = {},
+) {
   const metas = options.metas ?? {}
   const storage = options.storage
   const documentStub = options.documentStub ?? { cookie: '' }
@@ -53,7 +61,10 @@ function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Ma
     ...(storage
       ? {
           sessionStorage: {
-            getItem: (k: string) => storage.get(k) ?? null,
+            getItem: (k: string) => {
+              if (options.failGetItem) throw new Error('SecurityError')
+              return storage.get(k) ?? null
+            },
             setItem: (k: string, v: string) => {
               if (options.failSetItem) throw new Error('QuotaExceededError')
               storage.set(k, v)
@@ -346,4 +357,56 @@ test('removes stale stored pricing variant when sessionStorage.setItem throws on
   replayStub(bootPosthogStub({ storage }), downstreamClient.ph, 'loaded-first')
   expect(downstreamClient.properties).toEqual({})
   expect(downstreamClient.events).toEqual([{ event: '$pageview' }])
+})
+
+test('clears stale pricing super-properties on /register/ when no assignment exists in meta or sessionStorage', () => {
+  for (const order of ['loaded-first', 'stub-first'] as const) {
+    const storage = new Map<string, string>()
+    const { ph, properties, events } = createMockPostHogClient({
+      '$feature/unrelated': 'control',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    })
+    const stub = bootPosthogStub({ storage })
+    stub.capture('user_signed_up', { signup_confirmation: 'client' })
+    replayStub(stub, ph, order)
+
+    expect(properties).toEqual({ '$feature/unrelated': 'control' })
+    expect(events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(0)
+    const expectedSignup = {
+      event: 'user_signed_up',
+      '$feature/unrelated': 'control',
+      signup_confirmation: 'client',
+    }
+    const expectedPageview = {
+      event: '$pageview',
+      '$feature/unrelated': 'control',
+    }
+    expect(events).toEqual(order === 'loaded-first' ? [expectedPageview, expectedSignup] : [expectedSignup, expectedPageview])
+  }
+})
+
+test('clears stale pricing super-properties on unrecognized variants, QA override, and unreadable sessionStorage', () => {
+  const cases: Array<{ name: string; metas?: Record<string, string>; storage?: Map<string, string>; failGetItem?: boolean }> = [
+    { name: 'unrecognized stored variant', storage: new Map([['capgo_pricing_exp_variant', 'unknown']]) },
+    { name: 'unrecognized meta variant', metas: { 'capgo-pricing-exp-variant': 'unknown' }, storage: new Map([['capgo_pricing_exp_variant', 'modular_pricing']]) },
+    { name: 'QA override', metas: { 'capgo-pricing-exp-status': 'override', 'capgo-pricing-exp-variant': 'modular_pricing' }, storage: new Map<string, string>() },
+    { name: 'unreadable sessionStorage', storage: new Map([['capgo_pricing_exp_variant', 'modular_pricing']]), failGetItem: true },
+  ]
+
+  for (const testCase of cases) {
+    const { ph, properties, events } = createMockPostHogClient({
+      '$feature/unrelated': 'keep',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    })
+    const stub = bootPosthogStub({
+      metas: testCase.metas,
+      storage: testCase.storage,
+      failGetItem: testCase.failGetItem,
+    })
+    replayStub(stub, ph, 'loaded-first')
+    expect(properties, testCase.name).toEqual({ '$feature/unrelated': 'keep' })
+    expect(events, testCase.name).toEqual([{ event: '$pageview', '$feature/unrelated': 'keep' }])
+  }
 })

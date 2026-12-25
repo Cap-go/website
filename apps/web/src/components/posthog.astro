@@ -73,11 +73,14 @@
   const syncPricingExperimentProps = function (client) {
     const VARIANT_STORAGE_KEY = 'capgo_pricing_exp_variant'
     const isRecognizedVariant = (value) => value === 'control' || value === 'modular_pricing'
+    const unregisterPricingExperimentProperties = () => {
+      client.unregister('$feature/pricing-decoupled-web-exp')
+      client.unregister('pricing_exp_variant')
+    }
     const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
     const pricingStatus = readMeta('capgo-pricing-exp-status')
     if (pricingStatus === 'disabled') {
-      client.unregister('$feature/pricing-decoupled-web-exp')
-      client.unregister('pricing_exp_variant')
+      unregisterPricingExperimentProperties()
       try {
         sessionStorage.removeItem(VARIANT_STORAGE_KEY)
         sessionStorage.removeItem('capgo_pricing_exp_exposed:control')
@@ -94,6 +97,7 @@
       return null
     }
     if (pricingStatus === 'override') {
+      unregisterPricingExperimentProperties()
       return null
     }
     const pricingVariant = readMeta('capgo-pricing-exp-variant')
@@ -122,6 +126,7 @@
         return storedVariant
       }
     }
+    unregisterPricingExperimentProperties()
     return null
   }
   posthog.init('phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce', {
