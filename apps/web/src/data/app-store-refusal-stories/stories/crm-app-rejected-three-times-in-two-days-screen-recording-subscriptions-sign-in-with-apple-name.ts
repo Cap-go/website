@@ -13,5 +13,5 @@ export const story: AppleRejectionStory = {
   resolution:
     'The team noted that the third rejection was fair once they saw the duplicate name prompt after Sign in with Apple. The final approval outcome was not shared at the time of posting.',
   lesson:
-    'Use the name and email returned by Sign in with Apple instead of asking users to enter them again during onboarding. Include clear review notes and a short screen recording pointing directly to your subscription screen so reviewers do not stall on earlier steps.',
+    'Use the name returned by Sign in with Apple instead of asking users to enter it again during onboarding. Include clear review notes and a short screen recording pointing directly to your subscription screen so reviewers do not stall on earlier steps.',
 }

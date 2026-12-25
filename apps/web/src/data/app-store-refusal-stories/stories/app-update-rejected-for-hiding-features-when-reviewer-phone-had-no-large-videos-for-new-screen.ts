@@ -5,7 +5,7 @@ export const story: AppleRejectionStory = {
   batchId: 'batch-60',
   sortOrder: 230,
   title:
-    "An iOS update was rejected for hiding features because the new largest-videos screen looked empty on the reviewer's phone",
+    "An iOS update was rejected for hiding features when the new largest-videos screen looked empty on the reviewer's phone",
   guidelineLabel: 'Guideline not stated (alleged hidden features during review)',
   tags: ['2-3-1'],
   platform: 'iOS',
@@ -13,5 +13,5 @@ export const story: AppleRejectionStory = {
   resolution:
     'The developer updated the screen to handle the empty state, resubmitted the build, and was waiting for the next review decision at the time of posting.',
   lesson:
-    'Reviewers often test on clean devices with empty photo and video libraries. Build a clear empty state for every feature that depends on local device files, and mention in the review notes how the screen behaves when no files exist on the device.',
+    'A review device can have an empty photo or video library. Build a clear empty state for every feature that depends on local device files, and mention in the review notes how the screen behaves when no files exist on the device.',
 }

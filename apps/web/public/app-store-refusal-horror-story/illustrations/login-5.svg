@@ -9,7 +9,7 @@
   <text x="30" y="82" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">more info</text>
   <rect x="116" y="34" width="88" height="58" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
   <text x="126" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">day 1</text>
-  <text x="126" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">subs hidden</text>
+  <text x="126" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">subscriptions</text>
   <rect x="126" y="74" width="68" height="12" rx="4" fill="#1F2937" stroke="#EF4444" stroke-width="1"/>
   <text x="130" y="83" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4">not found</text>
   <rect x="212" y="34" width="88" height="58" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
