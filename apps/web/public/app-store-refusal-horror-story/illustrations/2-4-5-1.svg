@@ -9,15 +9,15 @@
   <rect x="36" y="58" width="88" height="8" rx="3" fill="#1F2937"/>
   <rect x="36" y="74" width="104" height="44" rx="6" fill="#0F172A" stroke="#9CA3AF" stroke-width="1"/>
   <path d="M48 96 L112 96 L112 108 L48 108 Z" fill="#1F2937"/>
-  <rect x="40" y="124" width="100" height="22" rx="6" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
-  <text x="48" y="139" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">save: Downloads</text>
-  <rect x="184" y="36" width="112" height="40" rx="10" fill="#111827" stroke="#4ADE80" stroke-width="1.5"/>
+  <rect x="36" y="118" width="108" height="24" rx="6" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="42" y="134" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">save: Downloads</text>
+  <rect x="184" y="28" width="112" height="40" rx="10" fill="#111827" stroke="#4ADE80" stroke-width="1.5"/>
   <text x="196" y="54" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">v1.9 approved</text>
   <text x="196" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">1 day</text>
-  <rect x="184" y="84" width="112" height="48" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
-  <text x="196" y="102" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">v1.10 queue</text>
-  <text x="196" y="118" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">7 days December</text>
-  <text x="196" y="130" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">unchanged since 1.0</text>
+  <rect x="184" y="76" width="112" height="56" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="196" y="94" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">v1.10 queue</text>
+  <text x="196" y="108" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">7 days December</text>
+  <text x="192" y="124" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">unchanged since 1.0</text>
   <rect x="24" y="144" width="272" height="44" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
   <text x="38" y="164" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Pick folder on first save</text>
   <text x="38" y="178" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">1h fix, then 7 more days waiting</text>

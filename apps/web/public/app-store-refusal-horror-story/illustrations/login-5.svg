@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="CRM app rejected three times in two days for recording, subscriptions, then duplicate name after Sign in with Apple">
+  <title>Three rejections in two days, Sign in with Apple name duplicated</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">iOS CRM, 2 days</text>
+  <rect x="20" y="34" width="88" height="58" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="30" y="52" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">day 1</text>
+  <rect x="30" y="58" width="68" height="12" rx="4" fill="#1F2937" stroke="#44BCFF" stroke-width="1"/>
+  <text x="34" y="67" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="4.5">recording</text>
+  <text x="30" y="82" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">more info</text>
+  <rect x="116" y="34" width="88" height="58" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="126" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">day 1</text>
+  <text x="126" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">subs hidden</text>
+  <rect x="126" y="74" width="68" height="12" rx="4" fill="#1F2937" stroke="#EF4444" stroke-width="1"/>
+  <text x="130" y="83" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4">not found</text>
+  <rect x="212" y="34" width="88" height="58" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="222" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">day 2</text>
+  <rect x="222" y="58" width="68" height="22" rx="6" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="228" y="68" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4">Apple name</text>
+  <text x="228" y="76" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4">ask again</text>
+  <rect x="20" y="104" width="280" height="84" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="34" y="124" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Review notes plus subs recording</text>
+  <rect x="34" y="132" width="120" height="20" rx="6" fill="#1F2937" stroke="#4ADE80" stroke-width="1"/>
+  <text x="40" y="146" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="5">use Apple name field</text>
+  <rect x="168" y="132" width="120" height="20" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="174" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">point to paywall</text>
+  <text x="34" y="174" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">third rejection fair after duplicate prompt seen</text>
+</svg>
