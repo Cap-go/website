@@ -70,6 +70,18 @@
     client.unregister('cta_exp_variant')
     return null
   }
+  const syncPricingExperimentProps = function (client) {
+    const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
+    const pricingVariant = readMeta('capgo-pricing-exp-variant')
+    if (pricingVariant === 'control' || pricingVariant === 'modular_pricing') {
+      client.register({
+        '$feature/pricing-decoupled-web-exp': pricingVariant,
+        pricing_exp_variant: pricingVariant,
+      })
+      return pricingVariant
+    }
+    return null
+  }
   posthog.init('phc_VwWolDCQHVlAFmRbGjkjV8LTp0xw3SgzJq0D2ZN0lce', {
     // PostHog managed reverse proxy (EU) on our own domain, see docs/posthog-proxy-setup.md
     api_host: 'https://psthg.capgo.app',
@@ -197,11 +209,29 @@
           } catch {}
         }
       }
+      const pricingVariant = syncPricingExperimentProps(ph)
+      if (pricingVariant) {
+        const pricingExposedKey = 'capgo_pricing_exp_exposed:' + pricingVariant
+        let pricingExposed = false
+        try {
+          pricingExposed = sessionStorage.getItem(pricingExposedKey) === '1'
+        } catch {}
+        if (!pricingExposed) {
+          ph.capture('$feature_flag_called', {
+            $feature_flag: 'pricing-decoupled-web-exp',
+            $feature_flag_response: pricingVariant,
+          })
+          try {
+            sessionStorage.setItem(pricingExposedKey, '1')
+          } catch {}
+        }
+      }
       ph.capture('$pageview')
     },
   })
-  // Keep retired-flag cleanup and CTA super-property sync on the stub as well so queued
+  // Keep retired-flag cleanup and experiment super-property sync on the stub as well so queued
   // signups carry up-to-date properties regardless of SDK loaded/replay ordering.
   clearRetiredRegistrationFlags(posthog)
   syncCtaExperimentProps(posthog)
+  syncPricingExperimentProps(posthog)
 </script>

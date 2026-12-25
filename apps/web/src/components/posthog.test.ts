@@ -192,3 +192,102 @@ test('preserves prior CTA super-properties when Worker marks config transiently 
     },
   ])
 })
+
+test('captures pricing-decoupled-web-exp exposure once per session and preserves super-properties on downstream pages', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const storage = new Map<string, string>()
+  const properties: Record<string, unknown> = {}
+  const events: Array<Record<string, unknown>> = []
+  let markerAtExposureCapture: string | undefined = 'not-called'
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      if (event === '$feature_flag_called' && props?.$feature_flag === 'pricing-decoupled-web-exp') {
+        markerAtExposureCapture = storage.get('capgo_pricing_exp_exposed:modular_pricing')
+      }
+      events.push({ event, ...properties, ...props })
+    },
+  }
+
+  // Visit 1: /pricing/ with capgo-pricing-exp-variant=modular_pricing
+  const window1 = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window: window1,
+    sessionStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => storage.set(k, v),
+    },
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => (selector === 'meta[name="capgo-pricing-exp-variant"]' ? { content: 'modular_pricing' } : null),
+    },
+    get posthog() {
+      return window1.posthog
+    },
+  })
+  expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBeUndefined()
+  window1.posthog._i[0][1].loaded(ph)
+  expect(markerAtExposureCapture).toBeUndefined()
+  expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBe('1')
+  for (const [method, ...args] of window1.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+
+  // Visit 2: /register/ (no pricing meta tag) — must keep $feature/pricing-decoupled-web-exp for signup attribution
+  const window2 = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window: window2,
+    sessionStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => storage.set(k, v),
+    },
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: () => null,
+    },
+    get posthog() {
+      return window2.posthog
+    },
+  })
+  window2.posthog.capture('user_signed_up', { signup_confirmation: 'client' })
+  window2.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of window2.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+
+  expect(events).toEqual([
+    {
+      event: '$feature_flag_called',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+      $feature_flag: 'pricing-decoupled-web-exp',
+      $feature_flag_response: 'modular_pricing',
+    },
+    {
+      event: '$pageview',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    },
+    {
+      event: '$pageview',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    },
+    {
+      event: 'user_signed_up',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+      signup_confirmation: 'client',
+    },
+  ])
+})

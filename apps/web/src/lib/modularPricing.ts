@@ -1,0 +1,394 @@
+export const PRICING_EXP_FLAG_KEY = 'pricing-decoupled-web-exp' as const
+export const PRICING_EXP_META_NAME = 'capgo-pricing-exp-variant' as const
+export const PRICING_EXP_STATUS_META_NAME = 'capgo-pricing-exp-status' as const
+export const PRICING_EXP_QUERY_PARAM = 'pricing_exp' as const
+
+export const PRICING_EXP_VARIANTS = ['control', 'modular_pricing'] as const
+export type PricingExpVariant = (typeof PRICING_EXP_VARIANTS)[number]
+
+export type BillingInterval = 'monthly' | 'yearly'
+
+export type UsageScaleId = 'payg' | 'starter' | 'growth' | 'scale' | 'hyper'
+
+export type ModularAddonId =
+  | 'custom_domain'
+  | 'device_channels'
+  | 'serving_regions'
+  | 'build_speed'
+  | 'sso_rbac_audit'
+  | 'compliance_legal'
+  | 'managed_byoc'
+  | 'sla_slack_selfhost'
+
+export type ModularBundleId = 'security_delivery' | 'enterprise_all_in'
+
+export interface ModularUsageScale {
+  readonly id: UsageScaleId
+  readonly name: string
+  readonly shortLabel: string
+  readonly planAlias: string
+  readonly mauLabel: string
+  readonly monthlyPrice: number
+  readonly yearlyPrice: number
+  readonly badge?: string
+}
+
+export interface ModularAddon {
+  readonly id: ModularAddonId
+  readonly name: string
+  readonly shortName: string
+  readonly category: 'delivery' | 'security' | 'enterprise'
+  readonly description: string
+  readonly monthlyPrice: number
+  readonly inSecurityDeliveryBundle: boolean
+  readonly demoRecommended: boolean
+}
+
+export interface ModularBundle {
+  readonly id: ModularBundleId
+  readonly name: string
+  readonly monthlyPrice: number
+  readonly includedAddonIds: readonly ModularAddonId[]
+}
+
+export const MODULAR_USAGE_SCALES: readonly ModularUsageScale[] = [
+  {
+    id: 'payg',
+    name: 'PAYG',
+    shortLabel: 'PAYG',
+    planAlias: 'Pay as you go',
+    mauLabel: 'Prepaid credits',
+    monthlyPrice: 0,
+    yearlyPrice: 0,
+  },
+  {
+    id: 'starter',
+    name: 'Starter 2K',
+    shortLabel: 'Starter 2K',
+    planAlias: 'Solo',
+    mauLabel: '2K MAU',
+    monthlyPrice: 14,
+    yearlyPrice: 140,
+    badge: 'PPP eligible',
+  },
+  {
+    id: 'growth',
+    name: 'Growth 10K',
+    shortLabel: 'Growth 10K',
+    planAlias: 'Maker',
+    mauLabel: '10K MAU',
+    monthlyPrice: 39,
+    yearlyPrice: 396,
+  },
+  {
+    id: 'scale',
+    name: 'Scale 100K',
+    shortLabel: 'Scale 100K',
+    planAlias: 'Team',
+    mauLabel: '100K MAU',
+    monthlyPrice: 99,
+    yearlyPrice: 998,
+    badge: 'Popular',
+  },
+  {
+    id: 'hyper',
+    name: 'Hyper 1M',
+    shortLabel: 'Hyper 1M',
+    planAlias: 'Enterprise',
+    mauLabel: '1M MAU',
+    monthlyPrice: 249,
+    yearlyPrice: 2490,
+  },
+] as const
+
+export const MODULAR_ADDONS: readonly ModularAddon[] = [
+  {
+    id: 'custom_domain',
+    name: 'Custom Domain',
+    shortName: 'Custom Domain',
+    category: 'delivery',
+    description: 'Serve OTA bundles and updater API traffic from your own branded domain.',
+    monthlyPrice: 19,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: false,
+  },
+  {
+    id: 'device_channels',
+    name: 'Per-Device Channels (channel_self)',
+    shortName: 'Per-Device Channels',
+    category: 'delivery',
+    description: 'Let QA testers and beta cohorts switch channels directly on-device.',
+    monthlyPrice: 19,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: false,
+  },
+  {
+    id: 'serving_regions',
+    name: 'Serving Regions & Geo-Fencing',
+    shortName: 'Serving Regions',
+    category: 'delivery',
+    description: 'Pin update storage and edge delivery to EU, US, or regional boundaries.',
+    monthlyPrice: 29,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: false,
+  },
+  {
+    id: 'build_speed',
+    name: 'Build Speed (+2 Concurrency)',
+    shortName: 'Build Speed (+2)',
+    category: 'delivery',
+    description: 'Add +2 parallel native iOS & Android cloud build slots for faster CI/CD.',
+    monthlyPrice: 29,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: false,
+  },
+  {
+    id: 'sso_rbac_audit',
+    name: 'SSO, Custom RBAC & Audit Logs',
+    shortName: 'SSO, RBAC & Audit',
+    category: 'security',
+    description: 'SAML/OIDC single sign-on, granular role permissions, and exportable audit logs.',
+    monthlyPrice: 99,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: false,
+  },
+  {
+    id: 'compliance_legal',
+    name: 'Compliance & Legal (SOC 2 / MSA)',
+    shortName: 'Compliance & Legal',
+    category: 'security',
+    description: 'SOC 2 Type II & ISO 27001 pack, security questionnaires, DPA, and custom MSA.',
+    monthlyPrice: 99,
+    inSecurityDeliveryBundle: true,
+    demoRecommended: true,
+  },
+  {
+    id: 'managed_byoc',
+    name: 'Managed BYOC (Own S3/R2 + Stats DB)',
+    shortName: 'Managed BYOC',
+    category: 'enterprise',
+    description: 'Store bundles in your own S3/R2 bucket and telemetry in your own database.',
+    monthlyPrice: 149,
+    inSecurityDeliveryBundle: false,
+    demoRecommended: true,
+  },
+  {
+    id: 'sla_slack_selfhost',
+    name: 'SLA, Dedicated Slack & Self-Host',
+    shortName: 'SLA, Slack & Self-Host',
+    category: 'enterprise',
+    description: '99.9% uptime SLA, private Slack/Teams channel with engineers, and self-hosting.',
+    monthlyPrice: 249,
+    inSecurityDeliveryBundle: false,
+    demoRecommended: true,
+  },
+] as const
+
+export const SECURITY_DELIVERY_BUNDLE: ModularBundle = {
+  id: 'security_delivery',
+  name: 'Security & Delivery Bundle',
+  monthlyPrice: 149,
+  includedAddonIds: MODULAR_ADDONS.filter((addon) => addon.inSecurityDeliveryBundle).map((addon) => addon.id),
+}
+
+export const ENTERPRISE_ALL_IN_BUNDLE: ModularBundle = {
+  id: 'enterprise_all_in',
+  name: 'Enterprise All-In Bundle',
+  monthlyPrice: 399,
+  includedAddonIds: MODULAR_ADDONS.map((addon) => addon.id),
+}
+
+const SCALE_MAP = new Map<UsageScaleId, ModularUsageScale>(MODULAR_USAGE_SCALES.map((scale) => [scale.id, scale]))
+const ADDON_MAP = new Map<ModularAddonId, ModularAddon>(MODULAR_ADDONS.map((addon) => [addon.id, addon]))
+const ADDON_ORDER = new Map<ModularAddonId, number>(MODULAR_ADDONS.map((addon, index) => [addon.id, index]))
+
+export function isPricingExpVariant(value: unknown): value is PricingExpVariant {
+  return value === 'control' || value === 'modular_pricing'
+}
+
+export function parsePricingExpOverride(search: string | URLSearchParams | null | undefined): PricingExpVariant | undefined {
+  if (!search) return undefined
+  const params = typeof search === 'string' ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) : search
+  const raw = params.get(PRICING_EXP_QUERY_PARAM)?.trim()
+  return isPricingExpVariant(raw) ? raw : undefined
+}
+
+export function isUsageScaleId(value: unknown): value is UsageScaleId {
+  return typeof value === 'string' && SCALE_MAP.has(value as UsageScaleId)
+}
+
+export function isModularAddonId(value: unknown): value is ModularAddonId {
+  return typeof value === 'string' && ADDON_MAP.has(value as ModularAddonId)
+}
+
+export function normalizeSelectedAddons(addonIds: readonly string[]): ModularAddonId[] {
+  const unique = new Set<ModularAddonId>()
+  for (const id of addonIds) {
+    if (isModularAddonId(id)) unique.add(id)
+  }
+  return [...unique].sort((a, b) => (ADDON_ORDER.get(a) ?? 0) - (ADDON_ORDER.get(b) ?? 0))
+}
+
+/** Yearly add-on & bundle pricing gives 2 months free (10x monthly per year). */
+export function yearlyAnnualFromMonthly(monthlyPrice: number): number {
+  return monthlyPrice * 10
+}
+
+export function yearlyMonthlyEquivalent(annualPrice: number): number {
+  return Math.round(annualPrice / 12)
+}
+
+export function addonDisplayMonthlyPrice(monthlyPrice: number, billing: BillingInterval): number {
+  return billing === 'yearly' ? yearlyMonthlyEquivalent(yearlyAnnualFromMonthly(monthlyPrice)) : monthlyPrice
+}
+
+export function scaleDisplayMonthlyPrice(scale: ModularUsageScale, billing: BillingInterval): number {
+  return billing === 'yearly' ? yearlyMonthlyEquivalent(scale.yearlyPrice) : scale.monthlyPrice
+}
+
+export interface ModularPricingBreakdown {
+  readonly scale: ModularUsageScale
+  readonly billing: BillingInterval
+  readonly selectedAddons: readonly ModularAddon[]
+  readonly activeBundle: ModularBundle | null
+  /** Add-ons billed separately alongside the active bundle (e.g. Managed BYOC alongside Security & Delivery). */
+  readonly standaloneAddons: readonly ModularAddon[]
+  /** Extra add-ons unlocked at $0 because the active bundle covers them even though the visitor did not click them. */
+  readonly bonusIncludedAddons: readonly ModularAddon[]
+  readonly scaleMonthlyUsd: number
+  readonly scaleAnnualUsd: number
+  readonly addonsAlaCarteMonthlyUsd: number
+  readonly addonsEffectiveMonthlyUsd: number
+  readonly addonsEffectiveAnnualUsd: number
+  readonly bundleSavingsMonthlyUsd: number
+  readonly totalMonthlyUsd: number
+  readonly totalAnnualUsd: number
+  readonly displayTotalPerMonthUsd: number
+  readonly demoRecommended: boolean
+}
+
+export function hasDemoRecommendedAddon(addonIds: readonly string[]): boolean {
+  for (const id of addonIds) {
+    if (isModularAddonId(id) && ADDON_MAP.get(id)?.demoRecommended) return true
+  }
+  return false
+}
+
+export function calculateModularPricing(
+  scaleId: UsageScaleId,
+  selectedAddonIds: readonly string[],
+  billing: BillingInterval = 'yearly',
+): ModularPricingBreakdown {
+  const scale = SCALE_MAP.get(scaleId) ?? MODULAR_USAGE_SCALES[1]
+  const normalizedIds = normalizeSelectedAddons(selectedAddonIds)
+  const selectedSet = new Set<ModularAddonId>(normalizedIds)
+  const selectedAddons = normalizedIds.map((id) => ADDON_MAP.get(id)!)
+
+  let secDeliveryAlaCarte = 0
+  let enterpriseInfraAlaCarte = 0
+  const enterpriseInfraSelected: ModularAddon[] = []
+
+  for (const addon of selectedAddons) {
+    if (addon.inSecurityDeliveryBundle) {
+      secDeliveryAlaCarte += addon.monthlyPrice
+    } else {
+      enterpriseInfraAlaCarte += addon.monthlyPrice
+      enterpriseInfraSelected.push(addon)
+    }
+  }
+
+  const addonsAlaCarteMonthlyUsd = secDeliveryAlaCarte + enterpriseInfraAlaCarte
+  const withSecDeliveryBundle =
+    secDeliveryAlaCarte > SECURITY_DELIVERY_BUNDLE.monthlyPrice ? SECURITY_DELIVERY_BUNDLE.monthlyPrice + enterpriseInfraAlaCarte : addonsAlaCarteMonthlyUsd
+
+  let activeBundle: ModularBundle | null = null
+  let addonsEffectiveMonthlyUsd = addonsAlaCarteMonthlyUsd
+  let standaloneAddons: ModularAddon[] = selectedAddons
+  let bonusIncludedAddons: ModularAddon[] = []
+
+  if (ENTERPRISE_ALL_IN_BUNDLE.monthlyPrice < withSecDeliveryBundle) {
+    activeBundle = ENTERPRISE_ALL_IN_BUNDLE
+    addonsEffectiveMonthlyUsd = ENTERPRISE_ALL_IN_BUNDLE.monthlyPrice
+    standaloneAddons = []
+    bonusIncludedAddons = MODULAR_ADDONS.filter((addon) => !selectedSet.has(addon.id))
+  } else if (secDeliveryAlaCarte > SECURITY_DELIVERY_BUNDLE.monthlyPrice) {
+    activeBundle = SECURITY_DELIVERY_BUNDLE
+    addonsEffectiveMonthlyUsd = withSecDeliveryBundle
+    standaloneAddons = enterpriseInfraSelected
+    bonusIncludedAddons = MODULAR_ADDONS.filter((addon) => addon.inSecurityDeliveryBundle && !selectedSet.has(addon.id))
+  }
+
+  const bundleSavingsMonthlyUsd = Math.max(0, addonsAlaCarteMonthlyUsd - addonsEffectiveMonthlyUsd)
+  const scaleMonthlyUsd = scale.monthlyPrice
+  const scaleAnnualUsd = scale.yearlyPrice
+  const addonsEffectiveAnnualUsd = yearlyAnnualFromMonthly(addonsEffectiveMonthlyUsd)
+
+  const totalMonthlyUsd = scaleMonthlyUsd + addonsEffectiveMonthlyUsd
+  const totalAnnualUsd = scaleAnnualUsd + addonsEffectiveAnnualUsd
+  const displayTotalPerMonthUsd = billing === 'yearly' ? yearlyMonthlyEquivalent(totalAnnualUsd) : totalMonthlyUsd
+
+  return {
+    scale,
+    billing,
+    selectedAddons,
+    activeBundle,
+    standaloneAddons,
+    bonusIncludedAddons,
+    scaleMonthlyUsd,
+    scaleAnnualUsd,
+    addonsAlaCarteMonthlyUsd,
+    addonsEffectiveMonthlyUsd,
+    addonsEffectiveAnnualUsd,
+    bundleSavingsMonthlyUsd,
+    totalMonthlyUsd,
+    totalAnnualUsd,
+    displayTotalPerMonthUsd,
+    demoRecommended: hasDemoRecommendedAddon(normalizedIds),
+  }
+}
+
+export function buildModularRegisterUrl(baseRegisterPath: string, scaleId: UsageScaleId, selectedAddonIds: readonly string[]): string {
+  const normalizedBase = baseRegisterPath.trim() || '/register/'
+  const normalizedAddons = normalizeSelectedAddons(selectedAddonIds)
+  const isAbsolute = /^https?:\/\//i.test(normalizedBase)
+  const url = new URL(normalizedBase, 'https://capgo.app')
+  url.searchParams.set(PRICING_EXP_QUERY_PARAM, 'modular_pricing')
+  url.searchParams.set('scale', isUsageScaleId(scaleId) ? scaleId : 'starter')
+  if (normalizedAddons.length > 0) {
+    url.searchParams.set('addons', normalizedAddons.join(','))
+  } else {
+    url.searchParams.delete('addons')
+  }
+  return isAbsolute ? url.toString() : `${url.pathname}${url.search}${url.hash}`
+}
+
+export interface ModularAnalyticsPayload {
+  readonly pricing_exp: 'modular_pricing'
+  readonly scale_id: UsageScaleId
+  readonly billing_period: BillingInterval
+  readonly selected_addons: string
+  readonly selected_addon_count: number
+  readonly active_bundle: ModularBundleId | 'none'
+  readonly estimated_monthly_usd: number
+  readonly estimated_annual_usd: number
+  readonly bundle_savings_monthly_usd: number
+}
+
+export function buildModularAnalyticsPayload(
+  scaleId: UsageScaleId,
+  selectedAddonIds: readonly string[],
+  billing: BillingInterval,
+): ModularAnalyticsPayload {
+  const breakdown = calculateModularPricing(scaleId, selectedAddonIds, billing)
+  return {
+    pricing_exp: 'modular_pricing',
+    scale_id: breakdown.scale.id,
+    billing_period: billing,
+    selected_addons: breakdown.selectedAddons.map((addon) => addon.id).join(','),
+    selected_addon_count: breakdown.selectedAddons.length,
+    active_bundle: breakdown.activeBundle?.id ?? 'none',
+    estimated_monthly_usd: breakdown.displayTotalPerMonthUsd,
+    estimated_annual_usd: breakdown.totalAnnualUsd,
+    bundle_savings_monthly_usd: breakdown.bundleSavingsMonthlyUsd,
+  }
+}
