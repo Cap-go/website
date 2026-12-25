@@ -59,6 +59,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         type="button"
         role="radio"
         aria-checked={initialBilling === 'monthly' ? 'true' : 'false'}
+        tabindex={initialBilling === 'monthly' ? 0 : -1}
         data-builder-billing="monthly"
         class:list={[
           'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
@@ -71,6 +72,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         type="button"
         role="radio"
         aria-checked={initialBilling === 'yearly' ? 'true' : 'false'}
+        tabindex={initialBilling === 'yearly' ? 0 : -1}
         data-builder-billing="yearly"
         class:list={[
           'inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
@@ -108,6 +110,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
                 type="button"
                 role="radio"
                 aria-checked={selected ? 'true' : 'false'}
+                tabindex={selected ? 0 : -1}
                 data-scale-id={scale.id}
                 class:list={[
                   'flex min-h-20 min-w-0 cursor-pointer flex-col items-start justify-between rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
@@ -464,6 +467,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
       for (const btn of billingButtons) {
         const isCurrent = btn.dataset.builderBilling === billing
         btn.setAttribute('aria-checked', String(isCurrent))
+        btn.setAttribute('tabindex', isCurrent ? '0' : '-1')
         btn.classList.toggle('bg-gray-950', isCurrent)
         btn.classList.toggle('text-white', isCurrent)
         btn.classList.toggle('text-gray-700', !isCurrent)
@@ -481,6 +485,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         const id = btn.dataset.scaleId as UsageScaleId
         const isCurrent = id === scaleId
         btn.setAttribute('aria-checked', String(isCurrent))
+        btn.setAttribute('tabindex', isCurrent ? '0' : '-1')
         btn.classList.toggle('border-blue-600', isCurrent)
         btn.classList.toggle('bg-blue-50', isCurrent)
         btn.classList.toggle('ring-1', isCurrent)
@@ -672,6 +677,21 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         if (!isUsageScaleId(nextScale) || nextScale === scaleId) return
         scaleId = nextScale
         render()
+      })
+    }
+
+    // Radio group keyboard pattern: one Tab stop per group, arrow keys move focus and select.
+    for (const group of [billingButtons, scaleButtons]) {
+      group.forEach((btn, index) => {
+        btn.addEventListener('keydown', (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+          if (!forward && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return
+          event.preventDefault()
+          const next = group[(index + (forward ? 1 : -1) + group.length) % group.length]
+          next.focus()
+          next.click()
+        })
       })
     }
 

@@ -642,8 +642,9 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
   }
   let cookieJar = ''
 
-  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean }) {
+  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean; cookie?: string }) {
     if (options?.clearSession) sessionMap.clear()
+    if (options?.cookie) cookieJar = options.cookie
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
     const values: Record<string, unknown> = {
       registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
@@ -797,4 +798,12 @@ test('the kill switch marker on /register/ stops tracking and forwarding direct 
   const stored = createModularRegisterHarness()
   await stored(MODULAR_SEARCH, { submit: false })
   expectPlainSignup(await stored('', { disabled: true, referrer: 'https://capgo.app/register/' }))
+})
+
+test('returning from the console restores the selection of this tab, not the one another tab saved later', async () => {
+  const runRegisterPage = createModularRegisterHarness()
+  await runRegisterPage(MODULAR_SEARCH, { submit: false })
+  const otherTab = encodeURIComponent('{"pricing_exp":"modular_pricing","scale":"hyper","addons":[]}')
+  const back = await runRegisterPage('', { submit: false, cookie: `capgo_modular_pricing_selection=${otherTab}`, referrer: 'https://console.capgo.app/' })
+  expect(new URL(back.decoratedLoginHref).searchParams.get('to')).toContain('scale=growth')
 })

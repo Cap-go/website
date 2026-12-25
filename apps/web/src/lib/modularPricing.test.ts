@@ -359,12 +359,13 @@ describe('modularPricing catalog & calculator', () => {
       textContent: string
       hidden: boolean
       children: FakeEl[]
-      listeners: Record<string, Array<() => void>>
+      listeners: Record<string, Array<(event?: unknown) => void>>
+      focus: () => void
       className: string
       classList: { toggle: (name: string, force?: boolean) => void }
       setAttribute: (k: string, v: string) => void
       getAttribute: (k: string) => string | null
-      addEventListener: (ev: string, fn: () => void) => void
+      addEventListener: (ev: string, fn: (event?: unknown) => void) => void
       click: () => void
       appendChild: (child: FakeEl) => FakeEl
       replaceChildren: (...kids: FakeEl[]) => void
@@ -372,6 +373,7 @@ describe('modularPricing catalog & calculator', () => {
       querySelectorAll: (sel: string) => FakeEl[]
     }
 
+    let focused: FakeEl | null = null
     const toCamel = (attr: string) => attr.replace(/^data-/, '').replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
     const matchesSel = (el: FakeEl, sel: string): boolean => {
       if (sel.startsWith('.')) return el.className.split(/\s+/).includes(sel.slice(1))
@@ -415,6 +417,9 @@ describe('modularPricing catalog & calculator', () => {
         },
         click() {
           for (const fn of this.listeners.click ?? []) fn()
+        },
+        focus() {
+          focused = this
         },
         appendChild(child) {
           this.children.push(child)
@@ -587,6 +592,7 @@ describe('modularPricing catalog & calculator', () => {
       primaryCta,
       posthogEvents,
       datafastEvents,
+      focusedEl: () => focused,
     }
   }
 
@@ -712,6 +718,47 @@ describe('modularPricing catalog & calculator', () => {
     // Toggling back to yearly keeps arithmetic consistent.
     billingYearlyBtn.click()
     expect(Number(bundleSavingsAmt.textContent.slice(1))).toBe(Number(bundleAlaCarte.textContent.slice(1)) - Number(bundlePrice.textContent.slice(1)))
+  })
+
+  test('billing and usage scale radio groups have one Tab stop and follow the arrow keys', () => {
+    const { billingMonthlyBtn, billingYearlyBtn, scaleBtns, focusedEl } = mountModularBuilder()
+    const scales = [...scaleBtns.values()]
+    const billing = [billingMonthlyBtn, billingYearlyBtn]
+    type Radio = (typeof scales)[number]
+    let prevented = 0
+    const press = (el: Radio, key: string, modifiers = {}) => {
+      for (const fn of el.listeners.keydown ?? []) fn({ key, preventDefault: () => prevented++, ...modifiers })
+    }
+    const expectCurrent = (group: Radio[], el: Radio) => {
+      expect(group.filter((item) => item.attrs.tabindex === '0')).toEqual([el])
+      expect(group.filter((item) => item.attrs['aria-checked'] === 'true')).toEqual([el])
+    }
+    expectCurrent(scales, scaleBtns.get('starter')!)
+    expectCurrent(billing, billingYearlyBtn)
+
+    for (const [from, key, to] of [
+      ['starter', 'ArrowRight', 'growth'],
+      ['growth', 'ArrowDown', 'scale'],
+      ['scale', 'ArrowUp', 'growth'],
+      ['growth', 'ArrowLeft', 'starter'],
+      ['starter', 'ArrowLeft', 'payg'],
+      ['payg', 'ArrowLeft', 'hyper'],
+      ['hyper', 'ArrowRight', 'payg'],
+    ]) {
+      press(scaleBtns.get(from)!, key)
+      expect(focusedEl()).toBe(scaleBtns.get(to)!)
+      expectCurrent(scales, scaleBtns.get(to)!)
+    }
+    press(billingYearlyBtn, 'ArrowLeft')
+    expect(focusedEl()).toBe(billingMonthlyBtn)
+    expectCurrent(billing, billingMonthlyBtn)
+    expect(prevented).toBe(8)
+
+    // Other keys and browser shortcuts such as Alt+Left stay untouched.
+    press(billingMonthlyBtn, 'Tab')
+    press(billingMonthlyBtn, 'ArrowLeft', { altKey: true })
+    expect(prevented).toBe(8)
+    expectCurrent(billing, billingMonthlyBtn)
   })
 })
 

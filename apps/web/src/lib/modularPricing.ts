@@ -627,14 +627,15 @@ export function readStoredModularPricingSelection(env?: ModularSelectionStorageE
 
 /**
  * Stored selection for a /register/ page opened without builder params. It is only restored when the visit continues
- * the builder flow: from another /register/ page (locale switch), or back from the console sign-in or OAuth screens
- * while the short-lived cookie is still there. Any other arrival (homepage, blog, plan CTA, direct) is a new visit.
+ * the builder flow: from another /register/ page (locale switch), or back from the console sign-in or OAuth screens.
+ * This tab's own copy wins over the cookie, which other tabs share. Any other arrival (homepage, blog, plan CTA,
+ * direct) is a new visit.
  */
 function readContinuedModularPricingSelection(env: ModularSelectionStorageEnv): ModularPricingSelection | null {
   try {
     const referrer = new URL(env.document?.referrer ?? '')
-    if (referrer.origin === 'https://console.capgo.app') return readCookieModularPricingSelection(env)
-    if (referrer.hostname === env.location?.hostname && isTranslationRegisterPath(referrer.pathname)) return readStoredModularPricingSelection(env)
+    const fromRegister = referrer.hostname === env.location?.hostname && isTranslationRegisterPath(referrer.pathname)
+    if (fromRegister || referrer.origin === 'https://console.capgo.app') return readStoredModularPricingSelection(env)
   } catch {
     // No referrer: a direct visit.
   }
