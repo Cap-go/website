@@ -532,17 +532,42 @@ function writeSelectionCookie(env: ModularSelectionStorageEnv, value: string, ma
   }
 }
 
+/** Set in the cookie when an older session value could be neither replaced nor removed, so readers skip it. */
+const SESSION_STALE_KEY = 'session_stale'
+
+/** Removes the session copy and reports whether it is really gone. */
+function dropSessionSelection(storage: ModularSelectionStorageLike | null | undefined): boolean {
+  try {
+    if (typeof storage?.removeItem === 'function') storage.removeItem(MODULAR_SELECTION_STORAGE_KEY)
+    else storage?.setItem(MODULAR_SELECTION_STORAGE_KEY, '')
+    return !storage?.getItem(MODULAR_SELECTION_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable in private browsing or restricted contexts.
+    return false
+  }
+}
+
+function isSessionSelectionStale(env: ModularSelectionStorageEnv): boolean {
+  try {
+    return JSON.parse(readSelectionCookie(env.document) || '{}')?.[SESSION_STALE_KEY] === true
+  } catch {
+    return false
+  }
+}
+
 export function persistModularPricingSelection(selection: ModularPricingSelection, env?: ModularSelectionStorageEnv): void {
   const sanitized = sanitizeModularPricingSelection(selection)
   if (!sanitized) return
   const json = JSON.stringify(sanitized)
   const resolved = resolveBrowserStorageEnv(env)
+  let cookieValue = json
   try {
     resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, json)
   } catch {
-    // Storage may be unavailable in private browsing or restricted contexts.
+    // Quota or restricted storage: an older selection must not outlive this one, so the cookie takes over.
+    if (!dropSessionSelection(resolved.sessionStorage)) cookieValue = JSON.stringify({ ...sanitized, [SESSION_STALE_KEY]: true })
   }
-  writeSelectionCookie(resolved, json, MODULAR_SELECTION_MAX_AGE_SECONDS)
+  writeSelectionCookie(resolved, cookieValue, MODULAR_SELECTION_MAX_AGE_SECONDS)
 }
 
 export function isNonBuilderRegisterHref(href: string | null | undefined, origin = 'https://capgo.app'): boolean {
@@ -570,6 +595,7 @@ function readCookieModularPricingSelection(env: ModularSelectionStorageEnv): Mod
 
 export function readStoredModularPricingSelection(env?: ModularSelectionStorageEnv): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
+  if (isSessionSelectionStale(resolved)) return readCookieModularPricingSelection(resolved)
   try {
     const fromSession = deserializeModularPricingSelection(resolved.sessionStorage?.getItem(MODULAR_SELECTION_STORAGE_KEY))
     if (fromSession) return fromSession
@@ -602,15 +628,7 @@ function isPricingExpDisabledOnPage(env: ModularSelectionStorageEnv): boolean {
 
 export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): void {
   const resolved = resolveBrowserStorageEnv(env)
-  try {
-    if (typeof resolved.sessionStorage?.removeItem === 'function') {
-      resolved.sessionStorage.removeItem(MODULAR_SELECTION_STORAGE_KEY)
-    } else {
-      resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, '')
-    }
-  } catch {
-    // Storage may be unavailable in private browsing or restricted contexts.
-  }
+  dropSessionSelection(resolved.sessionStorage)
   writeSelectionCookie(resolved, '', 0)
 }
 

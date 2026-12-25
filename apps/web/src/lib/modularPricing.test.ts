@@ -255,6 +255,43 @@ describe('modularPricing catalog & calculator', () => {
     expect(readStoredModularPricingSelection(env)).toBeNull()
   })
 
+  test('a failed session write never lets an older selection win over the newer one', () => {
+    const fail = () => {
+      throw new Error('QuotaExceededError')
+    }
+    // The old value can still be removed, removal throws, or removal is not supported.
+    for (const removal of ['works', 'throws', 'missing'] as const) {
+      const store = new Map<string, string>()
+      let full = false
+      const env = {
+        sessionStorage: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => void (full ? fail() : store.set(key, value)),
+          ...(removal === 'missing' ? {} : { removeItem: (key: string) => void (removal === 'throws' ? fail() : store.delete(key)) }),
+        },
+        document: { cookie: '', referrer: 'https://capgo.app/register/' },
+        location: { hostname: 'capgo.app', protocol: 'https:', search: '' },
+      }
+      captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=payg&interval=monthly', env)
+      expect(readStoredModularPricingSelection(env)?.scale).toBe('payg')
+
+      full = true
+      const newer = captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly', env)
+      expect(newer?.scale).toBe('growth')
+      expect(readStoredModularPricingSelection(env)).toEqual(newer)
+      expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(removal !== 'works')
+      // Two locale switches in a row: each restores the newer selection and writes it back.
+      expect(captureModularPricingSelectionFromSearch('', env)).toEqual(newer)
+      expect(captureModularPricingSelectionFromSearch('', env)).toEqual(newer)
+
+      // Once storage accepts writes again, the session copy is trusted again.
+      full = false
+      const latest = captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=starter', env)
+      expect(env.document.cookie).not.toContain('session_stale')
+      expect(readStoredModularPricingSelection(env)).toEqual(latest)
+    }
+  })
+
   test('identifies non-builder register links cleanly so clicking plan cards clears stale modular selections', () => {
     expect(isNonBuilderRegisterHref('/register/', 'https://capgo.app')).toBe(true)
     expect(isNonBuilderRegisterHref('/fr/register/', 'https://capgo.app')).toBe(true)
