@@ -368,8 +368,9 @@ form?.addEventListener('submit', async (e) => {
   consoleUrl.searchParams.set('access_token', user.session.access_token)
   consoleUrl.searchParams.set('refresh_token', user.session.refresh_token)
   consoleUrl.searchParams.set('to', buildConsoleRedirectTarget('/app', modularSelection))
-  clearModularPricingSelection(getModularStorageEnv())
   await new Promise((resolve) => setTimeout(resolve, 400))
+  // Clear only when leaving: a reload during the wait can still pass the choice on through the sign-in link.
+  clearModularPricingSelection(getModularStorageEnv())
   window.location.href = consoleUrl.toString()
 })
 

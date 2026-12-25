@@ -226,24 +226,49 @@ async function evaluatePricingVariant(
   return result
 }
 
-function buildPricingRewriter(variant: PricingExpVariant, status?: 'override'): HTMLRewriter {
+const TREATMENT_SELECTOR = '[data-pricing-exp-only="modular_pricing"]'
+
+/**
+ * Applies a decided variant to the page. A cached translation made before the experiment has no treatment markup and
+ * shows control whatever the decision is, so it is not marked as treatment and records no exposure.
+ */
+async function renderPricingVariant(response: Response, headers: Headers, variant: PricingExpVariant, status?: 'override'): Promise<Response> {
+  const init = { status: response.status, statusText: response.statusText, headers }
+  if (variant === 'control') return buildPricingRewriter(variant, status).transform(new Response(response.body, init))
+
+  // The variant meta goes into <head>, before the markup it depends on, so the page has to be read first.
+  const html = await response.text()
+  let hasTreatment = false
+  await new HTMLRewriter()
+    .on(TREATMENT_SELECTOR, {
+      element() {
+        hasTreatment = true
+      },
+    })
+    .transform(new Response(html))
+    .text()
+  return buildPricingRewriter(hasTreatment ? variant : null, status).transform(new Response(html, init))
+}
+
+function buildPricingRewriter(variant: PricingExpVariant | null, status?: 'override'): HTMLRewriter {
   const statusMeta = status ? `<meta name="${PRICING_EXP_STATUS_META_NAME}" content="${status}">` : ''
-  const metaTags = `${statusMeta}<meta name="${PRICING_EXP_META_NAME}" content="${variant}">`
+  const variantMeta = variant ? `<meta name="${PRICING_EXP_META_NAME}" content="${variant}">` : ''
+  const metaTags = `${statusMeta}${variantMeta}`
   const rewriter = new HTMLRewriter()
     .on('head', {
       element(element) {
-        element.prepend(metaTags, { html: true })
+        if (metaTags) element.prepend(metaTags, { html: true })
       },
     })
     .on('[data-pricing-exp-root]', {
       element(element) {
-        element.setAttribute('data-pricing-exp', variant)
+        if (variant) element.setAttribute('data-pricing-exp', variant)
       },
     })
 
   if (variant === 'modular_pricing') {
     // Strip hidden on the edge so treatment renders on first paint with zero CLS.
-    rewriter.on('[data-pricing-exp-only="modular_pricing"]', {
+    rewriter.on(TREATMENT_SELECTOR, {
       element(element) {
         element.removeAttribute('hidden')
       },
@@ -317,9 +342,7 @@ export async function withPricingExperiment(
     headers.delete('Content-Length')
     headers.set('Cache-Control', 'private, no-store')
     headers.set('X-Capgo-Pricing-Exp', overrideVariant)
-    return buildPricingRewriter(overrideVariant, 'override').transform(
-      new Response(response.body, { status: response.status, statusText: response.statusText, headers }),
-    )
+    return renderPricingVariant(response, headers, overrideVariant, 'override')
   }
 
   // Fail closed to untouched control for bots & crawlers (zero PostHog quota waste, zero cookie pollution).
@@ -348,7 +371,5 @@ export async function withPricingExperiment(
     headers.append('Set-Cookie', visitorCookieHeader(visitorId, url))
   }
 
-  return buildPricingRewriter(evaluation.variant).transform(
-    new Response(response.body, { status: response.status, statusText: response.statusText, headers }),
-  )
+  return renderPricingVariant(response, headers, evaluation.variant)
 }

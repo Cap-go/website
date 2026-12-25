@@ -498,7 +498,7 @@ test('localized pricing gets its experiment variant after the shared translation
   const originalCaches = globalThis.caches
   const cachedUrls: string[] = []
   const puts: string[] = []
-  const html =
+  let html =
     '<html lang="fr"><head><link rel="canonical" href="https://capgo.app/fr/pricing/" /></head><body><div data-pricing-exp-root data-pricing-exp="control"><div data-pricing-exp-only="modular_pricing" hidden>Modules</div></div></body></html>'
   Object.assign(globalThis, {
     caches: {
@@ -534,6 +534,12 @@ test('localized pricing gets its experiment variant after the shared translation
     expect(await (await visit('', { PRICING_EXP_DISABLED: '1' }, 'register')).text()).toContain(statusMeta)
     expect(await (await visit('', {}, 'register')).text()).not.toContain(statusMeta)
     expect(puts.join('')).not.toContain('capgo-pricing-exp-')
+
+    // A translation cached before the experiment shows control, so it is not marked as treatment.
+    html = '<html lang="fr"><head><link rel="canonical" href="https://capgo.app/fr/pricing/" /></head><body><div class="product-hero">Forfaits</div></body></html>'
+    const stale = await visit('?pricing_exp=modular_pricing')
+    expect(stale.headers.get('X-Capgo-Pricing-Exp')).toBe('modular_pricing')
+    expect(await stale.text()).not.toContain('capgo-pricing-exp-variant')
   } finally {
     Object.assign(globalThis, { caches: originalCaches })
   }

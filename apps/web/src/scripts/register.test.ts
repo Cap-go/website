@@ -642,7 +642,7 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
   }
   let cookieJar = ''
 
-  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean; cookie?: string }) {
+  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean; referrer?: string; disabled?: boolean; cookie?: string; interruptRedirect?: boolean }) {
     if (options?.clearSession) sessionMap.clear()
     if (options?.cookie) cookieJar = options.cookie
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
@@ -662,6 +662,7 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
     }
     const captures: Array<{ event: string; properties?: Record<string, unknown> }> = []
     const datafastEvents: unknown[] = []
+    const interrupted = Promise.withResolvers<void>()
     const windowStub = {
       location: { href: '', hostname: 'capgo.app', protocol: 'https:', search },
       sessionStorage: sessionStorageStub,
@@ -690,9 +691,10 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
         session: { access_token: 'tok-access', refresh_token: 'tok-refresh' },
       }),
       window: windowStub,
+      ...(options?.interruptRedirect ? { setTimeout: () => interrupted.resolve() } : {}),
     })
     if (options?.submit !== false) {
-      await handler({ preventDefault() {} })
+      await Promise.race([handler({ preventDefault() {} }), interrupted.promise])
     }
     return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href }
   }
@@ -782,6 +784,17 @@ test('an abandoned modular selection does not reach a later signup that starts e
     await runRegisterPage(MODULAR_SEARCH, { submit: false, referrer: 'https://capgo.app/pricing/' })
     expectPlainSignup(await runRegisterPage('', { referrer }))
   }
+})
+
+test('a reload while the signup waits to redirect keeps the selection on the sign-in link', async () => {
+  const runRegisterPage = createModularRegisterHarness()
+  const referrer = 'https://capgo.app/register/'
+  await runRegisterPage(MODULAR_SEARCH, { submit: false })
+  const interrupted = await runRegisterPage('', { referrer, interruptRedirect: true })
+  expect(interrupted.captures.at(-1)?.event).toBe('user_signed_up')
+  expect(interrupted.redirectHref).toBe('')
+  const reloaded = await runRegisterPage('', { submit: false, referrer })
+  expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe('/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly')
 })
 
 test('an unrelated register visit also drops the selection for the pages after it', async () => {
