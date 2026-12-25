@@ -170,7 +170,8 @@ describe('modularPricing catalog & calculator', () => {
       interval: 'yearly',
     })
 
-    expect(sanitizeModularPricingSelection({ scale: 'scale', addons: ['managed_byoc', 'bogus'], interval: 'monthly' })).toEqual({
+    expect(sanitizeModularPricingSelection({ pricing_exp: 'modular_pricing', scale: 'scale', addons: ['managed_byoc', 'bogus'], interval: 'monthly' })).toEqual({
+      pricing_exp: 'modular_pricing',
       scale: 'scale',
       addons: ['managed_byoc'],
       interval: 'monthly',
@@ -283,4 +284,31 @@ describe('modularPricing catalog & calculator', () => {
       bundle_savings_monthly_usd: 49,
     })
   })
+})
+
+test('a plain plan CTA from the pricing page clears an older stored stack', () => {
+  const store = new Map<string, string>()
+  const doc = { cookie: '', referrer: 'https://capgo.app/pricing/' }
+  const env = {
+    sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) },
+    document: doc,
+    location: { hostname: 'capgo.app', protocol: 'https:' },
+  }
+  const stack = '?pricing_exp=modular_pricing&scale=growth&addons=custom_domain'
+  for (const referrer of ['https://capgo.app/pricing/', 'https://capgo.app/fr/pricing/']) {
+    doc.referrer = referrer
+    expect(captureModularPricingSelectionFromSearch(stack, env)?.scale).toBe('growth')
+    doc.referrer = 'https://capgo.app/register/'
+    expect(captureModularPricingSelectionFromSearch('', env)?.scale).toBe('growth')
+    doc.referrer = referrer
+    expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+    expect(store.size).toBe(0)
+    expect(doc.cookie).toContain('max-age=0')
+  }
+})
+
+test('ignores scale or add-ons that do not come from the modular builder', () => {
+  for (const search of ['?scale=growth&addons=custom_domain', '?pricing_exp=control&scale=growth', '?pricing_exp=modular_pricing', '?pricing_exp=modular_pricing&scale=constructor']) {
+    expect(parseModularPricingSelection(search)).toBeNull()
+  }
 })

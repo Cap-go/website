@@ -15,7 +15,7 @@ const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
 
 function readModularSelection() {
-  let storage: Pick<Storage, 'getItem' | 'setItem'> | null = null
+  let storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = null
   try {
     storage = window.sessionStorage ?? null
   } catch {

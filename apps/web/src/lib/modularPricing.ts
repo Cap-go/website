@@ -211,7 +211,8 @@ export function isPricingExpVariant(value: unknown): value is PricingExpVariant 
 
 export function parsePricingExpOverride(search: string | URLSearchParams | null | undefined): PricingExpVariant | undefined {
   if (!search) return undefined
-  const params = typeof search === 'string' ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) : search
+  // URLSearchParams already ignores a leading '?'.
+  const params = typeof search === 'string' ? new URLSearchParams(search) : search
   const raw = params.get(PRICING_EXP_QUERY_PARAM)?.trim()
   return isPricingExpVariant(raw) ? raw : undefined
 }
@@ -396,8 +397,8 @@ export function buildModularRegisterUrl(
 }
 
 export interface ModularPricingSelection {
-  readonly pricing_exp?: PricingExpVariant
-  readonly scale?: UsageScaleId
+  readonly pricing_exp: 'modular_pricing'
+  readonly scale: UsageScaleId
   readonly addons: readonly ModularAddonId[]
   readonly interval?: BillingInterval
 }
@@ -405,11 +406,12 @@ export interface ModularPricingSelection {
 export interface ModularSelectionStorageLike {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
+  removeItem?(key: string): void
 }
 
 export interface ModularSelectionStorageEnv {
   readonly sessionStorage?: ModularSelectionStorageLike | null
-  readonly document?: { cookie: string } | null
+  readonly document?: { cookie: string; referrer?: string } | null
   readonly location?: { hostname?: string; protocol?: string; search?: string } | null
 }
 
@@ -428,6 +430,7 @@ function parseAddonListInput(value: unknown): ModularAddonId[] {
   return []
 }
 
+/** A selection only counts when it comes from the modular builder: `pricing_exp=modular_pricing` plus a known scale. */
 export function sanitizeModularPricingSelection(input: unknown): ModularPricingSelection | null {
   if (!input || typeof input !== 'object') return null
   const record = input as Record<string, unknown>
@@ -435,15 +438,13 @@ export function sanitizeModularPricingSelection(input: unknown): ModularPricingS
   const rawScale = typeof record.scale === 'string' ? record.scale.trim() : undefined
   const rawInterval = typeof record.interval === 'string' ? record.interval.trim() : undefined
 
-  const pricing_exp = isPricingExpVariant(rawExp) ? rawExp : undefined
-  const scale = isUsageScaleId(rawScale) ? rawScale : undefined
+  if (rawExp !== 'modular_pricing' || !isUsageScaleId(rawScale)) return null
   const addons = parseAddonListInput(record.addons)
   const interval = isBillingInterval(rawInterval) ? rawInterval : undefined
 
-  if (!pricing_exp && !scale && addons.length === 0 && !interval) return null
   return {
-    ...(pricing_exp ? { pricing_exp } : {}),
-    ...(scale ? { scale } : {}),
+    pricing_exp: rawExp,
+    scale: rawScale,
     addons,
     ...(interval ? { interval } : {}),
   }
@@ -451,7 +452,8 @@ export function sanitizeModularPricingSelection(input: unknown): ModularPricingS
 
 export function parseModularPricingSelection(search: string | URLSearchParams | null | undefined): ModularPricingSelection | null {
   if (!search) return null
-  const params = typeof search === 'string' ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) : search
+  // URLSearchParams already ignores a leading '?'.
+  const params = typeof search === 'string' ? new URLSearchParams(search) : search
   return sanitizeModularPricingSelection({
     pricing_exp: params.get(PRICING_EXP_QUERY_PARAM) ?? undefined,
     scale: params.get('scale') ?? undefined,
@@ -491,7 +493,7 @@ function readSelectionCookie(doc: { cookie: string } | null | undefined): string
 
 type BrowserStorageGlobals = {
   sessionStorage?: ModularSelectionStorageLike | null
-  document?: { cookie: string } | null
+  document?: { cookie: string; referrer?: string } | null
   location?: { hostname?: string; protocol?: string; search?: string } | null
 }
 
@@ -511,6 +513,17 @@ function resolveBrowserStorageEnv(env?: ModularSelectionStorageEnv): ModularSele
   }
 }
 
+function writeSelectionCookie(env: ModularSelectionStorageEnv, value: string, maxAge: number): void {
+  try {
+    if (!env.document) return
+    const domain = (env.location?.hostname ?? '').endsWith('capgo.app') ? '; domain=.capgo.app' : ''
+    const secure = env.location?.protocol === 'https:' ? '; secure' : ''
+    env.document.cookie = `${MODULAR_SELECTION_COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax${domain}${secure}`
+  } catch {
+    // Cookie writes may fail in restricted contexts.
+  }
+}
+
 export function persistModularPricingSelection(selection: ModularPricingSelection, env?: ModularSelectionStorageEnv): void {
   const sanitized = sanitizeModularPricingSelection(selection)
   if (!sanitized) return
@@ -521,17 +534,7 @@ export function persistModularPricingSelection(selection: ModularPricingSelectio
   } catch {
     // Storage may be unavailable in private browsing or restricted contexts.
   }
-  try {
-    if (resolved.document) {
-      const hostname = resolved.location?.hostname ?? ''
-      const protocol = resolved.location?.protocol ?? ''
-      const domain = hostname.endsWith('capgo.app') ? '; domain=.capgo.app' : ''
-      const secure = protocol === 'https:' ? '; secure' : ''
-      resolved.document.cookie = `${MODULAR_SELECTION_COOKIE_NAME}=${encodeURIComponent(json)}; path=/; max-age=${MODULAR_SELECTION_MAX_AGE_SECONDS}; samesite=lax${domain}${secure}`
-    }
-  } catch {
-    // Cookie writes may fail in restricted contexts.
-  }
+  writeSelectionCookie(resolved, json, MODULAR_SELECTION_MAX_AGE_SECONDS)
 }
 
 export function readStoredModularPricingSelection(env?: ModularSelectionStorageEnv): ModularPricingSelection | null {
@@ -549,6 +552,25 @@ export function readStoredModularPricingSelection(env?: ModularSelectionStorageE
   }
 }
 
+function cameFromPricingPage(env: ModularSelectionStorageEnv): boolean {
+  try {
+    const referrer = new URL(env.document?.referrer ?? '')
+    return referrer.hostname === env.location?.hostname && /^(?:\/[a-z]{2})?\/pricing\/?$/.test(referrer.pathname)
+  } catch {
+    return false
+  }
+}
+
+export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): void {
+  const resolved = resolveBrowserStorageEnv(env)
+  try {
+    resolved.sessionStorage?.removeItem?.(MODULAR_SELECTION_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable in private browsing or restricted contexts.
+  }
+  writeSelectionCookie(resolved, '', 0)
+}
+
 export function captureModularPricingSelectionFromSearch(
   search?: string | URLSearchParams | null,
   env?: ModularSelectionStorageEnv,
@@ -560,15 +582,18 @@ export function captureModularPricingSelectionFromSearch(
     persistModularPricingSelection(fromUrl, resolved)
     return fromUrl
   }
+  // A plain plan CTA clicked on the pricing page is a newer choice than a stack stored earlier.
+  if (cameFromPricingPage(resolved)) {
+    clearModularPricingSelection(resolved)
+    return null
+  }
   return readStoredModularPricingSelection(resolved)
 }
 
 export function toModularSelectionEventProps(selection: ModularPricingSelection | null | undefined): Record<string, string> {
   const sanitized = sanitizeModularPricingSelection(selection)
   if (!sanitized) return {}
-  const props: Record<string, string> = {}
-  if (sanitized.pricing_exp) props.pricing_exp = sanitized.pricing_exp
-  if (sanitized.scale) props.pricing_scale = sanitized.scale
+  const props: Record<string, string> = { pricing_exp: sanitized.pricing_exp, pricing_scale: sanitized.scale }
   if (sanitized.addons.length > 0) props.pricing_addons = sanitized.addons.join(',')
   if (sanitized.interval) props.pricing_interval = sanitized.interval
   return props
@@ -579,8 +604,8 @@ export function buildConsoleRedirectTarget(basePath: string, selection: ModularP
   const sanitized = sanitizeModularPricingSelection(selection)
   if (!sanitized) return normalizedPath
   const url = new URL(normalizedPath, 'https://console.capgo.app')
-  if (sanitized.pricing_exp) url.searchParams.set(PRICING_EXP_QUERY_PARAM, sanitized.pricing_exp)
-  if (sanitized.scale) url.searchParams.set('scale', sanitized.scale)
+  url.searchParams.set(PRICING_EXP_QUERY_PARAM, sanitized.pricing_exp)
+  url.searchParams.set('scale', sanitized.scale)
   if (sanitized.addons.length > 0) url.searchParams.set('addons', sanitized.addons.join(','))
   if (sanitized.interval) url.searchParams.set('interval', sanitized.interval)
   return `${url.pathname}${url.search}${url.hash}`

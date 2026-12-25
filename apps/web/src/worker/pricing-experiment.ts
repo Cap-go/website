@@ -25,8 +25,36 @@ const REMOTE_FETCH_TIMEOUT_MS = 500
 const VISITOR_COOKIE_NAME = 'capgo_pricing_vid'
 const VISITOR_COOKIE_MAX_AGE = 90 * 24 * 60 * 60
 const SAFE_VID = /^[\w-]{8,64}$/
-const BOT_UA_PATTERN =
-  /bot|crawler|spider|slurp|googlebot|bingbot|yandex|duckduckbot|baiduspider|facebookexternalhit|twitterbot|linkedinbot|whatsapp|slackbot|discordbot|gptbot|claudebot|anthropic-ai|perplexitybot|oai-searchbot|applebot|lighthouse|pagespeed|curl|wget|python-requests|go-http-client|headlesschrome/i
+const BOT_UA_TOKENS = [
+  'bot',
+  'crawler',
+  'spider',
+  'slurp',
+  'googlebot',
+  'bingbot',
+  'yandex',
+  'duckduckbot',
+  'baiduspider',
+  'facebookexternalhit',
+  'twitterbot',
+  'linkedinbot',
+  'whatsapp',
+  'slackbot',
+  'discordbot',
+  'gptbot',
+  'claudebot',
+  'anthropic-ai',
+  'perplexitybot',
+  'oai-searchbot',
+  'applebot',
+  'lighthouse',
+  'pagespeed',
+  'curl',
+  'wget',
+  'python-requests',
+  'go-http-client',
+  'headlesschrome',
+]
 
 type EvaluationResult =
   | { status: 'active'; variant: PricingExpVariant }
@@ -61,7 +89,8 @@ export function isPricingExperimentPath(pathname: string): boolean {
 
 function isLikelyBot(userAgent: string | null): boolean {
   if (!userAgent) return false
-  return BOT_UA_PATTERN.test(userAgent)
+  const normalized = userAgent.toLowerCase()
+  return BOT_UA_TOKENS.some((token) => normalized.includes(token))
 }
 
 function isPricingExpDisabled(env: PricingExperimentEnv): boolean {

@@ -283,6 +283,9 @@ describe('withPricingExperiment', () => {
       hidden: true,
     })
 
+    expect(runInlineScriptOnHtml(rawHtml, 'https://pr-1-capgo-website.example.workers.dev/pricing/?pricing_exp=modular_pricing').hidden).toBe(true)
+    expect(runInlineScriptOnHtml(rawHtml, 'https://localhost.example.com/pricing/?pricing_exp=modular_pricing').hidden).toBe(true)
+
     // 4. Local Astro preview host (no Worker) allows ?pricing_exp=modular_pricing fallback
     expect(runInlineScriptOnHtml(rawHtml, 'http://localhost:4321/pricing/?pricing_exp=modular_pricing')).toEqual({
       rootVariant: 'modular_pricing',

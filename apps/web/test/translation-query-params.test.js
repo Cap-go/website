@@ -9,6 +9,10 @@ test('ignores attribution and signup tracking query keys', () => {
   expect(shouldIgnoreTranslationQueryParam('ref')).toBe(true)
 })
 
+test('ignores the modular pricing selection, which would otherwise create one translation per stack', () => {
+  for (const key of ['pricing_exp', 'scale', 'addons', 'interval']) expect(shouldIgnoreTranslationQueryParam(key)).toBe(true)
+})
+
 test('ignores utm params', () => {
   expect(shouldIgnoreTranslationQueryParam('utm_source')).toBe(true)
   expect(shouldIgnoreTranslationQueryParam('utm_campaign')).toBe(true)

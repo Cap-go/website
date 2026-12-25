@@ -1,10 +1,14 @@
-/** Query keys ignored when building translation cache keys (tracking must not bust locale cache). */
+/**
+ * Query keys ignored when building translation cache keys (tracking must not bust locale cache).
+ * `pricing_exp`, `scale`, `addons` and `interval` carry the modular pricing selection, which only client scripts read.
+ */
 export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   '_branch_match_id',
   '_branch_referrer',
   '_gl',
   '_hsenc',
   '_hsmi',
+  'addons',
   'fbclid',
   'first_touch_path',
   'first_touch_type',
@@ -12,12 +16,14 @@ export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   'gbraid',
   'gclid',
   'igshid',
+  'interval',
   'mc_cid',
   'mc_eid',
   'msclkid',
   'pricing_exp',
   'ref',
   'ref_src',
+  'scale',
   'session',
   'session_id',
   'sessionid',

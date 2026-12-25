@@ -493,3 +493,43 @@ test('localized directory waits for the web deployment and survives a web rollba
     expect(response.headers.get('Cache-Control')).toContain('no-store')
   }
 })
+
+test('localized pricing gets its experiment variant after the shared translation cache', async () => {
+  const originalCaches = globalThis.caches
+  const cachedUrls: string[] = []
+  const puts: string[] = []
+  const html =
+    '<html lang="fr"><head><link rel="canonical" href="https://capgo.app/fr/pricing/" /></head><body><div data-pricing-exp-root data-pricing-exp="control"><div data-pricing-exp-only="modular_pricing" hidden>Modules</div></div></body></html>'
+  Object.assign(globalThis, {
+    caches: {
+      default: {
+        match: async (request: Request) => {
+          if (!request.url.includes('__capgo_translation_cache')) return undefined
+          cachedUrls.push(request.url)
+          return new Response(html, { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': String(Date.now()) } })
+        },
+        put: async (_request: Request, response: Response) => void puts.push(await response.text()),
+      },
+    },
+  })
+  try {
+    const env = { TRANSLATION_STORE: { get: async () => null, head: async () => null, put: async () => null } } as unknown as Parameters<typeof worker.fetch>[1]
+    const visit = (query: string, extra = {}) => worker.fetch(new Request(`https://capgo.app/fr/pricing/${query}`), { ...env, ...extra })
+
+    const treatment = await visit('?pricing_exp=modular_pricing')
+    expect(treatment.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(treatment.headers.get('X-Capgo-Pricing-Exp')).toBe('modular_pricing')
+    expect(await treatment.text()).not.toContain('data-pricing-exp-only="modular_pricing" hidden')
+
+    const disabled = await (await visit('?pricing_exp=modular_pricing', { PRICING_EXP_DISABLED: '1' })).text()
+    expect(disabled).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
+    expect(disabled).toContain('data-pricing-exp-only="modular_pricing" hidden')
+
+    // Every variant shares one cached translation, and nothing personalized is written back to it.
+    expect(new Set(cachedUrls).size).toBe(1)
+    expect(cachedUrls[0]).not.toContain('pricing_exp')
+    expect(puts.join('')).not.toContain('capgo-pricing-exp-')
+  } finally {
+    Object.assign(globalThis, { caches: originalCaches })
+  }
+})
