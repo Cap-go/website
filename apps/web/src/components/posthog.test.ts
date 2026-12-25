@@ -300,6 +300,8 @@ test('does not emit pricing-decoupled-web-exp exposure and clears stale super-pr
     ['capgo_pricing_exp_variant', 'modular_pricing'],
     ['capgo_pricing_exp_exposed:modular_pricing', '1'],
     ['capgo_modular_pricing_selection', '{"pricing_exp":"modular_pricing","scale":"growth","addons":["managed_byoc"]}'],
+    ['capgo_modular_pricing_locale_switch', '{"targetPath":"/fr/register","createdAt":1700000000000}'],
+    ['capgo_modular_pricing_register_path', '/fr/register'],
   ])
   const documentStub = { cookie: 'capgo_modular_pricing_selection=%7B%22scale%22%3A%22growth%22%7D' }
   const { ph, properties, events } = createMockPostHogClient({
@@ -317,6 +319,8 @@ test('does not emit pricing-decoupled-web-exp exposure and clears stale super-pr
   expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
   expect(storage.has('capgo_pricing_exp_exposed:modular_pricing')).toBe(false)
   expect(storage.has('capgo_modular_pricing_selection')).toBe(false)
+  expect(storage.has('capgo_modular_pricing_locale_switch')).toBe(false)
+  expect(storage.has('capgo_modular_pricing_register_path')).toBe(false)
   expect(documentStub.cookie).toBe('capgo_modular_pricing_selection=; path=/; max-age=0; samesite=lax; domain=.capgo.app; secure')
 })
 

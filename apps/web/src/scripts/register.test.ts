@@ -655,6 +655,7 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
       submit?: boolean
       referrer?: string
       pathname?: string
+      navigationType?: 'navigate' | 'reload' | 'back_forward' | 'prerender'
       disabled?: boolean
       cookie?: string
       interruptRedirect?: boolean
@@ -684,6 +685,9 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
     const windowStub = {
       location: { href: '', origin: 'https://capgo.app', hostname: 'capgo.app', pathname: options?.pathname ?? '/register/', protocol: 'https:', search },
       sessionStorage: sessionStorageStub,
+      performance: options?.navigationType
+        ? { getEntriesByType: (type: string) => (type === 'navigation' ? [{ type: options.navigationType }] : []) }
+        : { getEntriesByType: (type: string) => (type === 'navigation' ? [{ type: 'navigate' }] : []) },
       posthog: { capture: (event: string, properties?: Record<string, unknown>) => captures.push({ event, properties }) },
       datafast: (...args: unknown[]) => datafastEvents.push(args),
     }
@@ -824,14 +828,20 @@ test('an abandoned modular selection does not reach a later signup that starts e
 })
 
 test('a reload while the signup waits to redirect keeps the selection on the sign-in link', async () => {
-  const runRegisterPage = createModularRegisterHarness()
-  const referrer = 'https://capgo.app/register/'
-  await runRegisterPage(MODULAR_SEARCH, { submit: false })
-  const interrupted = await runRegisterPage('', { referrer, interruptRedirect: true })
-  expect(interrupted.captures.at(-1)?.event).toBe('user_signed_up')
-  expect(interrupted.redirectHref).toBe('')
-  const reloaded = await runRegisterPage('', { submit: false, referrer })
-  expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe('/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly')
+  for (const [referrer, navigationType] of [
+    ['https://capgo.app/register/', 'reload'],
+    ['https://capgo.app/', 'reload'],
+  ] as const) {
+    const runRegisterPage = createModularRegisterHarness()
+    await runRegisterPage(MODULAR_SEARCH, { submit: false, referrer: 'https://capgo.app/' })
+    const interrupted = await runRegisterPage('', { referrer, navigationType, interruptRedirect: true })
+    expect(interrupted.captures.at(-1)?.event).toBe('user_signed_up')
+    expect(interrupted.redirectHref).toBe('')
+    const reloaded = await runRegisterPage('', { submit: false, referrer, navigationType })
+    expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe(
+      '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly',
+    )
+  }
 })
 
 test('an unrelated register visit also drops the selection for the pages after it', async () => {
@@ -887,4 +897,58 @@ test('switching registration language preserves modular pricing selection under 
   page.clickLink('/fr/register/', { metaKey: true })
   page.clickLink('/fr/register/', { target: '_blank' })
   expectPlainSignup(await freshRun('', { pathname: '/fr/register/', referrer: 'https://capgo.app/' }))
+})
+
+test('reloading or returning via history to a localized registration page preserves selection under strict-origin', async () => {
+  const runRegisterPage = createModularRegisterHarness()
+  const search = '?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit&interval=monthly'
+  const expectedTo = '/app?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit&interval=monthly'
+
+  // Arrive on /register/ with builder params, then switch language to /fr/register/.
+  const englishPage = await runRegisterPage(search, { submit: false, pathname: '/register/', referrer: 'https://capgo.app/' })
+  englishPage.clickLink('/fr/register/')
+
+  // First load of /fr/register/ under strict-origin (origin-only referrer) consumes one-shot handoff.
+  const frenchInitial = await runRegisterPage('', { submit: false, pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'navigate' })
+  expect(new URL(frenchInitial.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+
+  // Reload /fr/register/ twice with origin-only referrer -> selection stays intact on sign-in link.
+  const frenchReload1 = await runRegisterPage('', { submit: false, pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'reload' })
+  expect(new URL(frenchReload1.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+
+  // Back/forward return to /fr/register/ with origin-only referrer also preserves selection through signup.
+  const frenchSubmitted = await runRegisterPage('', { pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'back_forward' })
+  expect(new URL(frenchSubmitted.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(frenchSubmitted.captures.find(({ event }) => event === 'user_signed_up')?.properties).toEqual({
+    signup_confirmation: 'client',
+    email: 'modular@example.com',
+    signup_source: 'pricing',
+    pricing_exp: 'modular_pricing',
+    pricing_scale: 'growth',
+    pricing_addons: 'sso_rbac_audit',
+    pricing_interval: 'monthly',
+  })
+  expect(frenchSubmitted.datafastEvents).toEqual([
+    [
+      'signup',
+      {
+        email: 'modular@example.com',
+        pricing_exp: 'modular_pricing',
+        pricing_scale: 'growth',
+        pricing_addons: 'sso_rbac_audit',
+        pricing_interval: 'monthly',
+      },
+    ],
+  ])
+
+  // Reloading after signup completed must NOT resurrect the cleared selection.
+  expectPlainSignup(await runRegisterPage('', { pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'reload' }))
+
+  // An unrelated navigate arrival on /fr/register/ clears selection so even a subsequent reload stays plain.
+  const unrelatedRun = createModularRegisterHarness()
+  const start = await unrelatedRun(search, { submit: false, pathname: '/register/', referrer: 'https://capgo.app/' })
+  start.clickLink('/fr/register/')
+  await unrelatedRun('', { submit: false, pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'navigate' })
+  await unrelatedRun('', { submit: false, pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'navigate' })
+  expectPlainSignup(await unrelatedRun('', { pathname: '/fr/register/', referrer: 'https://capgo.app/', navigationType: 'reload' }))
 })

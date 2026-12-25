@@ -6,6 +6,7 @@ export const PRICING_EXP_STATUS_META_NAME = 'capgo-pricing-exp-status' as const
 export const PRICING_EXP_QUERY_PARAM = 'pricing_exp' as const
 export const MODULAR_SELECTION_STORAGE_KEY = 'capgo_modular_pricing_selection' as const
 export const MODULAR_LOCALE_SWITCH_STORAGE_KEY = 'capgo_modular_pricing_locale_switch' as const
+export const MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY = 'capgo_modular_pricing_register_path' as const
 export const MODULAR_LOCALE_SWITCH_TTL_MS = 60 * 1000
 export const MODULAR_SELECTION_COOKIE_NAME = 'capgo_modular_pricing_selection' as const
 /** Long enough for a sign-in detour through the console, short enough not to reach an unrelated signup. */
@@ -415,6 +416,12 @@ export interface ModularSelectionStorageLike {
   removeItem?(key: string): void
 }
 
+export type ModularNavigationType = 'navigate' | 'reload' | 'back_forward' | 'prerender'
+
+export interface ModularPerformanceLike {
+  getEntriesByType?(type: string): ReadonlyArray<object>
+}
+
 export interface ModularSelectionStorageEnv {
   readonly sessionStorage?: ModularSelectionStorageLike | null
   readonly document?: {
@@ -423,6 +430,8 @@ export interface ModularSelectionStorageEnv {
     querySelector?(selector: string): { getAttribute?(name: string): string | null } | null
   } | null
   readonly location?: { hostname?: string; origin?: string; pathname?: string; protocol?: string; search?: string } | null
+  readonly performance?: ModularPerformanceLike | null
+  readonly navigationType?: ModularNavigationType | null
   readonly now?: () => number
 }
 
@@ -506,6 +515,7 @@ type BrowserStorageGlobals = {
   sessionStorage?: ModularSelectionStorageLike | null
   document?: ModularSelectionStorageEnv['document']
   location?: { hostname?: string; origin?: string; pathname?: string; protocol?: string; search?: string } | null
+  performance?: ModularPerformanceLike | null
 }
 
 function resolveBrowserStorageEnv(env?: ModularSelectionStorageEnv): ModularSelectionStorageEnv {
@@ -521,6 +531,7 @@ function resolveBrowserStorageEnv(env?: ModularSelectionStorageEnv): ModularSele
     sessionStorage: storage,
     document: g.document ?? null,
     location: g.location ?? null,
+    performance: g.performance ?? null,
   }
 }
 
@@ -643,6 +654,50 @@ function dropLocaleSwitchHandoff(storage: ModularSelectionStorageLike | null | u
   }
 }
 
+function dropActiveRegisterPath(storage: ModularSelectionStorageLike | null | undefined): void {
+  try {
+    if (typeof storage?.removeItem === 'function') storage.removeItem(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)
+    else storage?.setItem(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY, '')
+  } catch {
+    // Storage may be unavailable in private browsing or restricted contexts.
+  }
+}
+
+function readActiveRegisterPath(storage: ModularSelectionStorageLike | null | undefined): string | null {
+  try {
+    return normalizeRegisterPathname(storage?.getItem(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY))
+  } catch {
+    return null
+  }
+}
+
+function writeActiveRegisterPath(pathname: string | null | undefined, storage: ModularSelectionStorageLike | null | undefined): void {
+  const normalized = normalizeRegisterPathname(pathname)
+  if (!normalized) {
+    dropActiveRegisterPath(storage)
+    return
+  }
+  try {
+    storage?.setItem(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY, normalized)
+  } catch {
+    dropActiveRegisterPath(storage)
+  }
+}
+
+function isModularNavigationType(value: unknown): value is ModularNavigationType {
+  return value === 'navigate' || value === 'reload' || value === 'back_forward' || value === 'prerender'
+}
+
+export function getCurrentNavigationType(win?: { readonly performance?: ModularPerformanceLike | null } | null): ModularNavigationType | null {
+  try {
+    const perf = win !== undefined ? win?.performance : (globalThis as unknown as BrowserStorageGlobals).performance
+    const entry = perf?.getEntriesByType?.('navigation')?.[0] as { type?: unknown } | undefined
+    return isModularNavigationType(entry?.type) ? entry.type : null
+  } catch {
+    return null
+  }
+}
+
 export function resolveModularLocaleSwitchTargetPath(href: string | null | undefined, origin = 'https://capgo.app'): string | null {
   const trimmed = href?.trim()
   if (!trimmed) return null
@@ -710,12 +765,23 @@ export function consumeModularPricingLocaleSwitch(currentPathname: string | null
 
 /**
  * Stored selection for a /register/ page opened without builder params. It is only restored when the visit continues
- * the builder flow: via the one-shot locale-switch handoff, from another /register/ page (when referrer includes path),
- * or back from the console sign-in or OAuth screens. This tab's own copy wins over the cookie, which other tabs share.
- * Any other arrival (homepage, blog, plan CTA, direct) is a new visit.
+ * the builder flow: via the one-shot locale-switch handoff, on a same-path reload or back/forward return to the active
+ * registration page, from another /register/ page (when referrer includes path), or back from the console sign-in or
+ * OAuth screens. This tab's own copy wins over the cookie, which other tabs share. Any other arrival (homepage, blog,
+ * plan CTA, direct) is a new visit.
  */
-function readContinuedModularPricingSelection(env: ModularSelectionStorageEnv, fromLocaleSwitch: boolean): ModularPricingSelection | null {
+function readContinuedModularPricingSelection(
+  env: ModularSelectionStorageEnv,
+  fromLocaleSwitch: boolean,
+  navigationType: ModularNavigationType | null,
+): ModularPricingSelection | null {
   if (fromLocaleSwitch) return readStoredModularPricingSelection(env)
+  const currentPath = normalizeRegisterPathname(env.location?.pathname)
+  const isSamePathReloadOrHistory =
+    (navigationType === 'reload' || navigationType === 'back_forward') &&
+    currentPath !== null &&
+    readActiveRegisterPath(env.sessionStorage) === currentPath
+  if (isSamePathReloadOrHistory) return readStoredModularPricingSelection(env)
   try {
     const referrer = new URL(env.document?.referrer ?? '')
     const fromRegister = referrer.hostname === env.location?.hostname && isTranslationRegisterPath(referrer.pathname)
@@ -735,21 +801,29 @@ export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): 
   const resolved = resolveBrowserStorageEnv(env)
   dropSessionSelection(resolved.sessionStorage)
   dropLocaleSwitchHandoff(resolved.sessionStorage)
+  dropActiveRegisterPath(resolved.sessionStorage)
   writeSelectionCookie(resolved, '', 0)
 }
 
 export function captureModularPricingSelectionFromSearch(
   search?: string | URLSearchParams | null,
   env?: ModularSelectionStorageEnv,
+  navigationType?: ModularNavigationType | null,
 ): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
   const effectiveSearch = search !== undefined ? search : resolved.location?.search
   const fromLocaleSwitch = consumeModularPricingLocaleSwitch(resolved.location?.pathname, resolved)
+  const effectiveNavigationType = navigationType ?? resolved.navigationType ?? getCurrentNavigationType(resolved)
   const selection = isPricingExpDisabledOnPage(resolved)
     ? null
-    : (parseModularPricingSelection(effectiveSearch) ?? readContinuedModularPricingSelection(resolved, fromLocaleSwitch))
-  if (selection) persistModularPricingSelection(selection, resolved)
-  else if (readStoredModularPricingSelection(resolved)) clearModularPricingSelection(resolved)
+    : (parseModularPricingSelection(effectiveSearch) ?? readContinuedModularPricingSelection(resolved, fromLocaleSwitch, effectiveNavigationType))
+  if (selection) {
+    persistModularPricingSelection(selection, resolved)
+    writeActiveRegisterPath(resolved.location?.pathname, resolved.sessionStorage)
+  } else {
+    dropActiveRegisterPath(resolved.sessionStorage)
+    if (readStoredModularPricingSelection(resolved)) clearModularPricingSelection(resolved)
+  }
   return selection
 }
 

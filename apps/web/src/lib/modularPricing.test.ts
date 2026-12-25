@@ -14,11 +14,13 @@ import {
   decorateConsoleLoginUrl,
   deserializeModularPricingSelection,
   ENTERPRISE_ALL_IN_BUNDLE,
+  getCurrentNavigationType,
   hasDemoRecommendedAddon,
   isModularAddonId,
   isNonBuilderRegisterHref,
   isUsageScaleId,
   markModularPricingLocaleSwitch,
+  MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY,
   MODULAR_ADDONS,
   MODULAR_LOCALE_SWITCH_STORAGE_KEY,
   MODULAR_LOCALE_SWITCH_TTL_MS,
@@ -912,4 +914,124 @@ test('restores locale-switch selection under Referrer-Policy: strict-origin via 
   expect(resolveModularLocaleSwitchTargetPath('/pricing/', 'https://capgo.app')).toBeNull()
   expect(resolveModularLocaleSwitchTargetPath('https://evil.example/fr/register/', 'https://capgo.app')).toBeNull()
   expect(resolveModularLocaleSwitchTargetPath('/FR/Register', 'https://capgo.app')).toBe('/fr/register')
+})
+
+test('preserves restored modular selection across same-path reloads and back/forward under Referrer-Policy: strict-origin', () => {
+  const store = new Map<string, string>()
+  let currentTime = 1_700_000_000_000
+  let cookieJar = ''
+  let cookieWrites = 0
+  let navType: string = 'navigate'
+  const doc = {
+    referrer: 'https://capgo.app/',
+    get cookie() {
+      return cookieJar
+    },
+    set cookie(value: string) {
+      cookieWrites++
+      cookieJar = value.split(';')[0]
+    },
+  }
+  const location = { hostname: 'capgo.app', origin: 'https://capgo.app', pathname: '/register/', protocol: 'https:', search: '' }
+  const performance = {
+    getEntriesByType: (type: string) => (type === 'navigation' ? [{ type: navType }] : []),
+  }
+  const env = {
+    sessionStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+    document: doc,
+    location,
+    performance,
+    now: () => currentTime,
+  }
+
+  expect(getCurrentNavigationType({ performance })).toBe('navigate')
+  expect(
+    getCurrentNavigationType({
+      performance: {
+        getEntriesByType: () => {
+          throw new Error('restricted')
+        },
+      },
+    }),
+  ).toBeNull()
+  expect(getCurrentNavigationType({ performance: { getEntriesByType: () => [{ type: 'unknown' }] } })).toBeNull()
+
+  // 1. Capture from builder params on /register/, then switch locale to /fr/register/.
+  const captured = captureModularPricingSelectionFromSearch(
+    '?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit&interval=monthly',
+    env,
+  )
+  expect(captured).toEqual({
+    pricing_exp: 'modular_pricing',
+    scale: 'growth',
+    addons: ['sso_rbac_audit'],
+    interval: 'monthly',
+  })
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/register')
+
+  expect(markModularPricingLocaleSwitch('/fr/register/', env)).toBe(true)
+  location.pathname = '/fr/register/'
+  doc.referrer = 'https://capgo.app/'
+  navType = 'navigate'
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+  expect(store.has(MODULAR_LOCALE_SWITCH_STORAGE_KEY)).toBe(false)
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/fr/register')
+
+  // 2. Reload /fr/register/ twice with origin-only referrer ("https://capgo.app/") -> selection survives both reloads.
+  navType = 'reload'
+  expect(getCurrentNavigationType({ performance })).toBe('reload')
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/fr/register')
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+
+  // 3. Back/forward return to /fr/register/ with origin-only referrer -> selection survives (via performance AND explicit arg).
+  navType = 'back_forward'
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+  navType = 'navigate'
+  expect(captureModularPricingSelectionFromSearch('', env, 'back_forward')).toEqual(captured)
+
+  // 4. Subsequent locale switch /fr/register/ -> /de/register/ updates active path and survives reload on /de/register/.
+  expect(markModularPricingLocaleSwitch('/de/register/', env)).toBe(true)
+  location.pathname = '/de/register/'
+  navType = 'navigate'
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/de/register')
+  navType = 'reload'
+  expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+
+  // 5. Reloading a DIFFERENT register path (/fr/register/ while active path is /de/register) clears selection and returns null.
+  location.pathname = '/fr/register/'
+  navType = 'reload'
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+  expect(store.has(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe(false)
+
+  // 6. Unrelated 'navigate' arrival on the same path (/fr/register/) clears BOTH stored selection and active path;
+  //    a following reload must stay null.
+  location.pathname = '/fr/register/'
+  navType = 'navigate'
+  expect(captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=starter', env)?.scale).toBe('starter')
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/fr/register')
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+  expect(store.has(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe(false)
+  navType = 'reload'
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+
+  // 7. Expired selection (>30 min) on same-path reload clears activeRegisterPath without rewriting the cookie.
+  navType = 'navigate'
+  expect(captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=scale', env)?.scale).toBe('scale')
+  expect(store.get(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe('/fr/register')
+  cookieJar = ''
+  currentTime += MODULAR_SELECTION_TTL_MS
+  navType = 'reload'
+  const writesBeforeExpiry = cookieWrites
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_ACTIVE_REGISTER_PATH_STORAGE_KEY)).toBe(false)
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+  expect(cookieWrites).toBe(writesBeforeExpiry)
 })

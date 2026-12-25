@@ -31,6 +31,7 @@ function getModularStorageEnv(): ModularSelectionStorageEnv {
     sessionStorage: storage,
     document,
     location: window.location,
+    performance: window.performance ?? null,
   }
 }
 
