@@ -70,7 +70,9 @@ jobs:
             translation:
               - 'apps/translation-worker/**'
               - 'apps/shared/**'
+              - 'apps/web/src/lib/modularPricing.ts'
               - 'apps/web/src/services/locale.ts'
+              - 'apps/web/src/worker/pricing-experiment.ts'
               - '.oxlintrc.json'
               - 'package.json'
               - 'bun.lock'
