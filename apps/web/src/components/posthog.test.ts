@@ -39,7 +39,7 @@ function createMockPostHogClient(
   return { ph, properties, events }
 }
 
-function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Map<string, string>; documentStub?: { cookie: string } } = {}) {
+function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Map<string, string>; documentStub?: { cookie: string }; failSetItem?: boolean } = {}) {
   const metas = options.metas ?? {}
   const storage = options.storage
   const documentStub = options.documentStub ?? { cookie: '' }
@@ -54,7 +54,10 @@ function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Ma
       ? {
           sessionStorage: {
             getItem: (k: string) => storage.get(k) ?? null,
-            setItem: (k: string, v: string) => storage.set(k, v),
+            setItem: (k: string, v: string) => {
+              if (options.failSetItem) throw new Error('QuotaExceededError')
+              storage.set(k, v)
+            },
             removeItem: (k: string) => storage.delete(k),
           },
         }
@@ -322,4 +325,25 @@ test('does not emit pricing-decoupled-web-exp exposure for QA query overrides on
   replayStub(bootPosthogStub({ storage }), registerClient.ph, 'loaded-first')
   expect(registerClient.events).toEqual([{ event: '$pageview' }])
   expect(registerClient.properties).toEqual({})
+})
+
+test('removes stale stored pricing variant when sessionStorage.setItem throws on a new Worker assignment', () => {
+  const storage = new Map<string, string>([['capgo_pricing_exp_variant', 'control']])
+  const pricingClient = createMockPostHogClient()
+  replayStub(
+    bootPosthogStub({ metas: { 'capgo-pricing-exp-variant': 'modular_pricing' }, storage, failSetItem: true }),
+    pricingClient.ph,
+    'loaded-first',
+  )
+  expect(pricingClient.properties).toEqual({
+    '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+    pricing_exp_variant: 'modular_pricing',
+  })
+  expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+
+  // Downstream page without pricing meta must not restore the stale 'control' variant.
+  const downstreamClient = createMockPostHogClient()
+  replayStub(bootPosthogStub({ storage }), downstreamClient.ph, 'loaded-first')
+  expect(downstreamClient.properties).toEqual({})
+  expect(downstreamClient.events).toEqual([{ event: '$pageview' }])
 })

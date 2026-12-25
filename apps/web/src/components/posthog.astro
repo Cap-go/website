@@ -100,7 +100,9 @@
     if (isRecognizedVariant(pricingVariant)) {
       try {
         sessionStorage.setItem(VARIANT_STORAGE_KEY, pricingVariant)
-      } catch {}
+      } catch {
+        try { sessionStorage.removeItem(VARIANT_STORAGE_KEY) } catch {}
+      }
       client.register({
         '$feature/pricing-decoupled-web-exp': pricingVariant,
         pricing_exp_variant: pricingVariant,
