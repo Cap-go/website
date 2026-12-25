@@ -230,8 +230,46 @@ test('captures pricing-decoupled-web-exp exposure once per session and preserves
   expect(events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(1)
 })
 
+test('retains pricing-decoupled-web-exp attribution on /register/ when the pricing page SDK never executes, and clears it when disabled', () => {
+  const storage = new Map<string, string>()
+
+  // Visit /pricing/ and navigate away before array.js loads (stub is never replayed).
+  bootPosthogStub({ metas: { 'capgo-pricing-exp-variant': 'modular_pricing' }, storage })
+  expect(storage.get('capgo_pricing_exp_variant')).toBe('modular_pricing')
+  expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBeUndefined()
+
+  // Land on /register/ with a brand-new PostHog client and no pricing meta tags.
+  const registerClient = createMockPostHogClient()
+  const registerStub = bootPosthogStub({ storage })
+  registerStub.capture('user_signed_up', { signup_confirmation: 'client' })
+  replayStub(registerStub, registerClient.ph, 'loaded-first')
+
+  const expectedProps = {
+    '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+    pricing_exp_variant: 'modular_pricing',
+  }
+  expect(registerClient.properties).toEqual(expectedProps)
+  expect(registerClient.events).toEqual([
+    { event: '$pageview', ...expectedProps },
+    { event: 'user_signed_up', ...expectedProps, signup_confirmation: 'client' },
+  ])
+
+  // Explicit disabled status clears both the persisted variant and PostHog super-properties.
+  const disabledStub = bootPosthogStub({ metas: { 'capgo-pricing-exp-status': 'disabled' }, storage })
+  replayStub(disabledStub, registerClient.ph, 'loaded-first')
+  expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
+  expect(registerClient.properties).toEqual({})
+
+  // Subsequent downstream page with a fresh client stays clean.
+  const afterDisabledClient = createMockPostHogClient()
+  replayStub(bootPosthogStub({ storage }), afterDisabledClient.ph, 'loaded-first')
+  expect(afterDisabledClient.properties).toEqual({})
+  expect(afterDisabledClient.events).toEqual([{ event: '$pageview' }])
+})
+
 test('does not emit pricing-decoupled-web-exp exposure and clears stale super-properties and modular selection when status is disabled', () => {
   const storage = new Map<string, string>([
+    ['capgo_pricing_exp_variant', 'modular_pricing'],
     ['capgo_modular_pricing_selection', '{"pricing_exp":"modular_pricing","scale":"growth","addons":["managed_byoc"]}'],
   ])
   const documentStub = { cookie: 'capgo_modular_pricing_selection=%7B%22scale%22%3A%22growth%22%7D' }
@@ -247,6 +285,7 @@ test('does not emit pricing-decoupled-web-exp exposure and clears stale super-pr
   replayStub(stub, ph, 'loaded-first')
   expect(events).toEqual([{ event: '$pageview' }])
   expect(properties).toEqual({})
+  expect(storage.has('capgo_pricing_exp_variant')).toBe(false)
   expect(storage.has('capgo_modular_pricing_selection')).toBe(false)
   expect(documentStub.cookie).toBe('capgo_modular_pricing_selection=; path=/; max-age=0; samesite=lax; domain=.capgo.app; secure')
 })

@@ -19,6 +19,7 @@ import {
   MODULAR_ADDONS,
   MODULAR_SELECTION_COOKIE_NAME,
   MODULAR_SELECTION_STORAGE_KEY,
+  MODULAR_SELECTION_TTL_MS,
   MODULAR_USAGE_SCALES,
   parseModularPricingSelection,
   parsePricingExpOverride,
@@ -350,7 +351,7 @@ describe('modularPricing catalog & calculator', () => {
     })
   })
 
-  test('ModularAddonsBuilder script preserves server-translated French DOM text on initial render and interactions', () => {
+  function mountModularBuilder() {
     type FakeEl = {
       tag: string
       attrs: Record<string, string>
@@ -560,6 +561,60 @@ describe('modularPricing catalog & calculator', () => {
       },
     })
 
+    return {
+      billingMonthlyBtn,
+      billingYearlyBtn,
+      scaleBtns,
+      addonBtns,
+      countZero,
+      countOne,
+      countMany,
+      countNum,
+      notePayg,
+      noteYearly,
+      noteMonthly,
+      scaleLabel,
+      addonsEmpty,
+      addonsList,
+      bundleBanner,
+      bundleSavingsAmt,
+      bundlePrice,
+      bundleAlaCarte,
+      bundleSecName,
+      bundleEntName,
+      bundleBonusMany,
+      bundleBonusCount,
+      primaryCta,
+      posthogEvents,
+      datafastEvents,
+    }
+  }
+
+  test('ModularAddonsBuilder script preserves server-translated French DOM text on initial render and interactions', () => {
+    const {
+      billingMonthlyBtn,
+      scaleBtns,
+      addonBtns,
+      countZero,
+      countOne,
+      countMany,
+      countNum,
+      notePayg,
+      noteYearly,
+      noteMonthly,
+      scaleLabel,
+      addonsEmpty,
+      addonsList,
+      bundleBanner,
+      bundleSecName,
+      bundleEntName,
+      bundleBonusMany,
+      bundleBonusCount,
+      primaryCta,
+      posthogEvents,
+      datafastEvents,
+    } = mountModularBuilder()
+
     // Initial render preserves French scale label, French empty state, and localized register path
     expect(scaleLabel.textContent).toBe('Démarrage 2K (2K MAU)')
     expect(countZero.hidden).toBe(false)
@@ -612,6 +667,71 @@ describe('modularPricing catalog & calculator', () => {
     expect(datafastEvents[0][1]).toMatchObject({ addon_id: 'custom_domain', selected: 'true', selected_addons: 'custom_domain' })
     expect(posthogEvents[0][1]).toMatchObject({ addon_id: 'custom_domain', selected: true, selected_addon_count: 1 })
   })
+
+  test('bundle banner compares covered a-la-carte price ($198, not $347) beside $149 when standalone Managed BYOC is also selected', () => {
+    const { billingMonthlyBtn, billingYearlyBtn, addonBtns, bundleBanner, bundlePrice, bundleAlaCarte, bundleSavingsAmt, bundleSecName } =
+      mountModularBuilder()
+
+    billingMonthlyBtn.click()
+    addonBtns.get('sso_rbac_audit')!.click()
+    addonBtns.get('compliance_legal')!.click()
+    addonBtns.get('managed_byoc')!.click()
+
+    expect(bundleBanner.hidden).toBe(false)
+    expect(bundleSecName.hidden).toBe(false)
+    expect(bundlePrice.textContent).toBe('$149')
+    expect(bundleAlaCarte.textContent).toBe('$198')
+    expect(bundleSavingsAmt.textContent).toBe('$49')
+
+    // Yearly billing keeps covered a-la-carte ($165) - bundle ($124) = savings ($41) consistent.
+    billingYearlyBtn.click()
+    expect(bundlePrice.textContent).toBe('$124')
+    expect(bundleAlaCarte.textContent).toBe('$165')
+    expect(bundleSavingsAmt.textContent).toBe('$41')
+  })
+})
+
+test('expired sessionStorage modular selection is rejected and cleared after 30 minutes instead of writing a fresh cookie', () => {
+  const store = new Map<string, string>()
+  let currentTime = 1_700_000_000_000
+  let cookieWrites = 0
+  let cookieJar = ''
+  const env = {
+    sessionStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+    document: {
+      referrer: 'https://capgo.app/register/',
+      get cookie() {
+        return cookieJar
+      },
+      set cookie(value: string) {
+        cookieWrites++
+        cookieJar = value
+      },
+    },
+    location: { hostname: 'capgo.app', protocol: 'https:', search: '' },
+    now: () => currentTime,
+  }
+
+  const captured = captureModularPricingSelectionFromSearch('?pricing_exp=modular_pricing&scale=growth&addons=custom_domain&interval=yearly', env)
+  expect(captured?.scale).toBe('growth')
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(true)
+
+  // Still valid just before the 30-minute cutoff (even if the cookie is cleared).
+  currentTime += MODULAR_SELECTION_TTL_MS - 1
+  cookieJar = ''
+  expect(readStoredModularPricingSelection(env)).toEqual(captured)
+
+  // Once 30 minutes have elapsed and the cookie has expired, a locale switch on /register/ must NOT restore or rewrite a cookie.
+  currentTime += 1
+  const writesBefore = cookieWrites
+  expect(captureModularPricingSelectionFromSearch('', env)).toBeNull()
+  expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+  expect(cookieWrites).toBe(writesBefore)
+  expect(cookieJar).toBe('')
 })
 
 test('a plain plan CTA from the pricing page clears an older stored stack', () => {

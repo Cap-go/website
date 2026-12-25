@@ -8,6 +8,7 @@ export const MODULAR_SELECTION_STORAGE_KEY = 'capgo_modular_pricing_selection' a
 export const MODULAR_SELECTION_COOKIE_NAME = 'capgo_modular_pricing_selection' as const
 /** Long enough for a sign-in detour through the console, short enough not to reach an unrelated signup. */
 export const MODULAR_SELECTION_MAX_AGE_SECONDS = 30 * 60
+export const MODULAR_SELECTION_TTL_MS = MODULAR_SELECTION_MAX_AGE_SECONDS * 1000
 
 export const PRICING_EXP_VARIANTS = ['control', 'modular_pricing'] as const
 export type PricingExpVariant = (typeof PRICING_EXP_VARIANTS)[number]
@@ -420,6 +421,7 @@ export interface ModularSelectionStorageEnv {
     querySelector?(selector: string): { getAttribute?(name: string): string | null } | null
   } | null
   readonly location?: { hostname?: string; protocol?: string; search?: string } | null
+  readonly now?: () => number
 }
 
 function parseAddonListInput(value: unknown): ModularAddonId[] {
@@ -534,6 +536,11 @@ function writeSelectionCookie(env: ModularSelectionStorageEnv, value: string, ma
 
 /** Set in the cookie when an older session value could be neither replaced nor removed, so readers skip it. */
 const SESSION_STALE_KEY = 'session_stale'
+const SESSION_EXPIRES_AT_KEY = 'expiresAt'
+
+function resolveNow(env: ModularSelectionStorageEnv): number {
+  return typeof env.now === 'function' ? env.now() : Date.now()
+}
 
 /** Removes the session copy and reports whether it is really gone. */
 function dropSessionSelection(storage: ModularSelectionStorageLike | null | undefined): boolean {
@@ -560,9 +567,10 @@ export function persistModularPricingSelection(selection: ModularPricingSelectio
   if (!sanitized) return
   const json = JSON.stringify(sanitized)
   const resolved = resolveBrowserStorageEnv(env)
+  const sessionJson = JSON.stringify({ ...sanitized, [SESSION_EXPIRES_AT_KEY]: resolveNow(resolved) + MODULAR_SELECTION_TTL_MS })
   let cookieValue = json
   try {
-    resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, json)
+    resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, sessionJson)
   } catch {
     // Quota or restricted storage: an older selection must not outlive this one, so the cookie takes over.
     if (!dropSessionSelection(resolved.sessionStorage)) cookieValue = JSON.stringify({ ...sanitized, [SESSION_STALE_KEY]: true })
@@ -593,15 +601,27 @@ function readCookieModularPricingSelection(env: ModularSelectionStorageEnv): Mod
   }
 }
 
+function readSessionModularPricingSelection(env: ModularSelectionStorageEnv): ModularPricingSelection | null {
+  try {
+    const raw = env.sessionStorage?.getItem(MODULAR_SELECTION_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const expiresAt = parsed?.[SESSION_EXPIRES_AT_KEY]
+    if (typeof expiresAt !== 'number' || !Number.isFinite(expiresAt) || expiresAt <= resolveNow(env)) {
+      dropSessionSelection(env.sessionStorage)
+      return null
+    }
+    return sanitizeModularPricingSelection(parsed)
+  } catch {
+    return null
+  }
+}
+
 export function readStoredModularPricingSelection(env?: ModularSelectionStorageEnv): ModularPricingSelection | null {
   const resolved = resolveBrowserStorageEnv(env)
   if (isSessionSelectionStale(resolved)) return readCookieModularPricingSelection(resolved)
-  try {
-    const fromSession = deserializeModularPricingSelection(resolved.sessionStorage?.getItem(MODULAR_SELECTION_STORAGE_KEY))
-    if (fromSession) return fromSession
-  } catch {
-    // Ignore storage read failures and fall back to cookie.
-  }
+  const fromSession = readSessionModularPricingSelection(resolved)
+  if (fromSession) return fromSession
   return readCookieModularPricingSelection(resolved)
 }
 

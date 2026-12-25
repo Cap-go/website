@@ -567,22 +567,26 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         scalePriceEl.textContent = `$${scaleDisplayMonthlyPrice(breakdown.scale, billing)}`
       }
 
+      const activeBundle = breakdown.activeBundle
+      const shownBundlePrice = activeBundle ? addonDisplayMonthlyPrice(activeBundle.monthlyPrice, billing) : 0
+      const coveredAlaCarteMonthly = activeBundle
+        ? breakdown.selectedAddons
+            .filter((addon) => activeBundle.includedAddonIds.includes(addon.id))
+            .reduce((sum, addon) => sum + addon.monthlyPrice, 0)
+        : 0
+      const shownCoveredAlaCarte = activeBundle ? addonDisplayMonthlyPrice(coveredAlaCarteMonthly, billing) : 0
+
       // Bundle savings banner (toggle server-rendered variants and update numeric spans only)
       if (bundleBannerEl) {
-        if (breakdown.activeBundle && breakdown.bundleSavingsMonthlyUsd > 0) {
-          const shownBundlePrice = addonDisplayMonthlyPrice(breakdown.activeBundle.monthlyPrice, billing)
-          const shownSavings =
-            billing === 'yearly'
-              ? Math.round((breakdown.bundleSavingsMonthlyUsd * 10) / 12)
-              : breakdown.bundleSavingsMonthlyUsd
-          const shownAlaCarte = addonDisplayMonthlyPrice(breakdown.addonsAlaCarteMonthlyUsd, billing)
+        if (activeBundle && breakdown.bundleSavingsMonthlyUsd > 0) {
+          const shownSavings = addonDisplayMonthlyPrice(breakdown.bundleSavingsMonthlyUsd, billing)
           const bonusCount = breakdown.bonusIncludedAddons.length
           bundleBannerEl.hidden = false
           if (bundleSavingsAmountEl) bundleSavingsAmountEl.textContent = `$${shownSavings}`
           if (bundlePriceEl) bundlePriceEl.textContent = `$${shownBundlePrice}`
-          if (bundleAlaCarteEl) bundleAlaCarteEl.textContent = `$${shownAlaCarte}`
+          if (bundleAlaCarteEl) bundleAlaCarteEl.textContent = `$${shownCoveredAlaCarte}`
           for (const el of bundleNameEls) {
-            el.hidden = el.dataset.bundleName !== breakdown.activeBundle.id
+            el.hidden = el.dataset.bundleName !== activeBundle.id
           }
           let activeNote = 'covers-bundle-all'
           if (bonusCount === 1) activeNote = 'bonus-one'
@@ -592,7 +596,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
             el.hidden = el.dataset.bundleNote !== activeNote
           }
           if (bundleBonusCountEl && bonusCount > 1) bundleBonusCountEl.textContent = String(bonusCount)
-          if (bundleIncludedCountEl) bundleIncludedCountEl.textContent = String(breakdown.activeBundle.includedAddonIds.length)
+          if (bundleIncludedCountEl) bundleIncludedCountEl.textContent = String(activeBundle.includedAddonIds.length)
         } else {
           bundleBannerEl.hidden = true
         }
@@ -604,13 +608,8 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
       }
       if (addonsListEl) {
         addonsListEl.replaceChildren()
-        if (breakdown.activeBundle) {
-          const shownBundlePrice = addonDisplayMonthlyPrice(breakdown.activeBundle.monthlyPrice, billing)
-          const coveredAlaCarteMonthly = breakdown.selectedAddons
-            .filter((addon) => breakdown.activeBundle!.includedAddonIds.includes(addon.id))
-            .reduce((sum, addon) => sum + addon.monthlyPrice, 0)
-          const shownCoveredAlaCarte = addonDisplayMonthlyPrice(coveredAlaCarteMonthly, billing)
-          const bundleLabel = bundleNamesById.get(breakdown.activeBundle.id) || breakdown.activeBundle.name
+        if (activeBundle) {
+          const bundleLabel = bundleNamesById.get(activeBundle.id) || activeBundle.name
           addonsListEl.appendChild(
             createSummaryRow(bundleLabel, `+$${shownBundlePrice}${perMonthUnit}`, `+$${shownCoveredAlaCarte}${perMonthUnit}`),
           )

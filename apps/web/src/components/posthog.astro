@@ -71,12 +71,15 @@
     return null
   }
   const syncPricingExperimentProps = function (client) {
+    const VARIANT_STORAGE_KEY = 'capgo_pricing_exp_variant'
+    const isRecognizedVariant = (value) => value === 'control' || value === 'modular_pricing'
     const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
     const pricingStatus = readMeta('capgo-pricing-exp-status')
     if (pricingStatus === 'disabled') {
       client.unregister('$feature/pricing-decoupled-web-exp')
       client.unregister('pricing_exp_variant')
       try {
+        sessionStorage.removeItem(VARIANT_STORAGE_KEY)
         sessionStorage.removeItem('capgo_modular_pricing_selection')
       } catch {}
       try {
@@ -92,12 +95,27 @@
       return null
     }
     const pricingVariant = readMeta('capgo-pricing-exp-variant')
-    if (pricingVariant === 'control' || pricingVariant === 'modular_pricing') {
+    if (isRecognizedVariant(pricingVariant)) {
+      try {
+        sessionStorage.setItem(VARIANT_STORAGE_KEY, pricingVariant)
+      } catch {}
       client.register({
         '$feature/pricing-decoupled-web-exp': pricingVariant,
         pricing_exp_variant: pricingVariant,
       })
       return pricingVariant
+    }
+    if (!pricingVariant) {
+      let storedVariant = null
+      try {
+        storedVariant = sessionStorage.getItem(VARIANT_STORAGE_KEY)
+      } catch {}
+      if (isRecognizedVariant(storedVariant)) {
+        client.register({
+          '$feature/pricing-decoupled-web-exp': storedVariant,
+          pricing_exp_variant: storedVariant,
+        })
+      }
     }
     return null
   }
