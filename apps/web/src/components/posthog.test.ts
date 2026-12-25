@@ -202,11 +202,11 @@ test('captures pricing-decoupled-web-exp exposure once per session and preserves
   expect(markerAtExposureCapture).toBeUndefined()
   expect(storage.get('capgo_pricing_exp_exposed:modular_pricing')).toBe('1')
 
-  // Visit 1b: reload /pricing/ with the same sessionStorage — must NOT emit a duplicate $feature_flag_called
+  // Visit 1b: reload /pricing/ with the same sessionStorage, must NOT emit a duplicate $feature_flag_called
   const stub1b = bootPosthogStub({ metas: { 'capgo-pricing-exp-variant': 'modular_pricing' }, storage })
   replayStub(stub1b, ph, 'loaded-first')
 
-  // Visit 2: /register/ (no pricing meta tag) — must keep $feature/pricing-decoupled-web-exp for signup attribution
+  // Visit 2: /register/ (no pricing meta tag), must keep $feature/pricing-decoupled-web-exp for signup attribution
   const stub2 = bootPosthogStub({ storage })
   stub2.capture('user_signed_up', { signup_confirmation: 'client' })
   replayStub(stub2, ph, 'loaded-first')

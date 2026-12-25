@@ -707,11 +707,11 @@ test('preserves sanitized modular pricing selection through reloads and OAuth li
   })
   expect(new URL(arrived.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
 
-  // Visit 2: locale switch from /register/ without query params before signup — restores from sessionStorage
+  // Visit 2: locale switch from /register/ without query params before signup, restores from sessionStorage
   const reloaded = await runRegisterPage('', { submit: false, referrer: 'https://capgo.app/register/' })
   expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
 
-  // Visit 3: back from the console sign-in / OAuth screens without sessionStorage — restores from cookie and submits signup
+  // Visit 3: back from the console sign-in / OAuth screens without sessionStorage, restores from cookie and submits signup
   const submitted = await runRegisterPage('', { clearSession: true, referrer: 'https://console.capgo.app/' })
   expect(new URL(submitted.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
   expect(new URL(submitted.redirectHref).searchParams.get('to')).toBe(expectedTo)

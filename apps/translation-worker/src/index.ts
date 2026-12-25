@@ -5,7 +5,7 @@ import { resolveTranslationContexts as lookupTranslationContexts } from '../../s
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
-import { normalizedTranslationSearchParams } from '../../shared/translationQueryParams'
+import { languageLinkSearch, normalizedTranslationSearchParams } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
   invalidateIsolateTranslationReadiness,
@@ -4005,7 +4005,7 @@ function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string,
 
     const decodedValue = decodeHtmlEntities(attribute.value)
     const localized =
-      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(decodedValue, locale, requestUrl)
+      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${languageLinkSearch(requestUrl)}` : localizeHref(decodedValue, locale, requestUrl)
     if (localized === decodedValue) continue
 
     rewritten += tag.slice(lastIndex, attribute.valueStart)

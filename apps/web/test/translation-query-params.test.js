@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { normalizedTranslationSearchParams, shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams.ts'
+import { languageLinkSearch, normalizedTranslationSearchParams, shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams.ts'
 
 test('ignores attribution and signup tracking query keys', () => {
   expect(shouldIgnoreTranslationQueryParam('first_touch_type')).toBe(true)
@@ -42,4 +42,12 @@ test('keeps generic scale, addons, and interval params on non-register paths', (
     new URL('https://capgo.app/fr/docs/?scale=2&interval=month&addons=foo&pricing_exp=modular_pricing'),
   ).toString()
   expect(docsParams).toBe('addons=foo&interval=month&scale=2')
+})
+
+test('language links drop only the pricing selection and keep every other query param', () => {
+  const search = (path) => languageLinkSearch(new URL(path, 'https://capgo.app'))
+  expect(search('/fr/register/?utm_source=x&PRICING_EXP=control&scale=growth&addons=a&addons=b&interval=yearly&plan=team')).toBe('?utm_source=x&plan=team')
+  expect(search('/fr/register/?scale=growth')).toBe('')
+  // Unrelated pages keep their query exactly as sent, encoding included.
+  expect(search('/fr/docs/?q=a%20b&scale=2&interval=month&addons=foo')).toBe('?q=a%20b&scale=2&interval=month&addons=foo')
 })

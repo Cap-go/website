@@ -538,3 +538,71 @@ test('localized pricing gets its experiment variant after the shared translation
     Object.assign(globalThis, { caches: originalCaches })
   }
 })
+
+test('language links in a shared translated page never carry the pricing selection of the visitor who generated it', async () => {
+  const originalCaches = globalThis.caches
+  const links = '<a id="language_en" data-language="en" href="/">English</a><a id="language_de" data-language="de" href="/de/">Deutsch</a>'
+  const generate = async (generatedBy: string) => {
+    const edge = new Map<string, Response>()
+    const stored = new Map<string, string>()
+    const jobs: unknown[] = []
+    Object.assign(globalThis, {
+      caches: {
+        default: {
+          match: async (key: Request) => edge.get(key.url)?.clone(),
+          put: async (key: Request, response: Response) => void edge.set(key.url, response.clone()),
+          delete: async (key: Request) => edge.delete(key.url),
+        },
+      },
+    })
+    const env = {
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+          const { text, items } = JSON.parse(input.messages.at(-1)!.content) as { text?: string; items?: Array<{ id: string; text: string }> }
+          if (text) return { response: `Traduit ${text}` }
+          return { response: JSON.stringify({ translations: Object.fromEntries(items!.map((item) => [item.id, `Traduit ${item.text}`])) }) }
+        },
+      },
+      WEB: {
+        fetch: async () =>
+          new Response(`<!doctype html><html lang="en"><head><title>Create account</title></head><body><h1>Create account</h1>${links}</body></html>`, {
+            headers: { 'Content-Type': 'text/html' },
+          }),
+      },
+      TRANSLATION_QUEUE: { send: async (job: unknown) => void jobs.push(job) },
+      TRANSLATION_STORE: {
+        get: async (key: string) => (stored.has(key) ? { etag: 'a', text: async () => stored.get(key)! } : null),
+        put: async (key: string, value: string) => void stored.set(key, value),
+        delete: async (key: string) => void stored.delete(key),
+      },
+    } as unknown as Parameters<typeof worker.fetch>[1]
+    await worker.fetch(new Request(generatedBy), env)
+    expect(jobs).toHaveLength(1)
+    await worker.queue({ messages: [{ body: jobs[0] }] } as unknown as Parameters<typeof worker.queue>[0], env)
+    return async (visit: string, dropEdge = false) => {
+      if (dropEdge) edge.clear()
+      const response = await worker.fetch(new Request(visit), env)
+      expect(response.headers.get('X-Capgo-Translation-Cache')).toBe('HIT')
+      const html = await response.text()
+      expect(html).toContain('<html lang="fr"')
+      return ['en', 'de'].map((locale) => html.match(new RegExp(`data-language="${locale}" href="([^"]*)"`))?.[1]?.replaceAll('&amp;', '&'))
+    }
+  }
+  __translationWorkerTest.seedSitemapPathsForTest('all')
+  try {
+    // plan is not a selection param: it has its own cache entry and stays in the links.
+    const register = await generate('https://capgo.app/fr/register/?plan=team&pricing_exp=modular_pricing&scale=hyper&addons=custom_domain&interval=yearly')
+    const clean = ['/register/?plan=team', '/de/register/?plan=team']
+    // The generating visitor, another selection, and no selection at all, from the edge cache and from R2.
+    for (const query of ['&pricing_exp=modular_pricing&scale=hyper&addons=custom_domain&interval=yearly', '&pricing_exp=modular_pricing&scale=starter&interval=monthly', '']) {
+      for (const dropEdge of [false, true]) expect(await register(`https://capgo.app/fr/register/?plan=team${query}`, dropEdge)).toEqual(clean)
+    }
+
+    // The override is ignored in the cache key everywhere, so one visitor's override must not reach others on pricing either.
+    const pricing = await generate('https://capgo.app/fr/pricing/?pricing_exp=modular_pricing')
+    expect(await pricing('https://capgo.app/fr/pricing/')).toEqual(['/pricing/', '/de/pricing/'])
+  } finally {
+    __translationWorkerTest.seedSitemapPathsForTest(null)
+    Object.assign(globalThis, { caches: originalCaches })
+  }
+})

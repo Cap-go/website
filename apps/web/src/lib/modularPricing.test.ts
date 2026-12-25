@@ -452,7 +452,7 @@ describe('modularPricing catalog & calculator', () => {
     noteMonthly.appendChild(noteMonthlyAmt)
     const scaleLabel = makeEl('dt', { 'data-summary-scale-label': '' }, 'Démarrage 2K (2K MAU)')
     const scalePrice = makeEl('span', { 'data-summary-scale-price': '' }, '$12')
-    const addonsEmpty = makeEl('p', { 'data-summary-addons-empty': '' }, 'Forfait d’usage seul — ajoutez des modules à gauche')
+    const addonsEmpty = makeEl('p', { 'data-summary-addons-empty': '' }, 'Forfait d’usage seul. Ajoutez des modules à gauche.')
     const addonsList = makeEl('dl', { 'data-summary-addons-list': '' })
     const bundleBanner = makeEl('div', { 'data-bundle-banner': '', hidden: '' })
     const bundleSavingsAmt = makeEl('span', { 'data-bundle-savings-amount': '' }, '$0')
@@ -528,7 +528,7 @@ describe('modularPricing catalog & calculator', () => {
     expect(countZero.hidden).toBe(false)
     expect(countZero.textContent).toBe('0 module sélectionné')
     expect(addonsEmpty.hidden).toBe(false)
-    expect(addonsEmpty.textContent).toBe('Forfait d’usage seul — ajoutez des modules à gauche')
+    expect(addonsEmpty.textContent).toBe('Forfait d’usage seul. Ajoutez des modules à gauche.')
     expect(noteYearly.hidden).toBe(false)
     expect(primaryCta.getAttribute('href')).toContain('/fr/register/?pricing_exp=modular_pricing')
 
