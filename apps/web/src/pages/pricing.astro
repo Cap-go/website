@@ -181,9 +181,22 @@ if (plans.length > 0) {
         <script is:inline>
           // Static/local Astro preview fallback for ?pricing_exp=modular_pricing when the Cloudflare Worker is not running.
           // In production, the Worker injects meta[name="capgo-pricing-exp-variant"] and strips `hidden` on the edge for zero CLS.
+          // Never override an explicitly disabled kill switch, and restrict the client fallback to local/preview hosts.
           ;(function () {
+            var statusMeta = document.querySelector('meta[name="capgo-pricing-exp-status"]')
+            var statusContent = statusMeta && (statusMeta.getAttribute ? statusMeta.getAttribute('content') : statusMeta.content)
+            if (statusContent === 'disabled') return
             if (document.querySelector('meta[name="capgo-pricing-exp-variant"]')) return
             try {
+              var host = (window.location && window.location.hostname) || ''
+              var isPreviewHost =
+                host === 'localhost' ||
+                host === '127.0.0.1' ||
+                host === '[::1]' ||
+                host === '::1' ||
+                host.endsWith('.localhost') ||
+                host.endsWith('.workers.dev')
+              if (!isPreviewHost) return
               var override = new URLSearchParams(window.location.search).get('pricing_exp')
               if (override !== 'modular_pricing' && override !== 'control') return
               var root = document.querySelector('[data-pricing-exp-root]')

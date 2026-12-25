@@ -23,7 +23,7 @@ const registerBasePath = getRelativeLocaleUrl(locale, 'register')
 const initialBilling: BillingInterval = yearly ? 'yearly' : 'monthly'
 const initialScale: UsageScaleId = 'starter'
 const initialBreakdown = calculateModularPricing(initialScale, [], initialBilling)
-const initialRegisterHref = buildModularRegisterUrl(registerBasePath, initialScale, [])
+const initialRegisterHref = buildModularRegisterUrl(registerBasePath, initialScale, [], initialBilling)
 const demoHref = 'https://book.capgo.app/enterprise-inquiry/'
 
 const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA Key Vault', 'Live updates + native builds']
@@ -514,7 +514,11 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
           bundleSavingsEl.textContent = `Save $${shownSavings}/mo`
           bundleTitleEl.textContent = `${breakdown.activeBundle.name} (+$${shownBundlePrice}/mo)`
           const extraNote =
-            bonusCount > 0 ? ` Includes ${bonusCount} additional module${bonusCount === 1 ? '' : 's'} at $0 extra.` : ' Covers all selected modules.'
+            bonusCount > 0
+              ? ` Includes ${bonusCount} additional module${bonusCount === 1 ? '' : 's'} at $0 extra.`
+              : breakdown.standaloneAddons.length === 0
+                ? ' Covers all selected modules.'
+                : ` Covers all ${breakdown.activeBundle.includedAddonIds.length} bundle modules.`
           bundleDetailEl.textContent = `Beats $${shownAlaCarte}/mo a-la-carte.${extraNote}`
         } else {
           bundleBannerEl.hidden = true
@@ -545,7 +549,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
 
       // Update CTA URLs (preserving stored attribution & paid-ad offer params)
       if (primaryCtaEl) {
-        const rawHref = buildModularRegisterUrl(registerBase, scaleId, selectedList)
+        const rawHref = buildModularRegisterUrl(registerBase, scaleId, selectedList, billing)
         const storedAttribution = readStoredAttribution()
         const finalHref = storedAttribution ? appendAttributionToUrl(rawHref, storedAttribution, window.location.href) : rawHref
         primaryCtaEl.setAttribute('href', finalHref)

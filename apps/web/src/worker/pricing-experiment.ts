@@ -64,8 +64,11 @@ function isLikelyBot(userAgent: string | null): boolean {
   return BOT_UA_PATTERN.test(userAgent)
 }
 
-function isEligibleHtmlResponse(request: Request, response: Response, env: PricingExperimentEnv): boolean {
-  if (env.PRICING_EXP_DISABLED === '1' || env.PRICING_EXP_DISABLED === 'true') return false
+function isPricingExpDisabled(env: PricingExperimentEnv): boolean {
+  return env.PRICING_EXP_DISABLED === '1' || env.PRICING_EXP_DISABLED === 'true'
+}
+
+function isEligibleHtmlResponse(request: Request, response: Response): boolean {
   if (request.method !== 'GET') return false
   if (response.status !== 200) return false
   if (!response.headers.get('content-type')?.includes('text/html')) return false
@@ -153,9 +156,11 @@ async function fetchPostHogPricingVariant(fetchImpl: typeof fetch, projectId: st
       return { status: 'disabled' }
     }
 
-    // Fail closed to control if PostHog returns an unknown variant string or boolean flag without variant.
-    const variant: PricingExpVariant = isPricingExpVariant(flag.variant) ? flag.variant : 'control'
-    return { status: 'active', variant }
+    // Fail closed without counting as an active control exposure if PostHog returns an unknown variant string.
+    if (!isPricingExpVariant(flag.variant)) {
+      return { status: 'unavailable' }
+    }
+    return { status: 'active', variant: flag.variant }
   } catch {
     return { status: 'unavailable' }
   }
@@ -191,12 +196,13 @@ async function evaluatePricingVariant(
   return result
 }
 
-function buildPricingRewriter(variant: PricingExpVariant): HTMLRewriter {
-  const metaTag = `<meta name="${PRICING_EXP_META_NAME}" content="${variant}">`
+function buildPricingRewriter(variant: PricingExpVariant, status?: 'override'): HTMLRewriter {
+  const statusMeta = status ? `<meta name="${PRICING_EXP_STATUS_META_NAME}" content="${status}">` : ''
+  const metaTags = `${statusMeta}<meta name="${PRICING_EXP_META_NAME}" content="${variant}">`
   const rewriter = new HTMLRewriter()
     .on('head', {
       element(element) {
-        element.prepend(metaTag, { html: true })
+        element.prepend(metaTags, { html: true })
       },
     })
     .on('[data-pricing-exp-root]', {
@@ -215,6 +221,26 @@ function buildPricingRewriter(variant: PricingExpVariant): HTMLRewriter {
   }
 
   return rewriter
+}
+
+function tagPricingDisabled(response: Response): Response {
+  const headers = new Headers(response.headers)
+  headers.delete('Content-Length')
+  headers.set('Cache-Control', 'private, no-store')
+  headers.set('X-Capgo-Pricing-Exp', 'disabled')
+  const metaTags = `<meta name="${PRICING_EXP_STATUS_META_NAME}" content="disabled"><meta name="${PRICING_EXP_META_NAME}" content="control">`
+  return new HTMLRewriter()
+    .on('head', {
+      element(element) {
+        element.prepend(metaTags, { html: true })
+      },
+    })
+    .on('[data-pricing-exp-root]', {
+      element(element) {
+        element.setAttribute('data-pricing-exp', 'control')
+      },
+    })
+    .transform(new Response(response.body, { status: response.status, statusText: response.statusText, headers }))
 }
 
 function tagPricingUnavailable(response: Response): Response {
@@ -238,10 +264,15 @@ export async function withPricingExperiment(
   ctx?: BackgroundContext,
   options?: { fetchImpl?: typeof fetch; cache?: Cache | null },
 ): Promise<Response> {
-  if (!isEligibleHtmlResponse(request, response, env)) return response
+  if (!isEligibleHtmlResponse(request, response)) return response
+  // Idempotent across upstream/downstream Workers (e.g. web Worker + translation Worker).
+  if (response.headers.has('X-Capgo-Pricing-Exp')) return response
 
   const url = new URL(request.url)
   if (!isPricingExperimentPath(url.pathname)) return response
+
+  // Explicit kill switch: always emit disabled marker + control variant, overriding ?pricing_exp=.
+  if (isPricingExpDisabled(env)) return tagPricingDisabled(response)
 
   // Deterministic QA & screenshot override (?pricing_exp=modular_pricing|control) bypasses bot filter & remote fetch.
   const overrideVariant = parsePricingExpOverride(url.searchParams)
@@ -250,7 +281,7 @@ export async function withPricingExperiment(
     headers.delete('Content-Length')
     headers.set('Cache-Control', 'private, no-store')
     headers.set('X-Capgo-Pricing-Exp', overrideVariant)
-    return buildPricingRewriter(overrideVariant).transform(
+    return buildPricingRewriter(overrideVariant, 'override').transform(
       new Response(response.body, { status: response.status, statusText: response.statusText, headers }),
     )
   }
@@ -267,7 +298,7 @@ export async function withPricingExperiment(
   const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID
   const evaluation = await evaluatePricingVariant(visitorId, projectId, options?.fetchImpl ?? fetch, cache, ctx)
 
-  if (evaluation.status === 'disabled') return response
+  if (evaluation.status === 'disabled') return tagPricingDisabled(response)
   if (evaluation.status === 'unavailable') return tagPricingUnavailable(response)
 
   const headers = new Headers(response.headers)

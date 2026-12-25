@@ -1,6 +1,19 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import {
+  buildConsoleRedirectTarget,
+  captureModularPricingSelectionFromSearch,
+  decorateConsoleLoginUrl,
+  toModularSelectionEventProps,
+} from '../lib/modularPricing'
+
+const modularPricingGlobals = {
+  buildConsoleRedirectTarget,
+  captureModularPricingSelectionFromSearch,
+  decorateConsoleLoginUrl,
+  toModularSelectionEventProps,
+}
 
 test('a slow CAPTCHA cannot send an unverified registration request', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
@@ -17,6 +30,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
       password: { value: 'test-password', setAttribute() {}, removeAttribute() {}, focus() {} },
     }
     runInNewContext(transpiled, {
+      ...modularPricingGlobals,
       document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => (captchaEnabled ? {} : null) },
       registerUser: async () => {
         authCalls++
@@ -64,6 +78,7 @@ test('a submit before the invisible CAPTCHA finishes waits for its token instead
     password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => ({}) },
     registerUser: async (request: unknown) => {
       requests.push(request)
@@ -120,6 +135,7 @@ test('registration without profile names preserves referral attribution and the 
     Affonso: { signup: (properties: unknown) => referrals.push(properties) },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelector: () => null },
     getSignupUserMetadataForRegistration: () => ({
       ref: new URLSearchParams(windowStub.location.search).get('ref'),
@@ -201,6 +217,7 @@ test('a failed API request restores signup for retry without reporting success',
     password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelector: () => ({}) },
     registerUser: async () => {
       calls++
@@ -251,6 +268,7 @@ function runRegisterWithApiError(error: unknown) {
     }
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelector: () => null },
     registerUser: async () => {
       throw typeof error === 'function' ? error(RegisterApiError) : error
@@ -314,6 +332,7 @@ test('the password rules stay hidden until the password is wrong', async () => {
     special: /[!@#]/.test(value),
   })
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
     getPasswordRuleStatus: rules,
     getPasswordRequirementErrors: () => [],
@@ -347,6 +366,7 @@ test('a full-length password that misses a rule shows the rules while typing', a
     'password-requirements': list,
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
     getPasswordRuleStatus: (value: string) => ({ length: value.length >= 6, uppercase: /[A-Z]/.test(value) }),
     window: { location: { search: '' } },
@@ -386,6 +406,7 @@ test('a tracker that throws after signup still sends the new account to the cons
     },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelector: () => null },
     getSignupUserMetadataForRegistration: () => ({}),
     getSignupAttributionForEvents: () => ({}),
@@ -429,6 +450,7 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
     'captcha-status': status,
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: {
       getElementById: (id: string) => values[id],
       querySelectorAll: () => [],
@@ -464,6 +486,7 @@ test('the interactive Turnstile checkbox is highlighted with a hint until it is 
     'captcha-box': { toggleAttribute: (name: string, on: boolean) => (on ? attributes.add(name) : attributes.delete(name)) },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: {
       getElementById: (id: string) => values[id],
       querySelectorAll: () => [],
@@ -493,6 +516,7 @@ async function submitWithDatafast(cookie: string, apiTracked: boolean) {
   const datafastEvents: unknown[] = []
   const windowStub = { location: { href: '', search: '' }, datafast: (...args: unknown[]) => datafastEvents.push(args) }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { cookie, getElementById: (id: string) => values[id], querySelector: () => null },
     getSignupUserMetadataForRegistration: () => ({}),
     getSignupAttributionForEvents: () => ({}),
@@ -557,6 +581,7 @@ test('re-submitting the same weak password flags the missing rules and reports i
     'password-requirements': { hidden: true },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => [rule], querySelector: () => null },
     getPasswordRuleStatus: (value: string) => ({ special: /[!@#]/.test(value) }),
     getPasswordRequirementErrors: (value: string) => (/[!@#]/.test(value) ? [] : ['one special character']),
@@ -581,4 +606,166 @@ test('re-submitting the same weak password flags the missing rules and reports i
   password.value = 'Abcdef1!'
   passwordListeners.input()
   expect(classes.get('is-missing')).toBe(false)
+})
+
+test('preserves sanitized modular pricing selection through registration, analytics, OAuth sign-in links, reloads, and console redirect', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(source)
+
+  const sessionMap = new Map<string, string>()
+  const sessionStorageStub = {
+    getItem: (key: string) => sessionMap.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      sessionMap.set(key, value)
+    },
+  }
+  let cookieJar = ''
+
+  async function runRegisterPage(search: string, options?: { clearSession?: boolean }) {
+    if (options?.clearSession) sessionMap.clear()
+    let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+    const button = { disabled: false }
+    const values: Record<string, unknown> = {
+      registerForm: { querySelector: () => button, addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+      email: { value: 'modular@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
+      password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
+    }
+    const loginLink = {
+      href: 'https://console.capgo.app/login/',
+      getAttribute(name: string) {
+        return name === 'href' ? this.href : null
+      },
+      setAttribute(name: string, value: string) {
+        if (name === 'href') this.href = value
+      },
+    }
+    const captures: Array<{ event: string; properties?: Record<string, unknown> }> = []
+    const datafastEvents: unknown[] = []
+    const windowStub = {
+      location: { href: '', hostname: 'capgo.app', protocol: 'https:', search },
+      sessionStorage: sessionStorageStub,
+      posthog: { capture: (event: string, properties?: Record<string, unknown>) => captures.push({ event, properties }) },
+      datafast: (...args: unknown[]) => datafastEvents.push(args),
+    }
+    const documentStub = {
+      get cookie() {
+        return cookieJar
+      },
+      set cookie(value: string) {
+        cookieJar = value.split(';')[0]
+      },
+      getElementById: (id: string) => values[id],
+      querySelector: () => null,
+      querySelectorAll: (selector: string) => (selector === 'a[href^="https://console.capgo.app/login"]' ? [loginLink] : []),
+    }
+    runInNewContext(transpiled, {
+      ...modularPricingGlobals,
+      document: documentStub,
+      getSignupUserMetadataForRegistration: () => ({}),
+      getSignupAttributionForEvents: () => ({ signup_source: 'pricing' }),
+      getRegistrationDevice: () => ({}),
+      registerUser: async () => ({
+        user: { id: 'modular-user-id' },
+        session: { access_token: 'tok-access', refresh_token: 'tok-refresh' },
+      }),
+      RegisterApiError: Error,
+      getPasswordRequirementErrors: () => [],
+      getPasswordRuleStatus: () => ({}),
+      formatPasswordRequirementErrors: () => '',
+      window: windowStub,
+      navigator: { userAgent: 'test', maxTouchPoints: 0 },
+      URLSearchParams,
+      URL,
+      crypto,
+      TextEncoder,
+      setTimeout: (callback: () => void) => callback(),
+    })
+    await handler({ preventDefault() {} })
+    return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href }
+  }
+
+  // Visit 1: arrive from modular builder CTA with mixed valid/invalid addons
+  const first = await runRegisterPage('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,invalid_addon,custom_domain&interval=yearly')
+  const expectedTo = '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=yearly'
+  expect(new URL(first.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+  expect(new URL(first.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(first.captures[1]).toEqual({
+    event: 'user_signed_up',
+    properties: {
+      signup_confirmation: 'client',
+      email: 'modular@example.com',
+      signup_source: 'pricing',
+      pricing_exp: 'modular_pricing',
+      pricing_scale: 'growth',
+      pricing_addons: 'custom_domain,sso_rbac_audit',
+      pricing_interval: 'yearly',
+    },
+  })
+  expect(first.datafastEvents).toEqual([
+    [
+      'signup',
+      {
+        email: 'modular@example.com',
+        pricing_exp: 'modular_pricing',
+        pricing_scale: 'growth',
+        pricing_addons: 'custom_domain,sso_rbac_audit',
+        pricing_interval: 'yearly',
+      },
+    ],
+  ])
+
+  // Visit 2: reload /register/ without query params — restores from sessionStorage
+  const reloaded = await runRegisterPage('')
+  expect(new URL(reloaded.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(reloaded.captures[1].properties?.pricing_scale).toBe('growth')
+  expect(reloaded.captures[1].properties?.pricing_addons).toBe('custom_domain,sso_rbac_audit')
+
+  // Visit 3: OAuth / new tab without sessionStorage — restores from cookie
+  const fromCookie = await runRegisterPage('', { clearSession: true })
+  expect(new URL(fromCookie.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(fromCookie.captures[1].properties?.pricing_exp).toBe('modular_pricing')
+})
+
+test('ignores invalid modular pricing parameters and keeps default console redirect clean', async () => {
+  const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+  let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
+  const values: Record<string, unknown> = {
+    registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
+    email: { value: 'clean@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
+    password: { value: 'Password123!', setAttribute() {}, removeAttribute() {}, focus() {} },
+  }
+  const captures: Array<{ event: string; properties?: Record<string, unknown> }> = []
+  const windowStub = {
+    location: { href: '', hostname: 'capgo.app', protocol: 'https:', search: '?pricing_exp=evil&scale=hacked&addons=nope&interval=weekly' },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    posthog: { capture: (event: string, properties?: Record<string, unknown>) => captures.push({ event, properties }) },
+  }
+  runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
+    ...modularPricingGlobals,
+    document: { cookie: '', getElementById: (id: string) => values[id], querySelector: () => null, querySelectorAll: () => [] },
+    getSignupUserMetadataForRegistration: () => ({}),
+    getSignupAttributionForEvents: () => ({}),
+    getRegistrationDevice: () => ({}),
+    registerUser: async () => ({
+      user: { id: 'clean-user-id' },
+      session: { access_token: 'tok-access', refresh_token: 'tok-refresh' },
+    }),
+    RegisterApiError: Error,
+    getPasswordRequirementErrors: () => [],
+    getPasswordRuleStatus: () => ({}),
+    formatPasswordRequirementErrors: () => '',
+    window: windowStub,
+    navigator: { userAgent: 'test', maxTouchPoints: 0 },
+    URLSearchParams,
+    URL,
+    crypto,
+    TextEncoder,
+    setTimeout: (callback: () => void) => callback(),
+  })
+  await handler({ preventDefault() {} })
+  expect(new URL(windowStub.location.href).searchParams.get('to')).toBe('/app')
+  expect(captures[1].properties).toEqual({
+    signup_confirmation: 'client',
+    email: 'clean@example.com',
+  })
 })

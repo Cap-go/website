@@ -242,6 +242,28 @@ test('captures pricing-decoupled-web-exp exposure once per session and preserves
     ;(ph[method] as (...a: unknown[]) => void)(...args)
   }
 
+  // Visit 1b: reload /pricing/ with the same sessionStorage — must NOT emit a duplicate $feature_flag_called
+  const window1b = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window: window1b,
+    sessionStorage: {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => storage.set(k, v),
+    },
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => (selector === 'meta[name="capgo-pricing-exp-variant"]' ? { content: 'modular_pricing' } : null),
+    },
+    get posthog() {
+      return window1b.posthog
+    },
+  })
+  window1b.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of window1b.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+
   // Visit 2: /register/ (no pricing meta tag) — must keep $feature/pricing-decoupled-web-exp for signup attribution
   const window2 = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
   runInNewContext(posthogScript(), {
@@ -284,10 +306,109 @@ test('captures pricing-decoupled-web-exp exposure once per session and preserves
       pricing_exp_variant: 'modular_pricing',
     },
     {
+      event: '$pageview',
+      '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+      pricing_exp_variant: 'modular_pricing',
+    },
+    {
       event: 'user_signed_up',
       '$feature/pricing-decoupled-web-exp': 'modular_pricing',
       pricing_exp_variant: 'modular_pricing',
       signup_confirmation: 'client',
     },
   ])
+  expect(events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(1)
+})
+
+test('does not emit pricing-decoupled-web-exp exposure and clears stale super-properties when status is disabled', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const metas: Record<string, string> = {
+    'capgo-pricing-exp-status': 'disabled',
+    'capgo-pricing-exp-variant': 'control',
+  }
+  const properties: Record<string, unknown> = {
+    '$feature/pricing-decoupled-web-exp': 'modular_pricing',
+    pricing_exp_variant: 'modular_pricing',
+  }
+  const events: Array<Record<string, unknown>> = []
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  const windowStub = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window: windowStub,
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => {
+        const match = selector.match(/^meta\[name="(.+)"\]$/)
+        return match && metas[match[1]] ? { content: metas[match[1]] } : null
+      },
+    },
+    get posthog() {
+      return windowStub.posthog
+    },
+  })
+  windowStub.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of windowStub.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+  expect(events).toEqual([{ event: '$pageview' }])
+  expect(properties).toEqual({})
+})
+
+test('does not emit pricing-decoupled-web-exp exposure for QA query overrides', () => {
+  type Stub = Array<['unregister' | 'register' | 'capture', ...unknown[]]> & {
+    capture: (event: string, props?: Record<string, unknown>) => void
+    _i: [string, { loaded: (client: typeof ph) => void }][]
+  }
+  const metas: Record<string, string> = {
+    'capgo-pricing-exp-status': 'override',
+    'capgo-pricing-exp-variant': 'modular_pricing',
+  }
+  const properties: Record<string, unknown> = {}
+  const events: Array<Record<string, unknown>> = []
+  const ph = {
+    unregister(key: string) {
+      delete properties[key]
+    },
+    register(props: Record<string, unknown>) {
+      Object.assign(properties, props)
+    },
+    capture(event: string, props?: Record<string, unknown>) {
+      events.push({ event, ...properties, ...props })
+    },
+  }
+  const windowStub = { capgoThirdParty: { load() {} }, posthog: [] as unknown as Stub }
+  runInNewContext(posthogScript(), {
+    window: windowStub,
+    document: {
+      cookie: '',
+      documentElement: { hasAttribute: () => false },
+      querySelector: (selector: string) => {
+        const match = selector.match(/^meta\[name="(.+)"\]$/)
+        return match && metas[match[1]] ? { content: metas[match[1]] } : null
+      },
+    },
+    get posthog() {
+      return windowStub.posthog
+    },
+  })
+  windowStub.posthog._i[0][1].loaded(ph)
+  for (const [method, ...args] of windowStub.posthog) {
+    ;(ph[method] as (...a: unknown[]) => void)(...args)
+  }
+  expect(events).toEqual([{ event: '$pageview' }])
+  expect(properties).toEqual({})
 })

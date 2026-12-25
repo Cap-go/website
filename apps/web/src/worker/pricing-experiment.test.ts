@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { PRICING_EXP_FLAG_KEY } from '../lib/modularPricing'
 import { isPricingExperimentPath, resetPricingExpBackoffForTests, withPricingExperiment } from './pricing-experiment'
 
@@ -49,6 +51,7 @@ describe('withPricingExperiment', () => {
     expect(treatmentRes.headers.get('Cache-Control')).toBe('private, no-store')
     expect(treatmentRes.headers.get('Set-Cookie')).toBeNull()
     const treatmentBody = await treatmentRes.text()
+    expect(treatmentBody).toContain('<meta name="capgo-pricing-exp-status" content="override">')
     expect(treatmentBody).toContain('<meta name="capgo-pricing-exp-variant" content="modular_pricing">')
     expect(treatmentBody).toContain('data-pricing-exp="modular_pricing"')
     expect(treatmentBody).not.toContain('data-pricing-exp-only="modular_pricing" hidden')
@@ -64,9 +67,25 @@ describe('withPricingExperiment', () => {
     )
     expect(controlRes.headers.get('X-Capgo-Pricing-Exp')).toBe('control')
     const controlBody = await controlRes.text()
+    expect(controlBody).toContain('<meta name="capgo-pricing-exp-status" content="override">')
     expect(controlBody).toContain('<meta name="capgo-pricing-exp-variant" content="control">')
     expect(controlBody).toContain('data-pricing-exp="control"')
     expect(controlBody).toContain('data-pricing-exp-only="modular_pricing" hidden')
+
+    // Idempotency: an already-processed response with X-Capgo-Pricing-Exp is passed through untouched
+    const alreadyTagged = new Response(controlBody, {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Capgo-Pricing-Exp': 'control' },
+    })
+    expect(
+      await withPricingExperiment(
+        new Request('https://capgo.app/fr/pricing/?pricing_exp=modular_pricing'),
+        alreadyTagged,
+        {},
+        undefined,
+        { cache: null, fetchImpl: forbiddenFetch },
+      ),
+    ).toBe(alreadyTagged)
   })
 
   test('evaluates PostHog flags/?v=2, sets sticky capgo_pricing_vid cookie, and caches per-visitor decision for 60s', async () => {
@@ -154,27 +173,121 @@ describe('withPricingExperiment', () => {
     }
     expect(calls).toBe(0)
 
-    // Env kill switch
-    const origEnvDisabled = samplePricingHtml()
+    // Env kill switch on non-pricing route or translation origin still returns untouched response
+    const origNonPricingDisabled = samplePricingHtml()
+    expect(await withPricingExperiment(new Request('https://capgo.app/'), origNonPricingDisabled, { PRICING_EXP_DISABLED: '1' })).toBe(origNonPricingDisabled)
+    const origTranslationDisabled = samplePricingHtml()
     expect(
-      await withPricingExperiment(new Request('https://capgo.app/pricing/?pricing_exp=modular_pricing'), origEnvDisabled, { PRICING_EXP_DISABLED: '1' }),
-    ).toBe(origEnvDisabled)
+      await withPricingExperiment(
+        new Request('https://capgo.app/pricing/?pricing_exp=modular_pricing', { headers: { 'X-Capgo-Translation-Origin': 'english' } }),
+        origTranslationDisabled,
+        { PRICING_EXP_DISABLED: '1' },
+      ),
+    ).toBe(origTranslationDisabled)
+
+    // Env kill switch on /pricing/ emits explicit disabled marker + control variant even with ?pricing_exp=modular_pricing
+    const resEnvDisabled = await withPricingExperiment(
+      new Request('https://capgo.app/pricing/?pricing_exp=modular_pricing'),
+      samplePricingHtml(),
+      { PRICING_EXP_DISABLED: '1' },
+      undefined,
+      { cache: null, fetchImpl: mockFetch },
+    )
+    expect(calls).toBe(0)
+    expect(resEnvDisabled.headers.get('X-Capgo-Pricing-Exp')).toBe('disabled')
+    expect(resEnvDisabled.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(resEnvDisabled.headers.get('Set-Cookie')).toBeNull()
+    const envDisabledBody = await resEnvDisabled.text()
+    expect(envDisabledBody).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
+    expect(envDisabledBody).toContain('<meta name="capgo-pricing-exp-variant" content="control">')
+    expect(envDisabledBody).toContain('data-pricing-exp="control"')
+    expect(envDisabledBody).toContain('data-pricing-exp-only="modular_pricing" hidden')
 
     // 304 Not Modified
     const notModified = samplePricingHtml(304)
     expect(await withPricingExperiment(new Request('https://capgo.app/pricing/'), notModified, {}, undefined, { cache: null, fetchImpl: mockFetch })).toBe(notModified)
 
-    // PostHog disabled flag -> passes through untouched response (no meta tag, no exposure)
-    const origFlagOff = samplePricingHtml()
+    // PostHog disabled flag -> emits explicit disabled marker + control variant (no exposure, keeps hidden)
     const resFlagOff = await withPricingExperiment(
       new Request('https://capgo.app/pricing/', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/125.0' } }),
-      origFlagOff,
+      samplePricingHtml(),
       {},
       undefined,
       { cache: null, fetchImpl: mockFetch },
     )
     expect(calls).toBe(1)
-    expect(resFlagOff).toBe(origFlagOff)
+    expect(resFlagOff.headers.get('X-Capgo-Pricing-Exp')).toBe('disabled')
+    const flagOffBody = await resFlagOff.text()
+    expect(flagOffBody).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
+    expect(flagOffBody).toContain('<meta name="capgo-pricing-exp-variant" content="control">')
+    expect(flagOffBody).toContain('data-pricing-exp-only="modular_pricing" hidden')
+  })
+
+  test('pricing.astro inline fallback respects PRICING_EXP_DISABLED=1 and restricts client fallback to preview hosts', async () => {
+    const pricingAstro = readFileSync(new URL('../pages/pricing.astro', import.meta.url), 'utf8')
+    const inlineScript = pricingAstro.split('<script is:inline>')[1]?.split('</script>')[0] ?? ''
+    expect(inlineScript).toContain('capgo-pricing-exp-status')
+
+    function runInlineScriptOnHtml(html: string, urlString: string) {
+      const parsedUrl = new URL(urlString)
+      const metaMatch = (name: string) => {
+        const match = html.match(new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]+)"`, 'i'))
+        return match ? { content: match[1], getAttribute: (attr: string) => (attr === 'content' ? match[1] : null) } : null
+      }
+      let rootVariant = html.match(/data-pricing-exp="([^"]+)"/)?.[1] ?? 'control'
+      const hiddenEls = [{ hidden: html.includes('data-pricing-exp-only="modular_pricing" hidden'), removeAttribute(attr: string) { if (attr === 'hidden') this.hidden = false } }]
+      runInNewContext(inlineScript, {
+        window: { location: { hostname: parsedUrl.hostname, search: parsedUrl.search } },
+        URLSearchParams,
+        document: {
+          querySelector: (selector: string) => {
+            const metaSelector = selector.match(/^meta\[name="(.+)"\]$/)
+            if (metaSelector) return metaMatch(metaSelector[1])
+            if (selector === '[data-pricing-exp-root]') {
+              return { setAttribute: (name: string, value: string) => { if (name === 'data-pricing-exp') rootVariant = value } }
+            }
+            return null
+          },
+          querySelectorAll: (selector: string) => (selector === '[data-pricing-exp-only="modular_pricing"]' ? hiddenEls : []),
+        },
+      })
+      return { rootVariant, hidden: hiddenEls[0].hidden }
+    }
+
+    // 1. Production with PRICING_EXP_DISABLED=1 + ?pricing_exp=modular_pricing stays on control
+    const disabledProdRes = await withPricingExperiment(
+      new Request('https://capgo.app/pricing/?pricing_exp=modular_pricing'),
+      samplePricingHtml(),
+      { PRICING_EXP_DISABLED: '1' },
+    )
+    expect(runInlineScriptOnHtml(await disabledProdRes.text(), 'https://capgo.app/pricing/?pricing_exp=modular_pricing')).toEqual({
+      rootVariant: 'control',
+      hidden: true,
+    })
+
+    // 2. Even on *.workers.dev preview host, PRICING_EXP_DISABLED=1 keeps control
+    const disabledPreviewRes = await withPricingExperiment(
+      new Request('https://capgo-web.example.workers.dev/pricing/?pricing_exp=modular_pricing'),
+      samplePricingHtml(),
+      { PRICING_EXP_DISABLED: '1' },
+    )
+    expect(runInlineScriptOnHtml(await disabledPreviewRes.text(), 'https://capgo-web.example.workers.dev/pricing/?pricing_exp=modular_pricing')).toEqual({
+      rootVariant: 'control',
+      hidden: true,
+    })
+
+    // 3. Production host without Worker meta tags cannot be overridden by client fallback
+    const rawHtml = await samplePricingHtml().text()
+    expect(runInlineScriptOnHtml(rawHtml, 'https://capgo.app/pricing/?pricing_exp=modular_pricing')).toEqual({
+      rootVariant: 'control',
+      hidden: true,
+    })
+
+    // 4. Local Astro preview host (no Worker) allows ?pricing_exp=modular_pricing fallback
+    expect(runInlineScriptOnHtml(rawHtml, 'http://localhost:4321/pricing/?pricing_exp=modular_pricing')).toEqual({
+      rootVariant: 'modular_pricing',
+      hidden: false,
+    })
   })
 
   test('fails closed with unavailable meta tag and 30s backoff on PostHog outage, timeout, or quota limit', async () => {
@@ -226,6 +339,24 @@ describe('withPricingExperiment', () => {
       { cache: null, fetchImpl: quotaFetch },
     )
     expect(await quotaRes.text()).toContain('<meta name="capgo-pricing-exp-status" content="unavailable">')
+
+    // Unrecognized variant string fails closed to unavailable without emitting an active control exposure
+    resetPricingExpBackoffForTests()
+    const unknownVariantFetch = (async () =>
+      new Response(JSON.stringify({ flags: { [PRICING_EXP_FLAG_KEY]: { enabled: true, variant: 'unexpected_variant' } } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as unknown as typeof fetch
+    const unknownRes = await withPricingExperiment(
+      new Request('https://capgo.app/pricing/', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/125.0' } }),
+      samplePricingHtml(),
+      {},
+      undefined,
+      { cache: null, fetchImpl: unknownVariantFetch },
+    )
+    const unknownBody = await unknownRes.text()
+    expect(unknownBody).toContain('<meta name="capgo-pricing-exp-status" content="unavailable">')
+    expect(unknownBody).not.toContain('capgo-pricing-exp-variant')
     resetPricingExpBackoffForTests()
   })
 })

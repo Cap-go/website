@@ -5,6 +5,7 @@ test('ignores attribution and signup tracking query keys', () => {
   expect(shouldIgnoreTranslationQueryParam('first_touch_type')).toBe(true)
   expect(shouldIgnoreTranslationQueryParam('first_touch_path')).toBe(true)
   expect(shouldIgnoreTranslationQueryParam('signup_source')).toBe(true)
+  expect(shouldIgnoreTranslationQueryParam('pricing_exp')).toBe(true)
   expect(shouldIgnoreTranslationQueryParam('ref')).toBe(true)
 })
 

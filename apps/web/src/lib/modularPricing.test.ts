@@ -1,14 +1,25 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  buildConsoleRedirectTarget,
   buildModularAnalyticsPayload,
   buildModularRegisterUrl,
   calculateModularPricing,
+  captureModularPricingSelectionFromSearch,
+  decorateConsoleLoginUrl,
+  deserializeModularPricingSelection,
   ENTERPRISE_ALL_IN_BUNDLE,
   hasDemoRecommendedAddon,
   MODULAR_ADDONS,
+  MODULAR_SELECTION_COOKIE_NAME,
+  MODULAR_SELECTION_STORAGE_KEY,
   MODULAR_USAGE_SCALES,
+  parseModularPricingSelection,
   parsePricingExpOverride,
+  persistModularPricingSelection,
+  readStoredModularPricingSelection,
+  sanitizeModularPricingSelection,
   SECURITY_DELIVERY_BUNDLE,
+  toModularSelectionEventProps,
 } from './modularPricing'
 
 describe('modularPricing catalog & calculator', () => {
@@ -113,14 +124,120 @@ describe('modularPricing catalog & calculator', () => {
     expect(hasDemoRecommendedAddon(['sla_slack_selfhost'])).toBe(true)
   })
 
-  test('builds register URLs with canonical sorted addons and preserves locale paths', () => {
+  test('builds register URLs with canonical sorted addons, optional interval, and preserves locale paths', () => {
     expect(buildModularRegisterUrl('/register/', 'starter', [])).toBe('/register/?pricing_exp=modular_pricing&scale=starter')
-    expect(buildModularRegisterUrl('/register/', 'growth', ['sso_rbac_audit', 'custom_domain', 'custom_domain'])).toBe(
-      '/register/?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit',
+    expect(buildModularRegisterUrl('/register/', 'starter', [], 'yearly')).toBe('/register/?pricing_exp=modular_pricing&scale=starter&interval=yearly')
+    expect(buildModularRegisterUrl('/register/', 'growth', ['sso_rbac_audit', 'custom_domain', 'custom_domain'], 'monthly')).toBe(
+      '/register/?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=monthly',
     )
     expect(buildModularRegisterUrl('/fr/register/', 'payg', ['managed_byoc'])).toBe(
       '/fr/register/?pricing_exp=modular_pricing&scale=payg&addons=managed_byoc',
     )
+  })
+
+  test('parses and sanitizes modular pricing query selections strictly', () => {
+    expect(parseModularPricingSelection('')).toBeNull()
+    expect(parseModularPricingSelection('?pricing_exp=evil&scale=hacked&addons=unknown&interval=weekly')).toBeNull()
+
+    expect(
+      parseModularPricingSelection('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,invalid_addon,custom_domain,custom_domain&interval=yearly'),
+    ).toEqual({
+      pricing_exp: 'modular_pricing',
+      scale: 'growth',
+      addons: ['custom_domain', 'sso_rbac_audit'],
+      interval: 'yearly',
+    })
+
+    expect(sanitizeModularPricingSelection({ scale: 'scale', addons: ['managed_byoc', 'bogus'], interval: 'monthly' })).toEqual({
+      scale: 'scale',
+      addons: ['managed_byoc'],
+      interval: 'monthly',
+    })
+  })
+
+  test('persists modular selection in sessionStorage and cookie and restores across reloads or OAuth flows', () => {
+    const store = new Map<string, string>()
+    const sessionStorageStub = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+    }
+    let cookieJar = ''
+    const documentStub = {
+      get cookie() {
+        return cookieJar
+      },
+      set cookie(value: string) {
+        cookieJar = value
+      },
+    }
+    const env = {
+      sessionStorage: sessionStorageStub,
+      document: documentStub,
+      location: { hostname: 'capgo.app', protocol: 'https:', search: '' },
+    }
+
+    const captured = captureModularPricingSelectionFromSearch(
+      '?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,custom_domain,bad_key&interval=yearly',
+      env,
+    )
+    expect(captured).toEqual({
+      pricing_exp: 'modular_pricing',
+      scale: 'growth',
+      addons: ['custom_domain', 'sso_rbac_audit'],
+      interval: 'yearly',
+    })
+    expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(true)
+    expect(cookieJar).toContain(`${MODULAR_SELECTION_COOKIE_NAME}=`)
+    expect(cookieJar).toContain('domain=.capgo.app')
+    expect(cookieJar).toContain('; secure')
+
+    // Reload without query params restores from sessionStorage
+    expect(captureModularPricingSelectionFromSearch('', env)).toEqual(captured)
+
+    // OAuth redirect / new tab without sessionStorage falls back to cookie
+    const cookieOnlyEnv = {
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      document: { cookie: cookieJar.split(';')[0] },
+      location: { hostname: 'capgo.app', protocol: 'https:', search: '' },
+    }
+    expect(readStoredModularPricingSelection(cookieOnlyEnv)).toEqual(captured)
+
+    // Explicit persist + corrupted deserialize safety
+    persistModularPricingSelection({ pricing_exp: 'modular_pricing', scale: 'hyper', addons: ['sla_slack_selfhost'], interval: 'monthly' }, env)
+    expect(readStoredModularPricingSelection(env)).toEqual({
+      pricing_exp: 'modular_pricing',
+      scale: 'hyper',
+      addons: ['sla_slack_selfhost'],
+      interval: 'monthly',
+    })
+    expect(deserializeModularPricingSelection('{not-json')).toBeNull()
+  })
+
+  test('formats modular selection event properties and forwards selection onto console redirect URLs', () => {
+    const selection = parseModularPricingSelection('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,custom_domain&interval=yearly')
+    expect(toModularSelectionEventProps(selection)).toEqual({
+      pricing_exp: 'modular_pricing',
+      pricing_scale: 'growth',
+      pricing_addons: 'custom_domain,sso_rbac_audit',
+      pricing_interval: 'yearly',
+    })
+    expect(toModularSelectionEventProps(null)).toEqual({})
+
+    expect(buildConsoleRedirectTarget('/app', selection)).toBe(
+      '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=yearly',
+    )
+    expect(buildConsoleRedirectTarget('/app', null)).toBe('/app')
+
+    const decorated = decorateConsoleLoginUrl('https://console.capgo.app/login/', selection)
+    const parsed = new URL(decorated)
+    expect(parsed.origin).toBe('https://console.capgo.app')
+    expect(parsed.pathname).toBe('/login/')
+    expect(parsed.searchParams.get('to')).toBe(
+      '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=yearly',
+    )
+    expect(decorateConsoleLoginUrl('https://evil.example/login/', selection)).toBe('https://evil.example/login/')
   })
 
   test('parses pricing_exp query override strictly', () => {

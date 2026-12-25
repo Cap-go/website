@@ -72,6 +72,15 @@
   }
   const syncPricingExperimentProps = function (client) {
     const readMeta = (name) => document.querySelector('meta[name="' + name + '"]')?.content
+    const pricingStatus = readMeta('capgo-pricing-exp-status')
+    if (pricingStatus === 'disabled') {
+      client.unregister('$feature/pricing-decoupled-web-exp')
+      client.unregister('pricing_exp_variant')
+      return null
+    }
+    if (pricingStatus === 'override') {
+      return null
+    }
     const pricingVariant = readMeta('capgo-pricing-exp-variant')
     if (pricingVariant === 'control' || pricingVariant === 'modular_pricing') {
       client.register({
