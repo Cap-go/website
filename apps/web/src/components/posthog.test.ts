@@ -39,10 +39,15 @@ function createMockPostHogClient(
   return { ph, properties, events }
 }
 
-function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Map<string, string> } = {}) {
+function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Map<string, string>; documentStub?: { cookie: string } } = {}) {
   const metas = options.metas ?? {}
   const storage = options.storage
-  const windowStub = { capgoThirdParty: { load() {} }, posthog: [] as unknown as PostHogStub }
+  const documentStub = options.documentStub ?? { cookie: '' }
+  const windowStub = {
+    capgoThirdParty: { load() {} },
+    location: { hostname: 'capgo.app', protocol: 'https:' },
+    posthog: [] as unknown as PostHogStub,
+  }
   runInNewContext(posthogScript(), {
     window: windowStub,
     ...(storage
@@ -50,11 +55,17 @@ function bootPosthogStub(options: { metas?: Record<string, string>; storage?: Ma
           sessionStorage: {
             getItem: (k: string) => storage.get(k) ?? null,
             setItem: (k: string, v: string) => storage.set(k, v),
+            removeItem: (k: string) => storage.delete(k),
           },
         }
       : {}),
     document: {
-      cookie: '',
+      get cookie() {
+        return documentStub.cookie
+      },
+      set cookie(value: string) {
+        documentStub.cookie = value
+      },
       documentElement: { hasAttribute: () => false },
       querySelector: (selector: string) => {
         const match = selector.match(/^meta\[name="(.+)"\]$/)
@@ -219,17 +230,25 @@ test('captures pricing-decoupled-web-exp exposure once per session and preserves
   expect(events.filter((e) => e.event === '$feature_flag_called')).toHaveLength(1)
 })
 
-test('does not emit pricing-decoupled-web-exp exposure and clears stale super-properties when status is disabled', () => {
+test('does not emit pricing-decoupled-web-exp exposure and clears stale super-properties and modular selection when status is disabled', () => {
+  const storage = new Map<string, string>([
+    ['capgo_modular_pricing_selection', '{"pricing_exp":"modular_pricing","scale":"growth","addons":["managed_byoc"]}'],
+  ])
+  const documentStub = { cookie: 'capgo_modular_pricing_selection=%7B%22scale%22%3A%22growth%22%7D' }
   const { ph, properties, events } = createMockPostHogClient({
     '$feature/pricing-decoupled-web-exp': 'modular_pricing',
     pricing_exp_variant: 'modular_pricing',
   })
   const stub = bootPosthogStub({
     metas: { 'capgo-pricing-exp-status': 'disabled', 'capgo-pricing-exp-variant': 'control' },
+    storage,
+    documentStub,
   })
   replayStub(stub, ph, 'loaded-first')
   expect(events).toEqual([{ event: '$pageview' }])
   expect(properties).toEqual({})
+  expect(storage.has('capgo_modular_pricing_selection')).toBe(false)
+  expect(documentStub.cookie).toBe('capgo_modular_pricing_selection=; path=/; max-age=0; samesite=lax; domain=.capgo.app; secure')
 })
 
 test('does not emit pricing-decoupled-web-exp exposure for QA query overrides', () => {

@@ -114,7 +114,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
                   selected ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50',
                 ]}
               >
-                <span class="text-sm font-semibold text-gray-950">{scale.name}</span>
+                <span class="modular-scale-name text-sm font-semibold text-gray-950" data-scale-name>{scale.name}</span>
                 <div class="mt-2 flex items-baseline gap-0.5">
                   <span class="text-lg font-bold tracking-tight text-gray-950 tabular-nums" data-scale-price={scale.id}>
                     ${shownMonthly}
@@ -122,7 +122,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
                   <span class="text-xs font-medium text-gray-600">/mo</span>
                 </div>
                 <div class="mt-1 flex w-full flex-wrap items-center justify-between gap-1">
-                  <span class="text-[11px] font-medium text-gray-600">{scale.mauLabel}</span>
+                  <span class="modular-scale-mau text-[11px] font-medium text-gray-600" data-scale-mau>{scale.mauLabel}</span>
                   {scale.badge && (
                     <span class="shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">{scale.badge}</span>
                   )}
@@ -149,7 +149,9 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="text-xs font-semibold tracking-wider text-gray-600 uppercase">Step 2 · Add optional infra &amp; security modules</h3>
             <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700" data-selected-count>
-              0 selected
+              <span data-selected-count-variant="zero">0 modules selected</span>
+              <span data-selected-count-variant="one" hidden>1 module selected</span>
+              <span data-selected-count-variant="many" hidden><span data-selected-count-number>2</span> modules selected</span>
             </span>
           </div>
           <button
@@ -184,9 +186,9 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="flex items-start justify-between gap-2">
-                    <span class="min-w-0 text-sm font-semibold text-gray-950">{addon.name}</span>
-                    <span class="shrink-0 pt-0.5 text-xs font-bold text-gray-950 tabular-nums" data-addon-price={addon.id}>
-                      +${shownPrice}/mo
+                    <span class="modular-addon-name min-w-0 text-sm font-semibold text-gray-950" data-addon-name>{addon.name}</span>
+                    <span class="shrink-0 pt-0.5 text-xs font-bold text-gray-950 tabular-nums">
+                      +<span data-addon-price={addon.id}>${shownPrice}</span><span>/mo</span>
                     </span>
                   </span>
                   <span class="mt-1 block text-xs leading-5 text-gray-600">{addon.description}</span>
@@ -213,12 +215,20 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
           <span class="text-4xl font-bold tracking-tight text-gray-950 tabular-nums" data-summary-total aria-live="polite">
             ${initialBreakdown.displayTotalPerMonthUsd}
           </span>
-          <span class="text-sm font-semibold text-gray-600">/mo</span>
+          <span class="text-sm font-semibold text-gray-600" data-unit-per-month>/mo</span>
           <span class="text-xs font-medium text-gray-600">USD</span>
         </div>
 
         <p class="mt-1 text-xs font-medium text-gray-600 tabular-nums" data-summary-billing-note>
-          Billed annually at ${initialBreakdown.totalAnnualUsd.toLocaleString('en-US')}/yr · 2 months free
+          <span data-billing-note-variant="payg" hidden={initialBreakdown.totalAnnualUsd !== 0}>
+            No monthly subscription · prepaid credits from $5
+          </span>
+          <span data-billing-note-variant="yearly" hidden={initialBreakdown.totalAnnualUsd === 0 || initialBilling !== 'yearly'}>
+            Billed annually at <span data-billing-note-annual>${initialBreakdown.totalAnnualUsd.toLocaleString('en-US')}</span>/yr · 2 months free
+          </span>
+          <span data-billing-note-variant="monthly" hidden={initialBreakdown.totalAnnualUsd === 0 || initialBilling !== 'monthly'}>
+            Billed monthly at <span data-billing-note-monthly>${initialBreakdown.totalMonthlyUsd.toLocaleString('en-US')}</span>/mo · switch to yearly for 2 months free
+          </span>
         </p>
 
         <div
@@ -231,11 +241,21 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
               Auto-applied bundle
             </span>
             <span class="text-xs font-bold tabular-nums" data-bundle-savings>
-              Save $0/mo
+              Save <span data-bundle-savings-amount>$0</span>/mo
             </span>
           </div>
-          <p class="mt-1.5 text-sm font-semibold text-[#064e3b]" data-bundle-title>Security &amp; Delivery Bundle</p>
-          <p class="mt-0.5 text-xs leading-5 text-[#065f46]" data-bundle-detail></p>
+          <p class="mt-1.5 text-sm font-semibold text-[#064e3b]" data-bundle-title>
+            <span data-bundle-name="security_delivery">Security &amp; Delivery Bundle</span>
+            <span data-bundle-name="enterprise_all_in" hidden>Enterprise All-In Bundle</span>
+            {' '}(+<span data-bundle-price>$149</span>/mo)
+          </p>
+          <p class="mt-0.5 text-xs leading-5 text-[#065f46]" data-bundle-detail>
+            <span>Beats <span data-bundle-alacarte>$0</span>/mo a-la-carte.</span>{' '}
+            <span data-bundle-note="bonus-one" hidden>Includes 1 additional module at $0 extra.</span>
+            <span data-bundle-note="bonus-many" hidden>Includes <span data-bundle-bonus-count>2</span> additional modules at $0 extra.</span>
+            <span data-bundle-note="covers-all-selected" hidden>Covers all selected modules.</span>
+            <span data-bundle-note="covers-bundle-all" hidden>Covers all <span data-bundle-included-count>6</span> bundle modules.</span>
+          </p>
         </div>
 
         <dl class="mt-5 space-y-2.5 border-t border-gray-200 pt-4 text-sm" data-summary-lines>
@@ -243,16 +263,19 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
             <dt class="text-gray-700" data-summary-scale-label>
               {initialBreakdown.scale.name} ({initialBreakdown.scale.mauLabel})
             </dt>
-            <dd class="font-semibold text-gray-950 tabular-nums" data-summary-scale-price>
-              ${scaleDisplayMonthlyPrice(initialBreakdown.scale, initialBilling)}/mo
+            <dd class="font-semibold text-gray-950 tabular-nums">
+              <span data-summary-scale-price>${scaleDisplayMonthlyPrice(initialBreakdown.scale, initialBilling)}</span><span>/mo</span>
             </dd>
           </div>
           <div class="flex items-center justify-between gap-3 text-xs">
             <dt class="text-gray-600">Unlimited seats, bandwidth &amp; Key Vault</dt>
             <dd class="font-semibold text-blue-700">Free</dd>
           </div>
-          <div class="space-y-2 border-t border-gray-200 pt-2.5 empty:hidden" data-summary-addons-list></div>
         </dl>
+        <p class="mt-2.5 border-t border-gray-200 pt-2.5 text-xs text-gray-600" data-summary-addons-empty>
+          Usage scale only — add optional modules on the left
+        </p>
+        <dl class="mt-2.5 space-y-2 border-t border-gray-200 pt-2.5 text-xs empty:hidden" data-summary-addons-list></dl>
 
         <div class="mt-6 flex flex-col gap-2.5">
           <a
@@ -356,18 +379,56 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
     const scaleButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-scale-id]')]
     const addonButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-addon-id]')]
     const resetButton = root.querySelector<HTMLButtonElement>('[data-builder-reset]')
-    const selectedCountEl = root.querySelector<HTMLElement>('[data-selected-count]')
+    const selectedCountZeroEl = root.querySelector<HTMLElement>('[data-selected-count-variant="zero"]')
+    const selectedCountOneEl = root.querySelector<HTMLElement>('[data-selected-count-variant="one"]')
+    const selectedCountManyEl = root.querySelector<HTMLElement>('[data-selected-count-variant="many"]')
+    const selectedCountNumberEl = root.querySelector<HTMLElement>('[data-selected-count-number]')
 
     const totalEl = root.querySelector<HTMLElement>('[data-summary-total]')
-    const billingNoteEl = root.querySelector<HTMLElement>('[data-summary-billing-note]')
+    const perMonthUnit = root.querySelector<HTMLElement>('[data-unit-per-month]')?.textContent?.trim() || '/mo'
+    const billingNotePaygEl = root.querySelector<HTMLElement>('[data-billing-note-variant="payg"]')
+    const billingNoteYearlyEl = root.querySelector<HTMLElement>('[data-billing-note-variant="yearly"]')
+    const billingNoteMonthlyEl = root.querySelector<HTMLElement>('[data-billing-note-variant="monthly"]')
+    const billingNoteAnnualAmountEl = root.querySelector<HTMLElement>('[data-billing-note-annual]')
+    const billingNoteMonthlyAmountEl = root.querySelector<HTMLElement>('[data-billing-note-monthly]')
     const scaleLabelEl = root.querySelector<HTMLElement>('[data-summary-scale-label]')
     const scalePriceEl = root.querySelector<HTMLElement>('[data-summary-scale-price]')
+    const addonsEmptyEl = root.querySelector<HTMLElement>('[data-summary-addons-empty]')
     const addonsListEl = root.querySelector<HTMLElement>('[data-summary-addons-list]')
 
     const bundleBannerEl = root.querySelector<HTMLElement>('[data-bundle-banner]')
-    const bundleSavingsEl = root.querySelector<HTMLElement>('[data-bundle-savings]')
-    const bundleTitleEl = root.querySelector<HTMLElement>('[data-bundle-title]')
-    const bundleDetailEl = root.querySelector<HTMLElement>('[data-bundle-detail]')
+    const bundleSavingsAmountEl = root.querySelector<HTMLElement>('[data-bundle-savings-amount]')
+    const bundlePriceEl = root.querySelector<HTMLElement>('[data-bundle-price]')
+    const bundleAlaCarteEl = root.querySelector<HTMLElement>('[data-bundle-alacarte]')
+    const bundleBonusCountEl = root.querySelector<HTMLElement>('[data-bundle-bonus-count]')
+    const bundleIncludedCountEl = root.querySelector<HTMLElement>('[data-bundle-included-count]')
+    const bundleNameEls = [...root.querySelectorAll<HTMLElement>('[data-bundle-name]')]
+    const bundleNoteEls = [...root.querySelectorAll<HTMLElement>('[data-bundle-note]')]
+
+    // Preserve server-rendered (and translation-Worker-translated) labels from the DOM rather than overwriting with English.
+    const scaleLabelsById = new Map<UsageScaleId, { name: string; mau: string }>()
+    for (const btn of scaleButtons) {
+      const id = btn.dataset.scaleId
+      if (!isUsageScaleId(id)) continue
+      const name = btn.querySelector<HTMLElement>('.modular-scale-name')?.textContent?.trim()
+      const mau = btn.querySelector<HTMLElement>('.modular-scale-mau')?.textContent?.trim()
+      if (name || mau) scaleLabelsById.set(id, { name: name || '', mau: mau || '' })
+    }
+
+    const addonNamesById = new Map<ModularAddonId, string>()
+    for (const btn of addonButtons) {
+      const id = btn.dataset.addonId
+      if (!isModularAddonId(id)) continue
+      const name = btn.querySelector<HTMLElement>('.modular-addon-name')?.textContent?.trim()
+      if (name) addonNamesById.set(id, name)
+    }
+
+    const bundleNamesById = new Map<string, string>()
+    for (const el of bundleNameEls) {
+      const id = el.dataset.bundleName
+      const name = el.textContent?.trim()
+      if (id && name) bundleNamesById.set(id, name)
+    }
 
     function createSummaryRow(label: string, valueText: string, struckText?: string) {
       const row = document.createElement('div')
@@ -463,7 +524,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
 
         const priceEl = btn.querySelector<HTMLElement>(`[data-addon-price="${id}"]`)
         if (addonObj && priceEl) {
-          priceEl.textContent = `+$${addonDisplayMonthlyPrice(addonObj.monthlyPrice, billing)}/mo`
+          priceEl.textContent = `$${addonDisplayMonthlyPrice(addonObj.monthlyPrice, billing)}`
         }
 
         const bonusBadge = btn.querySelector<HTMLElement>('[data-addon-bonus-badge]')
@@ -472,36 +533,40 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
         }
       }
 
-      if (selectedCountEl) {
-        selectedCountEl.textContent = `${breakdown.selectedAddons.length} selected`
+      const selectedCount = breakdown.selectedAddons.length
+      if (selectedCountZeroEl) selectedCountZeroEl.hidden = selectedCount !== 0
+      if (selectedCountOneEl) selectedCountOneEl.hidden = selectedCount !== 1
+      if (selectedCountManyEl) selectedCountManyEl.hidden = selectedCount < 2
+      if (selectedCountNumberEl && selectedCount >= 2) {
+        selectedCountNumberEl.textContent = String(selectedCount)
       }
       if (resetButton) {
-        resetButton.hidden = breakdown.selectedAddons.length === 0
+        resetButton.hidden = selectedCount === 0
       }
 
-      // Summary total & billing note
+      // Summary total & billing note (toggle server-rendered variants and update numeric amounts only)
       if (totalEl) {
         totalEl.textContent = `$${breakdown.displayTotalPerMonthUsd.toLocaleString('en-US')}`
       }
-      if (billingNoteEl) {
-        if (breakdown.totalAnnualUsd === 0) {
-          billingNoteEl.textContent = 'No monthly subscription · prepaid credits from $5'
-        } else if (billing === 'yearly') {
-          billingNoteEl.textContent = `Billed annually at $${breakdown.totalAnnualUsd.toLocaleString('en-US')}/yr · 2 months free`
-        } else {
-          billingNoteEl.textContent = `Billed monthly at $${breakdown.totalMonthlyUsd.toLocaleString('en-US')}/mo · switch to yearly for 2 months free`
-        }
-      }
+      const isPaygZero = breakdown.totalAnnualUsd === 0
+      if (billingNotePaygEl) billingNotePaygEl.hidden = !isPaygZero
+      if (billingNoteYearlyEl) billingNoteYearlyEl.hidden = isPaygZero || billing !== 'yearly'
+      if (billingNoteMonthlyEl) billingNoteMonthlyEl.hidden = isPaygZero || billing !== 'monthly'
+      if (billingNoteAnnualAmountEl) billingNoteAnnualAmountEl.textContent = `$${breakdown.totalAnnualUsd.toLocaleString('en-US')}`
+      if (billingNoteMonthlyAmountEl) billingNoteMonthlyAmountEl.textContent = `$${breakdown.totalMonthlyUsd.toLocaleString('en-US')}`
 
       if (scaleLabelEl) {
-        scaleLabelEl.textContent = `${breakdown.scale.name} (${breakdown.scale.mauLabel})`
+        const domScale = scaleLabelsById.get(breakdown.scale.id)
+        const scaleName = domScale?.name || breakdown.scale.name
+        const scaleMau = domScale?.mau || breakdown.scale.mauLabel
+        scaleLabelEl.textContent = `${scaleName} (${scaleMau})`
       }
       if (scalePriceEl) {
-        scalePriceEl.textContent = `$${scaleDisplayMonthlyPrice(breakdown.scale, billing)}/mo`
+        scalePriceEl.textContent = `$${scaleDisplayMonthlyPrice(breakdown.scale, billing)}`
       }
 
-      // Bundle savings banner
-      if (bundleBannerEl && bundleSavingsEl && bundleTitleEl && bundleDetailEl) {
+      // Bundle savings banner (toggle server-rendered variants and update numeric spans only)
+      if (bundleBannerEl) {
         if (breakdown.activeBundle && breakdown.bundleSavingsMonthlyUsd > 0) {
           const shownBundlePrice = addonDisplayMonthlyPrice(breakdown.activeBundle.monthlyPrice, billing)
           const shownSavings =
@@ -511,21 +576,30 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
           const shownAlaCarte = addonDisplayMonthlyPrice(breakdown.addonsAlaCarteMonthlyUsd, billing)
           const bonusCount = breakdown.bonusIncludedAddons.length
           bundleBannerEl.hidden = false
-          bundleSavingsEl.textContent = `Save $${shownSavings}/mo`
-          bundleTitleEl.textContent = `${breakdown.activeBundle.name} (+$${shownBundlePrice}/mo)`
-          const extraNote =
-            bonusCount > 0
-              ? ` Includes ${bonusCount} additional module${bonusCount === 1 ? '' : 's'} at $0 extra.`
-              : breakdown.standaloneAddons.length === 0
-                ? ' Covers all selected modules.'
-                : ` Covers all ${breakdown.activeBundle.includedAddonIds.length} bundle modules.`
-          bundleDetailEl.textContent = `Beats $${shownAlaCarte}/mo a-la-carte.${extraNote}`
+          if (bundleSavingsAmountEl) bundleSavingsAmountEl.textContent = `$${shownSavings}`
+          if (bundlePriceEl) bundlePriceEl.textContent = `$${shownBundlePrice}`
+          if (bundleAlaCarteEl) bundleAlaCarteEl.textContent = `$${shownAlaCarte}`
+          for (const el of bundleNameEls) {
+            el.hidden = el.dataset.bundleName !== breakdown.activeBundle.id
+          }
+          let activeNote = 'covers-bundle-all'
+          if (bonusCount === 1) activeNote = 'bonus-one'
+          else if (bonusCount > 1) activeNote = 'bonus-many'
+          else if (breakdown.standaloneAddons.length === 0) activeNote = 'covers-all-selected'
+          for (const el of bundleNoteEls) {
+            el.hidden = el.dataset.bundleNote !== activeNote
+          }
+          if (bundleBonusCountEl && bonusCount > 1) bundleBonusCountEl.textContent = String(bonusCount)
+          if (bundleIncludedCountEl) bundleIncludedCountEl.textContent = String(breakdown.activeBundle.includedAddonIds.length)
         } else {
           bundleBannerEl.hidden = true
         }
       }
 
-      // Line items for add-ons / bundles
+      // Line items for add-ons / bundles (using DOM-rendered translated labels)
+      if (addonsEmptyEl) {
+        addonsEmptyEl.hidden = selectedCount > 0
+      }
       if (addonsListEl) {
         addonsListEl.replaceChildren()
         if (breakdown.activeBundle) {
@@ -534,15 +608,18 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
             .filter((addon) => breakdown.activeBundle!.includedAddonIds.includes(addon.id))
             .reduce((sum, addon) => sum + addon.monthlyPrice, 0)
           const shownCoveredAlaCarte = addonDisplayMonthlyPrice(coveredAlaCarteMonthly, billing)
+          const bundleLabel = bundleNamesById.get(breakdown.activeBundle.id) || breakdown.activeBundle.name
           addonsListEl.appendChild(
-            createSummaryRow(breakdown.activeBundle.name, `+$${shownBundlePrice}/mo`, `+$${shownCoveredAlaCarte}/mo`),
+            createSummaryRow(bundleLabel, `+$${shownBundlePrice}${perMonthUnit}`, `+$${shownCoveredAlaCarte}${perMonthUnit}`),
           )
           for (const extra of breakdown.standaloneAddons) {
-            addonsListEl.appendChild(createSummaryRow(extra.shortName, `+$${addonDisplayMonthlyPrice(extra.monthlyPrice, billing)}/mo`))
+            const extraLabel = addonNamesById.get(extra.id) || extra.shortName
+            addonsListEl.appendChild(createSummaryRow(extraLabel, `+$${addonDisplayMonthlyPrice(extra.monthlyPrice, billing)}${perMonthUnit}`))
           }
         } else {
           for (const addon of breakdown.selectedAddons) {
-            addonsListEl.appendChild(createSummaryRow(addon.shortName, `+$${addonDisplayMonthlyPrice(addon.monthlyPrice, billing)}/mo`))
+            const addonLabel = addonNamesById.get(addon.id) || addon.shortName
+            addonsListEl.appendChild(createSummaryRow(addonLabel, `+$${addonDisplayMonthlyPrice(addon.monthlyPrice, billing)}${perMonthUnit}`))
           }
         }
       }

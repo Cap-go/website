@@ -1,3 +1,5 @@
+import { isTranslationRegisterPath } from '../../../shared/translationQueryParams'
+
 export const PRICING_EXP_FLAG_KEY = 'pricing-decoupled-web-exp' as const
 export const PRICING_EXP_META_NAME = 'capgo-pricing-exp-variant' as const
 export const PRICING_EXP_STATUS_META_NAME = 'capgo-pricing-exp-status' as const
@@ -516,7 +518,8 @@ function resolveBrowserStorageEnv(env?: ModularSelectionStorageEnv): ModularSele
 function writeSelectionCookie(env: ModularSelectionStorageEnv, value: string, maxAge: number): void {
   try {
     if (!env.document) return
-    const domain = (env.location?.hostname ?? '').endsWith('capgo.app') ? '; domain=.capgo.app' : ''
+    const hostname = env.location?.hostname ?? ''
+    const domain = hostname === 'capgo.app' || hostname.endsWith('.capgo.app') ? '; domain=.capgo.app' : ''
     const secure = env.location?.protocol === 'https:' ? '; secure' : ''
     env.document.cookie = `${MODULAR_SELECTION_COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax${domain}${secure}`
   } catch {
@@ -535,6 +538,21 @@ export function persistModularPricingSelection(selection: ModularPricingSelectio
     // Storage may be unavailable in private browsing or restricted contexts.
   }
   writeSelectionCookie(resolved, json, MODULAR_SELECTION_MAX_AGE_SECONDS)
+}
+
+export function isNonBuilderRegisterHref(href: string | null | undefined, origin = 'https://capgo.app'): boolean {
+  const trimmed = href?.trim()
+  if (!trimmed) return false
+  try {
+    const baseOrigin = origin && origin !== 'null' ? origin.trim() : 'https://capgo.app'
+    const resolvedBase = new URL(baseOrigin || 'https://capgo.app')
+    const parsed = new URL(trimmed, resolvedBase)
+    if (parsed.origin !== resolvedBase.origin) return false
+    if (!isTranslationRegisterPath(parsed.pathname)) return false
+    return !parseModularPricingSelection(parsed.search)
+  } catch {
+    return false
+  }
 }
 
 export function readStoredModularPricingSelection(env?: ModularSelectionStorageEnv): ModularPricingSelection | null {
@@ -564,7 +582,11 @@ function cameFromPricingPage(env: ModularSelectionStorageEnv): boolean {
 export function clearModularPricingSelection(env?: ModularSelectionStorageEnv): void {
   const resolved = resolveBrowserStorageEnv(env)
   try {
-    resolved.sessionStorage?.removeItem?.(MODULAR_SELECTION_STORAGE_KEY)
+    if (typeof resolved.sessionStorage?.removeItem === 'function') {
+      resolved.sessionStorage.removeItem(MODULAR_SELECTION_STORAGE_KEY)
+    } else {
+      resolved.sessionStorage?.setItem(MODULAR_SELECTION_STORAGE_KEY, '')
+    }
   } catch {
     // Storage may be unavailable in private browsing or restricted contexts.
   }

@@ -5,7 +5,7 @@ import { resolveTranslationContexts as lookupTranslationContexts } from '../../s
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
-import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
+import { normalizedTranslationSearchParams } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
   invalidateIsolateTranslationReadiness,
@@ -682,21 +682,6 @@ function readTranslationSourceHash(response: Response): string | null {
 function isTranslatedResponseFreshForJob(response: Response, job: TranslationJob): boolean {
   if (Date.now() - readTranslatedAt(response) > FRESH_MS) return false
   return !job.sourceHash || readTranslationSourceHash(response) === job.sourceHash
-}
-
-function normalizedTranslationSearchParams(requestUrl: URL): URLSearchParams {
-  const entries: [string, string][] = []
-  requestUrl.searchParams.forEach((value, name) => {
-    if (!shouldIgnoreTranslationQueryParam(name)) entries.push([name, value])
-  })
-
-  entries.sort(([leftName, leftValue], [rightName, rightValue]) => leftName.localeCompare(rightName) || leftValue.localeCompare(rightValue))
-
-  const params = new URLSearchParams()
-  for (const [name, value] of entries) {
-    params.append(name, value)
-  }
-  return params
 }
 
 function applyNormalizedTranslationSearch(targetUrl: URL, requestUrl: URL): void {

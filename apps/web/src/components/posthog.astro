@@ -76,6 +76,16 @@
     if (pricingStatus === 'disabled') {
       client.unregister('$feature/pricing-decoupled-web-exp')
       client.unregister('pricing_exp_variant')
+      try {
+        sessionStorage.removeItem('capgo_modular_pricing_selection')
+      } catch {}
+      try {
+        const host = (window.location && window.location.hostname) || ''
+        const proto = (window.location && window.location.protocol) || ''
+        const domain = host === 'capgo.app' || host.endsWith('.capgo.app') ? '; domain=.capgo.app' : ''
+        const secure = proto === 'https:' ? '; secure' : ''
+        document.cookie = 'capgo_modular_pricing_selection=; path=/; max-age=0; samesite=lax' + domain + secure
+      } catch {}
       return null
     }
     if (pricingStatus === 'override') {

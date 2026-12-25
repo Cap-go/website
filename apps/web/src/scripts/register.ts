@@ -2,8 +2,11 @@ import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } f
 import {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingSelection,
   decorateConsoleLoginUrl,
   toModularSelectionEventProps,
+  type ModularSelectionStorageEnv,
+  type ModularSelectionStorageLike,
 } from '@/lib/modularPricing'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
@@ -14,18 +17,22 @@ const email = document.getElementById('email') as HTMLInputElement
 const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
 
-function readModularSelection() {
-  let storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = null
+function getModularStorageEnv(): ModularSelectionStorageEnv {
+  let storage: ModularSelectionStorageLike | null = null
   try {
     storage = window.sessionStorage ?? null
   } catch {
     storage = null
   }
-  return captureModularPricingSelectionFromSearch(window.location?.search, {
+  return {
     sessionStorage: storage,
     document,
     location: window.location,
-  })
+  }
+}
+
+function readModularSelection() {
+  return captureModularPricingSelectionFromSearch(window.location?.search, getModularStorageEnv())
 }
 
 // Capture and persist any sanitized modular pricing selection on load so reloads and OAuth sign-in links keep it.
@@ -366,6 +373,7 @@ form?.addEventListener('submit', async (e) => {
   consoleUrl.searchParams.set('access_token', user.session.access_token)
   consoleUrl.searchParams.set('refresh_token', user.session.refresh_token)
   consoleUrl.searchParams.set('to', buildConsoleRedirectTarget('/app', modularSelection))
+  clearModularPricingSelection(getModularStorageEnv())
   await new Promise((resolve) => setTimeout(resolve, 400))
   window.location.href = consoleUrl.toString()
 })

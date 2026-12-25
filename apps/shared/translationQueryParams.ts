@@ -1,14 +1,12 @@
-/**
- * Query keys ignored when building translation cache keys (tracking must not bust locale cache).
- * `pricing_exp`, `scale`, `addons` and `interval` carry the modular pricing selection, which only client scripts read.
- */
+import { splitLocalePath } from './localizedLegacyPathRedirect'
+
+/** Query keys ignored when building translation cache keys (tracking must not bust locale cache). */
 export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   '_branch_match_id',
   '_branch_referrer',
   '_gl',
   '_hsenc',
   '_hsmi',
-  'addons',
   'fbclid',
   'first_touch_path',
   'first_touch_type',
@@ -16,14 +14,12 @@ export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   'gbraid',
   'gclid',
   'igshid',
-  'interval',
   'mc_cid',
   'mc_eid',
   'msclkid',
   'pricing_exp',
   'ref',
   'ref_src',
-  'scale',
   'session',
   'session_id',
   'sessionid',
@@ -33,7 +29,35 @@ export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   'yclid',
 ])
 
-export function shouldIgnoreTranslationQueryParam(name: string): boolean {
+/** Generic query keys used by modular pricing CTAs on register pages; ignored only on register paths. */
+export const REGISTER_IGNORED_TRANSLATION_QUERY_KEYS = new Set(['addons', 'interval', 'scale'])
+
+export function isTranslationRegisterPath(pathname?: string): boolean {
+  if (!pathname) return false
+  const { path } = splitLocalePath(pathname)
+  const normalizedPath = path.toLowerCase()
+  return normalizedPath === '/register' || normalizedPath === '/register/'
+}
+
+export function shouldIgnoreTranslationQueryParam(name: string, pathname?: string): boolean {
   const normalizedName = name.toLowerCase()
-  return normalizedName.startsWith('utm_') || IGNORED_TRANSLATION_QUERY_KEYS.has(normalizedName)
+  if (normalizedName.startsWith('utm_') || IGNORED_TRANSLATION_QUERY_KEYS.has(normalizedName)) {
+    return true
+  }
+  return isTranslationRegisterPath(pathname) && REGISTER_IGNORED_TRANSLATION_QUERY_KEYS.has(normalizedName)
+}
+
+export function normalizedTranslationSearchParams(requestUrl: URL): URLSearchParams {
+  const entries: [string, string][] = []
+  requestUrl.searchParams.forEach((value, name) => {
+    if (!shouldIgnoreTranslationQueryParam(name, requestUrl.pathname)) entries.push([name, value])
+  })
+
+  entries.sort(([leftName, leftValue], [rightName, rightValue]) => leftName.localeCompare(rightName) || leftValue.localeCompare(rightValue))
+
+  const params = new URLSearchParams()
+  for (const [name, value] of entries) {
+    params.append(name, value)
+  }
+  return params
 }

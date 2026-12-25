@@ -1,15 +1,21 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import {
+  addonDisplayMonthlyPrice,
   buildConsoleRedirectTarget,
   buildModularAnalyticsPayload,
   buildModularRegisterUrl,
   calculateModularPricing,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingSelection,
   decorateConsoleLoginUrl,
   deserializeModularPricingSelection,
   ENTERPRISE_ALL_IN_BUNDLE,
   hasDemoRecommendedAddon,
+  isModularAddonId,
+  isNonBuilderRegisterHref,
+  isUsageScaleId,
   MODULAR_ADDONS,
   MODULAR_SELECTION_COOKIE_NAME,
   MODULAR_SELECTION_STORAGE_KEY,
@@ -20,6 +26,7 @@ import {
   readStoredModularPricingSelection,
   resolveModularRegisterBasePath,
   sanitizeModularPricingSelection,
+  scaleDisplayMonthlyPrice,
   SECURITY_DELIVERY_BUNDLE,
   toModularSelectionEventProps,
 } from './modularPricing'
@@ -185,6 +192,9 @@ describe('modularPricing catalog & calculator', () => {
       setItem: (key: string, value: string) => {
         store.set(key, value)
       },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
     }
     let cookieJar = ''
     const documentStub = {
@@ -236,6 +246,23 @@ describe('modularPricing catalog & calculator', () => {
       interval: 'monthly',
     })
     expect(deserializeModularPricingSelection('{not-json')).toBeNull()
+
+    // Clearing removes both sessionStorage and expires the cookie with matching attributes
+    clearModularPricingSelection(env)
+    expect(store.has(MODULAR_SELECTION_STORAGE_KEY)).toBe(false)
+    expect(cookieJar).toBe(`${MODULAR_SELECTION_COOKIE_NAME}=; path=/; max-age=0; samesite=lax; domain=.capgo.app; secure`)
+    expect(readStoredModularPricingSelection(env)).toBeNull()
+  })
+
+  test('identifies non-builder register links cleanly so clicking plan cards clears stale modular selections', () => {
+    expect(isNonBuilderRegisterHref('/register/', 'https://capgo.app')).toBe(true)
+    expect(isNonBuilderRegisterHref('/fr/register/', 'https://capgo.app')).toBe(true)
+    expect(isNonBuilderRegisterHref('/register?ref=pricing', 'https://capgo.app')).toBe(true)
+    expect(isNonBuilderRegisterHref('https://capgo.app/es/register/', 'https://capgo.app')).toBe(true)
+    expect(isNonBuilderRegisterHref('/register/?pricing_exp=modular_pricing&scale=growth', 'https://capgo.app')).toBe(false)
+    expect(isNonBuilderRegisterHref('/fr/pricing/', 'https://capgo.app')).toBe(false)
+    expect(isNonBuilderRegisterHref('https://book.capgo.app/enterprise-inquiry/', 'https://capgo.app')).toBe(false)
+    expect(isNonBuilderRegisterHref('', 'https://capgo.app')).toBe(false)
   })
 
   test('formats modular selection event properties and forwards selection onto console redirect URLs', () => {
@@ -283,6 +310,256 @@ describe('modularPricing catalog & calculator', () => {
       estimated_annual_usd: 1630,
       bundle_savings_monthly_usd: 49,
     })
+  })
+
+  test('ModularAddonsBuilder script preserves server-translated French DOM text on initial render and interactions', () => {
+    type FakeEl = {
+      tag: string
+      attrs: Record<string, string>
+      dataset: Record<string, string>
+      textContent: string
+      hidden: boolean
+      children: FakeEl[]
+      listeners: Record<string, Array<() => void>>
+      className: string
+      classList: { toggle: (name: string, force?: boolean) => void }
+      setAttribute: (k: string, v: string) => void
+      getAttribute: (k: string) => string | null
+      addEventListener: (ev: string, fn: () => void) => void
+      click: () => void
+      appendChild: (child: FakeEl) => FakeEl
+      replaceChildren: (...kids: FakeEl[]) => void
+      querySelector: (sel: string) => FakeEl | null
+      querySelectorAll: (sel: string) => FakeEl[]
+    }
+
+    const toCamel = (attr: string) => attr.replace(/^data-/, '').replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+    const matchesSel = (el: FakeEl, sel: string): boolean => {
+      if (sel.startsWith('.')) return el.className.split(/\s+/).includes(sel.slice(1))
+      const attrMatch = sel.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/)
+      if (!attrMatch) return false
+      const [, attr, expected] = attrMatch
+      if (expected === undefined) return attr in el.attrs
+      return el.attrs[attr] === expected
+    }
+    const collect = (el: FakeEl, sel: string, out: FakeEl[] = []): FakeEl[] => {
+      for (const child of el.children) {
+        if (matchesSel(child, sel)) out.push(child)
+        collect(child, sel, out)
+      }
+      return out
+    }
+    const makeEl = (tag: string, attrs: Record<string, string> = {}, text = '', className = ''): FakeEl => {
+      const dataset: Record<string, string> = {}
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k.startsWith('data-')) dataset[toCamel(k)] = v
+      }
+      const el: FakeEl = {
+        tag,
+        attrs: { ...attrs },
+        dataset,
+        textContent: text,
+        hidden: 'hidden' in attrs,
+        children: [],
+        listeners: {},
+        className,
+        classList: { toggle() {} },
+        setAttribute(k, v) {
+          this.attrs[k] = v
+          if (k.startsWith('data-')) this.dataset[toCamel(k)] = v
+        },
+        getAttribute(k) {
+          return this.attrs[k] ?? null
+        },
+        addEventListener(ev, fn) {
+          ;(this.listeners[ev] ??= []).push(fn)
+        },
+        click() {
+          for (const fn of this.listeners.click ?? []) fn()
+        },
+        appendChild(child) {
+          this.children.push(child)
+          return child
+        },
+        replaceChildren(...kids) {
+          this.children = [...kids]
+        },
+        querySelector(sel) {
+          return collect(this, sel)[0] ?? null
+        },
+        querySelectorAll(sel) {
+          return collect(this, sel)
+        },
+      }
+      return el
+    }
+
+    const root = makeEl('section', { 'data-modular-builder': '', 'data-initial-billing': 'yearly', 'data-initial-scale': 'starter' })
+    const billingMonthlyBtn = makeEl('button', { 'data-builder-billing': 'monthly' })
+    const billingYearlyBtn = makeEl('button', { 'data-builder-billing': 'yearly' })
+    root.appendChild(billingMonthlyBtn)
+    root.appendChild(billingYearlyBtn)
+
+    const scaleBtns = new Map<string, FakeEl>()
+    const frenchScales: Record<string, [string, string]> = {
+      payg: ['À la carte', 'Crédits prépayés'],
+      starter: ['Démarrage 2K', '2K MAU'],
+      growth: ['Croissance 10K', '10K MAU'],
+      scale: ['Échelle 100K', '100K MAU'],
+      hyper: ['Hyper 1M', '1M MAU'],
+    }
+    for (const [id, [name, mau]] of Object.entries(frenchScales)) {
+      const btn = makeEl('button', { 'data-scale-id': id })
+      btn.appendChild(makeEl('span', { 'data-scale-name': '' }, name, 'modular-scale-name'))
+      btn.appendChild(makeEl('span', { 'data-scale-price': id }, '$0'))
+      btn.appendChild(makeEl('span', { 'data-scale-mau': '' }, mau, 'modular-scale-mau'))
+      root.appendChild(btn)
+      scaleBtns.set(id, btn)
+    }
+
+    const addonBtns = new Map<string, FakeEl>()
+    const frenchAddons: Record<string, string> = {
+      custom_domain: 'Domaine personnalisé',
+      device_channels: 'Canaux par appareil',
+      serving_regions: 'Régions de diffusion',
+      build_speed: 'Vitesse de build (+2)',
+      sso_rbac_audit: 'SSO, RBAC et journaux',
+      compliance_legal: 'Conformité et juridique',
+      managed_byoc: 'BYOC géré',
+      sla_slack_selfhost: 'SLA, Slack et auto-hébergement',
+    }
+    for (const [id, name] of Object.entries(frenchAddons)) {
+      const btn = makeEl('button', { 'data-addon-id': id })
+      btn.appendChild(makeEl('span', { 'data-addon-name': '' }, name, 'modular-addon-name'))
+      btn.appendChild(makeEl('span', { 'data-addon-price': id }, '$0'))
+      btn.appendChild(makeEl('span', { 'data-addon-bonus-badge': '', hidden: '' }, 'Inclus gratuitement dans le pack'))
+      root.appendChild(btn)
+      addonBtns.set(id, btn)
+    }
+
+    const countZero = makeEl('span', { 'data-selected-count-variant': 'zero' }, '0 module sélectionné')
+    const countOne = makeEl('span', { 'data-selected-count-variant': 'one', hidden: '' }, '1 module sélectionné')
+    const countMany = makeEl('span', { 'data-selected-count-variant': 'many', hidden: '' })
+    const countNum = makeEl('span', { 'data-selected-count-number': '' }, '2')
+    countMany.appendChild(countNum)
+    const notePayg = makeEl('span', { 'data-billing-note-variant': 'payg', hidden: '' }, 'Aucun abonnement mensuel')
+    const noteYearly = makeEl('span', { 'data-billing-note-variant': 'yearly' })
+    const noteYearlyAmt = makeEl('span', { 'data-billing-note-annual': '' }, '$140')
+    noteYearly.appendChild(noteYearlyAmt)
+    const noteMonthly = makeEl('span', { 'data-billing-note-variant': 'monthly', hidden: '' })
+    const noteMonthlyAmt = makeEl('span', { 'data-billing-note-monthly': '' }, '$14')
+    noteMonthly.appendChild(noteMonthlyAmt)
+    const scaleLabel = makeEl('dt', { 'data-summary-scale-label': '' }, 'Démarrage 2K (2K MAU)')
+    const scalePrice = makeEl('span', { 'data-summary-scale-price': '' }, '$12')
+    const addonsEmpty = makeEl('p', { 'data-summary-addons-empty': '' }, 'Forfait d’usage seul — ajoutez des modules à gauche')
+    const addonsList = makeEl('dl', { 'data-summary-addons-list': '' })
+    const bundleBanner = makeEl('div', { 'data-bundle-banner': '', hidden: '' })
+    const bundleSavingsAmt = makeEl('span', { 'data-bundle-savings-amount': '' }, '$0')
+    const bundlePrice = makeEl('span', { 'data-bundle-price': '' }, '$149')
+    const bundleAlaCarte = makeEl('span', { 'data-bundle-alacarte': '' }, '$0')
+    const bundleSecName = makeEl('span', { 'data-bundle-name': 'security_delivery' }, 'Pack Sécurité & Livraison')
+    const bundleEntName = makeEl('span', { 'data-bundle-name': 'enterprise_all_in', hidden: '' }, 'Pack Entreprise Tout-en-un')
+    const bundleBonusMany = makeEl('span', { 'data-bundle-note': 'bonus-many', hidden: '' })
+    const bundleBonusCount = makeEl('span', { 'data-bundle-bonus-count': '' }, '2')
+    bundleBonusMany.appendChild(bundleBonusCount)
+    for (const el of [bundleSavingsAmt, bundlePrice, bundleAlaCarte, bundleSecName, bundleEntName, bundleBonusMany]) {
+      bundleBanner.appendChild(el)
+    }
+    const primaryCta = makeEl('a', { 'data-builder-primary-cta': '', href: '/fr/register/?pricing_exp=modular_pricing&scale=starter' })
+
+    for (const el of [
+      makeEl('span', { 'data-summary-total': '' }, '$12'),
+      makeEl('span', { 'data-unit-per-month': '' }, '/mois'),
+      countZero,
+      countOne,
+      countMany,
+      notePayg,
+      noteYearly,
+      noteMonthly,
+      scaleLabel,
+      scalePrice,
+      addonsEmpty,
+      addonsList,
+      bundleBanner,
+      primaryCta,
+    ]) {
+      root.appendChild(el)
+    }
+
+    const builderAstro = readFileSync(new URL('../components/pricing/ModularAddonsBuilder.astro', import.meta.url), 'utf8')
+    const scriptSource = builderAstro
+      .split('<script>')[1]
+      .split('</script>')[0]
+      .replace(/^[ \t]*import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
+    const transpiled = new Bun.Transpiler({ loader: 'ts' }).transformSync(scriptSource)
+
+    runInNewContext(transpiled, {
+      addonDisplayMonthlyPrice,
+      appendAttributionToUrl: (href: string) => href,
+      buildModularAnalyticsPayload,
+      buildModularRegisterUrl,
+      calculateModularPricing,
+      isModularAddonId,
+      isUsageScaleId,
+      MODULAR_ADDONS,
+      MODULAR_USAGE_SCALES,
+      readStoredAttribution: () => null,
+      resolveModularRegisterBasePath,
+      scaleDisplayMonthlyPrice,
+      window: { location: { origin: 'https://capgo.app', href: 'https://capgo.app/fr/pricing/' } },
+      document: {
+        readyState: 'complete',
+        getElementById: () => null,
+        querySelector: (sel: string) => (sel === '[data-modular-builder]' ? root : null),
+        createElement: (tag: string) => makeEl(tag),
+        createTextNode: (text: string) => makeEl('#text', {}, text),
+      },
+    })
+
+    // Initial render preserves French scale label, French empty state, and localized register path
+    expect(scaleLabel.textContent).toBe('Démarrage 2K (2K MAU)')
+    expect(countZero.hidden).toBe(false)
+    expect(countZero.textContent).toBe('0 module sélectionné')
+    expect(addonsEmpty.hidden).toBe(false)
+    expect(addonsEmpty.textContent).toBe('Forfait d’usage seul — ajoutez des modules à gauche')
+    expect(noteYearly.hidden).toBe(false)
+    expect(primaryCta.getAttribute('href')).toContain('/fr/register/?pricing_exp=modular_pricing')
+
+    // Toggle scale to PAYG & billing to monthly -> keeps French scale & PAYG note
+    scaleBtns.get('payg')!.click()
+    expect(scaleLabel.textContent).toBe('À la carte (Crédits prépayés)')
+    expect(notePayg.hidden).toBe(false)
+    expect(noteYearly.hidden).toBe(true)
+
+    // Switch back to Growth + monthly + single addon -> French addon name & /mois unit
+    scaleBtns.get('growth')!.click()
+    billingMonthlyBtn.click()
+    addonBtns.get('custom_domain')!.click()
+    expect(scaleLabel.textContent).toBe('Croissance 10K (10K MAU)')
+    expect(noteMonthly.hidden).toBe(false)
+    expect(countOne.hidden).toBe(false)
+    expect(addonsEmpty.hidden).toBe(true)
+    expect(addonsList.children[0].children[0].textContent).toBe('Domaine personnalisé')
+    expect(addonsList.children[0].children[1].children[0].textContent).toBe('+$19/mois')
+
+    // Trigger Security & Delivery auto-bundle -> French bundle name & count, no English overwrite
+    addonBtns.get('sso_rbac_audit')!.click()
+    addonBtns.get('compliance_legal')!.click()
+    expect(countMany.hidden).toBe(false)
+    expect(countNum.textContent).toBe('3')
+    expect(bundleBanner.hidden).toBe(false)
+    expect(bundleSecName.hidden).toBe(false)
+    expect(bundleEntName.hidden).toBe(true)
+    expect(bundleBonusMany.hidden).toBe(false)
+    expect(bundleBonusCount.textContent).toBe('3')
+    expect(addonsList.children[0].children[0].textContent).toBe('Pack Sécurité & Livraison')
+
+    // Trigger Enterprise All-In auto-bundle -> switches visible French bundle name
+    addonBtns.get('managed_byoc')!.click()
+    addonBtns.get('sla_slack_selfhost')!.click()
+    expect(bundleEntName.hidden).toBe(false)
+    expect(bundleSecName.hidden).toBe(true)
+    expect(addonsList.children[0].children[0].textContent).toBe('Pack Entreprise Tout-en-un')
   })
 })
 

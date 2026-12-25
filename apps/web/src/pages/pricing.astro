@@ -200,6 +200,23 @@ if (plans.length > 0) {
           })()
         </script>
 
+        <script>
+          import { clearModularPricingSelection, isNonBuilderRegisterHref } from '@/lib/modularPricing'
+
+          function handleNonBuilderRegisterClick(event: MouseEvent) {
+            if (event.type === 'auxclick' && event.button !== 1) return
+            const target = event.target as Element | null
+            const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+            if (!anchor || anchor.closest('#modular-addons-builder')) return
+            if (isNonBuilderRegisterHref(anchor.getAttribute('href'), window.location.origin)) {
+              clearModularPricingSelection()
+            }
+          }
+
+          document.addEventListener('click', handleNonBuilderRegisterClick)
+          document.addEventListener('auxclick', handleNonBuilderRegisterClick)
+        </script>
+
         {plans && plans.length > 0 && <PricingExplainer plans={plans} />}
 
         {plans && plans.length > 0 && <ComparePlans pricing={plans} />}

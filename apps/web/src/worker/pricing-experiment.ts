@@ -252,11 +252,14 @@ function buildPricingRewriter(variant: PricingExpVariant, status?: 'override'): 
   return rewriter
 }
 
-function tagPricingDisabled(response: Response): Response {
+function tagPricingDisabled(response: Response, setCookieHeader?: string): Response {
   const headers = new Headers(response.headers)
   headers.delete('Content-Length')
   headers.set('Cache-Control', 'private, no-store')
   headers.set('X-Capgo-Pricing-Exp', 'disabled')
+  if (setCookieHeader) {
+    headers.append('Set-Cookie', setCookieHeader)
+  }
   const metaTags = `<meta name="${PRICING_EXP_STATUS_META_NAME}" content="disabled"><meta name="${PRICING_EXP_META_NAME}" content="control">`
   return new HTMLRewriter()
     .on('head', {
@@ -327,7 +330,9 @@ export async function withPricingExperiment(
   const projectId = env.POSTHOG_LANDING_PROJECT?.trim() || DEFAULT_LANDING_PROJECT_ID
   const evaluation = await evaluatePricingVariant(visitorId, projectId, options?.fetchImpl ?? fetch, cache, ctx)
 
-  if (evaluation.status === 'disabled') return tagPricingDisabled(response)
+  if (evaluation.status === 'disabled') {
+    return tagPricingDisabled(response, existingVid ? undefined : visitorCookieHeader(visitorId, url))
+  }
   if (evaluation.status === 'unavailable') return tagPricingUnavailable(response)
 
   const headers = new Headers(response.headers)

@@ -208,6 +208,7 @@ describe('withPricingExperiment', () => {
     expect(await withPricingExperiment(new Request('https://capgo.app/pricing/'), notModified, {}, undefined, { cache: null, fetchImpl: mockFetch })).toBe(notModified)
 
     // PostHog disabled flag -> emits explicit disabled marker + control variant (no exposure, keeps hidden)
+    // AND sets sticky capgo_pricing_vid cookie + private, no-store so partial rollouts don't re-randomize repeat visitors.
     const resFlagOff = await withPricingExperiment(
       new Request('https://capgo.app/pricing/', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/125.0' } }),
       samplePricingHtml(),
@@ -217,10 +218,57 @@ describe('withPricingExperiment', () => {
     )
     expect(calls).toBe(1)
     expect(resFlagOff.headers.get('X-Capgo-Pricing-Exp')).toBe('disabled')
+    expect(resFlagOff.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(resFlagOff.headers.get('Set-Cookie')).toContain('capgo_pricing_vid=')
     const flagOffBody = await resFlagOff.text()
     expect(flagOffBody).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
     expect(flagOffBody).toContain('<meta name="capgo-pricing-exp-variant" content="control">')
     expect(flagOffBody).toContain('data-pricing-exp-only="modular_pricing" hidden')
+  })
+
+  test('sets sticky capgo_pricing_vid on PostHog flag-evaluated disabled responses so partial rollouts reuse the same distinct_id', async () => {
+    resetPricingExpBackoffForTests()
+    const seenDistinctIds: string[] = []
+    const partialRolloutFetch = (async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { distinct_id?: string }
+      if (body.distinct_id) seenDistinctIds.push(body.distinct_id)
+      return new Response(JSON.stringify({ flags: { [PRICING_EXP_FLAG_KEY]: { enabled: false } } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as unknown as typeof fetch
+
+    const first = await withPricingExperiment(
+      new Request('https://capgo.app/pricing/', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/125.0' } }),
+      samplePricingHtml(),
+      {},
+      undefined,
+      { cache: null, fetchImpl: partialRolloutFetch },
+    )
+    expect(first.headers.get('X-Capgo-Pricing-Exp')).toBe('disabled')
+    expect(first.headers.get('Cache-Control')).toBe('private, no-store')
+    const setCookie = first.headers.get('Set-Cookie')
+    expect(setCookie).toContain('capgo_pricing_vid=')
+    expect(setCookie).toContain('Max-Age=7776000; SameSite=Lax; HttpOnly; Secure')
+
+    const vid = setCookie?.match(/capgo_pricing_vid=([^;]+)/)?.[1]
+    expect(vid).toBe(seenDistinctIds[0])
+
+    const second = await withPricingExperiment(
+      new Request('https://capgo.app/pricing/', {
+        headers: {
+          'user-agent': 'Mozilla/5.0 Chrome/125.0',
+          cookie: `capgo_pricing_vid=${vid}`,
+        },
+      }),
+      samplePricingHtml(),
+      {},
+      undefined,
+      { cache: null, fetchImpl: partialRolloutFetch },
+    )
+    expect(second.headers.get('X-Capgo-Pricing-Exp')).toBe('disabled')
+    expect(second.headers.get('Set-Cookie')).toBeNull()
+    expect(seenDistinctIds).toEqual([vid!, vid!])
   })
 
   test('pricing.astro inline fallback respects PRICING_EXP_DISABLED=1 and restricts client fallback to preview hosts', async () => {

@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm'
 import {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingSelection,
   decorateConsoleLoginUrl,
   toModularSelectionEventProps,
 } from '../lib/modularPricing'
@@ -11,6 +12,7 @@ import {
 const modularPricingGlobals = {
   buildConsoleRedirectTarget,
   captureModularPricingSelectionFromSearch,
+  clearModularPricingSelection,
   decorateConsoleLoginUrl,
   toModularSelectionEventProps,
 }
@@ -634,10 +636,13 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
     setItem: (key: string, value: string) => {
       sessionMap.set(key, value)
     },
+    removeItem: (key: string) => {
+      sessionMap.delete(key)
+    },
   }
   let cookieJar = ''
 
-  return async function runRegisterPage(search: string, options?: { clearSession?: boolean }) {
+  return async function runRegisterPage(search: string, options?: { clearSession?: boolean; submit?: boolean }) {
     if (options?.clearSession) sessionMap.clear()
     let handler: (event: { preventDefault(): void }) => Promise<void> = async () => {}
     const values: Record<string, unknown> = {
@@ -683,20 +688,32 @@ function createModularRegisterHarness(defaults?: { email?: string; attribution?:
       }),
       window: windowStub,
     })
-    await handler({ preventDefault() {} })
+    if (options?.submit !== false) {
+      await handler({ preventDefault() {} })
+    }
     return { captures, datafastEvents, redirectHref: windowStub.location.href, decoratedLoginHref: loginLink.href }
   }
 }
 
-test('preserves sanitized modular pricing selection through registration, analytics, OAuth sign-in links, reloads, and console redirect', async () => {
+test('preserves sanitized modular pricing selection through reloads and OAuth links, then clears it after successful signup', async () => {
   const runRegisterPage = createModularRegisterHarness()
-
-  // Visit 1: arrive from modular builder CTA with mixed valid/invalid addons
-  const first = await runRegisterPage('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,invalid_addon,custom_domain&interval=yearly')
   const expectedTo = '/app?pricing_exp=modular_pricing&scale=growth&addons=custom_domain%2Csso_rbac_audit&interval=yearly'
-  expect(new URL(first.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
-  expect(new URL(first.redirectHref).searchParams.get('to')).toBe(expectedTo)
-  expect(first.captures[1]).toEqual({
+
+  // Visit 1: arrive from modular builder CTA with mixed valid/invalid addons (before submitting)
+  const arrived = await runRegisterPage('?pricing_exp=modular_pricing&scale=growth&addons=sso_rbac_audit,invalid_addon,custom_domain&interval=yearly', {
+    submit: false,
+  })
+  expect(new URL(arrived.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+
+  // Visit 2: reload /register/ without query params before signup — restores from sessionStorage
+  const reloaded = await runRegisterPage('', { submit: false })
+  expect(new URL(reloaded.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+
+  // Visit 3: OAuth / new tab without sessionStorage — restores from cookie and submits signup
+  const submitted = await runRegisterPage('', { clearSession: true })
+  expect(new URL(submitted.decoratedLoginHref).searchParams.get('to')).toBe(expectedTo)
+  expect(new URL(submitted.redirectHref).searchParams.get('to')).toBe(expectedTo)
+  expect(submitted.captures[1]).toEqual({
     event: 'user_signed_up',
     properties: {
       signup_confirmation: 'client',
@@ -708,7 +725,7 @@ test('preserves sanitized modular pricing selection through registration, analyt
       pricing_interval: 'yearly',
     },
   })
-  expect(first.datafastEvents).toEqual([
+  expect(submitted.datafastEvents).toEqual([
     [
       'signup',
       {
@@ -721,16 +738,16 @@ test('preserves sanitized modular pricing selection through registration, analyt
     ],
   ])
 
-  // Visit 2: reload /register/ without query params — restores from sessionStorage
-  const reloaded = await runRegisterPage('')
-  expect(new URL(reloaded.redirectHref).searchParams.get('to')).toBe(expectedTo)
-  expect(reloaded.captures[1].properties?.pricing_scale).toBe('growth')
-  expect(reloaded.captures[1].properties?.pricing_addons).toBe('custom_domain,sso_rbac_audit')
-
-  // Visit 3: OAuth / new tab without sessionStorage — restores from cookie
-  const fromCookie = await runRegisterPage('', { clearSession: true })
-  expect(new URL(fromCookie.redirectHref).searchParams.get('to')).toBe(expectedTo)
-  expect(fromCookie.captures[1].properties?.pricing_exp).toBe('modular_pricing')
+  // Visit 4: a subsequent plain /register/ signup within 24h must NOT inherit the old selection
+  const subsequent = await runRegisterPage('')
+  expect(new URL(subsequent.decoratedLoginHref).searchParams.get('to')).toBeNull()
+  expect(new URL(subsequent.redirectHref).searchParams.get('to')).toBe('/app')
+  expect(subsequent.captures[1].properties).toEqual({
+    signup_confirmation: 'client',
+    email: 'modular@example.com',
+    signup_source: 'pricing',
+  })
+  expect(subsequent.datafastEvents).toEqual([['signup', { email: 'modular@example.com' }]])
 })
 
 test('ignores invalid modular pricing parameters and keeps default console redirect clean', async () => {
