@@ -23,6 +23,7 @@ import { BUILDER_METRICS_PATH, handleBuilderMetrics } from './builder-metrics'
 import { BUILDER_VARIANTS_PATH, handleBuilderVariants } from './builder-variants'
 import { workerCache } from './cached-json'
 import { withCtaExperiment, type CtaExperimentEnv } from './cta-experiment'
+import { withPricingExperiment, type PricingExperimentEnv } from './pricing-experiment'
 import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
@@ -36,7 +37,7 @@ import { withVideoRange } from './video-ranges'
 import { handleWebSitemap0 } from './sitemap'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv, PricingExperimentEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -590,8 +591,9 @@ export default {
         typeof caches === 'undefined' ? undefined : workerCache(),
       ),
     )
-    // Outermost so per-visitor cookies and CTA variants never reach the translation cache.
+    // Outermost so per-visitor cookies and experiment variants never reach the translation cache.
     const withCta = await withCtaExperiment(request, response, env, ctx)
-    return withAffonsoClick(request, withCta, env)
+    const withPricing = await withPricingExperiment(request, withCta, env, ctx)
+    return withAffonsoClick(request, withPricing, env)
   },
 }

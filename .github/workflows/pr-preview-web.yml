@@ -64,6 +64,8 @@ jobs:
           CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SITE_KEY }}
 
       - run: cd apps/web && CLOUDFLARE_PREVIEW_BUILD=true SITEMAP_SCOPE_ENV=preview/${{ needs.resolve-preview-name.outputs.name }} bun run build:worker
+        env:
+          PRICING_EXP_DISABLED: ${{ vars.PRICING_EXP_DISABLED }}
 
       - name: Enable workers.dev Preview URLs (production route stays off)
         working-directory: apps/web

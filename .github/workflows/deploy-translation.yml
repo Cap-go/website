@@ -15,7 +15,10 @@ on:
     paths:
       - 'apps/translation-worker/**'
       - 'apps/shared/**'
+      - 'apps/web/src/lib/modularPricing.ts'
       - 'apps/web/src/services/locale.ts'
+      - 'apps/web/src/worker/cached-json.ts'
+      - 'apps/web/src/worker/pricing-experiment.ts'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/deploy-translation.yml'
@@ -44,6 +47,8 @@ jobs:
             ${{ runner.os }}-bun-
       - run: bun install --frozen-lockfile
       - run: bun run ci:verify:translation
+        env:
+          PRICING_EXP_DISABLED: ${{ vars.PRICING_EXP_DISABLED }}
       - name: Ensure translation queues exist
         run: |
           ensure_queue() {
@@ -102,5 +107,6 @@ jobs:
           if [ -n "$AFFONSO_API_KEY" ]; then printf '%s' "$AFFONSO_API_KEY" | bunx wrangler@4.126.0 secret put AFFONSO_API_KEY --name capgo-translation; fi
       - run: bun run deploy:translation
         env:
+          PRICING_EXP_DISABLED: ${{ vars.PRICING_EXP_DISABLED }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

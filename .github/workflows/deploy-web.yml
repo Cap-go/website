@@ -237,6 +237,7 @@ jobs:
         env:
           AB_FLAG: ${{ needs.plan.outputs.flag }}
           AB_VARIANT: ${{ matrix.target.variant }}
+          PRICING_EXP_DISABLED: ${{ vars.PRICING_EXP_DISABLED }}
           SITEMAP_SCOPE_ENV: prod
         run: bun run build:worker
       - name: Deploy Worker and sync secrets
