@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-gtm"
-description: "Google Tag manager plugin for Capacitor."
+title: "@capgo/capacitor-gtm: Google Tag Manager"
+description: "Capacitor Google Tag Manager (GTM) plugin for Ionic and Capacitor apps. Push dataLayer events, set user properties, and read container values on iOS, Android, and Web."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Google Tag Manager integration for analytics and tracking"
+  tagline: "Google Tag Manager for Capacitor and Ionic: initialize containers, push dataLayer events, and set user properties on native and web."
   actions:
     - text: Get started
       link: /docs/plugins/gtm/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-Google Tag Manager integration for analytics and tracking
+`@capgo/capacitor-gtm` is a Capacitor GTM plugin for Ionic and Capacitor apps. Call `initialize()` with your container ID, use `push()` for dataLayer events, `setUserProperty()` for identity fields, and `getValue()` to read the latest value for a key from the dataLayer. Use `reset()` when you need to clear the container state before re-initialization.
 
-Start with `initialize()` and the other core methods listed below.
+Typical fits: analytics rollouts, marketing tags, and funnels where the same GTM container should run in native WebViews and in the browser.
 
 ## Platform support
 
@@ -32,7 +32,7 @@ Start with `initialize()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| Web | Yes | Loads `gtm.js` and uses `window.dataLayer` (ignores `timeout`). |
 
 ## Core Capabilities
 
