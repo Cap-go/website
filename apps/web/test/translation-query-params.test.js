@@ -13,6 +13,11 @@ test('ignores utm params', () => {
   expect(shouldIgnoreTranslationQueryParam('utm_campaign')).toBe(true)
 })
 
+test('ignores common cache-buster query keys', () => {
+  expect(shouldIgnoreTranslationQueryParam('cb')).toBe(true)
+  expect(shouldIgnoreTranslationQueryParam('nocache')).toBe(true)
+})
+
 test('keeps unknown params for cache keying', () => {
   expect(shouldIgnoreTranslationQueryParam('locale')).toBe(false)
 })
