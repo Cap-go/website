@@ -1,0 +1,69 @@
+---
+title: 📝 docs
+description: "📝 Send a question, frustration, bug or suggestion about a Capgo docs page to the docs team while implementing."
+sidebar_label: docs
+sidebar:
+  order: 17
+---
+
+📝 Documentation utilities.
+
+## Subcommands
+
+### `docs feedback`
+
+Send doc feedback to Capgo (questions, frustrations, bugs, suggestions) while implementing against the docs. Coding agents can call it when a page is unclear, missing a step, or wrong, so the docs team sees the exact page and what was hard.
+
+```bash
+npx @capgo/cli@latest docs feedback --page /docs/cli/reference/mcp/ --message "Where is the OAuth callback URL documented?"
+```
+
+The same feedback can be sent from an MCP client with the [`capgo_submit_doc_feedback`](/docs/ai/mcp/#send-docs-feedback) tool on the hosted server or the [local CLI MCP server](/docs/cli/reference/mcp/).
+
+#### Options
+
+| Param | Type | Description |
+| ----- | ---- | ----------- |
+| **--page** | <code>string</code> | Required. capgo.app docs page URL or `/docs/...` path |
+| **--message** | <code>string</code> | Required. Technical note for the docs team (no secrets or customer data), up to 4000 characters |
+| **--kind** | <code>string</code> | `question`, `frustration`, `bug` or `suggestion` (default `question`) |
+| **--context** | <code>string</code> | What you were trying to do, or which SDK or CLI surface was unclear, up to 2000 characters |
+| **--org-id** | <code>string</code> | Organization id (UUID) when the feedback is org-specific. Needs an API key with read access to that organization |
+| **--sdk-version** | <code>string</code> | Relevant Capacitor or plugin version |
+| **-a, --apikey** | <code>string</code> | API key to link your account |
+| **--api-host** | <code>string</code> | Custom Capgo API host URL |
+| **--json** | <code>boolean</code> | Print the API response as JSON |
+
+#### Examples
+
+Report a missing step on a page:
+
+```bash
+npx @capgo/cli@latest docs feedback \
+  --page https://capgo.app/docs/live-updates/channels/ \
+  --kind bug \
+  --message "The progressive rollout section skips how to pause a rollout." \
+  --context "Setting up a 10% rollout from CI"
+```
+
+Get the stored id as JSON (for scripts and agents):
+
+```bash
+npx @capgo/cli@latest docs feedback --page /docs/cli/reference/build/ --kind question --message "Which Xcode versions does the builder support?" --json
+```
+
+```json
+{ "id": "6f1c2a7e-0000-4000-8000-000000000000", "deduplicated": false, "repeatCount": 1 }
+```
+
+#### How feedback is handled
+
+- The page must be on `capgo.app` under `/docs`. Other hosts or paths are rejected with a 400.
+- Known secret shapes are scrubbed before storage: Capgo API keys (`capgo_...`), JWTs and bearer tokens, email addresses, and `password=`, `token=` or `api_key=` style values. Still, do not paste secrets or customer data.
+- Identical notes for the same page within 7 days are merged: the response has `deduplicated: true` and a growing `repeatCount`.
+- Without an API key the feedback is anonymous and `--org-id` is ignored. With an API key, `--org-id` must be an organization the key can read, otherwise the call fails with 403.
+- Submissions are rate limited per API key or per client IP. A 429 means wait and retry later.
+
+## Keep going from docs
+
+Use [MCP](/docs/cli/reference/mcp/) to give agents the same tool, and [Capgo MCP](/docs/ai/mcp/) for the hosted server.
