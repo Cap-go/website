@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-sim"
-description: "Capacitor plugin to get information from device's sim cards."
+title: "Capacitor SIM Plugin"
+description: "Capacitor SIM plugin for Ionic and Capacitor apps: read SIM card slots, carrier name, MCC/MNC, and country codes. Ionic SIM plugin for carrier info on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Retrieve SIM card information including carrier name, country code, and phone number"
+  tagline: "Read SIM card and carrier info from iOS and Android with a Capacitor SIM plugin."
   actions:
     - text: Get started
       link: /docs/plugins/sim/getting-started/
@@ -22,17 +22,15 @@ hero:
 
 ## Overview
 
-Retrieve SIM card information including carrier name, country code, and phone number
-
-Start with `getSimCards()` and the other core methods listed below.
+`@capgo/capacitor-sim` is a Capacitor SIM plugin for apps that need carrier info without dialing codes. Use it as an Ionic SIM plugin to list each SIM card's carrier name, ISO country code, mobile country code (MCC), and mobile network code (MNC). On dual-SIM Android devices, `getSimCards()` returns every active subscription when `READ_PHONE_STATE` is granted. Call `checkPermissions()` and `requestPermissions()` before reading SIM data on Android.
 
 ## Platform support
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| iOS | Yes | Native |
-| Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| iOS | Yes | Core Telephony; `checkPermissions` / `requestPermissions` report granted without a prompt |
+| Android | Yes | `READ_PHONE_STATE`; dual-SIM slot and subscription fields when the OS exposes them |
+| Web | No | Permission checks stay denied; guard with `Capacitor.getPlatform()` |
 
 ## Core Capabilities
 
