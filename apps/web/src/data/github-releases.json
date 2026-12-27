@@ -1,6 +1,22 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app cli-8.132.5",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.5",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.5",
+    "pubDate": "2026-12-26T13:54:44.000Z",
+    "description": "🆕 Changelog Fixed iOS Onboarding : Preserved HTTP status codes for onboarding errors to improve the accuracy of telemetry data and error diagnostics. Database Integrity : Restored GIN index scanning during the cleanup stage for unreferenced paths, ensuring efficient data garbage collection. Changed Performance : Optimized top production database queries to improve overall system response times and efficiency. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.132.4...c..."
+  },
+  {
+    "category": "changelog",
+    "title": "capgo.app capgo-32.3.16",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.16",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.16",
+    "pubDate": "2026-12-26T22:33:49.000Z",
+    "description": "🆕 Changelog Fixed Billing : Corrected the API response for invalid Stripe tax ID submissions to return a error instead of an internal server error, providing clearer feedback on validation failures. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/cli-8.132.5...capgo-32.3.16"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app notifications-9.2.4",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.2.4",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/notifications-9.2.4",
@@ -302,22 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.7",
     "pubDate": "2026-12-18T16:16:54.000Z",
     "description": "🆕 Changelog Removed Removed the Supabase triggers Edge Function and associated Deno configuration. Dropped Deno tests and Supabase Edge Function deployments; all requests are now routed to Cloudflare Workers. Eliminated hosted Supabase Auth fallbacks in the console auth relay and API checks, enforcing the use of the internal GoTrue binding. Stopped the release pipeline from deploying directly to the Supabase project. Added Introduced strict workerd leak tests for queue Durable Objects to ens..."
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-32.0.9",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.9",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.9",
-    "pubDate": "2026-12-18T22:09:12.000Z",
-    "description": "🆕 Changelog Removed Removed the environment configuration and associated assets to simplify deployment workflows. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.8...capgo-32.0.9"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app capgo-32.0.8",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.8",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.8",
-    "pubDate": "2026-12-18T21:45:06.000Z",
-    "description": "🆕 Changelog Fixed Ensured that all authentication requests, including those made within the local development stack, are routed exclusively through the GoTrue binding to resolve connectivity and consistency issues. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.7...capgo-32.0.8"
   },
   {
     "category": "release",
@@ -1385,11 +1385,11 @@
   },
   {
     "category": "release",
-    "title": "capacitor-updater 9.1.9",
-    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.9",
-    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.9",
-    "pubDate": "2026-12-23T05:58:12.000Z",
-    "description": "🆕 Changelog Fixed Harden the iOS v9 plugin to resolve App Store Guideline 2.5.2 review flags, improving the likelihood of successful App Store submissions. Changed Exclude idle simulator services before booting live update tests in CI, reducing test flakiness and improving pipeline reliability. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/9.1.8...9.1.9"
+    "title": "capacitor-updater 8.54.11",
+    "link": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.11",
+    "guid": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.11",
+    "pubDate": "2026-12-26T22:57:42.000Z",
+    "description": "🆕 Changelog Changed iOS CI : Improved the stability of the hosted Maestro startup process to ensure consistent and reliable initialization. iOS CI : Optimized simulator resource usage by staging Maestro assets prior to first boot, resulting in reduced system load and improved test execution performance. --- 🔗 Full Changelog : https://github.com/Cap-go/capacitor-updater/compare/8.54.10...8.54.11"
   },
   {
     "category": "release",
