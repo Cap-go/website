@@ -571,3 +571,25 @@ test('ad-only aria-describedby attaches only for paid-ad offers, never for organ
   })
   expect(adNode.attrs['aria-describedby']).toBe('plan-trial-note-solo')
 })
+
+test('plugin count copy uses the registry count and Attribution respects server offer mode', () => {
+  const platformOverview = readFileSync(new URL('../src/components/PlatformOverview.astro', import.meta.url), 'utf8')
+  const productsMenu = readFileSync(new URL('../src/components/ProductsMegaMenu.astro', import.meta.url), 'utf8')
+  const webmcpTools = readFileSync(new URL('../src/webmcp/tools.ts', import.meta.url), 'utf8')
+  const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
+  const attributionAstro = readFileSync(new URL('../src/components/Attribution.astro', import.meta.url), 'utf8')
+
+  expect(platformOverview).toContain("import { pluginCountLabel } from '@/config/plugins'")
+  expect(platformOverview).toContain('m.platform_plugins_desc({ pluginCountLabel }, { locale })')
+  expect(productsMenu).toContain("import { pluginCountLabel } from '@/config/plugins'")
+  expect(productsMenu).toContain('m.menu_plugins_tagline({ pluginCountLabel }, { locale })')
+  expect(messages).toContain("menu_plugins_tagline: '{pluginCountLabel} open-source native plugins'")
+  expect(messages).toContain("platform_plugins_desc: '{pluginCountLabel} open-source Capacitor plugins, maintained by the Capgo team.'")
+  for (const source of [messages, platformOverview, productsMenu, webmcpTools]) {
+    expect(source).not.toMatch(/\b150\+\s+(?:open-source|plugins)\b/i)
+  }
+
+  expect(attributionAstro).toContain("document.documentElement.getAttribute('data-offer-mode')")
+  expect(attributionAstro).toContain("if (serverOfferMode === 'trial') return")
+  expect(attributionAstro).toContain("sessionStorage.getItem('capgo_offer_sync')")
+})

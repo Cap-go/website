@@ -5,6 +5,7 @@ import { resolveTranslationContexts as lookupTranslationContexts } from '../../s
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
+import { withOfferCopy } from '../../shared/offerCopy'
 import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
@@ -5944,6 +5945,6 @@ export default {
   ...baseWorker,
   async fetch(request: Request, env: Env, ctx?: WorkerExecutionContext): Promise<Response> {
     // Localized landings (cache hits included) record affiliate clicks here; see apps/shared/affonso.ts.
-    return withAffonsoClick(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx)), env)
+    return withAffonsoClick(request, withOfferCopy(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx))), env)
   },
 }

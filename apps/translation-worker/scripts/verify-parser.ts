@@ -3308,6 +3308,53 @@ console.log('Cost optimization and circuit breaker checks passed')
     await Promise.all(getTasks)
     assert(headOriginCalls === 1 && localEdge.has(headMarkerUrl), 'GET HIT against the same unchecked cache entry did not run background source freshness check')
 
+    const offerUrl = new URL('https://capgo.app/fr/offer-strip-check/')
+    const offerDualBody =
+      '<!doctype html><html lang="fr"><head><title>Offer Check</title></head><body><p><span data-trial-copy>Essai 14 jours. Sans carte</span><span data-direct-copy data-nosnippet>Essai 14 jours. Carte requise</span></p></body></html>'
+    const offerEdgeKey = __translationWorkerTest.cacheKeyFor(offerUrl, 'fr').url
+    const offerStoreKey = await __translationWorkerTest.translationStoreKey('pages', offerUrl, 'fr')
+    const offerRecord = JSON.stringify({
+      cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+      locale: 'fr',
+      translatedAt: Date.now() - 60_000,
+      status: 200,
+      statusText: 'OK',
+      headers: [['content-type', 'text/html; charset=utf-8']],
+      bodyEncoding: 'text',
+      body: offerDualBody,
+    })
+    localEdge.set(
+      offerEdgeKey,
+      new Response(offerDualBody, {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'X-Capgo-Translated-At': String(Date.now() - 60_000),
+        },
+      }),
+    )
+    r2Store.set(offerStoreKey, offerRecord)
+    localEdge.set(__translationWorkerTest.sourceCheckKeyFor(offerUrl, 'fr').url, new Response('already-checked'))
+
+    const trialHtml = await (await worker.fetch(new Request(offerUrl), negEnv as any)).text()
+    assert(
+      trialHtml.includes('data-offer-mode="trial"') && trialHtml.includes('Sans carte') && !trialHtml.includes('data-direct-copy') && !trialHtml.includes('Carte requise'),
+      'Localized normal GET did not strip [data-direct-copy] at the edge',
+    )
+    const directUrl = new URL(offerUrl)
+    directUrl.searchParams.set('offer', 'trial_card')
+    const directHtml = await (await worker.fetch(new Request(directUrl), negEnv as any)).text()
+    assert(
+      directHtml.includes('data-offer="direct"') &&
+        directHtml.includes('data-offer-mode="direct"') &&
+        directHtml.includes('Carte requise') &&
+        !directHtml.includes('data-trial-copy') &&
+        !directHtml.includes('Sans carte'),
+      'Localized paid-ad GET did not strip [data-trial-copy] at the edge',
+    )
+    const cachedOfferEdgeBody = await localEdge.get(offerEdgeKey)?.clone().text()
+    assert(cachedOfferEdgeBody?.includes('data-trial-copy') && cachedOfferEdgeBody?.includes('data-direct-copy'), 'Edge offer stripping mutated the cached localized edge entry')
+    assert(r2Store.get(offerStoreKey) === offerRecord, 'Edge offer stripping mutated the cached R2 translation record')
+
     console.log('Cost-halving optimization regressions passed')
   } finally {
     globalThis.caches = prevCaches

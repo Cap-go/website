@@ -190,7 +190,7 @@ export const searchPlugins = defineTool<{ query: string; limit?: number }>({
   source: 'merchant_authored',
   intent: 'answer',
   description:
-    'Search the Capgo Capacitor plugin directory (150+ plugins) by capability or name, e.g. "barcode scanner", "background geolocation", "in-app purchase". Use when a visitor asks whether a native feature is available for Capacitor or Ionic. Returns matching plugins with npm package name, description, weekly downloads, and Capgo page and docs URLs.',
+    'Search the Capgo Capacitor plugin directory by capability or name, e.g. "barcode scanner", "background geolocation", "in-app purchase". Use when a visitor asks whether a native feature is available for Capacitor or Ionic. Returns matching plugins with npm package name, description, weekly downloads, and Capgo page and docs URLs.',
   inputSchema: {
     type: 'object',
     properties: {

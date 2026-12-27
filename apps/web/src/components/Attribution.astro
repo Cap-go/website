@@ -23,6 +23,13 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
     try {
       var tracked = ['first_touch_type', 'first_touch_path', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'oppref']
       var now = Date.now()
+      var serverOfferMode =
+        document.documentElement && typeof document.documentElement.getAttribute === 'function' ? document.documentElement.getAttribute('data-offer-mode') : null
+      if (serverOfferMode === 'direct') {
+        try {
+          sessionStorage.removeItem('capgo_offer_sync')
+        } catch (e7) {}
+      }
 
       function isRecognisedOffer(value) {
         return value === directOffer || value === legacyDirectOffer
@@ -37,6 +44,7 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       }
 
       function markDirectOffer() {
+        if (serverOfferMode === 'trial') return
         try {
           document.documentElement.setAttribute('data-offer', legacyDirectOffer)
         } catch (e6) {}
@@ -208,6 +216,14 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       try {
         localStorage.setItem(storageKey, json)
       } catch (e4) {}
+      if (serverOfferMode === 'trial' && data.offer === directOffer && document.cookie.indexOf(cookieName + '=') !== -1) {
+        try {
+          if (sessionStorage.getItem('capgo_offer_sync') !== location.href) {
+            sessionStorage.setItem('capgo_offer_sync', location.href)
+            location.replace(location.href)
+          }
+        } catch (e8) {}
+      }
     } catch (e5) {}
   })()
 </script>
