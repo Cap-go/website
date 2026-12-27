@@ -723,3 +723,65 @@ test('Attribution inline script reloads once for localStorage-only paid offer in
   expect(staticPreview.reloads).toBe(0)
   expect(staticPreview.replaces).toEqual([])
 })
+
+test('paid landings and link decoration survive throwing document.cookie', () => {
+  // 1. Inline Attribution script on /why/plugins/ and ?offer=trial_card survives capgo_cta_excl cookie throw and persists to localStorage.
+  const whyStore = new Map()
+  const whyResult = runAttributionInlineScript('', '/why/plugins/', '', whyStore, { serverOfferMode: 'direct', throwCookies: true })
+  const whyStored = deserializeAttribution(whyStore.get('capgo_attribution'))
+  expect(whyResult.attrs['data-offer']).toBe('direct')
+  expect(whyStored?.offer).toBe('trial_card')
+  expect(isOfferFresh(whyStored?.offer_at)).toBe(true)
+
+  const offerStore = new Map()
+  const offerResult = runAttributionInlineScript('?offer=trial_card', '/pricing/', '', offerStore, { serverOfferMode: 'direct', throwCookies: true })
+  const offerStored = deserializeAttribution(offerStore.get('capgo_attribution'))
+  expect(offerResult.attrs['data-offer']).toBe('direct')
+  expect(offerStored?.offer).toBe('trial_card')
+  expect(isOfferFresh(offerStored?.offer_at)).toBe(true)
+
+  // 2. Redirected ?offer=trial_card page captures from URL/localStorage and decorates /register/ and [data-ad-describedby] even when document.cookie throws.
+  const registerAttrs = { href: '/register/', rel: '' }
+  const registerAnchor = {
+    getAttribute: (name) => (name in registerAttrs ? registerAttrs[name] : null),
+    setAttribute: (name, value) => {
+      registerAttrs[name] = value
+    },
+  }
+  const adAttrs = { 'data-ad-describedby': 'plan-trial-note-solo' }
+  const adNode = {
+    getAttribute: (name) => (name in adAttrs ? adAttrs[name] : null),
+    setAttribute: (name, value) => {
+      adAttrs[name] = value
+    },
+  }
+  withBrowserGlobals('?offer=trial_card', '/pricing/', '', () => {
+    const prevDoc = globalThis.document
+    globalThis.document = {
+      get cookie() {
+        throw new Error('SecurityError')
+      },
+      set cookie(_value) {
+        throw new Error('SecurityError')
+      },
+      querySelectorAll: (selector) => {
+        if (selector === 'a[href]') return [registerAnchor]
+        if (selector === '[data-ad-describedby]') return [adNode]
+        return []
+      },
+    }
+    try {
+      const captured = captureFirstTouchFromLocation()
+      expect(captured?.offer).toBe('trial_card')
+      decorateAttributionLinks(globalThis.document)
+    } finally {
+      globalThis.document = prevDoc
+    }
+  })
+
+  const url = new URL(registerAttrs.href, 'https://capgo.app/')
+  expect(url.pathname).toBe('/register/')
+  expect(url.searchParams.get('offer')).toBe('trial_card')
+  expect(registerAttrs.rel).toContain('nofollow')
+  expect(adAttrs['aria-describedby']).toBe('plan-trial-note-solo')
+})
