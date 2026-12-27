@@ -387,8 +387,14 @@ export function appendAttributionToUrl(href: string, data: CapgoAttribution, bas
 
 function readCookieValue(name: string): string | null {
   if (typeof document === 'undefined') return null
+  let rawCookie = ''
+  try {
+    rawCookie = document.cookie
+  } catch {
+    return null
+  }
   const prefix = `${name}=`
-  const parts = document.cookie.split(';')
+  const parts = rawCookie.split(';')
   for (const part of parts) {
     const trimmed = part.trim()
     if (trimmed.startsWith(prefix)) {

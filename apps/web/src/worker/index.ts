@@ -13,6 +13,7 @@ import { isGonePath } from '../../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER } from '../../../shared/legacyPathRedirects'
 import { resolveLocalizedLegacyRedirectPath, splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
 import { resolveNotFoundRecoveryRedirect } from '../../../shared/notFoundRecovery'
+import { withOfferCopy } from '../../../shared/offerCopy'
 import { pluginMarketingRedirectsToDocs } from '../../../shared/pluginMarketingRedirects'
 import { permanentTrailingSlashLocation } from '../../../shared/trailingSlashRedirect'
 import { withTranslationReadiness, type TranslationStoreReader } from '../../../shared/translationReadiness'
@@ -31,9 +32,9 @@ import { handleNewsletterSubscribe, NEWSLETTER_PATH, type NewsletterEnv } from '
 import { handleAuthorizationServerMetadataRequest, OAUTH_AUTHORIZATION_SERVER_PATH } from './oauth-discovery'
 import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mcp'
 import { handleReadmeBanner } from './readme-banner'
+import { handleWebSitemap0 } from './sitemap'
 import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
-import { handleWebSitemap0 } from './sitemap'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
 interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv {
@@ -592,6 +593,7 @@ export default {
     )
     // Outermost so per-visitor cookies and CTA variants never reach the translation cache.
     const withCta = await withCtaExperiment(request, response, env, ctx)
-    return withAffonsoClick(request, withCta, env)
+    const withOffer = withOfferCopy(request, withCta)
+    return withAffonsoClick(request, withOffer, env)
   },
 }

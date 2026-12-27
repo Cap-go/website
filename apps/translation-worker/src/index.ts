@@ -5,6 +5,7 @@ import { resolveTranslationContexts as lookupTranslationContexts } from '../../s
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
+import { withOfferCopy } from '../../shared/offerCopy'
 import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
@@ -5899,7 +5900,22 @@ const baseWorker = {
           else throw new Error('Translation job is already running')
           continue
         }
-        if (!claim.claimed) continue
+        if (!claim.claimed) {
+          const rawJobUrl = new URL(job.url)
+          if (Array.from(rawJobUrl.searchParams.keys()).some((key) => key.toLowerCase() === 'offer')) {
+            // Pre-deploy queue jobs may still carry ?offer=..., which now hashes to a different
+            // coordinator identity. Re-enqueue once under the canonical offer-stripped URL.
+            await coordinateTranslationJob(env, {
+              url: canonicalTranslationStoreUrl(rawJobUrl, job.locale),
+              locale: job.locale,
+              cacheVersion: job.cacheVersion,
+              reason: job.reason === 'continue' ? 'miss' : job.reason,
+              sourceHash: job.sourceHash,
+              priority: job.priority,
+            })
+          }
+          continue
+        }
         await processTranslationJob(job, env, message.attempts ?? 1)
       } catch (error) {
         if (isBudgetExceededError(error)) {
@@ -5944,6 +5960,6 @@ export default {
   ...baseWorker,
   async fetch(request: Request, env: Env, ctx?: WorkerExecutionContext): Promise<Response> {
     // Localized landings (cache hits included) record affiliate clicks here; see apps/shared/affonso.ts.
-    return withAffonsoClick(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx)), env)
+    return withAffonsoClick(request, withOfferCopy(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx))), env)
   },
 }

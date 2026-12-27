@@ -2834,7 +2834,7 @@ export const messageContexts = {
   menu_native_build_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Seen in: component BlogProductCta.astro, component ProductsMegaMenu.astro. Message key `menu_native_build_tagline` (Menu Native Build Tagline).',
   menu_notifications_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Message key `menu_notifications_tagline` (Menu Notifications Tagline).',
   menu_observe_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Message key `menu_observe_tagline` (Menu Observe Tagline).',
-  menu_plugins_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Message key `menu_plugins_tagline` (Menu Plugins Tagline).',
+  menu_plugins_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Seen in: component ProductsMegaMenu.astro. Message key `menu_plugins_tagline` (Menu Plugins Tagline).',
   menu_skills_tagline: 'Page/area: Capgo marketing website. Role: Section subtitle or tagline. Preserve Capgo product/brand and developer terms exactly. Message key `menu_skills_tagline` (Menu Skills Tagline).',
   migrate_from_appflow_changes_col_changes: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page migrate/from-appflow.astro. Message key `migrate_from_appflow_changes_col_changes` (Migrate From Appflow Changes Col Changes).',
   migrate_from_appflow_changes_col_stays: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page migrate/from-appflow.astro. Message key `migrate_from_appflow_changes_col_stays` (Migrate From Appflow Changes Col Stays).',

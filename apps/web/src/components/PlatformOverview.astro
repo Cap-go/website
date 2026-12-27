@@ -1,4 +1,5 @@
 ---
+import { pluginCountLabel } from '@/config/plugins'
 import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 import StackChips from '@/components/StackChips.astro'
@@ -51,7 +52,7 @@ const groups = [
   {
     label: m.platform_group_extend({}, { locale }),
     products: [
-      { icon: 'puzzle-piece', name: m.platform_plugins_name({}, { locale }), desc: m.platform_plugins_desc({}, { locale }), href: 'plugins' },
+      { icon: 'puzzle-piece', name: m.platform_plugins_name({}, { locale }), desc: m.platform_plugins_desc({ pluginCountLabel }, { locale }), href: 'plugins' },
       {
         icon: 'shield-check',
         name: m.platform_ionic_name({}, { locale }),

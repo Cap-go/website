@@ -15,6 +15,7 @@ export const IGNORED_TRANSLATION_QUERY_KEYS = new Set([
   'mc_cid',
   'mc_eid',
   'msclkid',
+  'offer',
   'ref',
   'ref_src',
   'session',
