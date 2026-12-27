@@ -283,7 +283,7 @@ test('appendAttributionToUrl forwards offer=trial_card to register and console l
 })
 
 function runAttributionInlineScript(search, pathname, cookie, store, options = {}) {
-  const { serverOfferMode = null, sessionStore = new Map(), throwSessionStorage = false, allowCookies = true, hash = '' } = options
+  const { serverOfferMode = null, sessionStore = new Map(), throwSessionStorage = false, allowCookies = true, throwCookies = false, hash = '' } = options
   const source = readFileSync(new URL('../src/components/Attribution.astro', import.meta.url), 'utf8')
   const script = source.match(/<script[\s\S]*?define:vars[\s\S]*?>([\s\S]*?)<\/script>/)[1]
   const attrs = {}
@@ -294,9 +294,11 @@ function runAttributionInlineScript(search, pathname, cookie, store, options = {
   const replaces = []
   const document = {
     get cookie() {
+      if (throwCookies) throw new Error('SecurityError')
       return allowCookies ? currentCookie : ''
     },
     set cookie(value) {
+      if (throwCookies) throw new Error('SecurityError')
       if (!allowCookies) return
       writtenCookies.push(value)
       const pair = value.split(';')[0]
@@ -650,16 +652,26 @@ test('plugin count copy uses the registry count', () => {
 test('Attribution inline script reloads once for localStorage-only paid offer including fragment URLs and falls back when storage fails', () => {
   const freshOfferJson = JSON.stringify({ offer: 'trial_card', offer_at: new Date().toISOString(), first_touch_path: '/pricing/', first_touch_type: 'pricing' })
 
-  // 1. trial mode + localStorage-only fresh offer + #calculator fragment reloads once and marks affonso sync cookie.
+  // 1. trial mode + localStorage-only fresh offer + #calculator fragment (no affiliate param) reloads once without setting capgo_offer_sync=1.
   const store1 = new Map([['capgo_attribution', freshOfferJson]])
   const session1 = new Map()
   const first = runAttributionInlineScript('', '/pricing/', '', store1, { serverOfferMode: 'trial', sessionStore: session1, hash: '#calculator' })
   expect(first.attrs['data-offer']).toBeUndefined()
   expect(first.writtenCookies.some((c) => c.startsWith('capgo_attribution='))).toBe(true)
-  expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+  expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(false)
   expect(session1.get('capgo_offer_sync')).toBe(JSON.parse(freshOfferJson).offer_at)
   expect(first.reloads).toBe(1)
   expect(first.replaces).toEqual([])
+
+  // 1b. With an affiliate param, reload sets capgo_offer_sync=1 so Affonso deduplicates the reload.
+  const affReload = runAttributionInlineScript('?ref=partner', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+    serverOfferMode: 'trial',
+    sessionStore: new Map(),
+    hash: '#calculator',
+  })
+  expect(affReload.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+  expect(affReload.reloads).toBe(1)
+  expect(affReload.replaces).toEqual([])
 
   // 2. Subsequent navigation in the same session while server still answers trial does not reload again.
   const second = runAttributionInlineScript('', '/enterprise/', '', store1, { serverOfferMode: 'trial', sessionStore: session1 })
@@ -667,15 +679,27 @@ test('Attribution inline script reloads once for localStorage-only paid offer in
   expect(second.reloads).toBe(0)
   expect(second.replaces).toEqual([])
 
-  // 3. direct mode clears the session guard and sets data-offer="direct".
-  const direct = runAttributionInlineScript('', '/pricing/', first.document.cookie, store1, { serverOfferMode: 'direct', sessionStore: session1 })
+  // 3. direct mode clears the session guard and any leftover sync cookie, and sets data-offer="direct".
+  const direct = runAttributionInlineScript('', '/pricing/', `${first.document.cookie}; capgo_offer_sync=1`, store1, { serverOfferMode: 'direct', sessionStore: session1 })
   expect(session1.has('capgo_offer_sync')).toBe(false)
+  expect(direct.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=;'))).toBe(true)
   expect(direct.attrs['data-offer']).toBe('direct')
   expect(direct.reloads).toBe(0)
   expect(direct.replaces).toEqual([])
 
-  // 4. Blocked cookies fall back to ?offer=trial_card preserving #calculator.
-  const blockedCookies = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+  // 4. Throwing sessionStorage with working cookies on affiliate URL sets capgo_offer_sync=1 and falls back to ?offer=trial_card preserving #calculator.
+  const blockedSession = runAttributionInlineScript('?ref=partner', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+    serverOfferMode: 'trial',
+    throwSessionStorage: true,
+    hash: '#calculator',
+  })
+  expect(blockedSession.attrs['data-offer']).toBeUndefined()
+  expect(blockedSession.reloads).toBe(0)
+  expect(blockedSession.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+  expect(blockedSession.replaces).toEqual(['https://capgo.app/pricing/?ref=partner&offer=trial_card#calculator'])
+
+  // 5. Blocked cookies or throwing document.cookie strip affiliate params and fall back to ?offer=trial_card preserving #calculator.
+  const blockedCookies = runAttributionInlineScript('?via=partner', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
     serverOfferMode: 'trial',
     allowCookies: false,
     hash: '#calculator',
@@ -684,15 +708,14 @@ test('Attribution inline script reloads once for localStorage-only paid offer in
   expect(blockedCookies.reloads).toBe(0)
   expect(blockedCookies.replaces).toEqual(['https://capgo.app/pricing/?offer=trial_card#calculator'])
 
-  // 5. Throwing sessionStorage falls back to ?offer=trial_card preserving #calculator.
-  const blockedSession = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+  const throwingCookies = runAttributionInlineScript('?via=partner', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
     serverOfferMode: 'trial',
-    throwSessionStorage: true,
+    throwCookies: true,
     hash: '#calculator',
   })
-  expect(blockedSession.attrs['data-offer']).toBeUndefined()
-  expect(blockedSession.reloads).toBe(0)
-  expect(blockedSession.replaces).toEqual(['https://capgo.app/pricing/?offer=trial_card#calculator'])
+  expect(throwingCookies.attrs['data-offer']).toBeUndefined()
+  expect(throwingCookies.reloads).toBe(0)
+  expect(throwingCookies.replaces).toEqual(['https://capgo.app/pricing/?offer=trial_card#calculator'])
 
   // 6. Static preview (no data-offer-mode) sets data-offer="direct" without reloading or replacing.
   const staticPreview = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), { serverOfferMode: null })

@@ -103,4 +103,20 @@ describe('withAffonsoClick', () => {
     expect(response.headers.get('Set-Cookie')).toContain('capgo_offer_sync=; Path=/; Max-Age=0; SameSite=Lax; Secure')
     expect(response.headers.get('Cache-Control')).toBe('private, no-store')
   })
+
+  test('clears a leftover capgo_offer_sync cookie even on pages without an affiliate param so later clicks still count', async () => {
+    const { calls, fetcher } = recorder(clickResponse())
+    const nonAffiliate = new Request('https://capgo.app/pricing/', {
+      headers: { ...navigation, cookie: 'capgo_offer_sync=1' },
+    })
+    const cleared = await withAffonsoClick(nonAffiliate, html(), env, fetcher)
+    expect(calls).toHaveLength(0)
+    expect(cleared.headers.get('Set-Cookie')).toContain('capgo_offer_sync=; Path=/; Max-Age=0; SameSite=Lax; Secure')
+    expect(cleared.headers.get('Cache-Control')).toBe('private, no-store')
+
+    const followUp = new Request('https://capgo.app/?via=partner', { headers: navigation })
+    const tracked = await withAffonsoClick(followUp, html(), env, fetcher)
+    expect(calls).toHaveLength(1)
+    expect(tracked.headers.get('Set-Cookie')).toContain('affonso_referral=clk_abc123;')
+  })
 })

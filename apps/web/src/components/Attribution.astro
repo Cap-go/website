@@ -29,6 +29,11 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
         try {
           sessionStorage.removeItem('capgo_offer_sync')
         } catch (e7) {}
+        try {
+          if (document.cookie.indexOf('capgo_offer_sync=1') !== -1) {
+            document.cookie = 'capgo_offer_sync=; path=/; max-age=0; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '')
+          }
+        } catch (e7b) {}
       }
 
       function isRecognisedOffer(value) {
@@ -212,12 +217,25 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       var json = JSON.stringify(data)
       var domain = location.hostname.endsWith('capgo.app') ? '; domain=.capgo.app' : ''
       var secure = location.protocol === 'https:' ? '; secure' : ''
-      document.cookie = cookieName + '=' + encodeURIComponent(json) + '; path=/; max-age=' + maxAge + '; samesite=lax' + domain + secure
+      try {
+        document.cookie = cookieName + '=' + encodeURIComponent(json) + '; path=/; max-age=' + maxAge + '; samesite=lax' + domain + secure
+      } catch (e3b) {}
       try {
         localStorage.setItem(storageKey, json)
       } catch (e4) {}
       if (serverOfferMode === 'trial' && data.offer === directOffer) {
-        var hasCookie = document.cookie.indexOf(cookieName + '=') !== -1
+        var affParams = ['affonso', 'atp', 'aff', 'via', 'ref']
+        var hasAffParam = false
+        for (var ai = 0; ai < affParams.length; ai++) {
+          if (params.get(affParams[ai])) {
+            hasAffParam = true
+            break
+          }
+        }
+        var hasCookie = false
+        try {
+          hasCookie = document.cookie.indexOf(cookieName + '=') !== -1
+        } catch (e8a) {}
         var syncToken = data.offer_at || '1'
         var storageOk = false
         var alreadySynced = false
@@ -230,13 +248,24 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
         } catch (e8) {}
         if (hasCookie && storageOk) {
           if (!alreadySynced) {
-            document.cookie = 'capgo_offer_sync=1; path=/; max-age=15; samesite=lax' + secure
+            if (hasAffParam) {
+              try {
+                document.cookie = 'capgo_offer_sync=1; path=/; max-age=15; samesite=lax' + secure
+              } catch (e8b) {}
+            }
             location.reload()
           }
         } else if (typeof URL === 'function' && location.href) {
           try {
             var nextUrl = new URL(location.href)
             if (!isRecognisedOffer(nextUrl.searchParams.get(offerParam))) {
+              if (hasCookie && hasAffParam) {
+                try {
+                  document.cookie = 'capgo_offer_sync=1; path=/; max-age=15; samesite=lax' + secure
+                } catch (e8c) {}
+              } else if (!hasCookie) {
+                for (var aj = 0; aj < affParams.length; aj++) nextUrl.searchParams.delete(affParams[aj])
+              }
               nextUrl.searchParams.set(offerParam, directOffer)
               location.replace(nextUrl.toString())
             }

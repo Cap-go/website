@@ -119,12 +119,9 @@ export async function trackAffonsoClick(request: Request, url: URL, trackingId: 
 }
 
 export async function withAffonsoClick(request: Request, response: Response, env: AffonsoEnv, fetcher: FetchLike = fetch): Promise<Response> {
-  const apiKey = env.AFFONSO_API_KEY?.trim()
-  if (!apiKey || !isBrowserNavigation(request)) return response
+  if (!isBrowserNavigation(request)) return response
   if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) return response
   const url = new URL(request.url)
-  const trackingId = getAffonsoTrackingId(url)
-  if (!trackingId) return response
   if (hasCookie(request.headers.get('cookie'), OFFER_SYNC_COOKIE, '1')) {
     const headers = new Headers(response.headers)
     const secure = url.protocol === 'https:' ? '; Secure' : ''
@@ -134,6 +131,10 @@ export async function withAffonsoClick(request: Request, response: Response, env
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
   }
+  const apiKey = env.AFFONSO_API_KEY?.trim()
+  if (!apiKey) return response
+  const trackingId = getAffonsoTrackingId(url)
+  if (!trackingId) return response
 
   const clickId = await trackAffonsoClick(request, url, trackingId, apiKey, fetcher)
   if (!clickId) return response

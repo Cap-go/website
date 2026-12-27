@@ -187,6 +187,7 @@ describe('withOfferCopy', () => {
       dataOffer,
       cookie = '',
       allowCookies = true,
+      throwCookies = false,
       throwSessionStorage = false,
       sessionStore = new Map<string, string>(),
       href = 'https://capgo.app/fr/pricing/#calculator',
@@ -194,6 +195,7 @@ describe('withOfferCopy', () => {
       dataOffer: string | null
       cookie?: string
       allowCookies?: boolean
+      throwCookies?: boolean
       throwSessionStorage?: boolean
       sessionStore?: Map<string, string>
       href?: string
@@ -206,9 +208,11 @@ describe('withOfferCopy', () => {
       const writtenCookies: string[] = []
       const doc = {
         get cookie() {
+          if (throwCookies) throw new Error('SecurityError')
           return allowCookies ? currentCookie : ''
         },
         set cookie(value: string) {
+          if (throwCookies) throw new Error('SecurityError')
           if (!allowCookies) return
           writtenCookies.push(value)
           const pair = value.split(';')[0]
@@ -252,29 +256,61 @@ describe('withOfferCopy', () => {
     expect(noop.reloads).toBe(0)
     expect(noop.replaces).toEqual([])
 
-    // Stale script set data-offer="direct" with working cookie + sessionStorage: removes attribute and reloads once.
+    // Stale script on non-affiliate URL: removes attribute, reloads once, and does not write capgo_offer_sync=1.
     const session = new Map<string, string>()
     const first = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', sessionStore: session })
     expect(first.attrs.has('data-offer')).toBe(false)
     expect(first.reloads).toBe(1)
     expect(first.replaces).toEqual([])
-    expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+    expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(false)
 
     const second = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', sessionStore: session })
     expect(second.attrs.has('data-offer')).toBe(false)
     expect(second.reloads).toBe(0)
     expect(second.replaces).toEqual([])
 
-    // Blocked cookies: removes attribute and falls back to ?offer=trial_card preserving #calculator.
-    const blockedCookies = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%7D', allowCookies: false })
+    // Stale script on affiliate URL: sets capgo_offer_sync=1 before reloading.
+    const affReload = runGuard({
+      dataOffer: 'direct',
+      cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D',
+      sessionStore: new Map(),
+      href: 'https://capgo.app/fr/pricing/?via=partner#calculator',
+    })
+    expect(affReload.attrs.has('data-offer')).toBe(false)
+    expect(affReload.reloads).toBe(1)
+    expect(affReload.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+
+    // Throwing sessionStorage with working cookies on affiliate URL: sets capgo_offer_sync=1 and replaces to ?offer=trial_card.
+    const blockedSession = runGuard({
+      dataOffer: 'direct',
+      cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D',
+      throwSessionStorage: true,
+      href: 'https://capgo.app/fr/pricing/?ref=partner#calculator',
+    })
+    expect(blockedSession.attrs.has('data-offer')).toBe(false)
+    expect(blockedSession.reloads).toBe(0)
+    expect(blockedSession.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+    expect(blockedSession.replaces).toEqual(['https://capgo.app/fr/pricing/?ref=partner&offer=trial_card#calculator'])
+
+    // Blocked or throwing cookies on affiliate URL: removes attribute, strips affiliate param, and falls back to ?offer=trial_card.
+    const blockedCookies = runGuard({
+      dataOffer: 'direct',
+      cookie: 'capgo_attribution=%7B%7D',
+      allowCookies: false,
+      href: 'https://capgo.app/fr/pricing/?via=partner#calculator',
+    })
     expect(blockedCookies.attrs.has('data-offer')).toBe(false)
     expect(blockedCookies.reloads).toBe(0)
     expect(blockedCookies.replaces).toEqual(['https://capgo.app/fr/pricing/?offer=trial_card#calculator'])
 
-    // Throwing sessionStorage: removes attribute and falls back to ?offer=trial_card preserving #calculator.
-    const blockedSession = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', throwSessionStorage: true })
-    expect(blockedSession.attrs.has('data-offer')).toBe(false)
-    expect(blockedSession.reloads).toBe(0)
-    expect(blockedSession.replaces).toEqual(['https://capgo.app/fr/pricing/?offer=trial_card#calculator'])
+    const throwingCookies = runGuard({
+      dataOffer: 'direct',
+      cookie: 'capgo_attribution=%7B%7D',
+      throwCookies: true,
+      href: 'https://capgo.app/fr/pricing/?via=partner#calculator',
+    })
+    expect(throwingCookies.attrs.has('data-offer')).toBe(false)
+    expect(throwingCookies.reloads).toBe(0)
+    expect(throwingCookies.replaces).toEqual(['https://capgo.app/fr/pricing/?offer=trial_card#calculator'])
   })
 })
