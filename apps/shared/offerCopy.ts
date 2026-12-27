@@ -2,6 +2,7 @@ import { splitLocalePath } from './localizedLegacyPathRedirect'
 
 interface OfferHtmlElement {
   setAttribute(name: string, value: string): void
+  append(content: string, options?: { html?: boolean }): void
   remove(): void
 }
 
@@ -20,6 +21,9 @@ const ATTRIBUTION_COOKIE_NAME = 'capgo_attribution'
 const PAID_OFFERS = new Set(['trial_card', 'direct'])
 const ATTRIBUTION_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000
 const OFFER_CLOCK_SKEW_MS = 24 * 60 * 60 * 1000
+// Guards cached pre-deploy HTML (or independent web rollbacks) whose older Attribution.astro
+// script sets data-offer="direct" even after the edge stripped [data-direct-copy].
+const TRIAL_OFFER_GUARD_SCRIPT = `<script>(function(){var r=document.documentElement;if(r.getAttribute('data-offer')!=='direct')return;r.removeAttribute('data-offer');var hasCookie=document.cookie.indexOf('capgo_attribution=')!==-1;var storageOk=false;var synced=false;try{synced=sessionStorage.getItem('capgo_offer_sync')==='1';if(hasCookie&&!synced)sessionStorage.setItem('capgo_offer_sync','1');storageOk=true}catch(e){}if(hasCookie&&storageOk){if(!synced){var sec=location.protocol==='https:'?'; secure':'';document.cookie='capgo_offer_sync=1; path=/; max-age=15; samesite=lax'+sec;location.reload()}}else if(typeof URL==='function'&&location.href){try{var u=new URL(location.href);var o=u.searchParams.get('offer');if(o!=='trial_card'&&o!=='direct'){u.searchParams.set('offer','trial_card');location.replace(u.toString())}}catch(e){}}})()</script>`
 
 function isOfferFresh(capturedAt: unknown, now: number): boolean {
   if (typeof capturedAt !== 'string') return false
@@ -98,6 +102,11 @@ export function withOfferCopy(request: Request, response: Response, now = Date.n
         .on('html', {
           element(el) {
             el.setAttribute('data-offer-mode', 'trial')
+          },
+        })
+        .on('head', {
+          element(el) {
+            el.append(TRIAL_OFFER_GUARD_SCRIPT, { html: true })
           },
         })
         .on('[data-direct-copy]', {

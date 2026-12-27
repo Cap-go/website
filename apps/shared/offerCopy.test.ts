@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { runInNewContext } from 'node:vm'
 import { DEFAULT_CTA_ROUND_CONFIG } from '../web/src/lib/ctaExperimentConfig'
 import { withCtaExperiment } from '../web/src/worker/cta-experiment'
 import { isPaidOfferRequest, withOfferCopy } from './offerCopy'
@@ -174,5 +175,106 @@ describe('withOfferCopy', () => {
     expect(body).toContain('Trusted on 90M+ devices · 14-day free trial · No card')
     expect(body).not.toContain('Credit card required')
     expect(body).not.toContain('data-direct-copy')
+  })
+
+  test('appends an inline head guard in trial mode that recovers stale cached Attribution scripts', async () => {
+    const body = await withOfferCopy(new Request('https://capgo.app/fr/pricing/'), sampleHtml(), NOW).text()
+    const scriptMatch = body.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>[\s\S]*?<\/head>/)
+    expect(scriptMatch).not.toBeNull()
+    const guardScript = scriptMatch![1]
+
+    function runGuard({
+      dataOffer,
+      cookie = '',
+      allowCookies = true,
+      throwSessionStorage = false,
+      sessionStore = new Map<string, string>(),
+      href = 'https://capgo.app/fr/pricing/#calculator',
+    }: {
+      dataOffer: string | null
+      cookie?: string
+      allowCookies?: boolean
+      throwSessionStorage?: boolean
+      sessionStore?: Map<string, string>
+      href?: string
+    }) {
+      const attrs = new Map<string, string>()
+      if (dataOffer !== null) attrs.set('data-offer', dataOffer)
+      let currentCookie = allowCookies ? cookie : ''
+      let reloads = 0
+      const replaces: string[] = []
+      const writtenCookies: string[] = []
+      const doc = {
+        get cookie() {
+          return allowCookies ? currentCookie : ''
+        },
+        set cookie(value: string) {
+          if (!allowCookies) return
+          writtenCookies.push(value)
+          const pair = value.split(';')[0]
+          currentCookie = currentCookie ? `${currentCookie}; ${pair}` : pair
+        },
+        documentElement: {
+          getAttribute: (name: string) => attrs.get(name) ?? null,
+          removeAttribute: (name: string) => attrs.delete(name),
+        },
+      }
+      const sessionStorage = {
+        getItem: (key: string) => {
+          if (throwSessionStorage) throw new Error('blocked')
+          return sessionStore.get(key) ?? null
+        },
+        setItem: (key: string, value: string) => {
+          if (throwSessionStorage) throw new Error('blocked')
+          sessionStore.set(key, value)
+        },
+      }
+      runInNewContext(guardScript, {
+        URL,
+        document: doc,
+        sessionStorage,
+        location: {
+          href,
+          protocol: 'https:',
+          reload: () => {
+            reloads += 1
+          },
+          replace: (next: string) => {
+            replaces.push(next)
+          },
+        },
+      })
+      return { attrs, reloads, replaces, writtenCookies, sessionStore }
+    }
+
+    // No-op when data-offer is not "direct" (organic visits or updated Attribution.astro).
+    const noop = runGuard({ dataOffer: null })
+    expect(noop.reloads).toBe(0)
+    expect(noop.replaces).toEqual([])
+
+    // Stale script set data-offer="direct" with working cookie + sessionStorage: removes attribute and reloads once.
+    const session = new Map<string, string>()
+    const first = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', sessionStore: session })
+    expect(first.attrs.has('data-offer')).toBe(false)
+    expect(first.reloads).toBe(1)
+    expect(first.replaces).toEqual([])
+    expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+
+    const second = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', sessionStore: session })
+    expect(second.attrs.has('data-offer')).toBe(false)
+    expect(second.reloads).toBe(0)
+    expect(second.replaces).toEqual([])
+
+    // Blocked cookies: removes attribute and falls back to ?offer=trial_card preserving #calculator.
+    const blockedCookies = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%7D', allowCookies: false })
+    expect(blockedCookies.attrs.has('data-offer')).toBe(false)
+    expect(blockedCookies.reloads).toBe(0)
+    expect(blockedCookies.replaces).toEqual(['https://capgo.app/fr/pricing/?offer=trial_card#calculator'])
+
+    // Throwing sessionStorage: removes attribute and falls back to ?offer=trial_card preserving #calculator.
+    const blockedSession = runGuard({ dataOffer: 'direct', cookie: 'capgo_attribution=%7B%22offer%22%3A%22trial_card%22%7D', throwSessionStorage: true })
+    expect(blockedSession.attrs.has('data-offer')).toBe(false)
+    expect(blockedSession.reloads).toBe(0)
+    expect(blockedSession.replaces).toEqual(['https://capgo.app/fr/pricing/?offer=trial_card#calculator'])
   })
 })

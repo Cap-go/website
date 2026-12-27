@@ -11,6 +11,7 @@ export interface AffonsoEnv {
 
 export const AFFONSO_REFERRAL_COOKIE = 'affonso_referral'
 export const AFFONSO_PROGRAM_ID = 'cmrf1otzw000iftgnev91n1xa'
+const OFFER_SYNC_COOKIE = 'capgo_offer_sync'
 const AFFONSO_CLICKS_URL = 'https://api.affonso.io/v1/clicks'
 // Same lifetime the pixel used (data-cookie_duration="30").
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
@@ -62,6 +63,12 @@ function isBrowserNavigation(request: Request): boolean {
 // Shared with console.capgo.app, which reads the cookie when it starts a checkout.
 function cookieDomain(hostname: string): string {
   return hostname === 'capgo.app' || hostname.endsWith('.capgo.app') ? '; Domain=capgo.app' : ''
+}
+
+function hasCookie(cookieHeader: string | null, name: string, value: string): boolean {
+  if (!cookieHeader) return false
+  const target = `${name}=${value}`
+  return cookieHeader.split(';').some((part) => part.trim() === target)
 }
 
 export function affonsoReferralCookie(clickId: string, url: URL): string {
@@ -118,6 +125,15 @@ export async function withAffonsoClick(request: Request, response: Response, env
   const url = new URL(request.url)
   const trackingId = getAffonsoTrackingId(url)
   if (!trackingId) return response
+  if (hasCookie(request.headers.get('cookie'), OFFER_SYNC_COOKIE, '1')) {
+    const headers = new Headers(response.headers)
+    const secure = url.protocol === 'https:' ? '; Secure' : ''
+    headers.append('Set-Cookie', `${OFFER_SYNC_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`)
+    if (!headers.get('Cache-Control')?.toLowerCase().includes('no-store')) {
+      headers.set('Cache-Control', 'private, no-store')
+    }
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+  }
 
   const clickId = await trackAffonsoClick(request, url, trackingId, apiKey, fetcher)
   if (!clickId) return response

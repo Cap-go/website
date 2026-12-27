@@ -282,10 +282,53 @@ test('appendAttributionToUrl forwards offer=trial_card to register and console l
   )
 })
 
-function runAttributionInlineScript(search, pathname, cookie, store) {
+function runAttributionInlineScript(search, pathname, cookie, store, options = {}) {
+  const { serverOfferMode = null, sessionStore = new Map(), throwSessionStorage = false, allowCookies = true, hash = '' } = options
   const source = readFileSync(new URL('../src/components/Attribution.astro', import.meta.url), 'utf8')
   const script = source.match(/<script[\s\S]*?define:vars[\s\S]*?>([\s\S]*?)<\/script>/)[1]
-  const document = { cookie: cookie || '', documentElement: { setAttribute() {} } }
+  const attrs = {}
+  if (serverOfferMode !== null) attrs['data-offer-mode'] = serverOfferMode
+  let currentCookie = allowCookies ? cookie || '' : ''
+  const writtenCookies = []
+  let reloads = 0
+  const replaces = []
+  const document = {
+    get cookie() {
+      return allowCookies ? currentCookie : ''
+    },
+    set cookie(value) {
+      if (!allowCookies) return
+      writtenCookies.push(value)
+      const pair = value.split(';')[0]
+      const key = pair.split('=')[0]
+      const parts = currentCookie
+        .split(';')
+        .map((part) => part.trim())
+        .filter((part) => part && !part.startsWith(`${key}=`))
+      parts.push(pair)
+      currentCookie = parts.join('; ')
+    },
+    documentElement: {
+      getAttribute: (name) => (name in attrs ? attrs[name] : null),
+      setAttribute: (name, value) => {
+        attrs[name] = value
+      },
+    },
+  }
+  const sessionStorage = {
+    getItem: (key) => {
+      if (throwSessionStorage) throw new Error('blocked')
+      return sessionStore.has(key) ? sessionStore.get(key) : null
+    },
+    setItem: (key, value) => {
+      if (throwSessionStorage) throw new Error('blocked')
+      sessionStore.set(key, String(value))
+    },
+    removeItem: (key) => {
+      if (throwSessionStorage) throw new Error('blocked')
+      sessionStore.delete(key)
+    },
+  }
   runInNewContext(script, {
     cookieName: 'capgo_attribution',
     storageKey: 'capgo_attribution',
@@ -293,15 +336,30 @@ function runAttributionInlineScript(search, pathname, cookie, store) {
     offerParam: 'offer',
     directOffer: 'trial_card',
     legacyDirectOffer: 'direct',
+    URL,
     URLSearchParams,
-    location: { search, pathname, hostname: 'capgo.app', protocol: 'https:' },
+    location: {
+      href: `https://capgo.app${pathname}${search}${hash}`,
+      search,
+      pathname,
+      hash,
+      hostname: 'capgo.app',
+      protocol: 'https:',
+      reload: () => {
+        reloads += 1
+      },
+      replace: (next) => {
+        replaces.push(next)
+      },
+    },
     document,
+    sessionStorage,
     localStorage: {
       getItem: (key) => (store.has(key) ? store.get(key) : null),
       setItem: (key, value) => store.set(key, String(value)),
     },
   })
-  return { document, store }
+  return { document, store, attrs, sessionStore, writtenCookies, reloads, replaces }
 }
 
 test('/why/plugins/ without query persists trial_card offer before register', () => {
@@ -572,12 +630,11 @@ test('ad-only aria-describedby attaches only for paid-ad offers, never for organ
   expect(adNode.attrs['aria-describedby']).toBe('plan-trial-note-solo')
 })
 
-test('plugin count copy uses the registry count and Attribution respects server offer mode', () => {
+test('plugin count copy uses the registry count', () => {
   const platformOverview = readFileSync(new URL('../src/components/PlatformOverview.astro', import.meta.url), 'utf8')
   const productsMenu = readFileSync(new URL('../src/components/ProductsMegaMenu.astro', import.meta.url), 'utf8')
   const webmcpTools = readFileSync(new URL('../src/webmcp/tools.ts', import.meta.url), 'utf8')
   const messages = readFileSync(new URL('../../shared/copy/messages.ts', import.meta.url), 'utf8')
-  const attributionAstro = readFileSync(new URL('../src/components/Attribution.astro', import.meta.url), 'utf8')
 
   expect(platformOverview).toContain("import { pluginCountLabel } from '@/config/plugins'")
   expect(platformOverview).toContain('m.platform_plugins_desc({ pluginCountLabel }, { locale })')
@@ -588,8 +645,58 @@ test('plugin count copy uses the registry count and Attribution respects server 
   for (const source of [messages, platformOverview, productsMenu, webmcpTools]) {
     expect(source).not.toMatch(/\b150\+\s+(?:open-source|plugins)\b/i)
   }
+})
 
-  expect(attributionAstro).toContain("document.documentElement.getAttribute('data-offer-mode')")
-  expect(attributionAstro).toContain("if (serverOfferMode === 'trial') return")
-  expect(attributionAstro).toContain("sessionStorage.getItem('capgo_offer_sync')")
+test('Attribution inline script reloads once for localStorage-only paid offer including fragment URLs and falls back when storage fails', () => {
+  const freshOfferJson = JSON.stringify({ offer: 'trial_card', offer_at: new Date().toISOString(), first_touch_path: '/pricing/', first_touch_type: 'pricing' })
+
+  // 1. trial mode + localStorage-only fresh offer + #calculator fragment reloads once and marks affonso sync cookie.
+  const store1 = new Map([['capgo_attribution', freshOfferJson]])
+  const session1 = new Map()
+  const first = runAttributionInlineScript('', '/pricing/', '', store1, { serverOfferMode: 'trial', sessionStore: session1, hash: '#calculator' })
+  expect(first.attrs['data-offer']).toBeUndefined()
+  expect(first.writtenCookies.some((c) => c.startsWith('capgo_attribution='))).toBe(true)
+  expect(first.writtenCookies.some((c) => c.startsWith('capgo_offer_sync=1;'))).toBe(true)
+  expect(session1.get('capgo_offer_sync')).toBe(JSON.parse(freshOfferJson).offer_at)
+  expect(first.reloads).toBe(1)
+  expect(first.replaces).toEqual([])
+
+  // 2. Subsequent navigation in the same session while server still answers trial does not reload again.
+  const second = runAttributionInlineScript('', '/enterprise/', '', store1, { serverOfferMode: 'trial', sessionStore: session1 })
+  expect(second.attrs['data-offer']).toBeUndefined()
+  expect(second.reloads).toBe(0)
+  expect(second.replaces).toEqual([])
+
+  // 3. direct mode clears the session guard and sets data-offer="direct".
+  const direct = runAttributionInlineScript('', '/pricing/', first.document.cookie, store1, { serverOfferMode: 'direct', sessionStore: session1 })
+  expect(session1.has('capgo_offer_sync')).toBe(false)
+  expect(direct.attrs['data-offer']).toBe('direct')
+  expect(direct.reloads).toBe(0)
+  expect(direct.replaces).toEqual([])
+
+  // 4. Blocked cookies fall back to ?offer=trial_card preserving #calculator.
+  const blockedCookies = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+    serverOfferMode: 'trial',
+    allowCookies: false,
+    hash: '#calculator',
+  })
+  expect(blockedCookies.attrs['data-offer']).toBeUndefined()
+  expect(blockedCookies.reloads).toBe(0)
+  expect(blockedCookies.replaces).toEqual(['https://capgo.app/pricing/?offer=trial_card#calculator'])
+
+  // 5. Throwing sessionStorage falls back to ?offer=trial_card preserving #calculator.
+  const blockedSession = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), {
+    serverOfferMode: 'trial',
+    throwSessionStorage: true,
+    hash: '#calculator',
+  })
+  expect(blockedSession.attrs['data-offer']).toBeUndefined()
+  expect(blockedSession.reloads).toBe(0)
+  expect(blockedSession.replaces).toEqual(['https://capgo.app/pricing/?offer=trial_card#calculator'])
+
+  // 6. Static preview (no data-offer-mode) sets data-offer="direct" without reloading or replacing.
+  const staticPreview = runAttributionInlineScript('', '/pricing/', '', new Map([['capgo_attribution', freshOfferJson]]), { serverOfferMode: null })
+  expect(staticPreview.attrs['data-offer']).toBe('direct')
+  expect(staticPreview.reloads).toBe(0)
+  expect(staticPreview.replaces).toEqual([])
 })

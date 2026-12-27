@@ -3355,6 +3355,52 @@ console.log('Cost optimization and circuit breaker checks passed')
     assert(cachedOfferEdgeBody?.includes('data-trial-copy') && cachedOfferEdgeBody?.includes('data-direct-copy'), 'Edge offer stripping mutated the cached localized edge entry')
     assert(r2Store.get(offerStoreKey) === offerRecord, 'Edge offer stripping mutated the cached R2 translation record')
 
+    const enqueuedCanonical: any[] = []
+    const legacyQueueEnv = {
+      TRANSLATION_QUEUE: {
+        send: async (msg: unknown) => {
+          enqueuedCanonical.push(msg)
+        },
+      },
+      TRANSLATION_COORDINATOR: {
+        idFromName: (name: string) => name,
+        get: () => ({
+          fetch: async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/claim')) return Response.json({ claimed: false })
+            if (url.endsWith('/enqueue')) {
+              enqueuedCanonical.push(JSON.parse(String(init?.body ?? '{}')))
+              return Response.json({ queued: true })
+            }
+            return Response.json({})
+          },
+        }),
+      },
+    }
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: {
+              url: 'https://capgo.app/fr/pricing/?offer=trial_card&utm_source=ads',
+              locale: 'fr',
+              cacheVersion: __translationWorkerTest.TRANSLATION_CACHE_VERSION,
+              reason: 'continue',
+              sourceHash: 'a'.repeat(64),
+              priority: true,
+            } as any,
+          },
+        ],
+      },
+      legacyQueueEnv as any,
+    )
+    assert(
+      enqueuedCanonical.length === 1 &&
+        enqueuedCanonical[0].url === 'https://capgo.app/fr/pricing/' &&
+        enqueuedCanonical[0].reason === 'miss' &&
+        enqueuedCanonical[0].priority === true,
+      `Pre-deploy ?offer= queue job was not re-enqueued under canonical URL: ${JSON.stringify(enqueuedCanonical)}`,
+    )
+
     console.log('Cost-halving optimization regressions passed')
   } finally {
     globalThis.caches = prevCaches

@@ -5900,7 +5900,22 @@ const baseWorker = {
           else throw new Error('Translation job is already running')
           continue
         }
-        if (!claim.claimed) continue
+        if (!claim.claimed) {
+          const rawJobUrl = new URL(job.url)
+          if (Array.from(rawJobUrl.searchParams.keys()).some((key) => key.toLowerCase() === 'offer')) {
+            // Pre-deploy queue jobs may still carry ?offer=..., which now hashes to a different
+            // coordinator identity. Re-enqueue once under the canonical offer-stripped URL.
+            await coordinateTranslationJob(env, {
+              url: canonicalTranslationStoreUrl(rawJobUrl, job.locale),
+              locale: job.locale,
+              cacheVersion: job.cacheVersion,
+              reason: job.reason === 'continue' ? 'miss' : job.reason,
+              sourceHash: job.sourceHash,
+              priority: job.priority,
+            })
+          }
+          continue
+        }
         await processTranslationJob(job, env, message.attempts ?? 1)
       } catch (error) {
         if (isBudgetExceededError(error)) {

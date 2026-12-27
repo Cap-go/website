@@ -92,4 +92,15 @@ describe('withAffonsoClick', () => {
     const response = await withAffonsoClick(request, html(), env, fetcher)
     expect(response.headers.get('Set-Cookie')).not.toContain('Domain=')
   })
+
+  test('skips duplicate click recording on offer-sync recovery reloads and clears the sync cookie', async () => {
+    const { calls, fetcher } = recorder(clickResponse())
+    const request = new Request('https://capgo.app/pricing/?via=partner', {
+      headers: { ...navigation, cookie: 'capgo_offer_sync=1' },
+    })
+    const response = await withAffonsoClick(request, html(), env, fetcher)
+    expect(calls).toHaveLength(0)
+    expect(response.headers.get('Set-Cookie')).toContain('capgo_offer_sync=; Path=/; Max-Age=0; SameSite=Lax; Secure')
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+  })
 })
