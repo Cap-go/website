@@ -4,8 +4,7 @@ export const story: AppleRejectionStory = {
   id: 'game-rejected-on-christmas-day-over-web-only-unlock-code-left-in-ios-binary',
   batchId: 'batch-61',
   sortOrder: 232,
-  title:
-    "After five productivity apps sailed through review, a developer's game was rejected on Christmas Day for a web-only unlock code left in the iOS build",
+  title: "After five productivity apps sailed through review, a developer's game was rejected on Christmas Day for a web-only unlock code left in the iOS build",
   guidelineLabel: 'Business guideline (digital content unlocked by code instead of In-App Purchase)',
   tags: ['3-1-1'],
   platform: 'iOS',
