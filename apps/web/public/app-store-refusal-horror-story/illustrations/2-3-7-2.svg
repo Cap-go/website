@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Consent-form app rejected twice, automated Terms link then Guideline 2.3.7 prices in App Store screenshots">
+  <title>Automated Terms check then 2.3.7 screenshot prices</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">fifth app, two stops</text>
+  <rect x="20" y="34" width="132" height="70" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="32" y="52" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Sep 28</text>
+  <rect x="32" y="58" width="88" height="20" rx="6" fill="#1F2937" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="38" y="72" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="4.5">Terms URL</text>
+  <text x="32" y="94" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">automated check</text>
+  <rect x="168" y="34" width="132" height="70" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="180" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Oct 5</text>
+  <text x="180" y="68" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">2.3.7</text>
+  <rect x="180" y="74" width="72" height="22" rx="6" fill="#0F172A" stroke="#EF4444" stroke-width="1"/>
+  <text x="188" y="89" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="700">$9.99</text>
+  <rect x="20" y="114" width="280" height="76" rx="12" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <text x="34" y="134" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Screenshots without price text</text>
+  <rect x="34" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="42" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
+  <rect x="42" y="162" width="32" height="6" rx="2" fill="#6B7280"/>
+  <rect x="100" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="108" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
+  <rect x="108" y="162" width="32" height="6" rx="2" fill="#6B7280"/>
+  <rect x="166" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="174" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
+  <text x="232" y="162" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">live Oct 7</text>
+  <text x="34" y="182" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">confirm policy links load before submit</text>
+</svg>
