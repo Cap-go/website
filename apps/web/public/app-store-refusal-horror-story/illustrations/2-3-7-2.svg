@@ -14,13 +14,13 @@
   <text x="188" y="89" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6" font-weight="700">$9.99</text>
   <rect x="20" y="114" width="280" height="76" rx="12" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
   <text x="34" y="134" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Screenshots without price text</text>
-  <rect x="34" y="142" width="56" height="40" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="34" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
   <rect x="42" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
-  <rect x="42" y="164" width="32" height="6" rx="2" fill="#6B7280"/>
-  <rect x="100" y="142" width="56" height="40" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="42" y="162" width="32" height="6" rx="2" fill="#6B7280"/>
+  <rect x="100" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
   <rect x="108" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
-  <rect x="108" y="164" width="32" height="6" rx="2" fill="#6B7280"/>
-  <rect x="166" y="142" width="56" height="40" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <rect x="108" y="162" width="32" height="6" rx="2" fill="#6B7280"/>
+  <rect x="166" y="142" width="56" height="30" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
   <rect x="174" y="152" width="40" height="6" rx="2" fill="#6B7280"/>
   <text x="232" y="162" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">live Oct 7</text>
   <text x="34" y="182" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">confirm policy links load before submit</text>
