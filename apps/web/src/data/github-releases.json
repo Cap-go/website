@@ -1,6 +1,14 @@
 [
   {
     "category": "changelog",
+    "title": "capgo.app capgo-32.3.17",
+    "link": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.17",
+    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.17",
+    "pubDate": "2026-12-27T10:04:20.000Z",
+    "description": "🆕 Changelog Changed Auth : Replaced custom GoTrue Docker image builds with the standard upstream image to simplify deployment configurations. CI : Automated the upgrade process for the GoTrue authentication service within the Continuous Integration pipeline to ensure consistent and up-to-date dependency management. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.3.16...capgo-32.3.17"
+  },
+  {
+    "category": "changelog",
     "title": "capgo.app cli-8.132.5",
     "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.5",
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.5",
@@ -310,14 +318,6 @@
     "guid": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.0.10",
     "pubDate": "2026-12-19T01:35:12.000Z",
     "description": "🆕 Changelog Fixed Spread version retention checks over the day : Improved the scheduling of version retention tasks to distribute the load more evenly throughout the day, preventing potential spikes in resource usage. --- 🔗 Full Changelog : https://github.com/Cap-go/capgo.app/compare/capgo-32.0.9...capgo-32.0.10"
-  },
-  {
-    "category": "changelog",
-    "title": "capgo.app cli-8.129.7",
-    "link": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.7",
-    "guid": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.129.7",
-    "pubDate": "2026-12-18T16:16:54.000Z",
-    "description": "🆕 Changelog Removed Removed the Supabase triggers Edge Function and associated Deno configuration. Dropped Deno tests and Supabase Edge Function deployments; all requests are now routed to Cloudflare Workers. Eliminated hosted Supabase Auth fallbacks in the console auth relay and API checks, enforcing the use of the internal GoTrue binding. Stopped the release pipeline from deploying directly to the Supabase project. Added Introduced strict workerd leak tests for queue Durable Objects to ens..."
   },
   {
     "category": "release",

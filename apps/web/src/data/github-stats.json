@@ -1,12 +1,12 @@
 {
   "repositoryCount": 156,
   "contributorCount": 624,
-  "versionCount": 17946,
-  "releaseCount": 9266,
+  "versionCount": 17947,
+  "releaseCount": 9267,
   "closedIssueCount": 1847,
-  "mergedPullRequestCount": 11666,
-  "resolvedItemCount": 13513,
-  "totalStars": 3278,
+  "mergedPullRequestCount": 11669,
+  "resolvedItemCount": 13516,
+  "totalStars": 3280,
   "repositories": {
     "Cap-go/capacitor-native-market": {
       "url": "https://github.com/Cap-go/capacitor-native-market",
@@ -82,7 +82,7 @@
     },
     "Cap-go/capacitor-native-biometric": {
       "url": "https://github.com/Cap-go/capacitor-native-biometric",
-      "stars": 87,
+      "stars": 88,
       "contributors": 30,
       "versionTags": 98,
       "releases": 70,
@@ -141,16 +141,16 @@
       "versionTags": 846,
       "releases": 289,
       "closedIssues": 277,
-      "mergedPullRequests": 619
+      "mergedPullRequests": 621
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6361,
-      "releases": 2094,
+      "versionTags": 6362,
+      "releases": 2095,
       "closedIssues": 424,
-      "mergedPullRequests": 3418
+      "mergedPullRequests": 3419
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -1009,7 +1009,7 @@
     },
     "Cap-go/capacitor-pedometer": {
       "url": "https://github.com/Cap-go/capacitor-pedometer",
-      "stars": 12,
+      "stars": 13,
       "contributors": 3,
       "versionTags": 70,
       "releases": 65,
