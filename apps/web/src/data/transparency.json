@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T03:04:58.456Z",
+  "updatedAt": "2026-12-29T03:05:09.965Z",
   "advisories": {
     "total": 132,
     "severities": {
@@ -37,6 +37,18 @@
   "releases": [
     {
       "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.3.18",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.18",
+      "publishedAt": "2026-12-28T14:15:38Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "cli-8.132.6",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.6",
+      "publishedAt": "2026-12-28T14:14:50Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
       "tag": "capgo-32.3.17",
       "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.17",
       "publishedAt": "2026-12-27T10:04:20Z"
@@ -52,28 +64,15 @@
       "tag": "8.54.11",
       "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.11",
       "publishedAt": "2026-12-26T22:57:42Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.3.16",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.3.16",
-      "publishedAt": "2026-12-26T22:33:49Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "cli-8.132.5",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.5",
-      "publishedAt": "2026-12-26T13:54:44Z"
     }
   ],
   "metrics": {
     "live": {
       "success_rate": 81.7,
       "first_try_rate": 97.4,
-      "rollback_rate": 15.7,
-      "updated_at": "2026-12-28T02:14:06.157Z",
+      "rollback_rate": 15.8,
+      "updated_at": "2026-12-29T03:04:55.057Z",
       "daily": [
-        80.5,
         79.3,
         77.2,
         84.8,
@@ -102,12 +101,13 @@
         82,
         86.6,
         83.6,
-        77
+        77,
+        78.3
       ]
     },
     "builder": {
-      "success_rate": 84,
-      "updated_at": "2026-12-28T02:14:06.164Z"
+      "success_rate": 84.1,
+      "updated_at": "2026-12-28T12:35:18.188Z"
     }
   }
 }
