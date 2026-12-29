@@ -17,7 +17,7 @@ const locale = Astro.locals.locale
 const { cta, tag = '', slug = '' } = Astro.props
 const register = getRelativeLocaleUrl(locale, 'register')
 const enterpriseHref = getRelativeLocaleUrl(locale, 'enterprise')
-// Topical CTAs send readers to the matching product page first; the sidebar SignupCta stays the direct signup path.
+// Topical CTAs send readers to the matching product page first (store-review goes straight to signup: product-page detour converted worse); the sidebar SignupCta stays the direct signup path.
 const liveUpdateHref = getRelativeLocaleUrl(locale, 'live-update')
 const nativeBuildHref = getRelativeLocaleUrl(locale, 'native-build')
 
@@ -25,7 +25,7 @@ const STORE_REVIEW: Cta = {
   title: 'Ship fixes without waiting on store review',
   text: 'Building a Capacitor app? Capgo live updates push JavaScript, HTML and CSS fixes to users in minutes, within App Store and Google Play rules.',
   label: 'Try Capgo live updates',
-  href: liveUpdateHref,
+  href: register,
 }
 const APPFLOW_CTA: Cta & { id: string } = {
   id: 'appflow-migration',
