@@ -4109,6 +4109,7 @@ export const messageContexts = {
   register_captcha_blocked: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_blocked` (Register Captcha Blocked).',
   register_captcha_required: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_required` (Register Captcha Required).',
   register_captcha_retrying: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page register.astro. Message key `register_captcha_retrying` (Register Captcha Retrying).',
+  register_captcha_try_again: 'Page/area: Capgo marketing website. Role: Button label. Seen in: page register.astro. Message key `register_captcha_try_again` (Register Captcha Try Again).',
   register_code: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page imprint.astro. Message key `register_code` (Register Code).',
   register_contact_support: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: page register.astro. Message key `register_contact_support` (Register Contact Support).',
   register_description: 'Page/area: Capgo marketing website. Role: Supporting description paragraph or meta description. Seen in: page register.astro. Preserve Capgo product/brand and developer terms exactly. Message key `register_description` (Register Description).',

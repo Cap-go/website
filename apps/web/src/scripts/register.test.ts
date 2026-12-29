@@ -418,15 +418,21 @@ test('a tracker that throws after signup still sends the new account to the cons
   expect(new URL(windowStub.location.href).origin).toBe('https://console.capgo.app')
 })
 
-test('a Turnstile timeout loop is reported once and points at the checkbox instead of resetting', () => {
+test('a Turnstile timeout loop is reported once per page, points at the checkbox instead of resetting, and a blocked widget can be retried', () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   let onTurnstile: (event: { detail: { kind: string } }) => void = () => {}
   const captures: any[] = []
   let resets = 0
   const status = { textContent: '', dataset: { retrying: 'retrying', blocked: 'blocked' }, classList: { toggle() {} } }
+  const retryHidden = new Set<string>(['hidden'])
+  let onRetry: () => void = () => {}
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({}), addEventListener() {}, dataset: { captchaRequired: 'tick the box' } },
     'captcha-status': status,
+    'captcha-retry': {
+      classList: { add: (name: string) => retryHidden.add(name), remove: (name: string) => retryHidden.delete(name) },
+      addEventListener: (_name: string, callback: () => void) => (onRetry = callback),
+    },
   }
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
     document: {
@@ -442,8 +448,13 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
       setTimeout: (callback: () => void) => callback(),
     },
   })
-  // Turnstile refreshes the unticked box and fires timeout-callback again on every refresh.
-  for (let i = 0; i < 50; i++) onTurnstile({ detail: { kind: 'timeout' } })
+  // Turnstile refreshes the unticked box and fires timeout-callback again on every refresh, and a tab left open
+  // gets a fresh token and times out again after every expiry.
+  for (let i = 0; i < 50; i++) {
+    onTurnstile({ detail: { kind: 'timeout' } })
+    onTurnstile({ detail: { kind: 'success' } })
+  }
+  onTurnstile({ detail: { kind: 'timeout' } })
   expect(captures.map((capture) => capture.code)).toEqual(['turnstile_timeout'])
   expect(resets).toBe(0)
   expect(status.textContent).toBe('tick the box')
@@ -451,6 +462,16 @@ test('a Turnstile timeout loop is reported once and points at the checkbox inste
   for (let i = 0; i < 20; i++) onTurnstile({ detail: { kind: 'error' } })
   expect(captures.filter((capture) => capture.code === 'turnstile_error')).toHaveLength(3)
   expect(status.textContent).toBe('blocked')
+  // Blocked: the visitor can retry in place after turning off a blocker, which restarts the quiet retries.
+  expect(retryHidden.has('hidden')).toBe(false)
+  const resetsBeforeRetry = resets
+  onRetry()
+  expect(resets).toBe(resetsBeforeRetry + 1)
+  expect(retryHidden.has('hidden')).toBe(true)
+  expect(status.textContent).toBe('retrying')
+  onTurnstile({ detail: { kind: 'error' } })
+  expect(status.textContent).toBe('retrying')
+  expect(captures.filter((capture) => capture.code === 'turnstile_error')).toHaveLength(4)
 })
 
 test('the interactive Turnstile checkbox is highlighted with a hint until it is ticked', () => {

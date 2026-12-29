@@ -89,6 +89,7 @@ passwordToggle?.addEventListener('click', () => {
 // then tell the visitor what to change, instead of asking them to tick a box that never appeared.
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
 const captchaBox = document.getElementById('captcha-box') as HTMLElement | null
+const captchaRetry = document.getElementById('captcha-retry') as HTMLButtonElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
 let captchaTimeoutReported = false
@@ -108,7 +109,6 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
-    captchaTimeoutReported = false
     setCaptchaInteractive(false)
     setCaptchaStatus(undefined)
     return
@@ -125,7 +125,8 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   }
   // A timeout means the interactive "Verify you are human" box was shown but not ticked in time. Turnstile
   // (refresh-timeout=auto) already swaps in a fresh box and fires this again on every refresh while the tab stays
-  // open: report it once, point at the box, and do not reset (that only restarts the countdown).
+  // open, and again after each later token expiry: report it once per page load, point at the box, and do not reset
+  // (that only restarts the countdown).
   if (kind === 'timeout') {
     if (!captchaTimeoutReported) (window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: 'turnstile_timeout' })
     captchaTimeoutReported = true
@@ -143,7 +144,16 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     window.setTimeout(() => turnstile?.reset?.(), 1500)
   } else {
     setCaptchaStatus(captchaStatus?.dataset.blocked)
+    captchaRetry?.classList.remove('hidden')
   }
+})
+
+// Out of automatic retries: let the visitor retry after changing what the hint says (blocker, VPN), without reloading.
+captchaRetry?.addEventListener?.('click', () => {
+  captchaFailures = 0
+  captchaRetry.classList.add('hidden')
+  setCaptchaStatus(captchaStatus?.dataset.retrying)
+  ;(window as any).turnstile?.reset?.()
 })
 
 const emailExistsAlert = document.getElementById('email-exists-alert') as HTMLElement | null
