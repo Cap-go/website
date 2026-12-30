@@ -81,7 +81,7 @@ describe('modularPricing catalog & calculator', () => {
   })
 
   test('auto-applies Security & Delivery Bundle (+$149/mo) whenever Security & Delivery a-la-carte exceeds $149', () => {
-    // SSO ($99) + Compliance ($99) = $198 > $149 -> saves $49/mo and unlocks all 6 Security & Delivery modules
+    // SSO ($99) + Compliance ($99) = $198 > $149 -> saves $49/mo and unlocks all 5 Security & Delivery modules
     const res = calculateModularPricing('starter', ['sso_rbac_audit', 'compliance_legal'], 'monthly')
     expect(res.activeBundle?.id).toBe(SECURITY_DELIVERY_BUNDLE.id)
     expect(res.addonsAlaCarteMonthlyUsd).toBe(198)
@@ -89,8 +89,18 @@ describe('modularPricing catalog & calculator', () => {
     expect(res.bundleSavingsMonthlyUsd).toBe(49)
     expect(res.totalMonthlyUsd).toBe(163)
     expect(res.standaloneAddons).toEqual([])
-    expect(res.bonusIncludedAddons.map((a) => a.id)).toEqual(['custom_domain', 'device_channels', 'serving_regions', 'build_speed'])
+    expect(res.bonusIncludedAddons.map((a) => a.id)).toEqual(['custom_domain', 'device_channels', 'serving_regions'])
     expect(res.demoRecommended).toBe(true)
+
+    // Security & Delivery Bundle ($149) + Build Speed ($29 standalone) = $178/mo ($1,780/yr)
+    const withBuildSpeed = calculateModularPricing('payg', ['sso_rbac_audit', 'compliance_legal', 'build_speed'], 'yearly')
+    expect(withBuildSpeed.activeBundle?.id).toBe(SECURITY_DELIVERY_BUNDLE.id)
+    expect(withBuildSpeed.addonsAlaCarteMonthlyUsd).toBe(227)
+    expect(withBuildSpeed.addonsEffectiveMonthlyUsd).toBe(178)
+    expect(withBuildSpeed.addonsEffectiveAnnualUsd).toBe(1780)
+    expect(withBuildSpeed.bundleSavingsMonthlyUsd).toBe(49)
+    expect(withBuildSpeed.standaloneAddons.map((a) => a.id)).toEqual(['build_speed'])
+    expect(withBuildSpeed.bonusIncludedAddons.map((a) => a.id)).toEqual(['custom_domain', 'device_channels', 'serving_regions'])
 
     // Security & Delivery Bundle ($149) + Managed BYOC ($149) = $298 (< $399 Enterprise All-In)
     const withByoc = calculateModularPricing('growth', ['sso_rbac_audit', 'compliance_legal', 'managed_byoc'], 'monthly')
@@ -694,7 +704,7 @@ describe('modularPricing catalog & calculator', () => {
     expect(bundleSecName.hidden).toBe(false)
     expect(bundleEntName.hidden).toBe(true)
     expect(bundleBonusMany.hidden).toBe(false)
-    expect(bundleBonusCount.textContent).toBe('3')
+    expect(bundleBonusCount.textContent).toBe('2')
     expect(addonsList.children[0].children[0].textContent).toBe('Pack Sécurité & Livraison')
 
     // Trigger Enterprise All-In auto-bundle -> switches visible French bundle name
@@ -735,27 +745,41 @@ describe('modularPricing catalog & calculator', () => {
   })
 
   test('bundle banner savings always equals shown covered a-la-carte minus shown bundle price on yearly and monthly billing', () => {
-    const { billingMonthlyBtn, billingYearlyBtn, addonBtns, bundleBanner, bundlePrice, bundleAlaCarte, bundleSavingsAmt } = mountModularBuilder()
+    const { billingMonthlyBtn, billingYearlyBtn, addonBtns, bundleBanner, bundlePrice, bundleAlaCarte, bundleSavingsAmt, addonsList } = mountModularBuilder()
 
-    // Previously-drifting yearly combo: Custom Domain ($19) + Per-Device Channels ($19) + Serving Regions ($29) + Build Speed ($29) + SSO ($99) = $195/mo.
-    // Yearly rounds $195 -> $163 and $149 -> $124, so displayed savings must be 163 - 124 = $39 (not Math.round(46 * 10 / 12) = $38).
-    for (const id of ['custom_domain', 'device_channels', 'serving_regions', 'build_speed', 'sso_rbac_audit']) {
+    // Previously-drifting yearly combo (Enterprise All-In): Serving Regions ($29) + Build Speed ($29) + SSO ($99) + SLA ($249) = $406/mo.
+    // Yearly rounds $406 -> $338 and $399 -> $333, so displayed savings must be 338 - 333 = $5 (not Math.round(7 * 10 / 12) = $6).
+    for (const id of ['serving_regions', 'build_speed', 'sso_rbac_audit', 'sla_slack_selfhost']) {
       addonBtns.get(id)!.click()
     }
     expect(bundleBanner.hidden).toBe(false)
-    expect(bundleAlaCarte.textContent).toBe('$163')
-    expect(bundlePrice.textContent).toBe('$124')
-    expect(bundleSavingsAmt.textContent).toBe('$39')
+    expect(bundleAlaCarte.textContent).toBe('$338')
+    expect(bundlePrice.textContent).toBe('$333')
+    expect(bundleSavingsAmt.textContent).toBe('$5')
 
-    // Monthly billing matches exact integer difference: $195 - $149 = $46.
+    // Monthly billing matches exact integer difference: $406 - $399 = $7.
     billingMonthlyBtn.click()
-    expect(bundleAlaCarte.textContent).toBe('$195')
-    expect(bundlePrice.textContent).toBe('$149')
-    expect(bundleSavingsAmt.textContent).toBe('$46')
+    expect(bundleAlaCarte.textContent).toBe('$406')
+    expect(bundlePrice.textContent).toBe('$399')
+    expect(bundleSavingsAmt.textContent).toBe('$7')
 
     // Toggling back to yearly keeps arithmetic consistent.
     billingYearlyBtn.click()
     expect(Number(bundleSavingsAmt.textContent.slice(1))).toBe(Number(bundleAlaCarte.textContent.slice(1)) - Number(bundlePrice.textContent.slice(1)))
+
+    // Switching to Security & Delivery + standalone Build Speed bills Build Speed (+$29/mo) separately ($149 + $29 = $178/mo).
+    for (const id of ['serving_regions', 'sla_slack_selfhost']) {
+      addonBtns.get(id)!.click()
+    }
+    addonBtns.get('compliance_legal')!.click()
+    billingMonthlyBtn.click()
+    expect(bundleBanner.hidden).toBe(false)
+    expect(bundleAlaCarte.textContent).toBe('$198')
+    expect(bundlePrice.textContent).toBe('$149')
+    expect(bundleSavingsAmt.textContent).toBe('$49')
+    expect(addonsList.children).toHaveLength(2)
+    expect(addonsList.children[1].children[0].textContent).toBe('Vitesse de build (+2)')
+    expect(addonsList.children[1].children[1].children[0].textContent).toBe('+$29/mois')
   })
 
   test('billing and usage scale radio groups have one Tab stop and follow the arrow keys', () => {

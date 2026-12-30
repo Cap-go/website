@@ -8,6 +8,7 @@ import {
   MODULAR_ADDONS,
   MODULAR_USAGE_SCALES,
   scaleDisplayMonthlyPrice,
+  SECURITY_DELIVERY_BUNDLE,
   type BillingInterval,
   type UsageScaleId,
 } from '@/lib/modularPricing'
@@ -257,7 +258,7 @@ const includedFreePerks = ['Unlimited seats', 'Unlimited bandwidth', 'Free OTA K
             <span data-bundle-note="bonus-one" hidden>Includes 1 additional module at $0 extra.</span>
             <span data-bundle-note="bonus-many" hidden>Includes <span data-bundle-bonus-count>2</span> additional modules at $0 extra.</span>
             <span data-bundle-note="covers-all-selected" hidden>Covers all selected modules.</span>
-            <span data-bundle-note="covers-bundle-all" hidden>Covers all <span data-bundle-included-count>6</span> bundle modules.</span>
+            <span data-bundle-note="covers-bundle-all" hidden>Covers all <span data-bundle-included-count>{SECURITY_DELIVERY_BUNDLE.includedAddonIds.length}</span> bundle modules.</span>
           </p>
         </div>
 

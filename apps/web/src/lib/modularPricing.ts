@@ -149,7 +149,7 @@ export const MODULAR_ADDONS: readonly ModularAddon[] = [
     category: 'delivery',
     description: 'Add +2 parallel native iOS & Android cloud build slots for faster CI/CD.',
     monthlyPrice: 29,
-    inSecurityDeliveryBundle: true,
+    inSecurityDeliveryBundle: false,
     demoRecommended: false,
   },
   {
