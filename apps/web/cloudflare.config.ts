@@ -79,6 +79,7 @@ export default defineConfig(({ mode, isPreview }) => {
         BUILDER_VARIANTS_URL: bindings.text(builder + '/variants/public'),
         AB_FLAG: experiment ? bindings.text(process.env.AB_FLAG ?? '') : undefined,
         AB_VARIANT: experiment ? bindings.text(experiment) : undefined,
+        PRICING_EXP_DISABLED: process.env.PRICING_EXP_DISABLED ? bindings.text(process.env.PRICING_EXP_DISABLED) : undefined,
         WORKER_VERSION_METADATA: bindings.versionMetadata(),
         SITEMAP_SCOPE_ENV: bindings.text(sitemapScopeEnv),
       },

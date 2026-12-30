@@ -493,3 +493,124 @@ test('localized directory waits for the web deployment and survives a web rollba
     expect(response.headers.get('Cache-Control')).toContain('no-store')
   }
 })
+
+test('localized pricing gets its experiment variant after the shared translation cache', async () => {
+  const originalCaches = globalThis.caches
+  const cachedUrls: string[] = []
+  const puts: string[] = []
+  let html =
+    '<html lang="fr"><head><link rel="canonical" href="https://capgo.app/fr/pricing/" /></head><body><div data-pricing-exp-root data-pricing-exp="control"><div data-pricing-exp-only="modular_pricing" hidden>Modules</div></div></body></html>'
+  Object.assign(globalThis, {
+    caches: {
+      default: {
+        match: async (request: Request) => {
+          if (!request.url.includes('__capgo_translation_cache')) return undefined
+          cachedUrls.push(request.url)
+          return new Response(html, { headers: { 'Content-Type': 'text/html', 'X-Capgo-Translated-At': String(Date.now()) } })
+        },
+        put: async (_request: Request, response: Response) => void puts.push(await response.text()),
+      },
+    },
+  })
+  try {
+    const env = { TRANSLATION_STORE: { get: async () => null, head: async () => null, put: async () => null } } as unknown as Parameters<typeof worker.fetch>[1]
+    const visit = (query: string, extra = {}, page = 'pricing') => worker.fetch(new Request(`https://capgo.app/fr/${page}/${query}`), { ...env, ...extra })
+
+    const treatment = await visit('?pricing_exp=modular_pricing')
+    expect(treatment.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(treatment.headers.get('X-Capgo-Pricing-Exp')).toBe('modular_pricing')
+    expect(await treatment.text()).not.toContain('data-pricing-exp-only="modular_pricing" hidden')
+
+    const disabled = await (await visit('?pricing_exp=modular_pricing', { PRICING_EXP_DISABLED: '1' })).text()
+    expect(disabled).toContain('<meta name="capgo-pricing-exp-status" content="disabled">')
+    expect(disabled).toContain('data-pricing-exp-only="modular_pricing" hidden')
+
+    // Every variant shares one cached translation, and nothing personalized is written back to it.
+    expect(new Set(cachedUrls).size).toBe(1)
+    expect(cachedUrls[0]).not.toContain('pricing_exp')
+
+    // The kill switch reaches localized register pages too, and only then.
+    const statusMeta = '<meta name="capgo-pricing-exp-status" content="disabled">'
+    expect(await (await visit('', { PRICING_EXP_DISABLED: '1' }, 'register')).text()).toContain(statusMeta)
+    expect(await (await visit('', {}, 'register')).text()).not.toContain(statusMeta)
+    expect(puts.join('')).not.toContain('capgo-pricing-exp-')
+
+    // A translation cached before the experiment shows both groups the same page, so neither is marked.
+    html = '<html lang="fr"><head><link rel="canonical" href="https://capgo.app/fr/pricing/" /></head><body><div class="product-hero">Forfaits</div></body></html>'
+    for (const variant of ['modular_pricing', 'control']) {
+      const stale = await visit(`?pricing_exp=${variant}`)
+      expect(stale.headers.get('X-Capgo-Pricing-Exp')).toBe(variant)
+      expect(await stale.text()).not.toContain('capgo-pricing-exp-variant')
+    }
+  } finally {
+    Object.assign(globalThis, { caches: originalCaches })
+  }
+})
+
+test('language links in a shared translated page never carry the pricing selection of the visitor who generated it', async () => {
+  const originalCaches = globalThis.caches
+  const links = '<a id="language_en" data-language="en" href="/">English</a><a id="language_de" data-language="de" href="/de/">Deutsch</a>'
+  const generate = async (generatedBy: string) => {
+    const edge = new Map<string, Response>()
+    const stored = new Map<string, string>()
+    const jobs: unknown[] = []
+    Object.assign(globalThis, {
+      caches: {
+        default: {
+          match: async (key: Request) => edge.get(key.url)?.clone(),
+          put: async (key: Request, response: Response) => void edge.set(key.url, response.clone()),
+          delete: async (key: Request) => edge.delete(key.url),
+        },
+      },
+    })
+    const env = {
+      AI: {
+        run: async (_model: string, input: { messages: Array<{ content: string }> }) => {
+          const { text, items } = JSON.parse(input.messages.at(-1)!.content) as { text?: string; items?: Array<{ id: string; text: string }> }
+          if (text) return { response: `Traduit ${text}` }
+          return { response: JSON.stringify({ translations: Object.fromEntries(items!.map((item) => [item.id, `Traduit ${item.text}`])) }) }
+        },
+      },
+      WEB: {
+        fetch: async () =>
+          new Response(`<!doctype html><html lang="en"><head><title>Create account</title></head><body><h1>Create account</h1>${links}</body></html>`, {
+            headers: { 'Content-Type': 'text/html' },
+          }),
+      },
+      TRANSLATION_QUEUE: { send: async (job: unknown) => void jobs.push(job) },
+      TRANSLATION_STORE: {
+        get: async (key: string) => (stored.has(key) ? { etag: 'a', text: async () => stored.get(key)! } : null),
+        put: async (key: string, value: string) => void stored.set(key, value),
+        delete: async (key: string) => void stored.delete(key),
+      },
+    } as unknown as Parameters<typeof worker.fetch>[1]
+    await worker.fetch(new Request(generatedBy), env)
+    expect(jobs).toHaveLength(1)
+    await worker.queue({ messages: [{ body: jobs[0] }] } as unknown as Parameters<typeof worker.queue>[0], env)
+    return async (visit: string, dropEdge = false) => {
+      if (dropEdge) edge.clear()
+      const response = await worker.fetch(new Request(visit), env)
+      expect(response.headers.get('X-Capgo-Translation-Cache')).toBe('HIT')
+      const html = await response.text()
+      expect(html).toContain('<html lang="fr"')
+      return ['en', 'de'].map((locale) => html.match(new RegExp(`data-language="${locale}" href="([^"]*)"`))?.[1]?.replaceAll('&amp;', '&'))
+    }
+  }
+  __translationWorkerTest.seedSitemapPathsForTest('all')
+  try {
+    // plan is not a selection param: it has its own cache entry and stays in the links.
+    const register = await generate('https://capgo.app/fr/register/?plan=team&pricing_exp=modular_pricing&scale=hyper&addons=custom_domain&interval=yearly')
+    const clean = ['/register/?plan=team', '/de/register/?plan=team']
+    // The generating visitor, another selection, and no selection at all, from the edge cache and from R2.
+    for (const query of ['&pricing_exp=modular_pricing&scale=hyper&addons=custom_domain&interval=yearly', '&pricing_exp=modular_pricing&scale=starter&interval=monthly', '']) {
+      for (const dropEdge of [false, true]) expect(await register(`https://capgo.app/fr/register/?plan=team${query}`, dropEdge)).toEqual(clean)
+    }
+
+    // The override is ignored in the cache key everywhere, so one visitor's override must not reach others on pricing either.
+    const pricing = await generate('https://capgo.app/fr/pricing/?pricing_exp=modular_pricing')
+    expect(await pricing('https://capgo.app/fr/pricing/')).toEqual(['/pricing/', '/de/pricing/'])
+  } finally {
+    __translationWorkerTest.seedSitemapPathsForTest(null)
+    Object.assign(globalThis, { caches: originalCaches })
+  }
+})
