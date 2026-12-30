@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Mac and Vision Pro first submission with in-app purchases on wrong platform version">
+  <title>IAP attached to Mac build while Vision Pro reviewed first</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">two platforms, one IAP slot</text>
+  <rect x="24" y="38" width="84" height="70" rx="10" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="44" y="56" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Mac</text>
+  <rect x="36" y="64" width="60" height="22" rx="6" fill="#1F2937" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="42" y="79" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="4.5">IAP here</text>
+  <text x="32" y="98" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">submitted first</text>
+  <rect x="120" y="38" width="84" height="70" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="132" y="56" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Vision Pro</text>
+  <rect x="132" y="64" width="60" height="22" rx="6" fill="#0F172A" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="138" y="79" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">no IAP</text>
+  <text x="126" y="98" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">reviewed first</text>
+  <rect x="216" y="32" width="84" height="80" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="228" y="50" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Queues</text>
+  <path d="M228 62 h52" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M228 78 h36" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <text x="228" y="96" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">order not review order</text>
+  <rect x="24" y="118" width="276" height="70" rx="12" fill="#111827" stroke="#818CF8" stroke-width="2"/>
+  <text x="38" y="138" fill="#818CF8" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Ship one platform with IAP, then add the rest</text>
+  <text x="38" y="154" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Lost product ID: subscription page vs one time purchase</text>
+  <text x="38" y="170" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Deleted product IDs cannot be reused</text>
+</svg>

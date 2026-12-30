@@ -586,6 +586,15 @@
   },
   "game-rejected-on-christmas-day-over-web-only-unlock-code-left-in-ios-binary": null,
   "studio-consent-form-app-rejected-twice-automated-terms-link-check-then-2-3-7-prices-in-screenshots": null,
+  "ai-built-voice-note-app-rejected-for-unclear-data-use-and-vague-microphone-prompt": null,
+  "first-app-68-days-six-rejections-then-next-update-approved-overnight": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-68-days-six-rejections-then-next-update-approved-overnight.webp",
+    "alt": "App Store Connect activity history for an app update, moving from Waiting for Review on Dec 27 at 6:31 PM to Ready for Distribution on Dec 28 at 8:59 AM, with the user name covered",
+    "width": 1147,
+    "height": 415
+  },
+  "first-submission-mac-and-vision-pro-rejected-in-app-purchases-attached-to-other-version": null,
+  "photo-vault-rejected-for-hiding-features-from-review-approved-after-walkthrough-appeal": null,
   "live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix": {
     "src": "/app-store-refusal-horror-story/screenshots/live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix.webp",
     "alt": "Redacted App Store Connect reply from App Store Review stating that after reviewing the developer clarification, the app continues to be out of compliance with Guideline 4.3 and advising the developer to review the app concept and incorporate different content and features",
