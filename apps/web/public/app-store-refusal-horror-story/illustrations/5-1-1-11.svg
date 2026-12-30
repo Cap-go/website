@@ -8,17 +8,17 @@
   <text x="34" y="73" fill="#6B7280" font-family="system-ui,sans-serif" font-size="5">Data use unclear</text>
   <rect x="28" y="88" width="120" height="24" rx="8" fill="#0F172A" stroke="#EF4444" stroke-width="1.5"/>
   <circle cx="42" cy="100" r="6" fill="none" stroke="#EF4444" stroke-width="1.2"/>
-  <text x="52" y="104" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">Allow mic?</text>
+  <text x="52" y="104" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">Microphone?</text>
   <rect x="168" y="34" width="132" height="86" rx="10" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
   <text x="176" y="50" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6" font-weight="700">After</text>
   <rect x="176" y="58" width="116" height="22" rx="6" fill="#1F2937" stroke="#44BCFF" stroke-width="1.5"/>
   <text x="182" y="73" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="4.8">Declared data matches app</text>
   <rect x="176" y="88" width="116" height="24" rx="8" fill="#0F172A" stroke="#4ADE80" stroke-width="1.5"/>
-  <text x="182" y="104" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">Mic for voice notes to tasks</text>
+  <text x="182" y="104" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">Explain microphone use</text>
   <path d="M156 72 L168 72" fill="none" stroke="#FBBF24" stroke-width="2"/>
   <polygon points="168,72 162,68 162,76" fill="#FBBF24"/>
   <rect x="20" y="130" width="280" height="58" rx="12" fill="#111827" stroke="#818CF8" stroke-width="2"/>
   <text x="34" y="150" fill="#818CF8" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Paperwork fixes in one day, approved days later</text>
-  <text x="34" y="166" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">AI codegen did not write App Privacy answers</text>
+  <text x="34" y="166" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">AI tool did not flag these privacy issues</text>
   <text x="34" y="180" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Permission strings need app specific purpose</text>
 </svg>

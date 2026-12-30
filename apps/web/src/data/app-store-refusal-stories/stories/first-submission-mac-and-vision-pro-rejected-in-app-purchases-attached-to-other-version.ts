@@ -12,5 +12,5 @@ export const story: AppleRejectionStory = {
   resolution:
     'After days of waiting for the Mac review, the developer pulled the Mac version, attached the purchases to the Vision Pro version and submitted again, accepting a launch after the holidays. The final outcome had not been shared at time of posting.',
   lesson:
-    'Each platform has its own review queue, so submission order says nothing about review order. If an app sells in-app purchases, ship one platform first with its purchases, get it approved, then add the others. Create each product type on the right page, since a deleted product ID is gone for good.',
+    'Each platform has its own review queue, so submitting one platform first does not mean it is reviewed first. If an app sells in-app purchases, ship one platform first with its purchases, get it approved, then add the others. Create each product type on the right page, since a deleted product ID is gone for good.',
 }
