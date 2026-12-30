@@ -210,6 +210,12 @@ npx cap sync
 
 ## Encrypting Bundles
 
+<Aside type="caution" title="Updater v8 and v9 need different encrypted bundles">
+`@capgo/capacitor-updater` 9 requires a new signed checksum format for encrypted bundles and encrypted delta files. The Capgo CLI produces it when it detects updater 9 in your project: upload with `npx @capgo/cli@latest`, and re-upload encrypted bundles made with an older CLI. Unencrypted bundles are not affected.
+
+This format only works on v9. A v8 app that receives it fails the checksum check, deletes the download, and stays on its current bundle until the native app is upgraded to v9. If v8 apps are still in the field, make sure they never receive these bundles. For example, keep them on a separate channel that only serves bundles uploaded for v8.
+</Aside>
+
 ### Method 1: Encrypt During Upload
 
 The simplest way is to encrypt during the upload process:
