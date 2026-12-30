@@ -1,11 +1,11 @@
 {
   "repositoryCount": 156,
-  "contributorCount": 624,
-  "versionCount": 17972,
-  "releaseCount": 9292,
-  "closedIssueCount": 1847,
-  "mergedPullRequestCount": 11780,
-  "resolvedItemCount": 13627,
+  "contributorCount": 626,
+  "versionCount": 17985,
+  "releaseCount": 9304,
+  "closedIssueCount": 1849,
+  "mergedPullRequestCount": 11835,
+  "resolvedItemCount": 13684,
   "totalStars": 3280,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -140,17 +140,17 @@
       "contributors": 55,
       "versionTags": 846,
       "releases": 289,
-      "closedIssues": 277,
-      "mergedPullRequests": 621
+      "closedIssues": 278,
+      "mergedPullRequests": 644
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
       "stars": 214,
       "contributors": 30,
-      "versionTags": 6364,
-      "releases": 2097,
+      "versionTags": 6373,
+      "releases": 2105,
       "closedIssues": 424,
-      "mergedPullRequests": 3420
+      "mergedPullRequests": 3445
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -263,11 +263,11 @@
     "Cap-go/capacitor-inappbrowser": {
       "url": "https://github.com/Cap-go/capacitor-inappbrowser",
       "stars": 137,
-      "contributors": 43,
+      "contributors": 44,
       "versionTags": 569,
       "releases": 218,
       "closedIssues": 230,
-      "mergedPullRequests": 479
+      "mergedPullRequests": 482
     },
     "Cap-go/capacitor-mqtt": {
       "url": "https://github.com/Cap-go/capacitor-mqtt",
@@ -561,10 +561,10 @@
       "url": "https://github.com/Cap-go/capacitor-downloader",
       "stars": 16,
       "contributors": 3,
-      "versionTags": 128,
-      "releases": 108,
+      "versionTags": 129,
+      "releases": 109,
       "closedIssues": 19,
-      "mergedPullRequests": 86
+      "mergedPullRequests": 87
     },
     "Cap-go/capacitor-env": {
       "url": "https://github.com/Cap-go/capacitor-env",
@@ -668,11 +668,11 @@
     "Cap-go/capacitor-media-session": {
       "url": "https://github.com/Cap-go/capacitor-media-session",
       "stars": 13,
-      "contributors": 5,
-      "versionTags": 74,
-      "releases": 64,
-      "closedIssues": 4,
-      "mergedPullRequests": 53
+      "contributors": 6,
+      "versionTags": 77,
+      "releases": 67,
+      "closedIssues": 5,
+      "mergedPullRequests": 56
     },
     "Cap-go/capacitor-mux-player": {
       "url": "https://github.com/Cap-go/capacitor-mux-player",
