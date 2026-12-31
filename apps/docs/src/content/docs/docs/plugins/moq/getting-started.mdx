@@ -51,7 +51,7 @@ The plugin configures `AVAudioSession` and handles interruptions for you.
 
 ## Android setup
 
-No manual changes. The plugin declares the camera, microphone and foreground service permissions and registers `https://maven.moq.dev` for the `dev.moq` dependency. If your app sets `RepositoriesMode.FAIL_ON_PROJECT_REPOS`, add that Maven repository in `settings.gradle`.
+No manual changes. The plugin declares the camera, microphone and foreground service permissions and registers `https://maven.moq.dev` for the `dev.moq` dependency. Like other Capacitor plugins, it declares project repositories, so apps that set `RepositoriesMode.FAIL_ON_PROJECT_REPOS` are not supported. Keep the Capacitor default repository mode.
 
 ## Go live
 
