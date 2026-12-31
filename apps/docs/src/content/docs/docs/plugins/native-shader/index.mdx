@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native shader rendering into a transparent canvas](~public/libraries/native-shader.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Liquid glass, metallic orbs, and your own shaders, rendered with Metal and AGSL instead of a struggling WebView, and placed in your page like any element.**
+
+- Five ready-made effects with live tint, speed, and intensity
+- Compile your own Metal, AGSL, or GLSL shader at runtime
+- Transparent, so the effect floats over your own HTML
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native Shader brings Metal and Android GPU effects to a normal page element. Pick a preset, tint it, or compile your own shader at runtime.
 
 <CardGrid stagger>

@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native surface rendering into a transparent canvas](~public/libraries/native-surface.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Your native code renders on the GPU and the frames appear inside a normal HTML canvas. No more choosing between smooth native graphics and a layout you control with HTML and CSS.**
+
+- Metal, camera, maps, video, 3D, and native views at up to 120 FPS
+- Rounded corners, z-index, scrolling, and HTML on top just work
+- One producer in Swift or Kotlin gives any plugin a canvas element
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native Surface draws native content inside your web page. The other libraries in this family are built on it, and you can use it directly to stream your own native renderer.
 
 <CardGrid stagger>

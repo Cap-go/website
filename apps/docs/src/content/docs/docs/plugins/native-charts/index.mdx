@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native charts rendering into a transparent canvas](~public/libraries/native-charts.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Charts with 10,000+ points that stay smooth on a phone. Drawn natively, streamed into a canvas, styled with CSS.**
+
+- Line, area, candlestick, bar, and sparkline
+- Append live ticks without resending the series
+- Crosshair scrubbing, pinch to zoom, and panning
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native Charts draws large and live datasets away from the WebView main thread. Users can scrub, zoom, and pan the result inside your page.
 
 <CardGrid stagger>

@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native lottie rendering into a transparent canvas](~public/libraries/native-lottie.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Lottie, confetti, and vector animations that run off the WebView main thread, so your page stays smooth while they play.**
+
+- Five presets, from confetti bursts to loaders
+- Play your own Lottie JSON shape animations
+- Tap to burst, drag to scrub the timeline
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native Lottie renders animation away from the WebView main thread, then shows it in a transparent canvas you can place anywhere.
 
 <CardGrid stagger>

@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native popup rendering into a transparent canvas](~public/libraries/native-popup.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Real UIKit and Android popups, glass cards, and action sheets, placed by your HTML layout instead of imitated in CSS.**
+
+- Glass card, popover, action sheet, context menu, and alert
+- Taps land on the real native buttons
+- Update title, actions, and theme live
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native Popup puts real UIKit and Android UI in your layout. Your code receives an event when someone taps an action.
 
 <CardGrid stagger>

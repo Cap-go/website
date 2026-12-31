@@ -24,6 +24,18 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+![Native 3d rendering into a transparent canvas](~public/libraries/native-3d.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Show real 3D models in your web UI without a heavy WebGL engine. The phone renders them natively and they scroll and layer like any other element.**
+
+- Load .usdz, .scn, and .obj models, or use the built-in ones
+- Orbit and zoom with drag and pinch
+- Change metalness, roughness, and color live
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
 Native 3D shows a model as part of your page. Users drag to orbit and pinch to zoom, while your HTML stays behind and on top of it.
 
 <CardGrid stagger>
