@@ -77,18 +77,11 @@ export function normalizedTranslationSearchParams(requestUrl: URL): URLSearchPar
 }
 
 /**
- * Query for language links in translated pages. Requests with different pricing selections share one cached page, so a
- * selection must never be written into it. /register/ restores each visitor's own selection from their storage instead.
+ * Query for language links in translated pages. Every request with the same cache key shares one cached page, so the links
+ * carry only the params in that key. Cache busters, tracking and pricing selections of one visitor must never reach another.
+ * /register/ restores each visitor's own pricing selection from their storage instead.
  */
 export function languageLinkSearch(requestUrl: URL): string {
-  const params = new URLSearchParams(requestUrl.search)
-  const isRegister = isTranslationRegisterPath(requestUrl.pathname)
-  const selectionKeys = [...params.keys()].filter((name) => {
-    const key = name.toLowerCase()
-    return key === 'pricing_exp' || (isRegister && REGISTER_IGNORED_TRANSLATION_QUERY_KEYS.has(key))
-  })
-  if (selectionKeys.length === 0) return requestUrl.search
-  for (const name of selectionKeys) params.delete(name)
-  const search = params.toString()
+  const search = normalizedTranslationSearchParams(requestUrl).toString()
   return search ? `?${search}` : ''
 }

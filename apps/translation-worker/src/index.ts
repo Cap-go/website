@@ -3991,6 +3991,10 @@ function replaceTagAttributeValue(tag: string, attrName: string, value: string):
   return `${tag.slice(0, attribute.valueStart)}${escapeHtmlAttribute(value, attribute.quote)}${tag.slice(attribute.valueEnd)}`
 }
 
+function languageSelectorHref(basePath: string, targetLocale: string, requestUrl: URL): string {
+  return `${localizedPath(basePath, targetLocale)}${languageLinkSearch(requestUrl)}`
+}
+
 function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string, requestUrl: URL): string {
   let rewritten = ''
   let lastIndex = 0
@@ -4006,7 +4010,7 @@ function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string,
 
     const decodedValue = decodeHtmlEntities(attribute.value)
     const localized =
-      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${languageLinkSearch(requestUrl)}` : localizeHref(decodedValue, locale, requestUrl)
+      name === 'href' && targetLanguageLocale ? languageSelectorHref(basePath, targetLanguageLocale, requestUrl) : localizeHref(decodedValue, locale, requestUrl)
     if (localized === decodedValue) continue
 
     rewritten += tag.slice(lastIndex, attribute.valueStart)
@@ -5042,6 +5046,20 @@ function repairCachedSeoMetadata(html: string, locale: Locale, readyLocales: rea
   })
 }
 
+// Pages stored by older renders can still carry the query of the visitor who generated them.
+function repairCachedLanguageLinks(html: string, requestUrl: URL): string {
+  const basePath = stripLocalePrefix(requestUrl.pathname)
+  return html.replace(/<a\b[^>]*>/gi, (tag) => {
+    const targetLocale = languageSelectorTargetLocale(tag)
+    if (!targetLocale) return tag
+    return replaceTagAttributeValue(tag, 'href', languageSelectorHref(basePath, targetLocale, requestUrl)) ?? tag
+  })
+}
+
+function refreshCachedPageHtml(html: string, requestUrl: URL, locale: Locale, readyLocales: readonly string[]): string {
+  return rewriteReadyAlternates(repairCachedLanguageLinks(repairCachedSeoMetadata(html, locale, readyLocales), requestUrl), requestUrl, readyLocales)
+}
+
 async function renewTranslatedPage(env: Env, requestUrl: URL, locale: Locale, checked: Response, knownSourceHash: string | null): Promise<void> {
   // Read memory and the version from the same snapshot. A queue consumer may
   // publish a different translation while this request prepares its renewal.
@@ -5071,7 +5089,7 @@ async function serveMatchingStoredTranslation(env: Env, requestUrl: URL, locale:
   if (freshStored?.ok && isHtmlResponse(freshStored) && readTranslationSourceHash(freshStored) === currentSourceHash) {
     const freshHeaders = new Headers(freshStored.headers)
     freshHeaders.set(TRANSLATION_CHECKED_AT_HEADER, Date.now().toString())
-    const freshHtml = rewriteReadyAlternates(repairCachedSeoMetadata(await freshStored.text(), locale, readyLocales), requestUrl, readyLocales)
+    const freshHtml = refreshCachedPageHtml(await freshStored.text(), requestUrl, locale, readyLocales)
     const freshResponse = new Response(freshHtml, { status: freshStored.status, statusText: freshStored.statusText, headers: freshHeaders })
     await repopulateTranslatedPageCacheSafely(cacheKeyFor(requestUrl, locale), freshResponse.clone(), requestUrl, locale)
     return withResponseHeaders(freshResponse, 'HIT', locale, false)
@@ -5088,7 +5106,7 @@ async function serveTranslatedHtml(env: Env, requestUrl: URL, locale: Locale, tr
   const rawReadyLocales = await readyTranslationLocales(env.TRANSLATION_STORE, requestUrl, caches.default)
   // Always include the active served locale so the page never loses its self-referencing hreflang.
   const readyLocales = rawReadyLocales.includes(locale) ? rawReadyLocales : [...rawReadyLocales, locale]
-  const translatedHtml = rewriteReadyAlternates(repairCachedSeoMetadata(originalHtml, locale, readyLocales), requestUrl, readyLocales)
+  const translatedHtml = refreshCachedPageHtml(originalHtml, requestUrl, locale, readyLocales)
 
   const cachedPage = () => withResponseHeaders(new Response(translatedHtml, { status, statusText, headers: responseHeaders }), cacheState, locale, false)
   if (Date.now() - Math.max(translatedAt, Number(responseHeaders.get(TRANSLATION_CHECKED_AT_HEADER)) || 0) < TRANSLATION_SOURCE_CHECK_SECONDS * 1000) {
