@@ -5,7 +5,8 @@ import { resolveTranslationContexts as lookupTranslationContexts } from '../../s
 import { withDevHostNoindex } from '../../shared/devHostNoindex'
 import { isGonePath } from '../../shared/gonePaths'
 import { AGENT_DIRECTORY_HEADER, resolveLegacyPathRedirect } from '../../shared/legacyPathRedirects'
-import { shouldIgnoreTranslationQueryParam } from '../../shared/translationQueryParams'
+import { withOfferCopy } from '../../shared/offerCopy'
+import { languageLinkSearch, normalizedTranslationSearchParams } from '../../shared/translationQueryParams'
 import {
   TRANSLATION_CACHE_VERSION,
   invalidateIsolateTranslationReadiness,
@@ -19,6 +20,7 @@ import {
   type TranslationStorePutOptions,
 } from '../../shared/translationReadiness'
 import { localeNames } from '../../web/src/services/locale'
+import { withPricingExperiment, type PricingExperimentEnv } from '../../web/src/worker/pricing-experiment'
 import { translationStyleGuide } from './style-guides'
 
 const SUPPORTED_LOCALES = ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'] as const
@@ -113,7 +115,7 @@ type R2BucketBinding = {
 
 type SourceHtmlResult = { type: 'response'; response: Response } | { type: 'html'; originResponse: Response; sourceHtml: string }
 
-interface Env extends AffonsoEnv {
+interface Env extends AffonsoEnv, PricingExperimentEnv {
   AI: AiBinding
   WEB: WorkerService
   DOCS: WorkerService
@@ -131,6 +133,21 @@ interface Env extends AffonsoEnv {
 declare global {
   interface CacheStorage {
     readonly default: Cache
+  }
+
+  interface HTMLRewriterElement {
+    prepend(content: string, contentOptions?: { html?: boolean }): HTMLRewriterElement
+    setAttribute(name: string, value: string): HTMLRewriterElement
+    removeAttribute(name: string): HTMLRewriterElement
+  }
+
+  interface HTMLRewriterElementContentHandlers {
+    element?(element: HTMLRewriterElement): void | Promise<void>
+  }
+
+  class HTMLRewriter {
+    on(selector: string, handlers: HTMLRewriterElementContentHandlers): HTMLRewriter
+    transform(response: Response): Response
   }
 }
 
@@ -666,21 +683,6 @@ function readTranslationSourceHash(response: Response): string | null {
 function isTranslatedResponseFreshForJob(response: Response, job: TranslationJob): boolean {
   if (Date.now() - readTranslatedAt(response) > FRESH_MS) return false
   return !job.sourceHash || readTranslationSourceHash(response) === job.sourceHash
-}
-
-function normalizedTranslationSearchParams(requestUrl: URL): URLSearchParams {
-  const entries: [string, string][] = []
-  requestUrl.searchParams.forEach((value, name) => {
-    if (!shouldIgnoreTranslationQueryParam(name)) entries.push([name, value])
-  })
-
-  entries.sort(([leftName, leftValue], [rightName, rightValue]) => leftName.localeCompare(rightName) || leftValue.localeCompare(rightValue))
-
-  const params = new URLSearchParams()
-  for (const [name, value] of entries) {
-    params.append(name, value)
-  }
-  return params
 }
 
 function applyNormalizedTranslationSearch(targetUrl: URL, requestUrl: URL): void {
@@ -4004,7 +4006,7 @@ function localizeTagUrlAttributes(tag: string, locale: Locale, basePath: string,
 
     const decodedValue = decodeHtmlEntities(attribute.value)
     const localized =
-      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${requestUrl.search}` : localizeHref(decodedValue, locale, requestUrl)
+      name === 'href' && targetLanguageLocale ? `${localizedPath(basePath, targetLanguageLocale)}${languageLinkSearch(requestUrl)}` : localizeHref(decodedValue, locale, requestUrl)
     if (localized === decodedValue) continue
 
     rewritten += tag.slice(lastIndex, attribute.valueStart)
@@ -5899,7 +5901,22 @@ const baseWorker = {
           else throw new Error('Translation job is already running')
           continue
         }
-        if (!claim.claimed) continue
+        if (!claim.claimed) {
+          const rawJobUrl = new URL(job.url)
+          if (Array.from(rawJobUrl.searchParams.keys()).some((key) => key.toLowerCase() === 'offer')) {
+            // Pre-deploy queue jobs may still carry ?offer=..., which now hashes to a different
+            // coordinator identity. Re-enqueue once under the canonical offer-stripped URL.
+            await coordinateTranslationJob(env, {
+              url: canonicalTranslationStoreUrl(rawJobUrl, job.locale),
+              locale: job.locale,
+              cacheVersion: job.cacheVersion,
+              reason: job.reason === 'continue' ? 'miss' : job.reason,
+              sourceHash: job.sourceHash,
+              priority: job.priority,
+            })
+          }
+          continue
+        }
         await processTranslationJob(job, env, message.attempts ?? 1)
       } catch (error) {
         if (isBudgetExceededError(error)) {
@@ -5943,7 +5960,11 @@ const baseWorker = {
 export default {
   ...baseWorker,
   async fetch(request: Request, env: Env, ctx?: WorkerExecutionContext): Promise<Response> {
-    // Localized landings (cache hits included) record affiliate clicks here; see apps/shared/affonso.ts.
-    return withAffonsoClick(request, withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx)), env)
+    // Localized landings (cache hits included) apply pricing experiment assignment, offer copy stripping, and affiliate clicks here;
+    // origin refreshes carry X-Capgo-Translation-Origin so personalized HTML never enters the shared R2 cache.
+    const localized = withDevHostNoindex(request, await baseWorker.fetch(request, env, ctx))
+    const withPricing = await withPricingExperiment(request, localized, env, ctx)
+    const withOffer = withOfferCopy(request, withPricing)
+    return withAffonsoClick(request, withOffer, env)
   },
 }

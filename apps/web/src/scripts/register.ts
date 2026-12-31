@@ -1,4 +1,16 @@
 import { getSignupAttributionForEvents, getSignupUserMetadataForRegistration } from '@/lib/attribution'
+import {
+  buildConsoleRedirectTarget,
+  captureModularPricingSelectionFromSearch,
+  clearModularPricingLocaleSwitch,
+  clearModularPricingSelection,
+  decorateConsoleLoginUrl,
+  markModularPricingLocaleSwitch,
+  resolveModularLocaleSwitchTargetPath,
+  toModularSelectionEventProps,
+  type ModularSelectionStorageEnv,
+  type ModularSelectionStorageLike,
+} from '@/lib/modularPricing'
 import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
@@ -7,6 +19,48 @@ const form = document.getElementById('registerForm') as HTMLFormElement | null
 const email = document.getElementById('email') as HTMLInputElement
 const password = document.getElementById('password') as HTMLInputElement
 const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement
+
+function getModularStorageEnv(): ModularSelectionStorageEnv {
+  let storage: ModularSelectionStorageLike | null = null
+  try {
+    storage = window.sessionStorage ?? null
+  } catch {
+    storage = null
+  }
+  return {
+    sessionStorage: storage,
+    document,
+    location: window.location,
+    performance: window.performance ?? null,
+  }
+}
+
+// Capture any sanitized modular pricing selection once on load: the stored copy may expire while the form is open.
+const modularSelection = captureModularPricingSelectionFromSearch(window.location?.search, getModularStorageEnv())
+if (modularSelection) {
+  document.querySelectorAll?.<HTMLAnchorElement>('a[href^="https://console.capgo.app/login"]').forEach((anchor) => {
+    const href = anchor.getAttribute('href')
+    if (href) anchor.setAttribute('href', decorateConsoleLoginUrl(href, modularSelection))
+  })
+  // Preserve selection across same-tab register locale switches even when Referrer-Policy: strict-origin strips paths.
+  document.addEventListener?.('click', (event) => {
+    const mouseEvent = event as MouseEvent
+    if (mouseEvent.defaultPrevented || mouseEvent.button !== 0 || mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey) {
+      return
+    }
+    const target = mouseEvent.target as Element | null
+    const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+    if (!anchor || anchor.hasAttribute?.('download')) return
+    const linkTarget = anchor.getAttribute?.('target')?.trim()
+    if (linkTarget && linkTarget !== '_self') return
+    const baseOrigin =
+      window.location?.origin ||
+      (window.location?.protocol && window.location?.hostname ? `${window.location.protocol}//${window.location.hostname}` : 'https://capgo.app')
+    const targetPath = resolveModularLocaleSwitchTargetPath(anchor.getAttribute('href'), baseOrigin)
+    if (targetPath) markModularPricingLocaleSwitch(targetPath, getModularStorageEnv())
+    else clearModularPricingLocaleSwitch(getModularStorageEnv())
+  })
+}
 
 let isSubmitting = false
 
@@ -89,6 +143,7 @@ passwordToggle?.addEventListener('click', () => {
 // then tell the visitor what to change, instead of asking them to tick a box that never appeared.
 const captchaStatus = document.getElementById('captcha-status') as HTMLElement | null
 const captchaBox = document.getElementById('captcha-box') as HTMLElement | null
+const captchaRetry = document.getElementById('captcha-retry') as HTMLButtonElement | null
 const CAPTCHA_AUTO_RETRIES = 2
 let captchaFailures = 0
 let captchaTimeoutReported = false
@@ -108,7 +163,6 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   const { kind, code } = (event as CustomEvent<{ kind: string; code?: string }>).detail ?? {}
   const turnstile = (window as any).turnstile
   if (kind === 'success') {
-    captchaTimeoutReported = false
     setCaptchaInteractive(false)
     setCaptchaStatus(undefined)
     return
@@ -125,7 +179,8 @@ document.addEventListener?.('capgo-turnstile', (event) => {
   }
   // A timeout means the interactive "Verify you are human" box was shown but not ticked in time. Turnstile
   // (refresh-timeout=auto) already swaps in a fresh box and fires this again on every refresh while the tab stays
-  // open: report it once, point at the box, and do not reset (that only restarts the countdown).
+  // open, and again after each later token expiry: report it once per page load, point at the box, and do not reset
+  // (that only restarts the countdown).
   if (kind === 'timeout') {
     if (!captchaTimeoutReported) (window as any).posthog?.capture('website_signup_error', { stage: 'captcha', code: 'turnstile_timeout' })
     captchaTimeoutReported = true
@@ -143,7 +198,16 @@ document.addEventListener?.('capgo-turnstile', (event) => {
     window.setTimeout(() => turnstile?.reset?.(), 1500)
   } else {
     setCaptchaStatus(captchaStatus?.dataset.blocked)
+    captchaRetry?.classList.remove('hidden')
   }
+})
+
+// Out of automatic retries: let the visitor retry after changing what the hint says (blocker, VPN), without reloading.
+captchaRetry?.addEventListener?.('click', () => {
+  captchaFailures = 0
+  captchaRetry.classList.add('hidden')
+  setCaptchaStatus(captchaStatus?.dataset.retrying)
+  ;(window as any).turnstile?.reset?.()
 })
 
 const emailExistsAlert = document.getElementById('email-exists-alert') as HTMLElement | null
@@ -312,19 +376,21 @@ form?.addEventListener('submit', async (e) => {
   }
   // The account exists from here on: confirm it, and never let a tracker error keep the visitor on this page.
   setSubmitLabel(pageText('registerRedirecting'))
+  const modularEventProps = toModularSelectionEventProps(modularSelection)
   try {
     // Trackers load after the page; a fast signup waits briefly for them so the conversion is still recorded.
     await (window as any).capgoThirdParty?.ready(1500)
     await trackOpenAIRegistration((user as any)?.user?.id)
     // Only when the API could not record it (no visitor cookie yet, or DataFast did not answer in time).
     if (!user.datafast_signup_tracked && (window as any).datafast) {
-      ;(window as any).datafast('signup', { email: trimmedEmail })
+      ;(window as any).datafast('signup', { email: trimmedEmail, ...modularEventProps })
     }
     if ((window as any).posthog) {
       ;(window as any).posthog.capture('user_signed_up', {
         signup_confirmation: 'client',
         email: trimmedEmail,
         ...getSignupAttributionForEvents(),
+        ...modularEventProps,
       })
     }
   } catch (error) {
@@ -333,8 +399,10 @@ form?.addEventListener('submit', async (e) => {
   const consoleUrl = new URL('https://console.capgo.app/login/')
   consoleUrl.searchParams.set('access_token', user.session.access_token)
   consoleUrl.searchParams.set('refresh_token', user.session.refresh_token)
-  consoleUrl.searchParams.set('to', '/app')
+  consoleUrl.searchParams.set('to', buildConsoleRedirectTarget('/app', modularSelection))
   await new Promise((resolve) => setTimeout(resolve, 400))
+  // Clear only when leaving: a reload during the wait can still pass the choice on through the sign-in link.
+  clearModularPricingSelection(getModularStorageEnv())
   window.location.href = consoleUrl.toString()
 })
 

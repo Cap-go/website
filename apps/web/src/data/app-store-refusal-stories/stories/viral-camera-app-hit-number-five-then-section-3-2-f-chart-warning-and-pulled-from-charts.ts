@@ -12,5 +12,5 @@ export const story: AppleRejectionStory = {
   resolution:
     'Unresolved. The app remained live and searchable by name, but stayed off the charts with app transfers disabled.',
   lesson:
-    'Sudden organic install spikes from a viral post can trigger Apple automated enforcement for chart manipulation under Section 3.2(f). Keep timestamped records of public social posts, referral traffic, and press coverage so you can document organic acquisition if you need to contest a warning.',
+    'Sudden organic install spikes from a viral post can trigger Apple enforcement for chart manipulation under Section 3.2(f). Keep timestamped records of public social posts, referral traffic, and press coverage so you can document organic acquisition if you need to contest a warning.',
 }

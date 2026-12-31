@@ -42,6 +42,7 @@ export default defineConfig(({ mode, isPreview }) => {
         WEB: bindings.worker({ worker: 'capgo-website' + suffix }),
         DOCS: bindings.worker({ worker: 'capgo-docs' + suffix }),
         TRANSLATION_COORDINATOR: bindings.durableObject({ worker: name, exportName: 'TranslationCoordinator' }),
+        PRICING_EXP_DISABLED: process.env.PRICING_EXP_DISABLED ? bindings.text(process.env.PRICING_EXP_DISABLED) : undefined,
         AI: bindings.ai({}),
       },
       // Preserve the existing v1_translation_coordinator namespace and storage backend.

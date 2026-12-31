@@ -38,6 +38,7 @@ Start with `addNetwork()` and the other core methods listed below.
 
 - `addNetwork` - Show a system dialog to add a Wi-Fi network to the device. On Android SDK 30+, this opens the system Wi-Fi settings with the network pre-filled. On iOS, this connects to the network directly.
 - `connect` - Connect to a Wi-Fi network. On Android, this creates a temporary connection that doesn't route traffic through the network by default. Set autoRouteTraffic to true to bind app traffic to the connected network (useful for local/device-hosted APs). For a persistent connection on Android, use addNetwork() instead. On iOS, this creates a persistent connection.
+- `cancelConnect` - Cancel a pending connect() call without disconnecting an established network. The pending connect() rejects once with CONNECTION_CANCELLED, and plugin state is cleared so another connect() can start immediately. Safe to call when nothing is pending.
 - `disconnect` - Disconnect from the current Wi-Fi network. On iOS, only disconnects from networks that were added via this plugin.
 - `getAvailableNetworks` - Get a list of available Wi-Fi networks from the last scan. Only available on Android.
 - `localNetwork` permission - Apps targeting API 37+ on Android 17+ declare `ACCESS_LOCAL_NETWORK` and request `localNetwork` before routing traffic to local devices. See [Android local network permission](/docs/plugins/wifi/getting-started/#android-local-network-permission).
@@ -48,6 +49,7 @@ Start with `addNetwork()` and the other core methods listed below.
 | --- | --- |
 | `addNetwork` | Show a system dialog to add a Wi-Fi network to the device. On Android SDK 30+, this opens the system Wi-Fi settings with the network pre-filled. On iOS, this connects to the network directly. |
 | `connect` | Connect to a Wi-Fi network. On Android, this creates a temporary connection that doesn't route traffic through the network by default. Set autoRouteTraffic to true to bind app traffic to the connected network (useful for local/device-hosted APs). For a persistent connection on Android, use addNetwork() instead. On iOS, this creates a persistent connection. |
+| `cancelConnect` | Cancel a pending connect() call without disconnecting an established network. The pending connect() rejects once with CONNECTION_CANCELLED, and plugin state is cleared so another connect() can start immediately. Safe to call when nothing is pending. |
 | `disconnect` | Disconnect from the current Wi-Fi network. On iOS, only disconnects from networks that were added via this plugin. |
 | `getAvailableNetworks` | Get a list of available Wi-Fi networks from the last scan. Only available on Android. |
 | `getIpAddress` | Get the device's current IP address. Available on both Android and iOS. |

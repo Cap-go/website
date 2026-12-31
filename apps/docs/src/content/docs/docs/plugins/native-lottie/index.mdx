@@ -1,0 +1,81 @@
+---
+title: "@capgo/capacitor-native-lottie"
+description: "Play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas"
+  image:
+    file: ~public/icons/plugins/native-lottie.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-lottie/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-lottie/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+![Native lottie rendering into a transparent canvas](~public/libraries/native-lottie.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Lottie, confetti, and vector animations that run off the WebView main thread, so your page stays smooth while they play.**
+
+- Five presets, from confetti bursts to loaders
+- Play your own Lottie JSON shape animations
+- Tap to burst, drag to scrub the timeline
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
+Native Lottie renders animation away from the WebView main thread, then shows it in a transparent canvas you can place anywhere.
+
+<CardGrid stagger>
+  <Card title="Five presets" icon="rocket">
+    Confetti burst, pulse loader, success check, orbital rings, and waveform.
+  </Card>
+  <Card title="Lottie JSON" icon="puzzle">
+    Load shape and transform layers from your own file.
+  </Card>
+  <Card title="Playback control" icon="setting">
+    Play, pause, seek, loop, and change speed.
+  </Card>
+  <Card title="Touch" icon="pencil">
+    Tap for a burst or drag to scrub the timeline.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16.4 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. This library is in beta. It supports a subset of the Lottie format.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `loadAnimation(options)` | Load a preset or Lottie JSON. |
+| `play(options)` | Start or resume playback. |
+| `pause(options)` | Pause playback. |
+| `seek(options)` | Jump to a point from 0 to 1. |
+| `setSpeed(options)` | Change playback speed. |
+
+## The library family
+
+Native Lottie uses [Native Surface](/docs/plugins/native-surface/) to reach the page. Install both packages directly, because Capacitor only registers plugins listed in your app's `package.json`.
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Surface](/docs/plugins/native-surface/), [Native Shader](/docs/plugins/native-shader/), [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/).

@@ -72,6 +72,7 @@ test('password policy errors from the API are shown instead of the generic messa
 test('client-side password check mirrors the API policy', () => {
   const { getPasswordRequirementErrors } = client(async () => Response.json(session))
   expect(getPasswordRequirementErrors('Password123!')).toEqual([])
+  expect(getPasswordRequirementErrors('ABCDEF1!')).toEqual(['one lowercase letter'])
   expect(getPasswordRequirementErrors('xY7kq2mPzR9wB4n')).toEqual(['one special character (for example ! @ # - _ ?)'])
   expect(getPasswordRequirementErrors('abc')).toEqual([
     'at least 6 characters',
@@ -117,7 +118,8 @@ test('password rule status ticks each rule independently for the live checklist'
   const { getPasswordRuleStatus } = client(async () => Response.json(session))
   // Compare via JSON: objects from the vm context have a different prototype.
   const status = (password: string) => JSON.parse(JSON.stringify(getPasswordRuleStatus(password)))
-  expect(status('')).toEqual({ length: false, uppercase: false, number: false, special: false })
-  expect(status('mypassword1')).toEqual({ length: true, uppercase: false, number: true, special: false })
-  expect(status('MyPassword1!')).toEqual({ length: true, uppercase: true, number: true, special: true })
+  expect(status('')).toEqual({ length: false, lowercase: false, uppercase: false, number: false, special: false })
+  expect(status('ABCDEF1!')).toEqual({ length: true, lowercase: false, uppercase: true, number: true, special: true })
+  expect(status('mypassword1')).toEqual({ length: true, lowercase: true, uppercase: false, number: true, special: false })
+  expect(status('MyPassword1!')).toEqual({ length: true, lowercase: true, uppercase: true, number: true, special: true })
 })
