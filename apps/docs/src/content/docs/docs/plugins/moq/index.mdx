@@ -1,0 +1,69 @@
+---
+title: "@capgo/capacitor-moq"
+description: "Capacitor plugin for native Media over QUIC (MoQ) live broadcasting from iOS and Android."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Go live from iPhone and Android over Media over QUIC, with native capture, encoding and lens selection."
+  actions:
+    - text: Get started
+      link: /docs/plugins/moq/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-moq/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-moq` is a thin native broadcaster: it captures the camera and microphone, encodes them with the hardware encoder and publishes them to any Media over QUIC relay (moq-relay, `cdn.moq.dev`, Cloudflare's MoQ relay or your own). Your UI and spectator playback stay in the WebView with [`@moq/watch`](https://www.npmjs.com/package/@moq/watch).
+
+It is built on [moq-kit](https://github.com/software-mansion-labs/moq-kit) by Software Mansion and the [moq-dev/moq](https://github.com/moq-dev/moq) 0.22 Rust stack.
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | iOS 16+, Swift Package Manager only. Camera pauses in background (Apple rule), audio continues with the `audio` background mode. |
+| Android | Yes | API 29+ at runtime. Camera + microphone foreground service keeps the broadcast alive with the screen off. |
+| Web | No | Use `@moq/publish` in the browser. |
+
+## Core capabilities
+
+- Camera list with lens family (`wide`, `ultraWide`, `telephoto`, `multi`) and zoom range.
+- Live camera switching, zoom and torch without dropping viewers.
+- H.264/H.265 video and Opus/AAC audio publishing.
+- One path per phone so several devices can cover the same match.
+- Automatic reconnect while capture keeps running.
+- Native camera preview above the WebView.
+- Stats: RTT, send bitrate, bytes and packets lost, track states.
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `listCameras()` | List cameras with position, lens, focal length and zoom range. |
+| `setCamera({ deviceId })` | Select the camera, live during a broadcast. |
+| `setZoom({ zoom })` | Zoom the selected camera (`< 1` reaches the ultra-wide lens on multi-lens cameras). |
+| `setTorch({ enabled })` | Toggle the torch. |
+| `startBroadcast(options)` | Connect to the relay and publish at `path`. |
+| `stopBroadcast()` | Stop publishing and release hardware. |
+| `setMuted({ muted })` | Mute the microphone, keeping the audio track live. |
+| `getStatus()` / `getStats()` | Current state and live statistics. |
+| `showPreview(rect)` / `hidePreview()` | Native preview above the WebView. |
+| `checkPermissions()` / `requestPermissions()` | Camera and microphone permissions. |
+| `addListener('statusChange' \| 'error')` | State changes and errors. |
+
+## Source of truth
+
+This reference follows `src/definitions.ts` in [capacitor-moq](https://github.com/Cap-go/capacitor-moq/).
+
+## Keep going from @capgo/capacitor-moq
+
+Read the [Getting started](/docs/plugins/moq/getting-started/) guide, the [Using @capgo/capacitor-moq](/plugins/capacitor-moq/) tutorial, and browse the [Capgo Plugin Directory](/plugins/) or [Capacitor Plugins by Capgo](/docs/plugins/) for related native media plugins.

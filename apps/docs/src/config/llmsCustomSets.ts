@@ -85,6 +85,7 @@ Plugin LLM|on-device large language model plugin|docs/plugins/llm/**
 Plugin Media Saver|save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery with Scoped Storage|docs/plugins/media-saver/**
 Plugin Media Session|media session and playback controls plugin|docs/plugins/media-session/**
 Plugin Mock Location Detector|detect simulated GPS locations and developer tooling that enables spoofing apps|docs/plugins/mock-location-detector/**
+Plugin MoQ Broadcaster|Native Media over QUIC live broadcasting plugin|docs/plugins/moq/**
 Plugin MQTT|MQTT publish/subscribe plugin for real-time communication|docs/plugins/mqtt/**
 Plugin Mute|device mute state detection plugin|docs/plugins/mute/**
 Plugin Mux Player|Mux video player integration plugin|docs/plugins/mux-player/**
