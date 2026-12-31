@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Go Pro button opening waitlist rejected under 3.1.1 until paid tier was removed">
+  <title>Waitlist upgrade button triggers IAP guideline rejection</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">upgrade not for sale</text>
+  <rect x="28" y="40" width="96" height="108" rx="14" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <rect x="44" y="56" width="64" height="36" rx="8" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="54" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">free tier</text>
+  <text x="48" y="104" fill="#6B7280" font-family="system-ui,sans-serif" font-size="4.5">25 item cap</text>
+  <rect x="40" y="112" width="72" height="26" rx="8" fill="#818CF8" opacity="0.35" stroke="#818CF8" stroke-width="2"/>
+  <text x="52" y="130" fill="#C4B5FD" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Go Pro</text>
+  <text x="44" y="146" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">opens waitlist</text>
+  <path d="M124 94 H138" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="138,94 132,90 132,98" fill="#FBBF24"/>
+  <rect x="146" y="52" width="68" height="88" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="158" y="70" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">3.1.1</text>
+  <text x="158" y="86" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">IAP required</text>
+  <rect x="158" y="96" width="44" height="16" rx="4" fill="#1F2937" stroke="#FBBF24" stroke-width="1"/>
+  <text x="164" y="107" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="4">waitlist</text>
+  <text x="158" y="128" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">not a product</text>
+  <path d="M214 94 H228" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <polygon points="228,94 222,90 222,98" fill="#44BCFF"/>
+  <rect x="236" y="40" width="68" height="108" rx="14" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <rect x="248" y="56" width="44" height="28" rx="6" fill="#1F2937" stroke="#4ADE80" stroke-width="1.5"/>
+  <text x="254" y="74" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="4.5">unlimited</text>
+  <path d="M250 100 L270 120" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <line x1="270" y1="100" x2="250" y2="120" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <text x="244" y="138" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">Pro removed</text>
+  <text x="244" y="150" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">cap dropped</text>
+  <rect x="28" y="158" width="276" height="36" rx="10" fill="#111827" stroke="#818CF8" stroke-width="2"/>
+  <text x="42" y="180" fill="#818CF8" font-family="system-ui,sans-serif" font-size="5.5" font-weight="600">No upgrade UI until IAP purchase is live</text>
+</svg>
