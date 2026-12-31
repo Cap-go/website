@@ -5,13 +5,13 @@ export const story: AppleRejectionStory = {
   batchId: 'batch-63',
   sortOrder: 239,
   title:
-    'An app was rejected for a missing restore button, then approved within 24 hours once the developer showed the reviewer never tapped the one on the page',
-  guidelineLabel: 'Missing restore purchases button (guideline number not shared)',
+    'An app was rejected for a missing restore button, and it was approved within 24 hours after the developer told App Review the reviewer never tapped the one on the page',
+  guidelineLabel: 'Missing restore button (guideline number not shared)',
   tags: ['metadata'],
   platform: 'iOS',
-  body: "A developer's app was rejected because App Review said it had no restore button for purchases. The button was on the page. The developer looked up the review session in the session replay of their analytics tool and saw that the reviewer never tapped it.",
+  body: "A developer's app was rejected because App Review said it had no restore button. The button was on the page. The developer looked up the review session in the session replay of their analytics tool and saw that the reviewer never tapped it.",
   resolution:
     'The developer told App Review that the session recording showed the reviewer had not performed the action. The app was approved within 24 hours.',
   lesson:
-    'A rejection for something already in the app often means the reviewer did not find it. Reply with specific evidence of where the control is instead of changing the app. Keep the restore button easy to spot on the screen where purchases happen, and say where it is in the review notes.',
+    'If a reviewer says a control is missing, check whether it is easy to find and share specific evidence in your reply. Keep the restore button easy to spot and say where it is in the review notes.',
 }
