@@ -1,5 +1,6 @@
 export const CAPGO_ORIGIN = 'https://capgo.app'
 export const CAPGO_API_ORIGIN = 'https://api.capgo.app'
+export const HOSTED_MCP_ORIGIN = 'https://mcp.capgo.app'
 export const OPENAPI_ASSET_PATH = '/.well-known/capgo-public-api-openapi.json'
 
 export const OPENAPI_ALIAS_PATHS = new Set(['/openapi.json', '/.well-known/openapi.json', '/api/openapi.json'])
@@ -7,7 +8,7 @@ export const OPENAPI_ALIAS_PATHS = new Set(['/openapi.json', '/.well-known/opena
 export const MCP_MANIFEST_PATHS = new Set(['/mcp.json', '/.well-known/mcp.json'])
 
 /** Authenticated account MCP server. capgo.app/mcp is its human-facing setup page. */
-export const HOSTED_MCP_URL = `${CAPGO_API_ORIGIN}/mcp`
+export const HOSTED_MCP_URL = `${HOSTED_MCP_ORIGIN}/mcp`
 export const PUBLIC_MCP_URL = `${CAPGO_ORIGIN}/mcp/public`
 export const MCP_DOCS_URL = `${CAPGO_ORIGIN}/docs/ai/mcp/`
 
@@ -142,8 +143,8 @@ ${AGENT_DOC_FEEDBACK_INVITE}
 `
 
 export const AUTH_MD_PATH = '/auth.md'
-export const OAUTH_PROTECTED_RESOURCE_URL = `${CAPGO_API_ORIGIN}/.well-known/oauth-protected-resource/mcp`
-/** OAuth issuer for the hosted MCP server. Its endpoints live on CAPGO_API_ORIGIN. */
+export const OAUTH_PROTECTED_RESOURCE_URL = `${HOSTED_MCP_ORIGIN}/.well-known/oauth-protected-resource/mcp`
+/** OAuth issuer for agent registration and the API. Its endpoints live on CAPGO_API_ORIGIN; HOSTED_MCP_ORIGIN is its own issuer. */
 export const OAUTH_ISSUER = CAPGO_ORIGIN
 export const OAUTH_AUTHORIZATION_SERVER_URL = `${OAUTH_ISSUER}/.well-known/oauth-authorization-server`
 /** Sources of the authorization server metadata that capgo.app serves at OAUTH_AUTHORIZATION_SERVER_URL, in order. */
@@ -162,7 +163,7 @@ const AGENT_AUTH_CLAIM_GRANT = 'urn:workos:agent-auth:grant-type:claim'
 
 export const AUTH_MD_MARKDOWN = `# Capgo auth.md
 
-> How AI agents get credentials for Capgo. Capgo implements the [auth.md agent registration protocol](https://workos.com/auth-md) (v0.6) with the \`service_auth\` method: you register with the user's email, the user confirms a six-digit code in the Capgo console, and you receive a Capgo API key. Registration runs on the OAuth issuer \`${OAUTH_ISSUER}\`; the MCP server and REST API live on \`${CAPGO_API_ORIGIN}\`.
+> How AI agents get credentials for Capgo. Capgo implements the [auth.md agent registration protocol](https://workos.com/auth-md) (v0.6) with the \`service_auth\` method: you register with the user's email, the user confirms a six-digit code in the Capgo console, and you receive a Capgo API key. Registration runs on the OAuth issuer \`${OAUTH_ISSUER}\`; the MCP server is \`${HOSTED_MCP_URL}\` and the REST API lives on \`${CAPGO_API_ORIGIN}\`.
 
 ## Audience
 
@@ -298,7 +299,7 @@ The user can also delete the key at any time in the Capgo console.
 
 ### OAuth 2.1 for MCP clients
 
-Most MCP clients log in by themselves when you add \`${HOSTED_MCP_URL}\` as a Streamable HTTP server: dynamic client registration at \`${CAPGO_API_ORIGIN}/mcp/oauth/register\` (or a Client ID Metadata Document URL as \`client_id\`), \`authorization_code\` with PKCE \`S256\`, scope \`capgo\`. Setup per client: [${MCP_DOCS_URL}](${MCP_DOCS_URL})
+Most MCP clients log in by themselves when you add \`${HOSTED_MCP_URL}\` as a Streamable HTTP server: dynamic client registration at \`${HOSTED_MCP_URL}/oauth/register\` (or a Client ID Metadata Document URL as \`client_id\`), \`authorization_code\` with PKCE \`S256\`, scope \`capgo\`. Setup per client: [${MCP_DOCS_URL}](${MCP_DOCS_URL})
 
 ### API key created by the user
 
@@ -350,7 +351,7 @@ export function mcpManifest() {
     authentication: {
       required: true,
       schemes: ['oauth2', 'bearer'],
-      oauthProtectedResourceMetadata: `${CAPGO_API_ORIGIN}/.well-known/oauth-protected-resource/mcp`,
+      oauthProtectedResourceMetadata: OAUTH_PROTECTED_RESOURCE_URL,
       bearer: 'Authorization: Bearer <Capgo API key>',
     },
     capabilities: {

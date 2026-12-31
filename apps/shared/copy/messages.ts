@@ -4910,7 +4910,7 @@ const messages = {
   solutions_cordova_to_capacitor_ai_skills_see_link: 'Capacitor Skills for AI Agents',
   solutions_cordova_to_capacitor_ai_section_help_title: 'Need the All-Inclusive Option?',
   solutions_cordova_to_capacitor_ai_section_mcp_body:
-    'After you log in with the Capgo CLI, run the local MCP server so your agent can list apps, upload bundles, manage channels, check native compatibility, and request native builds. Without a local install, connect your agent to the hosted MCP server at api.capgo.app/mcp to manage your account and search the docs.',
+    'After you log in with the Capgo CLI, run the local MCP server so your agent can list apps, upload bundles, manage channels, check native compatibility, and request native builds. Without a local install, connect your agent to the hosted MCP server at mcp.capgo.app/mcp to manage your account and search the docs.',
   solutions_cordova_to_capacitor_ai_section_mcp_title: 'Capgo MCP Server',
   solutions_cordova_to_capacitor_ai_section_help_body:
     'If app store blockers, plugin regressions, or the upgrade path for existing users worry you, our team can run the migration end to end.',
@@ -7593,7 +7593,7 @@ const messages = {
   best_ai_tools_capacitor_lifecycle_li5: 'Ship and maintain: live updates, staged rollouts, one-click rollback, and release health',
   best_ai_tools_capacitor_setup_title: 'Set it up in two minutes',
   best_ai_tools_capacitor_setup_p1:
-    'Install the skills with npx skills add Cap-go/capgo-skills, then add the hosted MCP server https://api.capgo.app/mcp to your agent and sign in. Ask your agent to build a feature, then publish it.',
+    'Install the skills with npx skills add Cap-go/capgo-skills, then add the hosted MCP server https://mcp.capgo.app/mcp to your agent and sign in. Ask your agent to build a feature, then publish it.',
   best_appflow_alternative_title: 'Best Appflow Alternatives: Capgo vs Capawesome vs Codemagic',
   best_appflow_alternative_meta_description:
     'An honest shortlist of Ionic Appflow replacements: Capgo, Capawesome Cloud, Codemagic, or self-hosting. Price, live updates, builds, and who each fits.',
@@ -7854,7 +7854,7 @@ const messages = {
   mcp_page_hero_subtitle: 'Connect your agent to Capgo with MCP. Ask it to check build logs, inspect a channel or pause a rollout without leaving your chat.',
   mcp_page_hosted_title: 'Hosted Capgo MCP server',
   mcp_page_hosted_p1:
-    'Paste https://api.capgo.app/mcp into Claude, ChatGPT, Cursor, VS Code, Lovable, or any remote MCP client. Nothing to install: sign in with OAuth and pick which organizations to share, or send a Capgo API key as a bearer token.',
+    'Paste https://mcp.capgo.app/mcp into Claude, ChatGPT, Cursor, VS Code, Lovable, or any remote MCP client. Nothing to install: sign in with OAuth and pick which organizations to share, or send a Capgo API key as a bearer token.',
   mcp_page_hosted_p2:
     'Over 60 tools cover accounts and organizations, apps, bundles, channels and rollouts, devices, statistics and Observe, native builds, webhooks, push notifications, and docs search, with the same permissions and audit logs as the public API.',
   mcp_page_hosted_cta: 'Hosted MCP setup guide',
@@ -7917,7 +7917,7 @@ const messages = {
   agents_hub_methods_subtitle: 'Most agents use more than one. Start with the one your agent supports, add the others later.',
   agents_hub_method_hosted_title: 'Hosted MCP',
   agents_hub_method_hosted_body:
-    'Paste https://api.capgo.app/mcp into your agent and sign in with OAuth. No install, no API key. Manages apps, channels, rollouts, rollbacks, stats, Observe, and build logs.',
+    'Paste https://mcp.capgo.app/mcp into your agent and sign in with OAuth. No install, no API key. Manages apps, channels, rollouts, rollbacks, stats, Observe, and build logs.',
   agents_hub_method_local_title: 'Local CLI MCP',
   agents_hub_method_local_body:
     'Runs npx @capgo/cli@latest mcp on your machine after login. Needed when the agent must read your project: upload a bundle or request a native build.',

@@ -12,7 +12,7 @@ export const GET: APIRoute = () => {
     '',
     `> Instructions for AI agents. Human page: ${baseUrl}/phone-install/`,
     '',
-    'Use this flow when the user has only a phone and a chat app connected to the hosted Capgo MCP at https://api.capgo.app/mcp. You build the Capacitor app in the Capgo cloud terminal, Capgo Cloud Build compiles it, and the user installs it from a link on the phone. No computer, TestFlight or Expo Go.',
+    'Use this flow when the user has only a phone and a chat app connected to the hosted Capgo MCP at https://mcp.capgo.app/mcp. You build the Capacitor app in the Capgo cloud terminal, Capgo Cloud Build compiles it, and the user installs it from a link on the phone. No computer, TestFlight or Expo Go.',
     '',
     'Never ask the user to paste a GitHub token, an App Store Connect key or any other secret into the chat or MCP arguments. They enter secrets only in the signed-in Capgo console (MFA supported), from the phone browser.',
     '',

@@ -30,7 +30,7 @@ faq:
   - question: "Can I really build and install an iOS app using only my phone?"
     answer: "Yes. Connect the hosted Capgo MCP in ChatGPT, Claude, or another remote MCP client on your phone. Save your GitHub repo and Admin App Store Connect API key once in Builds > Credentials from your phone browser, register your iPhone from a 7-day Safari link, and let your assistant write the app in Cloud Terminal, compile and sign it with Capgo Cloud Build, and send you a one-tap Safari install link."
   - question: "Is Capgo MCP available in OpenAI and other marketplaces?"
-    answer: "Yes. Capgo MCP is available in OpenAI (ChatGPT) and is coming soon to other AI marketplaces. You can also connect the hosted server directly at https://api.capgo.app/mcp in Claude, Cursor, VS Code, Lovable, or any remote MCP client with OAuth 2.1 sign-in and automatic token refresh."
+    answer: "Yes. Capgo MCP is available in OpenAI (ChatGPT) and is coming soon to other AI marketplaces. You can also connect the hosted server directly at https://mcp.capgo.app/mcp in Claude, Cursor, VS Code, Lovable, or any remote MCP client with OAuth 2.1 sign-in and automatic token refresh."
   - question: "How does Capgo handle my GitHub token and signing keys safely?"
     answer: "You never paste secrets into chat or MCP arguments. Both Code sync (GitHub) and Build signing credentials live per app in your signed-in Capgo console (MFA supported) under Builds > Credentials. Your GitHub token is encrypted with AES-256-GCM and exposed only to root git inside the terminal sandbox, and your signing keys are encrypted at rest, viewable/deletable anytime, and used automatically by Cloud Builds and the CLI."
   - question: "Do I need a Mac or a physical test device to test my build?"
@@ -54,7 +54,7 @@ Put them together and you can pull out your phone, describe an app in chat, watc
 
 ## 1. Capgo MCP in OpenAI — and coming soon to more marketplaces
 
-Our hosted [Capgo MCP server](/mcp/) (`https://api.capgo.app/mcp`) is now available in **OpenAI (ChatGPT)**, and we are rolling it out to **additional AI marketplaces soon**. You can also connect it directly today in Claude, Cursor, VS Code, Lovable, and any remote MCP client.
+Our hosted [Capgo MCP server](/mcp/) (`https://mcp.capgo.app/mcp`) is now available in **OpenAI (ChatGPT)**, and we are rolling it out to **additional AI marketplaces soon**. You can also connect it directly today in Claude, Cursor, VS Code, Lovable, and any remote MCP client.
 
 - **One-click OAuth 2.1 with refresh tokens**: sign in through the Capgo console consent page (with SSO and MFA support), choose which organizations the client can access, and stay connected with rotating refresh tokens.
 - **Per-client revocation**: each connected client gets its own `MCP · <client>` key on your API keys page, inheriting your exact RBAC roles, rate limits, and audit logs.

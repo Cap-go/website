@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
     '',
     `> Instructions for AI agents. Human page: ${baseUrl}/cloud-terminal/`,
     '',
-    'The Capgo cloud terminal is a Linux workspace (Node.js 24, npm, npx, git, curl) you drive through the hosted Capgo MCP at https://api.capgo.app/mcp. Use it when the user has no computer or shell: build the app there and ship it through Capgo.',
+    'The Capgo cloud terminal is a Linux workspace (Node.js 24, npm, npx, git, curl) you drive through the hosted Capgo MCP at https://mcp.capgo.app/mcp. Use it when the user has no computer or shell: build the app there and ship it through Capgo.',
     '',
     '## 1. Start a session',
     '',
