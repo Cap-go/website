@@ -4035,6 +4035,18 @@ const messages = {
     'Unauthenticated Capgo plugin/API endpoints that are intentionally public by design — including channel_self set and update/stats endpoints that do not require an API key — are not vulnerabilities. Do not report them as such.',
   security_out_of_scope_16:
     'Uploader or UI incorrectly labeling encryption for bundles served via external_url is not a Capgo vulnerability (encryption of externally hosted bundles is outside Capgo’s control).',
+  security_out_of_scope_17:
+    'Reports that do not identify an affected endpoint, parameter, or reproducible proof, including generic scanner output, are closed as incomplete.',
+  security_out_of_scope_18:
+    'Hardening or defense-in-depth suggestions where the reporter shows no exploitable path.',
+  security_out_of_scope_19:
+    'Credentials committed for local development only, such as the default Supabase local keys, when they are not production secrets.',
+  security_out_of_scope_20:
+    'Outdated bundled dependencies with no demonstrated exploit path in Capgo.',
+  security_out_of_scope_21:
+    'Duplicate reports of an issue that is already tracked. The oldest report stays open.',
+  security_out_of_scope_22:
+    'The Capgo CLI including files reached through symlinks inside a project the developer chose to archive or upload. Following symlinks is expected package-manager behavior, and the contents of a project are the responsibility of the developer who runs the command.',
   security_supabase_limitations_title: 'Known Supabase Auth Limitations',
   security_supabase_limitations_intro:
     'Some findings are repeatedly reported and tied to Supabase Auth behavior. These are only treated as Supabase-side issues when they can be reproduced in a shared Supabase demo project configured like ours and when a Supabase configuration change fixes the behavior without changing Capgo security rules. If the fix requires changing Capgo-owned SQL, RPCs, RLS policies, functions, or app logic, that is a Capgo issue and should be reported to us.',
