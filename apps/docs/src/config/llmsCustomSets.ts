@@ -93,6 +93,12 @@ Plugin Native Biometric|biometric authentication plugin for fingerprint and face
 Plugin Native Geocoder|native geocoding plugin for address lookup|docs/plugins/nativegeocoder/**
 Plugin Native Map|cross-platform native maps with Google Maps on Android, MapKit on iOS, and Google Maps JS on web|docs/plugins/native-map/**
 Plugin Native Loader|native animated loaders, transparent overlays, Lottie assets, and WebView resizing for Capacitor apps|docs/plugins/native-loader/**
+Plugin Native Surface|render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page|docs/plugins/native-surface/**
+Plugin Native Shader|run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch|docs/plugins/native-shader/**
+Plugin Native 3D|show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background|docs/plugins/native-3d/**
+Plugin Native Popup|render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions|docs/plugins/native-popup/**
+Plugin Native Charts|draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom|docs/plugins/native-charts/**
+Plugin Native Lottie|play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas|docs/plugins/native-lottie/**
 Plugin Native Market|app store deep linking plugin|docs/plugins/native-market/**
 Plugin Native Navigation|native navbar, tabbar, and transition shell plugin for Capacitor WebView apps|docs/plugins/native-navigation/**
 Plugin Native Settings|open native iOS and Android system settings screens with App Store-safe public URLs|docs/plugins/native-settings/**

@@ -1,0 +1,80 @@
+---
+title: "@capgo/capacitor-native-popup"
+description: "Render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions"
+  image:
+    file: ~public/icons/plugins/native-popup.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-popup/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-popup/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+![Native popup rendering into a transparent canvas](~public/libraries/native-popup.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Real UIKit and Android popups, glass cards, and action sheets, placed by your HTML layout instead of imitated in CSS.**
+
+- Glass card, popover, action sheet, context menu, and alert
+- Taps land on the real native buttons
+- Update title, actions, and theme live
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
+Native Popup puts real UIKit and Android UI in your layout. Your code receives an event when someone taps an action.
+
+<CardGrid stagger>
+  <Card title="Five styles" icon="rocket">
+    Glass card, popover, action sheet, context menu, and alert.
+  </Card>
+  <Card title="Tappable" icon="setting">
+    Native buttons inside the canvas report the action that was tapped.
+  </Card>
+  <Card title="Live updates" icon="pencil">
+    Change text, actions, theme, or visibility without starting again.
+  </Card>
+  <Card title="Two render modes" icon="puzzle">
+    Use a transparent canvas, or host the real native view.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16.4 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. Browsers draw a clickable canvas preview that emits the same action events.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `configurePopup(options)` | Set defaults or apply a full configuration. |
+| `updatePopup(options)` | Update content, style, theme, or visibility. |
+| `addListener('popupAction', listener)` | Listen for taps on native actions. |
+| `removeAllListeners()` | Remove every listener. |
+
+## The library family
+
+Native Popup uses [Native Surface](/docs/plugins/native-surface/) to reach the page. Install both packages directly, because Capacitor only registers plugins listed in your app's `package.json`.
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Surface](/docs/plugins/native-surface/), [Native Shader](/docs/plugins/native-shader/), [Native 3D](/docs/plugins/native-3d/), [Native Charts](/docs/plugins/native-charts/), [Native Lottie](/docs/plugins/native-lottie/).
