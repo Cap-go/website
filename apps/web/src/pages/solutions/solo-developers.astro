@@ -1,4 +1,5 @@
 ---
+import OfferText from '@/components/OfferText.astro'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
@@ -147,7 +148,7 @@ const content = { title, description, ldJSON }
                 clip-rule="evenodd"
               ></path>
             </svg>
-            {m.solutions_solo_highlight({}, { locale })}
+            <OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.solutions_solo_highlight({}, { locale })}</OfferText>
           </div>
         </div>
       </div>
@@ -537,7 +538,7 @@ const content = { title, description, ldJSON }
               </svg>
             </div>
             <h3 class="mb-4 text-xl font-bold text-white">{m.solutions_solo_reason2_title({}, { locale })}</h3>
-            <p class="text-gray-400">{m.solutions_solo_reason2_desc({}, { locale })}</p>
+            <p class="text-gray-400"><OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.solutions_solo_reason2_desc({}, { locale })}</OfferText></p>
           </div>
 
           <!-- Reason 3 -->

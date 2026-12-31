@@ -10,8 +10,10 @@ import {
 } from '../../../shared/agentDiscovery'
 import { withDevHostNoindex } from '../../../shared/devHostNoindex'
 import { isGonePath } from '../../../shared/gonePaths'
+import { AGENT_DIRECTORY_HEADER } from '../../../shared/legacyPathRedirects'
 import { resolveLocalizedLegacyRedirectPath, splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
 import { resolveNotFoundRecoveryRedirect } from '../../../shared/notFoundRecovery'
+import { withOfferCopy } from '../../../shared/offerCopy'
 import { pluginMarketingRedirectsToDocs } from '../../../shared/pluginMarketingRedirects'
 import { permanentTrailingSlashLocation } from '../../../shared/trailingSlashRedirect'
 import { withTranslationReadiness, type TranslationStoreReader } from '../../../shared/translationReadiness'
@@ -21,18 +23,22 @@ import { agentAuthUpstreamPath, proxyAgentAuthRequest } from './agent-auth-proxy
 import { BUILDER_METRICS_PATH, handleBuilderMetrics } from './builder-metrics'
 import { BUILDER_VARIANTS_PATH, handleBuilderVariants } from './builder-variants'
 import { workerCache } from './cached-json'
+import { withCtaExperiment, type CtaExperimentEnv } from './cta-experiment'
+import { withPricingExperiment, type PricingExperimentEnv } from './pricing-experiment'
 import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
 import { handleMtaStsRequest } from './mta-sts'
+import { handleNewsletterSubscribe, NEWSLETTER_PATH, type NewsletterEnv } from './newsletter'
 import { handleAuthorizationServerMetadataRequest, OAUTH_AUTHORIZATION_SERVER_PATH } from './oauth-discovery'
 import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mcp'
 import { handleReadmeBanner } from './readme-banner'
+import { handleWebSitemap0 } from './sitemap'
 import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv, AffonsoEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv, PricingExperimentEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -390,7 +396,14 @@ export function staticLegacyRedirect(request: Request, pathname: string): Respon
   }
   const localizedLegacyTarget = resolveLocalizedLegacyRedirectPath(pathname)
   if (localizedLegacyTarget) {
-    return redirectToPath(request, localizedLegacyTarget)
+    const redirect = redirectToPath(request, localizedLegacyTarget)
+    // A rollback restores the standalone directory. Browsers must recheck the alias.
+    if (localizedLegacyTarget === `${localePrefix}/mcp/`) {
+      const response = new Response(null, redirect)
+      response.headers.set('Cache-Control', 'no-store')
+      return response
+    }
+    return redirect
   }
   return null
 }
@@ -504,10 +517,25 @@ export async function agentSurfaceResponse(request: Request, env: Env, pathname:
   return null
 }
 
+// Earlier translation workers persist origin redirects in R2 even with no-store.
+// Serve the directory itself to old queue jobs so rollback cannot replay a
+// localized /agents/ → /mcp/ redirect after the standalone hub returns.
+async function legacyResponse(request: Request, env: Env, redirect: Response): Promise<Response> {
+  if (request.headers.get('X-Capgo-Translation-Origin') !== 'english' || new URL(redirect.headers.get('Location') ?? '', request.url).pathname !== '/mcp/') return redirect
+  const url = new URL(request.url)
+  url.pathname = '/mcp/'
+  const asset = await env.ASSETS.fetch(new Request(url, request))
+  const headers = new Headers(asset.headers)
+  headers.set('Cache-Control', 'no-store')
+  if (asset.status === 200) headers.set(AGENT_DIRECTORY_HEADER, 'mcp')
+  return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers })
+}
+
 async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext): Promise<Response> {
   const mtaStsResponse = handleMtaStsRequest(request)
   if (mtaStsResponse) return mtaStsResponse
   const pathname = new URL(request.url).pathname
+  if (pathname === NEWSLETTER_PATH) return handleNewsletterSubscribe(request, env)
   const agentSurface = await agentSurfaceResponse(request, env, pathname, ctx)
   if (agentSurface) return trackAICrawler(request, agentSurface, ctx)
   if (isGonePath(pathname)) {
@@ -515,7 +543,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
     if (goneResponse) return trackAICrawler(request, goneResponse, ctx)
   }
   const staticRedirect = staticLegacyRedirect(request, pathname)
-  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
+  if (staticRedirect) return trackAICrawler(request, await legacyResponse(request, env, staticRedirect), ctx)
   const toolRouteResponse = await handleToolApiRequest(
     request,
     {
@@ -528,6 +556,8 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   if (toolRouteResponse) return trackAICrawler(request, toolRouteResponse, ctx)
   const routeResponse = await handleRouteRequest(request, env, pathname, ctx)
   if (routeResponse) return trackAICrawler(request, routeResponse, ctx)
+  const sitemapResponse = await handleWebSitemap0(request, env, ctx)
+  if (sitemapResponse) return trackAICrawler(request, sitemapResponse, ctx)
   const assetResponse = await env.ASSETS.fetch(isGlobalCssPath(pathname) ? globalCssRequest(request) : request)
   const permanentTrailingSlashTarget = permanentTrailingSlashLocation(request.url, assetResponse)
   if (permanentTrailingSlashTarget) {
@@ -543,7 +573,7 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   }
   if (isGlobalCssPath(pathname)) return trackAICrawler(request, withGlobalCssCacheHeaders(assetResponse), ctx)
   if (pathname.startsWith('/channel-videos/') && pathname.endsWith('.mp4')) {
-    return trackAICrawler(request, await withVideoRange(request, assetResponse), ctx)
+    return trackAICrawler(request, withVideoRange(request, assetResponse), ctx)
   }
   if (pathname === '/' || pathname === '/index.html') {
     return trackAICrawler(request, withLinkHeaders(assetResponse, HOMEPAGE_LINK_HEADERS), ctx)
@@ -562,7 +592,10 @@ export default {
         typeof caches === 'undefined' ? undefined : workerCache(),
       ),
     )
-    // Outermost so the per-visitor cookie never reaches the translation cache.
-    return withAffonsoClick(request, response, env)
+    // Outermost so per-visitor cookies and experiment variants never reach the translation cache.
+    const withCta = await withCtaExperiment(request, response, env, ctx)
+    const withPricing = await withPricingExperiment(request, withCta, env, ctx)
+    const withOffer = withOfferCopy(request, withPricing)
+    return withAffonsoClick(request, withOffer, env)
   },
 }

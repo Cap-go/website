@@ -194,9 +194,18 @@ const migration = {
   ],
 }
 
+const appflowPoints = [
+  m.compare_capawesome_appflow_li1({}, { locale }),
+  m.compare_capawesome_appflow_li2({}, { locale }),
+  m.compare_capawesome_appflow_li3({}, { locale }),
+  m.compare_capawesome_appflow_li4({}, { locale }),
+  m.compare_capawesome_appflow_li5({}, { locale }),
+]
+
 const related = [
   { label: m.review_capawesome_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'reviews/capawesome') },
   { label: m.migrate_from_capawesome_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'migrate/from-capawesome') },
+  { label: m.migrate_from_appflow_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'migrate/from-appflow') },
   { label: m.best_capacitor_live_updates_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/capacitor-live-updates') },
   { label: m.alternatives({}, { locale }), href: getRelativeLocaleUrl(locale, 'alternatives') },
 ]
@@ -281,6 +290,21 @@ const related = [
         <a href="https://github.com/Cap-go/capgo.app/pulls?q=is%3Apr+is%3Amerged" target="_blank" rel="noopener noreferrer">
           {m.compare_capawesome_pace_link({}, { locale })} →
         </a>
+      </p>
+    </div>
+    <div slot="after-migration" class="cmp-subsection">
+      <div class="section-head section-head--wide cmp-subhead">
+        <div class="eyebrow eyebrow--blue">{m.compare_capawesome_appflow_eyebrow({}, { locale })}</div>
+        <h2 class="cmp-h3">{m.compare_capawesome_appflow_title({}, { locale })}</h2>
+        <p class="lead">{m.compare_capawesome_appflow_lead({}, { locale })}</p>
+      </div>
+      <ul class="cmp-list">
+        {appflowPoints.map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+      <p class="cmp-note">
+        <a href={getRelativeLocaleUrl(locale, 'migrate/from-appflow')}>{m.compare_capawesome_appflow_link({}, { locale })} →</a>
       </p>
     </div>
   </ComparisonPage>

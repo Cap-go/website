@@ -1,4 +1,5 @@
 ---
+import OfferText from '@/components/OfferText.astro'
 import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
@@ -159,9 +160,9 @@ const content = { title, description, ldJSON }
     <section class="relative py-16 sm:py-20 lg:py-28">
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
-        <div class="mb-6 flex justify-start sm:justify-center">
-          <PageBreadcrumbs items={breadcrumbCrumbs} />
-        </div>
+          <div class="mb-6 flex justify-start sm:justify-center">
+            <PageBreadcrumbs items={breadcrumbCrumbs} />
+          </div>
 
           <p class="inline-flex rounded-full border border-rose-400/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-100">
             <svg class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -380,7 +381,9 @@ npx @capgo/cli@latest bundle upload --channel v2 \
           </div>
           <div class="relative text-center">
             <h2 class="text-3xl font-bold text-balance text-white sm:text-4xl">{m.solutions_version_targeting_cta_title({}, { locale })}</h2>
-            <p class="mx-auto mt-4 max-w-2xl text-lg text-rose-100">{m.solutions_version_targeting_cta_subtitle({}, { locale })}</p>
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-rose-100">
+              <OfferText direct={m.solutions_version_targeting_cta_subtitle_direct({}, { locale })}>{m.solutions_version_targeting_cta_subtitle({}, { locale })}</OfferText>
+            </p>
             <SignupCta lead={m.signup_cta_lead_version_targeting({}, { locale: Astro.locals.locale })} humanSupport class="mt-8" />
           </div>
         </div>

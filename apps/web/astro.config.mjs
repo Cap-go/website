@@ -1,12 +1,12 @@
 import mdx from '@astrojs/mdx'
-import { defineConfig } from 'astro/config'
 import vuePlugin from '@vitejs/plugin-vue'
+import { defineConfig } from 'astro/config'
 import { fileURLToPath } from 'node:url'
 import config from '../../configs.json'
 import { buildSharedAstroBaseConfig, buildSharedIntegrations, buildSharedViteConfig } from '../shared/astro-config.mjs'
 import { buildPluginIcons, getBuildConcurrency, getPageLastModDates, normalizeDirectoryPath } from '../shared/astro-utils.mjs'
+import optimizeHtml from './integrations/optimizeHtml.mjs'
 import { defaultLocale } from './src/services/locale'
-import minifyInlineScripts from './integrations/minifyInlineScripts.mjs'
 
 const CPU_COUNT = getBuildConcurrency()
 const SRC_DIR = `${normalizeDirectoryPath(fileURLToPath(new URL('./src/', import.meta.url)))}/`
@@ -40,17 +40,14 @@ export default defineConfig({
       customSitemaps: [`https://${SITE_DOMAIN}/sitemap-docs-0.xml`],
     }),
     mdx(),
-    minifyInlineScripts(),
+    optimizeHtml(),
   ],
   vite: {
     ...viteConfig,
     plugins: [...(viteConfig.plugins ?? []), vuePlugin()],
     resolve: {
       ...viteConfig.resolve,
-      alias: [
-        ...(viteConfig.resolve?.alias ?? []),
-        { find: '@/tailwind-capacitor', replacement: TC_SNAPSHOT_DIR },
-      ],
+      alias: [...(viteConfig.resolve?.alias ?? []), { find: '@/tailwind-capacitor', replacement: TC_SNAPSHOT_DIR }],
     },
     server: {
       ...viteConfig.server,

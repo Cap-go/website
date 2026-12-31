@@ -1,14 +1,12 @@
 ---
 slug: appflow-shutdown-alternative
-title: Ionic AppFlow Shutdown - What's Next for Your Mobile App Development?
-description: >-
-  With Ionic AppFlow shutting down, discover how Capgo provides a seamless transition 
-  for your live updates and CI/CD needs at a fraction of the cost.
+title: "Ionic Appflow Shutdown: Key Dates and What to Do Next"
+description: "Ionic Appflow closed to new customers in February 2025 and shuts down on December 31, 2027. Key dates, what it means for live updates, and your next steps."
 author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2025-02-09T00:00:00.000Z
-updated_at: 2026-11-04T15:16:07.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /appflow_alt.webp
 head_image_alt: "Ionic AppFlow Shutdown - What's Next for Your Mobile App Development? Capgo blog illustration"
 keywords: Ionic AppFlow shutdown, mobile app development, live updates, OTA updates, continuous integration, mobile app updates, Capgo alternative
@@ -19,7 +17,7 @@ origin: ai
 next_blog: ''
 ---
 
-**TL;DR:** Ionic closed **new Appflow sales on February 11, 2025**; existing customers keep access through **December 31, 2027** ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)). **Capgo** replaces live updates and fits CI you already run. Use the maintained [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) comparison for the full feature table.
+**TL;DR:** Ionic closed **new Appflow sales on February 11, 2025**; existing customers keep access through **December 31, 2027** ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)). **Capgo** replaces live updates and fits CI you already run. Use the maintained [Capgo vs Ionic Appflow](/alternatives/ionic-appflow/) comparison for the full feature table, or jump straight to the step-by-step guide to [migrate from Appflow](/migrate/from-appflow/).
 
 With the recent announcement of Ionic AppFlow's shutdown, many development teams are searching for alternatives to maintain their mobile app development workflow. If you're among those affected, we have good news: Capgo offers a comprehensive solution that not only replaces AppFlow's functionality but also provides enhanced features at a more accessible price point.
 

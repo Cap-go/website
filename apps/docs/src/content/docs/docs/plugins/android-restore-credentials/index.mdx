@@ -1,0 +1,75 @@
+---
+title: "Capacitor Android Restore Credentials — Zero-Tap Sign-In"
+description: "Zero-tap sign-in restoration on new Android devices for Capacitor 8 & 9 using Google Credential Manager Restore Credentials and largeBlob."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Meet Google Play's April 2027 Zero-Tap Sign-In requirement with Android Restore Credentials and largeBlob for Capacitor 8 & 9"
+  image:
+    file: ~public/icons/plugins/android-restore-credentials.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/android-restore-credentials/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-android-restore-credentials/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-android-restore-credentials` is a free, open-source Capacitor plugin for **Android Restore Credentials** (Google Play's April 2027 **Zero-Tap Sign-In** restoration requirement).
+
+It works alongside any sign-in method — email/password, OTP, OAuth, SSO, passkeys, or custom JWT — with **no Social Login SDK**, **no Google OAuth Web Client ID**, and **no `assetlinks.json` (Digital Asset Links)** required.
+
+- **Both Capacitor 9 and Capacitor 8 maintained:** Install `@capgo/capacitor-android-restore-credentials` (`latest`) for Capacitor 9 or `@capgo/capacitor-android-restore-credentials@^8.0.0` (`lts-v8`) for Capacitor 8.
+- **Built-in resilience helpers:** Automatic `E2eeUnavailableException` fallback to local device-to-device (D2D) transfer, `Context.getNoBackupFilesDir()` sync & write-ahead pending-clear markers, dual `clearCredentialState`, and a 15-second-safe `BackupAgent` helper.
+- **Two backend options:** Full WebAuthn challenge-response verification (GMS `242200000`+) or WebAuthn `largeBlob` session-token storage (GMS `264300000`+, up to 16 KiB, no WebAuthn server required).
+
+## Choose an Architectural Path
+
+| Path | Best for | Server work | Minimum GMS |
+| --- | --- | --- | --- |
+| **1. Standard WebAuthn verification (recommended)** | Apps with or adding WebAuthn/passkeys, highest security | Dedicated challenge & verify endpoints | `242200000` (v24.22) |
+| **2. `largeBlob` session/metadata restore** | OAuth, SSO, or JWT apps without a WebAuthn server | Reuse existing token-refresh endpoint | `264300000` (v26.43) |
+
+## Platform Support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| Android | Yes | Requires Android 9 (API level 28)+, `androidx.credentials:1.6.0`, and GMS `242200000`+ (`264300000`+ for `largeBlob`). |
+| iOS | No | Apple has no equivalent API or mandate. `isSupported()` resolves `{ supported: false, largeBlobSupported: false, platform: 'ios' }`; Android-only methods reject with `UNSUPPORTED`. |
+| Web | No | `isSupported()` resolves `{ supported: false, largeBlobSupported: false, platform: 'web' }`; Android-only methods reject as unavailable. |
+
+> **Scope note:** Restore Credentials restores sessions when a user migrates to a **new Android device** via E2EE cloud backup or direct device-to-device transfer. Uninstalling the app deletes the local restore key on that device (for same-device reinstall persistence, use `@capgo/capacitor-persistent-account`).
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `isSupported()` | Check Android API level, Google Play services version, `largeBlob` availability, and `KeyguardManager.isDeviceSecure()`. |
+| `createRestoreCredential(options)` | Create a restore key from server-issued WebAuthn `PublicKeyCredentialCreationOptionsJSON` with automatic D2D fallback. |
+| `createLocalRestoreCredential(options)` | Create a local restore key negotiating `largeBlob` support (`support: "preferred"`) for apps without a WebAuthn server. |
+| `getRestoreCredential(options)` | Silently retrieve a restore key from server-issued `PublicKeyCredentialRequestOptionsJSON`. |
+| `writeLargeBlob(options)` | Store up to 16 KiB of UTF-8 or unpadded Base64URL data inside the restore key's `largeBlob` extension. |
+| `readLargeBlob(options?)` | Read the stored `largeBlob` payload using a locally generated challenge. |
+| `clearRestoreCredential(options?)` | Delete the restore key (and optionally active Credential Manager state) using a write-ahead pending-clear marker. |
+| `getSyncMarker()` | Read local `synced` and `pendingClear` markers stored in `Context.getNoBackupFilesDir()`. |
+| `setSyncMarker(options)` | Update the local non-backed-up `synced` marker after server confirmation or `largeBlob` write. |
+| `getPluginVersion()` | Return the native or web plugin version marker. |
+
+## Related Capgo Plugins
+
+- [Social Login](/docs/plugins/social-login/) — Full-suite Google, Apple, Facebook, Twitter/X, Telegram, LinkedIn, TikTok, and OAuth2 login (includes basic `google#*RestoreCredential` calls when you already use Google Social Login).
+- [Passkey](/docs/plugins/passkey/) — Cross-platform WebAuthn passkeys with a `navigator.credentials` shim on iOS and Android.
+- [OAuth](/docs/plugins/oauth/) — Lightweight generic OAuth 2.0 & OIDC (PKCE S256) login.
+- [Native Biometric](/docs/plugins/native-biometric/) — Biometric step-up prompts for sensitive screens after silent `uv = false` restore.
+- [Secure Storage](/docs/plugins/secure-storage/) — Local encrypted key-value storage using iOS Keychain and Android Keystore.
+- [Persistent Account](/docs/plugins/persistent-account/) — Same-device reinstall account persistence (Android `AccountManager` / iOS Keychain).
+- [Age Signals](/docs/plugins/age-signals/) — Google Play Age Signals API compliance plugin for Android.

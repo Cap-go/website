@@ -201,12 +201,7 @@ function parseGithubReleaseRows(data: unknown): GithubReleaseRow[] {
   return data.filter((row): row is GithubReleaseRow => typeof row === 'object' && row !== null && !Array.isArray(row))
 }
 
-async function fetchGithubReleases(
-  repo: string,
-  perPage: number,
-  fetchImpl: typeof fetch,
-  deadlineMs = Number.POSITIVE_INFINITY,
-): Promise<GithubReleaseRow[] | null> {
+async function fetchGithubReleases(repo: string, perPage: number, fetchImpl: typeof fetch, deadlineMs = Number.POSITIVE_INFINITY): Promise<GithubReleaseRow[] | null> {
   if (Date.now() >= deadlineMs) return null
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -235,13 +230,8 @@ function firstStableReleaseItem(repo: string, rows: GithubReleaseRow[] | null): 
   return []
 }
 
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  mapper: (item: T) => Promise<R>,
-  deadlineMs = Number.POSITIVE_INFINITY,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length)
+async function mapWithConcurrency<T, R>(items: T[], concurrency: number, mapper: (item: T) => Promise<R>, deadlineMs = Number.POSITIVE_INFINITY): Promise<R[]> {
+  const results: Array<R | undefined> = new Array(items.length)
   let nextIndex = 0
 
   async function worker() {
@@ -254,7 +244,7 @@ async function mapWithConcurrency<T, R>(
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()))
-  return results
+  return results.filter((entry): entry is R => entry !== undefined)
 }
 
 function githubReleaseToItem(category: UnifiedRssCategory, repo: string, release: GithubReleaseRow): UnifiedRssItem | null {
@@ -300,13 +290,11 @@ export async function collectGithubReleaseRssItems(fetchImpl: typeof fetch = fet
 export function mergeUnifiedRssItems(sources: UnifiedRssItem[], cap = UNIFIED_RSS_ITEM_CAP): UnifiedRssItem[] {
   const byGuid = new Map<string, UnifiedRssItem>()
   for (const item of sources) {
+    if (Number.isNaN(item.pubDate.getTime())) continue
     const existing = byGuid.get(item.guid)
     if (!existing || existing.pubDate < item.pubDate) byGuid.set(item.guid, item)
   }
-  return [...byGuid.values()]
-    .filter((item) => !Number.isNaN(item.pubDate.getTime()))
-    .sort((left, right) => right.pubDate.getTime() - left.pubDate.getTime())
-    .slice(0, cap)
+  return [...byGuid.values()].sort((left, right) => right.pubDate.getTime() - left.pubDate.getTime()).slice(0, cap)
 }
 
 export function buildRssXml(items: UnifiedRssItem[], siteOrigin = SITE_ORIGIN, feedPath = UNIFIED_RSS_FEED_PATH): string {

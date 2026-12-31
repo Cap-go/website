@@ -57,7 +57,7 @@ Ask for the app in plain words, for example:
 2. **Explicitly push and pull code with GitHub.** Code sync uses explicit push and pull actions (`capgo_get_code_sync` checks whether a repository is configured and returns its `setup_url`). The assistant calls `capgo_terminal_git_push` after meaningful changes and before ending the session, because ending a session deletes all unsaved workspace files. In a new session, it calls `capgo_terminal_git_pull` (then `npm install`) to restore the pushed code.
 
 3. **Register your iPhone and set up signing.**
-   - **iOS Ad Hoc:** First, the assistant calls `capgo_get_ios_device_registration_link` and sends you a **7-day registration link** (up to **100 iPhones per app**). Open it in **Safari** on your iPhone and install the small registration profile in **Settings**. Next, the assistant runs `capgo_setup_ios_signing` (`distribution: "ad_hoc"`) and verifies `failed_devices` is empty before building. When you are ready for TestFlight or the App Store later, run `capgo_setup_ios_signing` with `distribution: "app_store"`.
+   - **iOS Ad Hoc:** First, the assistant calls `capgo_get_ios_device_registration_link` and sends you a **7-day registration link** (up to **100 iPhones per Apple Developer account per year**, shared across apps on that account). Open it in **Safari** on your iPhone and install the small registration profile in **Settings**. Next, the assistant runs `capgo_setup_ios_signing` (`distribution: "ad_hoc"`) and verifies `failed_devices` is empty before building. When you are ready for TestFlight or the App Store later, run `capgo_setup_ios_signing` with `distribution: "app_store"`.
    - **Android:** The assistant calls `capgo_setup_android_signing`. Capgo creates an **RSA 2048 PKCS#12 keystore** server-side (valid 30 years; existing keystores are kept untouched with `created: false`) and returns the certificate **SHA-256 fingerprint** (useful for Firebase, Google Sign-In, or App Links).
 
 4. **Build.** The assistant packages the project in the terminal, requests a Capgo Cloud Build with `capgo_request_build` (which uses stored credentials automatically), uploads the archive to `capgo_get_build_upload_url`, starts it with `capgo_start_build`, and follows `capgo_get_build_status` and `capgo_get_build_logs`:
@@ -82,7 +82,7 @@ Ask for the app in plain words, for example:
 | `capgo_terminal_run_command`, `capgo_terminal_write_file`, `capgo_terminal_read_file` | Create and edit the app in the sandbox. |
 | `capgo_terminal_git_push` | Explicitly commits and pushes the sandbox workspace to your saved GitHub repository. |
 | `capgo_terminal_git_pull` | Explicitly restores pushed commits from your repository in a new session (or merges newer remote commits). |
-| `capgo_get_ios_device_registration_link` | Returns a 7-day link (up to 100 iPhones per app) that registers an iPhone from Safari. |
+| `capgo_get_ios_device_registration_link` | Returns a 7-day link (up to 100 iPhones per Apple Developer account per year, shared across apps) that registers an iPhone from Safari. |
 | `capgo_list_ios_devices`, `capgo_remove_ios_device` | Inspect enrolled iPhones (including status and errors) or remove a device by UDID. |
 | `capgo_setup_ios_signing` | Creates the iOS distribution certificate and `ad_hoc` or `app_store` provisioning profiles from your saved Admin App Store Connect key; reports `failed_devices`. |
 | `capgo_setup_android_signing` | Creates an RSA 2048 PKCS#12 Android keystore server-side (keeps an existing keystore untouched) and returns its SHA-256 fingerprint. |
@@ -92,7 +92,7 @@ Ask for the app in plain words, for example:
 
 ## iPhone notes
 
-- Each registration link works for **7 days** and up to **100 iPhones per app** (matching Apple's yearly limit of 100 iPhones per developer account).
+- Each registration link works for **7 days**, within Apple's yearly account-wide limit of **100 iPhones per developer account** (shared across apps using that account).
 - On iOS 16 and later, the phone asks once to turn on **Developer Mode** in **Settings > Privacy & Security**. You do it on the phone. See [how to enable Developer Mode](/blog/enable-ios-developer-mode-ios16/).
 - Always check `failed_devices` after `capgo_setup_ios_signing` (`ad_hoc`). An iPhone registered after a build is not in that build's profile: rerun `capgo_setup_ios_signing` (`ad_hoc`) and build again to include newly registered devices.
 - Ad Hoc mode (`iosDistribution: "ad_hoc"`) is for direct installs on registered devices. To ship to TestFlight and the App Store, run `capgo_setup_ios_signing` with `distribution: "app_store"` and see [iOS builds](/docs/builder/ios/).

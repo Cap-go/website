@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-contacts"
-description: "Work with device contacts using Capacitor APIs."
+title: "Capacitor Contacts Plugin"
+description: "Capacitor contacts plugin for Ionic apps: read and update the device address book, pick contacts natively, and manage groups. Ionic contacts plugin with permissions on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "List, search, create, and update device contacts."
+  tagline: "Capacitor address book access, native pickers, and CRUD for Ionic contact features."
   actions:
     - text: Get started
       link: /docs/plugins/contacts/getting-started/
@@ -22,15 +22,15 @@ hero:
 
 ## Overview
 
-Wrap the native address book with permission helpers and picker flows for invites and referrals.
+`@capgo/capacitor-contacts` is a Capacitor contacts plugin that wraps the native address book for Ionic and Capacitor apps. Paginate reads with `getContacts()`, open the system sheet with `pickContact()` or `pickContacts()`, and create or update entries programmatically or via `displayCreateContact()` and `displayUpdateContactById()`. Use `checkPermissions()` and `requestPermissions()` before accessing the Capacitor address book on device.
 
 ## Platform support
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| iOS | Yes | Contacts framework |
-| Android | Yes | ContactsContract |
-| Web | No | No Contacts API wrapper; browser contact pickers are separate integrations |
+| iOS | Yes | Apple Contacts framework; native pickers and viewers |
+| Android | Yes | `ContactsContract`; accounts and groups where supported |
+| Web | No | No contacts wrapper; browser contact pickers are separate integrations |
 
 ## Core Capabilities
 

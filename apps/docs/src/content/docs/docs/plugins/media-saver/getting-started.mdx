@@ -1,0 +1,113 @@
+---
+title: "Getting Started — Capacitor Media Saver Setup"
+description: "Install @capgo/capacitor-media-saver, configure iOS Photo Library Info.plist keys and Android Scoped Storage, and save photos, videos, and GIFs."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-media-saver` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-media-saver
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+Add the Photos usage description keys to `ios/App/App/Info.plist`:
+
+```xml
+<!-- Required to save photos, videos, and GIFs to Camera Roll -->
+<key>NSPhotoLibraryAddUsageDescription</key>
+<string>This app needs permission to save photos and videos to your Photo Library.</string>
+
+<!-- Required if you use getAlbums(), createAlbum(), or pass albumIdentifier -->
+<key>NSPhotoLibraryUsageDescription</key>
+<string>This app needs access to your Photo Library to organize media into albums.</string>
+```
+
+When saving without `albumIdentifier`, the plugin only requests `.addOnly` authorization. Listing albums, creating albums, or saving into a specific album requests `.readWrite` authorization.
+
+### Android (Scoped Storage)
+
+On Android 10–16 (API 29+), `@capgo/capacitor-media-saver` writes via `MediaStore` Scoped Storage (`RELATIVE_PATH` + `IS_PENDING`). **No `WRITE_EXTERNAL_STORAGE` permission is required** to save photos, videos, or GIFs.
+
+If you want `getAlbums()` to enumerate gallery albums created by other apps on Android 13+ (API 33+), optionally declare:
+
+```xml
+<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+```
+
+For legacy Android 8–9 (API 26–28) support only:
+
+```xml
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+```
+
+### Web
+
+On Web, `savePhoto()`, `saveVideo()`, and `saveGif()` trigger browser file downloads via `<a download>`. `getAlbums()` resolves to `{ albums: [] }`, and `createAlbum()` rejects as unimplemented.
+
+## Import
+
+```typescript
+import { MediaSaver } from '@capgo/capacitor-media-saver';
+```
+
+## Quick Start
+
+```typescript
+import { MediaSaver } from '@capgo/capacitor-media-saver';
+
+// Check or request permissions (granted automatically on Android 10+ Scoped Storage)
+const status = await MediaSaver.checkPermissions();
+if (status.photos !== 'granted' && status.photos !== 'limited') {
+  await MediaSaver.requestPermissions();
+}
+
+// Create or reuse an album
+const album = await MediaSaver.createAlbum({ name: 'My App' });
+
+// Save a photo (file://, absolute path, content://, data URL, or plain base64)
+const savedPhoto = await MediaSaver.savePhoto({
+  path: 'data:image/png;base64,iVBORw0KGgo...',
+  albumIdentifier: album.identifier,
+  fileName: 'vacation-shot.png',
+});
+
+// Save a video
+const savedVideo = await MediaSaver.saveVideo({
+  path: 'file:///path/to/clip.mp4',
+  albumIdentifier: album.identifier,
+});
+
+// Save an animated GIF while preserving animation
+const savedGif = await MediaSaver.saveGif({
+  path: 'file:///path/to/animated.gif',
+  fileName: 'animation.gif',
+});
+
+const { albums } = await MediaSaver.getAlbums();
+console.log(savedPhoto.uri, savedVideo.uri, savedGif.uri, albums);
+```
+
+## Migration
+
+Migrating from `@capacitor-community/media`? See the [Migration & Comparison Guide](/migrate/capacitor-media-saver/).

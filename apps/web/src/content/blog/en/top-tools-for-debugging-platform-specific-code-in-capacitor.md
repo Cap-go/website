@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-17T11:27:03.103Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/top-tools-for-debugging-platform-specific-code-in-capacitor.webp
 head_image_alt: "Top Tools for Debugging Platform-Specific Code in Capacitor Capgo blog illustration"
 keywords: Capacitor, debugging tools, platform-specific code, VS Code, Android Studio, Xcode, live updates, web debugging
@@ -271,7 +271,7 @@ Capgo's instant updates help maintain app stability by avoiding app store delays
 
 > "We practice agile development and @Capgo is mission-critical in delivering continuously to our users!" [\[1\]](https://capgo.app/)
 
-With Microsoft's CodePush shutting down in 2024 and Appflow set to close in 2026, tools like Capgo are becoming increasingly important for maintaining continuous delivery and keeping users satisfied.
+With Microsoft's CodePush retired in March 2025 and [Appflow](/migrate/from-appflow/) closed to new customers (existing access ends December 31, 2027), tools like Capgo are becoming increasingly important for maintaining continuous delivery and keeping users satisfied.
 
 ## Debugging Guidelines
 

@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser'
 
 const parser = new XMLParser()
+export const SITEMAP_FETCH_TIMEOUT_MS = 15_000
 const ALLOWED_ORIGIN_BY_HOST = new Map([
   ['capgo.app', 'https://capgo.app'],
   ['development.capgo.app', 'https://development.capgo.app'],
@@ -32,25 +33,33 @@ export function resolveAllowedSitemapUrl(input) {
   return `${origin}${parsed.pathname}`
 }
 
-export async function collectSitemapUrls(sitemapUrl, seen = new Set()) {
+export async function collectSitemapUrls(sitemapUrl, seen = new Set(), fetcher = fetch) {
+  const isRoot = seen.size === 0
   const safeUrl = resolveAllowedSitemapUrl(sitemapUrl)
   if (seen.has(safeUrl)) return []
   seen.add(safeUrl)
 
-  const response = await fetch(safeUrl)
+  const response = await fetcher(safeUrl, { signal: AbortSignal.timeout(SITEMAP_FETCH_TIMEOUT_MS) })
   if (!response.ok) throw new Error(`Failed to fetch sitemap ${safeUrl}: ${response.status} ${response.statusText}`)
   const xmlData = await response.text()
   const jsonObj = parser.parse(xmlData)
 
+  let urls = []
   const childSitemaps = jsonObj?.sitemapindex?.sitemap
   if (childSitemaps) {
     const list = Array.isArray(childSitemaps) ? childSitemaps : [childSitemaps]
-    const nested = await Promise.all(list.map((entry) => collectSitemapUrls(entry.loc, seen)))
-    return nested.flat()
+    const nested = await Promise.all(list.filter((entry) => typeof entry?.loc === 'string').map((entry) => collectSitemapUrls(entry.loc, seen, fetcher)))
+    urls = nested.flat()
+  } else {
+    const rawUrls = jsonObj?.urlset?.url
+    if (rawUrls) {
+      const list = Array.isArray(rawUrls) ? rawUrls : [rawUrls]
+      urls = list.map((u) => u?.loc).filter((loc) => typeof loc === 'string' && loc.startsWith('https://'))
+    }
   }
 
-  const rawUrls = jsonObj?.urlset?.url
-  if (!rawUrls) return []
-  const list = Array.isArray(rawUrls) ? rawUrls : [rawUrls]
-  return list.map((u) => u.loc).filter((loc) => typeof loc === 'string' && loc.startsWith('https://'))
+  if (isRoot && urls.length === 0) {
+    throw new Error(`No URLs found in sitemap ${safeUrl}`)
+  }
+  return urls
 }

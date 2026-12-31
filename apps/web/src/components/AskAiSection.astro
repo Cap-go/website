@@ -43,38 +43,41 @@ const initialHref = providers[0].url + encodeURIComponent(defaultPrompt)
 
 <section class="bg-[#1a1a1a] py-24 sm:py-32" aria-labelledby="ask-ai-title" data-ask-ai>
   <div class="mx-auto max-w-3xl px-6 text-center">
-    <h2 id="ask-ai-title" class="text-4xl font-bold tracking-tight text-white sm:text-5xl">{m.ask_ai_title({}, { locale })}</h2>
+    <h2 id="ask-ai-title" class="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+      {m.ask_ai_title({}, { locale })}
+    </h2>
     <p class="mt-4 text-lg text-slate-400">{m.ask_ai_subtitle({}, { locale })}</p>
 
     <div class="mt-10 rounded-3xl border border-white/10 bg-[#101216] p-4 text-left shadow-2xl shadow-black/40 focus-within:border-[#44BCFF]/40 sm:p-5">
-      <label for="ask-ai-prompt" class="sr-only">{m.ask_ai_prompt_label({}, { locale })}</label>
+      <label for="ask-ai-prompt" class="sr-only">
+        {m.ask_ai_prompt_label({}, { locale })}
+      </label>
       <textarea
         id="ask-ai-prompt"
         rows="2"
         class="ask-ai-textarea block w-full resize-none border-0 bg-transparent px-2 py-1 text-lg leading-7 text-white placeholder-slate-500 focus:ring-0 focus:outline-none"
-        data-ask-ai-prompt>{defaultPrompt}</textarea
-      >
+        data-ask-ai-prompt
+      >{defaultPrompt}</textarea>
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center justify-center gap-1 sm:justify-start" role="radiogroup" aria-label={m.ask_ai_provider_label({}, { locale })}>
-          {
-            providers.map((provider, index) => (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={index === 0 ? 'true' : 'false'}
-                aria-label={provider.name}
-                title={provider.name}
-                data-ask-ai-provider={provider.id}
-                data-name={provider.name}
-                data-url={provider.url}
-                class="ask-ai-provider flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-200 focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
-              >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d={provider.path} />
-                </svg>
-              </button>
-            ))
-          }
+          {providers.map((provider, index) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? '0' : '-1'}
+              aria-label={provider.name}
+              title={provider.name}
+              data-ask-ai-provider={provider.id}
+              data-name={provider.name}
+              data-url={provider.url}
+              class="ask-ai-provider flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-200 focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:outline-none"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={provider.path} />
+              </svg>
+            </button>
+          ))}
         </div>
         <a
           href={initialHref}
@@ -85,12 +88,13 @@ const initialHref = providers[0].url + encodeURIComponent(defaultPrompt)
         >
           <span data-ask-ai-label>{m.ask_ai_button({ provider: providers[0].name }, { locale })}</span>
           <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-950 text-white" aria-hidden="true">
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"
-              ><path
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path
                 fill-rule="evenodd"
                 d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z"
-                clip-rule="evenodd"></path></svg
-            >
+                clip-rule="evenodd"
+              ></path>
+            </svg>
           </span>
         </a>
       </div>
@@ -129,6 +133,7 @@ const initialHref = providers[0].url + encodeURIComponent(defaultPrompt)
     const providers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ask-ai-provider]'))
     if (!prompt || !submit || !label) return
     const labelTemplate = label.textContent?.replace(providers[0]?.dataset.name ?? '', '{provider}') ?? '{provider}'
+    const defaultPrompt = prompt.value.trim()
     let active = providers[0]
 
     const autosize = () => {
@@ -138,12 +143,17 @@ const initialHref = providers[0].url + encodeURIComponent(defaultPrompt)
     }
     const update = () => {
       autosize()
-      submit.href = (active?.dataset.url ?? '') + encodeURIComponent(prompt.value.trim())
+      const query = prompt.value.trim() || defaultPrompt
+      submit.href = (active?.dataset.url ?? '') + encodeURIComponent(query)
       label.textContent = labelTemplate.replace('{provider}', active?.dataset.name ?? '')
     }
     const select = (button: HTMLButtonElement) => {
       active = button
-      providers.forEach((item) => item.setAttribute('aria-checked', String(item === button)))
+      providers.forEach((item) => {
+        const selected = item === button
+        item.setAttribute('aria-checked', String(selected))
+        item.setAttribute('tabindex', selected ? '0' : '-1')
+      })
       update()
     }
 
@@ -154,8 +164,8 @@ const initialHref = providers[0].url + encodeURIComponent(defaultPrompt)
         if (!step) return
         event.preventDefault()
         const next = providers[(index + step + providers.length) % providers.length]
-        next.focus()
         select(next)
+        next.focus()
       })
     })
     prompt.addEventListener('input', update)

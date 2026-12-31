@@ -1,0 +1,74 @@
+---
+import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
+import { CAPGO_PRICING_URL, INCLUDED_IN_PRICE_CHECKED_ON } from '@/data/comparison/includedInPriceTypes'
+
+interface Props {
+  block: IncludedInPriceBlock
+  checkedOn?: string
+}
+
+const { block, checkedOn = INCLUDED_IN_PRICE_CHECKED_ON } = Astro.props
+
+const captionCompetitorSourceLabel = (() => {
+  switch (block.competitorName) {
+    case 'Capawesome Cloud':
+      return 'Capawesome pricing page'
+    case 'HotCodePush':
+      return 'HotCodePush pricing page'
+    case 'Expo (EAS)':
+      return 'Expo pricing page'
+    case 'OtaKit':
+      return 'Otakit pricing page'
+    default:
+      return block.competitorPricingLabel
+  }
+})()
+---
+
+<section class="section cmp-included" id={`included-${block.competitorName.toLowerCase().replace(/\s+/g, '-')}`}>
+  <div class="shell">
+    <div class="section-head section-head--wide">
+      <div class="eyebrow eyebrow--blue">Included in the price</div>
+      <h2 class="h2-section">Capgo vs {block.competitorName}: what the plan covers</h2>
+      <p class="lead">
+        List prices sit below. This table is only about product scope. Sources checked on {checkedOn}:
+        <a href={block.capgoPricingUrl}>capgo.app pricing</a>
+        {' and '}
+        <a href={block.competitorPricingUrl}>{block.competitorPricingLabel}</a>.
+      </p>
+    </div>
+    <div class="comp-wrap">
+      <table class="comp comp-prose cmp-table">
+        <caption class="cmp-caption">
+          Capgo cells come from{' '}
+          <a href={block.capgoPricingUrl}>the Capgo pricing page</a> and linked docs.{' '}
+          {block.competitorName} cells come from{' '}
+          <a href={block.competitorPricingUrl}>{captionCompetitorSourceLabel}</a> unless noted.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Capability</th>
+            <th scope="col" class="us">Capgo</th>
+            <th scope="col">{block.competitorName}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.feature}</th>
+              <td class="us">
+                <span class="cmp-cell-label">Capgo</span>
+                {row.capgo}
+              </td>
+              <td class="them">
+                <span class="cmp-cell-label">{block.competitorName}</span>
+                {row.competitor}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">{block.gapNote}</p>
+  </div>
+</section>

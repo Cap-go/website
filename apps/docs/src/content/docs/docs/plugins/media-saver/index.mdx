@@ -1,0 +1,55 @@
+---
+title: "Capacitor Media Saver Plugin — Save Photos, Videos & GIFs"
+description: "Save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery using Scoped Storage, custom albums, and Web downloads in Capacitor 9."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Save photos, videos, and animated GIFs to the iOS Camera Roll and Android MediaStore Gallery with Scoped Storage and album management"
+  image:
+    file: ~public/icons/plugins/media-saver.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/media-saver/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-media-saver/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-media-saver` saves images, videos, and animated GIFs from your Capacitor 9 app straight to the device gallery without legacy storage permission headaches:
+
+- **Photos, videos, and animated GIFs:** Supports `file://` URLs, absolute file paths, Android `content://` URIs, `data:<mime>;base64,...` data URLs, and plain base64 strings while preserving multi-frame GIF animation (`PHAssetCreationRequest` + `UTType.gif` on iOS, `image/gif` on Android).
+- **Android Scoped Storage (API 29+):** Writes directly via `MediaStore` (`RELATIVE_PATH` + `IS_PENDING`) with **zero `WRITE_EXTERNAL_STORAGE` permission required** on Android 10–16.
+- **Album management:** List existing albums (`getAlbums()`), create albums (`createAlbum()`), and save media directly into a chosen `albumIdentifier`.
+- **Web fallback:** Automatically triggers a browser file download (`<a download>`).
+
+> Migrating from `@capacitor-community/media`? See the [Migration & Comparison Guide](/migrate/capacitor-media-saver/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | `PHPhotoLibrary` (`NSPhotoLibraryAddUsageDescription`, plus `NSPhotoLibraryUsageDescription` for albums) |
+| Android | Yes | `MediaStore` Scoped Storage (API 29+); zero `WRITE_EXTERNAL_STORAGE` needed on Android 10–16 |
+| Web | Partial | `savePhoto`, `saveVideo`, and `saveGif` trigger browser downloads; `getAlbums()` returns empty array |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `savePhoto(options)` | Save a photo from `path` (file URL, path, `content://`, or base64) to Camera Roll / Pictures, with optional `albumIdentifier` and `fileName`. |
+| `saveVideo(options)` | Save a video file to iOS Photos / Android Movies (or trigger a browser download on Web). |
+| `saveGif(options)` | Save an animated GIF while preserving multi-frame animation on iOS and Android. |
+| `getAlbums()` | List available photo and video albums `{ albums: MediaAlbum[] }` on the device. |
+| `createAlbum(options)` | Create a new gallery album by `name` (or return the existing album if it already exists). |
+| `checkPermissions()` | Check the current `photos` permission state. |
+| `requestPermissions()` | Request photo library permissions from the user. |
+| `getPluginVersion()` | Return the native or web plugin implementation version marker. |

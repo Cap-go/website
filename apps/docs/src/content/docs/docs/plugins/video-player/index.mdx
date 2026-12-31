@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-video-player"
-description: "Capacitor plugin to play video in native player."
+title: "@capgo/capacitor-video-player: Native Video Player"
+description: "Capacitor video player plugin: native fullscreen video on iOS and Android with subtitles, picture in picture, DRM and Chromecast, plus an embedded web player."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Native video playback with subtitles, fullscreen, and comprehensive controls"
+  tagline: "Play videos in a native fullscreen player on iOS and Android, with subtitles, picture in picture, DRM and Chromecast casting."
   actions:
     - text: Get started
       link: /docs/plugins/video-player/getting-started/
@@ -22,7 +22,7 @@ hero:
 
 ## Overview
 
-Native video playback with subtitles, fullscreen, and comprehensive controls
+Play videos in a native fullscreen player on iOS and Android, or in an embedded player on the web, with subtitles, picture in picture, DRM (FairPlay on iOS, Widevine on Android) and Chromecast casting.
 
 Start with `initPlayer()` and the other core methods listed below.
 
@@ -66,6 +66,10 @@ Start with `initPlayer()` and the other core methods listed below.
 ## Source Of Truth
 
 This reference is synced from `src/definitions.ts` in [capacitor-video-player](https://github.com/Cap-go/capacitor-video-player/).
+
+## Render inside your HTML layout
+
+Video Player can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. DRM-protected video always uses the native-view mode. See the [libraries page](/libraries/#plugins).
 
 ## Keep going from @capgo/capacitor-video-player
 

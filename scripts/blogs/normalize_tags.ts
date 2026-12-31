@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { normalizeBlogTags } from '../../apps/web/src/constants/blogTags'
 
-const blogDirectory = process.env.OUTRANK_BLOG_DIR || 'apps/web/src/content/blog/en'
+const blogDirectory = process.env.BLOG_DIR || process.env.OUTRANK_BLOG_DIR || 'apps/web/src/content/blog/en'
 
 function main(): void {
   const files = readdirSync(blogDirectory).filter((file) => file.endsWith('.md'))

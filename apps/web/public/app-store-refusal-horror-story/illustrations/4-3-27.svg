@@ -11,7 +11,7 @@
   <rect x="220" y="70" width="48" height="8" rx="4" fill="#6B7280" opacity="0.5"/>
   <text x="214" y="98" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">In Review</text>
   <circle cx="160" cy="128" r="44" fill="none" stroke="#374151" stroke-width="3"/>
-  <path d="M160 84 V128 L188 146" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+  <path d="M160 84 V128 L188 146" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
   <text x="124" y="184" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="16" font-weight="700">2 mo</text>
   <rect x="204" y="156" width="92" height="32" rx="8" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
   <text x="212" y="176" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">still waiting</text>

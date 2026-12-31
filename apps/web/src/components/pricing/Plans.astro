@@ -8,6 +8,7 @@ import { planDescriptionToText } from '@/lib/planCopy'
 import { ENTERPRISE_MAU_STOPS, formatMau, type CreditStep } from '@/lib/enterpriseScale'
 import { DISCOUNT_TIERS, tierDiscountPercent } from '@/lib/currency'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
+import { nativeBuildAllowanceBreakdown } from '@/lib/nativeBuildAllowance'
 import { cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import PayAsYouGoPlan from './PayAsYouGoPlan.astro'
 
@@ -46,25 +47,50 @@ function nativeBuildQueueTier(planName: string) {
 
 const check = 'm4.5 12.75 6 6 9-13.5'
 
+function planSupportLabel(planName: string) {
+  const locale = Astro.locals.locale
+  switch (planName) {
+    case 'Solo':
+      return m.community_discord_support({}, { locale })
+    case 'Maker':
+      return m.discord_and_email_support({}, { locale })
+    case 'Team':
+      return m.priority_email_and_discord_support({}, { locale })
+    case 'Enterprise':
+      return m.dedicated_slack_or_teams_support({}, { locale })
+    default:
+      return m.home_hero_human_support({}, { locale })
+  }
+}
+
+function buildHeadline(build: NonNullable<ReturnType<typeof nativeBuildAllowanceBreakdown>>) {
+  const locale = Astro.locals.locale
+  if (build.totalHours >= 1) {
+    const count = `${numberWithSpaces(build.totalHours)}${build.plus}`
+    return build.totalHours === 1 && !build.plus ? m.pricing_plan_build_hour_per_month({ count }, { locale }) : m.pricing_plan_build_hours_per_month({ count }, { locale })
+  }
+  return m.pricing_plan_build_minutes_per_month({ count: `${numberWithSpaces(build.totalMinutes)}${build.plus}` }, { locale })
+}
+
 function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
   const locale = Astro.locals.locale
-  const plus = plan.name === 'Enterprise' ? '+' : ''
   const queueTier = nativeBuildQueueTier(plan.name)
+  const breakdown = nativeBuildAllowanceBreakdown(plan.build_time_unit, plan.name === 'Enterprise')
   return {
-    buildTime: plan.build_time_unit && plan.build_time_unit > 0 ? `${buildTimeDisplay(plan.build_time_unit)}${plus}` : null,
-    queue: queueTier ? `${m.pricing_native_build_queue_priority_label({}, { locale })}: ${queueTier}` : null,
+    build: breakdown
+      ? {
+          ...breakdown,
+          headline: buildHeadline(breakdown),
+        }
+      : null,
+    queue: queueTier ? `${m.pricing_plan_queue_priority_label({}, { locale })}: ${queueTier}` : null,
     terminal: cloudTerminalAllowance(plan),
     observeEvents: m.pricing_plan_observe_events({ count: numberWithSpaces(observeEventsForPlan(plan)) }, { locale }),
     extras: [
       m.pricing_plan_native_notifications({}, { locale }),
       m.mcp_server({}, { locale }),
       ...(plan.name === 'Enterprise'
-        ? [
-            m.soc2_compliance_short({}, { locale }),
-            m.compliance_iso27001({}, { locale }),
-            m.enterprise_uptime_sla({}, { locale }),
-            m.security_questionnaires({}, { locale }),
-          ]
+        ? [m.soc2_compliance_short({}, { locale }), m.compliance_iso27001({}, { locale }), m.enterprise_uptime_sla({}, { locale }), m.security_questionnaires({}, { locale })]
         : []),
     ],
   }
@@ -77,19 +103,6 @@ function priceAmount(monthlyPrice: number, yearlyPrice: number) {
 function priceSuffix(name: string) {
   return name === 'Enterprise' && !enterpriseScale ? '+' : ''
 }
-
-function buildTimeDisplay(buildTimeSeconds: number) {
-  if (!buildTimeSeconds) return '0 build minutes'
-
-  const buildTimeHours = Math.floor(buildTimeSeconds / 3600)
-  const buildTimeMinutes = Math.floor(buildTimeSeconds / 60)
-
-  if (buildTimeHours >= 1) {
-    return buildTimeHours === 1 ? '1 build hour' : `${buildTimeHours} ${m.build_hours({}, { locale: Astro.locals.locale })}`
-  } else {
-    return `${buildTimeMinutes} ${m.build_minutes({}, { locale: Astro.locals.locale })}`
-  }
-}
 ---
 
 <section id="plans" aria-labelledby="plans-heading">
@@ -101,7 +114,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
       <div
         class:list={[
           'relative flex min-w-0 flex-col p-6 sm:row-span-3 sm:grid sm:grid-rows-subgrid lg:min-h-[580px] lg:p-5 xl:p-7',
-          plan.name === 'Maker' ? 'bg-blue-50' : 'bg-white',
+          plan.name === 'Team' ? 'bg-blue-50' : 'bg-white',
         ]}
         data-plan={plan.name}
         data-enterprise-scale={plan.name === 'Enterprise' && enterpriseScale ? '' : undefined}
@@ -109,7 +122,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
         <div class="min-h-24">
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="text-2xl font-semibold tracking-tight text-gray-950">{plan.name}</h3>
-            {plan.name === 'Maker' && (
+            {plan.name === 'Team' && (
               <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">{m.most_popular({}, { locale: Astro.locals.locale })}</span>
             )}
           </div>
@@ -118,8 +131,23 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
         <div class="mt-6 lg:mt-8">
           <div class="flex items-end gap-1">
+            {plan.name !== 'Enterprise' && (
+              <span class="regional-strike pb-1 text-sm font-medium text-gray-500">
+                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
+                <s
+                  class="tabular-nums"
+                  data-price-toggle
+                  data-price-full
+                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
+                  data-price-plan={plan.stripe_id}
+                  data-price-interval={yearly ? 'year-monthly' : 'month'}
+                >
+                  ${priceAmount(plan.price_m, plan.price_y)}
+                </s>
+              </span>
+            )}
             <p
-              class="text-4xl font-semibold tracking-tight text-gray-950"
+              class="text-4xl font-semibold tracking-tight text-gray-950 tabular-nums"
               data-price
               data-price-toggle
               data-price-amount={priceAmount(plan.price_m, plan.price_y)}
@@ -133,74 +161,110 @@ function buildTimeDisplay(buildTimeSeconds: number) {
             </p>
             <p class="pb-1 text-xs font-semibold tracking-wide text-gray-500 uppercase">/{m.month({}, { locale: Astro.locals.locale })}</p>
           </div>
-          {/* Regional (PPP) discount: the backend says which plans and tier apply to the visitor (Solo). */}
-          {plan.name !== 'Enterprise' && (
-            <div class="mt-2 space-y-1" data-regional-discount={plan.stripe_id} hidden>
-              <p class="flex flex-wrap items-center gap-2 text-sm">
-                <span class="sr-only">{m.pricing_regular_price({}, { locale: Astro.locals.locale })}</span>
-                <s
-                  class="text-gray-500"
-                  data-price-toggle
-                  data-price-full
-                  data-price-amount={priceAmount(plan.price_m, plan.price_y)}
-                  data-price-plan={plan.stripe_id}
-                  data-price-interval={yearly ? 'year-monthly' : 'month'}
-                >
-                  ${priceAmount(plan.price_m, plan.price_y)}
-                </s>
+          {/* Two reserved lines under the price: the regional (PPP) discount and the billing note. The backend
+              answers after first paint and says which plans and tier get a discount (Solo); it fills the first
+              line in place, so the CTAs below never move. The regular price shows struck through next to the price
+              and the longer note sits in a tooltip, so the line fits the narrowest (1024px, four-column) card. */}
+          <div class="mt-2 min-h-10 text-xs leading-5 font-medium text-gray-500">
+            {plan.name !== 'Enterprise' && (
+              <p class="flex flex-wrap items-center gap-x-1.5" data-regional-discount={plan.stripe_id} hidden>
                 {DISCOUNT_TIERS.map((tier) => (
-                  <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700" data-regional-discount-tier={tier} hidden>
+                  <span class="rounded-full bg-blue-100 px-2 text-xs leading-5 font-semibold whitespace-nowrap text-blue-700" data-regional-discount-tier={tier} hidden>
                     {m.pricing_regional_discount({ percent: String(tierDiscountPercent(tier)) }, { locale: Astro.locals.locale })}
                   </span>
                 ))}
+                <span class="relative inline-flex" data-regional-tip>
+                  <button
+                    type="button"
+                    class="relative inline-flex size-5 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 focus-visible:text-gray-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none before:absolute before:-inset-3 before:content-['']"
+                    aria-expanded="false"
+                    aria-describedby={`regional-note-${plan.stripe_id}`}
+                    aria-label={m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  >
+                    <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path
+                        fill-rule="evenodd"
+                        d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                  <span
+                    id={`regional-note-${plan.stripe_id}`}
+                    role="tooltip"
+                    class="absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-[#0b1220] px-3 py-2 text-xs leading-5 font-normal text-white shadow-lg after:absolute after:inset-x-0 after:top-full after:h-2 after:content-['']"
+                  >
+                    {m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}
+                  </span>
+                </span>
               </p>
-              <p class="text-xs leading-5 text-gray-600">{m.pricing_regional_discount_note({}, { locale: Astro.locals.locale })}</p>
-            </div>
-          )}
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-yearly-price style={yearly ? '' : 'display: none'}>
-            {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
-            <span data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
-              ${numberWithSpaces(plan.price_y)}
-            </span>
-          </p>
-          <p class="mt-2 min-h-10 text-xs font-medium text-gray-500" data-monthly-price style={yearly ? 'display: none' : ''}>
-            {m.billed_monthly({}, { locale: Astro.locals.locale })}
-          </p>
+            )}
+            <p data-yearly-price style={yearly ? '' : 'display: none'}>
+              {m.billed_annually_at({}, { locale: Astro.locals.locale })}{' '}
+              <span class="tabular-nums" data-price-amount={plan.price_y} data-price-plan={plan.stripe_id} data-price-interval="year">
+                ${numberWithSpaces(plan.price_y)}
+              </span>
+            </p>
+            <p data-monthly-price style={yearly ? 'display: none' : ''}>
+              {m.billed_monthly({}, { locale: Astro.locals.locale })}
+            </p>
+          </div>
         </div>
 
         <div class="flex min-w-0 flex-col">
-          <div class="mt-6 space-y-3">
-            <a
-              href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
-              data-plan-cta
-              class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
-              role="button"
-            >
-              <!-- Accessible name stays "Start {plan} free trial" for normal visitors; direct-offer (paid ads) visitors get "Get started". -->
-              <span data-trial-copy>
-                <span aria-hidden="true">{m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}</span>
-                <span class="sr-only">{`Start ${plan.name} free trial`}</span>
-              </span>
-              <span data-direct-copy>
-                <span aria-hidden="true">{m.direct_offer_cta_get_started({}, { locale: Astro.locals.locale })}</span>
-                <span class="sr-only">{m.direct_offer_plan_cta_aria_label({ plan: plan.name }, { locale: Astro.locals.locale })}</span>
-              </span>
-            </a>
-            {plan.name === 'Enterprise' && (
+          <div class="mt-6 flex flex-col gap-3">
+            {plan.name === 'Enterprise' ? (
+              <>
+                <a
+                  href="https://book.capgo.app/enterprise-inquiry/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Talk to our team"
+                  data-primary-cta
+                  class="inline-flex min-h-17 w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-full border border-gray-950 bg-gray-950 px-3 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
+                  role="button"
+                >
+                  <span class="shrink-0">
+                    <TeamAvatars border="border-gray-950" />
+                  </span>
+                  <span>{m.enterprise_talk_to_team({}, { locale: Astro.locals.locale })}</span>
+                </a>
+                <a
+                  href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
+                  data-plan-cta
+                  data-cta-exp-button="pricing"
+                  data-ad-describedby={`plan-trial-note-${plan.stripe_id}`}
+                  class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-gray-200 bg-[#f1f5f9] px-3 py-3 text-center text-sm font-semibold text-[#0f172a] transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
+                  role="button"
+                >
+                  <!-- Visible label stays in the accessible name (WCAG 2.5.3) while naming the plan for screen readers. -->
+                  <span data-cta-exp-slot="pricing-primary" data-cta-exp-default={m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}>
+                    {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
+                  </span>
+                  <span class="sr-only">{` (${plan.name})`}</span>
+                </a>
+              </>
+            ) : (
               <a
-                href="https://book.capgo.app/enterprise-inquiry/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Talk to our team"
-                class="inline-flex min-h-11 w-full flex-wrap items-center justify-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-3 text-center text-sm font-semibold text-gray-900 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
+                href={getRelativeLocaleUrl(Astro.locals.locale, 'register')}
+                data-primary-cta
+                data-plan-cta
+                data-cta-exp-button="pricing"
+                data-ad-describedby={`plan-trial-note-${plan.stripe_id}`}
+                class="inline-flex min-h-17 w-full items-center justify-center rounded-full border border-gray-950 bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
                 role="button"
               >
-                <span class="shrink-0">
-                  <TeamAvatars />
+                <!-- Visible label stays in the accessible name (WCAG 2.5.3) while naming the plan for screen readers. -->
+                <span data-cta-exp-slot="pricing-primary" data-cta-exp-default={m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}>
+                  {m.pricing_start_trial_cta({}, { locale: Astro.locals.locale })}
                 </span>
-                <span>Talk to our team</span>
+                <span class="sr-only">{` (${plan.name})`}</span>
               </a>
             )}
+            <div id={`plan-trial-note-${plan.stripe_id}`} data-direct-copy data-nosnippet class="text-center text-xs leading-5 text-gray-600">
+              {m.credit_card_required({}, { locale: Astro.locals.locale })}
+              {plan.name === 'Enterprise' ? ` · ${m.card_trial_eligible_plans({}, { locale: Astro.locals.locale })}` : ''}
+            </div>
           </div>
 
           {plan.name === 'Enterprise' && enterpriseScale && (
@@ -239,48 +303,113 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Includes:</p>
                 <ul class="mt-5 space-y-4 text-sm leading-6 text-gray-700">
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
-                    <span>
-                      <span class="block text-base font-semibold text-gray-950">
+                    <span class="min-w-0 flex-1">
+                      <span class="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 font-semibold text-blue-700">
+                        <span>{m.pricing_plan_live_updates_label({}, { locale })}</span>
+                        <span aria-hidden="true" class="text-blue-400">
+                          &middot;
+                        </span>
+                        <span class="font-medium text-gray-600">{m.pricing_plan_ios_android({}, { locale })}</span>
+                      </span>
+                      <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">
                         <span class="notranslate" translate="no" data-enterprise-mau-highlight={plan.name === 'Enterprise' && enterpriseScale ? '' : undefined}>
                           {numberWithSpaces(plan.mau)}
                         </span>
                         {plan.name === 'Enterprise' && !enterpriseScale ? '+' : ''} {m.monthly_active_users({}, { locale })}
                       </span>
-                      <span class="block text-gray-600">{m.unlimited_live_updates({}, { locale })}</span>
+                      <span class="block text-gray-600">{m.pricing_plan_unlimited_updates({}, { locale })}</span>
                       <span class="block text-gray-600">{m.unlimited_bandwidth({}, { locale })}</span>
                     </span>
                   </li>
-                  {features.buildTime && (
+                  {features.build && (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
-                      <span>
-                        <span class="block text-base font-semibold text-gray-950">
-                          {features.buildTime} <span class="font-normal text-gray-700">{m.pricing_plan_native_build_hours({}, { locale })}</span>
+                      <span class="min-w-0 flex-1">
+                        <span class="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 font-semibold text-blue-700">
+                          <span>{m.pricing_plan_native_builds_label({}, { locale })}</span>
+                          <span aria-hidden="true" class="text-blue-400">
+                            &middot;
+                          </span>
+                          <span class="font-medium text-gray-600">{m.pricing_plan_ios_android({}, { locale })}</span>
                         </span>
-                        {features.queue && <span class="block text-gray-600">{features.queue}</span>}
+                        <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">{features.build.headline}</span>
+                        <span
+                          class:list={[
+                            'mt-1.5 block rounded-lg border px-2.5 py-1.5 text-xs leading-5',
+                            plan.name === 'Team' ? 'border-blue-200/80 bg-white/80' : 'border-gray-200/80 bg-gray-50',
+                          ]}
+                        >
+                          <span class="flex flex-wrap items-baseline gap-x-1 text-gray-700">
+                            <span class="font-semibold whitespace-nowrap text-gray-950">
+                              {m.pricing_plan_build_android_amount({ amount: features.build.androidLabel }, { locale })}
+                            </span>
+                            <span class="text-gray-600">{m.pricing_plan_or({}, { locale })}</span>
+                            <span class="font-semibold whitespace-nowrap text-gray-950">{m.pricing_plan_build_ios_amount({ amount: features.build.iosLabel }, { locale })}</span>
+                          </span>
+                          <span class="mt-0.5 block text-xs leading-4 text-gray-600">{m.pricing_plan_build_shared_pool_note({}, { locale })}</span>
+                        </span>
+                        {features.queue && <span class="mt-1.5 block text-gray-600">{features.queue}</span>}
                       </span>
                     </li>
                   )}
                   {features.terminal && (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
-                      <span>
-                        <a href={getRelativeLocaleUrl(locale, 'cloud-terminal')} class="block text-base font-semibold text-gray-950 hover:underline">
-                          {m.pricing_plan_cloud_terminal_minutes({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                      <span class="min-w-0 flex-1">
+                        <a
+                          href={getRelativeLocaleUrl(locale, 'cloud-terminal')}
+                          class="inline-flex text-xs leading-5 font-semibold text-blue-700 underline-offset-2 hover:underline"
+                        >
+                          {m.cloud_terminal({}, { locale })}
                         </a>
+                        <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">
+                          {m.pricing_plan_terminal_minutes_per_month({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                        </span>
                         <span class="block text-gray-600">{m.pricing_plan_cloud_terminal_detail({ sessions: features.terminal.sessions }, { locale })}</span>
                       </span>
                     </li>
                   )}
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
                     <span>
@@ -290,28 +419,35 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                   </li>
                   {features.extras.map((extra) => (
                     <li class="flex items-start gap-3">
-                      <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <svg
+                        class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                      >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
                       <span>{extra}</span>
                     </li>
                   ))}
                   <li class="flex items-start gap-3">
-                    <svg class="mt-1 h-4 w-4 shrink-0 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <svg
+                      class="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
-                    <span class="inline-flex items-center gap-1.5">
-                      {m.home_hero_human_support({}, { locale })}
-                      <img
-                        src="/avatars/martin-96.webp"
-                        alt=""
-                        width="20"
-                        height="20"
-                        class="h-5 w-5 rounded-full object-cover ring-1 ring-gray-200"
-                        loading="lazy"
-                        decoding="async"
-                        aria-hidden="true"
-                      />
+                    <span class="inline-flex flex-wrap items-center gap-2">
+                      <span>{planSupportLabel(plan.name)}</span>
+                      <TeamAvatars size="sm" border={plan.name === 'Team' ? 'border-blue-50' : 'border-white'} />
                     </span>
                   </li>
                 </ul>
@@ -427,8 +563,8 @@ function buildTimeDisplay(buildTimeSeconds: number) {
     yearlyRadio?.addEventListener('change', () => updatePrices(true))
     monthlyRadio?.addEventListener('change', () => updatePrices(false))
 
-    // Preselect billing from ?billing=monthly|yearly (used by ad/product feed links)
-    const billing = new URLSearchParams(window.location.search).get('billing') ?? (document.documentElement.dataset.offer === 'direct' ? 'monthly' : null)
+    // Preselect billing from ?billing=monthly|yearly (ad visitors can freely choose either interval, defaulting to yearly like everyone else)
+    const billing = new URLSearchParams(window.location.search).get('billing')
     const billingRadio = billing === 'monthly' ? monthlyRadio : billing === 'yearly' ? yearlyRadio : null
     if (billingRadio && !billingRadio.checked) {
       billingRadio.checked = true
@@ -501,4 +637,57 @@ function buildTimeDisplay(buildTimeSeconds: number) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEnterpriseScale)
   else initEnterpriseScale()
+
+  // The regional note opens on hover and focus (CSS), on tap via data-open, and closes on Escape.
+  function initRegionalTips() {
+    const tips = [...document.querySelectorAll<HTMLElement>('[data-regional-tip]')]
+    const setOpen = (tip: HTMLElement, open: boolean) => {
+      tip.toggleAttribute('data-open', open)
+      tip.querySelector('button')?.setAttribute('aria-expanded', String(open))
+    }
+    for (const tip of tips) {
+      const reopen = () => tip.removeAttribute('data-dismissed')
+      tip.addEventListener('pointerenter', reopen)
+      tip.addEventListener('focusin', reopen)
+      tip.querySelector('button')?.addEventListener('click', () => {
+        reopen()
+        setOpen(tip, !tip.hasAttribute('data-open'))
+      })
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return
+      for (const tip of tips) {
+        setOpen(tip, false)
+        tip.setAttribute('data-dismissed', '')
+      }
+    })
+    document.addEventListener('click', (event) => {
+      for (const tip of tips) if (!tip.contains(event.target as Node)) setOpen(tip, false)
+    })
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initRegionalTips)
+  else initRegionalTips()
 </script>
+
+<style>
+  /* The struck-through regular price only shows while the card's regional discount does. */
+  .regional-strike {
+    display: none;
+  }
+
+  [data-plan]:has([data-regional-discount]:not([hidden])) .regional-strike {
+    display: inline;
+  }
+
+  /* Touch screens keep :hover after a tap, so there the note follows data-open only. */
+  [data-regional-tip]:is(:has(:focus-visible), [data-open]):not([data-dismissed]) [role='tooltip'] {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    [data-regional-tip]:hover:not([data-dismissed]) [role='tooltip'] {
+      display: block;
+    }
+  }
+</style>

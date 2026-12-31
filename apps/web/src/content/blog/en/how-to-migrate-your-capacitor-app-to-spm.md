@@ -11,9 +11,14 @@ updated_at: 2026-08-27T16:41:24.000Z
 head_image: /capacitor-app-spm-migration-guide.jpg
 head_image_alt: "How to Migrate Your Capacitor App to Swift Package Manager Capgo blog illustration"
 keywords: Swift Package Manager, SPM, CocoaPods, Capacitor app, iOS app, Xcode, CapApp-SPM, migration assistant, app migration
-tag: Tutorial
+tag: Tutorial, iOS
 published: true
 locale: en
+cta:
+  title: Build and sign your Capacitor iOS app in the cloud
+  text: Capgo Build compiles and signs your iOS app, SPM or CocoaPods, on managed Macs. No local Xcode setup to maintain.
+  href: /native-build/
+  label: Explore Capgo Build
 origin: human
 next_blog: ''
 ---

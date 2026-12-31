@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-07-28T00:00:00.000Z
-updated_at: 2026-11-04T15:16:07.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /blog-images/appcenter-migration.webp
 head_image_alt: "Best CodePush Alternatives for Capacitor, Ionic and Cordova Apps Capgo blog illustration"
 keywords: CodePush alternative, App Center replacement, Capacitor CodePush alternative, Ionic CodePush alternative, Cordova CodePush alternative, OTA updates after App Center retirement
@@ -101,7 +101,7 @@ Capgo fits that job because it provides:
 - Delta updates for smaller payloads.
 - Native builds in the same operational platform.
 - Self-hosting options for teams that need infrastructure control.
-- A Capacitor-focused migration path from App Center and Appflow.
+- A Capacitor-focused migration path from App Center and [Appflow](/migrate/from-appflow/).
 
 If your question is "what replaces CodePush for Capacitor?", the answer is not "use Expo". Expo EAS Update is strong for Expo and React Native, but Capacitor teams need a Capacitor-native updater.
 

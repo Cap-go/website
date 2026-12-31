@@ -48,7 +48,7 @@ const getFrameworkName = (key: string) => {
     frameworks.map((framework) => {
       const name = getFrameworkName(framework.nameKey)
       return (
-        <button class="framework-button" data-framework={framework.id} aria-label={`Select ${name}`}>
+        <button type="button" class="framework-button" data-framework={framework.id} aria-label={`Select ${name}`} aria-pressed="false">
           <div class="framework-icon">
             <img src={framework.icon} alt={name} />
           </div>
@@ -62,18 +62,22 @@ const getFrameworkName = (key: string) => {
 <!-- Styles live in src/css/docs.css (Astro drops component <style> blocks from MDX pages during build) -->
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
+  function initFrameworkSelector() {
     const frameworkButtons = document.querySelectorAll('.framework-button')
 
     frameworkButtons.forEach((button) => {
       button.addEventListener('click', function (event) {
         const clickedButton = event.currentTarget as HTMLElement
 
-        // Remove selected class from all buttons
-        frameworkButtons.forEach((btn) => btn.classList.remove('selected'))
+        // Remove selected state from all buttons
+        frameworkButtons.forEach((btn) => {
+          btn.classList.remove('selected')
+          btn.setAttribute('aria-pressed', 'false')
+        })
 
-        // Add selected class to clicked button
+        // Add selected state to clicked button
         clickedButton.classList.add('selected')
+        clickedButton.setAttribute('aria-pressed', 'true')
 
         // Trigger the conditional step visibility
         const customEvent = new CustomEvent('frameworkSelected', {
@@ -82,5 +86,11 @@ const getFrameworkName = (key: string) => {
         document.dispatchEvent(customEvent)
       })
     })
-  })
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFrameworkSelector, { once: true })
+  } else {
+    initFrameworkSelector()
+  }
 </script>

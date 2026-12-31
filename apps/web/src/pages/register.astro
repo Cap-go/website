@@ -70,7 +70,7 @@ const content = {
 <Layout content={content}>
   {enableCaptcha && <script slot="head" is:inline>
     // Defined before api.js loads: Turnstile resolves these callback names when it renders the widget.
-    ;['Success', 'Error', 'Expired', 'Timeout'].forEach(function (kind) {
+    ;['Success', 'Error', 'Expired', 'Timeout', 'BeforeInteractive'].forEach(function (kind) {
       window['capgoTurnstile' + kind] = function (detail) {
         document.dispatchEvent(new CustomEvent('capgo-turnstile', { detail: { kind: kind.toLowerCase(), code: detail } }))
         return kind === 'Error'
@@ -83,7 +83,7 @@ const content = {
       <div class="relative mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
         <div class="rounded-3xl border border-white/10 bg-[#101216]/90 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
           <h1 class="text-3xl font-bold tracking-tight text-white">{m.register_title({}, { locale: Astro.locals.locale })}</h1>
-          <!-- One value line instead of badges. Paid-ads visitors (offer=direct) pay first, backed by a money-back guarantee. -->
+          <!-- One value line instead of badges. Paid-ads visitors (offer=trial_card or legacy offer=direct) start a 14-day card-required free trial ($0 today). -->
           <p class="mt-2 text-[15px] text-slate-300">
             <span data-trial-copy>
               <span class="whitespace-nowrap">{m.days_free_trial({}, { locale: Astro.locals.locale })}</span>
@@ -92,7 +92,7 @@ const content = {
               </span>
               <span class="whitespace-nowrap">{m.no_credit_card_required({}, { locale: Astro.locals.locale })}</span>
             </span>
-            <span data-direct-copy>
+            <span data-direct-copy data-nosnippet>
               <span class="whitespace-nowrap">{m.direct_offer_guarantee({}, { locale: Astro.locals.locale })}</span>
               <span class="text-slate-500" aria-hidden="true">
                 {' · '}
@@ -100,8 +100,9 @@ const content = {
               <span class="whitespace-nowrap">{m.direct_offer_cancel_anytime({}, { locale: Astro.locals.locale })}</span>
             </span>
           </p>
+          <p class="mt-1 text-[13px] text-slate-400">{m.trial_builder_minutes_note({}, { locale: Astro.locals.locale })}</p>
 
-          <div data-direct-copy class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
+          <div data-direct-copy data-nosnippet class="mt-4 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-slate-200">
             <DirectOfferDetails />
           </div>
 
@@ -112,9 +113,15 @@ const content = {
             data-network-error={m.register_network_error({}, { locale: Astro.locals.locale })}
           >
             <!-- Text nodes, not data attributes, so the translation worker localizes them. -->
-            <span id="registerInvalidEmail" hidden>{m.register_invalid_email({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerSubmitting" hidden>{m.register_submitting({}, { locale: Astro.locals.locale })}</span>
-            <span id="registerRedirecting" hidden>{m.register_redirecting({}, { locale: Astro.locals.locale })}</span>
+            <span id="registerInvalidEmail" hidden>
+              {m.register_invalid_email({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerSubmitting" hidden>
+              {m.register_submitting({}, { locale: Astro.locals.locale })}
+            </span>
+            <span id="registerRedirecting" hidden>
+              {m.register_redirecting({}, { locale: Astro.locals.locale })}
+            </span>
             <p id="registerStatus" role="status" aria-live="polite" class="sr-only"></p>
             <div>
               <label for="email" class="block text-sm font-medium text-slate-300">
@@ -125,7 +132,7 @@ const content = {
                 type="email"
                 autocomplete="email"
                 required
-                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                 placeholder={m.email_placeholder({}, { locale: Astro.locals.locale })}
               />
             </div>
@@ -141,7 +148,7 @@ const content = {
                   passwordrules="minlength: 6; required: lower; required: upper; required: digit; required: [-!@#$%^&*_+=?];"
                   aria-describedby="password-requirements"
                   required
-                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-[15px] text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
+                  class="block w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pr-12 pl-3.5 text-base text-white placeholder-slate-500 transition-colors focus:border-[#44BCFF]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#44BCFF]/30 focus:outline-none"
                   placeholder={m.password_placeholder({}, { locale: Astro.locals.locale })}
                 />
                 <button
@@ -188,28 +195,6 @@ const content = {
                 ))}
               </ul>
             </div>
-            {enableCaptcha && (
-              <div>
-                <div
-                  class="cf-turnstile"
-                  data-sitekey={CLOUDFLARE_TURNSTILE_SITE_KEY}
-                  data-size="flexible"
-                  data-theme="dark"
-                  data-appearance="interaction-only"
-                  data-callback="capgoTurnstileSuccess"
-                  data-error-callback="capgoTurnstileError"
-                  data-expired-callback="capgoTurnstileExpired"
-                  data-timeout-callback="capgoTurnstileTimeout"
-                />
-                <p
-                  id="captcha-status"
-                  class="mt-2 hidden text-xs text-amber-300"
-                  aria-live="polite"
-                  data-retrying={m.register_captcha_retrying({}, { locale: Astro.locals.locale })}
-                  data-blocked={m.register_captcha_blocked({}, { locale: Astro.locals.locale })}
-                />
-              </div>
-            )}
             <div id="email-exists-alert" role="alert" hidden class="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-sm text-amber-100">
               {m.register_email_exists({}, { locale: Astro.locals.locale })}{' '}
               <a href="https://console.capgo.app/login/" class="font-semibold text-white underline underline-offset-2">
@@ -220,14 +205,47 @@ const content = {
                 {m.register_email_exists_reset({}, { locale: Astro.locals.locale })}
               </a>
             </div>
+            <!-- Directly above the submit button: when Turnstile switches to the "Verify you are human" box, it is highlighted here. -->
+            {enableCaptcha && (
+              <div
+                id="captcha-box"
+                class="transition-colors data-interactive:rounded-xl data-interactive:border data-interactive:border-amber-400/30 data-interactive:bg-amber-400/10 data-interactive:p-3"
+              >
+                <div
+                  class="cf-turnstile"
+                  data-sitekey={CLOUDFLARE_TURNSTILE_SITE_KEY}
+                  data-size="flexible"
+                  data-theme="dark"
+                  data-appearance="interaction-only"
+                  data-callback="capgoTurnstileSuccess"
+                  data-error-callback="capgoTurnstileError"
+                  data-expired-callback="capgoTurnstileExpired"
+                  data-timeout-callback="capgoTurnstileTimeout"
+                  data-before-interactive-callback="capgoTurnstileBeforeInteractive"
+                />
+                <p
+                  id="captcha-status"
+                  class="mt-2 hidden text-xs text-amber-300"
+                  aria-live="polite"
+                  data-retrying={m.register_captcha_retrying({}, { locale: Astro.locals.locale })}
+                  data-blocked={m.register_captcha_blocked({}, { locale: Astro.locals.locale })}
+                />
+                <button id="captcha-retry" type="button" class="mt-2 hidden text-xs font-semibold text-amber-300 underline hover:text-amber-200">
+                  {m.register_captcha_try_again({}, { locale: Astro.locals.locale })}
+                </button>
+              </div>
+            )}
             <button
               type="submit"
+              data-cta-exp-button="register-submit"
               class="flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-600 px-4 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-500 focus-visible:ring-2 focus-visible:ring-[#44BCFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101216] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {m.sign_up_button({}, { locale: Astro.locals.locale })}
+              <span data-cta-exp-slot="register-submit" data-cta-exp-default={m.sign_up_button({}, { locale: Astro.locals.locale })}>
+                {m.sign_up_button({}, { locale: Astro.locals.locale })}
+              </span>
             </button>
             <p data-direct-copy class="text-center text-xs leading-5 text-slate-400">
-              {m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}
+              <span data-nosnippet>{m.direct_offer_mobile_setup({}, { locale: Astro.locals.locale })}</span>
             </p>
             <div class="space-y-1 text-center text-xs leading-5 text-slate-500">
               <p class="text-sm leading-6 text-slate-400">
@@ -337,6 +355,10 @@ const content = {
   }
   .password-rule.is-met {
     color: #6ee7b7;
+  }
+  .password-rule.is-missing {
+    color: #fca5a5;
+    font-weight: 600;
   }
   .password-rule.is-met [data-rule-check] {
     display: inline;

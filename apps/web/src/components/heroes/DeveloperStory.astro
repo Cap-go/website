@@ -1,0 +1,414 @@
+---
+interface Props {
+  scene: 'cli' | 'mcp' | 'cloud-terminal' | 'skills'
+}
+const { scene } = Astro.props
+---
+
+<div class:list={['dev', scene]}>
+  {scene === 'cli' && (
+    <>
+      <div class="prompt">
+        <span>~/acme</span> <b>⑂ main</b>
+        <em>zsh</em>
+      </div>
+      <div class="output">
+        <strong>❯</strong> npx @capgo/cli@latest bundle upload &#92;
+        <br /> &nbsp; --channel production
+        <br />
+        <br />
+        <span>┌ &nbsp; Capgo CLI</span>
+        <br />
+        <span>│</span> &nbsp; com.acme.app <b>@1.4.0</b>
+        <br />
+        <span>│</span> &nbsp; <strong>━━━━━━━━━━━━━━━━━━ 100%</strong>
+        <br />
+        <span>└</span> &nbsp; <strong>✓</strong> Published to production
+        <br />
+        <br />
+        <strong>❯</strong> <i></i>
+      </div>
+    </>
+  )}
+  {scene === 'cloud-terminal' && (
+    <div class="workspace">
+      <div class="top">
+        <b>☁ &nbsp; capgo / workspace</b>
+        <strong>● &nbsp;Connected</strong>
+      </div>
+      <div class="tree">
+        <b>⌄ &nbsp; my-app</b>
+        <br /> &nbsp; › &nbsp;android
+        <br /> &nbsp; › &nbsp;ios
+        <br /> &nbsp; ⌄ &nbsp;src
+        <br />
+        <span> &nbsp; &nbsp; App.tsx</span>package.json
+      </div>
+      <div class="editor">
+        <b>App.tsx &nbsp; ×</b>
+        <br />
+        <br />
+        <span>export default function</span> <strong>App</strong>() &#123;
+        <br /> &nbsp; <span>return</span> &lt;<b>Home</b> /&gt;
+        <br />
+        &#125;
+      </div>
+      <div class="shell-output">
+        <small>TERMINAL</small>
+        <br />
+        <strong>~/my-app $</strong> npm run build
+        <br />
+        <strong>✓</strong> Built successfully
+        <br />
+        <strong>~/my-app $</strong> npx cap sync
+      </div>
+      <div class="git">
+        ⑂ &nbsp;main &nbsp; · &nbsp; GitHub <span>Linux &nbsp; / &nbsp; UTF-8</span>
+      </div>
+    </div>
+  )}
+  {scene === 'mcp' && (
+    <>
+      <div class="agents">
+        {['claude', 'openai', 'cursor'].map((a) => (
+          <div>
+            <img src={`/agents/${a}.svg`} alt="" width="32" height="32" />
+          </div>
+        ))}
+      </div>
+      <svg viewBox="0 0 400 55" class="paths" fill="none" stroke="#61eabc" stroke-width="1.5">
+        <path d="M56 0V8Q56 28 76 28H180Q200 28 200 48V55 M344 0V8Q344 28 324 28H220Q200 28 200 48 M200 0V55" />
+      </svg>
+      <div class="hub">
+        <img src="/favicon.svg" width="32" height="32" alt="" />
+        Capgo MCP
+      </div>
+      <div class="question">Which build is on production?</div>
+      <div class="reply">
+        <strong>↳</strong>
+        <div>
+          <small>Production channel</small>
+          <b>v1.4.0</b> &nbsp; <strong>● Active</strong>
+        </div>
+      </div>
+    </>
+  )}
+  {scene === 'skills' && (
+    <>
+      <div class="file first">capacitor-plugins</div>
+      <div class="file second">capacitor-testing</div>
+      <div class="file guide">
+        <div class="title">
+          capgo-live-updates <span>SKILL.md</span>
+        </div>
+        <div class="instructions">
+          <b># Set up live updates</b>
+          {['Install the updater plugin', 'Add notifyAppReady()', 'Upload a beta bundle'].map((step, i) => (
+            <div>
+              <strong>0{i + 1}</strong>
+              {step}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="install">
+        <strong>❯</strong> npx skills add Cap-go/capgo-skills
+      </div>
+    </>
+  )}
+</div>
+<style>
+  .dev {
+    position: relative;
+    font:
+      500 2.6cqw/1.6 ui-monospace,
+      monospace;
+    color: #eaf1ff;
+  }
+  .dev strong {
+    color: #71edb7;
+  }
+  .dev b {
+    color: #92cbff;
+  }
+  .cli,
+  .workspace {
+    background: #080e19;
+    border-radius: 2.6cqw;
+    box-shadow: 0 4cqw 10cqw #01051177;
+    overflow: hidden;
+    border: 1px solid #ffffff26;
+  }
+  .cli {
+    font-size: 2.85cqw;
+    background: linear-gradient(115deg, #0b191e, #04090f);
+    border-color: #6bfcb347;
+  }
+  .prompt {
+    padding: 2.8cqw 5cqw;
+    background: #ffffff06;
+    border-bottom: 1px solid #ffffff17;
+  }
+  .prompt em {
+    float: right;
+    color: #9daead;
+    font-style: normal;
+  }
+  .prompt span {
+    color: #80efbb;
+  }
+  .output {
+    padding: 5cqw;
+  }
+  .output span {
+    color: #748b9c;
+  }
+  .output i {
+    display: inline-block;
+    width: 1.55cqw;
+    height: 2.9cqw;
+    background: var(--tint);
+    vertical-align: middle;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    font-size: 2.42cqw;
+    line-height: 1.85;
+  }
+  .top,
+  .git,
+  .shell-output {
+    grid-column: 1/-1;
+  }
+  .top,
+  .git {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.7cqw 3cqw;
+    background: #1a2037;
+  }
+  .git {
+    background: #423899;
+    font-size: 2.1cqw;
+    padding-block: 0.85cqw;
+  }
+  .tree,
+  .editor {
+    padding: 3cqw;
+  }
+  .tree {
+    background: #10182b;
+    color: #b5bfd5;
+  }
+  .tree span {
+    background: #293754;
+    display: block;
+    color: white;
+  }
+  .editor span {
+    color: #d0a4ff;
+  }
+  .editor b {
+    color: #ffcd90;
+  }
+  .shell-output {
+    padding: 2.4cqw 3cqw 3.2cqw;
+    border-top: 1px solid #ffffff26;
+    background: #040913;
+  }
+  .shell-output small {
+    color: #b2bcee;
+    letter-spacing: 0.13em;
+  }
+  .mcp {
+    font: 500 3.2cqw/1.45 system-ui;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
+  .agents {
+    width: 63%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .agents div,
+  .hub,
+  .reply,
+  .question {
+    border: 1px solid #ffffff2b;
+    box-shadow: 0 2cqw 4cqw #0004;
+  }
+  .agents div {
+    background: #1b2926;
+    padding: 2.6cqw;
+    border-radius: 3cqw;
+  }
+  .agents div:first-child {
+    background: #ce6746;
+  }
+  .agents div:last-child {
+    background: #101416;
+  }
+  .agents img {
+    width: 7cqw;
+    height: 7cqw;
+  }
+  .paths {
+    width: 70%;
+    opacity: 0.8;
+  }
+  .hub,
+  .reply {
+    display: flex;
+    gap: 2cqw;
+    align-items: center;
+  }
+  .hub {
+    background: #0b3127;
+    border-color: #76ffc987;
+    border-radius: 6cqw;
+    padding: 1.5cqw 4cqw;
+    font-weight: 650;
+    box-shadow: 0 0 7cqw #34d39940;
+  }
+  .hub img {
+    width: 5cqw;
+    height: 5cqw;
+  }
+  .question,
+  .reply {
+    padding: 2.6cqw 4cqw;
+    border-radius: 4cqw;
+  }
+  .question {
+    margin: 6cqw 0 2cqw 20%;
+    background: #c9ffea;
+    color: #07352c;
+    border-bottom-right-radius: 0;
+  }
+  .reply {
+    margin-right: 25%;
+    background: #112620;
+    border-bottom-left-radius: 0;
+    width: 58%;
+  }
+  .reply small {
+    display: block;
+    color: #b0d6ca;
+  }
+  .reply b {
+    color: white;
+    font-size: 4cqw;
+  }
+  .reply > strong {
+    font-size: 5cqw;
+  }
+  .skills {
+    aspect-ratio: 1.18;
+  }
+  .file {
+    position: absolute;
+    border-radius: 3cqw;
+    width: 81%;
+    padding: 2cqw 3.6cqw;
+    box-shadow: 0 2cqw 6cqw #080b164a;
+    font-weight: 600;
+    left: 8%;
+    color: #142032;
+  }
+  .first {
+    top: 3%;
+    rotate: -6deg;
+    background: #a4aaff;
+    height: 50%;
+  }
+  .second {
+    top: 13%;
+    rotate: -2deg;
+    background: #90d7df;
+    height: 50%;
+  }
+  .guide {
+    top: 24%;
+    rotate: 3deg;
+    background: #fff3dc;
+    padding: 0;
+    overflow: hidden;
+  }
+  .title {
+    display: flex;
+    justify-content: space-between;
+    background: #ffbc74;
+    padding: 2cqw 4cqw;
+  }
+  .instructions {
+    padding: 4cqw;
+    display: grid;
+    gap: 1.8cqw;
+    font-family: system-ui;
+    font-size: 3.1cqw;
+  }
+  .instructions b {
+    color: #342719;
+    font-size: 4.1cqw;
+    margin-bottom: 1cqw;
+  }
+  .instructions strong {
+    font: 2.7cqw monospace;
+    color: #976232;
+    margin-right: 3cqw;
+  }
+  .install {
+    position: absolute;
+    bottom: 2%;
+    right: 1%;
+    border-radius: 1.8cqw;
+    padding: 2.6cqw 3.6cqw;
+    background: #080e17;
+    border: 1px solid #ffffff35;
+    font-size: 3.1cqw;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .output i {
+      animation: blink 1s steps(2) 4;
+    }
+    .reply,
+    .shell-output {
+      animation: enter 0.6s 0.35s ease backwards;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 2cqw;
+    }
+  }
+  @media (min-width: 960px) {
+    .workspace {
+      grid-template-columns: 22% 43% 35%;
+      font-size: 1.48cqw;
+      border-radius: 1.5cqw;
+    }
+    .top,
+    .git {
+      padding: 1cqw 2cqw;
+      font-size: 1.32cqw;
+    }
+    .shell-output {
+      grid-column: 3;
+      border: 0;
+      border-left: 1px solid #ffffff25;
+      padding: 2cqw;
+    }
+    .tree,
+    .editor {
+      padding: 2cqw;
+    }
+  }
+</style>

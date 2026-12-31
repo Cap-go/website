@@ -18,6 +18,7 @@ keywords: >-
 tag: 'Mobile, Tutorial, Capacitor'
 published: true
 locale: en
+cta: null
 origin: ai
 next_blog: ''
 faq:

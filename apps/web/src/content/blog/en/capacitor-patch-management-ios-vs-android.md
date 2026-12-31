@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-20T08:40:26.161Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capacitor-patch-management-ios-vs-android.webp
 head_image_alt: "\"Capacitor Patch Management: iOS vs. Android\" Capgo blog illustration"
 keywords: Capacitor, mobile updates, iOS, Android, patch management, app deployment, version control, Capgo
@@ -216,7 +216,7 @@ Here’s a quick comparison of the two platforms:
 
 ### Capgo Benefits
 
-Navigating these platform-specific challenges requires a tool that simplifies and streamlines patch management. This is where Capgo steps in as a reliable solution for [cross-platform updates](https://capgo.app/docs/live-updates/update-behavior/). With Microsoft Code Push discontinued in 2024 and Appflow set to shut down in 2026, Capgo has become an essential tool for developers. It currently supports 1.7K production apps and has facilitated over 1.6 trillion updates [\[14\]](https://capgo.app).
+Navigating these platform-specific challenges requires a tool that simplifies and streamlines patch management. This is where Capgo steps in as a reliable solution for [cross-platform updates](https://capgo.app/docs/live-updates/update-behavior/). With Microsoft CodePush retired on March 31, 2025, and [Appflow](/migrate/from-appflow/) closed to new customers (existing access ends December 31, 2027), Capgo has become an essential tool for developers. It currently supports 1.7K production apps and has facilitated over 1.6 trillion updates [\[14\]](https://capgo.app).
 
 Here’s why Capgo stands out for cross-platform developers:
 

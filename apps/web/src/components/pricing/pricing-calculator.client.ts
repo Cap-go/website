@@ -1,5 +1,5 @@
+import { deriveUsage, estimateCost, getPlanMonthlyPrice, recommendPlan, usageRowState, type CreditStep, type PricingPlan } from '@/lib/pricingCalculator'
 import { formatDisplay, onCurrencyChange, planAmount, usdToDisplay } from '@/scripts/currency'
-import { deriveUsage, estimateCost, getPlanMonthlyPrice, recommendOption, usageRowState, type CreditStep, type PricingPlan } from '@/lib/pricingCalculator'
 
 export type PricingCalculatorData = {
   plans: (PricingPlan & { stripeId?: string })[]
@@ -118,7 +118,7 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
       minutesPerBuild: checkedNumber('[data-pricing-calculator-build-profile]'),
     })
     const yearly = isYearly()
-    const recommended = recommendOption(plans, steps, usage, yearly)
+    const recommended = plans.length ? recommendPlan(plans, steps, usage, yearly) : null
 
     if (!userPickedPlan) checkPlan(recommended?.id ?? 'credits')
     const value = selectedPlanValue()
@@ -130,9 +130,12 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
       all<HTMLElement>(`[data-pricing-calculator-best-fit="${candidate.id}"]`).forEach((badge) => (badge.hidden = candidate.id !== recommended?.id))
     }
 
-    all<HTMLElement>('[data-pricing-calculator-best-fit="credits"]').forEach((badge) => (badge.hidden = !!recommended))
-    all<HTMLElement>('[data-pricing-calculator-payg-cheaper]').forEach((note) => (note.hidden = !!recommended || !!plan))
+    const signup = one<HTMLAnchorElement>('[data-pricing-calculator-signup]')
+    const isAdOffer = document.documentElement.dataset.offer === 'direct'
+    if (plan && isAdOffer) signup?.setAttribute('aria-describedby', 'calculator-trial-note')
+    else signup?.removeAttribute('aria-describedby')
     all<HTMLElement>('[data-pricing-calculator-cta-plan]').forEach((label) => (label.hidden = !plan))
+    all<HTMLElement>('[data-pricing-calculator-enterprise]').forEach((note) => (note.hidden = plan?.name !== 'Enterprise'))
     all<HTMLElement>('[data-pricing-calculator-cta-payg]').forEach((label) => (label.hidden = !!plan))
     setText('[data-pricing-calculator-total]', steps.length || !plan ? formatAmount(estimate.totalMonthly) : '—')
     const paygName = one<HTMLInputElement>('[data-pricing-calculator-plan][value="credits"]')?.dataset.planName ?? ''
@@ -172,7 +175,7 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
 
   function syncBillingFromPage() {
     const pageYearly = document.getElementById('yearly')
-    const yearly = pageYearly instanceof HTMLInputElement && pageYearly.checked
+    const yearly = pageYearly instanceof HTMLInputElement ? pageYearly.checked : true
     all<HTMLInputElement>('[data-pricing-calculator-billing]').forEach((input) => (input.checked = input.value === (yearly ? 'yearly' : 'monthly')))
   }
 

@@ -42,33 +42,38 @@ const SPONSORSHIP_FIELDS = `
   }
 `
 
-async function getJson<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })
+async function getJson<T>(url: string, init: RequestInit = {}, fetcher: typeof fetch = fetch): Promise<T> {
+  const response = await fetcher(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })
   if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}`)
   return (await response.json()) as T
 }
 
-async function fetchPlans() {
-  const plans = await getJson<unknown[]>(`${BASE_API_URL}/private/plans`)
+export async function fetchPlans(fetcher: typeof fetch = fetch) {
+  const plans = await getJson<unknown[]>(`${BASE_API_URL}/private/plans`, {}, fetcher)
   if (!Array.isArray(plans) || plans.length === 0) throw new Error('plans response is empty')
   return plans
 }
 
-async function fetchCredits() {
-  const credits = await getJson<unknown[]>(`${BASE_API_URL}/private/credits`)
+export async function fetchCredits(fetcher: typeof fetch = fetch) {
+  const credits = await getJson<unknown[]>(`${BASE_API_URL}/private/credits`, {}, fetcher)
   if (!Array.isArray(credits) || credits.length === 0) throw new Error('credits response is empty')
   // Bandwidth is unlimited on every plan: it is never billed, so its legacy credit tiers are not public pricing.
-  return credits.filter((credit) => (credit as { type?: string }).type !== 'bandwidth')
+  const filtered = credits.filter((credit) => (credit as { type?: string }).type !== 'bandwidth')
+  if (filtered.length === 0) throw new Error('credits response is empty after filtering bandwidth')
+  return filtered
 }
 
-async function fetchStoreTop() {
+export async function fetchStoreTop(fetcher: typeof fetch = fetch) {
   const entries = await Promise.all(
     Object.entries(STORE_TOP_MODES).map(async ([key, mode]) => {
       const url = `${BASE_API_URL}/private/store_top${mode ? `?mode=${mode}` : ''}`
       // usage comes back as a number or a numeric string depending on the mode.
-      const data = await getJson<{ apps?: unknown[]; usage?: number | string }>(url)
-      const usage = Number(data.usage)
-      if (!Array.isArray(data.apps) || !Number.isFinite(usage)) throw new Error(`${url} returned an unexpected shape`)
+      const data = await getJson<{ apps?: unknown[]; usage?: number | string | null }>(url, {}, fetcher)
+      const rawUsage = data.usage
+      const usage = typeof rawUsage === 'number' ? rawUsage : typeof rawUsage === 'string' && rawUsage.trim() !== '' ? Number(rawUsage) : Number.NaN
+      if (!Array.isArray(data.apps) || data.apps.length === 0 || !Number.isFinite(usage) || usage <= 0) {
+        throw new Error(`${url} returned an unexpected shape`)
+      }
       // Keep only the fields the top_*_app pages render; the store summaries would bloat the nightly diff.
       const apps = data.apps.map(({ url, title, icon, installs, category }: any) => ({ url, title, icon, installs, category }))
       return [key, { apps, usage }] as const
@@ -116,19 +121,21 @@ const SOURCES: Record<string, () => Promise<unknown>> = {
   'github-releases.json': fetchGithubReleases,
 }
 
-const results = await Promise.allSettled(
-  Object.entries(SOURCES).map(async ([file, fetchSource]) => {
-    const data = await fetchSource()
-    await Bun.write(`${DATA_DIR}${file}`, `${JSON.stringify(data, null, 2)}\n`)
-    console.log(`Updated ${file}`)
-  }),
-)
+if (import.meta.main) {
+  const results = await Promise.allSettled(
+    Object.entries(SOURCES).map(async ([file, fetchSource]) => {
+      const data = await fetchSource()
+      await Bun.write(`${DATA_DIR}${file}`, `${JSON.stringify(data, null, 2)}\n`)
+      console.log(`Updated ${file}`)
+    }),
+  )
 
-let failed = false
-results.forEach((result, index) => {
-  if (result.status === 'fulfilled') return
-  const file = Object.keys(SOURCES)[index]
-  console.error(`Kept previous snapshot for ${file}: ${result.reason}`)
-  if (!OPTIONAL_SOURCES.has(file)) failed = true
-})
-if (failed) process.exit(1)
+  let failed = false
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') return
+    const file = Object.keys(SOURCES)[index]
+    console.error(`Kept previous snapshot for ${file}: ${result.reason}`)
+    if (!OPTIONAL_SOURCES.has(file)) failed = true
+  })
+  if (failed) process.exit(1)
+}

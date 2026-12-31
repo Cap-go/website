@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/lu-product.css'
 import ReleaseExplainers from '@/components/explainers/ReleaseExplainers.astro'
 import PricingTeaser from '@/components/PricingTeaser.astro'
@@ -191,7 +192,7 @@ const comparisonRows = [
     label: copy('live_update_v2_comp_try_l'),
     hook: copy('live_update_v2_comp_try_capgo_hook'),
     capgo: copy('live_update_v2_comp_try_capgo'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('live_update_v2_comp_try_l_direct'),
     capgoDirect: copy('direct_offer_guarantee_note'),
     diy: copy('live_update_v2_comp_try_diy'),
@@ -267,22 +268,17 @@ const featureTiles = [
     <!-- HERO -->
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {m.live_update_hero_badge({}, { locale })}
-        </div>
-        <h1 class="hero-banner" aria-label={m.live_update_hero_headline({}, { locale })}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{m.live_update_hero_headline({}, { locale })}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">{m.live_update_hero_tagline({}, { locale })}</span>
-        </h1>
-        <p class="lead hero-lead">{m.live_update_hero_subtitle({}, { locale })}</p>
-        <div class="hero-ctas">
-          <SignupCta id="live-update-hero-signup-cta" />
-          <HeroProof class="mt-6" />
-        </div>
+        <ProductHero
+          scene="live-update"
+          label={m.live_update_hero_badge({}, { locale })}
+          headline={m.live_update_hero_headline({}, { locale })}
+          lead={m.live_update_hero_subtitle({}, { locale })}
+        >
+          <div class="hero-ctas">
+            <SignupCta align="start" id="live-update-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+          </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
@@ -412,7 +408,14 @@ const featureTiles = [
         <div class="section-head section-head--wide">
           <div class="eyebrow eyebrow--blue">Release control</div>
           <h2 class="h2-section">Control Capacitor OTA updates: channels, staged rollouts, and rollback</h2>
-          <p class="lead">Channels, staged (progressive) rollouts to a percentage of devices, native dependency checks, and per-device history, all in the console. Real screens from the Capgo demo app. New to rollouts? Read the <a href="/blog/capacitor-staged-rollouts/" style="text-decoration: underline; text-underline-offset: 3px;">Capacitor staged rollouts guide</a>.</p>
+          <p class="lead">
+            Channels, staged (progressive) rollouts to a percentage of devices, native dependency checks, and per-device history, all in the console. Real screens from the Capgo
+            demo app. New to rollouts? Read the{' '}
+            <a href="/blog/capacitor-staged-rollouts/" style="text-decoration: underline; text-underline-offset: 3px;">
+              Capacitor staged rollouts guide
+            </a>
+            .
+          </p>
         </div>
         <div style="margin-top: 44px;">
           <ProductScreenTour screens={controlScreens} label="Capgo release control views" />

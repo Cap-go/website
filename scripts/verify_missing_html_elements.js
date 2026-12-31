@@ -1,9 +1,12 @@
 import { load } from 'cheerio'
-import { collectSitemapUrls, resolveAllowedSitemapUrl, resolveCliSitemapTarget } from './lib/sitemapUrls.js'
+import { SITEMAP_FETCH_TIMEOUT_MS, collectSitemapUrls, resolveAllowedSitemapUrl, resolveCliSitemapTarget } from './lib/sitemapUrls.js'
 
-async function verifyHtmlElements(sitemapUrl) {
+export async function verifyHtmlElements(sitemapUrl, fetcher = fetch) {
   try {
-    const urls = [...new Set(await collectSitemapUrls(sitemapUrl))]
+    const urls = [...new Set(await collectSitemapUrls(sitemapUrl, new Set(), fetcher))]
+    if (urls.length === 0) {
+      throw new Error(`No URLs found in sitemap ${sitemapUrl}`)
+    }
     console.log(`Total URLs found: ${urls.length}`)
     const batchSize = 100
     const missingHreflangs = []
@@ -13,7 +16,7 @@ async function verifyHtmlElements(sitemapUrl) {
       const batchPromises = batch.map(async (url) => {
         try {
           const safeUrl = resolveAllowedSitemapUrl(url)
-          const res = await fetch(safeUrl)
+          const res = await fetcher(safeUrl, { signal: AbortSignal.timeout(SITEMAP_FETCH_TIMEOUT_MS) })
           if (!res.ok) {
             console.log(`Error found: ${safeUrl} with status ${res.status}`)
             canonicalIssues.push({ url: safeUrl, reason: `HTTP ${res.status}` })
@@ -44,10 +47,14 @@ async function verifyHtmlElements(sitemapUrl) {
     if (canonicalIssues.length > 0 || missingHreflangs.length > 0) {
       process.exitCode = 1
     }
+    return { canonicalIssues, missingHreflangs }
   } catch (error) {
     console.error('Error processing sitemap:', error)
     process.exitCode = 1
+    return { canonicalIssues: [], missingHreflangs: [], error }
   }
 }
 
-await verifyHtmlElements(resolveCliSitemapTarget(process.argv[2]))
+if (import.meta.main) {
+  await verifyHtmlElements(resolveCliSitemapTarget(process.argv[2]))
+}

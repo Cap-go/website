@@ -280,338 +280,377 @@ const content = {
 
 <Layout content={content}>
   <div class="hero-wash">
-  <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute top-16 left-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
-      <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
-    </div>
+    <section class="relative overflow-hidden border-b border-white/10 bg-linear-to-b from-slate-950 via-slate-900 to-slate-950 py-16 sm:py-20">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute top-16 left-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="absolute top-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      </div>
 
-    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p class="text-sm font-semibold tracking-[0.3em] text-emerald-300 uppercase">Android signing</p>
-          <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Android Keystore Generator</h1>
-          <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-            Generate an Android keystore online in seconds, without Android Studio or keytool. Get a PKCS#12 release keystore, the PEM certificate, and the SHA-1 and SHA-256
-            fingerprints, ready for Gradle, Capacitor, fastlane, CI, and Google Play.
-          </p>
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p class="text-sm font-semibold tracking-[0.3em] text-emerald-300 uppercase">Android signing</p>
+            <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Android Keystore Generator</h1>
+            <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+              Generate an Android keystore online in seconds, without Android Studio or keytool. Get a PKCS#12 release keystore, the PEM certificate, and the SHA-1 and SHA-256
+              fingerprints, ready for Gradle, Capacitor, fastlane, CI, and Google Play.
+            </p>
 
-          <div class="mt-8 grid gap-4 sm:grid-cols-3">
-            <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
-              <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Container</p>
-              <p class="mt-2 text-sm font-semibold text-white">PKCS#12</p>
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Container</p>
+                <p class="mt-2 text-sm font-semibold text-white">PKCS#12</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Key</p>
+                <p class="mt-2 text-sm font-semibold text-white">RSA 2048, SHA-256</p>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Fingerprints</p>
+                <p class="mt-2 text-sm font-semibold text-white">SHA-1 and SHA-256</p>
+              </div>
             </div>
-            <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
-              <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Key</p>
-              <p class="mt-2 text-sm font-semibold text-white">RSA 2048, SHA-256</p>
-            </div>
-            <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
-              <p class="text-xs tracking-[0.25em] text-emerald-300 uppercase">Fingerprints</p>
-              <p class="mt-2 text-sm font-semibold text-white">SHA-1 and SHA-256</p>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+              <a
+                href="#generator"
+                class="inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              >
+                Generate keystore now
+              </a>
+              <a
+                href="#troubleshooting"
+                class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-emerald-300/60 hover:bg-white/5"
+              >
+                Fix keystore errors
+              </a>
             </div>
           </div>
 
-          <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-            <a
-              href="#generator"
-              class="inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
-            >
-              Generate keystore now
-            </a>
-            <a
-              href="#troubleshooting"
-              class="inline-flex items-center justify-center rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-emerald-300/60 hover:bg-white/5"
-            >
-              Fix keystore errors
-            </a>
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Release checklist</p>
+            <ol class="mt-6 space-y-5 text-sm leading-7 text-slate-300">
+              <li>
+                <strong class="text-white">1.</strong> Choose the alias and password that will stay with this app over time.
+              </li>
+              <li>
+                <strong class="text-white">2.</strong> Download the keystore and save the metadata in your secret manager.
+              </li>
+              <li>
+                <strong class="text-white">3.</strong> Configure the same alias and password in Gradle or your CI environment.
+              </li>
+              <li>
+                <strong class="text-white">4.</strong> Keep the upload key stable so future Play releases do not break.
+              </li>
+            </ol>
           </div>
         </div>
-
-        <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Release checklist</p>
-          <ol class="mt-6 space-y-5 text-sm leading-7 text-slate-300">
-            <li><strong class="text-white">1.</strong> Choose the alias and password that will stay with this app over time.</li>
-            <li><strong class="text-white">2.</strong> Download the keystore and save the metadata in your secret manager.</li>
-            <li><strong class="text-white">3.</strong> Configure the same alias and password in Gradle or your CI environment.</li>
-            <li><strong class="text-white">4.</strong> Keep the upload key stable so future Play releases do not break.</li>
-          </ol>
-        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="generator" class="py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Input</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">Keystore details</h2>
-          <p class="mt-4 text-sm leading-7 text-slate-300">Fill in the subject information that should be embedded in the signing certificate and pick a stable alias.</p>
+    <section id="generator" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div class="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Input</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Keystore details</h2>
+            <p class="mt-4 text-sm leading-7 text-slate-300">Fill in the subject information that should be embedded in the signing certificate and pick a stable alias.</p>
 
-          <form id="android-keystore-form" method="post" class="mt-8 space-y-5">
-            <div class="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-common-name">Full name</label>
-                <input
-                  id="android-common-name"
-                  name="commonName"
-                  required
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="Jane Doe"
-                />
+            <form id="android-keystore-form" method="post" class="mt-8 space-y-5">
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-common-name">
+                    Full name
+                  </label>
+                  <input
+                    id="android-common-name"
+                    name="commonName"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="Jane Doe"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-email">
+                    Email
+                  </label>
+                  <input
+                    id="android-email"
+                    name="emailAddress"
+                    type="email"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="jane@company.com"
+                  />
+                </div>
               </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-email">Email</label>
-                <input
-                  id="android-email"
-                  name="emailAddress"
-                  type="email"
-                  required
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="jane@company.com"
-                />
-              </div>
-            </div>
 
-            <div class="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-organization">Organization</label>
-                <input
-                  id="android-organization"
-                  name="organization"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="Acme Mobile"
-                />
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-organization">
+                    Organization
+                  </label>
+                  <input
+                    id="android-organization"
+                    name="organization"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="Acme Mobile"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-organizational-unit">
+                    Organizational unit
+                  </label>
+                  <input
+                    id="android-organizational-unit"
+                    name="organizationalUnit"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="Android Team"
+                  />
+                </div>
               </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-organizational-unit">Organizational unit</label>
-                <input
-                  id="android-organizational-unit"
-                  name="organizationalUnit"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="Android Team"
-                />
-              </div>
-            </div>
 
-            <div class="grid gap-5 sm:grid-cols-3">
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-city">City</label>
-                <input
-                  id="android-city"
-                  name="localityName"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="Berlin"
-                />
+              <div class="grid gap-5 sm:grid-cols-3">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-city">
+                    City
+                  </label>
+                  <input
+                    id="android-city"
+                    name="localityName"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="Berlin"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-state">
+                    State or province
+                  </label>
+                  <input
+                    id="android-state"
+                    name="stateOrProvinceName"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="Berlin"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-country">
+                    Country code
+                  </label>
+                  <input
+                    id="android-country"
+                    name="countryName"
+                    required
+                    maxlength="2"
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white uppercase transition outline-none focus:border-emerald-300/60"
+                    placeholder="DE"
+                  />
+                </div>
               </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-state">State or province</label>
-                <input
-                  id="android-state"
-                  name="stateOrProvinceName"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="Berlin"
-                />
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-country">Country code</label>
-                <input
-                  id="android-country"
-                  name="countryName"
-                  required
-                  maxlength="2"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white uppercase transition outline-none focus:border-emerald-300/60"
-                  placeholder="DE"
-                />
-              </div>
-            </div>
 
-            <div class="grid gap-5 sm:grid-cols-3">
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-alias">Alias</label>
-                <input
-                  id="android-alias"
-                  name="alias"
-                  required
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="release"
-                />
+              <div class="grid gap-5 sm:grid-cols-3">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-alias">
+                    Alias
+                  </label>
+                  <input
+                    id="android-alias"
+                    name="alias"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="release"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-validity">
+                    Validity in years
+                  </label>
+                  <input
+                    id="android-validity"
+                    name="validityYears"
+                    type="number"
+                    min="1"
+                    max="35"
+                    value="25"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-slate-200" for="android-password">
+                    Keystore password
+                  </label>
+                  <input
+                    id="android-password"
+                    name="password"
+                    type="password"
+                    required
+                    class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
+                    placeholder="At least 8 characters"
+                  />
+                </div>
               </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-validity">Validity in years</label>
-                <input
-                  id="android-validity"
-                  name="validityYears"
-                  type="number"
-                  min="1"
-                  max="35"
-                  value="25"
-                  required
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                />
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-slate-200" for="android-password">Keystore password</label>
-                <input
-                  id="android-password"
-                  name="password"
-                  type="password"
-                  required
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white transition outline-none focus:border-emerald-300/60"
-                  placeholder="At least 8 characters"
-                />
-              </div>
-            </div>
 
-            <button
-              type="submit"
-              class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-70"
-            >
-              Generate keystore
-            </button>
-          </form>
-        </div>
-
-        <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
-          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Output</p>
-          <h2 class="mt-3 text-3xl font-bold text-white">Generated Android signing bundle</h2>
-          <p class="mt-4 text-sm leading-7 text-slate-300">
-            After generation you will get a downloadable keystore plus the certificate export and fingerprints needed for store setup or OAuth integrations.
-          </p>
-
-          <div id="android-keystore-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
-          <div id="android-keystore-empty" class="mt-8 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center text-sm text-slate-400">
-            Generate the signing bundle to display the alias, fingerprints, and file downloads here.
+              <button
+                type="submit"
+                class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-70"
+              >
+                Generate keystore
+              </button>
+            </form>
           </div>
 
-          <div id="android-keystore-result" class="mt-8 hidden">
-            <div id="android-keystore-summary" class="rounded-3xl border border-white/10 bg-white/5 p-6"></div>
-            <div id="android-keystore-downloads" class="mt-6 grid gap-4 sm:grid-cols-2"></div>
-            <div class="mt-6 rounded-3xl border border-emerald-400/20 bg-emerald-400/5 p-6 text-sm leading-7 text-slate-300">
-              Save the keystore file, alias, and password together. If your Gradle configuration asks for a separate key password, reuse the same password value you entered here.
+          <div class="rounded-3xl border border-white/10 bg-slate-950/80 p-8">
+            <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Output</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Generated Android signing bundle</h2>
+            <p class="mt-4 text-sm leading-7 text-slate-300">
+              After generation you will get a downloadable keystore plus the certificate export and fingerprints needed for store setup or OAuth integrations.
+            </p>
+
+            <div id="android-keystore-error" class="mt-6 hidden rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert"></div>
+            <div id="android-keystore-empty" class="mt-8 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center text-sm text-slate-400">
+              Generate the signing bundle to display the alias, fingerprints, and file downloads here.
             </div>
+
+            <div id="android-keystore-result" class="mt-8 hidden">
+              <div id="android-keystore-summary" class="rounded-3xl border border-white/10 bg-white/5 p-6"></div>
+              <div id="android-keystore-downloads" class="mt-6 grid gap-4 sm:grid-cols-2"></div>
+              <div class="mt-6 rounded-3xl border border-emerald-400/20 bg-emerald-400/5 p-6 text-sm leading-7 text-slate-300">
+                Save the keystore file, alias, and password together. If your Gradle configuration asks for a separate key password, reuse the same password value you entered here.
+              </div>
+            </div>
+            <p id="android-keystore-download-status" class="sr-only" aria-live="polite"></p>
           </div>
-          <p id="android-keystore-download-status" class="sr-only" aria-live="polite"></p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-      <article class="rounded-3xl border border-white/10 bg-white/5 p-8">
-        <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Basics</p>
-        <h2 class="mt-3 text-3xl font-bold text-white">What is an Android keystore?</h2>
-        <div class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
-          <p>
-            An Android keystore is a password-protected file that contains the private key and certificate used to sign your app. Every APK and Android App Bundle must be
-            signed before it can be installed or published, and Android only accepts an update when it is signed with the same key as the version already installed.
+    <section class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <article class="rounded-3xl border border-white/10 bg-white/5 p-8">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Basics</p>
+          <h2 class="mt-3 text-3xl font-bold text-white">What is an Android keystore?</h2>
+          <div class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+            <p>
+              An Android keystore is a password-protected file that contains the private key and certificate used to sign your app. Every APK and Android App Bundle must be signed
+              before it can be installed or published, and Android only accepts an update when it is signed with the same key as the version already installed.
+            </p>
+            <p>
+              That makes the keystore one of the most important files in your project. With Play App Signing it acts as your <strong class="text-white">upload key</strong>, which
+              Google checks before re-signing your app. Without Play App Signing it is the <strong class="text-white">app signing key</strong> itself, and losing it means you can
+              no longer update the app.
+            </p>
+            <p>
+              This generator creates a PKCS#12 (.p12) keystore with an RSA 2048-bit key and a SHA-256 certificate, the same output as <code class="text-emerald-200">keytool</code>
+              and the Android Studio signing wizard, with a 25-year default validity that meets Google Play requirements.
+            </p>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-emerald-400/20 bg-emerald-400/5 p-8">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Security and privacy</p>
+          <h2 class="mt-3 text-3xl font-bold text-white">How your keystore is generated</h2>
+          <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
+            <li>The keystore is created on demand by a stateless Capgo endpoint over HTTPS and returned directly to your browser as a download.</li>
+            <li>
+              Responses are sent with <code class="text-emerald-200">Cache-Control: no-store</code>. The private key, password, and files are never saved to a database or kept
+              after the response.
+            </li>
+            <li>The keystore is protected with your password using AES-256 encryption inside the PKCS#12 container.</li>
+            <li>No account or sign-up is required, and requests are rate limited to prevent abuse.</li>
+          </ul>
+          <p class="mt-6 text-sm leading-7 text-slate-300">
+            Need a key that never leaves your machine? Run the equivalent <code class="text-emerald-200">keytool</code> command locally. It produces the same kind of keystore.
           </p>
-          <p>
-            That makes the keystore one of the most important files in your project. With Play App Signing it acts as your <strong class="text-white">upload key</strong>, which
-            Google checks before re-signing your app. Without Play App Signing it is the <strong class="text-white">app signing key</strong> itself, and losing it means you can
-            no longer update the app.
-          </p>
-          <p>
-            This generator creates a PKCS#12 (.p12) keystore with an RSA 2048-bit key and a SHA-256 certificate, the same output as <code class="text-emerald-200">keytool</code>
-            and the Android Studio signing wizard, with a 25-year default validity that meets Google Play requirements.
+          <ToolCodeBlock label="Equivalent keytool command" code={keytoolCommand} />
+        </article>
+      </div>
+    </section>
+
+    <ToolHowTo
+      accent="emerald"
+      title="How to generate an Android keystore online"
+      intro="From an empty form to a signed release on Google Play in six steps. The first three take less than a minute."
+      steps={howToSteps}
+    />
+
+    <section id="use-keystore" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Use the output</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Sign your Android app with the generated keystore</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            Replace the alias and password with the values you entered above. Because the keystore is PKCS#12, the key password is the same as the store password.
           </p>
         </div>
-      </article>
 
-      <article class="rounded-3xl border border-emerald-400/20 bg-emerald-400/5 p-8">
-        <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Security and privacy</p>
-        <h2 class="mt-3 text-3xl font-bold text-white">How your keystore is generated</h2>
-        <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-300">
-          <li>The keystore is created on demand by a stateless Capgo endpoint over HTTPS and returned directly to your browser as a download.</li>
-          <li>Responses are sent with <code class="text-emerald-200">Cache-Control: no-store</code>. The private key, password, and files are never saved to a database or kept after the response.</li>
-          <li>The keystore is protected with your password using AES-256 encryption inside the PKCS#12 container.</li>
-          <li>No account or sign-up is required, and requests are rate limited to prevent abuse.</li>
-        </ul>
-        <p class="mt-6 text-sm leading-7 text-slate-300">
-          Need a key that never leaves your machine? Run the equivalent <code class="text-emerald-200">keytool</code> command locally. It produces the same kind of keystore.
-        </p>
-        <ToolCodeBlock label="Equivalent keytool command" code={keytoolCommand} />
-      </article>
-    </div>
-  </section>
-
-  <ToolHowTo
-    accent="emerald"
-    title="How to generate an Android keystore online"
-    intro="From an empty form to a signed release on Google Play in six steps. The first three take less than a minute."
-    steps={howToSteps}
-  />
-
-  <section id="use-keystore" class="border-y border-white/10 bg-slate-950 py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl">
-        <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Use the output</p>
-        <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Sign your Android app with the generated keystore</h2>
-        <p class="mt-4 text-base leading-7 text-slate-300">
-          Replace the alias and password with the values you entered above. Because the keystore is PKCS#12, the key password is the same as the store password.
-        </p>
+        <div class="mt-10 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Gradle signing config</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Works for Capacitor, Ionic, React Native, Flutter, and native projects. Keep passwords in gradle.properties or environment variables.
+            </p>
+            <ToolCodeBlock label="android/app/build.gradle" code={gradleSnippet} />
+          </article>
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Capacitor CLI</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Build a signed Android App Bundle for a Capacitor app in one command.</p>
+            <ToolCodeBlock label="Capacitor signed build" code={capacitorSnippet} />
+            <h3 class="mt-8 text-xl font-bold text-white">Capgo Cloud Build</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">
+              Save the keystore once, then{' '}
+              <a class="text-emerald-200 underline decoration-emerald-300/40 underline-offset-4" href={getRelativeLocaleUrl(Astro.locals.locale, 'native-build')}>
+                build and sign iOS and Android apps in the cloud with Capgo
+              </a>
+              .
+            </p>
+            <ToolCodeBlock label="Capgo CLI" code={capgoSnippet} />
+          </article>
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">fastlane</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Inject signing properties into the Gradle action from CI secrets.</p>
+            <ToolCodeBlock label="Fastfile" code={fastlaneSnippet} />
+          </article>
+          <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h3 class="text-xl font-bold text-white">Verify, convert, and store in CI</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-300">Check the alias and fingerprints, convert to JKS for legacy tools, or encode the file for a CI secret.</p>
+            <ToolCodeBlock label="keytool and base64" code={verifySnippet} />
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="mt-10 grid gap-6 lg:grid-cols-2">
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 class="text-xl font-bold text-white">Gradle signing config</h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300">Works for Capacitor, Ionic, React Native, Flutter, and native projects. Keep passwords in gradle.properties or environment variables.</p>
-          <ToolCodeBlock label="android/app/build.gradle" code={gradleSnippet} />
-        </article>
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 class="text-xl font-bold text-white">Capacitor CLI</h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300">Build a signed Android App Bundle for a Capacitor app in one command.</p>
-          <ToolCodeBlock label="Capacitor signed build" code={capacitorSnippet} />
-          <h3 class="mt-8 text-xl font-bold text-white">Capgo Cloud Build</h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300">
-            Save the keystore once, then <a class="text-emerald-200 underline decoration-emerald-300/40 underline-offset-4" href={getRelativeLocaleUrl(Astro.locals.locale, 'native-build')}>build and sign iOS and Android apps in the cloud with Capgo</a>.
-          </p>
-          <ToolCodeBlock label="Capgo CLI" code={capgoSnippet} />
-        </article>
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 class="text-xl font-bold text-white">fastlane</h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300">Inject signing properties into the Gradle action from CI secrets.</p>
-          <ToolCodeBlock label="Fastfile" code={fastlaneSnippet} />
-        </article>
-        <article class="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 class="text-xl font-bold text-white">Verify, convert, and store in CI</h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300">Check the alias and fingerprints, convert to JKS for legacy tools, or encode the file for a CI secret.</p>
-          <ToolCodeBlock label="keytool and base64" code={verifySnippet} />
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="troubleshooting" class="py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl">
-        <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Troubleshooting</p>
-        <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Common Android keystore errors and fixes</h2>
-      </div>
-      <dl class="mt-10 grid gap-5 md:grid-cols-2">
-        {
-          troubleshooting.map((item) => (
+    <section id="troubleshooting" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold tracking-[0.25em] text-emerald-300 uppercase">Troubleshooting</p>
+          <h2 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Common Android keystore errors and fixes</h2>
+        </div>
+        <dl class="mt-10 grid gap-5 md:grid-cols-2">
+          {troubleshooting.map((item) => (
             <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
               <dt class="font-mono text-sm font-semibold text-rose-200">{item.error}</dt>
               <dd class="mt-3 text-sm leading-7 text-slate-300">{item.fix}</dd>
             </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+          ))}
+        </dl>
+      </div>
+    </section>
 
-  <ToolFaq items={faqItems} title="Android keystore generator FAQ" intro="Answers about keystore formats, passwords, validity, Google Play upload keys, and what to do if a key is lost." />
+    <ToolFaq
+      items={faqItems}
+      title="Android keystore generator FAQ"
+      intro="Answers about keystore formats, passwords, validity, Google Play upload keys, and what to do if a key is lost."
+    />
 
-  <ToolNativeBuildCta
-    accent="emerald"
-    description="Upload the keystore you generate with this tool, trigger release builds from CI, and ship signed Android App Bundles to Google Play without maintaining your own build farm."
-  />
+    <ToolNativeBuildCta
+      accent="emerald"
+      description="Upload the keystore you generate with this tool, trigger release builds from CI, and ship signed Android App Bundles to Google Play without maintaining your own build farm."
+    />
 
-  <ToolRelatedLinks title="Android signing and release guides" links={relatedLinks} />
+    <ToolRelatedLinks title="Android signing and release guides" links={relatedLinks} />
 
-  <ToolCatalog current="android-keystore-generator" />
+    <ToolCatalog current="android-keystore-generator" maxItems={6} />
   </div>
 </Layout>
 

@@ -1,0 +1,95 @@
+---
+title: "Getting Started — Capacitor Native Settings Setup"
+description: "Install @capgo/capacitor-native-settings and open Android and iOS app settings, notification settings, Wi-Fi, Bluetooth, and location screens."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-settings` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-native-settings
+bunx cap sync
+```
+
+## Import
+
+```typescript
+import { AndroidSettings, IOSSettings, NativeSettings } from '@capgo/capacitor-native-settings';
+```
+
+## Open Settings Cross-Platform
+
+Pass both `optionAndroid` and `optionIOS` to `NativeSettings.open()`:
+
+```typescript
+import { AndroidSettings, IOSSettings, NativeSettings } from '@capgo/capacitor-native-settings';
+
+// Open notification settings on Android and iOS 16+
+const { status } = await NativeSettings.open({
+  optionAndroid: AndroidSettings.AppNotification,
+  optionIOS: IOSSettings.AppNotification,
+});
+
+console.log('Opened settings:', status);
+```
+
+## Platform-Specific Calls
+
+```typescript
+import { AndroidSettings, IOSSettings, NativeSettings } from '@capgo/capacitor-native-settings';
+
+// Android only: open Wi-Fi settings
+await NativeSettings.openAndroid({
+  option: AndroidSettings.Wifi,
+});
+
+// iOS only: open this app's Settings page
+await NativeSettings.openIOS({
+  option: IOSSettings.App,
+});
+```
+
+## Platform Notes
+
+### iOS (App Store Review Safety)
+
+Apple App Review only guarantees two public settings URL constants:
+
+- `IOSSettings.App` -> `UIApplication.openSettingsURLString` (your app's page in the iOS Settings app).
+- `IOSSettings.AppNotification` -> `UIApplication.openNotificationSettingsURLString` (your app's notification settings on iOS 16+, falling back to `openSettingsURLString` if unavailable).
+
+Private `App-Prefs:` URL schemes are undocumented and routinely cause App Store rejections. All other `IOSSettings` enum values (such as `IOSSettings.WiFi`, `IOSSettings.Bluetooth`, `IOSSettings.LocationServices`) remain supported in TypeScript for drop-in migration compatibility and automatically fall back to `UIApplication.openSettingsURLString`.
+
+### Android
+
+All 47 `AndroidSettings` enum values map to their corresponding `android.provider.Settings.ACTION_*` intents, including:
+
+- `AndroidSettings.ApplicationDetails` — opens your app's details screen with `package:<packageName>`.
+- `AndroidSettings.AppNotification` — opens your app's notification settings (falling back to `ApplicationDetails` if unavailable).
+- `AndroidSettings.BatteryOptimization` — launches `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` when your manifest declares `android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, otherwise opens `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`.
+- `AndroidSettings.Wifi`, `AndroidSettings.Bluetooth`, `AndroidSettings.Location`, `AndroidSettings.BiometricEnroll`, `AndroidSettings.NfcSettings`, `AndroidSettings.Accessibility`, `AndroidSettings.Display`, `AndroidSettings.Security`, and more.
+
+If a specific OEM or Android version cannot resolve an activity, the plugin falls back gracefully and returns `{ status: false }` if no activity can handle the intent.
+
+### Web
+
+On Web, `open()`, `openAndroid()`, and `openIOS()` resolve cleanly to `{ status: false }`.
+
+## Migration
+
+Upgrading from `capacitor-native-settings`? See the [Migration & Comparison Guide](/migrate/capacitor-native-settings/).

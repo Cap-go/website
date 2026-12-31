@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-16T02:50:46.694Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capacitor-plugin-options-for-ota-updates.webp
 head_image_alt: "Capacitor Plugin Options for OTA Updates Capgo blog illustration"
 keywords: OTA updates, Capacitor, mobile apps, app deployment, Capgo, Appflow, CodePush
@@ -29,7 +29,7 @@ next_blog: ''
 ### Top Plugins for OTA Updates:
 
 1.  **[Capgo](https://capgo.app/)**: Fast updates (5MB in 114ms), end-to-end encryption, real-time analytics, and flexible pricing (starting at $12/month).
-2.  **[Appflow](https://ionic.io/appflow/)**: Enterprise-grade features at $6,000/year but shutting down in 2026.
+2.  **[Appflow](https://ionic.io/appflow/)**: Enterprise-grade features, but closed to new customers since February 2025; existing access ends December 31, 2027.
 3.  **[Microsoft CodePush](https://microsoft.github.io/code-push/)**: Discontinued in 2024.
 
 ### Quick Comparison:
@@ -37,7 +37,7 @@ next_blog: ''
 | Plugin | Status | Key Features | Starting Price |
 | --- | --- | --- | --- |
 | **Capgo** | Active | Fast updates, encryption | $12/month |
-| **Appflow** | Sunsetting (2026) | Enterprise features | $6,000/year |
+| **Appflow** | Winding down (access ends Dec 31, 2027) | Enterprise features | Not public |
 | **CodePush** | Discontinued (2024) | Previously free | N/A |
 
 For most developers, **Capgo** offers the best mix of affordability, speed, and security. Whether you're a solo developer or part of an enterprise team, there's an OTA solution tailored to your needs.
@@ -64,7 +64,7 @@ Here’s what Capgo offers:
 
 ![Appflow CI/CD Platform Interface](https://assets.seobotai.com/capgo.app/67ff0458b0912f75a97f0549/d621f8c4ec61e7471b0153517889f4cc.jpg)
 
-Appflow is set to shut down in 2026, with pricing starting at $6,000 annually [\[1\]](https://capgo.app/).
+[Appflow](/migrate/from-appflow/) has been closed to new customers since February 2025, and existing users keep access through December 31, 2027 ([Ionic announcement](https://ionic.io/blog/important-announcement-the-future-of-ionics-commercial-products)). Ionic does not publish its prices [\[1\]](https://capgo.app/).
 
 > "Jumped over to @Capgo after @AppFlow hit us with a $5000 bill for the year to continue. Loving Capgo so far. Thanks for @Capgo, it's a great product." - jermaine [\[1\]](https://capgo.app/)
 
@@ -79,7 +79,7 @@ Microsoft CodePush, once a popular choice, was discontinued in 2024. Developers 
 | Plugin | Status | Pricing | Key Feature |
 | --- | --- | --- | --- |
 | **Capgo** | Active | From $12/month | End-to-end encryption |
-| **Appflow** | Closing 2026 | $6,000/year | Enterprise support |
+| **Appflow** | Access ends Dec 31, 2027 | Not public | Enterprise support |
 | **CodePush** | Discontinued | Free (was) | N/A |
 
 ## Plugin Features Comparison
@@ -99,7 +99,7 @@ This table outlines key differences between active and discontinued plugins:
 | Update Success Rate | 82% | Not reported | N/A |
 | Monthly Active Users | Up to 1M | Enterprise | N/A |
 | Storage Capacity | Up to 20GB | Enterprise | N/A |
-| Starting Price | $12/month | $6,000/year | Discontinued |
+| Starting Price | $12/month | Not public | Discontinued |
 | App Store Compliance | ✓   | ✓   | N/A |
 
 ### Plugin Pros and Cons
@@ -121,8 +121,8 @@ Each plugin has its strengths and weaknesses based on performance metrics:
         -   Designed with enterprise-grade infrastructure.
         -   Integrates seamlessly with CI/CD pipelines and offers detailed documentation.
     -   **Limitations**:
-        -   High entry cost at $6,000/year.
-        -   Scheduled for discontinuation in 2026, with no further updates planned.
+        -   High entry cost.
+        -   Closed to new customers since February 2025; existing access ends December 31, 2027.
 
 Capgo stands out with its fast update speed, encryption, and flexible deployment options, making it a strong contender for developers.
 
@@ -167,7 +167,7 @@ Here’s a breakdown of the current choices:
 | Plugin | Status | Key Strengths | Best For |
 | --- | --- | --- | --- |
 | Capgo | Active | End-to-end encryption, fast updates | Teams focused on [secure updates](https://capgo.app/docs/live-updates/update-behavior/) |
-| Appflow | Sunsetting (2026) | Enterprise-grade features | Transitioning legacy systems |
+| Appflow | Winding down (access ends Dec 31, 2027) | Enterprise-grade features | Transitioning legacy systems |
 | CodePush | Discontinued (2024) | Previously free option | N/A |
 
 User feedback highlights the real-world impact of these tools. For example, NASA's OSIRIS-REx team shared:

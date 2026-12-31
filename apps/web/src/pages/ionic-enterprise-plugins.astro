@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { productTestimonials } from '@/config/productTestimonials'
 import Layout from '@/layouts/Layout.astro'
@@ -42,20 +43,15 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
     <!-- Hero Section -->
     <section class="relative overflow-hidden py-16 sm:py-20 lg:py-28">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-4xl text-center">
-          <p class="inline-flex rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-gray-200">
-            {m.solutions_ionic_plugins_badge({}, { locale })}
-          </p>
-          <h1 class="mt-6 text-4xl leading-tight font-bold text-balance text-white sm:text-5xl lg:text-6xl">
-            {m.solutions_ionic_plugins_hero_title({}, { locale })}
-          </h1>
-          <p class="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-pretty text-gray-300 sm:text-xl">
-            {m.solutions_ionic_plugins_hero_subtitle({}, { locale })}
-          </p>
-
-          <SignupCta id="ionic-plugins-hero-signup-cta" enterprise class="mt-10" />
-          <HeroProof class="mt-6" />
-        </div>
+        <ProductHero
+          scene="ionic"
+          label={m.solutions_ionic_plugins_badge({}, { locale })}
+          headline={m.solutions_ionic_plugins_hero_title({}, { locale })}
+          lead={m.solutions_ionic_plugins_hero_subtitle({}, { locale })}
+        >
+          <SignupCta align="start" id="ionic-plugins-hero-signup-cta" enterprise class="mt-10" />
+          <HeroProof align="start" class="mt-6" />
+        </ProductHero>
       </div>
     </section>
 
@@ -97,8 +93,8 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
           <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
             <h3 class="text-lg font-semibold text-white">A broader Capacitor stack</h3>
             <p class="mt-3 text-sm leading-6 text-gray-300">
-              The directory covers {pluginCountLabel} plugins across auth, storage, payments, MDM, analytics, device APIs, native UI, and live updates. Start from the exact native capability
-              you need, not a bundle.
+              The directory covers {pluginCountLabel} plugins across auth, storage, payments, MDM, analytics, device APIs, native UI, and live updates. Start from the exact native
+              capability you need, not a bundle.
             </p>
           </div>
           <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
@@ -137,9 +133,9 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               </tr>
               <tr>
                 <td class="px-6 py-4 font-medium text-gray-100">App composition products</td>
-                <td class="px-6 py-4"
-                  >Capgo does not ship an Ionic Portals or App Federation replacement yet. We focus on plugins, live updates, native builds, and custom native gaps.</td
-                >
+                <td class="px-6 py-4">
+                  Capgo does not ship an Ionic Portals or App Federation replacement yet. We focus on plugins, live updates, native builds, and custom native gaps.
+                </td>
                 <td class="px-6 py-4">If your main requirement is embedding multiple mini-apps in one native shell, keep evaluating dedicated portal or federation tools.</td>
               </tr>
             </tbody>
@@ -147,9 +143,15 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
         </div>
 
         <div class="mt-8 flex flex-col gap-4 text-sm text-gray-300 sm:flex-row sm:items-center">
-          <a href={pluginsUrl} class="font-semibold text-blue-400 hover:underline">Browse the plugin directory</a>
-          <a href={pluginDocsUrl} class="font-semibold text-blue-400 hover:underline">Read plugin docs</a>
-          <a href={builderUrl} class="font-semibold text-blue-400 hover:underline">See Capgo Builder</a>
+          <a href={pluginsUrl} class="font-semibold text-blue-400 hover:underline">
+            Browse the plugin directory
+          </a>
+          <a href={pluginDocsUrl} class="font-semibold text-blue-400 hover:underline">
+            Read plugin docs
+          </a>
+          <a href={builderUrl} class="font-semibold text-blue-400 hover:underline">
+            See Capgo Builder
+          </a>
         </div>
       </div>
     </section>
@@ -158,12 +160,8 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
     <section id="plugin-migration" class="py-16 sm:py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
-          <h2 class="text-3xl font-bold text-white sm:text-4xl">
-            {m.solutions_ionic_plugins_section_title({}, { locale })}
-          </h2>
-          <p class="mt-4 text-lg text-gray-300">
-            {m.solutions_ionic_plugins_section_desc({}, { locale })}
-          </p>
+          <h2 class="text-3xl font-bold text-white sm:text-4xl">{m.solutions_ionic_plugins_section_title({}, { locale })}</h2>
+          <p class="mt-4 text-lg text-gray-300">{m.solutions_ionic_plugins_section_desc({}, { locale })}</p>
         </div>
 
         <div class="mt-10 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.02]">
@@ -179,9 +177,15 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Secure Storage</td>
                 <td class="px-6 py-4">
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/fast-sql/')} class="text-blue-400 hover:underline"> Fast SQL </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/fast-sql/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    Fast SQL{' '}
+                  </a>
                   <span class="mx-2 text-gray-500">{m.appflow_plugins_or({}, { locale })}</span>
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/data-storage-sqlite/')} class="text-blue-400 hover:underline"> Data Storage SQLite </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/data-storage-sqlite/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    Data Storage SQLite{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href={getRelativeLocaleUrl(locale, 'docs/upgrade/from-ionic-secure-storage/')} class="text-blue-300 hover:underline">
@@ -192,7 +196,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Auth Connect</td>
                 <td class="px-6 py-4">
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/social-login/')} class="text-blue-400 hover:underline"> Social Login </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/social-login/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    Social Login{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href={getRelativeLocaleUrl(locale, 'docs/upgrade/from-ionic-auth-connect/')} class="text-blue-300 hover:underline">
@@ -203,7 +210,9 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Identity Vault</td>
                 <td class="px-6 py-4">
-                  <a href={nativeBiometricUrl} class="font-semibold text-blue-400 hover:underline">Native Biometric</a>
+                  <a href={nativeBiometricUrl} class="font-semibold text-blue-400 hover:underline">
+                    Native Biometric
+                  </a>
                   <span class="text-gray-300"> — Identity Vault credential-vault replacement</span>
                   <p class="mt-2 max-w-xl text-xs leading-5 text-gray-400">Credentials saved with biometric access control can be read only after the native biometric prompt.</p>
                 </td>
@@ -216,7 +225,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Intune</td>
                 <td class="px-6 py-4">
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/intune/')} class="text-blue-400 hover:underline"> Intune </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/intune/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    Intune{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href={getRelativeLocaleUrl(locale, 'docs/plugins/intune/getting-started/')} class="text-blue-300 hover:underline">
@@ -227,7 +239,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Payments</td>
                 <td class="px-6 py-4">
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/pay/')} class="text-blue-400 hover:underline"> @capgo/capacitor-pay </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/pay/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    @capgo/capacitor-pay{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href={getRelativeLocaleUrl(locale, 'docs/plugins/pay/getting-started/')} class="text-blue-300 hover:underline">
@@ -238,7 +253,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">Ionic Zebra Scanner</td>
                 <td class="px-6 py-4">
-                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/zebra-datawedge/')} class="text-blue-400 hover:underline"> Zebra DataWedge </a>
+                  <a href={getRelativeLocaleUrl(locale, 'docs/plugins/zebra-datawedge/')} class="text-blue-400 hover:underline">
+                    {' '}
+                    Zebra DataWedge{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href={getRelativeLocaleUrl(locale, 'docs/plugins/zebra-datawedge/')} class="text-blue-300 hover:underline">
@@ -249,7 +267,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
               <tr class="transition hover:bg-white/5">
                 <td class="px-6 py-4 font-medium text-gray-100">@ionic-enterprise/ssl-pinning</td>
                 <td class="px-6 py-4">
-                  <a href="https://github.com/mchl18/Capacitor-SSL-Pinning" class="text-blue-400 hover:underline" target="_blank" rel="noreferrer"> capacitor-ssl-pinning </a>
+                  <a href="https://github.com/mchl18/Capacitor-SSL-Pinning" class="text-blue-400 hover:underline" target="_blank" rel="noreferrer">
+                    {' '}
+                    capacitor-ssl-pinning{' '}
+                  </a>
                 </td>
                 <td class="px-6 py-4">
                   <a href="https://github.com/mchl18/Capacitor-SSL-Pinning" class="text-blue-300 hover:underline" target="_blank" rel="noreferrer">
@@ -327,14 +348,25 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
                 <div>
                   <dt class="font-semibold text-white">Native delivery</dt>
                   <dd class="mt-1 text-gray-300">
-                    Use <a href={builderUrl} class="text-blue-300 hover:underline">Capgo Builder</a> when native project changes need signed iOS and Android builds.
+                    Use{' '}
+                    <a href={builderUrl} class="text-blue-300 hover:underline">
+                      Capgo Builder
+                    </a>{' '}
+                    when native project changes need signed iOS and Android builds.
                   </dd>
                 </div>
                 <div>
                   <dt class="font-semibold text-white">Critical support</dt>
                   <dd class="mt-1 text-gray-300">
-                    Keep the open source path for normal use, then add <a href={supportUrl} class="text-blue-300 hover:underline">paid support</a> or
-                    <a href={consultingUrl} class="text-blue-300 hover:underline">migration services</a> when the business risk justifies it.
+                    Keep the open source path for normal use, then add{' '}
+                    <a href={supportUrl} class="text-blue-300 hover:underline">
+                      paid support
+                    </a>{' '}
+                    or
+                    <a href={consultingUrl} class="text-blue-300 hover:underline">
+                      migration services
+                    </a>{' '}
+                    when the business risk justifies it.
                   </dd>
                 </div>
               </dl>
@@ -371,9 +403,7 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
           <div>
-            <h2 class="text-3xl font-bold text-white sm:text-4xl">
-              {m.appflow_support_open_title({}, { locale })}
-            </h2>
+            <h2 class="text-3xl font-bold text-white sm:text-4xl">{m.appflow_support_open_title({}, { locale })}</h2>
             <p class="mt-4 text-lg leading-8 text-gray-200" set:html={m.appflow_support_open_desc({ url: supportUrl }, { locale })} />
             <p class="mt-4 text-gray-300">
               That means a prototype, internal tool, or noncritical plugin migration can start without procurement. If the feature becomes production critical, support becomes a
@@ -386,7 +416,13 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
             <ul class="mt-5 space-y-3 text-sm leading-6 text-gray-300">
               <li>Guaranteed response expectations when a native capability blocks a release.</li>
               <li>Migration review for storage, authentication, biometric, MDM, or payment flows.</li>
-              <li>Custom native work through <a href={consultingUrl} class="text-blue-400 hover:underline">Capgo Consulting</a> when a gap is specific to your app.</li>
+              <li>
+                Custom native work through{' '}
+                <a href={consultingUrl} class="text-blue-400 hover:underline">
+                  Capgo Consulting
+                </a>{' '}
+                when a gap is specific to your app.
+              </li>
               <li>Builder setup help for signing, build logs, and repeatable iOS or Android release artifacts.</li>
             </ul>
           </div>
@@ -460,12 +496,8 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="rounded-xl border border-white/10 bg-white/[0.03] p-10 text-center">
-          <h2 class="text-3xl font-bold text-white sm:text-4xl">
-            {m.solutions_ionic_plugins_cta_title({}, { locale })}
-          </h2>
-          <p class="mt-4 text-lg text-gray-400">
-            {m.solutions_ionic_plugins_cta_subtitle({}, { locale })}
-          </p>
+          <h2 class="text-3xl font-bold text-white sm:text-4xl">{m.solutions_ionic_plugins_cta_title({}, { locale })}</h2>
+          <p class="mt-4 text-lg text-gray-400">{m.solutions_ionic_plugins_cta_subtitle({}, { locale })}</p>
           <SignupCta id="ionic-plugins-final-signup-cta" enterprise humanSupport class="mt-8" />
         </div>
       </div>

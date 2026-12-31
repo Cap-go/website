@@ -38,7 +38,7 @@ export const GET: APIRoute = () => {
     '',
     '**iOS Ad Hoc (direct phone install):**',
     '',
-    '1. Call `capgo_get_ios_device_registration_link` and send the link to the user. The link stays valid for 7 days and supports up to 100 iPhones per app. The user opens it in Safari on the iPhone and installs the small registration profile in Settings. Wait for the user to confirm (you can inspect enrolled devices with `capgo_list_ios_devices` and remove one with `capgo_remove_ios_device`).',
+    '1. Call `capgo_get_ios_device_registration_link` and send the link to the user. The link stays valid for 7 days and follows Apple’s yearly limit of 100 iPhones per developer account (shared across apps on that account). The user opens it in Safari on the iPhone and installs the small registration profile in Settings. Wait for the user to confirm (you can inspect enrolled devices with `capgo_list_ios_devices` and remove one with `capgo_remove_ios_device`).',
     '2. Call `capgo_setup_ios_signing` with `distribution: "ad_hoc"`. Capgo creates the distribution certificate (reusing a stored one when present), registers enrolled iPhones with Apple, and creates the Ad Hoc provisioning profile. **Check `failed_devices` and verify it is empty** before building; if any intended iPhone failed, resolve the error and rerun `capgo_setup_ios_signing`.',
     '3. For TestFlight / App Store builds later, run `capgo_setup_ios_signing` with `distribution: "app_store"`.',
     '',

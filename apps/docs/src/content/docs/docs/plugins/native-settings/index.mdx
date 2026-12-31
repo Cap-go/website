@@ -1,0 +1,49 @@
+---
+title: "Capacitor Native Settings Plugin — Open iOS & Android Settings"
+description: "Open native Android and iOS system settings screens in Capacitor 9 with 47 Android settings enums and App Store-safe public iOS URLs."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Open native iOS and Android system settings screens with full TypeScript enums and App Store-safe public iOS APIs"
+  image:
+    file: ~public/icons/plugins/native-settings.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-settings/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-settings/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-native-settings` opens native Android and iOS system settings screens directly from your Capacitor 9 app so users can enable permissions, notifications, Wi-Fi, Bluetooth, battery optimization exemptions, or accessibility services in one tap.
+
+- **47 Android settings destinations:** Full `AndroidSettings` enum mapped directly to `android.provider.Settings.ACTION_*` intents, including package-scoped screens (`ApplicationDetails`, `AppNotification`, `BatteryOptimization`) with graceful OEM fallbacks.
+- **App Store-safe iOS implementation:** Uses exclusively Apple's public `UIApplication.openSettingsURLString` (`IOSSettings.App`) and `UIApplication.openNotificationSettingsURLString` (`IOSSettings.AppNotification` on iOS 16+) — zero private `App-Prefs:` URL schemes and zero App Store Guideline 2.5.2 dynamic dispatch risk. All other `IOSSettings` enum values are accepted for drop-in compatibility and safely fall back to your app's Settings page.
+
+> Migrating from `capacitor-native-settings`? See the [Migration & Comparison Guide](/migrate/capacitor-native-settings/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| Android | Yes | 47 `AndroidSettings` destinations mapped to `Settings.ACTION_*` intents with graceful fallback |
+| iOS | Yes | Uses Apple public `openSettingsURLString` and `openNotificationSettingsURLString` (iOS 16+) |
+| Web | Fallback | Resolves cleanly to `{ status: false }` since browsers cannot open OS settings |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `open(options)` | Open the platform-appropriate settings screen using `{ optionAndroid, optionIOS }`. Returns `{ status: boolean }`. |
+| `openAndroid(options)` | Open a specific `AndroidSettings` screen directly on Android (rejects as unimplemented on iOS, returns `{ status: false }` on Web). |
+| `openIOS(options)` | Open an `IOSSettings` destination directly on iOS (rejects as unimplemented on Android, returns `{ status: false }` on Web). |
+| `getPluginVersion()` | Return the native or web plugin version string. |

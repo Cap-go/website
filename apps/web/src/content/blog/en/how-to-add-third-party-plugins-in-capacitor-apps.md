@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-18T14:04:24.780Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /blog-images/how-to-add-third-party-plugins-in-capacitor-apps.webp
 head_image_alt: "How to Add Third-Party Plugins in Capacitor Apps Capgo blog illustration"
 keywords: Capacitor, third-party plugins, mobile app development, plugin installation, app updates
@@ -411,7 +411,7 @@ For ongoing problems, check the plugin's GitHub repository for reported issues o
 
 ![Capgo Live Update Dashboard Interface](https://mars-images.imgix.net/seobot/screenshots/capgo.app-26aea05b7e2e737b790a9becb40f7bc5-2025-03-18.jpg?auto=compress)
 
-Once you've addressed common integration issues, Capgo makes managing updates for your [Capacitor apps](https://capgo.app/top_capacitor_app/) a breeze.
+Once you've addressed common integration issues, Capgo makes managing updates for your Capacitor apps a breeze. Explore our [top Capacitor apps showcase](https://capgo.app/top_capacitor_app/) for inspiration.
 
 ### About Capgo
 

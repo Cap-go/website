@@ -39,3 +39,4 @@ apps/web/src/tailwind-capacitor-snapshot/
 
 # Local Playwright MCP session logs
 .playwright-mcp/
+.cloudflare/

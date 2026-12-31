@@ -238,7 +238,11 @@ function publicBannerResponse(response: Response, cacheState: 'HIT' | 'MISS' | '
 
 async function regenerateBanner(request: Request, cacheKey: Request): Promise<Response> {
   const response = internalCachedResponse(renderBannerSvg(bannerContext(request)))
-  await workerCache()?.put(cacheKey, response.clone())
+  try {
+    await workerCache()?.put(cacheKey, response.clone())
+  } catch (error) {
+    console.error('Failed to write README banner cache:', error)
+  }
   return response
 }
 
@@ -258,7 +262,12 @@ export async function handleReadmeBanner(request: Request, ctx?: BackgroundConte
   }
 
   const cacheKey = canonicalCacheKey(request)
-  const cached = await cache.match(cacheKey)
+  let cached: Response | undefined
+  try {
+    cached = await cache.match(cacheKey)
+  } catch (error) {
+    console.error('Failed to read README banner cache:', error)
+  }
   if (cached) {
     if (isFresh(cached)) return publicBannerResponse(cached, 'HIT', isHead)
     ctx?.waitUntil(regenerateBannerSafely(request, cacheKey))

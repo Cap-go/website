@@ -19,14 +19,8 @@ const preStyle = fullWidth
 <script>
   import mermaid from 'mermaid'
 
-  function initializeMermaid() {
-    const isDarkTheme = document.documentElement.dataset.theme === 'dark'
-    mermaid.initialize({
-      startOnLoad: true,
-      theme: isDarkTheme ? 'dark' : 'default',
-      fontSize: 18,
-    })
-  }
+  let renderGeneration = 0
+  let renderChain: Promise<void> = Promise.resolve()
 
   function saveOriginalContent() {
     document.querySelectorAll('.mermaid').forEach((element) => {
@@ -36,36 +30,51 @@ const preStyle = fullWidth
     })
   }
 
-  function resetAndRender() {
-    document.querySelectorAll('.mermaid').forEach((element) => {
-      const originalContent = element.getAttribute('data-original-content')
-      if (originalContent) {
-        element.removeAttribute('data-processed')
-        element.innerHTML = originalContent
+  function queueRender() {
+    const generation = ++renderGeneration
+    renderChain = renderChain.then(async () => {
+      if (generation !== renderGeneration) return
+      saveOriginalContent()
+      const nodes = Array.from(document.querySelectorAll<HTMLElement>('.mermaid'))
+      if (!nodes.length) return
+      nodes.forEach((element) => {
+        const originalContent = element.getAttribute('data-original-content')
+        if (originalContent !== null) {
+          element.removeAttribute('data-processed')
+          element.innerHTML = originalContent
+        }
+      })
+
+      const isDarkTheme = document.documentElement.dataset.theme === 'dark'
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDarkTheme ? 'dark' : 'default',
+        fontSize: 18,
+      })
+
+      try {
+        await mermaid.run({ nodes })
+      } catch (error) {
+        console.error('Mermaid render failed:', error)
       }
     })
-
-    const isDarkTheme = document.documentElement.dataset.theme === 'dark'
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDarkTheme ? 'dark' : 'default',
-      fontSize: 18,
-    })
-
-    mermaid.run()
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initializeMermaid()
+  function initMermaidGraphs() {
     saveOriginalContent()
-  })
+    queueRender()
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaidGraphs, { once: true })
+  } else {
+    initMermaidGraphs()
+  }
 
   const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.attributeName === 'data-theme') {
-        resetAndRender()
-      }
-    })
+    if (mutations.some((mutation) => mutation.attributeName === 'data-theme')) {
+      queueRender()
+    }
   })
 
   if (typeof document !== 'undefined') {

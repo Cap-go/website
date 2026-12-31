@@ -3,6 +3,7 @@
 // on the competitor's own site, docs, or repository. Never invent prices, limits, or dates.
 
 import type { ComparisonRowId } from '@/components/comparison/ComparisonPage.astro'
+import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
 
 export type AlternativeCategory = 'framework' | 'web-to-app' | 'live-updates' | 'ci-cd'
 
@@ -61,4 +62,6 @@ export interface AlternativeCompetitor {
   }
   /** 4 or 5 entries. */
   faq: Array<{ question: string; answer: string }>
+  /** Capgo vs this competitor: what each plan includes, with sourced gap note. */
+  includedInPrice?: IncludedInPriceBlock
 }

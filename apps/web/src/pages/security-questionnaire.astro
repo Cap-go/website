@@ -194,14 +194,11 @@ const doc = (path: string) => getRelativeLocaleUrl(locale, path)
         </p>
         <ul class="list-disc space-y-2 pl-5">
           <li>
-            <strong class="text-white">Supabase, Inc.</strong> (London, UK): primary database, authentication, account data, application and bundle metadata, device identifiers.
+            <strong class="text-white">PlanetScale, Inc.</strong> (London, UK primary; read replicas in Milan, Columbus, Sao Paulo, Johannesburg, Doha, Mumbai, Hong Kong, Tokyo,
+            Sydney): primary database and read replicas, account and authentication data, application and bundle metadata, device identifiers.
           </li>
           <li>
             <strong class="text-white">Cloudflare, Inc.</strong> (global, including USA): edge CDN, Workers, Durable Objects, R2, security services, live-update delivery.
-          </li>
-          <li>
-            <strong class="text-white">Google Cloud</strong> (Hong Kong, Tokyo, Sydney, Johannesburg, Milan, Jeddah, Mumbai, Sao Paulo, Columbus): database read replicas and
-            regional infrastructure.
           </li>
           <li>
             <strong class="text-white">Scaleway SAS</strong> (Paris, France): native build infrastructure, artifacts, and workflow data.
@@ -228,7 +225,7 @@ const doc = (path: string) => getRelativeLocaleUrl(locale, path)
           <a class="text-cyan-200 underline-offset-4 hover:text-white hover:underline" href={doc('trust/')}>
             Trust page
           </a>{' '}
-          states that Cloudflare, Supabase, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments, and that critical vendors maintain SOC 2
+          states that Cloudflare, PlanetScale, and isolated CI pipelines enforce MFA, secret management, and safeguarded environments, and that critical vendors maintain SOC 2
           attestation reviewed annually.
         </p>
         <p class="rounded-md border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-6 text-slate-400">

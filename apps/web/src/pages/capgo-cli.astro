@@ -1,7 +1,9 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/cli-product.css'
 import CliFeatureAtlas from '@/components/cli/CliFeatureAtlas.astro'
 import CommandCode from '@/components/CommandCode.astro'
+import OfferText from '@/components/OfferText.astro'
 import ProductAppExamples from '@/components/ProductAppExamples.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
 import ProductScreenTour from '@/components/ProductScreenTour.astro'
@@ -48,6 +50,7 @@ const cliLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfig.pub
   operatingSystem: 'macOS, Linux, Windows',
   downloadUrl: 'https://www.npmjs.com/package/@capgo/cli',
   featureList: [
+    'Migrate Ionic Appflow projects with dry-run config diffs, export archive parsing, and channel creation',
     'Set up Capacitor live updates with one init command',
     'Upload live update bundles to channels with native compatibility checks',
     'Delta uploads and end-to-end bundle encryption',
@@ -79,10 +82,15 @@ function copy(key: string, values: MessageValues = {}) {
 
 const docsUrl = getRelativeLocaleUrl(locale, 'docs/cli')
 const mcpUrl = getRelativeLocaleUrl(locale, 'mcp')
+const migrateAppflowUrl = getRelativeLocaleUrl(locale, 'migrate/from-appflow')
 
-const heroMeta = ['Compatibility gates before upload', 'Delta and encrypted bundles', 'Signed builds from the same terminal']
+const heroMeta = ['One-command Appflow migration', 'Compatibility gates before upload', 'Delta and encrypted bundles', 'Signed builds from the same terminal']
 
 const commands = [
+  {
+    label: 'Migrate an existing Ionic Appflow project (dry-run preview by default)',
+    command: 'npx @capgo/cli@latest migrate appflow',
+  },
   {
     label: 'Initialize updates, upload, build, and verification flows',
     command: 'npx @capgo/cli@latest init',
@@ -156,6 +164,7 @@ const comparisonRows = [
     label: copy('cli_v2_comp_try_l'),
     hook: copy('cli_v2_comp_try_capgo_hook'),
     capgo: copy('cli_v2_comp_try_capgo'),
+    capgoDirect: copy('cli_v2_comp_try_capgo_direct'),
     diy: copy('cli_v2_comp_try_diy'),
     capa: copy('cli_v2_comp_try_capa'),
   },
@@ -166,35 +175,31 @@ const comparisonRows = [
   <div class="cli bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          Capgo CLI
-        </div>
-        <h1 class="hero-banner" aria-label="One CLI for Capacitor releases">
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">One CLI for Capacitor releases</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-        </h1>
-        <p class="lead hero-lead">Init, compatibility checks, guarded live updates, and signed native builds. The same commands on a laptop and in CI.</p>
-        <div class="hero-ctas">
-          <div class="hero-cta-buttons">
-            <a class="btn btn-lg btn-primary" href={docsUrl}>
-              Read CLI docs
-            </a>
-            <a class="btn btn-lg btn-ghost" href="#features">
-              See the commands
-            </a>
+        <ProductHero
+          scene="cli"
+          label="Capgo CLI"
+          headline="Ship from your terminal"
+          lead="Check compatibility, push a live update or request a signed build. Run the same commands locally and in CI."
+        >
+          <div class="hero-ctas">
+            <div class="hero-cta-buttons">
+              <a class="btn btn-lg btn-primary" href={docsUrl}>
+                Read CLI docs
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#features">
+                See the commands
+              </a>
+            </div>
+            <p class="hero-cta-note">
+              Agents that should run this from chat belong on
+              <a class="text-link" href={mcpUrl}>
+                Capgo MCP
+              </a>
+              .
+            </p>
+            <HeroProof align="start" class="mt-4" />
           </div>
-          <p class="hero-cta-note">
-            Agents that should run this from chat belong on
-            <a class="text-link" href={mcpUrl}>
-              Capgo MCP
-            </a>
-            .
-          </p>
-          <HeroProof class="mt-4" />
-        </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
@@ -232,14 +237,14 @@ const comparisonRows = [
               <span class="title" id="demo-term-title">
                 npx @capgo/cli bundle releaseType
               </span>
-              <div class="demo-tabs">
-                <button id="demo-tab-release" class="demo-tab active" type="button">
+              <div class="demo-tabs" role="tablist" aria-label="CLI command examples">
+                <button id="demo-tab-release" class="demo-tab active" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="demo-term-body">
                   Release
                 </button>
-                <button id="demo-tab-upload" class="demo-tab" type="button">
+                <button id="demo-tab-upload" class="demo-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="demo-term-body">
                   Upload
                 </button>
-                <button id="demo-tab-build" class="demo-tab" type="button">
+                <button id="demo-tab-build" class="demo-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="demo-term-body">
                   Build
                 </button>
               </div>
@@ -282,7 +287,7 @@ const comparisonRows = [
                 <tr>
                   <td class="label">{row.label}</td>
                   <td class="us">
-                    <span class="hook">{row.hook}</span> {row.capgo}
+                    <span class="hook">{row.hook}</span> {row.capgoDirect ? <OfferText direct={row.capgoDirect}>{row.capgo}</OfferText> : row.capgo}
                   </td>
                   <td>{row.diy}</td>
                   <td>{row.capa}</td>
@@ -467,16 +472,22 @@ const comparisonRows = [
           Bundle commands
         </a>
         <a
+          href={getRelativeLocaleUrl(Astro.locals.locale, 'docs/cli/reference/migrate')}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-5 py-3 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-400/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+        >
+          Migrate from Appflow
+        </a>
+        <a
           href={getRelativeLocaleUrl(Astro.locals.locale, 'docs/cli/reference/build')}
           class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           Build commands
         </a>
         <a
-          href={mcpUrl}
+          href={migrateAppflowUrl}
           class="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          Capgo MCP
+          Appflow migration guide
         </a>
       </div>
     </div>
@@ -611,14 +622,20 @@ const comparisonRows = [
     }
 
     function restart() {
+      started = true
+      paused = false
       gen++
       const myGen = gen
-      if (timer) clearTimeout(timer)
+      if (timer !== null) {
+        clearTimeout(timer)
+        timer = null
+      }
       buf = ''
       stepIdx = 0
       script = makeScript()
       render()
-      setTimeout(() => {
+      timer = setTimeout(() => {
+        timer = null
         if (myGen === gen) next()
       }, 50)
     }
@@ -627,7 +644,9 @@ const comparisonRows = [
       el!.innerHTML = STATIC[mode]
     }
 
+    const replay = document.getElementById('demo-replay')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (replay) replay.hidden = true
       staticFallback()
       bindTabs(staticFallback)
       return
@@ -731,7 +750,6 @@ const comparisonRows = [
       }
     })
 
-    const replay = document.getElementById('demo-replay')
     if (replay) replay.addEventListener('click', restart)
 
     function bindTabs(onSwitch: () => void) {
@@ -739,40 +757,69 @@ const comparisonRows = [
       const tabUpload = document.getElementById('demo-tab-upload')
       const tabBuild = document.getElementById('demo-tab-build')
       const title = document.getElementById('demo-term-title')
+      const tabOrder: Array<{ mode: 'release' | 'upload' | 'build'; el: HTMLElement | null }> = [
+        { mode: 'release', el: tabRelease },
+        { mode: 'upload', el: tabUpload },
+        { mode: 'build', el: tabBuild },
+      ]
+      function syncTabAttributes(activeMode: 'release' | 'upload' | 'build') {
+        for (const item of tabOrder) {
+          const isActive = item.mode === activeMode
+          item.el?.classList.toggle('active', isActive)
+          item.el?.setAttribute('aria-selected', String(isActive))
+          item.el?.setAttribute('tabindex', isActive ? '0' : '-1')
+        }
+      }
       function setMode(nextMode: 'release' | 'upload' | 'build') {
         if (nextMode === mode) return
         mode = nextMode
-        tabRelease?.classList.toggle('active', nextMode === 'release')
-        tabUpload?.classList.toggle('active', nextMode === 'upload')
-        tabBuild?.classList.toggle('active', nextMode === 'build')
+        syncTabAttributes(nextMode)
         if (title) title.textContent = TITLES[nextMode]
         onSwitch()
       }
-      tabRelease?.addEventListener('click', () => setMode('release'))
-      tabUpload?.addEventListener('click', () => setMode('upload'))
-      tabBuild?.addEventListener('click', () => setMode('build'))
+      syncTabAttributes(mode)
+      tabOrder.forEach((item, index) => {
+        item.el?.addEventListener('click', () => setMode(item.mode))
+        item.el?.addEventListener('keydown', (event: KeyboardEvent) => {
+          let nextIndex = index
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabOrder.length
+          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabOrder.length) % tabOrder.length
+          else if (event.key === 'Home') nextIndex = 0
+          else if (event.key === 'End') nextIndex = tabOrder.length - 1
+          else return
+          event.preventDefault()
+          const target = tabOrder[nextIndex]
+          setMode(target.mode)
+          target.el?.focus()
+        })
+      })
     }
     bindTabs(restart)
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            paused = false
-            if (!started) {
-              started = true
-              const myGen = gen
-              setTimeout(() => {
-                if (myGen === gen) next()
-              }, 300)
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              paused = false
+              if (!started) {
+                started = true
+                const myGen = gen
+                timer = setTimeout(() => {
+                  timer = null
+                  if (myGen === gen) next()
+                }, 300)
+              }
+            } else {
+              paused = true
             }
-          } else {
-            paused = true
-          }
-        })
-      },
-      { threshold: 0.25 },
-    )
-    io.observe(el)
+          })
+        },
+        { threshold: 0.25 },
+      )
+      io.observe(el)
+    } else {
+      restart()
+    }
   })()
 </script>

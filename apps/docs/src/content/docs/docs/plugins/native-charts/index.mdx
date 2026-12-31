@@ -1,0 +1,80 @@
+---
+title: "@capgo/capacitor-native-charts"
+description: "Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom"
+  image:
+    file: ~public/icons/plugins/native-charts.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-charts/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-charts/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+![Native charts rendering into a transparent canvas](~public/libraries/native-charts.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Charts with 10,000+ points that stay smooth on a phone. Drawn natively, streamed into a canvas, styled with CSS.**
+
+- Line, area, candlestick, bar, and sparkline
+- Append live ticks without resending the series
+- Crosshair scrubbing, pinch to zoom, and panning
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
+Native Charts draws large and live datasets away from the WebView main thread. Users can scrub, zoom, and pan the result inside your page.
+
+<CardGrid stagger>
+  <Card title="Five chart types" icon="rocket">
+    Line, area, candlestick, bar, and sparkline.
+  </Card>
+  <Card title="Built for dense data" icon="puzzle">
+    Points are reduced per pixel, so large series keep their peaks and dips.
+  </Card>
+  <Card title="Live ticks" icon="pencil">
+    Append one value or candle without sending the full series again.
+  </Card>
+  <Card title="Gestures" icon="setting">
+    Scrub a crosshair, pinch to zoom, and pan through time.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16.4 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. Charts start with sample data, even without `demo-count`. Call `setSeries` after `start()` to replace it with your own data before you append points.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `setSeries(options)` | Replace the dataset and chart settings. |
+| `appendPoint(options)` | Add one live value or candle. |
+| `setViewport(options)` | Set zoom and pan. |
+| `generateDemoData(options)` | Create sample data on the native side for testing. |
+
+## The library family
+
+Native Charts uses [Native Surface](/docs/plugins/native-surface/) to reach the page. Install both packages directly, because Capacitor only registers plugins listed in your app's `package.json`.
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Surface](/docs/plugins/native-surface/), [Native Shader](/docs/plugins/native-shader/), [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Lottie](/docs/plugins/native-lottie/).

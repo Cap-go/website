@@ -1,10 +1,10 @@
 ---
-import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORAGE_KEY, DIRECT_OFFER, OFFER_QUERY_PARAM } from '@/lib/attribution'
+import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORAGE_KEY, DIRECT_OFFER, LEGACY_DIRECT_OFFER, OFFER_QUERY_PARAM } from '@/lib/attribution'
 ---
 
 <!--
   First-touch capture runs synchronously so attribution survives fast navigation to /register.
-  It also flags paid-ads visitors (`?offer=direct`, persisted first touch) with data-offer="direct" on the root element
+  It also flags paid-ads visitors (`?offer=trial_card` or legacy `?offer=direct`, persisted first touch) with data-offer="direct" on the root element
   before first paint, so data-trial-copy / data-direct-copy swap without a flash (see global.css).
   The offer is stored with its capture time (`offer_at`) and expires 180 days after capture, even if the cookie is rewritten later.
 -->
@@ -16,12 +16,29 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
     maxAge: ATTRIBUTION_MAX_AGE_SECONDS,
     offerParam: OFFER_QUERY_PARAM,
     directOffer: DIRECT_OFFER,
+    legacyDirectOffer: LEGACY_DIRECT_OFFER,
   }}
 >
   ;(function () {
     try {
       var tracked = ['first_touch_type', 'first_touch_path', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'oppref']
       var now = Date.now()
+      var serverOfferMode =
+        document.documentElement && typeof document.documentElement.getAttribute === 'function' ? document.documentElement.getAttribute('data-offer-mode') : null
+      if (serverOfferMode === 'direct') {
+        try {
+          sessionStorage.removeItem('capgo_offer_sync')
+        } catch (e7) {}
+        try {
+          if (document.cookie.indexOf('capgo_offer_sync=1') !== -1) {
+            document.cookie = 'capgo_offer_sync=; path=/; max-age=0; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '')
+          }
+        } catch (e7b) {}
+      }
+
+      function isRecognisedOffer(value) {
+        return value === directOffer || value === legacyDirectOffer
+      }
 
       function isOfferFresh(capturedAt) {
         if (typeof capturedAt !== 'string') return false
@@ -32,8 +49,9 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       }
 
       function markDirectOffer() {
+        if (serverOfferMode === 'trial') return
         try {
-          document.documentElement.setAttribute('data-offer', directOffer)
+          document.documentElement.setAttribute('data-offer', legacyDirectOffer)
         } catch (e6) {}
       }
 
@@ -65,7 +83,7 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
           if (tk === 'oppref' && (source[tk].length > 1024 || /[\u0000-\u0020\u007f]/.test(source[tk]))) continue
           out[tk] = source[tk]
         }
-        if (source.offer === directOffer && isOfferFresh(source.offer_at)) {
+        if (isRecognisedOffer(source.offer) && isOfferFresh(source.offer_at)) {
           out.offer = directOffer
           out.offer_at = source.offer_at
         }
@@ -96,9 +114,16 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       if (!path) path = '/'
 
       var params = new URLSearchParams(location.search)
-      var urlOffer = params.get(offerParam) === directOffer
+      var urlOffer = isRecognisedOffer(params.get(offerParam))
       var isWhyLanding = path.indexOf('/why/') === 0
-      if (urlOffer || isWhyLanding) markDirectOffer()
+      if (urlOffer || isWhyLanding) {
+        markDirectOffer()
+        // Persist CTA experiment exclusion for paid-ad offers even on localized pages served by the translation Worker cache.
+        var exclSecure = location.protocol === 'https:' ? '; secure' : ''
+        try {
+          document.cookie = 'capgo_cta_excl=1; path=/; max-age=2592000; samesite=lax' + exclSecure
+        } catch (e3a) {}
+      }
       var incoming = {
         first_touch_type: classifyTouchType(path),
         first_touch_path: path,
@@ -194,10 +219,61 @@ import { ATTRIBUTION_COOKIE_NAME, ATTRIBUTION_MAX_AGE_SECONDS, ATTRIBUTION_STORA
       var json = JSON.stringify(data)
       var domain = location.hostname.endsWith('capgo.app') ? '; domain=.capgo.app' : ''
       var secure = location.protocol === 'https:' ? '; secure' : ''
-      document.cookie = cookieName + '=' + encodeURIComponent(json) + '; path=/; max-age=' + maxAge + '; samesite=lax' + domain + secure
+      try {
+        document.cookie = cookieName + '=' + encodeURIComponent(json) + '; path=/; max-age=' + maxAge + '; samesite=lax' + domain + secure
+      } catch (e3b) {}
       try {
         localStorage.setItem(storageKey, json)
       } catch (e4) {}
+      if (serverOfferMode === 'trial' && data.offer === directOffer) {
+        var affParams = ['affonso', 'atp', 'aff', 'via', 'ref']
+        var hasAffParam = false
+        for (var ai = 0; ai < affParams.length; ai++) {
+          if (params.get(affParams[ai])) {
+            hasAffParam = true
+            break
+          }
+        }
+        var hasCookie = false
+        try {
+          hasCookie = document.cookie.indexOf(cookieName + '=') !== -1
+        } catch (e8a) {}
+        var syncToken = data.offer_at || '1'
+        var storageOk = false
+        var alreadySynced = false
+        try {
+          alreadySynced = sessionStorage.getItem('capgo_offer_sync') === syncToken
+          if (hasCookie && !alreadySynced) {
+            sessionStorage.setItem('capgo_offer_sync', syncToken)
+          }
+          storageOk = true
+        } catch (e8) {}
+        if (hasCookie && storageOk) {
+          if (!alreadySynced) {
+            if (hasAffParam) {
+              try {
+                document.cookie = 'capgo_offer_sync=1; path=/; max-age=15; samesite=lax' + secure
+              } catch (e8b) {}
+            }
+            location.reload()
+          }
+        } else if (typeof URL === 'function' && location.href) {
+          try {
+            var nextUrl = new URL(location.href)
+            if (!isRecognisedOffer(nextUrl.searchParams.get(offerParam))) {
+              if (hasCookie && hasAffParam) {
+                try {
+                  document.cookie = 'capgo_offer_sync=1; path=/; max-age=15; samesite=lax' + secure
+                } catch (e8c) {}
+              } else if (!hasCookie) {
+                for (var aj = 0; aj < affParams.length; aj++) nextUrl.searchParams.delete(affParams[aj])
+              }
+              nextUrl.searchParams.set(offerParam, directOffer)
+              location.replace(nextUrl.toString())
+            }
+          } catch (e9) {}
+        }
+      }
     } catch (e5) {}
   })()
 </script>

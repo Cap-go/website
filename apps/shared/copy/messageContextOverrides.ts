@@ -47,11 +47,9 @@ export const messageContextOverrides = {
   pricing_prepaid_cta: 'Registration link for the Pay as you go tier. Creates an account before purchasing prepaid credits; it does not directly charge or create a subscription.',
   // Example:
   // updates: 'Pricing calculator metric label for monthly OTA update volume, not a nav item.',
-  live_update_hero_headline:
-    'SEO product H1. Keep the product name "Capacitor Live Updates" and the acronym OTA in parentheses. Do not replace OTA with a long translated phrase in the headline.',
-  live_update_hero_title: 'Same meaning as live_update_hero_headline: Capacitor Live Updates (OTA). Used as document title context.',
-  live_update_hero_subtitle:
-    'Answer-first hero paragraph under the H1. Explain OTA live updates for Capacitor (web bundle changes without a new store binary) and mention Capgo channels, rollback, and device logs.',
+  live_update_hero_headline: 'Product H1. Preserve Capacitor and the promise of delivering web fixes in minutes.',
+  live_update_hero_title: 'Document title. Keep the product name Capacitor Live Updates and the acronym OTA in parentheses.',
+  live_update_hero_subtitle: 'Explain signed over-the-air web updates, a gradual rollout to devices and the option to roll back.',
   brand_asset_youtube_banner_title: 'Brand page asset heading for the YouTube channel banner download. Keep the word YouTube unchanged.',
   brand_asset_youtube_banner_desc:
     'Brand page description of the 2560×1440 YouTube channel banner. Keep YouTube, 2560×1440, and Capgo unchanged. The lockup is placed inside the area YouTube shows on phones, desktops, and TVs.',

@@ -55,11 +55,13 @@ const pluginEntries = [
   ['Alarm', 'alarm'],
   ['Android Inline Install', 'android-inline-install'],
   ['Android Kiosk', 'android-kiosk'],
+  ['Android Restore Credentials', 'android-restore-credentials'],
   ['Android SMS Retriever', 'android-sms-retriever'],
   ['Android Usage Stats', 'android-usagestatsmanager'],
   ['App Attest', 'app-attest', [linkItem('iOS setup', '/docs/plugins/app-attest/ios'), linkItem('Android setup', '/docs/plugins/app-attest/android')]],
-  ['App Intents', 'app-intents'],
+  ['App Intents', 'app-intents', [linkItem('Siri app skills (iOS 27.3)', '/docs/plugins/app-intents/app-skills/')]],
   ['App Tracking Transparency', 'app-tracking-transparency'],
+  ['App Update', 'app-update'],
   ['AppInsights', 'appinsights'],
   ['AppsFlyer', 'appsflyer'],
   ['Asset Cache', 'asset-cache'],
@@ -69,8 +71,11 @@ const pluginEntries = [
   ['Autofill Save Password', 'autofill-save-password'],
   ['Background Geolocation', 'background-geolocation', [linkItem('Geofence queue', '/docs/plugins/background-geolocation/geofence-queue')]],
   ['Background Task', 'background-task', [linkItem('iOS setup', '/docs/plugins/background-task/ios'), linkItem('Android behavior', '/docs/plugins/background-task/android')]],
+  ['Badge', 'badge'],
+  ['Barcode Scanner', 'barcode-scanner'],
   ['Barometer', 'barometer'],
   ['Bluetooth Low Energy', 'bluetooth-low-energy'],
+  ['BlueDriver', 'bluedriver'],
   ['Brightness', 'brightness'],
   ['Calendar', 'calendar'],
   ['Camera Preview', 'camera-preview'],
@@ -86,6 +91,7 @@ const pluginEntries = [
   ['Device Integrity', 'device-integrity'], // @capgo/capacitor-device-integrity
   ['Document Scanner', 'document-scanner'],
   ['Downloader', 'downloader'],
+  ['Edge to Edge', 'edge-to-edge'],
   ['Electron Updater', 'electron-updater'],
   ['Cordova Updater', 'cordova-updater'],
   ['Env', 'env'],
@@ -93,8 +99,9 @@ const pluginEntries = [
   ['FFmpeg', 'ffmpeg'],
   ['File', 'file'],
   ['File Compressor', 'file-compressor'],
+  ['File Opener', 'file-opener'],
   ['File Sharer', 'file-sharer'],
-  ['File Picker', 'file-picker'],
+  ['File Picker', 'file-picker', [linkItem('Cloud files and partial failures', '/docs/plugins/file-picker/cloud-files/')]],
   ['Flash', 'flash'],
   ['Facebook Analytics', 'facebook-analytics'],
   ['Firebase Analytics', 'firebase-analytics'],
@@ -132,6 +139,7 @@ const pluginEntries = [
   ['Live Activities', 'live-activities'],
   ['Live Reload', 'live-reload'],
   ['LLM', 'llm'],
+  ['Media Saver', 'media-saver'],
   ['Media Session', 'media-session'],
   ['MQTT', 'mqtt'],
   ['Mock Location Detector', 'mock-location-detector'],
@@ -144,6 +152,7 @@ const pluginEntries = [
   ['Native Market', 'native-market'],
   ['Native Navigation', 'native-navigation'],
   ['Native Map', 'native-map', [linkItem('iOS setup', '/docs/plugins/native-map/ios'), linkItem('Android setup', '/docs/plugins/native-map/android')]],
+  ['Native Settings', 'native-settings'],
   ['Neon', 'neon'],
   [
     'Network Diagnostics',
@@ -177,6 +186,8 @@ const pluginEntries = [
   ),
   ['Navigation Bar', 'navigation-bar'],
   ['NFC', 'nfc'],
+  ['OAuth', 'oauth'],
+  ['OCR', 'ocr'],
   ['Pay', 'pay'],
   [
     'Passkey',
@@ -191,6 +202,7 @@ const pluginEntries = [
     'pdf-viewer',
     [
       linkItem('underWebView', '/docs/plugins/pdf-viewer/under-webview'),
+      linkItem('Background color', '/docs/plugins/pdf-viewer/background-color'),
       linkItem('iOS setup', '/docs/plugins/pdf-viewer/ios'),
       linkItem('Android setup', '/docs/plugins/pdf-viewer/android'),
     ],
@@ -215,6 +227,7 @@ const pluginEntries = [
   ['Ricoh 360 Camera', 'ricoh360-camera'],
   ['Screen Orientation', 'screen-orientation'],
   ['Screen Recorder', 'screen-recorder'],
+  ['Secure Storage', 'secure-storage'],
   ['Shake', 'shake'],
   ['Share Target', 'share-target'],
   ['Sheets', 'sheets'],
@@ -268,7 +281,6 @@ const pluginEntries = [
   ['Supabase', 'supabase'],
   ['Text Interaction', 'textinteraction'],
   ['Transitions', 'transitions'],
-  ['Tailwind Capacitor', 'tailwind-capacitor'],
   ['Twilio Video', 'twilio-video'],
   ['Twilio Voice', 'twilio-voice'],
   ['Uploader', 'uploader'],
@@ -308,9 +320,22 @@ const pluginEntries = [
   ],
 ]
 
+/** Capgo libraries that are not Capacitor plugins, listed under Libraries. */
+const libraryEntries = [['Tailwind Capacitor', 'tailwind-capacitor']]
+
+/** Listed under Libraries, and still available to pluginNames. */
+const nativeSurfaceEntries = [
+  ['Native Surface core', 'native-surface'],
+  ['Native Shader', 'native-shader'],
+  ['Native 3D', 'native-3d'],
+  ['Native Popup', 'native-popup'],
+  ['Native Charts', 'native-charts'],
+  ['Native Lottie', 'native-lottie'],
+]
+
 /** @type {Map<string, string>} */
 export const pluginNames = new Map([['updater', updaterPluginSection.label]])
-for (const entry of pluginEntries) {
+for (const entry of [...pluginEntries, ...libraryEntries, ...nativeSurfaceEntries]) {
   if (Array.isArray(entry)) {
     pluginNames.set(String(entry[1]), String(entry[0]))
   } else {
@@ -333,11 +358,7 @@ export const docsSidebar = [
   autogeneratedItem('Quickstart', 'docs/getting-started', false),
   section(
     'Capgo CLI',
-    [
-      linkItem('Overview', '/docs/cli/'),
-      autogeneratedItem('Command reference', 'docs/cli/reference', false),
-      autogeneratedItem('Migrations', 'docs/cli/migrations', true),
-    ],
+    [linkItem('Overview', '/docs/cli/'), autogeneratedItem('Command reference', 'docs/cli/reference', false), autogeneratedItem('Migrations', 'docs/cli/migrations', true)],
     true,
   ),
   section(
@@ -356,12 +377,21 @@ export const docsSidebar = [
   autogeneratedItem('Capgo Builder', 'docs/builder', false),
   autogeneratedItem('Live Updates', 'docs/live-updates', true),
   autogeneratedItem('Public API', 'docs/public-api', true),
+  section(
+    'Libraries',
+    [
+      section('Native Surface', [linkItem('Overview', '/docs/plugins/native-surface/libraries/'), ...nativeSurfaceEntries.map(([label, slug]) => pluginDoc(label, slug))], true),
+      ...libraryEntries.map(([label, slug]) => pluginDoc(label, slug)),
+    ],
+    true,
+  ),
   section('Plugins', pluginItems, true),
   autogeneratedItem('Console', 'docs/webapp', true),
   linkItem('Versioning', '/docs/versioning/'),
   linkItem('How To', '/docs/how-to/'),
   linkItem('FAQ', '/docs/faq/'),
   linkItem('How to get support', '/docs/getting-help/'),
+  autogeneratedItem('Self-hosting', 'docs/self-hosting', true),
   linkItem('💬 Consult us', '/consulting/'),
   linkItem('LLMs-full.txt', 'https://capgo.app/llms-full.txt'),
   linkItem('LLMs-small.txt', 'https://capgo.app/llms-small.txt'),

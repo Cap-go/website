@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-photo-library"
-description: "Capacitor plugin Displays photo gallery as web page, or boring native screen which you cannot modify but require no authorization."
+title: "Capacitor Photo Library Plugin"
+description: "Capacitor photo library and Ionic photo gallery plugin: list albums, browse assets in your WebView, pick photos with the native capacitor photo picker, and manage photo library permissions on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Browse, save, and manage photos and videos in device photo library with permissions"
+  tagline: "Ionic photo library access, in-app galleries, and a Capacitor photo picker on iOS and Android."
   actions:
     - text: Get started
       link: /docs/plugins/photo-library/getting-started/
@@ -22,17 +22,15 @@ hero:
 
 ## Overview
 
-Browse, save, and manage photos and videos in device photo library with permissions
-
-Start with `checkAuthorization()` and the other core methods listed below.
+`@capgo/capacitor-photo-library` gives Ionic and Capacitor apps native photo library and photo gallery flows. Request access with `requestAuthorization()`, list albums with `getAlbums()`, and build a custom Ionic photo gallery in your WebView using `getLibrary()` asset URLs, `getThumbnailUrl()`, and `getPhotoUrl()`. For limited access, `pickMedia()` opens the system Capacitor photo picker, copies chosen files into app cache, and returns WebView-friendly paths without full library permission.
 
 ## Platform support
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| iOS | Yes | Native |
-| Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| iOS | Yes | Photo library permissions; Limited Library supported via authorization status |
+| Android | Yes | Media store access and native picker via `pickMedia()` |
+| Web | No | Guard with `Capacitor.getPlatform()` |
 
 ## Core Capabilities
 

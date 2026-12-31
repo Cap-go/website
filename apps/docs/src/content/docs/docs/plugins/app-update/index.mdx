@@ -1,0 +1,64 @@
+---
+title: "Capacitor App Update Plugin — Google Play & App Store Updates"
+description: "Native Google Play In-App Updates (immediate and flexible) on Android and Apple App Store version checks and redirects on iOS for Capacitor 9."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Native Google Play In-App Updates (immediate and flexible flows) on Android and Apple App Store version checks and redirects on iOS"
+  image:
+    file: ~public/icons/plugins/app-update.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/app-update/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-app-update/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-app-update` checks whether a newer native binary is available in Google Play or the Apple App Store and guides users through updating:
+
+- **Android (Google Play In-App Updates):** Powered by `com.google.android.play:app-update:2.1.0` (`AppUpdateManager`). Supports both **immediate** (blocking full-screen) and **flexible** (background download with progress events and deferred install) update flows, plus `openAppStore()` via `market://` with web fallback.
+- **iOS (Apple App Store Lookup):** Queries the Apple iTunes Lookup API for your app's bundle ID (with optional ISO 3166-1 alpha-2 `country` storefront), compares semantic versions against `CFBundleShortVersionString`, reports `availableVersionName`, `availableVersionReleaseDate`, and `minimumOsVersion`, and opens your App Store listing via `openAppStore()`.
+- **Web:** Resolves cleanly with `AppUpdateAvailability.UPDATE_NOT_AVAILABLE` and `AppUpdateResultCode.NOT_AVAILABLE` so cross-platform code never crashes in the browser.
+
+> Migrating from `@capawesome/capacitor-app-update`? See the [Migration & Comparison Guide](/migrate/capacitor-app-update/).
+
+## Native Store Updates vs. Capgo Live Updates (OTA)
+
+Most production Capacitor apps pair `@capgo/capacitor-app-update` with [`@capgo/capacitor-updater`](/docs/plugins/updater/):
+
+| Use case | `@capgo/capacitor-app-update` | `@capgo/capacitor-updater` |
+| --- | --- | --- |
+| **Updates** | Native binary (IPA / AAB), native plugins, SDKs, permissions | Web bundle (HTML, CSS, JS, assets, bug fixes) |
+| **Store review** | Required — installed via App Store or Google Play | None — delivered silently over the air in seconds |
+| **When to use** | Native plugin upgrades, Capacitor major updates, minimum OS/native version gates | Everyday bug fixes, UI iterations, and rapid feature releases |
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| Android | Yes | Google Play In-App Updates (`immediate`, `flexible`, progress events) + Play Store redirect |
+| iOS | Yes | Apple iTunes Lookup API version comparison + App Store redirect (`openAppStore`) |
+| Web | Fallback | Gracefully returns `UPDATE_NOT_AVAILABLE` / `NOT_AVAILABLE` |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `getAppUpdateInfo(options?)` | Fetch installed version info and native store update availability (accepts optional iOS `country` storefront code). |
+| `openAppStore(options?)` | Open the app's native listing in Google Play Store or Apple App Store (optional `appId` and iOS `country`). |
+| `performImmediateUpdate()` | Start a blocking Google Play immediate in-app update on Android (call `getAppUpdateInfo()` first). |
+| `startFlexibleUpdate()` | Start a background Google Play flexible in-app update on Android (call `getAppUpdateInfo()` first). |
+| `completeFlexibleUpdate()` | Install a downloaded Google Play flexible update on Android once `installStatus` is `DOWNLOADED`. |
+| `addListener('onFlexibleUpdateStateChange', fn)` | Listen for Android flexible update progress (`installStatus`, `bytesDownloaded`, `totalBytesToDownload`). |
+| `removeAllListeners()` | Remove all registered listeners for this plugin. |
+| `getPluginVersion()` | Return the native or web plugin implementation version string. |

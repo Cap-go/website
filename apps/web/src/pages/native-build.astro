@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import { getCredits, getPlans } from '@/lib/siteData'
 import CommandCode from '@/components/CommandCode.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
@@ -117,6 +118,7 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   operatingSystem: 'iOS, Android',
   featureList: [
     'Generally available production iOS and Android builds without a local Mac',
+    'Unsigned iOS cloud builds with local free Apple ID re-signing and USB/Wi-Fi install from macOS, Linux, or Windows',
     'Code signing with App Store Connect API keys and Android keystores',
     'Upload to App Store Connect and Google Play',
     'Trigger builds from the Capgo CLI, CI, or AI agents through local and hosted MCP',
@@ -129,6 +131,12 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
 
 const faqs = [
   { q: copy('native_build_v2_faq_availability_q'), a: copy('native_build_v2_faq_availability_a') },
+  {
+    q: copy('native_build_v2_faq_free_apple_id_q'),
+    a: copy('native_build_v2_faq_free_apple_id_a'),
+    href: `${getRelativeLocaleUrl(locale, 'docs/builder/ios/')}#test-on-your-iphone-with-a-free-apple-id`,
+    linkLabel: copy('native_build_v2_faq_free_apple_id_link'),
+  },
   { q: copy('native_build_v2_faq_ai_q'), a: copy('native_build_v2_faq_ai_a') },
   {
     q: copy('native_build_v2_faq_metrics_q'),
@@ -172,14 +180,7 @@ const registerUrl = getRelativeLocaleUrl(locale, 'register')
 const pricingUrl = getRelativeLocaleUrl(locale, 'pricing')
 const expoUrl = getRelativeLocaleUrl(locale, 'alternatives/expo')
 
-const heroMeta = [copy('native_build_v2_meta_ios'), copy('native_build_v2_meta_android'), copy('native_build_v2_meta_nosdk'), copy('native_build_v2_meta_speed')]
-
-const heroStrip = [
-  { k: copy('native_build_v2_strip_ios_k'), v: copy('native_build_v2_strip_ios_v') },
-  { k: copy('native_build_v2_strip_android_k'), v: copy('native_build_v2_strip_android_v') },
-  { k: copy('native_build_v2_strip_build_k'), v: copy('native_build_v2_strip_build_v') },
-  { k: copy('native_build_v2_strip_setup_k'), v: copy('native_build_v2_strip_setup_v') },
-]
+const firstTier = calcTiers[0]
 
 const comparisonRows = [
   {
@@ -213,7 +214,7 @@ const comparisonRows = [
   {
     label: copy('native_build_v2_comp_try_l'),
     hook: copy('native_build_v2_comp_try_capgo_hook'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('native_build_v2_comp_try_l_direct'),
     hookDirect: copy('native_build_v2_comp_try_capgo_hook_direct'),
     capgo: copy('native_build_v2_comp_try_capgo'),
@@ -251,6 +252,7 @@ const comparisonRows = [
 ]
 
 const docsShareUrl = getRelativeLocaleUrl(locale, 'docs/builder/github-actions/')
+const docsFreeAppleIdUrl = `${getRelativeLocaleUrl(locale, 'docs/builder/ios/')}#test-on-your-iphone-with-a-free-apple-id`
 const docsKeyCustodyUrl = getRelativeLocaleUrl(locale, 'docs/live-updates/encryption/#capgo-key-vault-beta')
 
 function annualMonthlyPrice(plan: Plan) {
@@ -299,39 +301,36 @@ function buildTimeDisplay(buildTimeSeconds: number, name?: string) {
     <!-- ============================================ HERO ============================================ -->
     <section class="section hero" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {copy('native_build_v2_hero_badge')}
-        </div>
-        <h1 class="hero-banner" aria-label={copy('native_build_v2_hero_headline')}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{copy('native_build_v2_hero_headline')}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">{copy('native_build_v2_hero_tagline')}</span>
-        </h1>
-        <p class="lead hero-lead">{copy('native_build_v2_hero_lead')}</p>
-        <div class="hero-ctas">
-          <SignupCta id="native-build-hero-signup-cta" />
-          <HeroProof class="mt-6" />
-        </div>
-        <div class="hero-meta">
-          {heroMeta.map((item) => (
-            <span>
-              <span class="check">✓</span>
-              {item}
-            </span>
-          ))}
-        </div>
-
-        <div class="hero-strip" aria-hidden="true">
-          {heroStrip.map((cell) => (
-            <div class="hero-strip-cell">
-              <div class="k">{cell.k}</div>
-              <div class="v">{cell.v}</div>
+        <ProductHero scene="native-build" label="Capgo Builder" headline={m.native_build_v2_hero_headline({}, { locale })} lead={m.native_build_v2_hero_lead({}, { locale })}>
+          <div class="hero-ctas">
+            <SignupCta align="start" id="native-build-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+          </div>
+          <div slot="detail" class="border-t border-white/10 p-5 text-left">
+            <p id="build-averages" hidden class="mb-3 text-sm text-sky-200">
+              30-day average processing time<span data-build-times></span>
+            </p>
+            {firstTier && firstTier.from === 0 && firstTier.to >= 5 && (
+              <div class="mb-4">
+                <p class="text-sm text-slate-300">Example · First {firstTier.to} prepaid minutes</p>
+                <p class="my-1 text-2xl font-bold text-white">
+                  5 min × ${firstTier.price} = <span class="text-emerald-300">${(5 * firstTier.price).toFixed(2)}</span>
+                </p>
+                <p class="text-sm text-slate-300">Plans include build minutes. Larger credit packs lower the rate.</p>
+              </div>
+            )}
+            <div class="flex flex-wrap gap-4 text-sm font-semibold text-sky-300">
+              <a class="hover:underline" href={getRelativeLocaleUrl(locale, 'builder-data/')}>
+                Compare build times →
+              </a>
+              {plans.length > 0 && (
+                <a class="hover:underline" href="#pricing">
+                  Estimate costs →
+                </a>
+              )}
             </div>
-          ))}
-        </div>
+          </div>
+        </ProductHero>
       </div>
     </section>
 
@@ -576,9 +575,9 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
             </h3>
             <p class="sub">{copy('native_build_v2_tile_sec_sub')}</p>
             <div class="more">
-              By default, credentials live locally at <code class="mono">~/.capgo-credentials/credentials.json</code>. Build copies are sent only to ephemeral build envs over HTTPS
-              and wiped when the build ends. You can opt in to storing them on Capgo, encrypted at rest and removable at any time. Logs stream to your terminal and are never
-              written to Capgo disk.
+              Store signing credentials per app in <strong>Builds &gt; Credentials</strong>—encrypted at rest, viewable with profile expiry warnings, and deletable anytime—and both
+              Capgo Cloud Build and the Capgo CLI use them automatically by default. Prefer local-only keys? Keep <code class="mono">~/.capgo-credentials/credentials.json</code> or
+              pass flags/env vars. Build copies are sent only to ephemeral build envs over HTTPS and wiped when the build ends.
             </div>
           </div>
 
@@ -931,9 +930,14 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         <div class="share-foot">
           <span class="share-badge">{copy('native_build_v2_share_badge')}</span>
           <p>{copy('native_build_v2_share_note')}</p>
-          <a class="share-docs" href={docsShareUrl}>
-            {copy('native_build_v2_share_docs')} →
-          </a>
+          <div class="share-foot-links">
+            <a class="share-docs" href={docsShareUrl}>
+              {copy('native_build_v2_share_docs')} →
+            </a>
+            <a class="share-docs" href={docsFreeAppleIdUrl}>
+              {copy('native_build_v2_share_free_docs')} →
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -1201,9 +1205,17 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
         </div>
 
         <div class="share-foot">
-          <a class="share-docs" href={docsKeyCustodyUrl}>
-            {copy('native_build_v2_custody_docs')} →
-          </a>
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <a class="share-docs" href={docsKeyCustodyUrl}>
+              {copy('native_build_v2_custody_docs')} →
+            </a>
+            <a class="share-docs" href={getRelativeLocaleUrl(locale, 'simulator')}>
+              Cloud iOS &amp; Android Simulators →
+            </a>
+            <a class="share-docs" href={getRelativeLocaleUrl(locale, 'phone-install')}>
+              Direct Phone Install from chat →
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -1286,20 +1298,21 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
                 <div>
                   <div class="name">{plan.name === 'Maker' ? `${plan.name} · ${copy('most_popular')}` : plan.name}</div>
                   <div class="price">
-                    <OfferText direct={`$${plan.price_m}${plan.name === 'Enterprise' ? '+' : ''}`}>{annualMonthlyPrice(plan)}</OfferText>
+                    {annualMonthlyPrice(plan)}
                     <small> / mo</small>
                   </div>
                 </div>
                 <p class="what">{planDescription(plan)}</p>
-                <p class="tier-billing">
-                  <OfferText direct={copy('direct_offer_billed_monthly')}>{yearlyBilling(plan)}</OfferText>
-                </p>
-                <p class="tier-billing" data-trial-copy>
-                  {monthlyPrice(plan)}
-                </p>
+                <p class="tier-billing">{yearlyBilling(plan)}</p>
+                <p class="tier-billing">{monthlyPrice(plan)}</p>
                 <a class:list={['btn btn-md', plan.name === 'Maker' ? 'btn-primary' : 'btn-ghost']} href={registerUrl}>
-                  <OfferText direct={copy('direct_offer_cta_get_started')}>{copy('native_build_builder_plan_trial')}</OfferText>
+                  {copy('native_build_builder_plan_trial')}
                 </a>
+                {plan.name === 'Enterprise' && (
+                  <div data-direct-copy data-nosnippet class="tier-billing">
+                    {copy('card_trial_eligible_plans')}
+                  </div>
+                )}
                 <ul>
                   <li>{buildTimeDisplay(plan.build_time_unit, plan.name)}</li>
                   <li>{copy('native_build_v2_plan_ota')}</li>
@@ -2534,6 +2547,12 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
       font-size: 14px;
       line-height: 1.55;
       color: rgba(255, 255, 255, 0.58);
+    }
+    .nb .share-foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
     }
     .nb .share-docs {
       font-size: 14px;
@@ -7410,3 +7429,31 @@ $ capgo build request --platform android  ✔ 1m 22s</pre>
     })()
   </script>
 </Layout>
+
+<script>
+  import { normalizeBuilderMetrics } from '@/lib/builderMetrics'
+  import { BUILDER_METRICS_PATH } from '@/lib/publicBuilderMetrics'
+
+  async function showBuildAverages() {
+    const label = document.getElementById('build-averages')
+    const values = label?.querySelector('[data-build-times]')
+    if (!label || !values) return
+    try {
+      const response = await fetch(BUILDER_METRICS_PATH)
+      if (!response.ok) return
+      const metrics = normalizeBuilderMetrics(await response.json())
+      if (!metrics) return
+      const times = metrics.platforms.flatMap(({ key, avg_process_seconds: seconds }) => {
+        if (seconds === null || seconds <= 0) return []
+        const total = Math.round(seconds)
+        return [`${key === 'ios' ? 'iOS' : 'Android'} ${Math.floor(total / 60)}m ${total % 60}s`]
+      })
+      if (!times.length) return
+      values.textContent = ` · ${times.join(' · ')}`
+      label.hidden = false
+    } catch {
+      // The example and link to Builder data remain available without live metrics.
+    }
+  }
+  showBuildAverages()
+</script>

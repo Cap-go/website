@@ -418,6 +418,12 @@
     "width": 1068,
     "height": 1016
   },
+  "developer-account-terminated-under-section-3-2-f-confidential-material-notice-and-final-payment-withheld": {
+    "src": "/app-store-refusal-horror-story/screenshots/developer-account-terminated-under-section-3-2-f-confidential-material-notice-and-final-payment-withheld.webp",
+    "alt": "Apple Developer Notice of Termination email citing Section 3.2(f) of the Apple Developer Program License Agreement, with the recipient name and timestamp hidden",
+    "width": 1178,
+    "height": 1200
+  },
   "rejected-twice-under-4-3-a-review-board-overturned-it-then-stuck-in-review-after-two-months": null,
   "third-app-stuck-in-review-ten-days-two-support-contacts-unanswered": null,
   "first-rejection-apple-watch-icon-black-background-did-not-read-as-a-circle": null,
@@ -461,5 +467,141 @@
     "alt": "App Review message saying the 4.3 rejection has been resolved, but the app status is Prepare for Submission and a new build must be submitted for review",
     "width": 1600,
     "height": 314
-  }
+  },
+  "company-linked-to-someone-elses-terminated-account-enrollment-blocked-for-months": null,
+  "localized-screenshot-said-gratis-update-rejected-2-3-7": null,
+  "switch-to-organization-account-48-days-one-human-reply-apps-cannot-launch": null,
+  "internal-app-for-100-employees-rejected-under-3-2-unlisted-request-13-days-no-answer": null,
+  "ipad-crash-rejection-after-13-days-no-crash-logs-new-build-13-more-days-in-review": null,
+  "demo-credentials-in-app-store-connect-did-not-sign-in-2-1-reviewer-stuck-at-login": null,
+  "update-three-weeks-waiting-for-review-expedite-and-email-silent-phone-escalation-after-hours": null,
+  "solo-safety-app-six-rejections-17-builds-two-months-ipad-crash-background-modes-eula-maybe-later-button": null,
+  "first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-metadata-rejection-fixed-in-15-minutes-then-13-days-waiting-for-review.webp",
+    "alt": "App Store Connect app row with the app icon and name redacted, showing iOS 1.0 Waiting for Review",
+    "width": 666,
+    "height": 280
+  },
+  "eight-ai-built-apps-in-a-month-four-rejected-4-3-lack-of-differentiation-then-next-app-approved-in-two-hours": null,
+  "same-account-update-approved-in-53-minutes-while-new-app-rejected-after-12-days-then-waiting-again": {
+    "src": "/app-store-refusal-horror-story/screenshots/same-account-update-approved-in-53-minutes-while-new-app-rejected-after-12-days-then-waiting-again.webp",
+    "alt": "Review status timeline for a new app: In Review on 17 Nov, Rejected on 29 Nov, then Waiting for Review since 30 Nov, with the time zone redacted",
+    "width": 906,
+    "height": 538
+  },
+  "testflight-build-rejected-twice-missing-export-compliance-key-one-line-fix-two-days-lost": null,
+  "submissions-rejected-as-spam-at-once-mac-apps-called-duplicates-concealment-over-screenshot-launch-arguments-termination-flag": null,
+  "react-native-app-one-rejection-three-reasons-google-sign-in-without-apple-google-play-mention-prices-for-unsold-items": null,
+  "first-app-three-rejections-in-three-days-preview-video-frame-same-plan-image-screen-time-button-label": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-three-rejections-in-three-days-preview-video-frame-same-plan-image-screen-time-button-label.webp",
+    "alt": "App Store Connect status history for a new app over two days, showing repeated Ready for Review, Waiting for Review, In Review and Rejected steps, with submitter email addresses redacted",
+    "width": 472,
+    "height": 1024
+  },
+  "enrollment-rejected-final-decision-no-reason-reapplied-different-apple-account-approved-in-a-day": null,
+  "company-enrollment-in-review-three-weeks-three-support-emails-no-reply": null,
+  "subscription-rejected-2-1-b-sandbox-account-temporarily-unavailable-18-days-in-review": {
+    "src": "/app-store-refusal-horror-story/screenshots/subscription-rejected-2-1-b-sandbox-account-temporarily-unavailable-18-days-in-review.webp",
+    "alt": "App Review rejection message under Guideline 2.1(b) saying an error message appeared after tapping the In-App Purchase products, reviewed on an iPad Air",
+    "width": 1200,
+    "height": 658
+  },
+  "ten-year-developer-first-4-3-a-spam-game-stuck-in-extended-review-call-with-app-review": null,
+  "google-play-badge-hidden-at-runtime-but-baked-into-469-static-html-pages": null,
+  "sign-in-before-membership-purchase-passed-three-reviews-rejected-on-the-fourth": {
+    "src": "/app-store-refusal-horror-story/screenshots/sign-in-before-membership-purchase-passed-three-reviews-rejected-on-the-fourth.webp",
+    "alt": "Redacted iPhone screenshot of an in-app sheet, in Chinese, asking the user to sign in with Apple before activating a membership",
+    "width": 480,
+    "height": 1043
+  },
+  "accountability-app-optional-money-stakes-rejected-3-2-2-business-model": {
+    "src": "/app-store-refusal-horror-story/screenshots/accountability-app-optional-money-stakes-rejected-3-2-2-business-model.webp",
+    "alt": "App Store Connect submission page showing iOS App 1.0 rejected under 3.2.2 Business, Other Business Model Issues, Unacceptable, with the app icon covered",
+    "width": 1859,
+    "height": 563
+  },
+  "rejected-after-three-weeks-because-reviewer-could-not-find-delete-account-button": null,
+  "expedited-review-granted-but-still-waiting-for-review-ten-days-after-submission": null,
+  "update-rejected-2-1-b-subscriptions-already-approved-resolved-in-review-thread-without-new-build": {
+    "src": "/app-store-refusal-horror-story/screenshots/update-rejected-2-1-b-subscriptions-already-approved-resolved-in-review-thread-without-new-build.webp",
+    "alt": "App Review rejection message under Guideline 2.1(b) saying the In-App Purchase products have not been submitted for review and asking for a new binary",
+    "width": 1200,
+    "height": 368
+  },
+  "developer-account-suspended-two-months-false-location-and-crypto-flags-reinstatement-within-5-business-days": {
+    "src": "/app-store-refusal-horror-story/screenshots/developer-account-suspended-two-months-false-location-and-crypto-flags-reinstatement-within-5-business-days.webp",
+    "alt": "Email from the Apple Compliance Team saying the review is complete and the developer account will be reinstated within 5 business days, with the timestamp hidden",
+    "width": 1020,
+    "height": 472
+  },
+  "developer-account-approval-took-three-months-then-app-review-took-two-days": null,
+  "slow-motion-video-app-rejected-guideline-5-fraudulent-or-reckless-approved-after-clarification-no-changes": null,
+  "four-rejections-2-1-b-3-1-2-c-5-1-1-iv-5-1-2-most-fixed-without-new-build": null,
+  "individual-to-llc-account-conversion-agreements-stuck-pending-new-legal-entity-testflight-blocked": null,
+  "first-game-rejected-under-4-3-as-pizza-shop-clone-approved-after-retheming-to-farming-game": null,
+  "first-app-stuck-nearly-three-months-two-22-day-review-waits-while-live-on-other-stores": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-stuck-nearly-three-months-two-22-day-review-waits-while-live-on-other-stores.webp",
+    "alt": "App Store Connect App Review submissions table showing version 1.0.2 submitted on November 24 still in Waiting for Review status, with the app icon, app name, and submitting team name hidden",
+    "width": 1198,
+    "height": 319
+  },
+  "three-consecutive-rejections-for-5-6-1-age-gate-5-1-2-i-consent-order-and-2-5-4-background-mode": null,
+  "update-1-0-5-rejected-5-1-1-iv-allow-microphone-button-then-2-3-3-drawn-screenshots": null,
+  "ai-sticker-journal-1-0-rejected-under-1-2-ugc-demanding-filter-answers-pdf-and-adversarial-video": {
+    "src": "/app-store-refusal-horror-story/screenshots/ai-sticker-journal-1-0-rejected-under-1-2-ugc-demanding-filter-answers-pdf-and-adversarial-video.webp",
+    "alt": "App Store Connect Guideline 1.2 User Generated Content review message requesting written filter compliance answers, a documentation PDF, and a demo video, with an overlaid graphic in the top right corner covered",
+    "width": 1200,
+    "height": 756
+  },
+  "macos-clipboard-app-approved-after-four-rejections-icloud-subtitle-downloads-folder-and-missing-accessibility-prompt": null,
+  "paywall-try-for-zero-dollars-cta-rejected-as-manipulative-approved-with-continue": {
+    "src": "/app-store-refusal-horror-story/screenshots/paywall-try-for-zero-dollars-cta-rejected-as-manipulative-approved-with-continue.webp",
+    "alt": "App Review rejection crop of an iOS subscription paywall with red boxes highlighting the 3 days free then $39.99 per year pricing block and the Try for $0.00 button above No payment due now",
+    "width": 1200,
+    "height": 1200
+  },
+  "two-updates-rejected-for-stale-privacy-label-after-removing-tracking-sdks-approved-without-new-build": null,
+  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null,
+  "macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning": {
+    "src": "/app-store-refusal-horror-story/screenshots/macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning.webp",
+    "alt": "Redacted App Store Connect rejection message for a macOS app update citing Guideline 4.1(a) Design Copycats over brand trademarks in screenshots, an Extended Review warning, and Guideline 5.2.1 Legal Intellectual Property over controlling external hardware from multiple brands without authorization",
+    "width": 1200,
+    "height": 1036
+  },
+  "two-ios-apps-rejected-same-day-for-proof-they-were-real-approved-after-iphone-walkthrough": null,
+  "ios-app-rejected-under-2-3-10-for-fake-status-bar-and-phone-frame-plus-4-3-similarity": null,
+  "eight-rejections-over-58-days-then-approved-in-four-minutes": null,
+  "viral-camera-app-hit-number-five-then-section-3-2-f-chart-warning-and-pulled-from-charts": null,
+  "automated-rejection-for-missing-entitlement-approved-11-days-earlier-cleared-same-build": null,
+  "four-updates-identical-description-format-three-approved-one-rejected-after-100-versions": null,
+  "macos-update-1-10-rejected-for-default-downloads-save-path-unchanged-since-1-0-two-weeks-total": null,
+  "first-release-rejected-for-launch-crash-ios-27-sdk-uiscene-life-cycle-config-flag": null,
+  "crm-app-rejected-three-times-in-two-days-screen-recording-subscriptions-sign-in-with-apple-name": null,
+  "app-update-rejected-for-hiding-features-when-reviewer-phone-had-no-large-videos-for-new-screen": null,
+  "macos-app-rejected-next-day-pulled-after-ten-days-waiting-still-silent-a-week-later": {
+    "src": "/app-store-refusal-horror-story/screenshots/macos-app-rejected-next-day-pulled-after-ten-days-waiting-still-silent-a-week-later.webp",
+    "alt": "Redacted App Store Connect Status History showing a submission entering In Review on 6 December, Rejected by Apple on 7 December, resubmitted on 7 December, Developer Rejected and resubmitted on 17 December, and remaining in Waiting for Review",
+    "width": 448,
+    "height": 1200
+  },
+  "game-rejected-on-christmas-day-over-web-only-unlock-code-left-in-ios-binary": null,
+  "studio-consent-form-app-rejected-twice-automated-terms-link-check-then-2-3-7-prices-in-screenshots": null,
+  "ai-built-voice-note-app-rejected-for-unclear-data-use-and-vague-microphone-prompt": null,
+  "first-app-68-days-six-rejections-then-next-update-approved-overnight": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-68-days-six-rejections-then-next-update-approved-overnight.webp",
+    "alt": "App Store Connect activity history for an app update, moving from Waiting for Review on Dec 27 at 6:31 PM to Ready for Distribution on Dec 28 at 8:59 AM, with the user name covered",
+    "width": 1147,
+    "height": 415
+  },
+  "first-submission-mac-and-vision-pro-rejected-in-app-purchases-attached-to-other-version": null,
+  "photo-vault-rejected-for-hiding-features-from-review-approved-after-walkthrough-appeal": null,
+  "live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix": {
+    "src": "/app-store-refusal-horror-story/screenshots/live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix.webp",
+    "alt": "Redacted App Store Connect reply from App Store Review stating that after reviewing the developer clarification, the app continues to be out of compliance with Guideline 4.3 and advising the developer to review the app concept and incorporate different content and features",
+    "width": 1200,
+    "height": 350
+  },
+  "eighth-app-4-3-a-similar-concept-then-tracking-questions-then-5-1-2-i-privacy-checkbox-37-days": null,
+  "rejected-for-missing-restore-button-reviewer-session-showed-it-was-never-tapped-approved-in-24-hours": null,
+  "go-pro-button-that-only-opened-a-waitlist-rejected-3-1-1-pro-tier-removed": null
 }

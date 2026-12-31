@@ -1,3 +1,4 @@
+import { readBoundedBytes, readBoundedText } from '../../../../shared/readBoundedText'
 import { defaultLocale, locales } from '../../services/locale'
 import { ToolInputError, createAndroidKeystoreBundle, createIosCertificateBundle, normalizeAndroidKeystoreInput, normalizeIosCertificateInput } from './signing'
 import { createUdidMobileconfig, decodePayload, encodePayload, extractPlistXmlFromDeviceBody, parseUdidDevicePayload, signMobileconfig } from './udid'
@@ -24,6 +25,15 @@ const UDID_CALLBACK_PATH = '/api/tools/ios-udid-finder/callback'
 const HEAVY_TOOL_RATE_LIMIT = 10
 const HEAVY_TOOL_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 const HEAVY_TOOL_RATE_LIMIT_MAX_ENTRIES = 2048
+const MAX_SIGNING_BODY_BYTES = 64 * 1024
+const MAX_UDID_CALLBACK_BYTES = 256 * 1024
+
+class PayloadTooLargeError extends Error {
+  constructor(message = 'Request payload is too large.') {
+    super(message)
+    this.name = 'PayloadTooLargeError'
+  }
+}
 
 type RequestGuard = (request: Request) => Response | null
 
@@ -197,7 +207,14 @@ function getUdidResultPath(routeLocale: string | null): string {
 }
 
 async function parseJsonBody(request: Request): Promise<Record<string, unknown>> {
-  const body = await request.json()
+  const result = await readBoundedText(request, MAX_SIGNING_BODY_BYTES)
+  if (result.status === 'too_large') {
+    throw new PayloadTooLargeError()
+  }
+  if (result.status !== 'ok') {
+    throw new SyntaxError('Invalid body')
+  }
+  const body = JSON.parse(result.text)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new SyntaxError('Invalid body')
   }
@@ -218,6 +235,10 @@ async function handleSigningRequest<TInput, TResponse>(
     const payload = await create(input)
     return webJson(payload)
   } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return webJson({ error: error.message }, 413)
+    }
+
     if (error instanceof SyntaxError) {
       return webJson({ error: validationMessage }, 400)
     }
@@ -279,7 +300,14 @@ async function handleUdidCallback(request: Request): Promise<Response> {
     return redirect(routeLocale && routeLocale !== defaultLocale ? `/${routeLocale}/tools/ios-udid-finder/` : '/tools/ios-udid-finder/')
   }
 
-  const rawBytes = new Uint8Array(await request.arrayBuffer())
+  const readResult = await readBoundedBytes(request, MAX_UDID_CALLBACK_BYTES)
+  if (readResult.status === 'too_large') {
+    return webJson({ error: 'The device response payload is too large.' }, 413)
+  }
+  if (readResult.status !== 'ok') {
+    return webJson({ error: 'Unable to read the device response payload.' }, 400)
+  }
+  const rawBytes = readResult.bytes
   const plistXml = extractPlistXmlFromDeviceBody(rawBytes)
   if (!plistXml) {
     console.warn('udid_callback_reject', {
@@ -300,6 +328,13 @@ async function handleUdidCallback(request: Request): Promise<Response> {
       hasPayloadChallenge: Boolean(payload.challenge),
     })
     return webJson({ error: 'The device response challenge did not match the active UDID session.' }, 400)
+  }
+
+  if (!payload.udid.trim()) {
+    console.warn('udid_callback_reject', {
+      reason: 'missing_udid',
+    })
+    return webJson({ error: 'The device response did not include a UDID.' }, 400)
   }
 
   const encodedPayload = encodePayload(payload)
@@ -323,8 +358,8 @@ async function handleUdidResult(request: Request): Promise<Response> {
   return webJson({ payload: decodePayload(getCookie(request, UDID_RESULT_COOKIE)) }, 200, headers)
 }
 
-function methodNotAllowed(): Response {
-  return webJson({ error: 'Method not allowed.' }, 405)
+function methodNotAllowed(methods: readonly string[]): Response {
+  return webJson({ error: 'Method not allowed.' }, 405, { Allow: methods.join(', ') })
 }
 
 type RouteHandler = (request: Request, env: ToolApiEnv) => Promise<Response>
@@ -363,7 +398,270 @@ const iosUdidProfileRateLimiter = createRateLimiter({
   windowMs: HEAVY_TOOL_RATE_LIMIT_WINDOW_MS,
 })
 
+const deepLinkValidatorRateLimiter = createRateLimiter({
+  limit: 20,
+  maxEntries: HEAVY_TOOL_RATE_LIMIT_MAX_ENTRIES,
+  windowMs: HEAVY_TOOL_RATE_LIMIT_WINDOW_MS,
+  errorMessage: 'Too many deep-link validation requests from this IP. Wait a few minutes and try again.',
+})
+
+function isDisallowedValidationHost(hostname: string): boolean {
+  const lower = hostname.trim().toLowerCase().replace(/\.$/, '')
+  if (!lower || !lower.includes('.')) return true
+  if (lower === 'localhost' || lower.endsWith('.local') || lower.endsWith('.internal') || lower.endsWith('.localhost')) return true
+  // Block raw IPv4 / IPv6 literals to avoid private-network SSRF
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(lower) || lower.includes(':')) return true
+  return false
+}
+
+function normalizeValidationDomain(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) throw new ToolInputError('Enter a domain name such as example.com.')
+  if ((/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) || /^(?:javascript|data|mailto|tel|file):/i.test(trimmed)) {
+    throw new ToolInputError('Only HTTPS domains can be validated for Universal Links and App Links.')
+  }
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  let parsed: URL
+  try {
+    parsed = new URL(withScheme)
+  } catch {
+    throw new ToolInputError('Enter a valid domain name such as example.com.')
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new ToolInputError('Only HTTPS domains can be validated for Universal Links and App Links.')
+  }
+  if (parsed.username || parsed.password || parsed.port) {
+    throw new ToolInputError('Provide a plain hostname without credentials or custom ports.')
+  }
+  if (isDisallowedValidationHost(parsed.hostname)) {
+    throw new ToolInputError('Enter a public domain name (localhost and raw IP addresses are not supported by Apple or Google).')
+  }
+  return parsed.hostname.toLowerCase()
+}
+
+async function readBoundedResponseText(response: Response, maxBytes: number): Promise<{ status: 'ok'; text: string } | { status: 'too_large' } | { status: 'error' }> {
+  const declaredLength = Number(response.headers.get('content-length') || '0')
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    try {
+      await response.body?.cancel()
+    } catch {}
+    return { status: 'too_large' }
+  }
+  if (!response.body) {
+    return { status: 'ok', text: '' }
+  }
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8', { fatal: false })
+  let total = 0
+  let text = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        return { status: 'too_large' }
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    text += decoder.decode()
+    return { status: 'ok', text }
+  } catch {
+    try {
+      await reader.cancel()
+    } catch {}
+    return { status: 'error' }
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+async function probeWellKnownEndpoint(url: string): Promise<{
+  url: string
+  ok: boolean
+  status: number
+  redirected: boolean
+  finalUrl: string
+  contentType: string
+  body: string | null
+  error?: string
+}> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  let currentUrl = url
+  let redirected = false
+  try {
+    for (let hop = 0; hop < 4; hop += 1) {
+      const response = await fetch(currentUrl, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+          'User-Agent': 'Capgo-DeepLink-Validator/1.0 (+https://capgo.app/tools/deep-link-validator/)',
+        },
+      })
+
+      if (response.status >= 300 && response.status < 400) {
+        try {
+          await response.body?.cancel()
+        } catch {}
+        const location = response.headers.get('location')
+        if (!location) {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected,
+            finalUrl: currentUrl,
+            contentType: response.headers.get('content-type') || '',
+            body: null,
+            error: 'Received a redirect without a Location header.',
+          }
+        }
+        let nextUrl: URL
+        try {
+          nextUrl = new URL(location, currentUrl)
+        } catch {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected: true,
+            finalUrl: currentUrl,
+            contentType: response.headers.get('content-type') || '',
+            body: null,
+            error: 'Received a redirect with an invalid Location header.',
+          }
+        }
+        if (nextUrl.protocol !== 'https:' || nextUrl.port || isDisallowedValidationHost(nextUrl.hostname)) {
+          return {
+            url,
+            ok: false,
+            status: response.status,
+            redirected: true,
+            finalUrl: nextUrl.toString(),
+            contentType: '',
+            body: null,
+            error: 'Redirected to a non-HTTPS or disallowed host.',
+          }
+        }
+        redirected = true
+        currentUrl = nextUrl.toString()
+        continue
+      }
+
+      const contentType = response.headers.get('content-type') || ''
+      const bounded = await readBoundedResponseText(response, 128 * 1024)
+      if (bounded.status === 'too_large') {
+        return {
+          url,
+          ok: false,
+          status: response.status,
+          redirected,
+          finalUrl: currentUrl,
+          contentType,
+          body: null,
+          error: 'Response body exceeds the 128 KB limit expected for AASA / assetlinks.json files.',
+        }
+      }
+      if (bounded.status !== 'ok') {
+        return {
+          url,
+          ok: false,
+          status: response.status,
+          redirected,
+          finalUrl: currentUrl,
+          contentType,
+          body: null,
+          error: 'Could not read response body from the remote server.',
+        }
+      }
+      return {
+        url,
+        ok: response.ok,
+        status: response.status,
+        redirected,
+        finalUrl: currentUrl,
+        contentType,
+        body: bounded.text,
+      }
+    }
+
+    return {
+      url,
+      ok: false,
+      status: 0,
+      redirected: true,
+      finalUrl: currentUrl,
+      contentType: '',
+      body: null,
+      error: 'Too many redirects (more than 3 hops). Apple and Google require direct HTTPS delivery without redirect chains.',
+    }
+  } catch (error) {
+    const isTimeout = controller.signal.aborted || (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError'))
+    let errorMessage = 'Network request failed.'
+    if (isTimeout) {
+      errorMessage = 'Timed out after 8 seconds waiting for the remote server.'
+    } else if (error instanceof Error) {
+      errorMessage = error.message
+    }
+    return {
+      url,
+      ok: false,
+      status: 0,
+      redirected,
+      finalUrl: currentUrl,
+      contentType: '',
+      body: null,
+      error: errorMessage,
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function handleDeepLinkValidator(request: Request): Promise<Response> {
+  try {
+    const parsed = await parseJsonBody(request)
+    const domain = normalizeValidationDomain(typeof parsed.domain === 'string' ? parsed.domain : '')
+
+    const [aasaWellKnown, aasaRoot, assetLinks] = await Promise.all([
+      probeWellKnownEndpoint(`https://${domain}/.well-known/apple-app-site-association`),
+      probeWellKnownEndpoint(`https://${domain}/apple-app-site-association`),
+      probeWellKnownEndpoint(`https://${domain}/.well-known/assetlinks.json`),
+    ])
+
+    return new Response(
+      JSON.stringify({
+        domain,
+        aasa: aasaWellKnown.ok ? aasaWellKnown : aasaRoot.ok ? aasaRoot : aasaWellKnown,
+        aasaRootFallbackUsed: !aasaWellKnown.ok && aasaRoot.ok,
+        assetLinks,
+      }),
+      { status: 200, headers: JSON_HEADERS },
+    )
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return new Response(JSON.stringify({ error: error.message }), { status: 413, headers: JSON_HEADERS })
+    }
+    if (error instanceof ToolInputError || error instanceof SyntaxError) {
+      return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: JSON_HEADERS })
+    }
+    return new Response(JSON.stringify({ error: 'Unable to validate deep-link files for this domain.' }), {
+      status: 500,
+      headers: JSON_HEADERS,
+    })
+  }
+}
+
 const toolRouteDefinitions: Record<string, RouteDefinition> = {
+  '/api/tools/deep-link-validator': {
+    methods: ['POST'],
+    handle: withRequestGuard(deepLinkValidatorRateLimiter, async (request) => await handleDeepLinkValidator(request)),
+  },
   '/api/tools/android-keystore-generator': {
     methods: ['POST'],
     handle: withRequestGuard(
@@ -411,6 +709,6 @@ const toolRouteDefinitions: Record<string, RouteDefinition> = {
 export async function handleToolApiRequest(request: Request, env: ToolApiEnv, pathname = new URL(request.url).pathname): Promise<Response | null> {
   const route = toolRouteDefinitions[pathname]
   if (!route) return null
-  if (!route.methods.includes(request.method)) return methodNotAllowed()
+  if (!route.methods.includes(request.method)) return methodNotAllowed(route.methods)
   return await route.handle(request, env)
 }

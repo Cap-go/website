@@ -15,16 +15,20 @@ export interface RegisterUserInput {
   utm_content?: string
   utm_term?: string
   oppref?: string
-  /** Paid-ads pay-first offer (no free trial). The backend only acts on `direct`. */
-  offer?: 'direct'
+  /** Paid-ads card-required 14-day trial offer (`trial_card`, or legacy `direct`). */
+  offer?: 'trial_card' | 'direct'
   registration_device_type?: string
   registration_os?: string
   registration_browser?: string
+  /** The DataFast script's visitor cookie, so the API records the signup goal. */
+  datafast_visitor_id?: string
 }
 
 export interface RegisterUserResult {
   user: { id: string }
   session: { access_token: string; refresh_token: string }
+  /** Set when the API recorded the DataFast signup goal, so the page must not send it again. */
+  datafast_signup_tracked?: boolean
 }
 
 export class RegisterApiError extends Error {

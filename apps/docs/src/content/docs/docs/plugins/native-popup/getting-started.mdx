@@ -1,0 +1,119 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-native-popup, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Installation
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-popup` plugin in my project.
+```
+
+If you prefer Manual Setup, follow these steps:
+
+<Steps>
+1. **Install and sync**
+
+   ```bash
+   bun add @capgo/capacitor-native-popup @capgo/capacitor-native-surface
+   bunx cap sync
+   ```
+
+2. **Register the custom element**
+
+   ```typescript
+   import { defineNativePopupElement } from '@capgo/capacitor-native-popup';
+
+   defineNativePopupElement();
+   ```
+
+3. **Add it to your page**
+
+   ```html
+   <native-popup-canvas
+     popup-style="glass-card"
+     popup-title="Update ready"
+     message="Restart to use the new version."
+     theme="dark"
+     alpha
+     style="height: 340px"
+   ></native-popup-canvas>
+   ```
+</Steps>
+
+<Aside type='note'>Keep `@capgo/capacitor-native-surface` in your own `package.json`. Capacitor does not register plugins that are only nested dependencies.</Aside>
+
+## Control it from TypeScript
+
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="popup" style="width: 100%; height: 320px"></canvas>
+```
+
+```typescript
+import { NativePopupSurface } from '@capgo/capacitor-native-popup';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#popup')!;
+
+const popup = new NativePopupSurface(canvas, {
+  style: 'glass-card',
+  theme: 'auto',
+  title: 'Update ready',
+  message: 'Restart to use the new version.',
+  actions: [
+    { id: 'restart', title: 'Restart now', role: 'default' },
+    { id: 'later', title: 'Later', role: 'cancel' },
+  ],
+  onAction: ({ actionId }) => console.log(actionId),
+});
+
+await popup.start();
+await popup.update({ title: 'Restarting' });
+await popup.setVisible(false);
+
+await popup.stop();
+```
+
+## Use a real native view
+
+```typescript
+const popup = new NativePopupSurface(container, {
+  mode: 'native-view',
+  placement: 'same-layer',
+  style: 'popover',
+  title: 'Saved',
+  actions: [{ id: 'ok', title: 'OK', role: 'default' }],
+});
+
+await popup.start();
+```
+
+Pass a container element instead of a canvas when `mode` is `native-view`.
+
+## Before you ship
+
+- Give the element a height. An empty canvas has no useful size.
+- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
+- Test on real devices. Encoder limits and speed differ between phones.
+
+Browsers draw a clickable canvas preview that emits the same action events.
+
+## Next steps
+
+- [All Native Popup features](/docs/plugins/native-popup/)
+- [Compare the Native Surface libraries](/docs/plugins/native-surface/libraries/)
+- [Example app and source](https://github.com/Cap-go/capacitor-native-popup/tree/main/example-app)
