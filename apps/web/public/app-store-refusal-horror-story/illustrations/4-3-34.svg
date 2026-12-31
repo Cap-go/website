@@ -18,9 +18,9 @@
   <text x="208" y="50" fill="#818CF8" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Dec 4</text>
   <text x="208" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">5.1.2(i)</text>
   <text x="208" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">privacy form</text>
-  <rect x="276" y="40" width="28" height="42" rx="8" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
-  <path d="M284 66 L292 74 L300 62" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="278" y="56" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="4">live</text>
+  <rect x="272" y="36" width="32" height="38" rx="8" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <path d="M280 56 L286 62 L296 50" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="288" y="84" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="4.5" text-anchor="middle">live</text>
   <rect x="24" y="100" width="132" height="82" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
   <text x="36" y="118" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Wrong checkbox</text>
   <rect x="36" y="126" width="16" height="16" rx="3" fill="#1F2937" stroke="#EF4444" stroke-width="1.5"/>
@@ -32,7 +32,7 @@
   <text x="180" y="118" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Eighth app</text>
   <circle cx="198" cy="142" r="14" fill="none" stroke="#9CA3AF" stroke-width="1.5"/>
   <text x="192" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6" font-weight="700">8</text>
-  <text x="220" y="140" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">still stalled by</text>
-  <text x="220" y="154" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">paperwork not code</text>
-  <text x="180" y="172" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">Dec 16 approved</text>
+  <text x="220" y="140" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">37 days</text>
+  <text x="220" y="154" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">first rejection to launch</text>
+  <text x="180" y="172" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">Dec 16 live</text>
 </svg>
