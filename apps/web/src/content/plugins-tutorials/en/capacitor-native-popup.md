@@ -37,6 +37,12 @@ defineNativePopupElement();
 
 ## Control it from TypeScript
 
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="popup" style="width: 100%; height: 320px"></canvas>
+```
+
 ```typescript
 import { NativePopupSurface } from '@capgo/capacitor-native-popup';
 

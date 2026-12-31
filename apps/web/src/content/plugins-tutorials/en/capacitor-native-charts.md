@@ -35,6 +35,12 @@ defineNativeChartsElement();
 
 ## Control it from TypeScript
 
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="chart" style="width: 100%; height: 320px"></canvas>
+```
+
 ```typescript
 import { NativeChartsSurface } from '@capgo/capacitor-native-charts';
 

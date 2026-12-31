@@ -35,6 +35,12 @@ defineNativeShaderElement();
 
 ## Control it from TypeScript
 
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="shader" style="width: 100%; height: 320px"></canvas>
+```
+
 ```typescript
 import { NativeShaderSurface } from '@capgo/capacitor-native-shader';
 
@@ -50,8 +56,6 @@ const surface = new NativeShaderSurface(canvas, {
 await surface.start();
 await surface.setPreset('aurora-fluid');
 await surface.setUniforms({ speed: 1.5, tintHex: '#c084fc' });
-
-await surface.stop();
 ```
 
 ## Compile a custom shader
@@ -94,10 +98,16 @@ const { compiled } = await NativeShader.compileShader({
   glslSource: Capacitor.getPlatform() === 'android' ? agsl : glsl,
 });
 
-if (compiled) await surface.setPreset('neon-wave');
+// Android 8 to 12 report compiled: true but cannot run custom shaders, so keep a built-in preset there.
+const androidVersion = Number(/Android (\d+)/.exec(navigator.userAgent)?.[1] ?? 0);
+const canRunCustom = Capacitor.getPlatform() !== 'android' || androidVersion >= 13;
+if (compiled && canRunCustom) await surface.setPreset('neon-wave');
+
+// When the page closes:
+await surface.stop();
 ```
 
-Check `compiled` before you switch. Custom shaders need Android 13 or later. On Android 8 to 12, `compiled` is `true` but the shader does not run.
+Custom shaders need Android 13 or later. On Android 8 to 12, `compiled` is still `true` but the shader does not run, so check the Android version too. The surface from the previous example must still be running when you call `setPreset`.
 
 ## Good to know
 
