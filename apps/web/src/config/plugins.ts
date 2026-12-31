@@ -571,14 +571,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-edge-to-edge',
     '@capgo/capacitor-badge',
   ],
-  'native-rendering': [
-    '@capgo/capacitor-native-surface',
-    '@capgo/capacitor-native-shader',
-    '@capgo/capacitor-native-3d',
-    '@capgo/capacitor-native-popup',
-    '@capgo/capacitor-native-charts',
-    '@capgo/capacitor-native-lottie',
-  ],
+  'native-rendering': ['surface', 'shader', '3d', 'popup', 'charts', 'lottie'].map((name) => `@capgo/capacitor-native-${name}`),
   location: [
     '@capgo/capacitor-nativegeocoder',
     '@capgo/capacitor-background-geolocation',
