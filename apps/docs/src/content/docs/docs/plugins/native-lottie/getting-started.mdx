@@ -1,0 +1,104 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-native-lottie, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Installation
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-lottie` plugin in my project.
+```
+
+If you prefer Manual Setup, follow these steps:
+
+<Steps>
+1. **Install and sync**
+
+   ```bash
+   bun add @capgo/capacitor-native-lottie @capgo/capacitor-native-surface
+   bunx cap sync
+   ```
+
+2. **Register the custom element**
+
+   ```typescript
+   import { defineNativeLottieElement } from '@capgo/capacitor-native-lottie';
+
+   defineNativeLottieElement();
+   ```
+
+3. **Add it to your page**
+
+   ```html
+   <native-lottie-canvas
+     preset="success-check"
+     alpha
+     style="height: 240px"
+   ></native-lottie-canvas>
+   ```
+</Steps>
+
+<Aside type='note'>Keep `@capgo/capacitor-native-surface` in your own `package.json`. Capacitor does not register plugins that are only nested dependencies.</Aside>
+
+## Control it from TypeScript
+
+```typescript
+import { NativeLottie, NativeLottieSurface } from '@capgo/capacitor-native-lottie';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#animation')!;
+
+const surface = new NativeLottieSurface(canvas, {
+  preset: 'confetti-burst',
+  alpha: true,
+  loop: true,
+});
+
+await surface.start();
+await NativeLottie.pause({ surfaceId: surface.surfaceId });
+await NativeLottie.seek({ surfaceId: surface.surfaceId, progress: 0.5 });
+await NativeLottie.play({ surfaceId: surface.surfaceId });
+
+await surface.stop();
+```
+
+## Load a Lottie file
+
+```typescript
+const animationJson = await fetch('/animations/success.json').then((response) => response.text());
+
+await NativeLottie.loadAnimation({
+  surfaceId: surface.surfaceId,
+  animationJson,
+  loop: false,
+  autoplay: true,
+});
+```
+
+Shape layers, keyframed transforms, paths, fills, and strokes are supported. Expressions, raster images, and 3D camera layers are not, so test each file you plan to ship.
+
+## Before you ship
+
+- Give the element a height. An empty canvas has no useful size.
+- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
+- Test on real devices. Encoder limits and speed differ between phones.
+
+This library is in beta. It supports a subset of the Lottie format.
+
+## Next steps
+
+- [All Native Lottie features](/docs/plugins/native-lottie/)
+- [Compare the Native Surface libraries](/docs/plugins/native-surface/libraries/)
+- [Example app and source](https://github.com/Cap-go/capacitor-native-lottie/tree/main/example-app)

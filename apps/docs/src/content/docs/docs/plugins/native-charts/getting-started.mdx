@@ -1,0 +1,104 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-native-charts, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Installation
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-charts` plugin in my project.
+```
+
+If you prefer Manual Setup, follow these steps:
+
+<Steps>
+1. **Install and sync**
+
+   ```bash
+   bun add @capgo/capacitor-native-charts @capgo/capacitor-native-surface
+   bunx cap sync
+   ```
+
+2. **Register the custom element**
+
+   ```typescript
+   import { defineNativeChartsElement } from '@capgo/capacitor-native-charts';
+
+   defineNativeChartsElement();
+   ```
+
+3. **Add it to your page**
+
+   ```html
+   <native-charts-canvas
+     chart-type="candlestick"
+     accent="#22d3ee"
+     demo-count="10000"
+     style="height: 320px"
+   ></native-charts-canvas>
+   ```
+</Steps>
+
+<Aside type='note'>Keep `@capgo/capacitor-native-surface` in your own `package.json`. Capacitor does not register plugins that are only nested dependencies.</Aside>
+
+## Control it from TypeScript
+
+```typescript
+import { NativeChartsSurface } from '@capgo/capacitor-native-charts';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#chart')!;
+
+const chart = new NativeChartsSurface(canvas, {
+  chartType: 'area',
+  accentHex: '#22d3ee',
+  showGrid: true,
+  demoCount: 10_000,
+});
+
+await chart.start();
+await chart.appendPoint({ value: 154.12 });
+await chart.setViewport({ zoom: 4, panOffset: 1 });
+
+await chart.stop();
+```
+
+## Stream candles
+
+```typescript
+await chart.appendPoint({
+  value: 152.4,
+  open: 151.8,
+  high: 152.9,
+  low: 151.5,
+  close: 152.4,
+});
+```
+
+`panOffset` goes from `0` for the oldest data to `1` for the newest.
+
+## Before you ship
+
+- Give the element a height. An empty canvas has no useful size.
+- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
+- Test on real devices. Encoder limits and speed differ between phones.
+
+Remove `demo-count` and `demoCount` before you ship. They fill the chart with sample data.
+
+## Next steps
+
+- [All Native Charts features](/docs/plugins/native-charts/)
+- [Compare the Native Surface libraries](/docs/plugins/native-surface/libraries/)
+- [Example app and source](https://github.com/Cap-go/capacitor-native-charts/tree/main/example-app)

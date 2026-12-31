@@ -1,0 +1,72 @@
+---
+title: "@capgo/capacitor-native-surface"
+description: "Render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page"
+  image:
+    file: ~public/icons/plugins/native-surface.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-surface/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-surface/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+Native Surface draws native content inside your web page. The other libraries in this family are built on it, and you can use it directly to stream your own native renderer.
+
+<CardGrid stagger>
+  <Card title="Real page elements" icon="rocket">
+    Output lands in a standard canvas, so CSS radius, transforms, scrolling, and HTML overlays keep working.
+  </Card>
+  <Card title="Transparent frames" icon="puzzle">
+    Turn on alpha to let the HTML behind the canvas show through.
+  </Card>
+  <Card title="Touch goes both ways" icon="setting">
+    Taps, drags, and pinches on the canvas are forwarded to the native renderer.
+  </Card>
+  <Card title="Two modes" icon="pencil">
+    Stream frames into a canvas, or host the real native view when an SDK does not allow capture.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. Desktop browsers show a preview renderer for the built-in demo. Test native producers on a device.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `getTransportInfo()` | Start the local transport if needed and return its details. |
+| `listProducers()` | List the canvas renderers registered in the app. |
+| `listViewProviders()` | List the native views registered in the app. |
+| `startSurface(options)` | Start a stream for a registered producer. |
+| `stopSurface(options)` | Stop a stream and release its encoder. |
+| `sendSurfaceCommand(options)` | Send a command to a running producer. |
+| `mountNativeView(options)` | Mount a real native view. |
+| `updateNativeView(options)` | Update position, clipping, or visibility of a mounted view. |
+| `unmountNativeView(options)` | Remove a mounted view. |
+| `addListener('nativeViewEvent', listener)` | Listen for interactions from native views. |
+
+## The library family
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Shader](/docs/plugins/native-shader/), [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/), [Native Lottie](/docs/plugins/native-lottie/).

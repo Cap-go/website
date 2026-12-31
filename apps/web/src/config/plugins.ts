@@ -7,6 +7,7 @@ export const pluginCategories = [
   { id: 'files-storage', label: 'Files & Storage' },
   { id: 'device-apis', label: 'Device APIs' },
   { id: 'ui-system', label: 'UI & System' },
+  { id: 'native-rendering', label: 'Native Rendering' },
   { id: 'location', label: 'Location' },
   { id: 'communication', label: 'Communication' },
   { id: 'integrations', label: 'Integrations' },
@@ -63,6 +64,12 @@ const actionDefinitionRows =
 @capgo/capacitor-native-navigation|github.com/Cap-go|Render native navbars, tabbars, and transition shells over a full-screen Capacitor WebView|https://github.com/Cap-go/capacitor-native-navigation/|Native Navigation
 @capgo/capacitor-native-map|github.com/Cap-go|Google Maps on Android, Apple MapKit on iOS, and Google Maps JS on web with one API for markers, camera, and overlays|https://github.com/Cap-go/capacitor-native-map/|Native Map
 @capgo/capacitor-native-loader|github.com/Cap-go|Show native animated loaders, transparent overlays, Lottie assets, and WebView-resizing loading states from JavaScript or native code|https://github.com/Cap-go/capacitor-native-loader/|Native Loader
+@capgo/capacitor-native-surface|github.com/Cap-go|Render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page|https://github.com/Cap-go/capacitor-native-surface/|Native Surface
+@capgo/capacitor-native-shader|github.com/Cap-go|Run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch|https://github.com/Cap-go/capacitor-native-shader/|Native Shader
+@capgo/capacitor-native-3d|github.com/Cap-go|Show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background|https://github.com/Cap-go/capacitor-native-3d/|Native 3D
+@capgo/capacitor-native-popup|github.com/Cap-go|Render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions|https://github.com/Cap-go/capacitor-native-popup/|Native Popup
+@capgo/capacitor-native-charts|github.com/Cap-go|Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom|https://github.com/Cap-go/capacitor-native-charts/|Native Charts
+@capgo/capacitor-native-lottie|github.com/Cap-go|Play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas|https://github.com/Cap-go/capacitor-native-lottie/|Native Lottie
 @capgo/capacitor-asset-cache|github.com/Cap-go|Cache CDN images and videos in persistent app storage and bind them as local media sources|https://github.com/Cap-go/capacitor-asset-cache/|Asset Cache
 @capgo/capacitor-auto|github.com/Cap-go|Bridge Capacitor apps with CarPlay and Android Auto template surfaces for two-way car communication|https://github.com/Cap-go/capacitor-auto/|Auto
 @capgo/capacitor-transitions|github.com/Cap-go|Add Ionic-style page transitions and iOS edge swipe-back gestures without Ionic UI|https://github.com/Cap-go/capacitor-transitions/|Transitions
@@ -237,6 +244,12 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-native-navigation': 'DevicePhoneMobile',
   '@capgo/capacitor-native-map': 'MapPin',
   '@capgo/capacitor-native-loader': 'ArrowPath',
+  '@capgo/capacitor-native-surface': 'RectangleStack',
+  '@capgo/capacitor-native-shader': 'Sparkles',
+  '@capgo/capacitor-native-3d': 'Cube',
+  '@capgo/capacitor-native-popup': 'ChatBubbleBottomCenterText',
+  '@capgo/capacitor-native-charts': 'ChartBar',
+  '@capgo/capacitor-native-lottie': 'Film',
   '@capgo/capacitor-asset-cache': 'ArchiveBoxArrowDown',
   '@capgo/capacitor-auto': 'Truck',
   '@capgo/capacitor-transitions': 'ArrowsRightLeft',
@@ -557,6 +570,14 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-app-intents',
     '@capgo/capacitor-edge-to-edge',
     '@capgo/capacitor-badge',
+  ],
+  'native-rendering': [
+    '@capgo/capacitor-native-surface',
+    '@capgo/capacitor-native-shader',
+    '@capgo/capacitor-native-3d',
+    '@capgo/capacitor-native-popup',
+    '@capgo/capacitor-native-charts',
+    '@capgo/capacitor-native-lottie',
   ],
   location: [
     '@capgo/capacitor-nativegeocoder',

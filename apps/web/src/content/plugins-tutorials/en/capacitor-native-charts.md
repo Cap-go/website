@@ -1,0 +1,81 @@
+---
+title: Using @capgo/capacitor-native-charts
+description: Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom.
+---
+
+# Using @capgo/capacitor-native-charts
+
+Native Charts draws large and live datasets away from the WebView main thread. Users can scrub, zoom, and pan the result inside your page.
+
+## Install
+
+```bash
+npm install @capgo/capacitor-native-charts @capgo/capacitor-native-surface
+npx cap sync
+```
+
+Version 9 needs Capacitor 9, iOS 16 or later, and Android 8 or later.
+
+## Add it to a page
+
+```typescript
+import { defineNativeChartsElement } from '@capgo/capacitor-native-charts';
+
+defineNativeChartsElement();
+```
+
+```html
+<native-charts-canvas
+  chart-type="candlestick"
+  accent="#22d3ee"
+  demo-count="10000"
+  style="height: 320px"
+></native-charts-canvas>
+```
+
+## Control it from TypeScript
+
+```typescript
+import { NativeChartsSurface } from '@capgo/capacitor-native-charts';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#chart')!;
+
+const chart = new NativeChartsSurface(canvas, {
+  chartType: 'area',
+  accentHex: '#22d3ee',
+  showGrid: true,
+  demoCount: 10_000,
+});
+
+await chart.start();
+await chart.appendPoint({ value: 154.12 });
+await chart.setViewport({ zoom: 4, panOffset: 1 });
+
+await chart.stop();
+```
+
+## Stream candles
+
+```typescript
+await chart.appendPoint({
+  value: 152.4,
+  open: 151.8,
+  high: 152.9,
+  low: 151.5,
+  close: 152.4,
+});
+```
+
+`panOffset` goes from `0` for the oldest data to `1` for the newest.
+
+## Good to know
+
+- Remove `demo-count` and `demoCount` before you ship. They fill the chart with sample data.
+- Stop surfaces that are no longer on screen. Each one uses a hardware encoder and decoder.
+- Test on real devices, because encoder limits differ between phones.
+
+## Useful links
+
+- [Native Charts docs](/docs/plugins/native-charts/)
+- [All Native Surface libraries](/libraries/)
+- [Source on GitHub](https://github.com/Cap-go/capacitor-native-charts/)

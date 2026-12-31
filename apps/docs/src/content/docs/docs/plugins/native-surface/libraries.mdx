@@ -1,0 +1,62 @@
+---
+title: Native Surface libraries
+description: "Compare the Capgo libraries that render native GPU content, 3D, charts, animation, and UI inside a Capacitor page."
+sidebar:
+  order: 3
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+These libraries draw native content inside your web page. You place an element, style it with CSS, and keep HTML behind it or on top of it.
+
+## Which one do I need?
+
+| Library | What it does |
+| --- | --- |
+| [Native Surface](/docs/plugins/native-surface/) | Render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page |
+| [Native Shader](/docs/plugins/native-shader/) | Run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch |
+| [Native 3D](/docs/plugins/native-3d/) | Show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background |
+| [Native Popup](/docs/plugins/native-popup/) | Render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions |
+| [Native Charts](/docs/plugins/native-charts/) | Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom |
+| [Native Lottie](/docs/plugins/native-lottie/) | Play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas |
+
+## How it works
+
+1. A native renderer draws each frame on the GPU.
+2. The phone's video hardware compresses the frame.
+3. A local connection on the device hands it to the page.
+4. The page decodes it and draws it in a `canvas`.
+
+Frames stay on the device. Touches travel the other way, from the canvas to the native renderer.
+
+When an SDK does not allow its view to be captured, such as ads or protected video, Native Surface can host the real native view and keep it aligned with your element instead.
+
+## Install
+
+Every library needs `@capgo/capacitor-native-surface` next to it:
+
+```bash
+bun add @capgo/capacitor-native-surface @capgo/capacitor-native-shader
+bunx cap sync
+```
+
+## Requirements
+
+- Capacitor 9
+- iOS 16 or later
+- Android 8 (API 26) or later
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Native Surface" description="Core library" href="/docs/plugins/native-surface/getting-started/" />
+  <LinkCard title="Native Shader" description="GPU effects" href="/docs/plugins/native-shader/getting-started/" />
+  <LinkCard title="Native 3D" description="3D models" href="/docs/plugins/native-3d/getting-started/" />
+  <LinkCard title="Native Popup" description="Native UI" href="/docs/plugins/native-popup/getting-started/" />
+  <LinkCard title="Native Charts" description="Live data" href="/docs/plugins/native-charts/getting-started/" />
+  <LinkCard title="Native Lottie" description="Animation" href="/docs/plugins/native-lottie/getting-started/" />
+</CardGrid>
+
+## Existing plugins
+
+We are adding canvas and native view rendering to existing Capgo plugins such as Camera Preview, Native Map, and Video Player. The [libraries page](/libraries/#plugins) links each plugin to its integration work.
