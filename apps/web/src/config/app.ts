@@ -58,7 +58,8 @@ const capgoService = createServiceLdJson(
   },
 )
 
-// Create comprehensive ldJSON graph
+// Default fallback ldJSON graph when a page does not supply its own structured data.
+// Intentionally omits BreadcrumbList so pages never inherit unrelated breadcrumbs.
 export const structuredData = createLdJsonGraph(
   {
     brand: 'Capgo',
@@ -71,24 +72,6 @@ export const structuredData = createLdJsonGraph(
   capgoService,
   {
     includeOrganization: true,
-    includeBreadcrumbs: true,
-    breadcrumbs: [
-      {
-        name: 'Home',
-        url: getUrl(import.meta.env.BRANCH),
-      },
-      {
-        name: 'Blog',
-        url: `${getUrl(import.meta.env.BRANCH)}/blog/`,
-      },
-      {
-        name: 'Mobile App',
-        url: `${getUrl(import.meta.env.BRANCH)}/app_mobile/`,
-      },
-      {
-        name: 'Pricing',
-        url: `${getUrl(import.meta.env.BRANCH)}/pricing/`,
-      },
-    ],
+    includeBreadcrumbs: false,
   },
 )

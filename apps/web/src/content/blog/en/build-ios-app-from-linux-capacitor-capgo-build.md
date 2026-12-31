@@ -9,7 +9,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2026-10-08T09:30:00.000Z
-updated_at: 2026-10-08T13:30:13.000Z
+updated_at: 2026-12-05T22:12:59.000Z
 head_image: /build_list.webp
 head_image_alt: "Build an iOS App from Linux with Capacitor and Capgo Build Capgo blog illustration"
 keywords: Linux, iOS, Capacitor, Capgo Build, cloud build, TestFlight, Ubuntu iOS build, no Mac, OpenSSL certificate
@@ -136,7 +136,7 @@ Builds that fail can be diagnosed automatically by adding `--ai-analytics`; the 
 
 ## 6) Ad hoc builds for testers without TestFlight
 
-For a QA device that is registered by UDID, use an Ad Hoc profile and keep the IPA as an artifact:
+For a QA device that is registered by UDID, collect the identifier with the [iOS UDID finder](/tools/ios-udid-finder/), then use an Ad Hoc profile and keep the IPA as an artifact:
 
 ```bash
 bunx @capgo/cli@latest build request com.example.app \

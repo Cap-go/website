@@ -1,0 +1,129 @@
+---
+title: "Getting Started — Capacitor Barcode Scanner Setup"
+description: "Install @capgo/capacitor-barcode-scanner, configure iOS camera permissions and Android ML Kit dependencies, and scan QR codes and 1D/2D barcodes."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-barcode-scanner` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-barcode-scanner
+bunx cap sync
+```
+
+## Platform Setup
+
+### iOS
+
+Add `NSCameraUsageDescription` to `ios/App/App/Info.plist`:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Camera access is required to scan barcodes and QR codes.</string>
+```
+
+No third-party CocoaPods frameworks are needed — the plugin links directly against Apple's built-in `AVFoundation` and `Vision` frameworks (iOS 16+, SwiftPM and CocoaPods).
+
+### Android
+
+The plugin declares `android.permission.CAMERA` in its manifest and bundles 16 KB page-size compatible ML Kit (`com.google.mlkit:barcode-scanning:17.3.0`) and Google Play Services Code Scanner (`com.google.android.gms:play-services-code-scanner:16.1.0`).
+
+Optionally, tell Google Play to pre-download the Google Code Scanner module at install time by adding this inside `<application>` in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<meta-data
+  android:name="com.google.mlkit.vision.DEPENDENCIES"
+  android:value="barcode_ui"
+/>
+```
+
+### Web
+
+`isSupported()` and `readBarcodesFromImage()` use the browser's native `BarcodeDetector` API where available (Chromium browsers on supported operating systems). Interactive `scan()`, torch controls, and `openSettings()` are native-only and reject as unimplemented on Web.
+
+## Import
+
+```typescript
+import { BarcodeFormat, BarcodeScanner } from '@capgo/capacitor-barcode-scanner';
+```
+
+## Interactive Camera Scan
+
+```typescript
+import { BarcodeFormat, BarcodeScanner } from '@capgo/capacitor-barcode-scanner';
+
+export async function scanBarcode() {
+  const { supported } = await BarcodeScanner.isSupported();
+  if (!supported) {
+    throw new Error('Barcode scanning is not supported on this device.');
+  }
+
+  const permissions = await BarcodeScanner.requestPermissions();
+  if (permissions.camera !== 'granted') {
+    await BarcodeScanner.openSettings();
+    return;
+  }
+
+  const { barcodes } = await BarcodeScanner.scan({
+    formats: [BarcodeFormat.QR_CODE, BarcodeFormat.EAN_13, BarcodeFormat.CODE_128],
+    lensFacing: 'back',
+    autoZoom: true,
+  });
+
+  for (const barcode of barcodes) {
+    console.log(barcode.format, barcode.rawValue, barcode.displayValue);
+  }
+}
+```
+
+> Note: On Android, Google Play Services Code Scanner always uses the rear camera (`lensFacing` applies on iOS), while `autoZoom` automatically zooms toward distant codes on Android.
+
+## Decode Barcodes from an Image
+
+```typescript
+import { BarcodeFormat, BarcodeScanner } from '@capgo/capacitor-barcode-scanner';
+
+// From a local file path or URI
+const fromFile = await BarcodeScanner.readBarcodesFromImage({
+  path: 'file:///path/to/ticket.png',
+  formats: [BarcodeFormat.QR_CODE],
+});
+
+// Or from a base64 image payload (with or without data URL prefix)
+const fromBase64 = await BarcodeScanner.readBarcodesFromImage({
+  base64: 'data:image/png;base64,iVBORw0KGgo...',
+});
+```
+
+## Torch Control
+
+```typescript
+import { BarcodeScanner } from '@capgo/capacitor-barcode-scanner';
+
+const { available } = await BarcodeScanner.isTorchAvailable();
+if (available) {
+  await BarcodeScanner.enableTorch();
+  // ...
+  await BarcodeScanner.toggleTorch();
+  await BarcodeScanner.disableTorch();
+}
+```
+
+## Migration
+
+Migrating from `@capacitor-mlkit/barcode-scanning`? See the [Migration & Comparison Guide](/migrate/capacitor-barcode-scanner/) for enum mapping and upgrade steps.

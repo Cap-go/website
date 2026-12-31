@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { productTestimonials, ratingSummary, toProductReviewLdJson } from '@/config/productTestimonials'
 import '@/styles/lu-product.css'
@@ -7,6 +8,7 @@ import m from '@/copy/messages'
 import { createLdJsonGraph, createServiceLdJson, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import { getRelativeLocaleUrl } from '@/services/links'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import AgentReadySection from '@/components/AgentReadySection.astro'
 import ProductScreenTour from '@/components/ProductScreenTour.astro'
 import ProductVideoLoop from '@/components/ProductVideoLoop.astro'
@@ -71,48 +73,32 @@ const screenSignals = [
   <div class="lu observe bg-ad">
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="observe-hero-grid">
-          <div>
-            <p class="observe-kicker">
-              <span aria-hidden="true"></span> Capgo Observe, beta
-            </p>
-            <h1>Know when a release needs attention.</h1>
-            <p class="observe-statement">See what changed after your rollout, compare health by reported version, and move from a bad signal to the devices and logs behind it.</p>
-            <div class="observe-actions">
-              <SignupCta id="observe-hero-signup-cta" align="start" />
-            </div>
+        <ProductHero
+          scene="observe"
+          label="Capgo Observe · Beta"
+          headline="Spot regressions after a rollout"
+          lead="Compare errors by version, find the affected devices and open their logs to see what changed."
+        >
+          <div class="observe-actions">
+            <SignupCta id="observe-hero-signup-cta" align="start" />
+            <HeroProof align="start" class="mt-6" />
           </div>
-
-          <ol class="observe-rail" aria-label="Release health workflow">
-            <li>
-              <span>01</span>
-              <div>
-                <strong>Deploy</strong>
-                <small>Mark the version, channel, and deployment date.</small>
-              </div>
-            </li>
-            <li>
-              <span>02</span>
-              <div>
-                <strong>Observe</strong>
-                <small>Compare reported health before support tickets arrive.</small>
-              </div>
-            </li>
-            <li>
-              <span>03</span>
-              <div>
-                <strong>Investigate</strong>
-                <small>Follow the trend into errors, versions, and devices.</small>
-              </div>
-            </li>
-          </ol>
-        </div>
-
+        </ProductHero>
         <div class="observe-tour">
           <ProductScreenTour screens={tourScreens} label="Capgo Observe views" eager />
         </div>
       </div>
     </section>
+
+    <ProductTestimonials
+      variant="builder"
+      accent="blue"
+      eyebrow={m.proof_customers_eyebrow({}, { locale: Astro.locals.locale })}
+      title={m.proof_observe_title({}, { locale: Astro.locals.locale })}
+      description={m.proof_observe_desc({}, { locale: Astro.locals.locale })}
+      testimonials={productTestimonials.observe}
+      maxItems={2}
+    />
 
     <section class="section observe-proof" id="signals">
       <div class="shell">
@@ -201,16 +187,6 @@ const screenSignals = [
       title={m.agent_ready_observe_title({}, { locale })}
       subtitle={m.agent_ready_observe_subtitle({}, { locale })}
       prompts={[m.agent_ready_observe_prompt_1({}, { locale }), m.agent_ready_observe_prompt_2({}, { locale }), m.agent_ready_observe_prompt_3({}, { locale })]}
-    />
-
-    <ProductTestimonials
-      variant="builder"
-      accent="blue"
-      eyebrow={m.proof_customers_eyebrow({}, { locale: Astro.locals.locale })}
-      title={m.proof_observe_title({}, { locale: Astro.locals.locale })}
-      description={m.proof_observe_desc({}, { locale: Astro.locals.locale })}
-      testimonials={productTestimonials.observe}
-      maxItems={2}
     />
 
     <section class="section final bg-grid grain" id="cta">

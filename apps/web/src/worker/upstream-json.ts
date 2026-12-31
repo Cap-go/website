@@ -12,8 +12,9 @@ export function isValidMetricPayload(payload: unknown, trendKeys: string[]): boo
   const record = payload as Record<string, unknown>
   const { success_rate, updated_at } = record
   if (typeof success_rate !== 'number' || !Number.isFinite(success_rate) || typeof updated_at !== 'string' || updated_at === '') return false
+  if (trendKeys.length === 0) return false
   return trendKeys.every((key) => {
     const rows = record[key]
-    return Array.isArray(rows) && rows.every((row) => row !== null && typeof row === 'object' && typeof (row as { date?: unknown }).date === 'string')
+    return Array.isArray(rows) && rows.length > 0 && rows.every((row) => row !== null && typeof row === 'object' && typeof (row as { date?: unknown }).date === 'string')
   })
 }

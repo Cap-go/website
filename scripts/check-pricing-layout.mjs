@@ -1,12 +1,34 @@
 #!/usr/bin/env bun
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import path from 'node:path'
 import { chromium } from 'playwright'
 import plans from '../apps/web/src/data/capgo-plans.json'
-import { startStaticServer } from './lib/static-preview.mjs'
+import { ROOT, startStaticServer } from './lib/static-preview.mjs'
+
+function installChromium() {
+  const playwrightCli = path.join(ROOT, 'node_modules', 'playwright', 'cli.js')
+  const proc = spawnSync(process.execPath, [playwrightCli, 'install', 'chromium'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  })
+  if (proc.status !== 0) {
+    throw new Error('Failed to install Playwright Chromium')
+  }
+}
+
+async function launchBrowser() {
+  try {
+    return await chromium.launch()
+  } catch {
+    installChromium()
+    return chromium.launch()
+  }
+}
 
 const server = await startStaticServer('apps/web/dist', 0)
 const baseUrl = `http://127.0.0.1:${server.address().port}`
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const widths = [390, 640, 768, 1024, 1280, 1440, 1920]
 const scenarios = [
   { name: 'USD', currency: 'usd' },
@@ -42,6 +64,10 @@ function priceCatalog(scenario) {
   }
 }
 
+// CTA positions per width and interval without a discount, so the regional discount can be checked
+// to fill its reserved line instead of pushing the plan CTAs down when prices arrive.
+const ctaTopsWithoutDiscount = new Map()
+
 try {
   for (const scenario of scenarios) {
     const context = await browser.newContext()
@@ -65,7 +91,7 @@ try {
         const cards = await page.locator('#plans [data-plans-grid] > [data-plan]').evaluateAll((elements) =>
           elements.map((element) => {
             const card = element.getBoundingClientRect()
-            const button = element.querySelector('a[href*="register"]').getBoundingClientRect()
+            const button = element.querySelector('[data-primary-cta], a[href*="register"]').getBoundingClientRect()
             return {
               name: element.dataset.plan,
               row: Math.round(card.top),
@@ -76,6 +102,16 @@ try {
           }),
         )
         assert.equal(cards.length, 4, label)
+        const ctaKey = `${width}-${interval}`
+        if (scenario.name === 'EUR')
+          ctaTopsWithoutDiscount.set(
+            ctaKey,
+            cards.map((card) => card.buttonTop),
+          )
+        if (scenario.discounted) {
+          const expected = ctaTopsWithoutDiscount.get(ctaKey)
+          cards.forEach((card, index) => assert.ok(Math.abs(card.buttonTop - expected[index]) <= 1, `${label}: the regional discount moved the ${card.name} CTA`))
+        }
         assert.ok(!cards.some((card) => card.name === 'Pay as you go'), `${label}: Pay as you go must sit outside the plans grid`)
         const firstRow = Math.min(...cards.map((card) => card.row))
         const columns = cards.filter((card) => card.row === firstRow).length

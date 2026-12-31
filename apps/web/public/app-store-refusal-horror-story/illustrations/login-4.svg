@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="One rejection with Google login only, another store mention, and prices for unsold items">
+  <title>One rejection with Google login only, another store mention, and prices for unsold items</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="28" y="24" width="264" height="152" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="44" y="44" fill="#EF4444" font-family="system-ui,sans-serif" font-size="8" font-weight="700">3 issues</text>
+  <rect x="44" y="54" width="232" height="32" rx="8" fill="#1F2937" stroke="#374151" stroke-width="1.5"/>
+  <circle cx="58" cy="70" r="8" fill="none" stroke="#EF4444" stroke-width="1.5"/>
+  <path d="M54 70 L56 72 L62 66" fill="none" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="76" y="62" width="68" height="18" rx="6" fill="#111827" stroke="#FBBF24" stroke-width="1"/>
+  <text x="88" y="74" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="6">Google</text>
+  <text x="152" y="74" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5">no Apple</text>
+  <rect x="44" y="94" width="232" height="28" rx="8" fill="#1F2937" stroke="#374151" stroke-width="1.5"/>
+  <circle cx="58" cy="108" r="8" fill="none" stroke="#EF4444" stroke-width="1.5"/>
+  <path d="M54 104 L62 112 M62 104 L54 112" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="76" y="100" width="88" height="16" rx="4" fill="#374151"/>
+  <text x="84" y="112" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">other store</text>
+  <line x1="168" y1="108" x2="200" y2="108" stroke="#44BCFF" stroke-width="1.5"/>
+  <rect x="44" y="130" width="232" height="32" rx="8" fill="#1F2937" stroke="#374151" stroke-width="1.5"/>
+  <circle cx="58" cy="146" r="8" fill="none" stroke="#EF4444" stroke-width="1.5"/>
+  <path d="M54 142 L62 150 M62 142 L54 150" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="76" y="150" fill="#A3E635" font-family="system-ui,sans-serif" font-size="10" font-weight="700">$</text>
+  <text x="92" y="150" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">priced</text>
+  <rect x="148" y="138" width="52" height="16" rx="6" fill="#111827" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="156" y="150" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">not sold</text>
+  <rect x="96" y="168" width="128" height="22" rx="11" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="108" y="183" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">one email</text>
+</svg>

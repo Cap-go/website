@@ -34,6 +34,11 @@
   color: inherit;
   text-decoration: none;
 }
+.cli a.text-link {
+  color: var(--relief-blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .cli button {
   font-family: inherit;
   cursor: pointer;
@@ -42,6 +47,24 @@ body:has(.cli) {
   background-color: #1a1a1a;
   background-image: radial-gradient(1100px 640px at 50% -80px, rgba(59, 130, 246, 0.22) 0%, transparent 72%), linear-gradient(180deg, #0d1525 0%, #0d1525 58vh, #1a1a1a 100vh);
   background-repeat: no-repeat;
+}
+body:has(.cli.mcp) {
+  background-image: radial-gradient(1100px 640px at 50% -80px, rgba(16, 185, 129, 0.22) 0%, transparent 72%), linear-gradient(180deg, #071510 0%, #071510 58vh, #1a1a1a 100vh);
+}
+.cli.mcp {
+  --relief-blue: #34d399;
+  --relief-blue-glow: rgba(52, 211, 153, 0.4);
+  --cap-blue-600: #059669;
+  --cap-blue-700: #047857;
+  --grid-line: rgba(52, 211, 153, 0.07);
+}
+.cli.mcp .btn-primary {
+  box-shadow: 0 0 36px rgba(5, 150, 105, 0.42);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cli.mcp .btn-primary:hover {
+    box-shadow: 0 0 50px rgba(5, 150, 105, 0.55);
+  }
 }
 .cli.bg-ad {
   background: transparent;
@@ -99,8 +122,16 @@ body:has(.cli) {
   font-weight: 600;
   border-radius: 12px;
   border: 0;
-  transition: all 0.18s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s var(--ease-out, ease-out);
   white-space: nowrap;
+}
+.cli .btn:active {
+  transform: scale(0.97);
 }
 .cli .btn-lg {
   padding: 14px 24px;
@@ -111,19 +142,22 @@ body:has(.cli) {
   color: #fff;
   box-shadow: 0 0 36px rgba(37, 99, 235, 0.42);
 }
-.cli .btn-primary:hover {
-  background: var(--cap-blue-700);
-  box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .cli .btn-primary:hover {
+    background: var(--cap-blue-700);
+    box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
+  }
 }
 .cli .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
-.cli .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .cli .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 .cli .hero {
   padding: 96px 0 80px;
@@ -377,9 +411,11 @@ body:has(.cli) {
   border-radius: 8px;
   padding: 6px 10px;
 }
-.cli .demo-replay:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .cli .demo-replay:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
 }
 .cli .demo-tab {
   font-family: var(--cli-font-mono);
@@ -390,11 +426,16 @@ body:has(.cli) {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 6px;
   padding: 3px 10px;
-  transition: all 0.15s;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
-.cli .demo-tab:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.25);
+@media (hover: hover) and (pointer: fine) {
+  .cli .demo-tab:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
 }
 .cli .demo-tab.active {
   background: rgba(96, 165, 250, 0.12);

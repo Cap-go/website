@@ -23,5 +23,4 @@ export const ogVideos: Record<string, OgVideo> = {
   '/plugins/': video('plugins'),
   '/ionic-enterprise-plugins/': video('ionic-plugins'),
   '/skills/': video('skills'),
-  '/agents/': video('agents'),
 }

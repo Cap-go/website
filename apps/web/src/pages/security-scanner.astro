@@ -19,12 +19,10 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
         {
           Array.from({ length: 12 }).map(() => (
             <div
-              class="absolute h-2 w-2 animate-pulse rounded-full bg-purple-500 opacity-20"
+              class="absolute h-2 w-2 rounded-full bg-purple-500 opacity-20"
               style={{
                 top: `${Math.random() * 100}%`,
                 left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 3}s`,
-                animationDuration: `${2 + Math.random() * 2}s`,
               }}
             />
           ))
@@ -34,7 +32,7 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
           <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-purple-400/40 bg-purple-500/10 px-4 py-2 text-sm text-purple-100">
-            <span class="h-2 w-2 animate-pulse rounded-full bg-green-400"></span>
+            <span class="h-2 w-2 rounded-full bg-green-400"></span>
             62+ Security Rules
           </div>
 
@@ -307,64 +305,49 @@ const content = { title, description, image: `${Astro.locals.runtimeConfig.publi
 </Layout>
 
 <script>
-  function fallbackCopyText(value: string): void {
-    const helper = document.createElement('textarea')
-    helper.value = value
-    helper.setAttribute('readonly', 'true')
-    helper.style.position = 'absolute'
-    helper.style.opacity = '0'
-    document.body.append(helper)
-    helper.select()
+  import { copyTextToClipboard } from '../../../shared/clipboard.client'
 
-    const legacyCopy = Reflect.get(document, 'execCommand')
-    let copied = false
-    try {
-      copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false
-    } finally {
-      helper.remove()
-    }
-    if (!copied) {
-      throw new Error('Copy failed')
-    }
-  }
+  function initScannerCopyButtons(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-scanner-copy]').forEach((button) => {
+      let resetTimer: number | undefined
+      let copyGeneration = 0
+      const status = document.querySelector<HTMLElement>('[data-scanner-copy-status]')
 
-  async function copyScannerText(value: string): Promise<void> {
-    if (!navigator.clipboard?.writeText) {
-      fallbackCopyText(value)
-      return
-    }
-
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
-      fallbackCopyText(value)
-    }
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-scanner-copy]').forEach((button) => {
-    let resetTimer: number | undefined
-    const status = document.querySelector<HTMLElement>('[data-scanner-copy-status]')
-
-    const setStatus = (message: string): void => {
-      if (status) status.textContent = message
-      button.setAttribute('aria-label', message || 'Copy command')
-    }
-
-    button.addEventListener('click', async () => {
-      const value = button.getAttribute('data-scanner-copy')
-      if (!value) return
-
-      try {
-        await copyScannerText(value)
-        setStatus('Copied')
-      } catch {
-        setStatus('Copy failed')
+      const setStatus = (message: string): void => {
+        if (status) status.textContent = message
+        button.setAttribute('aria-label', message || 'Copy command')
       }
 
-      if (resetTimer) window.clearTimeout(resetTimer)
-      resetTimer = window.setTimeout(() => {
-        setStatus('')
-      }, 1600)
+      button.addEventListener('click', async () => {
+        const value = button.getAttribute('data-scanner-copy')
+        if (!value) return
+        const generation = ++copyGeneration
+        if (resetTimer) {
+          window.clearTimeout(resetTimer)
+          resetTimer = undefined
+        }
+
+        try {
+          await copyTextToClipboard(value)
+          if (generation !== copyGeneration) return
+          setStatus('Copied')
+        } catch {
+          if (generation !== copyGeneration) return
+          setStatus('Copy failed')
+        }
+
+        resetTimer = window.setTimeout(() => {
+          if (generation !== copyGeneration) return
+          setStatus('')
+          resetTimer = undefined
+        }, 1600)
+      })
     })
-  })
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScannerCopyButtons, { once: true })
+  } else {
+    initScannerCopyButtons()
+  }
 </script>

@@ -32,7 +32,7 @@ Object.keys(creditsByType).forEach((type) => {
   creditsByType[type].sort((a, b) => a.step_min - b.step_min)
 })
 
-const typeOrder = ['mau', 'bandwidth', 'storage', 'build_time']
+const typeOrder = ['mau', 'storage', 'build_time', 'terminal_time']
 const sortedCreditTypes = Object.entries(creditsByType).sort(([typeA], [typeB]) => {
   const orderA = typeOrder.indexOf(typeA)
   const orderB = typeOrder.indexOf(typeB)
@@ -48,7 +48,7 @@ function formatNumber(num: number, type?: string, unitFactor = 1): string {
   const normalizedValue = type === 'mau' ? num : num / unitFactor
 
   // Convert GiB values to TB when large enough
-  if (type === 'bandwidth' || type === 'storage') {
+  if (type === 'storage') {
     if (normalizedValue >= 1000) {
       return `${(normalizedValue / 1000).toFixed(0)} TB`
     }
@@ -69,12 +69,12 @@ function getTypeLabel(type: string): string {
   switch (type) {
     case 'mau':
       return m.monthly_active_users_mau({}, { locale: Astro.locals.locale })
-    case 'bandwidth':
-      return m.bandwidth_gb({}, { locale: Astro.locals.locale })
     case 'storage':
       return m.storage_gb({}, { locale: Astro.locals.locale })
     case 'build_time':
       return m.build_minutes({}, { locale: Astro.locals.locale })
+    case 'terminal_time':
+      return m.cloud_terminal({}, { locale: Astro.locals.locale })
     default:
       return type
   }
@@ -85,16 +85,34 @@ function getUnitLabel(type: string): string {
   switch (type) {
     case 'mau':
       return m.per_1k_users({}, { locale: Astro.locals.locale })
-    case 'bandwidth':
-      return m.per_gb({}, { locale: Astro.locals.locale })
     case 'storage':
-      return m.per_gb({}, { locale: Astro.locals.locale })
+      return m.per_gib_month({}, { locale: Astro.locals.locale })
     case 'build_time':
       return `/ ${m.build_minutes({}, { locale: Astro.locals.locale })}`
+    case 'terminal_time':
+      return m.per_minute({}, { locale: Astro.locals.locale })
     default:
       return m.per_unit({}, { locale: Astro.locals.locale })
   }
 }
+
+function formatRange(credit: Props['credits'][number], index: number, total: number, type: string): string {
+  const locale = Astro.locals.locale
+  const isUnlimited = credit.step_max >= Number.MAX_SAFE_INTEGER
+
+  if (index === 0 && isUnlimited) {
+    return m.pricing_credits_all_usage({}, { locale })
+  }
+  if (index === 0) {
+    return `${m.first({}, { locale })} ${formatNumber(credit.step_max, type, credit.unit_factor)}`
+  }
+  if (index === total - 1 || isUnlimited) {
+    return `${m.over({}, { locale })} ${formatNumber(credit.step_min, type, credit.unit_factor)}`
+  }
+  return `${m.next({}, { locale })} ${formatNumber(credit.step_max - credit.step_min, type, credit.unit_factor)}`
+}
+
+const useTwoColGrid = sortedCreditTypes.length === 2 || sortedCreditTypes.length === 4
 
 // Format price with max 4 decimals, removing trailing zeros
 function formatPrice(price: number): string {
@@ -110,21 +128,22 @@ function formatPrice(price: number): string {
       <p class="mt-4 max-w-2xl text-base leading-7 text-gray-600">{m.pricing_credits_cover_usage({}, { locale: Astro.locals.locale })}</p>
     </div>
 
-    <div class="grid md:grid-cols-2 xl:grid-cols-4">
+    <div class:list={['grid', useTwoColGrid ? 'md:grid-cols-2' : 'lg:grid-cols-3']}>
       {sortedCreditTypes.map(([type, typeCredits], typeIndex) => (
-        <div class:list={['border-b border-gray-200 p-6 sm:p-7 xl:border-b-0', typeIndex < sortedCreditTypes.length - 1 && 'xl:border-r']}>
+        <div
+          class:list={[
+            'border-b border-gray-200 p-6 sm:p-7',
+            useTwoColGrid
+              ? [typeIndex === sortedCreditTypes.length - 1 && 'border-b-0', typeIndex >= sortedCreditTypes.length - 2 && 'md:border-b-0', typeIndex % 2 === 0 && 'md:border-r']
+              : ['lg:border-b-0', typeIndex < sortedCreditTypes.length - 1 && 'lg:border-r'],
+          ]}
+        >
           <h3 class="text-sm leading-6 font-semibold tracking-wide text-gray-950 uppercase">{getTypeLabel(type)}</h3>
 
           <div class="mt-5 divide-y divide-gray-100">
             {typeCredits.map((credit, index) => (
               <div class="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                <div class="text-sm leading-6 text-gray-600">
-                  {index === 0
-                    ? `${m.first({}, { locale: Astro.locals.locale })} ${formatNumber(credit.step_max, type, credit.unit_factor)}`
-                    : index === typeCredits.length - 1
-                      ? `${m.over({}, { locale: Astro.locals.locale })} ${formatNumber(credit.step_min, type, credit.unit_factor)}`
-                      : `${m.next({}, { locale: Astro.locals.locale })} ${formatNumber(credit.step_max - credit.step_min, type, credit.unit_factor)}`}
-                </div>
+                <div class="text-sm leading-6 text-gray-600">{formatRange(credit, index, typeCredits.length, type)}</div>
                 <div class="text-right text-sm leading-6 font-semibold text-gray-950">
                   <span data-price-amount={creditDisplayPrice(credit)} data-price-format="unit">
                     ${formatPrice(creditDisplayPrice(credit))}
@@ -134,6 +153,8 @@ function formatPrice(price: number): string {
               </div>
             ))}
           </div>
+          {type === 'build_time' && <p class="mt-4 text-xs leading-5 text-gray-600">{m.credits_build_time_platform_info({}, { locale: Astro.locals.locale })}</p>}
+          {type === 'terminal_time' && <p class="mt-4 text-xs leading-5 text-gray-500">{m.credits_terminal_usage_info({}, { locale: Astro.locals.locale })}</p>}
         </div>
       ))}
     </div>
@@ -141,7 +162,10 @@ function formatPrice(price: number): string {
     <div class="space-y-2 border-t border-gray-200 bg-gray-50 p-6 text-sm leading-6 text-gray-600 sm:p-8">
       <p>{m.credits_mau_pricing_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.storage_calculated_info({}, { locale: Astro.locals.locale })}</p>
+      <p>{m.credits_build_time_platform_info({}, { locale: Astro.locals.locale })}</p>
+      <p>{m.credits_terminal_usage_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.credits_usage_info({}, { locale: Astro.locals.locale })}</p>
+      <p>{m.credits_bandwidth_unlimited_info({}, { locale: Astro.locals.locale })}</p>
     </div>
   </div>
 </section>

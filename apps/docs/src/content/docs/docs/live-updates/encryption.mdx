@@ -210,6 +210,12 @@ npx cap sync
 
 ## Encrypting Bundles
 
+<Aside type="caution" title="Updater v8 and v9 need different encrypted bundles">
+`@capgo/capacitor-updater` 9 requires a new signed checksum format for encrypted bundles and encrypted delta files. The Capgo CLI produces it when it detects updater 9 in your project: upload with `npx @capgo/cli@latest`, and re-upload encrypted bundles made with an older CLI. Unencrypted bundles are not affected.
+
+This format only works on v9. A v8 app that receives it fails the checksum check, deletes the download, and stays on its current bundle until the native app is upgraded to v9. If v8 apps are still in the field, make sure they never receive these bundles. For example, keep them on a separate channel that only serves bundles uploaded for v8.
+</Aside>
+
 ### Method 1: Encrypt During Upload
 
 The simplest way is to encrypt during the upload process:
@@ -281,6 +287,38 @@ npx @capgo/cli@latest key save --key ./.capgo_key_v2.pub
 **Key Usage:**
 - **Private Key**: Used by CLI for encryption during bundle upload (keep secure)
 - **Public Key**: Stored in app configuration for decryption on device (safe to commit)
+
+### Capgo key vault (beta)
+
+The key vault is optional. It lets you keep one end-to-end encrypted copy of your private key on Capgo, so CI, AI agents, the MCP server and teammates can sign updates without passing the key file around. Nothing changes for apps that do not use it.
+
+**What Capgo can and cannot see:**
+
+- The private key is encrypted **on your machine** with AES-256-GCM. The encryption key is derived with PBKDF2-SHA256 (at least 600,000 iterations) from a *vault secret* that never reaches Capgo.
+- Capgo stores the ciphertext, the public key and its SHA-256 fingerprint. It cannot decrypt the private key: a database dump plus every server-side Capgo secret is not enough.
+- The ciphertext is bound to your app ID and key fingerprint, so a copy moved to another app, or edited on the server, fails to open.
+- After decrypting, the CLI checks the key against `CapacitorUpdater.publicKey` before using it, and keeps it in memory only.
+- Reading the encrypted key requires `app.upload_bundle`. Storing, replacing or deleting it requires `app.update_settings`, plus MFA for console sessions when MFA is enabled. Audit logs record the fingerprint and revision, never the key.
+
+<Aside type="caution" title="Keep the vault secret safe">
+Capgo cannot recover a lost vault secret. Store it in your password manager and CI secret store. Never type it inline on a command line (`CAPGO_KEY_VAULT_SECRET=value bunx ...`): shells keep it in their history. Your own key backup keeps working either way.
+</Aside>
+
+**Store the key** (generates a 256-bit vault secret and prints it once):
+
+```shell
+bunx @capgo/cli@latest key vault push --generate-secret
+```
+
+**Sign an upload with it** (in CI, inject `CAPGO_KEY_VAULT_SECRET` from your secret store; locally you are prompted for it):
+
+```shell
+bunx @capgo/cli@latest bundle upload --key-vault --channel production
+```
+
+The same option works with `bundle zip --for-upload --key-vault --json` for the hosted MCP flow, the local MCP `capgo_upload_bundle` tool (`useKeyVault`), and the SDK (`uploadBundle({ useKeyVault: true })`). Use `key vault status`, `key vault pull` and `key vault delete` to inspect, restore or remove it.
+
+You can also store the key from the **Builds** page of the console, which encrypts it in your browser. The browser path trusts the page code that Capgo serves; for the strongest guarantee, use `key vault push`.
 
 ### Rotate after a private-key compromise
 

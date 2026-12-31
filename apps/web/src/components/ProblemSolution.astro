@@ -238,9 +238,9 @@ const locale = Astro.locals.locale
     transform: translateY(18px) scale(0.98);
     filter: blur(2px);
     transition:
-      opacity 420ms ease,
-      transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 420ms ease;
+      opacity 240ms var(--ease-out, ease-out),
+      transform 280ms var(--ease-out, ease-out),
+      filter 240ms var(--ease-out, ease-out);
     transition-delay: calc(var(--message-index, 0) * 40ms);
   }
 

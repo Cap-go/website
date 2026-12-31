@@ -11,63 +11,54 @@ const partnerLogos = [
     logo: '/kick_logo.webp',
     alt: 'Kick',
     badgeKey: 'companies_logo_downloads_kick',
-    floatDelay: null,
   },
   {
     name: 'Pizza Hut',
     logo: '/pizza_hut_logo.webp',
     alt: 'Pizza Hut',
     badgeKey: 'companies_logo_downloads_pizzahut',
-    floatDelay: '0.5s',
   },
   {
     name: 'Remnote',
     logo: '/remnote_logo.svg',
     alt: 'Remnote',
     badgeKey: 'companies_logo_downloads_remnote',
-    floatDelay: null,
   },
   {
     name: 'Hello Revel',
     logo: '/revel_logo.svg',
     alt: 'Hello Revel',
     badgeKey: 'companies_logo_downloads_revel',
-    floatDelay: '1s',
   },
   {
     name: 'Nana',
     logo: '/nana-logo-transparent.webp',
     alt: 'Nana',
     badgeKey: 'companies_logo_downloads_nana',
-    floatDelay: null,
   },
   {
     name: 'Suez',
     logo: '/suez_logo.webp',
     alt: 'Suez',
     badgeKey: 'companies_logo_downloads_suez',
-    floatDelay: '1.5s',
   },
   {
     name: 'IREC',
     logo: '/irec_logo.webp',
     alt: 'IREC',
     badgeKey: 'companies_logo_downloads_irec',
-    floatDelay: null,
   },
   {
     name: 'Vella',
     logo: '/vella_logo.svg',
     alt: 'Vella',
     badgeKey: 'companies_logo_downloads_vella',
-    floatDelay: '2s',
   },
   {
     name: 'OurLiving',
     logo: '/ourliving_logo.webp',
     alt: 'OurLiving',
     badgeKey: 'companies_logo_downloads_ourliving',
-    floatDelay: null,
   },
 ]
 ---
@@ -85,7 +76,7 @@ const partnerLogos = [
         <div class="space-y-8">
           <!-- Badge -->
           <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/50 bg-blue-50 px-4 py-2">
-            <div class="h-2 w-2 animate-pulse rounded-full bg-blue-500"></div>
+            <div class="h-2 w-2 rounded-full bg-blue-500"></div>
             <span class="text-sm font-medium text-blue-700">{m.trusted_by_developers_worldwide({}, { locale: Astro.locals.locale })}</span>
           </div>
 
@@ -129,11 +120,10 @@ const partnerLogos = [
               {
                 partnerLogos.map((company) => (
                   <div
-                    class={`company-logo rounded-2xl border border-slate-200/50 bg-white p-6 shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${company.floatDelay ? 'animate-float' : ''}`}
-                    style={company.floatDelay ? `animation-delay: ${company.floatDelay};` : undefined}
+                    class="company-logo rounded-2xl border border-slate-200/50 bg-white p-6 shadow-lg"
                   >
                     <div class="relative flex h-16 items-center justify-center">
-                      <img loading="lazy" class="h-auto max-h-12 w-auto transition-transform hover:scale-105" src={company.logo} alt={company.alt} aria-label={company.name} />
+                      <img loading="lazy" class="h-auto max-h-12 w-auto" src={company.logo} alt={company.alt} aria-label={company.name} />
                       <span class="absolute -top-3 -right-3 rounded-full border border-white/60 bg-slate-900 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white shadow-md">
                         {messages[company.badgeKey]({}, { locale: Astro.locals.locale })}
                       </span>
@@ -187,29 +177,3 @@ const partnerLogos = [
     </div>
   </div>
 </section>
-
-<script>
-  // Add intersection observer for fade-in animations
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px',
-  }
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate-fade-in')
-      }
-    })
-  }, observerOptions)
-
-  // Observe all logo cards
-  document.querySelectorAll('.company-logo').forEach((card) => {
-    observer.observe(card)
-  })
-
-  // Add staggered animation delays
-  document.querySelectorAll('.company-logo').forEach((card, index) => {
-    ;(card as HTMLElement).style.animationDelay = `${index * 0.1}s`
-  })
-</script>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Same yearly plan twice with different intro offers rejected as free trial toggle">
+  <title>Same yearly plan twice with different intro offers rejected as free trial toggle</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="28" y="44" width="120" height="112" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="40" y="64" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">Yearly</text>
+  <rect x="40" y="76" width="96" height="22" rx="8" fill="#1F2937" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="48" y="91" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7">7 day trial</text>
+  <rect x="40" y="108" width="88" height="6" rx="3" fill="#374151"/>
+  <rect x="40" y="120" width="72" height="6" rx="3" fill="#374151" opacity="0.6"/>
+  <rect x="172" y="44" width="120" height="112" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="184" y="64" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">Yearly</text>
+  <rect x="184" y="76" width="96" height="22" rx="8" fill="#1F2937" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="192" y="91" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7">1st mo off</text>
+  <rect x="184" y="108" width="88" height="6" rx="3" fill="#374151"/>
+  <rect x="184" y="120" width="72" height="6" rx="3" fill="#374151" opacity="0.6"/>
+  <path d="M148 100 H172" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="150" y="96" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">same</text>
+  <rect x="88" y="168" width="144" height="24" rx="12" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="98" y="184" fill="#EF4444" font-family="system-ui,sans-serif" font-size="8" font-weight="600">3.1.2(c) toggle</text>
+  <circle cx="272" cy="180" r="14" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <path d="M266 180 H278 M272 174 V186" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+</svg>

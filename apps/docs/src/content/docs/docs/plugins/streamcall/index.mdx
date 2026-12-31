@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-stream-call"
-description: "Uses the https://getstream.io/ SDK to implement calling in Capacitor."
+title: "@capgo/capacitor-stream-call: Video Calls"
+description: "Capacitor video call plugin for the Stream Video SDK: audio and video calls with CallKit on iOS, full screen incoming calls on Android, and a web client."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Integrate video calling and live streaming with Stream SDK for real-time communication"
+  tagline: "Add video and audio calls to your Capacitor app with the Stream Video SDK, with native incoming call screens on iOS and Android."
   actions:
     - text: Get started
       link: /docs/plugins/streamcall/getting-started/
@@ -22,7 +22,7 @@ hero:
 
 ## Overview
 
-Integrate video calling and live streaming with Stream SDK for real-time communication
+Add video and audio calls to your Capacitor app with the Stream Video SDK, with CallKit and VoIP push on iOS, a full screen incoming call notification on Android, and the Stream video client on the web.
 
 Start with `login()` and the other core methods listed below.
 
@@ -32,7 +32,7 @@ Start with `login()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| Web | Yes | Stream video client; `setDynamicStreamVideoApikey` and `getDynamicStreamVideoApikey` are native only |
 
 ## Core Capabilities
 

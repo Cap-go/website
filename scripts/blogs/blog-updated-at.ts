@@ -1,8 +1,8 @@
 import matter from 'gray-matter'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
-const BLOG_PATH_PATTERN = /^apps\/web\/src\/content\/blog\/.*\.md$/
+const BLOG_PATH_PATTERN = /^apps\/web\/src\/content\/blog\/.*\.mdx?$/
 
 const CTA_IMPORT_PATTERN = /^import\s+BlogMidArticleCta\s+from\s+['"][^'"]+['"];?\s*$/gm
 const CTA_COMPONENT_PATTERN = /<BlogMidArticleCta\s*\/?>/gi
@@ -42,16 +42,16 @@ function gitShow(ref: string, filePath: string): string | null {
 }
 
 function listChangedBlogFiles(baseRef: string, headRef: string): string[] {
-  const output = execFileSync('git', ['diff', '--name-only', baseRef, headRef], { encoding: 'utf8' })
+  const output = execFileSync('git', ['diff', '--diff-filter=AM', '--name-only', baseRef, headRef], { encoding: 'utf8' })
   return output
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => line.length > 0 && BLOG_PATH_PATTERN.test(line))
+    .filter((line) => line.length > 0 && BLOG_PATH_PATTERN.test(line) && existsSync(line))
 }
 
 function upsertUpdatedAt(filePath: string, isoDate: string): boolean {
   const raw = readFileSync(filePath, 'utf8')
-  const nextRaw = raw.replace(/^updated_at: [0-9T:.-]+Z$/m, `updated_at: ${isoDate}`)
+  const nextRaw = raw.replace(/^updated_at:\s*['"]?[0-9T:.-]+Z['"]?$/m, `updated_at: ${isoDate}`)
   if (nextRaw === raw) {
     console.warn(`Skipping ${filePath}: missing updated_at frontmatter field`)
     return false

@@ -27,7 +27,7 @@ export async function collectBlogRssItems(): Promise<UnifiedRssItem[]> {
 }
 
 // GitHub releases come from the nightly snapshot (scripts/fetch-build-data.ts) so the build never calls the GitHub API.
-export async function buildUnifiedRssFeed(): Promise<string> {
+export async function buildUnifiedRssFeed(feedPath?: string): Promise<string> {
   const items = mergeUnifiedRssItems([...(await collectBlogRssItems()), ...collectDocsRssItems(), ...getGithubReleaseRssItems()])
-  return buildRssXml(items)
+  return buildRssXml(items, SITE_ORIGIN, feedPath)
 }

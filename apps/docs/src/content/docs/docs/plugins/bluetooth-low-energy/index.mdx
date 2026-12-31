@@ -82,6 +82,7 @@ Start with `initialize()` and the other core methods listed below.
 | `addListener` | Add a listener for device connected events. |
 | `addListener` | Add a listener for device disconnected events. |
 | `addListener` | Add a listener for characteristic changed events. |
+| `addListener('adapterStateChanged')` | Listen for Bluetooth adapter power changes. Payload is `{ enabled: boolean }`. iOS and Android, not web. |
 | `removeAllListeners` | Remove all listeners for this plugin. |
 
 ## Source Of Truth

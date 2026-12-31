@@ -5,13 +5,13 @@ export const bitrise: AlternativeCompetitor = {
   name: 'Bitrise',
   category: 'ci-cd',
   publishedAt: '2026-10-12',
-  updatedAt: '2026-11-03',
-  metaTitle: 'Best Bitrise Alternative in 2026 | Capgo',
+  updatedAt: '2026-12-02',
+  metaTitle: 'Bitrise vs Capgo for Capacitor | Bitrise Alternative',
   metaDescription:
     'Compare Bitrise and Capgo for Capacitor apps. Capgo Builder signs iOS and Android builds in the cloud and adds live updates and rollback from $12/month.',
   keywords: 'Bitrise alternative, Bitrise vs Capgo, Capacitor CI/CD, Ionic cloud build, mobile CI/CD alternative, Capgo Builder, Capacitor live updates',
   eyebrow: 'Bitrise vs Capgo',
-  heading: 'Bitrise alternative for Capacitor apps: Capgo',
+  heading: 'Bitrise vs Capgo: the Bitrise alternative for Capacitor apps',
   lead: 'Bitrise is a mobile CI/CD platform with a large step library, used by thousands of teams across native and cross-platform stacks. Capgo is built for Capacitor: Capgo Builder produces signed iOS and Android binaries in the cloud, and the same plan ships live updates so most fixes skip the store.',
   verdict:
     'Choose Bitrise if you run many apps across native, Flutter, and React Native, need test automation and release management in one CI platform, and have someone to maintain workflows. Choose Capgo if your app is Capacitor and you want native builds plus live updates, channels, and rollback from one tool at a fraction of the price.',

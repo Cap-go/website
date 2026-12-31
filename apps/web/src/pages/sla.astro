@@ -9,7 +9,7 @@ const content = { title, description }
 ---
 
 <Layout content={content}>
-  <div class="prose-sm prose prose-invert m-auto py-8">
+  <div class="prose-sm prose prose-invert m-auto px-4 sm:px-6 lg:px-0 py-8">
     <h1>{m.sla_title({}, { locale: Astro.locals.locale })}</h1>
     <h2>{m.enterprise_platform_uptime_sla({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.sla_intro({}, { locale: Astro.locals.locale })}</p>
@@ -60,63 +60,66 @@ const content = { title, description }
       <li>{m.general_service_exclusion_3({}, { locale: Astro.locals.locale })}</li>
       <li>{m.general_service_exclusion_4({}, { locale: Astro.locals.locale })}</li>
       <li>{m.general_service_exclusion_5({}, { locale: Astro.locals.locale })}</li>
-      <li>{m.general_service_exclusion_6({}, { locale: Astro.locals.locale })}</li>
-      <li>{m.general_service_exclusion_7({}, { locale: Astro.locals.locale })}</li>
     </ul>
     <h4>{m.live_update_sla_exclusions_title({}, { locale: Astro.locals.locale })}</h4>
     <ul>
       <li>{m.live_update_exclusion_1({}, { locale: Astro.locals.locale })}</li>
       <li>{m.live_update_exclusion_2({}, { locale: Astro.locals.locale })}</li>
       <li>{m.live_update_exclusion_3({}, { locale: Astro.locals.locale })}</li>
-      <li>{m.live_update_exclusion_4({}, { locale: Astro.locals.locale })}</li>
-      <li>{m.live_update_exclusion_5({}, { locale: Astro.locals.locale })}</li>
     </ul>
     <h2>{m.support_title({}, { locale: Astro.locals.locale })}</h2>
     <p>{m.support_desc({}, { locale: Astro.locals.locale })}</p>
     <h3>{m.urgent_support_title({}, { locale: Astro.locals.locale })}</h3>
-    <p><strong>{m.urgent_support_subtitle({}, { locale: Astro.locals.locale })}</strong></p>
+    <p>
+      <strong>{m.urgent_support_subtitle({}, { locale: Astro.locals.locale })}</strong>
+    </p>
     <p>{m.urgent_support_desc({}, { locale: Astro.locals.locale })}</p>
     <h3>{m.high_support_title({}, { locale: Astro.locals.locale })}</h3>
-    <p><strong>{m.high_support_subtitle({}, { locale: Astro.locals.locale })}</strong></p>
+    <p>
+      <strong>{m.high_support_subtitle({}, { locale: Astro.locals.locale })}</strong>
+    </p>
     <p>{m.high_support_desc({}, { locale: Astro.locals.locale })}</p>
     <h3>{m.normal_support_title({}, { locale: Astro.locals.locale })}</h3>
-    <p><strong>{m.normal_support_subtitle({}, { locale: Astro.locals.locale })}</strong></p>
+    <p>
+      <strong>{m.normal_support_subtitle({}, { locale: Astro.locals.locale })}</strong>
+    </p>
     <p>{m.normal_support_desc({}, { locale: Astro.locals.locale })}</p>
     <h3>{m.low_support_title({}, { locale: Astro.locals.locale })}</h3>
-    <p><strong>{m.low_support_subtitle({}, { locale: Astro.locals.locale })}</strong></p>
+    <p>
+      <strong>{m.low_support_subtitle({}, { locale: Astro.locals.locale })}</strong>
+    </p>
     <p>{m.low_support_desc({}, { locale: Astro.locals.locale })}</p>
     <h2>{m.target_initial_response_times_title({}, { locale: Astro.locals.locale })}</h2>
     <table>
-      <tr>
-        <th>{m.severity_level({}, { locale: Astro.locals.locale })}</th>
-        <th>{m.team_plan({}, { locale: Astro.locals.locale })}</th>
-        <th>{m.pay_as_you_go_plan({}, { locale: Astro.locals.locale })}</th>
-        <th>{m.priority_plus_plan({}, { locale: Astro.locals.locale })}</th>
-      </tr>
-      <tr>
-        <td>{m.urgent_support_title({}, { locale: Astro.locals.locale })}</td>
-        <td set:html={m.urgent_team_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.urgent_enterprise_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.urgent_priority_response({}, { locale: Astro.locals.locale })} />
-      </tr>
-      <tr>
-        <td>{m.high_support_title({}, { locale: Astro.locals.locale })}</td>
-        <td set:html={m.high_team_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.high_enterprise_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.high_priority_response({}, { locale: Astro.locals.locale })} />
-      </tr>
-      <tr>
-        <td>{m.normal_support_title({}, { locale: Astro.locals.locale })}</td>
-        <td set:html={m.normal_team_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.normal_enterprise_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.normal_priority_response({}, { locale: Astro.locals.locale })} />
-      </tr>
-      <tr>
-        <td>{m.low_support_title({}, { locale: Astro.locals.locale })}</td>
-        <td set:html={m.low_team_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.low_enterprise_response({}, { locale: Astro.locals.locale })} />
-        <td set:html={m.low_priority_response({}, { locale: Astro.locals.locale })} />
-      </tr>
+      <thead>
+        <tr>
+          <th>{m.severity_level({}, { locale: Astro.locals.locale })}</th>
+          <th>{m.team_plan({}, { locale: Astro.locals.locale })}</th>
+          <th>{m.pay_as_you_go_plan({}, { locale: Astro.locals.locale })}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{m.urgent_support_title({}, { locale: Astro.locals.locale })}</td>
+          <td set:html={m.urgent_team_response({}, { locale: Astro.locals.locale })} />
+          <td set:html={m.urgent_enterprise_response({}, { locale: Astro.locals.locale })} />
+        </tr>
+        <tr>
+          <td>{m.high_support_title({}, { locale: Astro.locals.locale })}</td>
+          <td set:html={m.high_team_response({}, { locale: Astro.locals.locale })} />
+          <td set:html={m.high_enterprise_response({}, { locale: Astro.locals.locale })} />
+        </tr>
+        <tr>
+          <td>{m.normal_support_title({}, { locale: Astro.locals.locale })}</td>
+          <td set:html={m.normal_team_response({}, { locale: Astro.locals.locale })} />
+          <td set:html={m.normal_enterprise_response({}, { locale: Astro.locals.locale })} />
+        </tr>
+        <tr>
+          <td>{m.low_support_title({}, { locale: Astro.locals.locale })}</td>
+          <td set:html={m.low_team_response({}, { locale: Astro.locals.locale })} />
+          <td set:html={m.low_enterprise_response({}, { locale: Astro.locals.locale })} />
+        </tr>
+      </tbody>
     </table>
     <p>{m.business_hours_note({}, { locale: Astro.locals.locale })}</p>
   </div>

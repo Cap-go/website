@@ -1,4 +1,6 @@
 ---
+import OfferText from '@/components/OfferText.astro'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import SolutionAppExample from '@/components/solutions/SolutionAppExample.astro'
@@ -9,8 +11,10 @@ import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
 import RolloutIllustration from '@/components/solutions/RolloutIllustration.astro'
 import BugFixIllustration from '@/components/solutions/BugFixIllustration.astro'
+import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -88,8 +92,12 @@ const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   areaServed: ['Worldwide'],
 })
 
+const breadcrumbName = m.solutions_startups_short({}, { locale })
+const breadcrumbCrumbs = buildSolutionsPageBreadcrumbs(locale, Astro.locals.runtimeConfig.public.baseUrl, breadcrumbName, 'solutions/startups/')
+
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
   includeOrganization: true,
+  ...breadcrumbGraphOptions(breadcrumbCrumbs),
   additionalEntities: [createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faqItems })],
 })
 
@@ -99,7 +107,7 @@ const content = { title, description, ldJSON }
 <Layout content={content}>
   <div class="product-hero">
     <!-- Hero Section - Speed & Agility -->
-    <section class="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="absolute top-0 left-1/2 h-full w-full max-w-6xl -translate-x-1/2">
           <div class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
@@ -109,6 +117,10 @@ const content = { title, description, ldJSON }
 
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
+          <div class="mb-6 flex justify-start sm:justify-center">
+            <PageBreadcrumbs items={breadcrumbCrumbs} />
+          </div>
+
           <div class="mb-8 inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200">
             <svg aria-hidden="true" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -121,6 +133,7 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-300">{m.solutions_startups_hero_subtitle({}, { locale })}</p>
 
           <SignupCta class="mt-10" />
+          <HeroProof class="mt-6" />
 
           <!-- Pricing highlight -->
           <div class="mt-8 inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-2 text-emerald-300">
@@ -131,11 +144,18 @@ const content = { title, description, ldJSON }
                 clip-rule="evenodd"
               ></path>
             </svg>
-            {m.solutions_startups_pricing_highlight({}, { locale })}
+            <OfferText direct={m.solutions_startups_pricing_highlight_direct({}, { locale })}>{m.solutions_startups_pricing_highlight({}, { locale })}</OfferText>
           </div>
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="startups" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials.startups}
+    />
 
     <!-- The Startup Reality -->
     <section class="bg-gray-800 py-20">
@@ -376,12 +396,6 @@ const content = { title, description, ldJSON }
       class="bg-gray-900 border-t border-white/10"
     />
 
-    <SolutionAppExample solution="startups" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials.startups}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_startups_faq_title({}, { locale })}

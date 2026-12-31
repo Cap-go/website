@@ -16,12 +16,21 @@ export function permanentTrailingSlashLocation(requestUrl: string, response: Res
 
   const sourcePath = source.pathname
   if (!sourcePath || sourcePath === '/' || sourcePath.endsWith('/')) return null
-  if (looksLikeStaticAssetPath(sourcePath)) return null
   if (sourcePath === '/api' || sourcePath.startsWith('/api/')) return null
+  if (target.search !== source.search) return null
+
+  if (sourcePath.endsWith('/index.html')) {
+    const directoryPath = sourcePath.slice(0, -'index.html'.length)
+    if (target.pathname === directoryPath) {
+      return `${target.pathname}${target.search}${target.hash}`
+    }
+    return null
+  }
+
+  if (looksLikeStaticAssetPath(sourcePath)) return null
 
   const expectedPath = `${sourcePath}/`
   if (target.pathname !== expectedPath) return null
-  if (target.search !== source.search) return null
 
   return `${target.pathname}${target.search}${target.hash}`
 }

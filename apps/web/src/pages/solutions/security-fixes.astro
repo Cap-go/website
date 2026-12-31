@@ -1,4 +1,5 @@
 ---
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m, { type MessageKey, type MessageValues } from '@/copy/messages'
 import SolutionAppExample from '@/components/solutions/SolutionAppExample.astro'
@@ -7,8 +8,10 @@ import SolutionFaq from '@/components/solutions/SolutionFaq.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
+import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import OfferText from '@/components/OfferText.astro'
 
 const locale = Astro.locals.locale
@@ -86,8 +89,12 @@ const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   areaServed: ['Worldwide'],
 })
 
+const breadcrumbName = m.solutions_security_fixes_short({}, { locale })
+const breadcrumbCrumbs = buildSolutionsPageBreadcrumbs(locale, Astro.locals.runtimeConfig.public.baseUrl, breadcrumbName, 'solutions/security-fixes/')
+
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
   includeOrganization: true,
+  ...breadcrumbGraphOptions(breadcrumbCrumbs),
   additionalEntities: [createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faqItems })],
 })
 
@@ -136,12 +143,17 @@ const heroCommand = `npx @capgo/cli@latest bundle upload --channel=production
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid gap-12 lg:grid-cols-[1fr_0.95fr] lg:items-center">
           <div class="min-w-0">
+        <div class="mb-6 flex justify-start sm:justify-center">
+          <PageBreadcrumbs items={breadcrumbCrumbs} />
+        </div>
+
             <p class="inline-flex min-h-11 items-center rounded-lg border border-blue-400/30 bg-blue-500/10 px-4 text-sm font-semibold text-blue-100">
               {copy('solutions_security_fixes_badge')}
             </p>
             <h1 class="mt-6 max-w-4xl text-4xl leading-tight font-bold text-white sm:text-5xl lg:text-6xl">{copy('solutions_security_fixes_h1')}</h1>
             <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300 sm:text-xl">{copy('solutions_security_fixes_lead')}</p>
             <SignupCta align="start" class="mt-8" />
+            <HeroProof align="start" class="mt-6" />
             <div class="mt-10 grid gap-3 sm:grid-cols-3">
               {stats.map((stat) => (
                 <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4">
@@ -178,6 +190,9 @@ const heroCommand = `npx @capgo/cli@latest bundle upload --channel=production
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="fintech" />
+    <ProductTestimonials eyebrow={copy('solutions_testimonials_eyebrow')} title={copy('solutions_testimonials_title')} testimonials={solutionTestimonials.fintech} />
 
     <section id="problem" class="bg-gray-950 py-16 sm:py-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -275,8 +290,6 @@ const heroCommand = `npx @capgo/cli@latest bundle upload --channel=production
       </div>
     </section>
 
-    <SolutionAppExample solution="fintech" />
-    <ProductTestimonials eyebrow={copy('solutions_testimonials_eyebrow')} title={copy('solutions_testimonials_title')} testimonials={solutionTestimonials.fintech} />
     <SolutionFaq
       eyebrow={copy('solutions_faq_eyebrow')}
       title={copy('solutions_security_fixes_faq_title')}

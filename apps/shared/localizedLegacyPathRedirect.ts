@@ -8,10 +8,11 @@ const NON_DEFAULT_LOCALES = new Set<string>(NON_DEFAULT_LOCALE_CODES)
 /** Split a pathname into locale prefix (e.g. `/de`) and path without locale. */
 export function splitLocalePath(pathname: string): { localePrefix: string; path: string } {
   const segments = pathname.split('/').filter(Boolean)
-  if (segments.length > 0 && NON_DEFAULT_LOCALES.has(segments[0])) {
+  const firstSegment = segments[0]?.toLowerCase()
+  if (firstSegment && NON_DEFAULT_LOCALES.has(firstSegment)) {
     const rest = segments.slice(1).join('/')
     return {
-      localePrefix: `/${segments[0]}`,
+      localePrefix: `/${firstSegment}`,
       path: rest ? `/${rest}${pathname.endsWith('/') ? '/' : ''}` : '/',
     }
   }

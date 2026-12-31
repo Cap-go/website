@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import type { BlogOrigin } from '@/lib/blog'
 import { getBlogListingBasePath } from '@/lib/blog'
+import { createLdJsonGraph, createWebPageLdJson } from '@/lib/ldJson'
 import type { CollectionEntry } from 'astro:content'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { slug as slugify } from 'github-slugger'
@@ -56,8 +57,37 @@ if (currentCategory) {
   content.description = m.blog_category_seo_description({ category: currentCategory, listing: listingName.toLowerCase() }, { locale: Astro.locals.locale })
 }
 
-const pageHeading = isArticlesListing ? m.latest_from_articles({}, { locale: Astro.locals.locale }) : m.latest_from_the_blog({}, { locale: Astro.locals.locale })
-const pageDescription = isArticlesListing ? m.articles_description({}, { locale: Astro.locals.locale }) : config.public.blog_description
+const listingLabel = isArticlesListing ? 'Articles' : 'Blog'
+const baseUrl = config.public.baseUrl
+const pageUrl = new URL(Astro.url.pathname, baseUrl).href
+const listingUrl = new URL(getRelativeLocaleUrl(Astro.locals.locale, `/${listingBasePath}/`), baseUrl).href
+const breadcrumbs = [
+  { name: 'Home', url: new URL(getRelativeLocaleUrl(Astro.locals.locale, '/'), baseUrl).href },
+  { name: listingLabel, url: listingUrl },
+  ...(currentCategory ? [{ name: currentCategory, url: pageUrl }] : []),
+]
+const listingWebPage = createWebPageLdJson(config.public, {
+  name: content.title || listingLabel,
+  description: content.description || config.public.blog_description,
+  url: pageUrl,
+})
+content.ldJSON = createLdJsonGraph(config.public, listingWebPage, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs,
+  breadcrumbId: pageUrl,
+})
+
+const pageHeading = currentCategory
+  ? `${currentCategory} ${listingLabel}`
+  : isArticlesListing
+    ? m.latest_from_articles({}, { locale: Astro.locals.locale })
+    : m.latest_from_the_blog({}, { locale: Astro.locals.locale })
+const pageDescription = currentCategory
+  ? content.description
+  : isArticlesListing
+    ? m.articles_description({}, { locale: Astro.locals.locale })
+    : config.public.blog_description
 ---
 
 <Layout {content}>
@@ -161,7 +191,7 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
           </nav>
         </aside>
 
-        <main class="min-w-0">
+        <div class="min-w-0">
           <div id="blog-search-results-count" aria-live="polite" aria-atomic="true" class="mb-4 min-h-5 text-sm text-gray-400"></div>
           <div id="blog-grid" class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
             {
@@ -172,8 +202,17 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
               ))
             }
           </div>
-          <p id="blog-empty-state" class="hidden rounded-lg border border-gray-800 bg-gray-950/40 px-5 py-6 text-gray-300">No articles match your search.</p>
-        </main>
+          <div id="blog-empty-state" class="hidden rounded-lg border border-gray-800 bg-gray-950/40 px-5 py-6 text-gray-300">
+            <p>No articles match your search. Try fewer words or clear the search.</p>
+            <button
+              id="blog-clear-search"
+              type="button"
+              class="mt-4 inline-flex min-h-10 items-center rounded-md border border-gray-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-blue-400 hover:bg-gray-900 focus-visible:ring-2 focus-visible:ring-blue-400/40 focus-visible:outline-none"
+            >
+              Clear search
+            </button>
+          </div>
+        </div>
       </div>
       <section aria-labelledby="blog-listing-cta-heading" class="mt-16 rounded-3xl border border-gray-800 px-6 py-12 text-center sm:px-12">
         <h2 id="blog-listing-cta-heading" class="text-2xl font-semibold text-white sm:text-3xl">
@@ -191,25 +230,35 @@ const pageDescription = isArticlesListing ? m.articles_description({}, { locale:
       const cards = Array.from(document.querySelectorAll('[data-blog-card]')) as HTMLElement[]
       const resultsCount = document.getElementById('blog-search-results-count')
       const emptyState = document.getElementById('blog-empty-state')
+      const clearSearchButton = document.getElementById('blog-clear-search')
       const totalPosts = cards.length
 
       function filterPosts() {
         const searchTerm = searchInput?.value.toLowerCase().trim() ?? ''
+        const searchWords = searchTerm ? searchTerm.split(/\s+/) : []
         let visibleCount = 0
 
         cards.forEach((card) => {
-          const matches = searchTerm === '' || (card.dataset.search ?? '').includes(searchTerm)
+          const haystack = card.dataset.search ?? ''
+          const matches = searchWords.length === 0 || searchWords.every((word) => haystack.includes(word))
           card.hidden = !matches
           if (matches) visibleCount++
         })
 
         if (resultsCount) {
-          resultsCount.textContent = searchTerm ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.textContent = searchWords.length > 0 ? `Showing ${visibleCount} of ${totalPosts} articles` : ''
+          resultsCount.classList.toggle('sr-only', searchWords.length > 0 && visibleCount === 0)
         }
-        emptyState?.classList.toggle('hidden', visibleCount > 0)
+        emptyState?.classList.toggle('hidden', visibleCount > 0 || totalPosts === 0)
       }
 
       searchInput?.addEventListener('input', filterPosts)
+      clearSearchButton?.addEventListener('click', () => {
+        if (!searchInput) return
+        searchInput.value = ''
+        filterPosts()
+        searchInput.focus()
+      })
       categorySelect?.addEventListener('change', () => {
         if (categorySelect.value) window.location.href = categorySelect.value
       })

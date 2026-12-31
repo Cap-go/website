@@ -1,4 +1,5 @@
 ---
+import ProductHero from '@/components/ProductHero.astro'
 import '@/styles/lu-product.css'
 import ReleaseExplainers from '@/components/explainers/ReleaseExplainers.astro'
 import PricingTeaser from '@/components/PricingTeaser.astro'
@@ -11,6 +12,7 @@ import m, { type MessageValues } from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 import { createFAQPageLdJson, createLdJsonGraph, createServiceLdJson, createSoftwareApplicationLdJson } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import OfferText from '@/components/OfferText.astro'
 import StorePolicySection from '@/components/StorePolicySection.astro'
 import StoreReachSection from '@/components/StoreReachSection.astro'
@@ -59,6 +61,14 @@ const softwareLdJson = createSoftwareApplicationLdJson(Astro.locals.runtimeConfi
   reviews: toProductReviewLdJson(productTestimonials.liveUpdate),
   offers: { price: '12', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
 })
+
+// The hero CTA answers "what happens after I click": the same three steps the register page shows next to the form.
+const registerUrl = getRelativeLocaleUrl(locale, 'register')
+const heroSteps = [
+  { title: m.register_step_account_title({}, { locale }), body: m.register_step_account_body({}, { locale }), href: registerUrl },
+  { title: m.register_step_init_title({}, { locale }), body: m.register_step_init_body({}, { locale }), command: 'npx @capgo/cli@latest init' },
+  { title: m.register_step_ship_title({}, { locale }), body: m.register_step_ship_body({}, { locale }) },
+]
 
 const faqItems = [
   { question: m.live_update_faq_q1({}, { locale }), answer: m.live_update_faq_a1({}, { locale }) },
@@ -182,7 +192,7 @@ const comparisonRows = [
     label: copy('live_update_v2_comp_try_l'),
     hook: copy('live_update_v2_comp_try_capgo_hook'),
     capgo: copy('live_update_v2_comp_try_capgo'),
-    // Paid-ads visitors (offer=direct) pay first, so the row becomes "Money-back guarantee" instead of "Try before you pay".
+    // Paid-ads visitors (offer=trial_card or legacy offer=direct) require a card upfront to unlock the 14-day trial.
     labelDirect: copy('live_update_v2_comp_try_l_direct'),
     capgoDirect: copy('direct_offer_guarantee_note'),
     diy: copy('live_update_v2_comp_try_diy'),
@@ -205,19 +215,19 @@ const platformCards = [
     title: m.live_update_platform_capacitor_title({}, { locale }),
     text: m.live_update_platform_capacitor_text({}, { locale }),
     href: getRelativeLocaleUrl(locale, 'docs/plugins/updater/getting-started'),
-    readMore: m.live_update_platform_read_more({}, { locale }),
+    readMore: m.live_update_platform_capacitor_docs_link({}, { locale }),
   },
   {
     title: m.live_update_platform_cordova_title({}, { locale }),
     text: m.live_update_platform_cordova_text({}, { locale }),
     href: getRelativeLocaleUrl(locale, 'docs/plugins/cordova-updater/getting-started'),
-    readMore: m.live_update_platform_read_more({}, { locale }),
+    readMore: m.live_update_platform_cordova_docs_link({}, { locale }),
   },
   {
     title: m.live_update_platform_electron_title({}, { locale }),
     text: m.live_update_platform_electron_text({}, { locale }),
     href: getRelativeLocaleUrl(locale, 'docs/plugins/electron-updater/getting-started'),
-    readMore: m.live_update_platform_read_more({}, { locale }),
+    readMore: m.live_update_platform_electron_docs_link({}, { locale }),
   },
 ]
 
@@ -258,21 +268,17 @@ const featureTiles = [
     <!-- HERO -->
     <section class="section hero bg-grid grain" id="top">
       <div class="shell">
-        <div class="beta-badge">
-          <span class="dot"></span>
-          {m.live_update_hero_badge({}, { locale })}
-        </div>
-        <h1 class="hero-banner" aria-label={m.live_update_hero_headline({}, { locale })}>
-          <span class="hbv-underlined">
-            <span class="hbv-u-name">{m.live_update_hero_headline({}, { locale })}</span>
-            <span class="hbv-u-rule"></span>
-          </span>
-          <span class="hero-banner-tag">{m.live_update_hero_tagline({}, { locale })}</span>
-        </h1>
-        <p class="lead hero-lead">{m.live_update_hero_subtitle({}, { locale })}</p>
-        <div class="hero-ctas">
-          <SignupCta id="live-update-hero-signup-cta" />
-        </div>
+        <ProductHero
+          scene="live-update"
+          label={m.live_update_hero_badge({}, { locale })}
+          headline={m.live_update_hero_headline({}, { locale })}
+          lead={m.live_update_hero_subtitle({}, { locale })}
+        >
+          <div class="hero-ctas">
+            <SignupCta align="start" id="live-update-hero-signup-cta" />
+            <HeroProof align="start" class="mt-6" />
+          </div>
+        </ProductHero>
         <div class="hero-meta">
           {heroMeta.map((item) => (
             <span>
@@ -281,6 +287,29 @@ const featureTiles = [
             </span>
           ))}
         </div>
+        <ol class="hero-steps" aria-label={m.live_update_hero_steps_label({}, { locale })}>
+          {heroSteps.map((step, index) => (
+            <li class="hero-step">
+              <span class="hero-step-num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div class="hero-step-copy">
+                <p class="hero-step-title">
+                  {step.href ? (
+                    <a class="hero-step-link" href={step.href}>
+                      {step.title}
+                      <span aria-hidden="true"> →</span>
+                    </a>
+                  ) : (
+                    step.title
+                  )}
+                </p>
+                <p class="hero-step-body">{step.body}</p>
+                {step.command && <code class="hero-step-cmd">{step.command}</code>}
+              </div>
+            </li>
+          ))}
+        </ol>
         <div class="hero-strip">
           {heroStats.map((item) => (
             <div class="hero-strip-cell">
@@ -297,6 +326,17 @@ const featureTiles = [
         />
       </div>
     </section>
+
+    <!-- PROOF -->
+    <ProductTestimonials
+      variant="builder"
+      accent="blue"
+      eyebrow={copy('live_update_v2_proof_eyebrow')}
+      title={copy('live_update_v2_proof_title')}
+      description={copy('live_update_v2_proof_lead')}
+      testimonials={productTestimonials.liveUpdate}
+      maxItems={2}
+    />
 
     <!-- STORE UPDATE VS LIVE UPDATE REACH -->
     <StoreReachSection background="bg-transparent" />
@@ -367,8 +407,15 @@ const featureTiles = [
       <div class="shell">
         <div class="section-head section-head--wide">
           <div class="eyebrow eyebrow--blue">Release control</div>
-          <h2 class="h2-section">Control Capacitor OTA updates: channels, rollouts, and rollback</h2>
-          <p class="lead">Channels, progressive rollouts, native dependency checks, and per-device history, all in the console. Real screens from the Capgo demo app.</p>
+          <h2 class="h2-section">Control Capacitor OTA updates: channels, staged rollouts, and rollback</h2>
+          <p class="lead">
+            Channels, staged (progressive) rollouts to a percentage of devices, native dependency checks, and per-device history, all in the console. Real screens from the Capgo
+            demo app. New to rollouts? Read the{' '}
+            <a href="/blog/capacitor-staged-rollouts/" style="text-decoration: underline; text-underline-offset: 3px;">
+              Capacitor staged rollouts guide
+            </a>
+            .
+          </p>
         </div>
         <div style="margin-top: 44px;">
           <ProductScreenTour screens={controlScreens} label="Capgo release control views" />
@@ -433,17 +480,6 @@ const featureTiles = [
       youtubeId={productVideos.liveUpdate.youtubeId}
       title={productVideos.liveUpdate.title}
       description={productVideos.liveUpdate.description}
-    />
-
-    <!-- PROOF -->
-    <ProductTestimonials
-      variant="builder"
-      accent="blue"
-      eyebrow={copy('live_update_v2_proof_eyebrow')}
-      title={copy('live_update_v2_proof_title')}
-      description={copy('live_update_v2_proof_lead')}
-      testimonials={productTestimonials.liveUpdate}
-      maxItems={2}
     />
 
     <AgentReadySection

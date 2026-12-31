@@ -1,19 +1,13 @@
-import { createHash } from 'node:crypto'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { __translationWorkerTest } from '../src/index.ts'
 
-const TRANSLATION_CACHE_VERSION = __translationWorkerTest.TRANSLATION_CACHE_VERSION
 const LOCALES = ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'zh'] as const
 const SITE_ORIGIN = process.env.CAPGO_SITE_ORIGIN ?? 'https://capgo.app'
 const BLOG_DIR = join(process.cwd(), '..', 'web', 'src', 'content', 'blog', 'en')
 
-async function sha256Hex(value: string): Promise<string> {
-  return createHash('sha256').update(value).digest('hex')
-}
-
-async function expectedSourceHash(locale: string, englishHtml: string): Promise<string> {
-  return await sha256Hex(`${TRANSLATION_CACHE_VERSION}:${locale}:${englishHtml}`)
+async function expectedSourceHash(locale: (typeof LOCALES)[number], englishHtml: string): Promise<string> {
+  return await __translationWorkerTest.translationSourceHash(locale, englishHtml)
 }
 
 function extractTitle(html: string): string | null {

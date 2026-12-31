@@ -1,4 +1,5 @@
 ---
+import OfferText from '@/components/OfferText.astro'
 import m from '@/copy/messages'
 import { getRelativeLocaleUrl } from '@/services/links'
 
@@ -6,6 +7,7 @@ const locale = Astro.locals.locale
 // Website signup; the console then offers "With my AI agent" to new accounts.
 const registerUrl = getRelativeLocaleUrl(locale, 'register')
 const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 
 const steps = [
   {
@@ -70,7 +72,7 @@ const steps = [
         <span aria-hidden="true">→</span>
       </a>
       <p id="agent-onboarding-signup-note" class="font-inter m-0 text-sm leading-6 text-gray-300">
-        {trialNote}
+        <OfferText direct={directNote}>{trialNote}</OfferText>
       </p>
       <p class="m-0 max-w-xl text-sm leading-6 text-gray-500">{m.agent_onboarding_manual_note({}, { locale })}</p>
     </div>

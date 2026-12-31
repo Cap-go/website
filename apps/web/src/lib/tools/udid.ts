@@ -1,7 +1,16 @@
 let forgePromise: Promise<any> | undefined
 
-async function getForge(): Promise<any> {
-  forgePromise ||= import('node-forge').then((module) => module.default ?? module)
+export function resetForgeCacheForTesting(): void {
+  forgePromise = undefined
+}
+
+export async function getForge(loader: () => Promise<any> = () => import('node-forge')): Promise<any> {
+  forgePromise ??= loader()
+    .then((module) => module?.default ?? module)
+    .catch((error) => {
+      forgePromise = undefined
+      throw error
+    })
   return await forgePromise
 }
 
@@ -191,16 +200,20 @@ export function decodePayload(value: string | null): UdidDevicePayload | null {
   if (!value) return null
   try {
     const decoded = Buffer.from(value, 'base64url').toString('utf8')
-    const parsed = JSON.parse(decoded) as Partial<UdidDevicePayload>
+    const parsed = JSON.parse(decoded) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const record = parsed as Partial<UdidDevicePayload>
+    const udid = typeof record.udid === 'string' ? record.udid.trim() : ''
+    if (!udid) return null
     return {
-      udid: String(parsed.udid ?? ''),
-      deviceName: String(parsed.deviceName ?? ''),
-      product: String(parsed.product ?? ''),
-      version: String(parsed.version ?? ''),
-      serial: String(parsed.serial ?? ''),
-      imei: String(parsed.imei ?? ''),
-      meid: String(parsed.meid ?? ''),
-      challenge: String(parsed.challenge ?? ''),
+      udid,
+      deviceName: typeof record.deviceName === 'string' ? record.deviceName : '',
+      product: typeof record.product === 'string' ? record.product : '',
+      version: typeof record.version === 'string' ? record.version : '',
+      serial: typeof record.serial === 'string' ? record.serial : '',
+      imei: typeof record.imei === 'string' ? record.imei : '',
+      meid: typeof record.meid === 'string' ? record.meid : '',
+      challenge: typeof record.challenge === 'string' ? record.challenge : '',
     }
   } catch {
     return null

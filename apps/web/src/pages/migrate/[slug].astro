@@ -1,0 +1,583 @@
+---
+import CommandCode from '@/components/CommandCode.astro'
+import { pluginMigrationGuides, type PluginMigrationGuide } from '@/data/pluginMigrations'
+import Layout from '@/layouts/Layout.astro'
+import { createFAQPageLdJson, createHowToLdJson, createLdJsonGraph, createSoftwareApplicationLdJson, createWebPageLdJson } from '@/lib/ldJson'
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
+import { defaultLocale } from '@/services/locale'
+import type { GetStaticPaths } from 'astro'
+
+export const getStaticPaths: GetStaticPaths = () =>
+  pluginMigrationGuides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }))
+
+interface Props {
+  guide: PluginMigrationGuide
+}
+
+const { guide } = Astro.props
+const locale = Astro.locals.locale ?? defaultLocale
+const runtimePublic = Astro.locals.runtimeConfig.public
+
+const migrationPath = `migrate/${guide.slug}`
+const pluginPath = `plugins/${guide.slug}`
+const docsPath = `docs/plugins/${guide.docsSlug}/`
+
+const migrationHref = getRelativeLocaleUrl(locale, migrationPath)
+const pluginHref = getRelativeLocaleUrl(locale, pluginPath)
+const docsHref = getRelativeLocaleUrl(locale, docsPath)
+const pluginsIndexHref = getRelativeLocaleUrl(locale, 'plugins')
+const primaryCtaHref = getRelativeLocaleUrl(locale, guide.nextStepCta.primaryPath)
+const secondaryCtaHref = getRelativeLocaleUrl(locale, guide.nextStepCta.secondaryPath)
+
+const pageUrl = getAbsoluteLocaleUrl(runtimePublic.baseUrl, locale, migrationPath)
+const pluginAbsoluteUrl = getAbsoluteLocaleUrl(runtimePublic.baseUrl, locale, pluginPath)
+const npmUrl = `https://www.npmjs.com/package/${guide.packageName}`
+const githubUrl = `https://github.com/Cap-go/${guide.slug}`
+
+const breadcrumbs = [
+  { name: 'Home', href: getRelativeLocaleUrl(locale, '/'), url: getAbsoluteLocaleUrl(runtimePublic.baseUrl, locale, '/') },
+  { name: 'Plugins', href: pluginsIndexHref, url: getAbsoluteLocaleUrl(runtimePublic.baseUrl, locale, 'plugins') },
+  { name: guide.pluginTitle, href: pluginHref, url: pluginAbsoluteUrl },
+  { name: 'Migration Guide', href: migrationHref, url: pageUrl },
+]
+
+const siblingGuides = pluginMigrationGuides.filter((item) => item.slug !== guide.slug)
+const installCommands = [`bun add ${guide.packageName}`, 'bunx cap sync']
+const installCommandText = installCommands.join('\n')
+
+const webPageLdJson = createWebPageLdJson(runtimePublic, {
+  name: guide.metaTitle,
+  description: guide.metaDescription,
+  url: pageUrl,
+  inLanguage: locale,
+})
+
+const softwareApplicationLdJson = createSoftwareApplicationLdJson(runtimePublic, {
+  name: `${guide.packageName} (${guide.pluginTitle} Capacitor plugin)`,
+  description: guide.metaDescription,
+  url: pluginAbsoluteUrl,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'iOS, Android, Web',
+  downloadUrl: npmUrl,
+  offers: {
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+})
+
+const howToLdJson = createHowToLdJson(runtimePublic, {
+  url: pageUrl,
+  name: `How to migrate to ${guide.packageName}`,
+  description: guide.lead,
+  totalTime: 'PT15M',
+  tools: ['Bun', 'Capacitor 9 CLI', guide.packageName],
+  steps: guide.migrationSteps.map((step) => ({
+    name: step.name,
+    text: step.text,
+  })),
+})
+
+const faqLdJson = createFAQPageLdJson(runtimePublic, {
+  url: pageUrl,
+  questions: guide.faq,
+})
+
+const ldJSON = createLdJsonGraph(runtimePublic, webPageLdJson, {
+  includeOrganization: true,
+  includeBreadcrumbs: true,
+  breadcrumbs: breadcrumbs.map((crumb) => ({ name: crumb.name, url: crumb.url })),
+  breadcrumbId: pageUrl,
+  additionalEntities: [softwareApplicationLdJson, howToLdJson, faqLdJson],
+})
+
+const content = {
+  title: guide.metaTitle,
+  description: guide.metaDescription,
+  keywords: guide.keywords,
+  canonical: pageUrl,
+  url: pageUrl,
+  image: `${runtimePublic.baseUrl}/capgo_social.png`,
+  ldJSON,
+}
+
+const cardClass = 'rounded-2xl border border-white/10 bg-white/[0.03]'
+const commandClass = 'block font-mono text-[13px] leading-6 whitespace-nowrap'
+const secondaryButtonClass =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400'
+---
+
+<Layout {content}>
+  <div class="relative overflow-hidden bg-slate-950">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-linear-to-b from-blue-500/15 via-cyan-500/8 to-transparent"></div>
+
+    <!-- Hero -->
+    <section class="relative px-6 pt-10 pb-12 lg:px-8 lg:pt-14">
+      <div class="mx-auto max-w-6xl">
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-gray-300">
+            {breadcrumbs.map((crumb, index) => (
+              <li class="flex items-center gap-2">
+                {index > 0 && (
+                  <span aria-hidden="true" class="text-gray-500">
+                    /
+                  </span>
+                )}
+                {index === breadcrumbs.length - 1 ? (
+                  <span aria-current="page" class="font-medium text-white">
+                    {crumb.name}
+                  </span>
+                ) : (
+                  <a href={crumb.href} class="transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+                    {crumb.name}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-[1.35fr_0.95fr] lg:items-start">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="rounded-full border border-blue-400/30 bg-blue-500/15 px-3 py-1 text-xs font-semibold tracking-[0.16em] text-blue-200 uppercase">{guide.eyebrow}</span>
+              <span class="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-200">MPL-2.0 Open Source</span>
+              <span class="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-xs text-gray-200">Capacitor 9</span>
+            </div>
+
+            <h1 class="font-pj mt-5 text-3xl font-bold tracking-tight text-balance text-white sm:text-5xl">{guide.heading}</h1>
+
+            <p class="mt-4 max-w-[62ch] text-base leading-7 text-gray-200 sm:text-lg">{guide.lead}</p>
+
+            <div class="mt-5 flex flex-wrap items-center gap-2 text-xs text-gray-300">
+              <span class="font-semibold tracking-wider text-gray-300 uppercase">Migrating from:</span>
+              {guide.competitors.map((competitor) => (
+                <code class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-gray-100">{competitor}</code>
+              ))}
+            </div>
+
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a
+                href={docsHref}
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+              >
+                <span>Read {guide.pluginTitle} docs</span>
+                <svg class="size-4 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </a>
+              <a href={pluginHref} class={secondaryButtonClass}>
+                <span>View plugin overview</span>
+              </a>
+              <a href="#migration-steps" class={secondaryButtonClass}>
+                <span>Jump to migration steps</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="rounded-3xl border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.03] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.45)]">
+            <p class="text-xs font-semibold tracking-[0.22em] text-blue-300 uppercase">Quick Install</p>
+            <p class="mt-2 font-mono text-sm text-white">{guide.packageName}</p>
+
+            <div class="mt-4 overflow-hidden rounded-xl border border-white/10 bg-gray-950/90">
+              <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
+                <span class="text-xs font-semibold tracking-[0.18em] text-gray-300 uppercase">Bun</span>
+                <button
+                  type="button"
+                  data-migrate-copy={installCommandText}
+                  aria-label={`Copy install commands for ${guide.packageName}`}
+                  class="cursor-pointer rounded-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-gray-100 transition hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  Copy
+                </button>
+              </div>
+              <div class="flex flex-col gap-1 overflow-x-auto px-4 py-3">
+                {installCommands.map((command) => (
+                  <CommandCode command={command} class={commandClass} />
+                ))}
+              </div>
+            </div>
+
+            <ul class="mt-5 space-y-2.5 text-sm text-gray-200">
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 size-4 shrink-0 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span>SwiftPM (Package.swift) &amp; CocoaPods ready</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 size-4 shrink-0 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span>Android AGP 9 &amp; 16 KB page size compatible</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 size-4 shrink-0 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span>Free MPL-2.0 source on GitHub &amp; npm</span>
+              </li>
+            </ul>
+
+            <div class="mt-5 flex flex-wrap gap-4 border-t border-white/10 pt-4 text-sm">
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-300 transition hover:text-blue-200">
+                GitHub source →
+              </a>
+              <a href={npmUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-300 transition hover:text-blue-200">
+                npm package →
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Comparison Matrix -->
+    <section id="comparison" class="px-6 py-12 lg:px-8" aria-labelledby="comparison-heading">
+      <div class="mx-auto max-w-6xl">
+        <p class="text-xs font-semibold tracking-[0.24em] text-blue-300 uppercase">Side-by-Side Comparison</p>
+        <h2 id="comparison-heading" class="mt-2 text-2xl font-bold text-white sm:text-3xl">
+          {guide.packageName} vs alternatives
+        </h2>
+        <p class="mt-3 max-w-3xl text-sm leading-6 text-gray-300 sm:text-base">
+          Key technical differences across licensing, Capacitor 9 packaging, Android AGP 9 compatibility, web fallbacks, and ongoing maintenance.
+        </p>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
+          <table class="w-full min-w-[680px] text-left text-sm">
+            <thead class="border-b border-white/10 bg-white/[0.04] text-xs tracking-wider text-gray-200 uppercase">
+              <tr>
+                <th scope="col" class="w-1/4 px-6 py-4 font-semibold">
+                  Capability
+                </th>
+                <th scope="col" class="w-[38%] px-6 py-4 font-semibold text-blue-200">
+                  {guide.packageName}
+                </th>
+                <th scope="col" class="w-[37%] px-6 py-4 font-semibold">
+                  Previous / alternative plugins
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              {guide.comparisonRows.map((row) => (
+                <tr class="align-top transition hover:bg-white/[0.02]">
+                  <th scope="row" class="px-6 py-4 font-semibold text-white">
+                    {row.feature}
+                  </th>
+                  <td class="px-6 py-4 leading-6 text-gray-100">{row.capgo}</td>
+                  <td class="px-6 py-4 leading-6 text-gray-300">{row.alternative}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Honest "When to keep the alternative" box -->
+        <div class="mt-6 rounded-2xl border border-amber-400/25 bg-amber-500/[0.07] p-6 sm:p-7">
+          <div class="flex items-start gap-3">
+            <svg class="mt-0.5 size-5 shrink-0 text-amber-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <div>
+              <h3 class="text-base font-semibold text-white sm:text-lg">When keeping your current plugin still makes sense</h3>
+              <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-200">
+                {guide.whenToKeepAlternative.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Migration Guide -->
+    <section id="migration-steps" class="px-6 py-12 lg:px-8" aria-labelledby="migration-steps-heading">
+      <div class="mx-auto max-w-6xl">
+        <p class="text-xs font-semibold tracking-[0.24em] text-blue-300 uppercase">Step-by-Step Migration</p>
+        <h2 id="migration-steps-heading" class="mt-2 text-2xl font-bold text-white sm:text-3xl">
+          How to migrate to {guide.packageName}
+        </h2>
+        <p class="mt-3 max-w-3xl text-sm leading-6 text-gray-300 sm:text-base">
+          Follow these steps to swap the package, sync your native iOS and Android projects, and update your TypeScript imports.
+        </p>
+
+        <ol class="mt-6 space-y-4">
+          {guide.migrationSteps.map((step, index) => (
+            <li id={`step-${index + 1}`} class:list={[cardClass, 'scroll-mt-28 p-6']}>
+              <div class="flex items-start gap-4">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-blue-400/35 bg-blue-500/15 text-sm font-bold text-blue-200">
+                  {index + 1}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-lg font-semibold text-white">{step.name}</h3>
+                  <p class="mt-2 text-sm leading-6 text-gray-200">{step.text}</p>
+                  {step.code && (
+                    <div class="mt-4 overflow-hidden rounded-xl border border-white/10 bg-gray-950/90">
+                      <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
+                        <span class="text-xs font-semibold tracking-[0.18em] text-gray-300 uppercase">Terminal</span>
+                        <button
+                          type="button"
+                          data-migrate-copy={step.code}
+                          aria-label={`Copy command for step ${index + 1}: ${step.name}`}
+                          class="cursor-pointer rounded-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-gray-100 transition hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                      <div class="flex flex-col gap-1 overflow-x-auto px-4 py-3">
+                        {step.code.split('\n').map((line) => (
+                          <CommandCode command={line} class={commandClass} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <!-- Before / After TypeScript Code Diff -->
+        <div class="mt-10">
+          <h3 class="text-xl font-semibold text-white sm:text-2xl">TypeScript code diff: Before vs After</h3>
+          <p class="mt-2 text-sm leading-6 text-gray-300">Update your imports and method calls to match the typed {guide.packageName} definitions.</p>
+
+          <div class="mt-5 grid gap-5 lg:grid-cols-2">
+            <div class="overflow-hidden rounded-2xl border border-rose-400/25 bg-gray-950/90">
+              <div class="flex items-center justify-between gap-3 border-b border-white/10 bg-rose-500/10 px-4 py-2.5">
+                <span class="text-xs font-semibold tracking-[0.18em] text-rose-200 uppercase">Before (Previous plugin)</span>
+                <button
+                  type="button"
+                  data-migrate-copy={guide.beforeCode}
+                  aria-label="Copy before TypeScript snippet"
+                  class="cursor-pointer rounded-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-gray-100 transition hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-gray-200"><code>{guide.beforeCode}</code></pre>
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-emerald-400/25 bg-gray-950/90">
+              <div class="flex items-center justify-between gap-3 border-b border-white/10 bg-emerald-500/10 px-4 py-2.5">
+                <span class="text-xs font-semibold tracking-[0.18em] text-emerald-200 uppercase">After ({guide.packageName})</span>
+                <button
+                  type="button"
+                  data-migrate-copy={guide.afterCode}
+                  aria-label={`Copy after TypeScript snippet for ${guide.packageName}`}
+                  class="cursor-pointer rounded-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-gray-100 transition hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-gray-100"><code>{guide.afterCode}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- API Mapping Table -->
+        <div class="mt-10">
+          <h3 class="text-xl font-semibold text-white sm:text-2xl">API mapping reference</h3>
+          <div class="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
+            <table class="w-full min-w-[640px] text-left text-sm">
+              <thead class="border-b border-white/10 bg-white/[0.04] text-xs tracking-wider text-gray-200 uppercase">
+                <tr>
+                  <th scope="col" class="px-6 py-4 font-semibold">
+                    Previous API
+                  </th>
+                  <th scope="col" class="px-6 py-4 font-semibold text-blue-200">
+                    {guide.packageName}
+                  </th>
+                  <th scope="col" class="px-6 py-4 font-semibold">
+                    Migration notes
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10">
+                {guide.apiMapping.map((entry) => (
+                  <tr class="align-top transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-mono text-xs leading-6 text-gray-200">{entry.previous}</td>
+                    <td class="px-6 py-4 font-mono text-xs leading-6 text-emerald-200">{entry.capgo}</td>
+                    <td class="px-6 py-4 leading-6 text-gray-200">{entry.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Next-Step CTA -->
+    <section class="px-6 py-12 lg:px-8" aria-labelledby="next-step-cta-heading">
+      <div class="mx-auto max-w-6xl">
+        <div class="rounded-[2rem] border border-blue-400/25 bg-linear-to-r from-blue-600/20 via-indigo-600/15 to-cyan-500/10 p-8 sm:p-10">
+          <div class="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">
+            <div>
+              <p class="text-xs font-semibold tracking-[0.24em] text-blue-200 uppercase">{guide.nextStepCta.eyebrow}</p>
+              <h2 id="next-step-cta-heading" class="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                {guide.nextStepCta.title}
+              </h2>
+              <p class="mt-3 max-w-2xl text-sm leading-6 text-gray-200 sm:text-base">{guide.nextStepCta.description}</p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={primaryCtaHref}
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                >
+                  <span>{guide.nextStepCta.primaryLabel}</span>
+                  <svg class="size-4 text-gray-950" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </a>
+                <a href={secondaryCtaHref} class={secondaryButtonClass}>
+                  <span>{guide.nextStepCta.secondaryLabel}</span>
+                </a>
+              </div>
+            </div>
+
+            <ul class="space-y-3 rounded-2xl border border-white/10 bg-slate-950/60 p-6 text-sm leading-6 text-gray-100">
+              {guide.nextStepCta.highlights.map((highlight) => (
+                <li class="flex items-start gap-3">
+                  <svg class="mt-0.5 size-5 shrink-0 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="px-6 py-12 lg:px-8" aria-labelledby="migration-faq-heading">
+      <div class="mx-auto max-w-6xl">
+        <p class="text-xs font-semibold tracking-[0.24em] text-blue-300 uppercase">FAQ</p>
+        <h2 id="migration-faq-heading" class="mt-2 scroll-mt-28 text-2xl font-bold text-white sm:text-3xl">
+          {guide.pluginTitle} migration FAQ
+        </h2>
+        <div class="mt-6 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          {guide.faq.map((item) => (
+            <details class="group px-6 py-5 sm:px-8">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+                <span>{item.question}</span>
+                <svg class="size-5 shrink-0 text-gray-300 transition group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </summary>
+              <p class="mt-3 text-sm leading-6 text-gray-200">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Sibling Plugin Migration Links -->
+    <section class="px-6 pt-8 pb-20 lg:px-8" aria-labelledby="sibling-migrations-heading">
+      <div class="mx-auto max-w-6xl">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-xs font-semibold tracking-[0.24em] text-blue-300 uppercase">More Plugin Migrations</p>
+            <h2 id="sibling-migrations-heading" class="mt-2 text-2xl font-bold text-white sm:text-3xl">
+              Other Capgo plugin migration guides
+            </h2>
+          </div>
+          <a href={pluginsIndexHref} class="text-sm font-semibold text-blue-300 transition hover:text-blue-200">
+            Browse all Capgo plugins →
+          </a>
+        </div>
+
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {siblingGuides.map((sibling) => (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, `migrate/${sibling.slug}`)}
+                class:list={[cardClass, 'flex h-full flex-col justify-between p-5 transition hover:border-blue-400/35 hover:bg-white/[0.06]']}
+              >
+                <div>
+                  <span class="block font-mono text-xs text-blue-300">{sibling.packageName}</span>
+                  <span class="mt-1.5 block text-base font-semibold text-white">{sibling.pluginTitle} migration guide</span>
+                  <span class="mt-2 line-clamp-2 block text-sm leading-6 text-gray-300">{sibling.lead}</span>
+                </div>
+                <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-300">Compare &amp; migrate →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { copyTextToClipboard } from '../../../../shared/clipboard.client'
+
+  document.querySelectorAll<HTMLButtonElement>('[data-migrate-copy]').forEach((button) => {
+    const originalLabel = button.textContent?.trim() || 'Copy'
+    let resetTimer: number | undefined
+    let copySeq = 0
+
+    button.addEventListener('click', async () => {
+      const value = button.dataset.migrateCopy
+      if (!value) return
+
+      const seq = ++copySeq
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer)
+        resetTimer = undefined
+      }
+
+      try {
+        await copyTextToClipboard(value)
+        if (seq !== copySeq) return
+        button.textContent = 'Copied'
+      } catch {
+        if (seq !== copySeq) return
+        button.textContent = 'Copy failed'
+      }
+
+      resetTimer = window.setTimeout(() => {
+        if (seq !== copySeq) return
+        button.textContent = originalLabel
+        resetTimer = undefined
+      }, 1800)
+    })
+  })
+</script>

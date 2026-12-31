@@ -706,6 +706,8 @@ export default component$(() => {
 
       console.log('Step elements:', { stepElement, questionElement, buttonsElement, contentElement })
 
+      if (buttonsElement) buttonsElement.innerHTML = ''
+      if (contentElement) contentElement.innerHTML = ''
       if (stepElement) stepElement.style.display = 'list-item'
       if (questionElement) questionElement.innerHTML = step.question
 
@@ -884,7 +886,13 @@ export default component$(() => {
     function hideStepsAfter(stepNumber) {
       for (let i = stepNumber + 1; i <= 4; i++) {
         const stepElement = document.getElementById(`step-${i}`)
+        const questionElement = document.getElementById(`step-${i}-question`)
+        const buttonsElement = document.getElementById(`step-${i}-buttons`)
+        const contentElement = document.getElementById(`step-${i}-content`)
         if (stepElement) stepElement.style.display = 'none'
+        if (questionElement) questionElement.textContent = ''
+        if (buttonsElement) buttonsElement.innerHTML = ''
+        if (contentElement) contentElement.innerHTML = ''
       }
     }
 
@@ -895,13 +903,15 @@ export default component$(() => {
         if (stepElement) stepElement.style.display = 'none'
       }
 
-      // Clear all button containers
+      // Clear all button and content containers
       const step2Buttons = document.getElementById('step-2-buttons')
       const step3Buttons = document.getElementById('step-3-buttons')
+      const step3Content = document.getElementById('step-3-content')
       const step4Content = document.getElementById('step-4-content')
 
       if (step2Buttons) step2Buttons.innerHTML = ''
       if (step3Buttons) step3Buttons.innerHTML = ''
+      if (step3Content) step3Content.innerHTML = ''
       if (step4Content) step4Content.innerHTML = ''
 
       // Clear question text

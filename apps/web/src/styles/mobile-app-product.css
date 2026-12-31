@@ -85,8 +85,16 @@ body:has(.ma) {
   font-weight: 600;
   border-radius: 12px;
   border: 0;
-  transition: all 0.18s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s var(--ease-out, ease-out);
   white-space: nowrap;
+}
+.ma .btn:active {
+  transform: scale(0.97);
 }
 .ma .btn-lg {
   padding: 14px 24px;
@@ -97,19 +105,22 @@ body:has(.ma) {
   color: #fff;
   box-shadow: 0 0 36px rgba(37, 99, 235, 0.42);
 }
-.ma .btn-primary:hover {
-  background: var(--cap-blue-700);
-  box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .ma .btn-primary:hover {
+    background: var(--cap-blue-700);
+    box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
+  }
 }
 .ma .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
-.ma .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .ma .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 .ma .hero {
   padding: 96px 0 80px;
@@ -192,10 +203,10 @@ body:has(.ma) {
   align-items: center;
 }
 .ma .store-row a {
-  transition: transform 0.18s ease;
+  transition: transform 0.12s var(--ease-out, ease-out);
 }
-.ma .store-row a:hover {
-  transform: translateY(-2px);
+.ma .store-row a:active {
+  transform: scale(0.97);
 }
 .ma .store-row img {
   height: 56px;

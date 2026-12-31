@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-19T01:14:33.030Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /blog-images/configuring-rollback-for-capacitor-updates.webp
 head_image_alt: "Configuring Rollback for Capacitor Updates Capgo blog illustration"
 keywords: Capacitor, rollback, updates, mobile development, app stability
@@ -155,7 +155,7 @@ Now that we've discussed rollback setup and best practices, let’s look at how 
 
 **Capgo** stands out with its **one-click rollback** to any release. It also offers **end-to-end encryption**, **real-time analytics**, advanced deployment channels, and the flexibility of both cloud-hosted and self-hosted options [\[1\]](https://capgo.app/).
 
-Meanwhile, **Appflow** has a steep annual fee and an unclear roadmap, which can make it less attractive [\[1\]](https://capgo.app/).
+Meanwhile, **[Appflow](/migrate/from-appflow/)** has a steep annual fee and an unclear roadmap, which can make it less attractive [\[1\]](https://capgo.app/).
 
 When choosing a platform, key factors to weigh include **security**, the depth of analytics, deployment flexibility, and overall cost. Capgo combines rollback reliability, strong encryption, and cost-effectiveness, making it a solid option for teams of all sizes [\[1\]](https://capgo.app/).
 

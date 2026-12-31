@@ -34,12 +34,19 @@ export type GithubReleasesOptions = {
 export function normalizeGithubReleases(rows: Array<{ repo: string; data: GithubReleaseRow[] }>, limit = GITHUB_RELEASE_LIMIT): PublicGithubRelease[] {
   return rows
     .flatMap(({ repo, data }) =>
-      (Array.isArray(data) ? data : [])
-        .filter((release) => !release.draft && !release.prerelease && typeof release.published_at === 'string' && release.tag_name && release.html_url)
-        .map((release) => ({ repo, tag: release.tag_name as string, url: release.html_url as string, publishedAt: release.published_at as string })),
+      (Array.isArray(data) ? data : []).flatMap((release) => {
+        if (!release || release.draft || release.prerelease) return []
+        const tag = typeof release.tag_name === 'string' ? release.tag_name.trim() : ''
+        const url = typeof release.html_url === 'string' ? release.html_url.trim() : ''
+        const publishedAt = typeof release.published_at === 'string' ? release.published_at.trim() : ''
+        const publishedTime = Date.parse(publishedAt)
+        if (!tag || !url || !Number.isFinite(publishedTime)) return []
+        return [{ repo, tag, url, publishedAt, publishedTime }]
+      }),
     )
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .sort((a, b) => b.publishedTime - a.publishedTime)
     .slice(0, limit)
+    .map(({ repo, tag, url, publishedAt }) => ({ repo, tag, url, publishedAt }))
 }
 
 export async function getPublicGithubReleases(options: GithubReleasesOptions = {}): Promise<PublicGithubReleases> {
@@ -49,7 +56,7 @@ export async function getPublicGithubReleases(options: GithubReleasesOptions = {
     'User-Agent': 'capgo-website',
     ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
   }
-  const rows = await Promise.all(
+  const settled = await Promise.allSettled(
     GITHUB_RELEASE_REPOS.map(async (repo) => {
       const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases?per_page=${GITHUB_RELEASE_LIMIT}`, {
         headers,
@@ -59,6 +66,18 @@ export async function getPublicGithubReleases(options: GithubReleasesOptions = {
       return { repo, data: (await response.json()) as GithubReleaseRow[] }
     }),
   )
+  const rows: Array<{ repo: string; data: GithubReleaseRow[] }> = []
+  let firstError: unknown
+  for (const outcome of settled) {
+    if (outcome.status === 'fulfilled') {
+      rows.push(outcome.value)
+    } else if (firstError === undefined) {
+      firstError = outcome.reason
+    }
+  }
+  if (!rows.length) {
+    throw firstError instanceof Error ? firstError : new Error('GitHub releases fetch failed')
+  }
   const releases = normalizeGithubReleases(rows)
   if (!releases.length) throw new Error('GitHub returned no published releases')
   return { updated_at: (options.now ?? new Date()).toISOString(), releases }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="2.1(a) dispute then nine day first approval and fast follow up updates">
+  <title>2.1(a) dispute then nine day first approval and fast follow up updates</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="36" width="72" height="28" rx="14" fill="#111827" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="38" y="54" fill="#EF4444" font-family="system-ui,sans-serif" font-size="8" font-weight="600">2.1(a)</text>
+  <rect x="108" y="32" width="96" height="36" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="120" y="50" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7">dispute</text>
+  <text x="118" y="62" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">clarify</text>
+  <path d="M96 50 H108" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="220" y="36" width="76" height="28" rx="14" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="234" y="54" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7" font-weight="600">approved</text>
+  <path d="M204 50 H220" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="40" y="88" width="240" height="40" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="56" y="114" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="18" font-weight="700">9 days first ship</text>
+  <rect x="32" y="148" width="56" height="24" rx="12" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="42" y="164" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7">26h</text>
+  <rect x="100" y="148" width="48" height="24" rx="12" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="114" y="164" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7">6h</text>
+  <rect x="160" y="148" width="48" height="24" rx="12" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="174" y="164" fill="#A3E635" font-family="system-ui,sans-serif" font-size="7">6h</text>
+  <text x="224" y="164" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7">updates</text>
+  <circle cx="292" cy="160" r="10" fill="none" stroke="#44BCFF" stroke-width="2"/>
+  <path d="M292 152 V160 L298 164" stroke="#44BCFF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

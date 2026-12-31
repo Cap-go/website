@@ -84,8 +84,16 @@ body:has(.sk) {
   font-weight: 600;
   border-radius: 12px;
   border: 0;
-  transition: all 0.18s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s var(--ease-out, ease-out);
   white-space: nowrap;
+}
+.sk .btn:active {
+  transform: scale(0.97);
 }
 .sk .btn-lg {
   padding: 14px 24px;
@@ -96,19 +104,22 @@ body:has(.sk) {
   color: #fff;
   box-shadow: 0 0 36px rgba(37, 99, 235, 0.42);
 }
-.sk .btn-primary:hover {
-  background: var(--cap-blue-700);
-  box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .sk .btn-primary:hover {
+    background: var(--cap-blue-700);
+    box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
+  }
 }
 .sk .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
-.sk .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .sk .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 .sk .hero {
   padding: 96px 0 80px;

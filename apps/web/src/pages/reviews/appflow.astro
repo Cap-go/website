@@ -1,4 +1,5 @@
 ---
+import AppflowMigrateCliCard from '@/components/AppflowMigrateCliCard.astro'
 import ConversionLandingLayout from '@/components/conversion/ConversionLandingLayout.astro'
 import { getRelativeLocaleUrl } from '@/services/links'
 import m from '@/copy/messages'
@@ -69,4 +70,6 @@ const relatedLinks = [
   relatedLinks={relatedLinks}
   faq={faq}
   updatedAt={dates.updatedAt}
-/>
+>
+  <AppflowMigrateCliCard slot="before-sections" locale={locale} variant="compact" />
+</ConversionLandingLayout>

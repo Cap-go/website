@@ -1,0 +1,80 @@
+---
+title: "@capgo/capacitor-native-3d"
+description: "Show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background"
+  image:
+    file: ~public/icons/plugins/native-3d.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-3d/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-3d/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+![Native 3d rendering into a transparent canvas](~public/libraries/native-3d.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Show real 3D models in your web UI without a heavy WebGL engine. The phone renders them natively and they scroll and layer like any other element.**
+
+- Load .usdz, .scn, and .obj models, or use the built-in ones
+- Orbit and zoom with drag and pinch
+- Change metalness, roughness, and color live
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
+Native 3D shows a model as part of your page. Users drag to orbit and pinch to zoom, while your HTML stays behind and on top of it.
+
+<CardGrid stagger>
+  <Card title="Local model files" icon="rocket">
+    Load USDZ, SCN, and OBJ on iOS, and OBJ on Android and web.
+  </Card>
+  <Card title="Built-in models" icon="puzzle">
+    Start with a torus, icosahedron, product box, or sphere.
+  </Card>
+  <Card title="Live materials" icon="pencil">
+    Change color, metalness, and roughness while the model is on screen.
+  </Card>
+  <Card title="Camera control" icon="setting">
+    Drag, pinch, or set yaw, pitch, and distance from code.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16.4 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. iOS renders with SceneKit and Metal. This library is a model viewer. It does not replace a game engine or an AR session.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `listModels()` | List the built-in models. |
+| `loadModel(options)` | Load a built-in model or a local file. |
+| `setCamera(options)` | Set yaw, pitch, and distance. |
+| `setMaterial(options)` | Set metalness, roughness, and color. |
+
+## The library family
+
+Native 3D uses [Native Surface](/docs/plugins/native-surface/) to reach the page. Install both packages directly, because Capacitor only registers plugins listed in your app's `package.json`.
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Surface](/docs/plugins/native-surface/), [Native Shader](/docs/plugins/native-shader/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/), [Native Lottie](/docs/plugins/native-lottie/).

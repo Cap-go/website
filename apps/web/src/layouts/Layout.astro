@@ -2,13 +2,13 @@
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
 import SEO from '../components/SEO.astro'
-import Affonso from '../components/Affonso.astro'
 import Attribution from '../components/Attribution.astro'
 import OpenAIPixel from '../components/OpenAIPixel.astro'
 import PostHog from '../components/posthog.astro'
 import ThirdPartyLoader from '../components/ThirdPartyLoader.astro'
 import WebMcpTools from '../components/WebMcpTools.astro'
 import globalStylesHref from '../css/global.css?url'
+import ctaExperimentHref from '../styles/cta-experiment.css?url'
 import productSurfaceHref from '../styles/product-surface.css?url'
 
 const content = Astro.props.content ?? {}
@@ -25,13 +25,13 @@ const enableThirdPartyScripts = !isLocalhost && !disableThirdPartyScripts
     <!-- No Satoshi preload: most text uses the system stack, and on slow links the 42 KB font delayed first paint. font-display: swap covers the few headings. -->
     <link rel="stylesheet" href={globalStylesHref} />
     <link rel="stylesheet" href={productSurfaceHref} />
+    <link rel="stylesheet" href={ctaExperimentHref} />
     <SEO {...content} />
     <meta name="naver-site-verification" content="e6891f007259d77b20bd76a17d11404d83755855" />
     <slot name="head" />
     <Attribution />
     {enableThirdPartyScripts && <ThirdPartyLoader />}
     {enableThirdPartyScripts && <PostHog />}
-    {enableThirdPartyScripts && <Affonso />}
     {enableThirdPartyScripts && <OpenAIPixel />}
   </head>
   <body class="bg-gray-900 text-pretty text-white antialiased">
@@ -48,7 +48,27 @@ const enableThirdPartyScripts = !isLocalhost && !disableThirdPartyScripts
       </main>
       {!hideChrome && <Footer />}
     </div>
+    <script is:inline>
+      // If a returning paid-ad visitor's offer survived only in localStorage (without cookie),
+      // Attribution.astro already set data-offer in <head>. Only restore default labels when the
+      // Worker actually tagged this English response with capgo-cta-variant (never overwrite
+      // translated copy on localized pages, which have no capgo-cta-variant meta tag).
+      if (document.documentElement.hasAttribute('data-offer') && document.querySelector('meta[name="capgo-cta-variant"]')) {
+        document.querySelectorAll('[data-cta-exp-default]').forEach(function (el) {
+          var fallback = el.getAttribute('data-cta-exp-default')
+          if (fallback) el.textContent = fallback
+        })
+        document.querySelectorAll('[data-cta-exp-style]').forEach(function (el) {
+          el.removeAttribute('data-cta-exp-style')
+        })
+      }
+    </script>
     <WebMcpTools />
+    <script>
+      import { initCtaExperimentClient } from '@/lib/ctaExperimentClient'
+
+      initCtaExperimentClient()
+    </script>
     {enableThirdPartyScripts && <script is:inline>
       window.capgoThirdParty.load('https://pls.digitalshift-ee.workers.dev/js/script.outbound-links.js', {
         'data-domain': 'capgo.app',

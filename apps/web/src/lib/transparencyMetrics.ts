@@ -1,5 +1,11 @@
-export function formatMetricPercent(value: number | null | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)}%` : '—'
+/** Formats a 0-100 rate with one decimal in the page locale (en: 84.5%, fr: 84,5 %). */
+export function formatMetricPercent(value: number | null | undefined, locale = 'en') {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
+  try {
+    return new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 100)
+  } catch {
+    return `${value.toFixed(1)}%`
+  }
 }
 
 export function sparklinePaths(values: number[]) {

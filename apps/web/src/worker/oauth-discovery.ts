@@ -19,11 +19,15 @@ export async function loadAuthorizationServerMetadata(fetchImpl: typeof fetch = 
         failures.push(`${url} returned ${response.status}`)
         continue
       }
-      const metadata = (await response.json()) as Record<string, unknown>
-      if (metadata.issuer === OAUTH_ISSUER) return metadata
-      failures.push(`${url} has issuer ${String(metadata.issuer)}`)
+      const metadata: unknown = await response.json()
+      if (metadata && typeof metadata === 'object' && !Array.isArray(metadata) && (metadata as Record<string, unknown>).issuer === OAUTH_ISSUER) {
+        return metadata as Record<string, unknown>
+      }
+      const issuer = metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? String((metadata as Record<string, unknown>).issuer) : 'invalid payload'
+      failures.push(`${url} has issuer ${issuer}`)
     } catch (error) {
-      failures.push(`${url} failed: ${error instanceof Error ? error.message : String(error)}`)
+      const message = error instanceof Error ? error.message : String(error)
+      failures.push(`${url} failed (${message})`)
     }
   }
   throw new Error(`No authorization server metadata for ${OAUTH_ISSUER}: ${failures.join('; ')}`)

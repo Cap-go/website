@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Apple Watch icon black background lost on round face, violet fix">
+  <title>Apple Watch icon black background lost on round face, violet fix</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <circle cx="96" cy="100" r="52" fill="#050505" stroke="#374151" stroke-width="3"/>
+  <rect x="72" y="76" width="48" height="48" rx="12" fill="#111827" stroke="#1F2937" stroke-width="2"/>
+  <text x="78" y="168" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">no circle</text>
+  <path d="M168 100 H192" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="248" cy="100" r="52" fill="#050505" stroke="#374151" stroke-width="3"/>
+  <rect x="224" y="76" width="48" height="48" rx="12" fill="#7C3AED" stroke="#A78BFA" stroke-width="2"/>
+  <circle cx="248" cy="100" r="30" fill="none" stroke="#A78BFA" stroke-width="1.5" opacity="0.6"/>
+  <text x="224" y="168" fill="#A78BFA" font-family="system-ui,sans-serif" font-size="6">violet</text>
+  <rect x="108" y="28" width="104" height="20" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="118" y="42" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7">Watch icon</text>
+  <rect x="48" y="28" width="48" height="18" rx="9" fill="#111827" stroke="#44BCFF" stroke-width="1.5"/>
+  <text x="56" y="40" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">metadata</text>
+</svg>

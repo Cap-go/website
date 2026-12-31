@@ -1,0 +1,104 @@
+---
+title: "Getting Started — Capacitor Edge to Edge Setup"
+description: "Install @capgo/capacitor-edge-to-edge, configure safe-area margins and CSS variables in capacitor.config.ts, and style Android and iOS system bars."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-edge-to-edge` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-edge-to-edge
+bunx cap sync
+```
+
+## Configuration
+
+Configure defaults under `plugins.EdgeToEdge` in `capacitor.config.ts`:
+
+```typescript
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.example.app',
+  appName: 'My App',
+  webDir: 'dist',
+  plugins: {
+    EdgeToEdge: {
+      backgroundColor: '#0F172A',
+      injectCssVariables: true,
+      applyMargins: true,
+    },
+  },
+};
+
+export default config;
+```
+
+### Margin mode vs. CSS-only full-bleed mode (Android)
+
+- **`applyMargins: true` (default):** Automatically insets the Android WebView container away from the status bar, display cutout, navigation bar, and software keyboard. Avoid applying extra `--safe-area-inset-top` / `--safe-area-inset-bottom` padding inside the WebView on Android when this is enabled, or you will double-pad.
+- **`applyMargins: false`:** Renders the WebView full-bleed edge-to-edge on Android while letting your CSS consume `--safe-area-inset-*` custom properties.
+
+## Using Injected CSS Variables
+
+```css
+.app-header {
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+}
+
+.app-footer {
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+```
+
+## Runtime Usage
+
+```typescript
+import { EdgeToEdge } from '@capgo/capacitor-edge-to-edge';
+
+// Read current insets in CSS pixels
+const insets = await EdgeToEdge.getInsets();
+console.log(insets); // { top: 59, right: 0, bottom: 34, left: 0 }
+
+// Update backdrop color and bar icon contrast
+await EdgeToEdge.setBackgroundColor({ color: '#0F172A' });
+await EdgeToEdge.setStatusBarStyle({ style: 'light' });
+await EdgeToEdge.setNavigationBarStyle({ style: 'light' });
+
+// React to rotation, split-screen, or keyboard inset changes
+const listener = await EdgeToEdge.addListener('insetsChanged', (updated) => {
+  console.log('Insets updated:', updated);
+});
+
+// Toggle edge-to-edge handling at runtime if needed
+await EdgeToEdge.disable();
+await EdgeToEdge.enable();
+
+// Clean up when unmounting
+await listener.remove();
+```
+
+## Platform Notes
+
+- **Android:** Uses `WindowCompat`, `ViewCompat.setOnApplyWindowInsetsListener`, and `WindowInsetsControllerCompat` with zero deprecated system bar APIs.
+- **iOS:** Tracks `UIWindow.safeAreaInsets` across Dynamic Island, notches, and orientation changes; `setNavigationBarStyle()` resolves as a no-op.
+- **Web:** Mirrors computed `env(safe-area-inset-*)` values onto `--safe-area-inset-*` CSS variables and applies `setBackgroundColor()` to `:root`.
+
+## Migration
+
+Migrating from `@capawesome/capacitor-android-edge-to-edge-support` or `@capacitor-community/safe-area`? See the [Migration & Comparison Guide](/migrate/capacitor-edge-to-edge/).

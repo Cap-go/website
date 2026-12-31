@@ -6,24 +6,28 @@
     "@nekuda/webmcp-sdk": "0.7.1",
     "astro-icon": "1.2.0",
     "http-message-sig": "^0.3.0",
+    "qrcode": "1.5.4",
     "sharp": "^0.35.4",
     "web-bot-auth": "0.2.0"
   },
   "devDependencies": {
     "@iconify-json/heroicons": "1.2.3",
+    "@types/qrcode": "^1.5.6",
     "esbuild": "0.28.2"
   },
   "scripts": {
     "validate:agent-skills": "bun ../../scripts/validate-agent-skills-digests.mjs",
     "astro": "astro",
-    "dev": "NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=16384} astro dev",
+    "dev": "cd ../.. && bun run sync:tailwind-capacitor-registry && cd apps/web && NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=16384} astro dev",
     "start": "NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=16384} astro dev",
     "clean:build-cache": "rm -rf dist .astro/content-modules.mjs .astro/content-assets.mjs",
     "build": "bun run clean:build-cache && NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=16384} BUILD_CONCURRENCY=${BUILD_CONCURRENCY:-1} UV_THREADPOOL_SIZE=${UV_THREADPOOL_SIZE:-16} astro build && rm -rf dist/.prerender",
     "check": "bun run validate:agent-skills && astro check",
     "preview": "bun run build && bun run preview:worker",
     "preview:astro": "astro preview",
-    "preview:worker": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "preview:worker": "vite --config ../shared/worker.vite.config.ts --mode production",
+    "build:worker": "vite build --config ../shared/worker.vite.config.ts",
+    "check:worker": "bun run build:worker && cf deploy --prebuilt --dry-run",
+    "deploy": "bun run build:worker && cf deploy --prebuilt"
   }
 }

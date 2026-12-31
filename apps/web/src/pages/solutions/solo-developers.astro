@@ -1,4 +1,6 @@
 ---
+import OfferText from '@/components/OfferText.astro'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import SolutionAppExample from '@/components/solutions/SolutionAppExample.astro'
@@ -8,8 +10,10 @@ import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
 import RolloutIllustration from '@/components/solutions/RolloutIllustration.astro'
+import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -92,8 +96,12 @@ const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   areaServed: ['Worldwide'],
 })
 
+const breadcrumbName = m.solutions_solo_short({}, { locale })
+const breadcrumbCrumbs = buildSolutionsPageBreadcrumbs(locale, Astro.locals.runtimeConfig.public.baseUrl, breadcrumbName, 'solutions/solo-developers/')
+
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
   includeOrganization: true,
+  ...breadcrumbGraphOptions(breadcrumbCrumbs),
   additionalEntities: [createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faqItems })],
 })
 
@@ -103,7 +111,7 @@ const content = { title, description, ldJSON }
 <Layout content={content}>
   <div class="product-hero">
     <!-- Hero Section -->
-    <section class="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="absolute top-0 left-1/2 h-full w-full max-w-6xl -translate-x-1/2">
           <div class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl"></div>
@@ -113,6 +121,10 @@ const content = { title, description, ldJSON }
 
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
+        <div class="mb-6 flex justify-start sm:justify-center">
+          <PageBreadcrumbs items={breadcrumbCrumbs} />
+        </div>
+
           <div class="mb-8 inline-flex items-center rounded-full border border-violet-400/40 bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-200">
             <svg aria-hidden="true" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -125,6 +137,7 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-300">{m.solutions_solo_hero_subtitle({}, { locale })}</p>
 
           <SignupCta class="mt-10" />
+          <HeroProof class="mt-6" />
 
           <!-- Solo-friendly highlight -->
           <div class="mt-8 inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-4 py-2 text-violet-300">
@@ -135,11 +148,18 @@ const content = { title, description, ldJSON }
                 clip-rule="evenodd"
               ></path>
             </svg>
-            {m.solutions_solo_highlight({}, { locale })}
+            <OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.solutions_solo_highlight({}, { locale })}</OfferText>
           </div>
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="solo-developers" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials['solo-developers']}
+    />
 
     <!-- The Solo Developer Reality -->
     <section class="bg-gray-800 py-20">
@@ -518,7 +538,7 @@ const content = { title, description, ldJSON }
               </svg>
             </div>
             <h3 class="mb-4 text-xl font-bold text-white">{m.solutions_solo_reason2_title({}, { locale })}</h3>
-            <p class="text-gray-400">{m.solutions_solo_reason2_desc({}, { locale })}</p>
+            <p class="text-gray-400"><OfferText direct={m.direct_offer_guarantee_note({}, { locale })}>{m.solutions_solo_reason2_desc({}, { locale })}</OfferText></p>
           </div>
 
           <!-- Reason 3 -->
@@ -540,12 +560,6 @@ const content = { title, description, ldJSON }
       </div>
     </section>
 
-    <SolutionAppExample solution="solo-developers" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials['solo-developers']}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_solo_faq_title({}, { locale })}

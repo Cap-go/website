@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2022-08-30T00:00:00.000Z
-updated_at: 2026-08-27T16:41:24.000Z
+updated_at: 2026-11-26T19:37:43.000Z
 head_image: /capgo-feature-image.webp
 head_image_alt: "How to release major version in capgo Capgo blog illustration"
 keywords: mobile app development, live updates, OTA updates, continuous integration, mobile app updates
@@ -40,7 +40,7 @@ This change means all tooling has to be aligned to handle the breaking change.
 
 That why Capgo follows this system.
 So if you release a major version, Capgo will not send it to a user who doesn't have it installed from the store.\
-This behavior can be customized. You can learn more about it [here](/docs/cli/commands/#disable-updates-strategy)
+This behavior can be customized. You can learn more about it in [Capgo CLI commands](/docs/cli/commands/#disable-updates-strategy)
 
 ### Versions
 

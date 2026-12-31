@@ -47,7 +47,7 @@ function decodePathnameForLookup(pathname: string): string {
 }
 
 function normalizeGoneLookupPath(pathname: string): string {
-  let path = decodePathnameForLookup(pathname)
+  let path = decodePathnameForLookup(pathname).normalize('NFC').toLowerCase()
   if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1)
   return path
 }

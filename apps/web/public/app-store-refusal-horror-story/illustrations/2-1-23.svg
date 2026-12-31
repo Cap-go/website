@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Two games screen recording notes then four same day approvals">
+  <title>Two games screen recording notes then four same day approvals</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="24" y="36" width="72" height="56" rx="10" fill="#111827" stroke="#A78BFA" stroke-width="2"/>
+  <text x="38" y="58" fill="#A78BFA" font-family="system-ui,sans-serif" font-size="9" font-weight="700">G1</text>
+  <text x="34" y="74" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">v1.0</text>
+  <text x="34" y="84" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">v1.1</text>
+  <rect x="104" y="36" width="72" height="56" rx="10" fill="#111827" stroke="#A78BFA" stroke-width="2"/>
+  <text x="118" y="58" fill="#A78BFA" font-family="system-ui,sans-serif" font-size="9" font-weight="700">G2</text>
+  <text x="114" y="74" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">v1.0</text>
+  <text x="114" y="84" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">v1.1</text>
+  <rect x="196" y="32" width="100" height="64" rx="8" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <circle cx="246" cy="52" r="10" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <circle cx="246" cy="52" r="4" fill="#EF4444"/>
+  <text x="208" y="78" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6">recording</text>
+  <text x="208" y="88" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">how to play</text>
+  <rect x="28" y="108" width="264" height="36" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="44" y="130" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="10" font-weight="700">2.1 info needed</text>
+  <path d="M200 126 H228" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="3 2"/>
+  <rect x="236" y="116" width="44" height="20" rx="10" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="244" y="130" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">no build</text>
+  <rect x="40" y="156" width="240" height="28" rx="14" fill="#111827" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="52" y="174" fill="#A3E635" font-family="system-ui,sans-serif" font-size="8" font-weight="600">4 approvals one day</text>
+  <text x="200" y="174" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7">5h 39m</text>
+</svg>

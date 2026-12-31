@@ -1,8 +1,8 @@
-// Keep non-production hosts (e.g. development.capgo.app) out of search indexes.
-const NOINDEX_HOSTS = new Set(['development.capgo.app'])
+// Keep non-production hosts (e.g. development.capgo.app, *.workers.dev PR previews) out of search indexes.
+const PRODUCTION_HOSTS = new Set(['capgo.app', 'www.capgo.app'])
 
 export function isNoindexHost(hostname: string): boolean {
-  return NOINDEX_HOSTS.has(hostname.toLowerCase())
+  return !PRODUCTION_HOSTS.has(hostname.toLowerCase())
 }
 
 export function withDevHostNoindex(request: Request, response: Response): Response {

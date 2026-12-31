@@ -122,8 +122,16 @@ body:has(.lu) {
   font-weight: 600;
   border-radius: 12px;
   border: 0;
-  transition: all 0.18s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s var(--ease-out, ease-out);
   white-space: nowrap;
+}
+.lu .btn:active {
+  transform: scale(0.97);
 }
 .lu .btn-lg {
   padding: 14px 24px;
@@ -138,19 +146,22 @@ body:has(.lu) {
   color: #fff;
   box-shadow: 0 0 36px rgba(37, 99, 235, 0.42);
 }
-.lu .btn-primary:hover {
-  background: var(--cap-blue-700);
-  box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .lu .btn-primary:hover {
+    background: var(--cap-blue-700);
+    box-shadow: 0 0 50px rgba(37, 99, 235, 0.55);
+  }
 }
 .lu .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
-.lu .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .lu .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 .lu .hero {
   padding: 96px 0 80px;
@@ -261,6 +272,93 @@ body:has(.lu) {
 .lu .hero-meta .check {
   color: var(--relief-blue);
 }
+.lu .hero-steps {
+  list-style: none;
+  margin: 36px auto 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 960px;
+  text-align: left;
+}
+@media (max-width: 720px) {
+  .lu .hero-steps {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 28px;
+  }
+}
+.lu .hero-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  background: rgba(13, 21, 37, 0.7);
+}
+.lu .hero-step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--cap-blue-600);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.lu .hero-step-copy {
+  min-width: 0;
+}
+.lu .hero-step-title {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.lu .hero-step-link {
+  color: inherit;
+  text-decoration: none;
+}
+.lu .hero-step-link span {
+  color: var(--relief-blue);
+}
+.lu .hero-step-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--relief-blue);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lu .hero-step-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--relief-blue);
+    text-underline-offset: 3px;
+  }
+}
+.lu .hero-step-body {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.68);
+}
+.lu .hero-step-cmd {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 14, 26, 0.9);
+  color: var(--relief-blue);
+  font-family: var(--lu-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 .lu .hero-strip {
   margin: 40px auto 0;
   display: grid;
@@ -324,9 +422,11 @@ body:has(.lu) {
     transform 0.2s,
     background 0.2s;
 }
-.lu .tile:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(26, 29, 36, 0.75);
+@media (hover: hover) and (pointer: fine) {
+  .lu .tile:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(26, 29, 36, 0.75);
+  }
 }
 .lu .tile::before {
   content: '';
@@ -402,8 +502,10 @@ body:has(.lu) {
   background: var(--relief-blue);
   height: 3px;
 }
-.lu .tile-hero:hover {
-  transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .lu .tile-hero:hover {
+    transform: none;
+  }
 }
 .lu .tile-hero .ttl {
   font-size: clamp(1.6rem, 2.8vw, 2.4rem);
@@ -472,15 +574,18 @@ body:has(.lu) {
   opacity: 0;
   transition: opacity 0.3s;
 }
-.lu .bento .tile:hover::after {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .lu .bento .tile:hover::after {
+    opacity: 1;
+  }
 }
 .lu .bento .tile.open::after {
   opacity: 0 !important;
 }
-.lu .bento .tile:not(.tile-hero):hover {
-  border-color: rgba(96, 165, 250, 0.26);
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .lu .bento .tile:not(.tile-hero):hover {
+    border-color: rgba(96, 165, 250, 0.26);
+  }
 }
 .lu .bento .tile.open:not(.tile-hero) {
   border-color: rgba(96, 165, 250, 0.22);
@@ -495,16 +600,20 @@ body:has(.lu) {
     background 0.25s,
     border-color 0.25s;
 }
-.lu .bento .tile:hover .icon {
-  color: var(--relief-blue);
-  border-color: rgba(96, 165, 250, 0.3);
-  background: rgba(96, 165, 250, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .lu .bento .tile:hover .icon {
+    color: var(--relief-blue);
+    border-color: rgba(96, 165, 250, 0.3);
+    background: rgba(96, 165, 250, 0.1);
+  }
 }
 .lu .bento .tile .ttl-accent {
   color: #fff;
 }
-.lu .bento .tile:hover .ttl-accent {
-  color: var(--relief-blue);
+@media (hover: hover) and (pointer: fine) {
+  .lu .bento .tile:hover .ttl-accent {
+    color: var(--relief-blue);
+  }
 }
 .lu .comp-wrap {
   margin-top: 36px;
@@ -586,9 +695,11 @@ body:has(.lu) {
     animation: none !important;
   }
 }
-.lu button.mcp-ed:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .lu button.mcp-ed:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
 }
 .lu .accent-blue {
   color: var(--relief-blue);
@@ -771,8 +882,10 @@ body:has(.lu) {
 .lu .seo-bridge a {
   color: rgba(96, 165, 250, 0.9);
 }
-.lu .seo-bridge a:hover {
-  color: #93c5fd;
+@media (hover: hover) and (pointer: fine) {
+  .lu .seo-bridge a:hover {
+    color: #93c5fd;
+  }
 }
 .lu .guidance-cli-line {
   margin: 0;
@@ -892,9 +1005,11 @@ body:has(.lu) {
   color: #93c5fd;
   text-decoration: none;
 }
-.lu .platform-link:hover {
-  color: #bfdbfe;
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lu .platform-link:hover {
+    color: #bfdbfe;
+    text-decoration: underline;
+  }
 }
 
 .lu .notification-showcase {

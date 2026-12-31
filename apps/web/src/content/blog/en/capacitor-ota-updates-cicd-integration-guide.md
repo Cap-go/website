@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-17T01:02:12.522Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capacitor-ota-updates-cicd-integration-guide.webp
 head_image_alt: "\"Capacitor OTA Updates: CI/CD Integration Guide\" Capgo blog illustration"
 keywords: Capacitor, OTA updates, CI/CD, app deployment, automation, mobile development, versioning, error tracking
@@ -31,7 +31,7 @@ next_blog: ''
 
 | Feature | Capgo | [Appflow](https://ionic.io/appflow/) | [CodePush](https://github.com/microsoft/code-push) |
 | --- | --- | --- | --- | --- |
-| Status | Active | Active | Shutting down 2026 | Discontinued 2024 |
+| Status | Active | Active | Access ends Dec 31, 2027 | Discontinued 2024 |
 | Update Speed | 114ms | Standard | Fluctuates | N/A |
 | E2E Encryption | Yes | Limited | Limited | No  |
 | Monthly Cost | From $12 | Similar to Capgo | ~$500 | Was free |
@@ -160,7 +160,7 @@ Here’s a breakdown of key features across popular OTA platforms for [Capacitor
 
 | Feature | Capgo | Appflow | CodePush |
 | --- | --- | --- | --- | --- |
-| Status | Active | Active | Shutting down 2026 | Discontinued 2024 |
+| Status | Active | Active | Access ends Dec 31, 2027 | Discontinued 2024 |
 | Market Focus | Global | Germany-focused | Enterprise | Legacy |
 | Update Speed | 114ms (5MB bundle) | Standard | Fluctuates | N/A |
 | Success Rate | 82% worldwide | Not published | Not published | N/A |
@@ -200,7 +200,7 @@ To make the most of OTA updates, focus on these components:
 ### Cost Efficiency
 
 Capgo plans start at **$12/month** and include OTA updates plus about 15 native builds/month; extra build minutes are billed by minute through credits. That can lead
-to **$26,100 in savings** over five years compared to competitors [\[1\]](https://capgo.app/).
+to **significant savings** over several years compared to competitors [\[1\]](https://capgo.app/).
 
 ### Best Practices
 

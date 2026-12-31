@@ -1,4 +1,5 @@
 import { trackAICrawlerResponse } from '@datafast/ai-crawl'
+import { withAffonsoClick, type AffonsoEnv } from '../../../shared/affonso'
 import {
   markdownNotFoundResponse,
   MCP_MANIFEST_PATHS,
@@ -9,27 +10,35 @@ import {
 } from '../../../shared/agentDiscovery'
 import { withDevHostNoindex } from '../../../shared/devHostNoindex'
 import { isGonePath } from '../../../shared/gonePaths'
+import { AGENT_DIRECTORY_HEADER } from '../../../shared/legacyPathRedirects'
 import { resolveLocalizedLegacyRedirectPath, splitLocalePath } from '../../../shared/localizedLegacyPathRedirect'
 import { resolveNotFoundRecoveryRedirect } from '../../../shared/notFoundRecovery'
+import { withOfferCopy } from '../../../shared/offerCopy'
+import { pluginMarketingRedirectsToDocs } from '../../../shared/pluginMarketingRedirects'
 import { permanentTrailingSlashLocation } from '../../../shared/trailingSlashRedirect'
 import { withTranslationReadiness, type TranslationStoreReader } from '../../../shared/translationReadiness'
 import { handleToolApiRequest } from '../lib/tools/api'
 import { withAbTest } from './abtest'
 import { agentAuthUpstreamPath, proxyAgentAuthRequest } from './agent-auth-proxy'
 import { BUILDER_METRICS_PATH, handleBuilderMetrics } from './builder-metrics'
+import { BUILDER_VARIANTS_PATH, handleBuilderVariants } from './builder-variants'
 import { workerCache } from './cached-json'
+import { withCtaExperiment, type CtaExperimentEnv } from './cta-experiment'
+import { withPricingExperiment, type PricingExperimentEnv } from './pricing-experiment'
 import { GITHUB_RELEASES_PATH, handleGithubReleases } from './github-releases'
 import { handleLiveUpdateMetrics, LIVE_UPDATE_METRICS_PATH } from './live-update-metrics'
 import { handleMcpManifestRequest, handleOAuthProtectedResourceRequest } from './mcp'
 import { handleMtaStsRequest } from './mta-sts'
+import { handleNewsletterSubscribe, NEWSLETTER_PATH, type NewsletterEnv } from './newsletter'
 import { handleAuthorizationServerMetadataRequest, OAUTH_AUTHORIZATION_SERVER_PATH } from './oauth-discovery'
 import { handlePublicMcp, PUBLIC_MCP_PATH, type PublicMcpEnv } from './public-mcp'
 import { handleReadmeBanner } from './readme-banner'
+import { handleWebSitemap0 } from './sitemap'
 import type { BackgroundContext } from './types'
 import { withVideoRange } from './video-ranges'
 import { handleSignaturesDirectoryRequest, HTTP_MESSAGE_SIGNATURES_DIRECTORY, signedFetch } from './web-bot-auth'
 
-interface Env extends PublicMcpEnv {
+interface Env extends PublicMcpEnv, AffonsoEnv, NewsletterEnv, CtaExperimentEnv, PricingExperimentEnv {
   TRANSLATION_STORE?: TranslationStoreReader
   AB_FLAG?: string
   AB_VARIANT?: string
@@ -39,6 +48,7 @@ interface Env extends PublicMcpEnv {
   PERSONAL_ACCESS_TOKEN?: string
   LIVE_UPDATE_METRICS_URL?: string
   BUILDER_METRICS_URL?: string
+  BUILDER_VARIANTS_URL?: string
   IOS_UDID_PROFILE_SIGNING_CERT_PEM?: string
   IOS_UDID_PROFILE_SIGNING_KEY_PEM?: string
   IOS_UDID_PROFILE_SIGNING_CHAIN_PEM?: string
@@ -62,7 +72,7 @@ function webJson(body: unknown, status = 200, headers: HeadersInit = {}): Respon
   })
 }
 
-async function handleSponsors(env: Env): Promise<Response> {
+export async function handleSponsors(env: Env, fetchImpl?: typeof fetch): Promise<Response> {
   const token = env.PERSONAL_ACCESS_TOKEN?.trim()
   if (!token) {
     return webJson([], 500)
@@ -122,14 +132,20 @@ async function handleSponsors(env: Env): Promise<Response> {
   `
 
   try {
-    const response = await signedFetch(env, 'https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+    const response = await signedFetch(
+      env,
+      'https://api.github.com/graphql',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(15_000),
       },
-      body: JSON.stringify({ query }),
-    })
+      fetchImpl ? { fetchImpl } : undefined,
+    )
 
     if (!response.ok) {
       const body = await response.text()
@@ -145,7 +161,7 @@ async function handleSponsors(env: Env): Promise<Response> {
 
     const riderxNodes = data?.data?.riderx?.sponsorshipsAsMaintainer?.nodes || []
     const capgoNodes = data?.data?.capgo?.sponsorshipsAsMaintainer?.nodes || []
-    const allSponsors = [...riderxNodes, ...capgoNodes]
+    const allSponsors = [...riderxNodes, ...capgoNodes].filter((sponsorship) => Boolean(sponsorship?.sponsorEntity?.login))
     const calculateTier = (sponsorship: any) => {
       const tier = sponsorship?.tier?.monthlyPriceInDollars ?? 0
       if (tier >= 100) return 'platinum'
@@ -237,6 +253,14 @@ const routeDefinitions: Record<string, RouteDefinition> = {
       return response
     },
   },
+  [BUILDER_VARIANTS_PATH]: {
+    methods: ['GET', 'HEAD'],
+    handle: async (request, env, ctx) => {
+      const response = await handleBuilderVariants(request, env, ctx)
+      if (request.method === 'HEAD') return new Response(null, { status: response.status, headers: response.headers })
+      return response
+    },
+  },
   [GITHUB_RELEASES_PATH]: {
     methods: ['GET', 'HEAD'],
     handle: async (request, env, ctx) => {
@@ -260,6 +284,20 @@ function globalCssRequest(request: Request): Request {
 function withGlobalCssCacheHeaders(response: Response): Response {
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', 'public, max-age=300, must-revalidate')
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+const DEMO_EMBED_PATH_PREFIX = '/plugins/tailwind-capacitor/demo/'
+
+function withTailwindCapacitorDemoEmbedHeaders(pathname: string, response: Response): Response {
+  if (!pathname.startsWith(DEMO_EMBED_PATH_PREFIX)) return response
+  const headers = new Headers(response.headers)
+  headers.delete('X-Frame-Options')
+  headers.set('X-Frame-Options', 'SAMEORIGIN')
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -326,17 +364,6 @@ function redirectToAbsolute(url: string, status = 301): Response {
   return Response.redirect(url, status)
 }
 
-const PLUGIN_DOCS_REDIRECTS: Record<string, string> = {
-  'capacitor-supabase': '/docs/plugins/supabase/',
-  supabase: '/docs/plugins/supabase/',
-  'capacitor-neon': '/docs/plugins/neon/',
-  neon: '/docs/plugins/neon/',
-  'capacitor-pretty-toast': '/docs/plugins/pretty-toast/',
-  'pretty-toast': '/docs/plugins/pretty-toast/',
-  'capacitor-sheets': '/docs/plugins/sheets/',
-  sheets: '/docs/plugins/sheets/',
-}
-
 export function staticLegacyRedirect(request: Request, pathname: string): Response | null {
   // Former _redirects splat: /en/* → /:splat (must stay out of _redirects; CF dynamic-rule cap)
   if (pathname === '/en' || pathname === '/en/') {
@@ -362,14 +389,21 @@ export function staticLegacyRedirect(request: Request, pathname: string): Respon
   }
   const pluginMatch = path.match(/^\/plugins\/([^/]+)\/?$/)
   if (pluginMatch) {
-    const docsPath = PLUGIN_DOCS_REDIRECTS[pluginMatch[1]]
+    const docsPath = pluginMarketingRedirectsToDocs(pluginMatch[1])
     if (docsPath) {
       return redirectToPath(request, `${localePrefix}${docsPath}`)
     }
   }
   const localizedLegacyTarget = resolveLocalizedLegacyRedirectPath(pathname)
   if (localizedLegacyTarget) {
-    return redirectToPath(request, localizedLegacyTarget)
+    const redirect = redirectToPath(request, localizedLegacyTarget)
+    // A rollback restores the standalone directory. Browsers must recheck the alias.
+    if (localizedLegacyTarget === `${localePrefix}/mcp/`) {
+      const response = new Response(null, redirect)
+      response.headers.set('Cache-Control', 'no-store')
+      return response
+    }
+    return redirect
   }
   return null
 }
@@ -396,15 +430,20 @@ async function brandedErrorPageResponse(
 
   const isHead = request.method === 'HEAD'
   let body = isHead ? null : await asset.text()
-  if (!isHead && localePrefix && typeof body === 'string') {
-    body = body
-      .replaceAll('href="/"', `href="${localePrefix}/"`)
-      .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
-      .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+  if (!isHead && typeof body === 'string') {
+    // Error pages served for arbitrary URLs must not advertise /404/ or /410/ as canonical or hreflang targets.
+    body = body.replace(/<link\b[^>]*>/gi, (tag) => (/\brel\s*=\s*["']canonical["']/i.test(tag) || /\bhreflang\s*=/i.test(tag) ? '' : tag))
+    if (localePrefix) {
+      body = body
+        .replaceAll('href="/"', `href="${localePrefix}/"`)
+        .replaceAll('href="/docs/"', `href="${localePrefix}/docs/"`)
+        .replaceAll('href="/plugins/"', `href="${localePrefix}/plugins/"`)
+    }
   }
 
   const headers = new Headers(asset.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.set('X-Robots-Tag', 'noindex, follow')
   headers.append('Vary', 'Accept')
   headers.delete('Content-Length')
   return new Response(body, {
@@ -433,18 +472,18 @@ async function notFoundLegacyRedirect(request: Request, env: Env, pathname: stri
   const pluginMatch = path.match(/^\/plugins\/([^/]+)\/?$/)
   if (pluginMatch) {
     const slug = pluginMatch[1]
-    const pluginTargets: string[] = []
+    const englishPluginTargets: string[] = []
     if (!slug.startsWith('capacitor-')) {
-      pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}/`)
+      englishPluginTargets.push(`/plugins/capacitor-${slug}/`)
       if (!slug.endsWith('-plugin')) {
-        pluginTargets.push(`${localePrefix}/plugins/capacitor-${slug}-plugin/`)
+        englishPluginTargets.push(`/plugins/capacitor-${slug}-plugin/`)
       }
     } else if (!slug.endsWith('-plugin')) {
-      pluginTargets.push(`${localePrefix}/plugins/${slug}-plugin/`)
+      englishPluginTargets.push(`/plugins/${slug}-plugin/`)
     }
-    for (const target of pluginTargets) {
-      if (await assetExists(env, request, target)) {
-        return redirectToPath(request, target)
+    for (const englishTarget of englishPluginTargets) {
+      if (await assetExists(env, request, englishTarget)) {
+        return redirectToPath(request, `${localePrefix}${englishTarget}`)
       }
     }
   }
@@ -478,18 +517,33 @@ export async function agentSurfaceResponse(request: Request, env: Env, pathname:
   return null
 }
 
+// Earlier translation workers persist origin redirects in R2 even with no-store.
+// Serve the directory itself to old queue jobs so rollback cannot replay a
+// localized /agents/ → /mcp/ redirect after the standalone hub returns.
+async function legacyResponse(request: Request, env: Env, redirect: Response): Promise<Response> {
+  if (request.headers.get('X-Capgo-Translation-Origin') !== 'english' || new URL(redirect.headers.get('Location') ?? '', request.url).pathname !== '/mcp/') return redirect
+  const url = new URL(request.url)
+  url.pathname = '/mcp/'
+  const asset = await env.ASSETS.fetch(new Request(url, request))
+  const headers = new Headers(asset.headers)
+  headers.set('Cache-Control', 'no-store')
+  if (asset.status === 200) headers.set(AGENT_DIRECTORY_HEADER, 'mcp')
+  return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers })
+}
+
 async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext): Promise<Response> {
   const mtaStsResponse = handleMtaStsRequest(request)
   if (mtaStsResponse) return mtaStsResponse
   const pathname = new URL(request.url).pathname
+  if (pathname === NEWSLETTER_PATH) return handleNewsletterSubscribe(request, env)
   const agentSurface = await agentSurfaceResponse(request, env, pathname, ctx)
   if (agentSurface) return trackAICrawler(request, agentSurface, ctx)
-  const staticRedirect = staticLegacyRedirect(request, pathname)
-  if (staticRedirect) return trackAICrawler(request, staticRedirect, ctx)
   if (isGonePath(pathname)) {
     const goneResponse = await brandedGoneResponse(request, env, pathname)
     if (goneResponse) return trackAICrawler(request, goneResponse, ctx)
   }
+  const staticRedirect = staticLegacyRedirect(request, pathname)
+  if (staticRedirect) return trackAICrawler(request, await legacyResponse(request, env, staticRedirect), ctx)
   const toolRouteResponse = await handleToolApiRequest(
     request,
     {
@@ -502,6 +556,8 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   if (toolRouteResponse) return trackAICrawler(request, toolRouteResponse, ctx)
   const routeResponse = await handleRouteRequest(request, env, pathname, ctx)
   if (routeResponse) return trackAICrawler(request, routeResponse, ctx)
+  const sitemapResponse = await handleWebSitemap0(request, env, ctx)
+  if (sitemapResponse) return trackAICrawler(request, sitemapResponse, ctx)
   const assetResponse = await env.ASSETS.fetch(isGlobalCssPath(pathname) ? globalCssRequest(request) : request)
   const permanentTrailingSlashTarget = permanentTrailingSlashLocation(request.url, assetResponse)
   if (permanentTrailingSlashTarget) {
@@ -517,17 +573,17 @@ async function handleRequest(request: Request, env: Env, ctx?: BackgroundContext
   }
   if (isGlobalCssPath(pathname)) return trackAICrawler(request, withGlobalCssCacheHeaders(assetResponse), ctx)
   if (pathname.startsWith('/channel-videos/') && pathname.endsWith('.mp4')) {
-    return trackAICrawler(request, await withVideoRange(request, assetResponse), ctx)
+    return trackAICrawler(request, withVideoRange(request, assetResponse), ctx)
   }
   if (pathname === '/' || pathname === '/index.html') {
     return trackAICrawler(request, withLinkHeaders(assetResponse, HOMEPAGE_LINK_HEADERS), ctx)
   }
-  return trackAICrawler(request, assetResponse, ctx)
+  return trackAICrawler(request, withTailwindCapacitorDemoEmbedHeaders(pathname, assetResponse), ctx)
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx?: BackgroundContext): Promise<Response> {
-    return withDevHostNoindex(
+    const response = withDevHostNoindex(
       request,
       await withTranslationReadiness(
         request,
@@ -536,5 +592,10 @@ export default {
         typeof caches === 'undefined' ? undefined : workerCache(),
       ),
     )
+    // Outermost so per-visitor cookies and experiment variants never reach the translation cache.
+    const withCta = await withCtaExperiment(request, response, env, ctx)
+    const withPricing = await withPricingExperiment(request, withCta, env, ctx)
+    const withOffer = withOfferCopy(request, withPricing)
+    return withAffonsoClick(request, withOffer, env)
   },
 }

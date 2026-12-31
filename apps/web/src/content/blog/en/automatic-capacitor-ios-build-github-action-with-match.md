@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2022-10-30T00:00:00.000Z
-updated_at: 2026-11-11T16:45:30.000Z
+updated_at: 2026-12-05T22:12:59.000Z
 head_image: /fastlane_ios.webp
 head_image_alt: "Automatic Capacitor IOS build with GitHub actions using match Capgo blog illustration"
 keywords: Fastlane, CI/CD, iOS, automatic build, automatic release, mobile app updates
@@ -149,6 +149,9 @@ _Now we can manage Fastlane with the App Store Connect API key, great!_
 Fastlane is a Ruby library created to automate common mobile development tasks. Using Fastlane, you can configure custom "lanes" which bundle a series of "actions" that perform tasks that you'd normally perform using Android studio. You can do a lot with Fastlane, but for the purposes of this tutorial, we'll be using only a handful of core actions.
 
 Create a Fastlane folder at the root of your project and copy the following files:
+
+Testers can collect a UDID with the [iOS UDID finder](https://capgo.app/tools/ios-udid-finder/) in Safari on the device before you run `register_new_device`.
+
 Fastfile
 ```ruby
 default_platform(:ios)
@@ -209,6 +212,7 @@ platform :ios do
   desc "Register new device"
   lane :register_new_device do  |options|
       device_name = prompt(text: "Enter the device name: ")
+      # Testers can share a UDID from https://capgo.app/tools/ios-udid-finder/ in Safari on the device.
       device_udid = prompt(text: "Enter the device UDID: ")
       device_hash = {}
       device_hash[device_name] = device_udid

@@ -39,25 +39,53 @@ const resolveStars = (apiStars?: number) => {
   return Math.max(apiStars ?? 0, repoStars ?? 0)
 }
 
-const fetchLiveStats = async (baseApiUrl: string): Promise<WebsiteStatsData | null> => {
-  const response = await fetch(`${baseApiUrl.replace(/\/$/, '')}/private/website_stats`)
-  if (!response.ok) {
-    console.warn(`Failed to fetch website stats: HTTP ${response.status}`)
+export function parseLiveStatsPayload(data: unknown): WebsiteStatsData | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return null
+  }
+  const record = data as Partial<WebsiteStatsData>
+  if (
+    typeof record.apps !== 'number' ||
+    !Number.isFinite(record.apps) ||
+    record.apps <= 0 ||
+    typeof record.updates !== 'number' ||
+    !Number.isFinite(record.updates) ||
+    record.updates <= 0
+  ) {
     return null
   }
 
-  const data = (await response.json()) as Partial<WebsiteStatsData>
-  if (typeof data.apps !== 'number' || typeof data.updates !== 'number') {
-    console.warn('Website stats response is missing required fields')
-    return null
-  }
-
+  const apiStars = typeof record.stars === 'number' && Number.isFinite(record.stars) && record.stars > 0 ? record.stars : undefined
   return {
-    apps: data.apps,
-    updates: data.updates,
-    stars: resolveStars(data.stars),
+    apps: record.apps,
+    updates: record.updates,
+    stars: resolveStars(apiStars),
     fetchedAt: new Date().toISOString(),
     source: 'api',
+  }
+}
+
+export const fetchLiveStats = async (baseApiUrl: string, fetchImpl: typeof fetch = fetch): Promise<WebsiteStatsData | null> => {
+  try {
+    const response = await fetchImpl(`${baseApiUrl.replace(/\/$/, '')}/private/website_stats`, {
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (!response.ok) {
+      console.warn(`Failed to fetch website stats: HTTP ${response.status}`)
+      return null
+    }
+
+    const data: unknown = await response.json()
+    const parsed = parseLiveStatsPayload(data)
+    if (!parsed) {
+      console.warn('Website stats response is missing valid positive numeric fields')
+      return null
+    }
+
+    return parsed
+  } catch (error) {
+    console.warn('Failed to fetch website stats:', error)
+    return null
   }
 }
 
@@ -81,6 +109,7 @@ async function main() {
   if (!live) {
     if (cached) {
       console.warn('Live fetch failed. Keeping existing website-stats.json cache.')
+      process.exitCode = 1
       return
     }
 
@@ -95,7 +124,9 @@ async function main() {
   console.log(`  stars: ${live.stars.toLocaleString()}`)
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })
+}

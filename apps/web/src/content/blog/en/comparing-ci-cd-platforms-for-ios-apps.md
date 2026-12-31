@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-11-18T16:55:51.000Z
+updated_at: 2026-12-18T15:37:59.000Z
 head_image: /RBW_XCode_Cloud_building.webp
 head_image_alt: "Comparison of CI/CD platforms building iOS apps on macOS runners"
 keywords: iOS CI, iOS CI/CD, best CI/CD for iOS apps, iOS CI pipeline, iOS CI runners, CocoaPods CI, Xcode 26 CI, Apple Silicon CI runners, Xcode Cloud vs Bitrise, GitHub Actions iOS, CircleCI iOS
@@ -50,7 +50,7 @@ The best CI/CD platform for an iOS app depends on three things: what the app is 
 
 - **Xcode 26 or later is mandatory.** Since April 28, 2026, App Store Connect rejects uploads that were not built with Xcode 26 or later and the iOS 26 SDK or later. Any platform you choose must offer Xcode 26 images, and self-hosted Macs must be upgraded. Details in [Apple's Xcode 26 requirement](/blog/xcode-26-requirement-for-capacitor-apps/).
 - **Apple Silicon is the default.** Hosted macOS runners on GitHub, GitLab, CircleCI, Bitrise, and Codemagic run on Apple Silicon. Intel images are being retired.
-- **Two managed services left.** Microsoft App Center retired on March 31, 2025. Ionic Appflow stopped new sales in February 2025 and ends service on December 31, 2027. Teams on either need a new home.
+- **Two managed services left.** Microsoft App Center retired on March 31, 2025. [Ionic Appflow](/migrate/from-appflow/) stopped new sales in February 2025 and ends service on December 31, 2027. Teams on either need a new home.
 - **App Store Connect API keys replaced Apple ID logins.** Every serious platform now authenticates with a `.p8` API key, which avoids two-factor prompts that used to hang CI jobs.
 
 ## Does Xcode 26 work with CI/CD platforms yet?

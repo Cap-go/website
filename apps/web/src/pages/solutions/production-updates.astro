@@ -1,4 +1,6 @@
 ---
+import OfferText from '@/components/OfferText.astro'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import Layout from '@/layouts/Layout.astro'
 import m from '@/copy/messages'
 import SolutionAppExample from '@/components/solutions/SolutionAppExample.astro'
@@ -7,8 +9,10 @@ import SolutionFaq from '@/components/solutions/SolutionFaq.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import { solutionTestimonials } from '@/config/productTestimonials'
 import { getRelativeLocaleUrl } from '@/services/links'
+import { breadcrumbGraphOptions, buildSolutionsPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createFAQPageLdJson, createServiceLdJson, createLdJsonGraph } from '@/lib/ldJson'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 
 const locale = Astro.locals.locale
 const brand = Astro.locals.runtimeConfig.public.brand
@@ -128,8 +132,12 @@ const serviceLdJson = createServiceLdJson(Astro.locals.runtimeConfig.public, {
   areaServed: ['Worldwide'],
 })
 
+const breadcrumbName = m.solutions_production_updates({}, { locale })
+const breadcrumbCrumbs = buildSolutionsPageBreadcrumbs(locale, Astro.locals.runtimeConfig.public.baseUrl, breadcrumbName, 'solutions/production-updates/')
+
 const ldJSON = createLdJsonGraph(Astro.locals.runtimeConfig.public, serviceLdJson, {
   includeOrganization: true,
+  ...breadcrumbGraphOptions(breadcrumbCrumbs),
   additionalEntities: [createFAQPageLdJson(Astro.locals.runtimeConfig.public, { url: Astro.url.href, questions: faqItems })],
 })
 
@@ -139,7 +147,7 @@ const content = { title, description, ldJSON }
 <Layout content={content}>
   <div class="product-hero">
     <!-- Hero Section with Problem Statement -->
-    <section class="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="absolute top-0 left-1/2 h-full w-full max-w-6xl -translate-x-1/2">
           <div class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl"></div>
@@ -149,6 +157,10 @@ const content = { title, description, ldJSON }
 
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl text-center">
+          <div class="mb-6 flex justify-start sm:justify-center">
+            <PageBreadcrumbs items={breadcrumbCrumbs} />
+          </div>
+
           <div class="mb-8 inline-flex items-center rounded-full border border-blue-400/40 bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-200">
             <svg aria-hidden="true" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -166,6 +178,7 @@ const content = { title, description, ldJSON }
           <p class="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-300">{m.solutions_production_updates_hero_subtitle({}, { locale })}</p>
 
           <SignupCta enterprise class="mt-8" />
+          <HeroProof class="mt-6" />
 
           <!-- Trust Badges -->
           <div class="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
@@ -177,7 +190,7 @@ const content = { title, description, ldJSON }
                   clip-rule="evenodd"
                 ></path>
               </svg>
-              {m.solutions_no_credit_card({}, { locale })}
+              <OfferText direct={m.credit_card_required({}, { locale })}>{m.solutions_no_credit_card({}, { locale })}</OfferText>
             </div>
             <div class="flex items-center gap-2">
               <svg aria-hidden="true" class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -203,6 +216,13 @@ const content = { title, description, ldJSON }
         </div>
       </div>
     </section>
+
+    <SolutionAppExample solution="production-updates" />
+    <ProductTestimonials
+      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
+      title={m.solutions_testimonials_title({}, { locale })}
+      testimonials={solutionTestimonials['production-updates']}
+    />
 
     <!-- The Problem: Detailed Pain Point Section -->
     <section class="bg-gray-800 py-20">
@@ -655,7 +675,7 @@ const content = { title, description, ldJSON }
           </div>
           <div class="flex flex-col-reverse rounded-xl border border-gray-700 bg-gray-900 p-6 text-center">
             <dt class="text-sm text-gray-400">{m.solutions_stat_apps({}, { locale })}</dt>
-            <dd class="mb-2 text-4xl font-bold text-purple-400">4.7K+</dd>
+            <dd class="mb-2 text-4xl font-bold text-purple-400">5.7K+</dd>
           </div>
           <div class="flex flex-col-reverse rounded-xl border border-gray-700 bg-gray-900 p-6 text-center">
             <dt class="text-sm text-gray-400">{m.solutions_infra_api({}, { locale })}</dt>
@@ -674,7 +694,7 @@ const content = { title, description, ldJSON }
         </div>
 
         <div class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <a href={getRelativeLocaleUrl(locale, 'enterprise')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'enterprise')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20">
               <svg aria-hidden="true" focusable="false" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -689,7 +709,7 @@ const content = { title, description, ldJSON }
             <p class="mt-1 text-sm text-gray-400">{m.solutions_enterprise_tagline({}, { locale })}</p>
           </a>
 
-          <a href={getRelativeLocaleUrl(locale, 'solutions/startups')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'solutions/startups')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -699,10 +719,7 @@ const content = { title, description, ldJSON }
             <p class="mt-1 text-sm text-gray-400">{m.solutions_startups_tagline({}, { locale })}</p>
           </a>
 
-          <a
-            href={getRelativeLocaleUrl(locale, 'solutions/solo-developers')}
-            class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50"
-          >
+          <a href={getRelativeLocaleUrl(locale, 'solutions/solo-developers')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -712,7 +729,7 @@ const content = { title, description, ldJSON }
             <p class="mt-1 text-sm text-gray-400">{m.solutions_solo_tagline({}, { locale })}</p>
           </a>
 
-          <a href={getRelativeLocaleUrl(locale, 'solutions/agencies')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all hover:border-blue-500/50">
+          <a href={getRelativeLocaleUrl(locale, 'solutions/agencies')} class="group rounded-xl border border-gray-700 bg-gray-900 p-6 transition hover:border-blue-500/50">
             <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/20">
               <svg aria-hidden="true" class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -730,12 +747,6 @@ const content = { title, description, ldJSON }
       </div>
     </section>
 
-    <SolutionAppExample solution="production-updates" />
-    <ProductTestimonials
-      eyebrow={m.solutions_testimonials_eyebrow({}, { locale })}
-      title={m.solutions_testimonials_title({}, { locale })}
-      testimonials={solutionTestimonials['production-updates']}
-    />
     <SolutionFaq
       eyebrow={m.solutions_faq_eyebrow({}, { locale })}
       title={m.solutions_production_updates_faq_title({}, { locale })}

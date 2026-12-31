@@ -1,6 +1,8 @@
+import docsConfig from '../../docs/cloudflare.config'
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import {
+  AGENT_DOC_FEEDBACK_INVITE,
   AGENT_NOT_FOUND_MARKDOWN,
   AUTH_MD_MARKDOWN,
   HOSTED_MCP_TOOL_GROUPS,
@@ -26,9 +28,9 @@ test('markdown 404 body points agents at sitemap, llms.txt, openapi, and docs', 
 test('auth.md documents agent audience, registration methods, and credential use', () => {
   expect(AUTH_MD_MARKDOWN.split('\n')[0]).toMatch(/^# .*auth\.md/)
   expect(AUTH_MD_MARKDOWN).toContain('## Audience')
-  expect(AUTH_MD_MARKDOWN).toContain('https://api.capgo.app/.well-known/oauth-protected-resource/mcp')
+  expect(AUTH_MD_MARKDOWN).toContain('https://mcp.capgo.app/.well-known/oauth-protected-resource/mcp')
   expect(AUTH_MD_MARKDOWN).toContain('https://capgo.app/.well-known/oauth-authorization-server')
-  expect(AUTH_MD_MARKDOWN).toContain('https://mcp.capgo.app/oauth/register')
+  expect(AUTH_MD_MARKDOWN).toContain('https://mcp.capgo.app/mcp/oauth/register')
   expect(AUTH_MD_MARKDOWN).toContain('Authorization: Bearer')
   expect(AUTH_MD_MARKDOWN).toContain('x-api-key')
   expect(WHEN_TO_USE_MARKDOWN).toContain('https://capgo.app/auth.md')
@@ -69,6 +71,10 @@ test('llms.txt injector adds a when-to-use section once', () => {
   const twice = withLlmsWhenToUse(once)
   expect(once).toContain('## When to use Capgo')
   expect(once).toContain('npx @capgo/cli@latest mcp')
+  expect(once).toContain(AGENT_DOC_FEEDBACK_INVITE)
+  expect(WHEN_TO_USE_MARKDOWN).toContain('capgo_submit_doc_feedback')
+  expect(AGENT_DOC_FEEDBACK_INVITE).not.toContain('this doc')
+  expect(AGENT_DOC_FEEDBACK_INVITE).toContain('capgo.app/docs')
   expect(once).toContain('updates are blocked until the billing cycle ends')
   expect(once).toContain('non-refundable')
   expect(once).toContain('cannot cause an Apple remote code execution rejection')
@@ -81,10 +87,16 @@ test('llms.txt injector adds a when-to-use section once', () => {
   expect(twice).toBe(once)
 })
 
+test('docs previews omit deployment triggers', () => {
+  expect(docsConfig({ mode: 'production', isPreview: true }).worker.triggers).toBeUndefined()
+})
+
 test('docs worker publishes the minified llms file used for training', () => {
-  const wrangler = readFileSync(new URL('../../docs/wrangler.jsonc', import.meta.url), 'utf8')
-  expect(wrangler).toContain('capgo.app/llms-small.txt')
-  expect(wrangler).toContain('development.capgo.app/llms-small.txt')
+  for (const mode of ['production', 'development']) {
+    const { worker } = docsConfig({ mode, isPreview: false })
+    const host = mode === 'development' ? 'development.capgo.app' : 'capgo.app'
+    expect(worker.triggers.map(route => route.pattern)).toContain(host + '/llms-small.txt')
+  }
 })
 
 test('OpenAPI aliases include the conventional audit paths', () => {
@@ -93,8 +105,8 @@ test('OpenAPI aliases include the conventional audit paths', () => {
 })
 
 test('agent guidance distinguishes public discovery from the authenticated hosted MCP server', () => {
-  expect(HOSTED_MCP_URL).toBe('https://mcp.capgo.app')
-  expect(WHEN_TO_USE_MARKDOWN).toContain('https://mcp.capgo.app')
+  expect(HOSTED_MCP_URL).toBe('https://mcp.capgo.app/mcp')
+  expect(WHEN_TO_USE_MARKDOWN).toContain('https://mcp.capgo.app/mcp')
   expect(WHEN_TO_USE_MARKDOWN).toContain('https://capgo.app/mcp/public')
   expect(WHEN_TO_USE_MARKDOWN).toContain('without credentials')
   expect(WHEN_TO_USE_MARKDOWN).toContain('with OAuth or')
@@ -112,17 +124,47 @@ test('organization schema includes postal address and support contact', () => {
     baseUrl: 'https://capgo.app',
     baseApiUrl: 'https://api.capgo.app',
   })
-  expect(org.address).toMatchObject({
-    '@type': 'PostalAddress',
-    streetAddress: 'Sepapaja tn 6',
-    addressLocality: 'Tallinn',
-    addressCountry: 'EE',
-  })
+  expect(org.address).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        '@type': 'PostalAddress',
+        streetAddress: 'Sepapaja tn 6',
+        addressLocality: 'Tallinn',
+        addressCountry: 'EE',
+      }),
+      expect.objectContaining({
+        '@type': 'PostalAddress',
+        streetAddress: '131 Continental Dr, Suite 305',
+        addressLocality: 'Newark',
+        addressRegion: 'DE',
+        postalCode: '19713',
+        addressCountry: 'US',
+      }),
+    ]),
+  )
   expect(org.contactPoint).toMatchObject({
     contactType: 'technical support',
     email: 'support@capgo.app',
+    areaServed: ['US', 'EE'],
   })
   expect(org.legalName).toBe('Digital Shift OÜ')
+  expect(org.subOrganization).toMatchObject({
+    '@type': 'Organization',
+    '@id': 'https://capgo.app/#us-entity',
+    name: 'CodepushGo, LLC',
+    legalName: 'CodepushGo, LLC',
+    url: 'https://capgo.app',
+    areaServed: 'US',
+    parentOrganization: { '@id': 'https://capgo.app/#organization' },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '131 Continental Dr, Suite 305',
+      addressLocality: 'Newark',
+      addressRegion: 'DE',
+      postalCode: '19713',
+      addressCountry: 'US',
+    },
+  })
 })
 
 const catalogFile = (name) => JSON.parse(readFileSync(new URL(`../public/.well-known/${name}`, import.meta.url), 'utf8'))
@@ -170,4 +212,11 @@ test('auth.md documents the service_auth registration flow with the real endpoin
   }
   // Escaped backticks must render as Markdown code, not as literal backslashes.
   expect(AUTH_MD_MARKDOWN).not.toContain('\\`')
+})
+
+test('agent pricing and signup guidance distinguish standard and paid-ad trials', () => {
+  for (const guide of [WHEN_TO_USE_MARKDOWN, AUTH_MD_MARKDOWN]) {
+    expect(guide).toContain('Standard signups get a 14-day free trial without a card')
+    expect(guide).toContain('Paid-ad offers require a card upfront, charge $0 today and start billing after 14 days unless canceled')
+  }
 })

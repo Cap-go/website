@@ -1,16 +1,20 @@
 ---
 import m from '@/copy/messages'
+import AppflowMigrateCommandBar from '@/components/AppflowMigrateCommandBar.astro'
 import HumanSupport from '@/components/HumanSupport.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const migrateGuideUrl = getRelativeLocaleUrl(locale, 'migrate/from-appflow')
+const upgradeDocsUrl = getRelativeLocaleUrl(locale, 'docs/upgrade/from-appflow-to-capgo')
 ---
 
 <!-- Ionic Appflow shutdown notice and migration path, kept to one block -->
 <section class="bg-[#1a1a1a] py-16 sm:py-20 lg:py-24" aria-labelledby="appflow-shutdown-title">
   <div class="mx-auto max-w-7xl px-6 lg:px-8">
-    <div
-      class="grid overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(70%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] lg:grid-cols-[minmax(0,1fr)_24rem]"
-    >
-      <div class="p-8 sm:p-12">
+    <div class="grid overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(70%_120%_at_0%_0%,rgb(68_188_255/0.1),transparent_60%)] lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div class="min-w-0 p-6 sm:p-12">
         <p class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wider text-white uppercase ring-1 ring-white/20 ring-inset">
           {m.home_important_update_badge({}, { locale: Astro.locals.locale })}
         </p>
@@ -19,32 +23,49 @@ import SignupCta from '@/components/SignupCta.astro'
           <span class="text-[#44BCFF]">{m.home_capgo_here_to_stay({}, { locale: Astro.locals.locale })}</span>
         </h2>
         <p class="mt-5 max-w-2xl text-base leading-7 text-gray-300">
-          {m.home_appflow_notice_intro({}, { locale: Astro.locals.locale })}
-          {' '}
-          {m.home_appflow_bootstrapped_prefix({}, { locale: Astro.locals.locale })}{' '}
+          {m.home_appflow_notice_intro({}, { locale: Astro.locals.locale })} {m.home_appflow_bootstrapped_prefix({}, { locale: Astro.locals.locale })}{' '}
           <strong class="font-semibold text-white">{m.home_appflow_bootstrapped_highlight({}, { locale: Astro.locals.locale })}</strong>.
         </p>
         <ul class="mt-6 flex flex-wrap gap-2">
-          {
-            [
-              m.home_bootstrapped_title({}, { locale: Astro.locals.locale }),
-              m.home_revenue_title({}, { locale: Astro.locals.locale }),
-              m.home_built_to_last_title({}, { locale: Astro.locals.locale }),
-            ].map((label) => (
-              <li class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-sm text-gray-200 ring-1 ring-white/10">
-                <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path
-                    fill-rule="evenodd"
-                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-                {label}
-              </li>
-            ))
-          }
+          {[
+            m.home_bootstrapped_title({}, { locale: Astro.locals.locale }),
+            m.home_revenue_title({}, { locale: Astro.locals.locale }),
+            m.home_built_to_last_title({}, { locale: Astro.locals.locale }),
+          ].map((label) => (
+            <li class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-sm text-gray-200 ring-1 ring-white/10">
+              <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              {label}
+            </li>
+          ))}
         </ul>
-        <SignupCta id="appflow-shutdown-signup-cta" humanSupport align="start" class="mt-8" />
+        <div class="mt-7 max-w-2xl">
+          <AppflowMigrateCommandBar command="npx @capgo/cli@latest migrate appflow" label="Automated migration CLI" badge="Dry-run by default" compact />
+          <p class="mt-2.5 text-sm leading-6 text-gray-300">
+            Inspects your Capacitor &amp; Appflow config, writes <code class="font-mono text-cyan-200">CapacitorUpdater</code>, maps channels &amp; CI steps — safe dry-run by
+            default.
+          </p>
+          <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <a
+              href={migrateGuideUrl}
+              class="inline-flex min-h-9 items-center font-semibold text-[#44BCFF] underline decoration-[#44BCFF]/50 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44BCFF]"
+            >
+              Read Appflow migration guide →
+            </a>
+            <a
+              href={upgradeDocsUrl}
+              class="inline-flex min-h-9 items-center font-medium text-gray-300 underline decoration-white/30 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Upgrade docs
+            </a>
+          </div>
+        </div>
+        <SignupCta id="appflow-shutdown-signup-cta" humanSupport align="start" class="mt-7" />
       </div>
 
       <div class="flex flex-col items-center justify-center gap-6 bg-white p-8 sm:p-10">

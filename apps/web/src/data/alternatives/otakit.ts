@@ -1,3 +1,4 @@
+import { otakitIncludedInPriceDetailed } from '@/data/comparison/otakitIncludedInPrice'
 import type { AlternativeCompetitor } from './types'
 
 export const otakit: AlternativeCompetitor = {
@@ -5,7 +6,7 @@ export const otakit: AlternativeCompetitor = {
   name: 'OtaKit',
   category: 'live-updates',
   publishedAt: '2026-10-12',
-  updatedAt: '2026-11-03',
+  updatedAt: '2026-12-06',
   metaTitle: 'Best OtaKit Alternative in 2026 | Capgo',
   metaDescription:
     'Compare OtaKit and Capgo for Capacitor live updates: pricing, rollback, channels, native builds, open source, and support. See which OTA tool fits your team.',
@@ -18,33 +19,34 @@ export const otakit: AlternativeCompetitor = {
     'Choose OtaKit for a small, low-cost Capacitor app where a free tier matters most. Choose Capgo when live updates are part of a production release process that also needs native builds, progressive rollouts, and proven scale.',
   status: 'Capacitor live updates',
   sources: [
-    { label: 'OtaKit website and pricing', href: 'https://otakit.app' },
+    { label: 'OtaKit pricing', href: 'https://otakit.app/#pricing' },
+    { label: 'OtaKit website', href: 'https://otakit.app/' },
     { label: 'OtaKit on GitHub', href: 'https://github.com/OtaKit/otakit' },
   ],
   rows: {
     pricing: {
-      text: 'Free up to 5,000 updates/month. Starter $10/month for 100,000 updates. Pro $25/month billed yearly ($50 monthly) for 1,000,000 updates. Enterprise on request.',
+      text: 'Free up to 5,000 updates/month. $10/month Starter for up to 100,000 updates. Pro includes 1,000,000 updates/month at $25/month billed yearly ($50/month monthly), then $50 per additional million (otakit.app pricing, checked 2026-12-05). Enterprise on request.',
       sources: [1],
     },
     ota: {
       text: 'Ships web-layer changes to Capacitor apps with delta downloads, signed manifests, SHA-256 checks, and optional end-to-end encryption.',
-      sources: [1],
+      sources: [2],
     },
     native_builds: {
       text: 'No native build service in OtaKit itself. You build and publish the store binaries yourself. The site promotes NoMac, a separate iOS build service.',
-      sources: [1],
+      sources: [2],
     },
     frameworks: {
       text: 'Capacitor apps only, through the @otakit/capacitor-updater plugin.',
-      sources: [1, 2],
+      sources: [2, 3],
     },
     open_source: {
       text: 'MIT-licensed. Self-hostable with a Next.js console, Postgres, and S3-compatible storage behind a CDN.',
-      sources: [1, 2],
+      sources: [2, 3],
     },
     rollback: {
       text: 'Automatic rollback when notifyAppReady() is not called in time, release channels switchable at runtime, and instant rollback per channel.',
-      sources: [1, 2],
+      sources: [2, 3],
     },
     support: {
       text: 'GitHub issues and contact form. Priority support on Pro, dedicated support and SLAs on Enterprise.',
@@ -52,7 +54,7 @@ export const otakit: AlternativeCompetitor = {
     },
     company: {
       text: 'Young project from the OtaKit GitHub organization. The site reports 1,000+ apps registered and 20M+ updates delivered.',
-      sources: [1, 2],
+      sources: [2, 3],
     },
   },
   better: [
@@ -64,7 +66,7 @@ export const otakit: AlternativeCompetitor = {
     {
       title: 'You want an MIT-licensed backend',
       text: 'The whole OtaKit stack is under MIT. Capgo\'s backend is AGPL-3.0, which matters to some teams that modify and host it.',
-      sources: [2],
+      sources: [3],
     },
     {
       title: 'Your app is small and budget is tight',
@@ -138,4 +140,5 @@ export const otakit: AlternativeCompetitor = {
         'No. Both use a Capacitor plugin with a ready signal on startup. You swap the plugin, ship one store release, and change the upload command in CI.',
     },
   ],
+  includedInPrice: otakitIncludedInPriceDetailed,
 }

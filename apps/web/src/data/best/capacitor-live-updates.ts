@@ -1,7 +1,8 @@
 import { MARTIN_PROFILE_URL } from '@/config/blogEditorialTeam'
+import { cheapestIncludedBlocks } from '@/data/comparison/cheapestIncluded'
 import type { BestShortlistPage } from './types'
 
-// Facts checked on 2026-10-14 against the vendors' public pricing pages and docs:
+// Facts checked on 2026-12-05 against the vendors' public pricing pages and docs:
 // capgo.app/pricing, capawesome.io/cloud/pricing, otakit.app, ionic.io/blog/the-future-of-ionics-commercial-products,
 // github.com/Cap-go/capacitor-updater. Re-check every product before bumping `updatedAt`.
 
@@ -13,7 +14,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
   keyword: 'Capacitor live update tool',
   keywords:
     'best Capacitor live update tool, Capacitor live updates, Capacitor OTA updates, Ionic live updates, Appflow alternative, Capawesome alternative, OtaKit alternative, Capgo',
-  metaDescription: 'Compare the 5 best Capacitor live update tools in 2026 by price, rollback, rollout control, and scale. Capgo, Capawesome, OtaKit, Appflow, and self-hosting.',
+  metaDescription: 'Compare the best Capacitor live update tools in 2026 by price, rollback, rollout control, and scale. Capgo, Capawesome, HotCodePush, OtaKit, Appflow, and self-hosting.',
   author: {
     name: 'Martin Donadieu',
     role: 'Founder of Capgo',
@@ -22,13 +23,14 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     sameAs: ['https://github.com/riderx', 'https://www.linkedin.com/company/capgo'],
   },
   publishedAt: '2026-10-14',
-  updatedAt: '2026-10-14',
+  updatedAt: '2026-12-06',
+  valueForMoney: cheapestIncludedBlocks,
   intro:
-    "A live update ships JavaScript, HTML, and CSS fixes to a Capacitor app in minutes instead of waiting days for store review. We compared five options on price, rollout control, rollback, and proven scale. Capgo ranks first: it is the most widely used Capacitor live update tool, delivers over 1 billion updates a month, and pairs updates with native cloud builds and release health data. Disclosure: we build Capgo, so every competitor claim below comes from that vendor's own pricing page or docs.",
+    "A live update ships JavaScript, HTML, and CSS fixes to a Capacitor app in minutes instead of waiting days for store review. We compared six options on price, rollout control, rollback, and proven scale. Capgo ranks first: it is the most widely used Capacitor live update tool, delivers over 1 billion updates a month, and pairs updates with native cloud builds and release health data. Disclosure: we build Capgo, so every competitor claim below comes from that vendor's own pricing page or docs.",
   keyTakeaways: [
     'Capgo is the best pick for most production teams. It combines live updates, progressive rollouts, automatic rollback, and native cloud builds from $12 per month billed yearly.',
     'Capawesome Cloud is the closest alternative. It fits teams that already rely on Capawesome plugins and want builds started from a git branch or tag.',
-    'OtaKit is the cheapest way to start. Its free tier covers 5,000 updates per month and the full stack is MIT-licensed, but it has no native build service and a short track record.',
+    'OtaKit and HotCodePush are often lowest at 1,000 and 10,000 users on the pricing table. At 100,000 users, when assuming four releases per month (updates delivered = users × 4), OtaKit Pro ($25/mo billed yearly) is lowest; Capgo Team ($83/mo billed yearly) costs less than Capawesome Standard ($109) and HotCodePush ($100). At 1,000,000 users with the same release assumption, OtaKit is about $175/mo versus Capgo Enterprise ($208/mo billed yearly); Capgo still costs less than Capawesome ($1,009) and HotCodePush ($1,000). Capgo never bills bandwidth and includes native builds on paid plans. See Capacitor live update pricing compared in Related links below.',
     'Ionic Appflow is no longer an option for new apps. It stopped accepting new customers on February 11, 2025, and access for existing customers ends on December 31, 2027.',
     'Self-hosting is possible but costs engineering time. The open-source Capgo updater plugin can point at your own server, which means you own uptime, storage, signing, and security.',
   ],
@@ -65,14 +67,14 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     },
   ],
   listIntro:
-    'Five tools are worth considering for Capacitor live updates in 2026. We ranked them on the five criteria above, using public pricing and documentation checked in October 2026. Capgo ranks first because it scores highest on safety controls, scale, and coverage at a mid-market price. Each entry ends with the type of team it fits best.',
+    'Six tools are worth considering for Capacitor live updates in 2026. We ranked them on the five criteria above, using public pricing and documentation checked in December 2026. Capgo ranks first because it scores highest on safety controls, scale, and coverage at a mid-market price. Each entry ends with the type of team it fits best.',
   products: [
     {
       name: 'Capgo',
       bestFor: 'production teams that ship every week',
       href: 'https://capgo.app',
       paragraphs: [
-        'Capgo is an independent, bootstrapped live update platform for Capacitor, founded in 2021 by Martin Donadieu. It is the most widely used dedicated Capacitor live update service: more than 9,400 teams and 4,700 apps use it, reaching over 90 million devices and more than 1 billion updates per month. The @capgo/capacitor-updater plugin has 870+ GitHub stars and is free under MPL-2.0.',
+        'Capgo is an independent, bootstrapped live update platform for Capacitor, founded in 2021 by Martin Donadieu. It is the most widely used dedicated Capacitor live update service: more than 9,400 teams and 5,700 apps use it, reaching over 90 million devices and more than 1 billion updates per month. The @capgo/capacitor-updater plugin has 870+ GitHub stars and is free under MPL-2.0.',
         'Releases run from one CLI command, so they fit any CI. Capgo ships delta downloads (only changed files), end-to-end encryption, dynamic channels, per-device overrides, progressive rollouts, and automatic rollback when a bundle fails to start. Before upload it checks that the bundle is compatible with the native code already on devices, which prevents a common class of broken updates.',
         'Capgo also covers what happens after a release. Devices report downloads, installs, failures, rollbacks, launches, and crashes, so you can see adoption and failure causes by version and pause a bad rollout automatically. Capgo Builder builds and signs iOS and Android binaries in the cloud, typically in 2 to 3 minutes, and build time is included in every plan.',
         'Pricing starts at $12 per month billed yearly ($14 monthly) for 2,000 MAU, with tiers at $39, $99, and $249 per month for 10,000, 100,000, and 1 million MAU. There is a 14-day free trial with no credit card, but no free plan. Enterprise adds SOC 2 Type II, ISO 27001, and licensed self-hosting. Customers include Tellent, drivolino, and NuTriQ.',
@@ -80,7 +82,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       facts: [
         { label: 'Price', value: '$12/month billed yearly for 2K MAU; $39/month for 10K MAU' },
         { label: 'Trial', value: '14 days, no credit card' },
-        { label: 'Scale', value: '1B+ updates/month, 4.7K+ apps, 9.4K+ teams' },
+        { label: 'Scale', value: '1B+ updates/month, 5.7K+ apps, 9.4K+ teams' },
         { label: 'Founded', value: '2021, by Martin Donadieu' },
         { label: 'License', value: 'Plugin MPL-2.0, backend AGPL-3.0' },
       ],
@@ -94,13 +96,13 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       paragraphs: [
         'Capawesome Cloud comes from Capawesome (Genz IT Solutions GmbH), a German company that maintains a large set of Capacitor plugins. Its live update service launched in 2024 and supports Capacitor, Ionic, and Cordova apps.',
         'Live updates include channels for development, staging, production, and customer-specific tracks, rollouts at fixed steps of 10, 25, 50, or 100 percent, and automatic rollback to the last healthy bundle after a crash. A distinctive feature is the Cloud Runner: you point the CLI at a git branch or tag, and Capawesome clones, builds, and ships the update for you.',
-        'Native builds are sold separately on Platform plans, from 200 to 5,000 build minutes per month, with publishing to TestFlight, Google Play, Huawei AppGallery, and Firebase App Distribution. That is a wider set of store destinations than most rivals.',
+        'Standard plan ($19/month) includes 10,000 MAU and 200 build minutes with live updates, native builds, and app store publishing on one plan. Extra MAU is $1 per 1,000 and extra build minutes are $0.08. Advanced is $199/month. Publishing covers TestFlight, Google Play, Huawei AppGallery, and Firebase App Distribution. Capawesome Cloud plans include a 14-day free trial, and open-source projects can apply for a free Capawesome plan.',
         'The main gap is release analytics. Its plugin calls two endpoints, the channel list and the latest bundle, and does not report device events, so adoption is inferred from update checks and there is no per-device failure timeline or crash data by version.',
-        'Live Updates plans cost $9, $29, $79, or $249 per month for 1K, 10K, 50K, or 250K MAU. Platform plans that add native builds cost $19, $49, $149, or $499 per month for the same user tiers, with 200 to 5,000 build minutes. Every plan has a 14-day free trial, and open-source projects can apply for a free plan.',
+        'HotCodePush is a second OTA brand from the same company with device-based pricing: free up to 1,000 devices on the free plan; paid plans count every device at $1 per 1,000 with a $5 minimum invoice.',
       ],
       facts: [
-        { label: 'Price', value: 'Live Updates from $9/month for 1K MAU; $29/month for 10K MAU' },
-        { label: 'With builds', value: '$49/month for 10K users (Platform)' },
+        { label: 'Price', value: '$19/month Standard for 10K MAU (builds included)' },
+        { label: 'At 100K MAU', value: '$109/month on Standard ($19 + $90 overage)' },
         { label: 'Trial', value: '14 days' },
         { label: 'Company', value: 'Genz IT Solutions GmbH, Germany' },
         { label: 'Live updates since', value: '2024' },
@@ -110,12 +112,30 @@ export const capacitorLiveUpdates: BestShortlistPage = {
       compareLink: { label: 'Capgo vs Capawesome Cloud', href: 'alternatives/capawesome' },
     },
     {
+      name: 'HotCodePush',
+      bestFor: 'tiny fleets and mixed RN + Capacitor OTA',
+      href: 'https://hotcodepush.com/',
+      paragraphs: [
+        'HotCodePush is Capawesome\'s device-metered OTA service. The free plan covers up to 1,000 monthly active devices. Paid plans charge $1 per 1,000 devices (every device counts) with a $5 minimum invoice and a spending cap you control. The vendor slider lists about $10/month at 10,000 devices.',
+        'It supports React Native, Expo, Capacitor, and Cordova with rollouts, auto-pause, signing, delta updates, and preview channels. The site documents analytics for downloads, installs, rollbacks, and crashes. It does not sell native builds.',
+        'At 10,000 devices the public list price is about $10/month. At 100,000 devices HotCodePush lists about $100/month on the slider versus Capgo Team $83/month billed yearly; OtaKit can cost less at the same user counts when assuming four releases per month (updates delivered = users × 4). Capgo bundles native builds, store publishing, and Observe.',
+      ],
+      facts: [
+        { label: 'Price', value: 'Free up to 1K devices; paid plans $1 per 1K devices (all count), $5 min invoice' },
+        { label: 'Company', value: 'Capawesome (Genz IT Solutions GmbH)' },
+        { label: 'Native builds', value: 'Not included' },
+        { label: 'Frameworks', value: 'RN, Expo, Capacitor, Cordova' },
+      ],
+      bestSuitedFor: 'Side projects and apps that only need OTA and already have CI for store binaries.',
+      compareLink: { label: 'Capgo vs HotCodePush', href: 'alternatives/hotcodepush' },
+    },
+    {
       name: 'OtaKit',
       bestFor: 'small apps on a tight budget',
       href: 'https://otakit.app',
       paragraphs: [
-        'OtaKit is a young, MIT-licensed live update project for Capacitor. Its site reports more than 1,000 apps registered and 20 million updates delivered. It is the only option here with a permanent free tier.',
-        'The free plan covers 5,000 updates per month with unlimited apps. Starter costs $10 per month for 100,000 updates, and Pro costs $25 per month billed yearly ($50 monthly) for 1 million updates. Enterprise is priced on request. Billing is based on update downloads instead of active users, which favors apps with many users and few releases.',
+        'OtaKit is a young, MIT-licensed live update project for Capacitor. Its site reports more than 1,000 apps registered and 20 million updates delivered. It is one of two options here with a recurring free allowance (5,000 updates per month; HotCodePush also lists 1,000 devices free).',
+        'The free plan covers 5,000 updates per month with unlimited apps. Starter costs $10 per month for 100,000 updates. Pro includes 1 million updates per month at $25 per month billed yearly ($50 monthly), then $50 per additional million on otakit.app pricing (checked 2026-12-05). Enterprise is priced on request. Billing is based on update downloads instead of active users, which favors apps with many users and few releases.',
         "On the technical side, OtaKit ships delta downloads, signed manifests, SHA-256 integrity checks, optional AES-256-GCM end-to-end encryption, runtime channel switching, and automatic rollback when notifyAppReady() is not called in time. Delivery runs through Cloudflare's CDN, and the whole stack (Next.js console, Postgres, S3-compatible storage) can be self-hosted.",
         'The trade-offs are scope and maturity. OtaKit has no native build service, so you still build and sign store binaries yourself or with another vendor. Support is through GitHub issues and a contact form, with priority support on Pro and SLAs only on Enterprise. The project has a much shorter production history than Capgo or Capawesome, which matters if you have thousands of paying users depending on each release.',
       ],
@@ -171,53 +191,54 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     },
   ],
   comparison: {
-    lead: 'The table repeats the five ranking criteria: price at 10,000 MAU, release safety, proven scale, coverage beyond live updates, and openness. Prices are public list prices checked in October 2026.',
+    lead: 'The table repeats the five ranking criteria: price at 10,000 MAU, release safety, proven scale, coverage beyond live updates, and openness. Prices are public list prices checked in December 2026.',
     rows: [
       {
         label: 'Price at ~10K MAU (monthly billing)',
         cells: [
           '$39/month, builds included',
-          '$29/month live updates only; $49/month with builds',
-          'Free to $10/month, depending on update volume',
+          '$19/month Standard (builds included)',
+          'About $10/month (devices)',
+          '$10/mo Starter (40K updates at 4 releases/mo)',
           'Not sold since 2025 (was from $499/month)',
           'Hosting plus engineering time',
         ],
       },
       {
         label: 'Free plan or trial',
-        cells: ['14-day trial, no credit card', '14-day trial', 'Free tier: 5K updates/month', 'None', 'Free software'],
+        cells: ['14-day trial, no credit card', '14-day trial', 'Free for 1K devices/month', 'Free tier: 5K updates/month', 'None', 'Free software'],
       },
       {
         label: 'Channels',
-        cells: ['Yes, dynamic, with per-device overrides', 'Yes', 'Yes, switchable at runtime', 'Yes', 'Build your own'],
+        cells: ['Yes, dynamic, with per-device overrides', 'Yes', 'Yes', 'Yes, switchable at runtime', 'Yes', 'Build your own'],
       },
       {
         label: 'Progressive rollouts',
-        cells: ['Any percentage, auto-pause on failures', '10, 25, 50, or 100%', 'Not documented', 'Not documented', 'Build your own'],
+        cells: ['Any percentage, auto-pause on failures', '10, 25, 50, or 100%', 'Yes, auto-pause', 'Not documented', 'Not documented', 'Build your own'],
       },
       {
         label: 'Automatic rollback',
-        cells: ['Yes, plus one-click revert', 'Yes, after a crash', 'Yes, via notifyAppReady()', 'Manual, per channel', 'Plugin supports it'],
+        cells: ['Yes, plus one-click revert', 'Yes, after a crash', 'Yes, on-device', 'Yes, via notifyAppReady()', 'Manual, per channel', 'Plugin supports it'],
       },
       {
         label: 'Native compatibility check before upload',
-        cells: ['Yes', 'No', 'Yes', 'No', 'No'],
+        cells: ['Yes', 'No', 'Native build fit', 'Yes', 'No', 'No'],
       },
       {
         label: 'Device-level release analytics',
-        cells: ['Installs, failures, crashes, per-device timeline', 'Update checks only', 'Real-time device activity', 'Not documented', 'Build your own'],
+        cells: ['Installs, failures, crashes, per-device timeline', 'Update checks only', 'Downloads, installs, rollbacks, crashes (per site)', 'Real-time device activity', 'Not documented', 'Build your own'],
       },
       {
         label: 'Native cloud builds',
-        cells: ['Included in every plan', 'Platform plans, 200-5,000 min/month', 'No', 'Yes, until end of 2027', 'No'],
+        cells: ['Included in every plan', 'Included on Standard', 'No', 'No', 'Yes, until end of 2027', 'No'],
       },
       {
         label: 'Proven scale',
-        cells: ['1B+ updates/month since 2021', 'Live updates since 2024', '20M+ updates total', 'Closing December 31, 2027', 'Depends on you'],
+        cells: ['1B+ updates/month since 2021', 'Live updates since 2024', 'Capawesome brand', '20M+ updates total', 'Closing December 31, 2027', 'Depends on you'],
       },
       {
         label: 'Open source',
-        cells: ['Plugin MPL-2.0, backend AGPL-3.0', 'Plugin only', 'Full stack, MIT', 'No', 'Plugin MPL-2.0'],
+        cells: ['Plugin MPL-2.0, backend AGPL-3.0', 'Plugin only', 'Hosted service', 'Full stack, MIT', 'No', 'Plugin MPL-2.0'],
       },
     ],
   },
@@ -244,7 +265,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
         text: 'A CTO went from zero to channel-based rollouts in less than a day, testing on their own device before production.',
         source: 'Nate van Jole, CTO',
       },
-      { metric: '1B+ per month', text: 'Updates delivered across more than 4,700 apps on the same infrastructure your app would use.', source: 'Capgo platform data, 2026' },
+      { metric: '1B+ per month', text: 'Updates delivered across more than 5,700 apps on the same infrastructure your app would use.', source: 'Capgo platform data, 2026' },
     ],
     link: { label: 'Read more Capgo customer reviews', href: '#testimonials' },
   },
@@ -257,7 +278,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     {
       question: 'How much does a Capacitor live update service cost?',
       answer:
-        'For about 10,000 monthly active users, expect $29 to $49 per month: $29 on Capawesome for live updates only, $39 on Capgo with native builds included, or $49 on Capawesome with builds. OtaKit can be free for small update volumes, and self-hosting trades the subscription for engineering time.',
+        'At about 10,000 users, Capawesome Standard is $19/month, HotCodePush is about $10/month, OtaKit Starter is $10/month for typical release volume, and Capgo Maker is $39/month with native builds included. See Capacitor live update pricing compared in Related links for 1K to 1M users.',
     },
     {
       question: 'Are live updates allowed by Apple and Google?',
@@ -302,6 +323,7 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     label: 'Do Apple and Google allow live updates?',
     href: 'blog/do-apple-allow-live-updates',
   },
+  socialImage: '/social/capgo-live-update.png',
   imageCtas: {
     early: {
       image: '/landing-demos/console/rollout.webp',
@@ -340,5 +362,6 @@ export const capacitorLiveUpdates: BestShortlistPage = {
     { label: 'Migrate from Capawesome', href: 'docs/upgrade/from-capawesome-to-capgo/' },
     { label: 'Best Appflow alternative', href: 'best/appflow-alternative' },
     { label: 'Best CodePush alternative', href: 'best/codepush-alternative' },
+    { label: 'Capacitor live update pricing compared', href: 'best/cheapest-capacitor-live-updates' },
   ],
 }

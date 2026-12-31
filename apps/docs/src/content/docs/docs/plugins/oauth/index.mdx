@@ -1,0 +1,54 @@
+---
+title: "Capacitor OAuth Plugin — OAuth 2.0 & OpenID Connect PKCE"
+description: "Open-source OAuth 2.0 and OpenID Connect plugin for Capacitor 9 with PKCE S256, OIDC discovery, ASWebAuthenticationSession, and Android Custom Tabs."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Generic OAuth 2.0 and OpenID Connect (OIDC) authentication with PKCE S256, discovery, and native system browsers for Capacitor 9"
+  image:
+    file: ~public/icons/plugins/oauth.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/oauth/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-oauth/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-oauth` is a free, open-source Capacitor 9 plugin for generic **OAuth 2.0** and **OpenID Connect (OIDC)** authentication with **PKCE (S256)** across iOS, Android, and Web.
+
+It works out of the box with **Okta**, **Auth0**, **Microsoft Entra ID**, **Keycloak**, **AWS Cognito**, and any standards-compliant OAuth 2.0 / OIDC identity provider:
+
+- **RFC 8252 native system browsers:** Uses `ASWebAuthenticationSession` (`AuthenticationServices`) on iOS and Android Custom Tabs (`androidx.browser`) on Android, plus Web Crypto popup or full-page redirect on Web.
+- **PKCE S256 & CSRF `state` by default:** Generates cryptographically secure random `code_verifier`, SHA-256 `code_challenge`, and opaque `state` values using `CryptoKit` (iOS), `MessageDigest` (Android), and Web Crypto API (Web).
+- **Automatic OIDC Discovery:** Resolves `authorization_endpoint`, `token_endpoint`, `end_session_endpoint`, `userinfo_endpoint`, `revocation_endpoint`, and `jwks_uri` from `.well-known/openid-configuration`.
+- **Full token lifecycle:** `authenticate()`, `refreshToken()`, `logout()`, and `discoverConfiguration()`.
+
+> Migrating from Ionic Auth Connect (`@ionic-enterprise/auth`), `@capawesome-team/capacitor-oauth`, or `@capacitor-community/generic-oauth2`? See the [Migration & Comparison Guide](/migrate/capacitor-oauth/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | `ASWebAuthenticationSession` + `CryptoKit` PKCE; supports ephemeral sessions and iOS 17.4+ HTTPS callbacks |
+| Android | Yes | Android Custom Tabs (`androidx.browser`) + `MessageDigest` PKCE; requires `MainActivity` redirect intent-filter |
+| Web | Yes | Web Crypto PKCE S256 via centered popup (`webUsePopup: true`) or full-page redirect (`webUsePopup: false`) |
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `authenticate(options)` | Start an OAuth 2.0 / OIDC flow with PKCE S256 and exchange the authorization code for access, refresh, and ID tokens. |
+| `refreshToken(options)` | Exchange a `refreshToken` for a fresh access token against the token endpoint (or discovered endpoint). |
+| `logout(options)` | End the identity provider session by opening `end_session_endpoint` in the native system authentication browser. |
+| `discoverConfiguration(options)` | Fetch and parse an OpenID Connect `.well-known/openid-configuration` discovery document. |
+| `getPluginVersion()` | Return the native or web plugin implementation version marker. |

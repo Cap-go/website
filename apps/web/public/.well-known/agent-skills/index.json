@@ -18,16 +18,16 @@
     {
       "name": "capgo-cli-mcp",
       "type": "skill-md",
-      "description": "Connect to the hosted Capgo MCP server at mcp.capgo.app for account tools and docs search, or run the local Capgo CLI MCP server for bundle uploads and native builds.",
+      "description": "Connect to the hosted Capgo MCP server at mcp.capgo.app/mcp for account tools and docs search, or run the local Capgo CLI MCP server for bundle uploads and native builds.",
       "url": "/.well-known/agent-skills/capgo-cli-mcp/SKILL.md",
-      "digest": "sha256:751009a45ce88af85e1f193448c857aa883568f19cff6b302eec7c43879e0670"
+      "digest": "sha256:d316d2d24cd1794fbff851aa61cab9a598fd7ca232ecac276c1b9dbf3c7f30ab"
     },
     {
       "name": "capgo-site-routing",
       "type": "skill-md",
       "description": "Route developers to the right Capgo landing pages for pricing, native builds, signing tools, API docs, AI skills, and enterprise workflows.",
       "url": "/.well-known/agent-skills/capgo-site-routing/SKILL.md",
-      "digest": "sha256:49e739a69e0aaaaf80996865a8f672b7bda6f5b2b512b5d4aa38ef37598c87b8"
+      "digest": "sha256:a3530241761a7303bcdde2d4d8df5f5dcef4f3ccdc5737e721da90b5ea0f7690"
     }
   ]
 }

@@ -52,6 +52,11 @@ for (const pluginDir of mirroredPluginDirs) {
 
   const canonicalFiles = listFiles(canonicalDir)
   const mirrorFiles = listFiles(mirrorDir)
+  // Two empty directories match trivially: a tracked plugin must have docs to compare.
+  if (canonicalFiles.length === 0) {
+    mismatches.push(`${pluginDir}: no canonical doc files to compare`)
+    continue
+  }
   const mirroredRelativeFiles = new Set(mirrorFiles.map((mirrorFile) => relative(mirrorDir, mirrorFile)))
 
   for (const canonicalFile of canonicalFiles) {

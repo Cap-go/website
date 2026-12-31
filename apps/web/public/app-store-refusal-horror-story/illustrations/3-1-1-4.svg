@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Game rejected on Christmas for web-only unlock code path still present in the shipped iOS binary">
+  <title>Web unlock code left in iOS game binary</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">shared codebase</text>
+  <rect x="24" y="36" width="88" height="72" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="36" y="54" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">web build</text>
+  <rect x="36" y="62" width="64" height="22" rx="6" fill="#1F2937" stroke="#A3E635" stroke-width="1.5"/>
+  <text x="42" y="77" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">promo code</text>
+  <text x="36" y="98" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">intended here</text>
+  <rect x="128" y="36" width="88" height="72" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="140" y="54" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">iOS build</text>
+  <rect x="140" y="62" width="64" height="22" rx="6" fill="#1F2937" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="146" y="77" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">same path</text>
+  <text x="140" y="98" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">review sees it</text>
+  <path d="M112 72 L128 72" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="128,72 122,68 122,76" fill="#FBBF24"/>
+  <rect x="232" y="32" width="64" height="80" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="244" y="52" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">3.1.1</text>
+  <text x="244" y="68" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">code unlock</text>
+  <text x="244" y="82" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">not IAP only</text>
+  <rect x="244" y="90" width="40" height="14" rx="4" fill="#1F2937" stroke="#FBBF24" stroke-width="1"/>
+  <text x="250" y="100" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="4.5">Dec 25</text>
+  <rect x="24" y="120" width="272" height="68" rx="12" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <text x="38" y="142" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Strip web unlock at compile for iOS</text>
+  <text x="38" y="158" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">five productivity apps passed, game binary still scanned</text>
+  <text x="38" y="172" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">resubmit after removing path from iOS target</text>
+</svg>

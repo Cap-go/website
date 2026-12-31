@@ -1,0 +1,107 @@
+---
+title: "Getting Started — Capacitor App Update Setup"
+description: "Install @capgo/capacitor-app-update and implement Android Google Play immediate/flexible in-app updates and iOS App Store version checks."
+sidebar:
+  order: 2
+---
+
+## Install
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-app-update` plugin in my project.
+```
+
+If you prefer Manual Setup, install the plugin and sync your native projects:
+
+```bash
+bun add @capgo/capacitor-app-update
+bunx cap sync
+```
+
+## Import
+
+```typescript
+import {
+  AppUpdate,
+  AppUpdateAvailability,
+  AppUpdateResultCode,
+  FlexibleUpdateInstallStatus,
+} from '@capgo/capacitor-app-update';
+```
+
+## Check for a Store Update
+
+```typescript
+import { AppUpdate, AppUpdateAvailability } from '@capgo/capacitor-app-update';
+
+const info = await AppUpdate.getAppUpdateInfo({ country: 'US' });
+
+if (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE) {
+  console.log('Installed:', info.currentVersionName, info.currentVersionCode);
+  console.log('Available:', info.availableVersionName ?? info.availableVersionCode);
+}
+```
+
+## Immediate Update (Android) or App Store Redirect (iOS)
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { AppUpdate, AppUpdateAvailability } from '@capgo/capacitor-app-update';
+
+const info = await AppUpdate.getAppUpdateInfo();
+
+if (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE) {
+  if (Capacitor.getPlatform() === 'android' && info.immediateUpdateAllowed) {
+    await AppUpdate.performImmediateUpdate();
+  } else {
+    await AppUpdate.openAppStore();
+  }
+}
+```
+
+## Flexible Background Update with Progress (Android)
+
+```typescript
+import {
+  AppUpdate,
+  AppUpdateAvailability,
+  AppUpdateResultCode,
+  FlexibleUpdateInstallStatus,
+} from '@capgo/capacitor-app-update';
+
+const info = await AppUpdate.getAppUpdateInfo();
+
+if (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE && info.flexibleUpdateAllowed) {
+  const listener = await AppUpdate.addListener('onFlexibleUpdateStateChange', async (state) => {
+    if (state.installStatus === FlexibleUpdateInstallStatus.DOWNLOADING) {
+      console.log(`Downloading: ${state.bytesDownloaded ?? 0} / ${state.totalBytesToDownload ?? 0}`);
+    } else if (state.installStatus === FlexibleUpdateInstallStatus.DOWNLOADED) {
+      await AppUpdate.completeFlexibleUpdate();
+      await listener.remove();
+    }
+  });
+
+  const result = await AppUpdate.startFlexibleUpdate();
+  if (result.code !== AppUpdateResultCode.OK) {
+    await listener.remove();
+  }
+}
+```
+
+## Platform Notes
+
+- **Android:** Google Play In-App Updates (`com.google.android.play:app-update:2.1.0`) only activate when the app was installed through Google Play (including Internal Testing or Internal App Sharing) and a newer `versionCode` is live in Play Console. Always call `getAppUpdateInfo()` before `performImmediateUpdate()` or `startFlexibleUpdate()`, otherwise the plugin returns `AppUpdateResultCode.INFO_MISSING`.
+- **iOS:** Queries Apple's iTunes Lookup API by your app's bundle identifier and compares against `CFBundleShortVersionString`. Pass `country` (such as `'US'` or `'FR'`) if your app is not published in the default US storefront. `openAppStore()` uses the explicit `appId`, the `trackId` cached by `getAppUpdateInfo()`, or an automatic lookup.
+- **Web:** Resolves cleanly with `AppUpdateAvailability.UPDATE_NOT_AVAILABLE` and `AppUpdateResultCode.NOT_AVAILABLE`.
+
+## Migration
+
+Migrating from `@capawesome/capacitor-app-update`? See the [Migration & Comparison Guide](/migrate/capacitor-app-update/).

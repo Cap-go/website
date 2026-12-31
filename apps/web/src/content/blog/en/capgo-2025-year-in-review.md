@@ -6,7 +6,7 @@ author: Michael (WcaleNieWolny)
 author_image_url: 'https://avatars.githubusercontent.com/u/50914789?v=4'
 author_url: 'https://github.com/WcaleNieWolny/WcaleNieWolny'
 created_at: 2025-12-31T00:00:00.000Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-11-25T14:08:35.000Z
 head_image: /capgo-2025-recap-blog-post-img.webp
 head_image_alt: "Capgo 2025 Year in Review: From 20 to 78 Plugins and Enterprise-Ready Capgo blog illustration"
 keywords: Capgo, year in review, 2025, enterprise features, security, OTA updates, Capacitor, plugins
@@ -71,7 +71,7 @@ September brought a different kind of growth challenge: major applications with 
 
 ![SOC 2 Type II Certification](/soc2.svg)
 
-On July 16, 2025, Capgo achieved **SOC 2 Type II certification**. This isn't just a badge on our website - it's proof that our security controls, data handling, and operational practices meet the strictest standards that enterprise security teams demand.
+On July 16, 2025, Capgo achieved **SOC 2 Type II certification**. This isn't just a badge on our website - it's proof that our security controls, data handling, and operational practices meet the strictest standards that enterprise security teams demand. Capgo completed its **second year of SOC 2 Type II in 2026** and earned **ISO 27001 in 2026**. Both reports are in the [security trust portal](https://trust.capgo.app/).
 
 For context: SOC 2 certification means independent auditors examined our entire infrastructure, security practices, and operational procedures over an extended period. They verified we're doing everything right - access controls, encryption, monitoring, incident response, data protection, the works.
 

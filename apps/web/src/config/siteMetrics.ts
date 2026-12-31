@@ -1,7 +1,7 @@
 /** Canonical public numbers. Use these instead of hard-coding figures in pages and components. */
 export const siteMetrics = {
   updatesPerMonth: '1B+',
-  apps: '4.7K+',
+  apps: '5.7K+',
   devices: '90M+',
   foundedYear: 2021,
   latency: '~50ms',

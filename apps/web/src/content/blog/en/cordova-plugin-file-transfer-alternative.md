@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2026-10-01T09:00:00.000Z
-updated_at: 2026-10-01T03:59:51.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /migrating-cordova-to-capacitor.webp
 head_image_alt: "Illustration of migrating a Cordova app to Capacitor, used for a file transfer plugin guide"
 keywords: cordova-plugin-file-transfer alternative, capacitor file transfer, capacitor upload file, capacitor download file, background upload capacitor, @capacitor/file-transfer, @capgo/capacitor-uploader
@@ -358,4 +358,4 @@ Cordova code passes `cdvfile://` or `cordova.file.*` paths everywhere. In Capaci
 
 ## Ship the migration
 
-Swapping native plugins needs a new store build, which [Capgo Build](/native-build/) can run in the cloud for iOS and Android. After that, the JavaScript that drives uploads and downloads can be fixed and improved with [Capgo live updates](/live-update/). For the rest of the Cordova to Capacitor move, see our [migration guide](/blog/migrating-cordova-to-capacitor/), and for other paid or legacy native SDKs, the [Ionic enterprise plugin alternatives](/ionic-enterprise-plugins/).
+Swapping native plugins needs a new store build, which [Capgo Build](/native-build/) can run in the cloud for iOS and Android. After that, the JavaScript that drives uploads and downloads can be fixed and improved with [Capgo live updates](/live-update/). For the rest of the Cordova to Capacitor move, see our [Cordova to Capacitor migration guide](/blog/migrating-cordova-to-capacitor/), and for other paid or legacy native SDKs, the [Ionic enterprise plugin alternatives](/ionic-enterprise-plugins/).

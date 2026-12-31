@@ -14,16 +14,18 @@ It works in any client that supports remote MCP servers: Claude Code, Claude.ai,
 
 <Aside type="note" title="Guidance, not magic">
 The hosted server cannot read your files. Your agent inspects the project (package.json, capacitor.config, native folders, installed tools) and passes what it found. The four guidance tools read no account data and change nothing; the agent makes the code changes and runs the commands.
+
+No computer or terminal? The agent can do all of it in the [cloud terminal](/docs/ai/cloud-terminal/), a Linux workspace it drives from the chat, and ship the result from there.
 </Aside>
 
 ## Get started
 
 <Steps>
 
-1. **Connect the Capgo MCP.** Add `https://api.capgo.app/mcp` to your client and sign in to Capgo. See [Hosted MCP server](/docs/ai/mcp/#connect-your-client) for every client. In Claude Code:
+1. **Connect the Capgo MCP.** Add `https://mcp.capgo.app/mcp` to your client and sign in to Capgo. See [Hosted MCP server](/docs/ai/mcp/#connect-your-client) for every client. In Claude Code:
 
    ```bash
-   claude mcp add --transport http capgo https://api.capgo.app/mcp
+   claude mcp add --transport http capgo https://mcp.capgo.app/mcp
    ```
 
 2. **Optional: install the Capgo skills.** The plan links each step to a skill with the full procedure (framework settings, safe areas, store submission). Agents that support skills can load them directly:
@@ -138,6 +140,8 @@ Publishing needs an Apple Developer Program membership and a Google Play develop
 ## Related
 
 - [Hosted MCP server](/docs/ai/mcp/)
+- [Cloud terminal](/docs/ai/cloud-terminal/)
+- [Install your app on your phone from chat](/docs/ai/phone-install/)
 - [Local CLI MCP server](/docs/cli/reference/mcp/)
 - [Capgo Cloud Build](/docs/builder/getting-started/)
 - [Live updates](/docs/live-updates/)

@@ -4,6 +4,7 @@ import type { Locales } from '@/services/locale'
 export type PricingFaqUrls = {
   docsMauUrl: string
   docsNativeBuildsUrl: string
+  docsIosFreeInstallUrl: string
   docsBundlesUrl: string
   docsAvailabilityUrl: string
 }
@@ -23,11 +24,18 @@ export type PricingFaqParagraph = {
   }
 }
 
+export type PricingFaqTextSegment = {
+  text: string
+  code?: boolean
+}
+
 export type PricingFaqItem = {
   id?: string
   question: string
   answer: string
-  /** Visible answer for paid-ads visitors on the direct offer (no free trial). Not used in JSON-LD. */
+  /** Optional rich segments for inline code rendering in Faq.astro; plain answer is used in JSON-LD. */
+  answerSegments?: PricingFaqTextSegment[]
+  /** Visible answer for paid-ads visitors on the card-required 14-day trial offer. Not used in JSON-LD. */
   answerDirect?: string
   intro?: string
   paragraphs?: PricingFaqParagraph[]
@@ -39,14 +47,32 @@ export type PricingFaqItem = {
 export type PricingFaqSection = {
   title: string
   subtitle: string
-  /** Visible title/subtitle for paid-ads visitors on the direct offer (no free trial). */
+  /** Visible title/subtitle for paid-ads visitors on the card-required 14-day trial offer. */
   titleDirect?: string
   subtitleDirect?: string
   items: PricingFaqItem[]
 }
 
 const ALL_PLANS_FEATURES_ANSWER =
-  'Yes for core products. Every plan includes Live Updates, Native Builds, Notifications, Observe, Capgo plugins, and Automations. We do not charge per seat or lock those products behind higher tiers. Plans differ by usage limits (MAU, bandwidth, storage, build time, observe events) and support level. Enterprise adds extras that take more of our time, such as SSO, custom domains, compliance paperwork, and a dedicated channel.'
+  'Yes for core products. Every plan includes Live Updates, Native Builds, Notifications, Observe, Capgo plugins, and Automations. We do not charge per seat or lock those products behind higher tiers. Plans differ by usage limits (MAU, storage, build time, observe events) and support level. Bandwidth is unlimited on every plan. Enterprise adds extras that take more of our time, such as SSO, custom domains, compliance paperwork, and a dedicated channel.'
+
+const SWITCH_TO_ANNUAL_ANSWER =
+  'Yes: you can switch to annual billing anytime from Billing settings to get 2 months free, with unused time from your current paid monthly cycle automatically prorated.'
+
+const PAUSE_OR_DOWNGRADE_ANSWER =
+  'Yes: monthly subscribers can pause their plan for 1, 2, or 3 months or downgrade to a smaller tier directly from Billing settings, and resume early whenever they are ready — no lock-in or support ticket required.'
+
+const MIGRATE_APPFLOW_ANSWER_SEGMENTS: PricingFaqTextSegment[] = [
+  { text: 'Run ' },
+  { text: 'npx @capgo/cli migrate appflow', code: true },
+  { text: ' in your project directory to inspect your existing Appflow/Capacitor config (safe dry-run by default), generate the ' },
+  { text: 'CapacitorUpdater', code: true },
+  { text: ' config, and create matching Capgo channels in minutes.' },
+]
+
+function joinAnswerSegments(segments: PricingFaqTextSegment[]): string {
+  return segments.map((segment) => segment.text).join('')
+}
 
 export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
   const parts: string[] = []
@@ -64,6 +90,8 @@ export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
     }
   } else if (item.answer) {
     parts.push(item.answer)
+  } else if (item.answerSegments?.length) {
+    parts.push(joinAnswerSegments(item.answerSegments))
   }
 
   if (item.listItems?.length) {
@@ -80,7 +108,7 @@ export function pricingFaqItemToPlainAnswer(item: PricingFaqItem): string {
 }
 
 export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): PricingFaqSection[] {
-  const { docsMauUrl, docsNativeBuildsUrl, docsBundlesUrl, docsAvailabilityUrl } = urls
+  const { docsMauUrl, docsNativeBuildsUrl, docsIosFreeInstallUrl, docsBundlesUrl, docsAvailabilityUrl } = urls
 
   return [
     {
@@ -96,14 +124,14 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
             {
               text: '',
               link: {
-                beforeLink: m.capgo_usage_explanation({}, { locale }),
+                beforeLink: `${m.capgo_usage_explanation({}, { locale })} `,
                 href: docsNativeBuildsUrl,
-                label: m.here({}, { locale }),
+                label: m.pricing_faq_native_builds_usage_link({}, { locale }),
               },
             },
           ],
           href: docsMauUrl,
-          linkLabel: m.learn_more({}, { locale }),
+          linkLabel: m.pricing_faq_mau_docs_link({}, { locale }),
         },
         {
           id: 'faq-all-features',
@@ -120,11 +148,11 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           question: m.storage_what_is_it_used_for({}, { locale }),
           answer: m.storage_detailed_explanation({}, { locale }),
           href: docsBundlesUrl,
-          linkLabel: m.learn_more({}, { locale }),
+          linkLabel: m.pricing_faq_bundle_storage_docs_link({}, { locale }),
         },
         {
           id: 'faq-bandwidth',
-          question: m.how_is_bandwidth_counted({}, { locale }),
+          question: m.is_bandwidth_limited({}, { locale }),
           answer: m.bandwidth_explanation({}, { locale }),
         },
         {
@@ -138,6 +166,13 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           answer: m.native_build_queue_priority_explanation({}, { locale }),
         },
         {
+          id: 'faq-apple-developer-account',
+          question: m.pricing_faq_apple_developer_account_q({}, { locale }),
+          answer: m.pricing_faq_apple_developer_account_a({}, { locale }),
+          href: docsIosFreeInstallUrl,
+          linkLabel: m.pricing_faq_apple_developer_account_link({}, { locale }),
+        },
+        {
           id: 'faq-mau-limit',
           question: m.what_happens_if_i_reach_the_mau_limit({}, { locale }),
           answer: m.what_happens_if_i_reach_the_mau_limit_answer({}, { locale }),
@@ -146,11 +181,6 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           id: 'faq-storage-limit',
           question: m.what_happens_if_i_reach_the_storage_limit({}, { locale }),
           answer: m.what_happens_if_i_reach_the_storage_limit_answer({}, { locale }),
-        },
-        {
-          id: 'faq-bandwidth-limit',
-          question: m.what_happens_if_i_reach_the_bandwidth_limit({}, { locale }),
-          answer: m.what_happens_if_i_reach_the_bandwidth_limit_answer({}, { locale }),
         },
         {
           id: 'faq-capacitor-config',
@@ -169,6 +199,11 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           answer: m.ach_available_for_enterprise_annual_payments({}, { locale }),
         },
         {
+          id: 'faq-switch-to-annual',
+          question: 'Can I switch from monthly to annual billing later?',
+          answer: SWITCH_TO_ANNUAL_ANSWER,
+        },
+        {
           id: 'faq-payment-methods',
           question: m.what_payment_methods_do_you_accept({}, { locale }),
           answer: m.what_payment_methods_answer({}, { locale }),
@@ -176,6 +211,11 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
         {
           question: m.can_i_change_my_plan_at_any_time({}, { locale }),
           answer: m.can_i_change_my_plan_answer({}, { locale }),
+        },
+        {
+          id: 'faq-pause-or-downgrade',
+          question: 'Can I pause or downgrade my subscription instead of canceling?',
+          answer: PAUSE_OR_DOWNGRADE_ANSWER,
         },
         {
           question: m.can_i_cancel_at_any_time({}, { locale }),
@@ -219,6 +259,12 @@ export function buildPricingFaqSections(locale: Locales, urls: PricingFaqUrls): 
           question: m.unsure_about_active_users({}, { locale }),
           answer: m.free_trial_explanation({}, { locale }),
           answerDirect: m.free_trial_explanation_direct({}, { locale }),
+        },
+        {
+          id: 'faq-migrate-appflow',
+          question: 'How fast can I migrate from Ionic Appflow?',
+          answer: joinAnswerSegments(MIGRATE_APPFLOW_ANSWER_SEGMENTS),
+          answerSegments: MIGRATE_APPFLOW_ANSWER_SEGMENTS,
         },
         {
           question: m.do_you_offer_discounts_for_students_non_profits_or_startups({}, { locale }),

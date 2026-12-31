@@ -1,0 +1,63 @@
+---
+title: "Capacitor Secure Storage Plugin — iOS Keychain & Android Keystore"
+description: "Encrypted key-value secure storage for Capacitor 9 using iOS Keychain Services and Android Keystore AES-256-GCM with zero deprecated libraries."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Encrypted key-value secure storage backed by iOS Keychain Services and Android Keystore AES-256-GCM for Capacitor 9"
+  image:
+    file: ~public/icons/plugins/secure-storage.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/secure-storage/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-secure-storage/
+      icon: external
+      variant: minimal
+---
+
+## Overview
+
+`@capgo/capacitor-secure-storage` provides hardware-backed encrypted key-value storage for Capacitor 9 applications:
+
+- **iOS:** Native Keychain Services (`Security` framework, `kSecClassGenericPassword`) with configurable `kSecAttrService` prefix, optional iCloud Keychain synchronization (`kSecAttrSynchronizable`), and `kSecAttrAccessible` policies.
+- **Android:** Native `AndroidKeyStore` with AES-256-GCM encryption (random 12-byte initialization vector per write) persisted in a private `SharedPreferences` file — with zero dependency on the deprecated `androidx.security:security-crypto` artifact.
+- **Web:** Prefix-scoped `window.localStorage` fallback for browser compatibility and local development (not hardware-encrypted).
+
+Missing keys resolve cleanly to `{ value: null }` instead of throwing an error, keeping token loading and session checks predictable.
+
+> Migrating from `@ionic-enterprise/secure-storage` or `@aparajita/capacitor-secure-storage`? See the [Migration & Comparison Guide](/migrate/capacitor-secure-storage/).
+
+## Platform support
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| iOS | Yes | Native `Security` Keychain (`kSecClassGenericPassword`, SwiftPM + CocoaPods), optional iCloud Keychain sync |
+| Android | Yes | Native `AndroidKeyStore` AES-256-GCM + private `SharedPreferences` (API 24+, Capacitor 9 minSdk 26) |
+| Web | Yes | Prefix-scoped `localStorage` fallback for development (not hardware-encrypted) |
+
+## Key Features
+
+- **Hardware-backed encryption** on iOS Keychain and Android Keystore with zero third-party crypto pods or deprecated AndroidX libraries.
+- **Scoped namespaces** via `setKeyPrefix()`, `getKeyPrefix()`, or per-call `prefix` overrides (`kSecAttrService` on iOS).
+- **iOS Keychain accessibility controls** (`afterFirstUnlock`, `afterFirstUnlockThisDeviceOnly`, `whenUnlocked`, `whenUnlockedThisDeviceOnly`, `whenPasscodeSetThisDeviceOnly`) and iCloud Keychain `sync`.
+- **Predictable missing-key behavior**: `get()` returns `{ value: null }` when a key is absent, and `remove()` succeeds silently.
+
+## Public API
+
+| Method | Description |
+| --- | --- |
+| `set(options)` | Store a string value securely under `key` (supports optional `prefix`, iOS `sync`, and iOS `accessibility`). |
+| `get(options)` | Retrieve a stored string value for `key`; resolves to `{ value: null }` when the key does not exist. |
+| `remove(options)` | Remove a stored key under the active or specified `prefix` (succeeds silently if missing). |
+| `clear(options?)` | Remove all keys stored under the active or specified `prefix` / iOS Keychain service. |
+| `keys(options?)` | List all keys stored under the active or specified `prefix` / iOS Keychain service. |
+| `setKeyPrefix(options)` | Set the default key prefix (`kSecAttrService` on iOS); defaults to `'capgo_secure_storage_'`. |
+| `getKeyPrefix()` | Return the currently configured default key prefix. |
+| `getPluginVersion()` | Return the native or web plugin implementation version marker. |

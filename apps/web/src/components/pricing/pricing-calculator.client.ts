@@ -1,5 +1,5 @@
+import { deriveUsage, estimateCost, getPlanMonthlyPrice, recommendPlan, usageRowState, type CreditStep, type PricingPlan } from '@/lib/pricingCalculator'
 import { formatDisplay, onCurrencyChange, planAmount, usdToDisplay } from '@/scripts/currency'
-import { deriveUsage, estimateCost, getPlanMonthlyPrice, recommendOption, usageRowState, type CreditStep, type PricingPlan } from '@/lib/pricingCalculator'
 
 export type PricingCalculatorData = {
   plans: (PricingPlan & { stripeId?: string })[]
@@ -9,8 +9,8 @@ export type PricingCalculatorData = {
 const MAU_STOPS = [
   100, 500, 1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000,
 ]
-const UPDATE_STOPS = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20, 30, 45, 60]
-const SIZE_STOPS = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100]
+const APP_STOPS = [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50]
+const BUILD_STOPS = [0, 1, 2, 4, 6, 8, 10, 15, 20, 30, 50, 100]
 
 function formatCount(num: number) {
   if (num >= 1_000_000) return `${+(num / 1_000_000).toFixed(1)}M`
@@ -19,12 +19,11 @@ function formatCount(num: number) {
   return Math.round(num).toLocaleString('en-US')
 }
 
-function formatGiB(num: number) {
-  if (num >= 1024) return `${+(num / 1024).toFixed(1)} TiB`
-  if (num >= 10) return `${Math.round(num).toLocaleString('en-US')} GiB`
-  if (num >= 1) return `${num.toFixed(1)} GiB`
-  if (num * 1024 >= 1) return `${Math.round(num * 1024)} MiB`
-  return `${num.toFixed(2)} GiB`
+function formatBuildTime(seconds: number) {
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const hours = minutes / 60
+  return `${(+hours.toFixed(hours < 10 ? 1 : 0)).toLocaleString('en-US')} h`
 }
 
 // Amounts are in the display currency, see localized() below.
@@ -68,8 +67,8 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
   // Number field + slider pairs. The slider snaps to stops, the field accepts any value.
   const fields = [
     { input: one<HTMLInputElement>('[data-pricing-calculator-mau]'), range: one<HTMLInputElement>('[data-pricing-calculator-mau-range]'), stops: MAU_STOPS },
-    { input: one<HTMLInputElement>('[data-pricing-calculator-updates]'), range: one<HTMLInputElement>('[data-pricing-calculator-updates-range]'), stops: UPDATE_STOPS },
-    { input: one<HTMLInputElement>('[data-pricing-calculator-size]'), range: one<HTMLInputElement>('[data-pricing-calculator-size-range]'), stops: SIZE_STOPS },
+    { input: one<HTMLInputElement>('[data-pricing-calculator-apps]'), range: one<HTMLInputElement>('[data-pricing-calculator-apps-range]'), stops: APP_STOPS },
+    { input: one<HTMLInputElement>('[data-pricing-calculator-builds]'), range: one<HTMLInputElement>('[data-pricing-calculator-builds-range]'), stops: BUILD_STOPS },
   ]
 
   function paintRange(range: HTMLInputElement) {
@@ -110,10 +109,16 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
   }
 
   function update() {
-    const [mau, updates, size] = fields.map(({ input }) => Math.max(0, Number(input?.value) || 0))
-    const usage = deriveUsage(mau, updates, size)
+    const [mau, apps, buildsPerMonth] = fields.map(({ input }) => Math.max(0, Number(input?.value) || 0))
+    const checkedNumber = (selector: string) => Number(one<HTMLInputElement>(`${selector}:checked`)?.value) || 0
+    const usage = deriveUsage(mau, {
+      apps,
+      buildsPerMonth,
+      platforms: checkedNumber('[data-pricing-calculator-platforms]'),
+      minutesPerBuild: checkedNumber('[data-pricing-calculator-build-profile]'),
+    })
     const yearly = isYearly()
-    const recommended = recommendOption(plans, steps, usage, yearly)
+    const recommended = plans.length ? recommendPlan(plans, steps, usage, yearly) : null
 
     if (!userPickedPlan) checkPlan(recommended?.id ?? 'credits')
     const value = selectedPlanValue()
@@ -125,9 +130,12 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
       all<HTMLElement>(`[data-pricing-calculator-best-fit="${candidate.id}"]`).forEach((badge) => (badge.hidden = candidate.id !== recommended?.id))
     }
 
-    all<HTMLElement>('[data-pricing-calculator-best-fit="credits"]').forEach((badge) => (badge.hidden = !!recommended))
-    all<HTMLElement>('[data-pricing-calculator-payg-cheaper]').forEach((note) => (note.hidden = !!recommended || !!plan))
+    const signup = one<HTMLAnchorElement>('[data-pricing-calculator-signup]')
+    const isAdOffer = document.documentElement.dataset.offer === 'direct'
+    if (plan && isAdOffer) signup?.setAttribute('aria-describedby', 'calculator-trial-note')
+    else signup?.removeAttribute('aria-describedby')
     all<HTMLElement>('[data-pricing-calculator-cta-plan]').forEach((label) => (label.hidden = !plan))
+    all<HTMLElement>('[data-pricing-calculator-enterprise]').forEach((note) => (note.hidden = plan?.name !== 'Enterprise'))
     all<HTMLElement>('[data-pricing-calculator-cta-payg]').forEach((label) => (label.hidden = !!plan))
     setText('[data-pricing-calculator-total]', steps.length || !plan ? formatAmount(estimate.totalMonthly) : '—')
     const paygName = one<HTMLInputElement>('[data-pricing-calculator-plan][value="credits"]')?.dataset.planName ?? ''
@@ -140,8 +148,7 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
 
     const rows = [
       { key: 'mau', used: usage.mau, included: plan?.mau ?? 0, format: formatCount },
-      { key: 'bandwidth', used: usage.bandwidthGiB, included: plan?.bandwidth ?? 0, format: formatGiB },
-      { key: 'storage', used: usage.storageGiB, included: plan?.storage ?? 0, format: formatGiB },
+      { key: 'build', used: usage.buildSeconds, included: plan?.buildSeconds ?? 0, format: formatBuildTime },
     ]
     for (const row of rows) {
       const element = one<HTMLElement>(`[data-pricing-calculator-usage="${row.key}"]`)
@@ -168,7 +175,7 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
 
   function syncBillingFromPage() {
     const pageYearly = document.getElementById('yearly')
-    const yearly = pageYearly instanceof HTMLInputElement && pageYearly.checked
+    const yearly = pageYearly instanceof HTMLInputElement ? pageYearly.checked : true
     all<HTMLInputElement>('[data-pricing-calculator-billing]').forEach((input) => (input.checked = input.value === (yearly ? 'yearly' : 'monthly')))
   }
 
@@ -218,7 +225,9 @@ export function setupPricingCalculator(data: PricingCalculatorData) {
       update()
     }),
   )
-  all<HTMLInputElement>('[data-pricing-calculator-billing]').forEach((input) => input.addEventListener('change', update))
+  all<HTMLInputElement>('[data-pricing-calculator-billing], [data-pricing-calculator-platforms], [data-pricing-calculator-build-profile]').forEach((input) =>
+    input.addEventListener('change', update),
+  )
   onCurrencyChange(() => {
     ;({ plans, steps } = localized(data))
     update()

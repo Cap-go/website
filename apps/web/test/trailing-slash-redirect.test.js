@@ -12,6 +12,8 @@ test('permanentTrailingSlashLocation matches slash-only 307 redirects', () => {
   expect(target).toBe('/pricing/?utm=1')
   expect(permanentTrailingSlashLocation(requestUrl, response307('https://capgo.app/fr/pricing/'))).toBeNull()
   expect(permanentTrailingSlashLocation('https://capgo.app/fr/pricing', response307('/fr/pricing/'))).toBe('/fr/pricing/')
+  expect(permanentTrailingSlashLocation('https://capgo.app/index.html', response307('/'))).toBe('/')
+  expect(permanentTrailingSlashLocation('https://capgo.app/pricing/index.html?utm=1', response307('/pricing/?utm=1'))).toBe('/pricing/?utm=1')
 })
 
 test('permanentTrailingSlashLocation ignores non-trailing-slash 307 responses', () => {

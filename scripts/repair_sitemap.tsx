@@ -1,21 +1,18 @@
-import { XMLParser } from 'fast-xml-parser'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SitemapStream, streamToPromise } from 'sitemap'
 import { isGonePath } from '../apps/shared/gonePaths.ts'
+import { resolveLegacyPathRedirect } from '../apps/shared/legacyPathRedirects.ts'
+import { pluginMarketingRedirectsToDocs } from '../apps/shared/pluginMarketingRedirects.ts'
+import { expandEnglishSitemapUrls, parseSitemapUrlsetXml, renderSitemapUrlsetXml, type SitemapUrlMeta } from '../apps/shared/sitemapI18n.ts'
+import { createNodeTranslationStoreFromEnv } from './sitemapR2Store.ts'
 import { defaultLocale, locales } from '../apps/web/src/services/locale'
 
-interface SitemapUrl {
-  loc: string
-  lastmod?: string
-  changefreq?: string
-  priority?: number
-}
+type SitemapUrl = SitemapUrlMeta
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const HOSTNAME = 'https://capgo.app'
-const EXCLUDED_SITEMAP_PATHS = new Set(['/tools/ios-udid-finder/result/', '/featured/', '/410/'])
+const EXCLUDED_SITEMAP_PATHS = new Set(['/tools/ios-udid-finder/result/', '/featured/', '/404/', '/410/'])
 
 // Paths that public/_redirects sends elsewhere must not be listed: a sitemap should only contain final 200 URLs.
 function loadRedirectedPaths(): Set<string> {
@@ -32,8 +29,6 @@ function loadRedirectedPaths(): Set<string> {
 }
 
 const REDIRECTED_SITEMAP_PATHS = loadRedirectedPaths()
-
-const parser = new XMLParser()
 
 function stripLocalePath(pathname: string): string {
   for (const locale of locales) {
@@ -54,6 +49,10 @@ function isAllowedSitemapUrl(item: SitemapUrl): boolean {
   const url = new URL(item.loc)
   const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
   const basePath = stripLocalePath(pathname)
+  const pluginMatch = /^\/plugins\/([^/]+)\/$/.exec(basePath)
+  if (pluginMatch && pluginMarketingRedirectsToDocs(pluginMatch[1])) return false
+  if (basePath.startsWith('/why/') || basePath.includes('/plugins/tailwind-capacitor/demo/shell/')) return false
+  if (resolveLegacyPathRedirect(basePath)) return false
   return !EXCLUDED_SITEMAP_PATHS.has(basePath) && !REDIRECTED_SITEMAP_PATHS.has(basePath) && !isGonePath(pathname) && !isGonePath(basePath)
 }
 
@@ -93,42 +92,23 @@ function resolveDistDir(appName: 'web' | 'docs'): string {
 const WEB_DIST = resolveDistDir('web')
 const DOCS_DIST = resolveDistDir('docs')
 
-export async function normalizeSitemap(inputPath: string, outputPath = inputPath): Promise<boolean> {
+export async function normalizeSitemap(inputPath: string, outputPath = inputPath, options?: { expandLocales?: boolean }): Promise<boolean> {
   if (!existsSync(inputPath)) return false
 
   const xmlData = readFileSync(inputPath, 'utf-8')
-  const jsonObj = parser.parse(xmlData)
-  const rawUrls = jsonObj?.urlset?.url
-  let sitemapUrls: SitemapUrl[] = []
-  if (Array.isArray(rawUrls)) {
-    sitemapUrls = rawUrls
-  } else if (rawUrls) {
-    sitemapUrls = [rawUrls]
-  }
+  const sitemapUrls = parseSitemapUrlsetXml(xmlData)
 
-  const urls = sitemapUrls.filter(isAllowedSitemapUrl)
-  const smStream = new SitemapStream({ hostname: HOSTNAME })
-
-  canonicalEnglishUrls(urls).forEach((item) => {
-    smStream.write({
-      url: item.loc,
-      lastmod: item.lastmod,
-      changefreq: item.changefreq,
-      priority: item.priority,
-      // Runtime HTML advertises only translations confirmed present in R2.
-      // Do not multiply URLs here: build time cannot know translation readiness.
-    })
-  })
-
-  smStream.end()
-  const sitemap = await streamToPromise(smStream)
-  writeFileSync(outputPath, sitemap.toString(), 'utf-8')
+  const urls = canonicalEnglishUrls(sitemapUrls.filter(isAllowedSitemapUrl))
+  const expandLocales = options?.expandLocales ?? true
+  const store = expandLocales ? await createNodeTranslationStoreFromEnv() : undefined
+  const expanded = expandLocales ? await expandEnglishSitemapUrls(urls, store) : urls
+  writeFileSync(outputPath, await renderSitemapUrlsetXml(HOSTNAME, expanded), 'utf-8')
   return true
 }
 
 if (import.meta.main) {
   if (process.argv.includes('--docs')) {
-    if (!(await normalizeSitemap(join(DOCS_DIST, 'sitemap-docs-0.xml')))) throw new Error('Missing docs sitemap')
+    if (!(await normalizeSitemap(join(DOCS_DIST, 'sitemap-docs-0.xml'), undefined, { expandLocales: false }))) throw new Error('Missing docs sitemap')
   } else {
     const sitemapEntries: string[] = []
     if (await normalizeSitemap(join(WEB_DIST, 'sitemap-0.xml'))) sitemapEntries.push(`${HOSTNAME}/sitemap-0.xml`)

@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://github.com/riderx'
 created_at: 2026-09-18T23:11:48.000Z
-updated_at: 2026-10-10T21:48:18.000Z
+updated_at: 2026-12-03T12:43:54.000Z
 head_image: /capgo_banner.png
 head_image_alt: 'Ionic app release channels mapped for development, QA, beta, and production.'
 keywords: ''
@@ -18,6 +18,8 @@ next_blog: ''
 Shipping an Ionic update to everyone at once can turn a small bug into a busy release day. A channel-based app rollout tool lets you test a bundle with a smaller group, watch its health, then widen access with more control.
 
 Here’s how to choose and set up a tool for Ionic and Capacitor apps. We’ll focus on the parts that change the day-to-day work: channel design, CI/CD, release signals, and recovery.
+
+For the rollout commands themselves, and how they pair with App Store phased release and Google Play staged rollouts, see [Staged Rollouts for Capacitor Apps](/blog/capacitor-staged-rollouts/).
 
 We analyzed 4 public documentation pages on Capacitor and Ionic update tools against 6 release-safety practices and found only 1 of the 4 described a beta-cohort testing step. Auto-pause thresholds appeared on just 1 of the 4 as well.
 

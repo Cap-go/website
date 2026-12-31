@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-03-17T03:46:56.267Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/capacitor-ota-updates-cloud-hosting-options-compared.webp
 head_image_alt: "\"Capacitor OTA Updates: Cloud Hosting Options Compared\" Capgo blog illustration"
 keywords: Capacitor, OTA updates, cloud hosting, AWS, Google Cloud, Azure, Capgo, mobile app updates, deployment
@@ -208,7 +208,7 @@ Here’s a quick guide to help you match your needs with the right platform:
 
 ### **Cost Considerations**
 
-Costs can vary widely depending on your needs. For example, Capgo plans start at $12 per month, while platforms like **AppFlow** can reach up to $6,000 annually [\[1\]](https://capgo.app/).
+Costs can vary widely depending on your needs. For example, Capgo plans start at $12 per month, while platforms like **[AppFlow](/migrate/from-appflow/)** rely on paid annual contracts [\[1\]](https://capgo.app/).
 Balancing costs with performance is key, and platforms like Capgo offer competitive pricing alongside strong performance metrics.
 
 ### **Technical Requirements**

@@ -24,10 +24,14 @@ extend-exclude = [
     "public/",
     "apps/web/public/",
     "apps/docs/public/",
+    # Pinned upstream registry mirror; typos are upstream content, not ours
+    "apps/web/vendor/tailwind-capacitor-registry-snapshot/**",
 ]
 
 [default]
 extend-ignore-re = [
+    # Official Swedish app titles
+    "(?:Scania|Volvo Cars) Meny",
     # Ignore URLs
     "https?://\\S+",
     # Cloudflare data center (IATA airport) codes in the hero world map config
@@ -37,6 +41,8 @@ extend-ignore-re = [
 ]
 
 [default.extend-words]
+# PBR material property, and the Native 3D attribute name
+metalness = "metalness"
 # Electronic health record acronym
 EHR = "EHR"
 EHRs = "EHRs"

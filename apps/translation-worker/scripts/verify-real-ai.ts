@@ -26,14 +26,27 @@ type ProbePayload = {
 }
 
 const WORKER_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const MODEL = process.env.TRANSLATION_REAL_TEST_MODEL || '@cf/qwen/qwen3.8-27b'
-const TIMEOUT_MS = Number.parseInt(process.env.TRANSLATION_REAL_TEST_TIMEOUT_MS || '240000', 10)
+const MODEL = process.env.TRANSLATION_REAL_TEST_MODEL || '@cf/deepseek-ai/deepseek-v4.1-flash-1017'
+const TIMEOUT_MS = Number.parseInt(process.env.TRANSLATION_REAL_TEST_TIMEOUT_MS || '600000', 10)
 const REQUEST_TIMEOUT_MS = Math.min(60_000, TIMEOUT_MS)
+// A page probe translates whole AI batches (up to 40 strings each) plus per-string retries
+// in one request, which routinely takes longer than a minute.
+const PAGE_REQUEST_TIMEOUT_MS = Math.min(240_000, TIMEOUT_MS)
 const LOG_LIMIT = 16_000
 const WRANGLER_CONFIG = 'wrangler.real-test.jsonc'
 const DEVELOPMENT_R2_BUCKET = 'capgo-translation-cache-development'
 const SOURCE_TEXTS = ['Ship updates instantly', 'Pricing', 'Keep Capgo, Capacitor, code, API, SDK, CLI, npm, bun, GitHub, and Cloudflare unchanged.']
 const REAL_PAGE_PROBES = ['/', '/docs/'] as const
+const RETRY_DELAY_MS = 3000
+// Workers AI rate limits are per account and per minute, shared with production traffic.
+// Retrying every few seconds keeps the window saturated, so back off for a full window.
+const RATE_LIMIT_DELAY_MS = 30_000
+const RATE_LIMIT_MAX_DELAY_MS = 120_000
+
+function isRateLimitError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /\b3021\b|\b429\b|rate.?limit|too many requests/i.test(message)
+}
 
 let wranglerLog = ''
 
@@ -140,9 +153,9 @@ function assertProbePayload(payload: ProbePayload): void {
   }
 }
 
-async function fetchJsonProbe(url: string): Promise<ProbePayload> {
+async function fetchJsonProbe(url: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<ProbePayload> {
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  const timeout = setTimeout(() => controller.abort(), timeoutMs)
   let response: Response
   try {
     response = await fetch(url, {
@@ -163,7 +176,7 @@ async function fetchJsonProbe(url: string): Promise<ProbePayload> {
     throw new Error(`Probe returned non-JSON response ${response.status}: ${text.slice(0, 500)}`)
   }
 
-  if (!response.ok) throw new Error(payload.error || `Probe returned HTTP ${response.status}`)
+  if (!response.ok) throw new Error(`${payload.error || 'Probe failed'} (HTTP ${response.status})`)
   return payload
 }
 
@@ -173,8 +186,8 @@ async function fetchRuntimeProbe(url: string): Promise<ProbePayload> {
   return payload
 }
 
-async function fetchRealPageProbe(url: string, path: string): Promise<ProbePayload> {
-  const payload = await fetchJsonProbe(url)
+async function fetchRealPageProbe(url: string, path: string, timeoutMs: number): Promise<ProbePayload> {
+  const payload = await fetchJsonProbe(url, timeoutMs)
   if (!payload.ok) throw new Error(payload.error || `Real page probe failed for ${path}`)
   if (payload.model !== MODEL) throw new Error(`Real page probe used ${payload.model || 'unknown model'} instead of ${MODEL}`)
 
@@ -245,6 +258,9 @@ void drainStream(wrangler.stderr)
 
 let lastError: unknown = null
 let passed = false
+let runtimeModel: string | undefined
+const passedPages = new Set<string>()
+let rateLimitDelay = RATE_LIMIT_DELAY_MS
 const deadline = Date.now() + TIMEOUT_MS
 
 try {
@@ -253,16 +269,29 @@ try {
     if (code !== null) throw new Error(`wrangler dev exited early with code ${code}`)
 
     try {
-      const payload = await fetchRuntimeProbe(runtimeProbeUrl)
+      // Keep probes that already passed so a retry only repeats what still failed.
+      if (!runtimeModel) runtimeModel = (await fetchRuntimeProbe(runtimeProbeUrl)).model
       for (const probe of realPageProbeUrls) {
-        await fetchRealPageProbe(probe.url, probe.path)
+        if (passedPages.has(probe.path)) continue
+        // Never let one probe run past the overall deadline.
+        const remainingMs = deadline - Date.now()
+        if (remainingMs <= 0) throw new Error(`No time left to probe ${probe.path}`)
+        await fetchRealPageProbe(probe.url, probe.path, Math.min(PAGE_REQUEST_TIMEOUT_MS, remainingMs))
+        passedPages.add(probe.path)
       }
-      console.log(`Real translation worker probe passed with ${payload.model} on ${REAL_PAGE_PROBES.join(', ')}`)
+      console.log(`Real translation worker probe passed with ${runtimeModel} on ${REAL_PAGE_PROBES.join(', ')}`)
       passed = true
       break
     } catch (error) {
       lastError = error
-      await sleep(3000)
+      if (isRateLimitError(error)) {
+        const delay = Math.min(rateLimitDelay, Math.max(0, deadline - Date.now()))
+        console.warn(`Workers AI rate limited the probe; retrying in ${Math.round(delay / 1000)}s`)
+        await sleep(delay)
+        rateLimitDelay = Math.min(rateLimitDelay * 2, RATE_LIMIT_MAX_DELAY_MS)
+      } else {
+        await sleep(RETRY_DELAY_MS)
+      }
     }
   }
 

@@ -2,20 +2,26 @@
 import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
+import OfferText from '@/components/OfferText.astro'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import Layout from '@/layouts/Layout.astro'
 import { productTestimonials } from '@/config/productTestimonials'
 import m from '@/copy/messages'
 import { alternativeCompetitors } from '@/data/alternatives'
 import type { AlternativeCategory } from '@/data/alternatives/types'
+import { breadcrumbGraphOptions, buildSectionHubBreadcrumbs } from '@/lib/pageBreadcrumbs'
 import { createItemListLdJson, createLdJsonGraph, createServiceLdJson } from '@/lib/ldJson'
-import { getRelativeLocaleUrl } from '@/services/links'
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
 
 const locale = Astro.locals.locale
 const config = Astro.locals.runtimeConfig.public
 const title = m.alternatives_title({}, { locale })
 const description = m.alternatives_meta_description({}, { locale })
+const pageUrl = getAbsoluteLocaleUrl(config.baseUrl, locale, 'alternatives/')
+const hubBreadcrumbs = buildSectionHubBreadcrumbs(locale, config.baseUrl, 'alternatives/', m.alternatives({}, { locale }))
 
 const comparisons = [
   {
@@ -31,6 +37,20 @@ const comparisons = [
     status: m.alternatives_sum_capawesome_status({}, { locale }),
     text: m.compare_capawesome_verdict({}, { locale }),
     href: getRelativeLocaleUrl(locale, 'alternatives/capawesome'),
+  },
+  {
+    name: 'HotCodePush',
+    title: m.alternatives_index_card_title({ competitor: 'HotCodePush' }, { locale }),
+    status: m.alternatives_sum_hotcodepush_status({}, { locale }),
+    text: 'Free up to 1,000 monthly active devices. Paid usage has a $5/month minimum invoice and charges $1 per 1,000 devices (every device counts). Same company as Capawesome. Updates only.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/hotcodepush'),
+  },
+  {
+    name: 'OtaKit',
+    title: m.alternatives_index_card_title({ competitor: 'OtaKit' }, { locale }),
+    status: m.alternatives_sum_otakit_status({}, { locale }),
+    text: 'MIT-licensed Capacitor OTA with a free tier billed by updates delivered, not MAU.',
+    href: getRelativeLocaleUrl(locale, 'alternatives/otakit'),
   },
   {
     name: 'Microsoft CodePush',
@@ -128,6 +148,20 @@ const summary: Array<{ name: string; us?: boolean; live: Cell; builds: Cell; pri
     status: cell(m.alternatives_sum_capawesome_status({}, { locale }), 4),
   },
   {
+    name: 'HotCodePush',
+    live: cell(m.alternatives_sum_hotcodepush_live({}, { locale })),
+    builds: cell(m.alternatives_sum_hotcodepush_builds({}, { locale })),
+    price: cell(m.alternatives_sum_hotcodepush_price({}, { locale })),
+    status: cell(m.alternatives_sum_hotcodepush_status({}, { locale })),
+  },
+  {
+    name: 'OtaKit',
+    live: cell(m.alternatives_sum_otakit_live({}, { locale })),
+    builds: cell(m.alternatives_sum_otakit_builds({}, { locale })),
+    price: cell(m.alternatives_sum_otakit_price({}, { locale })),
+    status: cell(m.alternatives_sum_otakit_status({}, { locale })),
+  },
+  {
     name: 'Microsoft CodePush',
     live: cell(m.alternatives_sum_codepush_live({}, { locale }), 6),
     builds: cell(m.alternatives_sum_codepush_builds({}, { locale }), 5),
@@ -187,6 +221,7 @@ const guides = [
     title: m.alternatives_hub_best_title({}, { locale }),
     links: [
       { label: m.best_capacitor_live_updates_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/capacitor-live-updates') },
+      { label: m.best_capacitor_cloud_build_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/capacitor-cloud-build') },
       { label: m.best_appflow_alternative_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/appflow-alternative') },
       { label: m.best_codepush_alternative_title({}, { locale }), href: getRelativeLocaleUrl(locale, 'best/codepush-alternative') },
     ],
@@ -208,9 +243,10 @@ const ldJSON = createLdJsonGraph(
   }),
   {
     includeOrganization: true,
+    ...breadcrumbGraphOptions(hubBreadcrumbs),
     additionalEntities: [
       createItemListLdJson(config, {
-        url: Astro.url.href,
+        url: pageUrl,
         name: m.alternatives_index_title({}, { locale }),
         description,
         items: [...comparisons, ...categoryGroups.flatMap((group) => group.items)].map((item) => ({
@@ -236,6 +272,7 @@ const content = {
   <div class="lu bg-ad cmp">
     <section class="section cmp-hero bg-grid grain" id="top">
       <div class="shell">
+        <PageBreadcrumbs items={hubBreadcrumbs} class="mb-6" />
         <div class="beta-badge">
           <span class="dot" aria-hidden="true"></span>
           {m.alternatives_hero_eyebrow({}, { locale })}
@@ -244,6 +281,7 @@ const content = {
         <p class="lead">{m.alternatives_hero_subtitle({}, { locale })}</p>
         <div class="hero-ctas">
           <SignupCta id="alternatives-hero-signup-cta" />
+          <HeroProof logos={false} class="mt-6" />
         </div>
         <ul class="cmp-meta">
           <li>{m.compare_meta_updates({}, { locale })}</li>
@@ -253,6 +291,16 @@ const content = {
       </div>
       <AppLogoStrip />
     </section>
+
+    <ProductTestimonials
+      variant="builder"
+      accent="blue"
+      eyebrow={m.compare_proof_eyebrow({}, { locale })}
+      title={m.compare_proof_title({}, { locale })}
+      description={m.compare_proof_lead({}, { locale })}
+      testimonials={productTestimonials.liveUpdate}
+      maxItems={3}
+    />
 
     <section class="section" id="comparisons">
       <div class="shell">
@@ -268,7 +316,7 @@ const content = {
               <h3>{item.title}</h3>
               <p>{item.text}</p>
               <a class="cmp-card-link" href={item.href} aria-label={m.alternatives_index_link_aria({ competitor: item.name }, { locale })}>
-                {m.alternatives_index_link({}, { locale })} →
+                {m.alternatives_index_link({ competitor: item.name }, { locale })} →
               </a>
             </article>
           ))}
@@ -290,7 +338,7 @@ const content = {
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
                 <a class="cmp-card-link" href={item.href} aria-label={m.alternatives_index_link_aria({ competitor: item.name }, { locale })}>
-                  {m.alternatives_index_link({}, { locale })} →
+                  {m.alternatives_index_link({ competitor: item.name }, { locale })} →
                 </a>
               </article>
             ))}
@@ -305,6 +353,12 @@ const content = {
           <div class="eyebrow eyebrow--blue">{m.compare_table_eyebrow({}, { locale })}</div>
           <h2 class="h2-section">{m.alternatives_summary_title({}, { locale })}</h2>
           <p class="lead">{m.alternatives_summary_lead({}, { locale })}</p>
+          <p class="cmp-note">
+            Capgo is not always the lowest list price. Paid Capgo plans include native builds, store publishing, Capgo Observe, and notifications per{' '}
+            <a href="https://capgo.app/pricing/">capgo.app/pricing</a>. Compare included-in-the-price tables on{' '}
+            <a href={getRelativeLocaleUrl(locale, 'best/cheapest-capacitor-live-updates/')}>live update pricing</a>,{' '}
+            <a href={getRelativeLocaleUrl(locale, 'alternatives/hotcodepush/')}>HotCodePush</a>, and <a href={getRelativeLocaleUrl(locale, 'alternatives/otakit/')}>OtaKit</a>.
+          </p>
         </div>
         <div class="comp-wrap cmp-wrap-scroll">
           <table class="cmp-simple cmp-summary">
@@ -374,16 +428,6 @@ const content = {
       </div>
     </section>
 
-    <ProductTestimonials
-      variant="builder"
-      accent="blue"
-      eyebrow={m.compare_proof_eyebrow({}, { locale })}
-      title={m.compare_proof_title({}, { locale })}
-      description={m.compare_proof_lead({}, { locale })}
-      testimonials={productTestimonials.liveUpdate}
-      maxItems={3}
-    />
-
     <section class="section" id="guides">
       <div class="shell">
         <div class="section-head">
@@ -410,7 +454,9 @@ const content = {
     <section class="section final bg-grid grain" id="cta">
       <div class="shell">
         <h2>{m.compare_cta_title({}, { locale })}</h2>
-        <p class="tagline">{m.compare_cta_subtitle({}, { locale })}</p>
+        <p class="tagline">
+          <OfferText direct={m.compare_cta_subtitle_direct({}, { locale })}>{m.compare_cta_subtitle({}, { locale })}</OfferText>
+        </p>
         <SignupCta id="alternatives-final-signup-cta" humanSupport />
         <ul class="cmp-meta">
           <li>{m.compare_meta_teams({}, { locale })}</li>

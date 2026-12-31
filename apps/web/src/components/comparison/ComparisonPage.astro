@@ -3,12 +3,18 @@ import '@/styles/lu-product.css'
 import '@/styles/compare-page.css'
 import AppLogoStrip from '@/components/AppLogoStrip.astro'
 import SignupCta from '@/components/SignupCta.astro'
+import OfferText from '@/components/OfferText.astro'
+import HeroProof from '@/components/HeroProof.astro'
 import ProductTestimonials from '@/components/ProductTestimonials.astro'
 import ProductVideoSection from '@/components/ProductVideoSection.astro'
 import SenjaResize from '@/components/SenjaResize.astro'
 import type { ProductTestimonial } from '@/config/productTestimonials'
+import PageBreadcrumbs from '@/components/PageBreadcrumbs.astro'
 import m from '@/copy/messages'
 import { formatPageDate } from '@/data/pageDates'
+import { buildAlternativesPageBreadcrumbs } from '@/lib/pageBreadcrumbs'
+import IncludedInPriceSection from '@/components/comparison/IncludedInPriceSection.astro'
+import type { IncludedInPriceBlock } from '@/data/comparison/includedInPriceTypes'
 
 export type ComparisonRowId = 'pricing' | 'ota' | 'native_builds' | 'frameworks' | 'open_source' | 'rollback' | 'support' | 'company'
 
@@ -40,7 +46,7 @@ interface Props {
     steps: Array<{ title: string; html: string }>
     links: ComparisonLink[]
   }
-  faq?: Array<{ question: string; answer: string }>
+  faq?: Array<{ question: string; answer: string; answerDirect?: string }>
   /** Last content update, YYYY-MM-DD. Shown under the hero so readers and AI search can judge freshness. */
   updatedAt?: string
   testimonials: ProductTestimonial[]
@@ -52,10 +58,13 @@ interface Props {
   capgoRows?: Partial<Record<ComparisonRowId, string>>
   /** Ranked list of alternatives shown after the hero. Capgo is always listed first. */
   ranking?: Array<{ name: string; text: string; href: string; external?: boolean }>
+  /** One plain sentence about Capgo, shown directly above the hero register CTA on selected pages. */
+  capgoIntro?: string
   /** Honest ICP: when Capgo is not the right pick (shown under competitor "better" cards). */
   notFor?: string[]
   /** Repo path for corrections link, e.g. apps/web/src/data/alternatives/shorebird.ts */
   sourceFile?: string
+  includedInPrice?: IncludedInPriceBlock
 }
 
 const {
@@ -74,19 +83,30 @@ const {
   video,
   reviewWall = false,
   related = [],
+  secondaryCta,
   capgoRows = {},
   ranking = [],
   notFor = [],
   sourceFile,
+  capgoIntro,
+  includedInPrice,
 } = Astro.props
 
 const websiteRepoUrl = 'https://github.com/Cap-go/website'
 const sourceFileUrl = sourceFile ? `${websiteRepoUrl}/blob/main/${sourceFile}` : undefined
 
 const locale = Astro.locals.locale
+const baseUrl = Astro.locals.runtimeConfig.public.baseUrl
+const pathname = Astro.url.pathname
+const breadcrumbs = buildAlternativesPageBreadcrumbs(locale, baseUrl, competitor, pathname.replace(/^\//, ''))
 
-const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
-  { id: 'pricing', label: m.compare_row_pricing({}, { locale }), capgo: m.compare_capgo_pricing({}, { locale }) },
+const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string; capgoDirect?: string }> = [
+  {
+    id: 'pricing',
+    label: m.compare_row_pricing({}, { locale }),
+    capgo: m.compare_capgo_pricing({}, { locale }),
+    capgoDirect: m.compare_capgo_pricing_direct({}, { locale }),
+  },
   { id: 'ota', label: m.compare_row_ota({}, { locale }), capgo: m.compare_capgo_ota({}, { locale }) },
   { id: 'native_builds', label: m.compare_row_native_builds({}, { locale }), capgo: m.compare_capgo_native_builds({}, { locale }) },
   { id: 'frameworks', label: m.compare_row_frameworks({}, { locale }), capgo: m.compare_capgo_frameworks({}, { locale }) },
@@ -98,11 +118,14 @@ const rowOrder: Array<{ id: ComparisonRowId; label: string; capgo: string }> = [
 
 const heroMeta = [m.compare_meta_updates({}, { locale }), m.compare_meta_apps({}, { locale }), m.compare_meta_founded({}, { locale })]
 const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[n - 1]?.label ?? '' }, { locale })
+const trialNote = `${m.days_free_trial({}, { locale })}. ${m.no_credit_card_required({}, { locale })}`
+const directNote = `${m.days_free_trial({}, { locale })}. ${m.credit_card_required({}, { locale })}`
 ---
 
 <div class="lu bg-ad cmp">
   <section class="section hero cmp-hero bg-grid grain" id="top">
     <div class="shell">
+      <PageBreadcrumbs items={breadcrumbs} class="mb-6" />
       <div class="beta-badge">
         <span class="dot" aria-hidden="true"></span>
         {eyebrow}
@@ -115,8 +138,31 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
           {verdict}
         </p>
       </div>
+      {capgoIntro && <p class="cmp-capgo-intro">{capgoIntro}</p>}
       <div class="hero-ctas">
-        <SignupCta id="compare-hero-signup-cta" />
+        {secondaryCta ? (
+          <>
+            <div class="hero-cta-buttons">
+              <SignupCta id="compare-hero-signup-cta" hideNote externalNoteId="compare-hero-trial-note" />
+              <a
+                id="compare-hero-secondary-cta"
+                href={secondaryCta.href}
+                class="btn btn-ghost px-7 py-4 text-lg leading-7"
+                {...(secondaryCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {secondaryCta.label}
+              </a>
+            </div>
+            <p id="compare-hero-trial-note" class="hero-cta-note">
+              <OfferText direct={directNote}>
+                <span data-cta-exp-slot="signup-note">{trialNote}</span>
+              </OfferText>
+            </p>
+          </>
+        ) : (
+          <SignupCta id="compare-hero-signup-cta" />
+        )}
+        <HeroProof logos={false} class="mt-6" />
       </div>
       <ul class="cmp-meta">
         {heroMeta.map((item) => (
@@ -131,6 +177,18 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
     </div>
     <AppLogoStrip />
   </section>
+
+  {includedInPrice && <IncludedInPriceSection block={includedInPrice} />}
+
+  <ProductTestimonials
+    variant="builder"
+    accent="blue"
+    eyebrow={m.compare_proof_eyebrow({}, { locale })}
+    title={m.compare_proof_title({}, { locale })}
+    description={m.compare_proof_lead({}, { locale })}
+    testimonials={testimonials}
+    maxItems={3}
+  />
 
   {ranking.length > 0 && (
     <section class="section" id="ranking">
@@ -161,10 +219,10 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
               <a
                 class="cmp-card-link"
                 href={item.href}
-                aria-label={m.compare_rank_link_aria({ name: item.name }, { locale })}
+                aria-label={item.external ? item.name : m.compare_rank_link_aria({ name: item.name }, { locale })}
                 {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
-                {m.compare_rank_link({}, { locale })} →
+                {item.external ? item.name : m.compare_rank_link({ name: item.name }, { locale })} →
               </a>
             </li>
           ))}
@@ -202,15 +260,20 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
               <tr>
                 <th scope="row">{row.label}</th>
                 <td class="us">
-                  <span class="cmp-cell-label" aria-hidden="true">
-                    Capgo
-                  </span>
-                  {capgoRows[row.id] ?? row.capgo}
+                  <span class="cmp-cell-label">Capgo</span>
+                  {(() => {
+                    const override = capgoRows[row.id]
+                    const capgoText = override ?? row.capgo
+                    const capgoDirect = override
+                      ? row.id === 'pricing'
+                        ? override.replace(/(?:,\s*|\s+and\s+)no credit card\b/i, ' (credit card required)')
+                        : undefined
+                      : row.capgoDirect
+                    return capgoDirect && capgoDirect !== capgoText ? <OfferText direct={capgoDirect}>{capgoText}</OfferText> : capgoText
+                  })()}
                 </td>
                 <td class="them">
-                  <span class="cmp-cell-label" aria-hidden="true">
-                    {competitor}
-                  </span>
+                  <span class="cmp-cell-label">{competitor}</span>
                   {rows[row.id].text}
                   {rows[row.id].sources.map((n) => (
                     <a class="cmp-ref" href={`#cmp-src-${n}`} aria-label={refLabel(n)}>
@@ -237,8 +300,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
           ))}
         </ol>
         <p class="cmp-corrections">
-          {m.compare_corrections_prefix({ competitor }, { locale })}{' '}
-          <a href="mailto:support@capgo.app">{m.compare_corrections_email({}, { locale })}</a>
+          {m.compare_corrections_prefix({ competitor }, { locale })} <a href="mailto:support@capgo.app">{m.compare_corrections_email({}, { locale })}</a>
           {m.compare_corrections_or({}, { locale })}{' '}
           <a href={websiteRepoUrl} target="_blank" rel="noopener noreferrer">
             {m.compare_corrections_repo({}, { locale })}
@@ -321,16 +383,6 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
 
   {video && <ProductVideoSection variant="builder" accent="blue" youtubeId={video.youtubeId} title={video.title} description={video.description} />}
 
-  <ProductTestimonials
-    variant="builder"
-    accent="blue"
-    eyebrow={m.compare_proof_eyebrow({}, { locale })}
-    title={m.compare_proof_title({}, { locale })}
-    description={m.compare_proof_lead({}, { locale })}
-    testimonials={testimonials}
-    maxItems={3}
-  />
-
   {reviewWall && (
     <section class="section" id="reviews">
       <div class="shell">
@@ -364,7 +416,7 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
           {faq.map((item) => (
             <div>
               <dt>{item.question}</dt>
-              <dd>{item.answer}</dd>
+              <dd>{item.answerDirect ? <OfferText direct={item.answerDirect}>{item.answer}</OfferText> : item.answer}</dd>
             </div>
           ))}
         </dl>
@@ -375,8 +427,17 @@ const refLabel = (n: number) => m.compare_source_ref_label({ n, source: sources[
   <section class="section final bg-grid grain" id="cta">
     <div class="shell">
       <h2>{m.compare_cta_title({}, { locale })}</h2>
-      <p class="tagline">{m.compare_cta_subtitle({}, { locale })}</p>
+      <p class="tagline">
+        <OfferText direct={m.compare_cta_subtitle_direct({}, { locale })}>{m.compare_cta_subtitle({}, { locale })}</OfferText>
+      </p>
       <SignupCta id="compare-final-signup-cta" humanSupport />
+      {secondaryCta && (
+        <div class="mt-4 flex justify-center">
+          <a href={secondaryCta.href} class="btn btn-md btn-ghost" {...(secondaryCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            {secondaryCta.label}
+          </a>
+        </div>
+      )}
       <ul class="cmp-meta">
         <li>{m.compare_meta_teams({}, { locale })}</li>
         <li>{m.compare_meta_devices({}, { locale })}</li>

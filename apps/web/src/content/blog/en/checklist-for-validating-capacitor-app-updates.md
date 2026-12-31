@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-04-20T01:48:44.409Z
-updated_at: 2026-08-25T01:16:42.000Z
+updated_at: 2026-12-18T15:43:56.000Z
 head_image: /blog-images/checklist-for-validating-capacitor-app-updates.webp
 head_image_alt: "Checklist for Validating Capacitor App Updates Capgo blog illustration"
 keywords: Capacitor, app updates, OTA updates, testing checklist, mobile development
@@ -30,12 +30,12 @@ next_blog: ''
 
 | Feature | Capgo | [Appflow](https://ionic.io/appflow/) |
 | --- | --- | --- | --- |
-| **Launch Year** | 2022 | 2024 | Shutting down 2026 |
+| **Launch Year** | 2022 | 2024 | Access ends Dec 31, 2027 |
 | **End-to-End Encryption** | Yes | No  | No  |
 | **Update Success Rate** | 82% | Not published | Not published |
 | **Distribution Speed** | 95% within 24h | Varies | Varies |
 | **[Self-Hosted Option](https://capgo.app/blog/self-hosted-capgo/)** | Yes | No  | No  |
-| **Pricing** | $300/month | Matches Capgo | $6,000/year |
+| **Pricing** | $300/month | Matches Capgo | Not public (closed to new customers) |
 
 Follow this checklist and choose the right tools to ensure every update is fast, secure, and reliable.
 
@@ -155,7 +155,7 @@ The table below provides a quick overview to help you identify the best platform
 
 | Feature | Capgo | Appflow |
 | --- | --- | --- | --- |
-| **Launch Year** | 2022 | 2024 | Shutting down 2026 |
+| **Launch Year** | 2022 | 2024 | Access ends Dec 31, 2027 |
 | **End-to-End Encryption** | Yes[\[1\]](https://capgo.app/) | No  | No  |
 | **Update Success Rate** | 82%[\[1\]](https://capgo.app/) | Not published | Not published |
 | **Distribution Speed** | 95% within 24 h[\[1\]](https://capgo.app/) | Varies by provider | Varies by provider |
@@ -167,7 +167,7 @@ The table below provides a quick overview to help you identify the best platform
 ### Pricing
 
 -   **Capgo**: $300/month
--   **Appflow**: $6,000/year
+-   **[Appflow](/migrate/from-appflow/)**: paid annual contracts; closed to new customers
 
 ### Integration and Features
 
