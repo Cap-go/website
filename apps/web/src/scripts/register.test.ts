@@ -11,6 +11,7 @@ import {
   resolveModularLocaleSwitchTargetPath,
   toModularSelectionEventProps,
 } from '../lib/modularPricing'
+import { getPasswordRequirementErrors, getPasswordRuleStatus, isValidEmail } from '../services/registration'
 
 const modularPricingGlobals = {
   buildConsoleRedirectTarget,
@@ -25,6 +26,7 @@ const modularPricingGlobals = {
 
 const baseRegisterGlobals = {
   ...modularPricingGlobals,
+  isValidEmail,
   RegisterApiError: Error,
   getPasswordRequirementErrors: () => [],
   getPasswordRuleStatus: () => ({}),
@@ -62,6 +64,7 @@ test('a slow CAPTCHA cannot send an unverified registration request', async () =
         throw new Error('Stop the test before any auth IO')
       },
       RegisterApiError: Error,
+      isValidEmail,
       getPasswordRequirementErrors: () => [],
       getPasswordRuleStatus: () => ({}),
       formatPasswordRequirementErrors: () => '',
@@ -110,6 +113,7 @@ test('a submit before the invisible CAPTCHA finishes waits for its token instead
       throw new Error('Stop the test before any auth IO')
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -176,6 +180,7 @@ test('registration without profile names preserves referral attribution and the 
       return { user: { id: 'fake-user-id' }, session: { access_token: 'fake-access', refresh_token: 'fake-refresh' } }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -249,6 +254,7 @@ test('a failed API request restores signup for retry without reporting success',
       throw new TypeError('Network unavailable')
     },
     RegisterApiError: class extends Error {},
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -299,6 +305,7 @@ function runRegisterWithApiError(error: unknown) {
       throw typeof error === 'function' ? error(RegisterApiError) : error
     },
     RegisterApiError,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -333,15 +340,19 @@ test('an API password rejection shows the server reason', async () => {
   expect(run.toasts).toEqual(['This password appeared in a data breach. Choose a different one.'])
 })
 
-test('the password rules stay hidden until the password is wrong', async () => {
+test('registration shows only the remaining rules, including after clearing or editing a valid password', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
+  let invalid = true
   const password = {
     value: '',
     addEventListener: (name: string, callback: () => void) => (listeners[name] = callback),
     setAttribute() {},
-    removeAttribute() {},
+    hasAttribute: (name: string) => name === 'aria-invalid' && invalid,
+    removeAttribute(name: string) {
+      if (name === 'aria-invalid') invalid = false
+    },
     focus() {},
   }
   const values: Record<string, unknown> = {
@@ -350,17 +361,14 @@ test('the password rules stay hidden until the password is wrong', async () => {
     password,
     'password-requirements': list,
   }
-  const rules = (value: string) => ({
-    length: value.length >= 6,
-    uppercase: /[A-Z]/.test(value),
-    number: /\d/.test(value),
-    special: /[!@#]/.test(value),
-  })
+  const items = Object.keys(getPasswordRuleStatus('')).map(passwordRule => ({ dataset: { passwordRule }, hidden: false, classList: { toggle() {} } }))
+  const visible = () => items.filter(item => !item.hidden).map(item => item.dataset.passwordRule)
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
     ...modularPricingGlobals,
-    document: { getElementById: (id: string) => values[id], querySelectorAll: () => [], querySelector: () => null },
-    getPasswordRuleStatus: rules,
-    getPasswordRequirementErrors: () => [],
+    document: { getElementById: (id: string) => values[id], querySelectorAll: () => items, querySelector: () => null },
+    getPasswordRuleStatus,
+    isValidEmail,
+    getPasswordRequirementErrors,
     formatPasswordRequirementErrors: () => '',
     window: { location: { search: '' } },
     navigator: {},
@@ -370,21 +378,34 @@ test('the password rules stay hidden until the password is wrong', async () => {
     password.value = value
     listeners.input()
   }
-  listeners.focus?.()
-  expect(list.hidden).toBe(true)
-  type('abc')
-  expect(list.hidden).toBe(true)
-  listeners.blur()
+  listeners.focus()
   expect(list.hidden).toBe(false)
-  type('Abcdef1!')
+  expect(visible()).toHaveLength(5)
+  type('abc')
+  expect(invalid).toBe(true)
+  expect(visible()).toEqual(['length', 'uppercase', 'number', 'special'])
+  type('Abcdef1')
+  expect(visible()).toEqual(['special'])
+  expect(invalid).toBe(true)
+  // The checklist can be complete while the UTF-8 byte limit still fails.
+  type('Abcdef1!' + 'é'.repeat(33))
   expect(list.hidden).toBe(true)
+  expect(invalid).toBe(true)
+  type('Abcdef1!' + 'é'.repeat(32))
+  expect(invalid).toBe(false)
+  expect(list.hidden).toBe(true)
+  type('Abcdef!')
+  expect(list.hidden).toBe(false)
+  expect(visible()).toEqual(['number'])
+  type('')
+  expect(visible()).toHaveLength(5)
 })
 
 test('a full-length password that misses a rule shows the rules while typing', async () => {
   const source = readFileSync(new URL('./register.ts', import.meta.url), 'utf8').replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
   const listeners: Record<string, () => void> = {}
   const list = { hidden: true }
-  const password = { value: '', addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
+  const password = { value: '', hasAttribute: () => false, removeAttribute() {}, addEventListener: (name: string, callback: () => void) => (listeners[name] = callback) }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener() {} },
     password,
@@ -442,6 +463,7 @@ test('a tracker that throws after signup still sends the new account to the cons
       return { user: { id: 'fake-user-id' }, session: { access_token: 'fake-access', refresh_token: 'fake-refresh' } }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -572,6 +594,7 @@ async function submitWithDatafast(cookie: string, apiTracked: boolean) {
       return { user: { id: 'fake-user-id' }, session: { access_token: 'a', refresh_token: 'r' }, ...(apiTracked ? { datafast_signup_tracked: true } : {}) }
     },
     RegisterApiError: Error,
+    isValidEmail,
     getPasswordRequirementErrors: () => [],
     getPasswordRuleStatus: () => ({}),
     formatPasswordRequirementErrors: () => '',
@@ -619,7 +642,7 @@ test('re-submitting the same weak password flags the missing rules and reports i
   const classes = new Map<string, boolean>()
   const rule = { dataset: { passwordRule: 'special' }, classList: { toggle: (name: string, on: boolean) => classes.set(name, on) } }
   const passwordListeners: Record<string, () => void> = {}
-  const password = { value: 'Abcdef1', addEventListener: (name: string, callback: () => void) => (passwordListeners[name] = callback), setAttribute() {}, removeAttribute() {}, focus() {} }
+  const password = { value: 'Abcdef1', addEventListener: (name: string, callback: () => void) => (passwordListeners[name] = callback), setAttribute() {}, hasAttribute: () => false, removeAttribute() {}, focus() {} }
   const values: Record<string, unknown> = {
     registerForm: { querySelector: () => ({ disabled: false }), addEventListener: (_name: string, callback: typeof handler) => (handler = callback) },
     email: { value: 'signup@example.com', setAttribute() {}, removeAttribute() {}, focus() {} },
@@ -629,6 +652,7 @@ test('re-submitting the same weak password flags the missing rules and reports i
   runInNewContext(new Bun.Transpiler({ loader: 'ts' }).transformSync(source), {
     ...modularPricingGlobals,
     document: { getElementById: (id: string) => values[id], querySelectorAll: () => [rule], querySelector: () => null },
+    isValidEmail,
     getPasswordRuleStatus: (value: string) => ({ special: /[!@#]/.test(value) }),
     getPasswordRequirementErrors: (value: string) => (/[!@#]/.test(value) ? [] : ['one special character']),
     formatPasswordRequirementErrors: () => '',

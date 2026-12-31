@@ -11,7 +11,7 @@ import {
   type ModularSelectionStorageEnv,
   type ModularSelectionStorageLike,
 } from '@/lib/modularPricing'
-import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, RegisterApiError, registerUser } from '@/services/registration'
+import { formatPasswordRequirementErrors, getPasswordRequirementErrors, getPasswordRuleStatus, isValidEmail, RegisterApiError, registerUser } from '@/services/registration'
 import { getRegistrationDevice } from '@/services/registration-device'
 import Toastify from 'toastify-js'
 
@@ -65,7 +65,6 @@ if (modularSelection) {
 let isSubmitting = false
 
 const NETWORK_ERROR_FALLBACK = 'We could not reach Capgo. Check your connection or VPN and try again. If it keeps failing, email support@capgo.app.'
-const PASSWORD_REVEAL_LENGTH = 6
 const CAPTCHA_REQUIRED_FALLBACK = 'Check “Verify you are human” above, then try again.'
 const INVALID_EMAIL_FALLBACK = 'Enter a valid email address, for example name@company.com.'
 
@@ -92,42 +91,32 @@ function restoreSubmitLabel() {
   if (submitStatus) submitStatus.textContent = ''
 }
 
-// The rule checklist stays out of the way until a password is wrong: leaving the field with missing rules,
-// typing a full-length password that still misses one, or submitting. Once shown it ticks rules live and
-// hides again when every rule is met. After a rejected submit the missing rules turn red, so a second click
-// visibly points at what to fix instead of looking like nothing happened.
+// The checklist shows only the rules still missing, from focus on and live while typing, and hides once all are met.
+// After a rejected submit the missing rules turn red, so a second click visibly points at what to fix.
 const passwordRequirements = document.getElementById('password-requirements') as HTMLElement | null
-let passwordRulesRevealed = false
 let passwordRulesFlagged = false
 // Visitors re-click submit while fixing the password: report each rejected password once, not every click.
 const reportedWeakPasswords = new Set<string>()
 
-function passwordRulesMet() {
-  return Object.values(getPasswordRuleStatus(password?.value ?? '')).every(Boolean)
-}
-
 function syncPasswordRules() {
-  const status = getPasswordRuleStatus(password?.value ?? '')
+  const status = getPasswordRuleStatus(password.value)
   document.querySelectorAll<HTMLElement>('[data-password-rule]').forEach((item) => {
     const met = Boolean(status[item.dataset.passwordRule as keyof typeof status])
-    item.classList.toggle('is-met', met)
+    item.hidden = met
     item.classList.toggle('is-missing', passwordRulesFlagged && !met)
   })
-  if (passwordRequirements) passwordRequirements.hidden = !passwordRulesRevealed || passwordRulesMet()
-}
-
-function revealPasswordRules() {
-  passwordRulesRevealed = true
-  syncPasswordRules()
+  const allMet = Object.values(status).every(Boolean)
+  if (passwordRequirements) passwordRequirements.hidden = allMet
+  return allMet
 }
 
 password?.addEventListener?.('input', () => {
-  if (!passwordRulesRevealed && password.value.length >= PASSWORD_REVEAL_LENGTH && !passwordRulesMet()) passwordRulesRevealed = true
   syncPasswordRules()
+  if (password.hasAttribute('aria-invalid') && getPasswordRequirementErrors(password.value).length === 0) {
+    password.removeAttribute('aria-invalid')
+  }
 })
-password?.addEventListener?.('blur', () => {
-  if (password.value && !passwordRulesMet()) revealPasswordRules()
-})
+password?.addEventListener?.('focus', syncPasswordRules)
 
 const passwordToggle = document.getElementById('password-toggle') as HTMLButtonElement | null
 passwordToggle?.addEventListener('click', () => {
@@ -236,12 +225,6 @@ async function waitForCaptchaId() {
   return getCaptchaId()
 }
 
-// Validation functions
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
-
 // The DataFast script sets this cookie on every capgo.app page. Sending it lets the API record the signup goal: the
 // browser event alone was lost whenever the script had not loaded before the redirect, mostly on mobile.
 function getDatafastVisitorId(): string | undefined {
@@ -308,10 +291,8 @@ form?.addEventListener('submit', async (e) => {
     password.setAttribute('aria-invalid', 'true')
     password.focus()
     // Missing rules show in the checklist under the field; only the byte limit, which it does not list, needs a toast.
-    if (!passwordRulesMet()) {
-      passwordRulesFlagged = true
-      return revealPasswordRules()
-    }
+    passwordRulesFlagged = true
+    if (!syncPasswordRules()) return
     return Toastify({
       text: formatPasswordRequirementErrors(passwordErrors),
       duration: 8000,

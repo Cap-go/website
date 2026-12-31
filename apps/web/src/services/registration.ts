@@ -1,5 +1,10 @@
 import { getBaseApiUrl } from '@/config/urls'
 
+export function isValidEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  return emailRegex.test(email)
+}
+
 export interface RegisterUserInput {
   email: string
   password: string

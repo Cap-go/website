@@ -1,6 +1,6 @@
 ---
 title: Capgo public MCP
-description: Search docs, find plugins, and discover free browser tools without signing in.
+description: Search docs, find plugins, discover free browser tools, and get a browser signup link without signing in.
 canonical: https://capgo.app/mcp/public.md
 ---
 
@@ -36,6 +36,9 @@ use the URL above if your client does not accept this example.
   iOS certificates, Android keystores, and finding an iPhone or iPad UDID.
   This tool lists existing tools; it does not generate signing material or
   install configuration profiles. Keep private keys and passwords on your device.
+- Call `capgo_start_signup` with `{}` to get a registration link. Show the link
+  to the user so they can finish in their browser. Keep email, password and
+  verification steps in the browser. The tool does not create an account.
 
 ## Transport and limits
 

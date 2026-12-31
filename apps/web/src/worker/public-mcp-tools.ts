@@ -16,7 +16,7 @@ const pluginsInput = z
     limit: z.number().int().min(1).max(50).default(20),
   })
   .strict()
-const freeToolsInput = z.object({}).strict()
+const noArguments = z.object({}).strict()
 
 export const publicTools = [
   {
@@ -41,14 +41,22 @@ export const publicTools = [
     openWorldHint: false,
     title: 'Find free signing tools',
     description: 'List free Capgo browser tools with usage guidance. Discovery only: does not generate keys, certificates, or device profiles.',
-    inputSchema: freeToolsInput,
+    inputSchema: noArguments,
+  },
+  {
+    name: 'capgo_start_signup',
+    openWorldHint: false,
+    title: 'Start Capgo signup',
+    description: 'Get the signup link to show the user when they want a Capgo account. The user completes registration in their browser. Never collect credentials.',
+    inputSchema: noArguments,
   },
 ]
 
 const commands = z.discriminatedUnion('name', [
   z.object({ name: z.literal('capgo_search_docs'), arguments: searchInput }),
   z.object({ name: z.literal('capgo_list_plugins'), arguments: pluginsInput }),
-  z.object({ name: z.literal('capgo_list_free_tools'), arguments: freeToolsInput }),
+  z.object({ name: z.literal('capgo_list_free_tools'), arguments: noArguments }),
+  z.object({ name: z.literal('capgo_start_signup'), arguments: noArguments }),
 ])
 
 const docsResponse = z.object({
@@ -219,6 +227,12 @@ export async function callPublicTool(params: unknown, requestUrl: string, fetchI
         })),
       })
     }
+    case 'capgo_start_signup':
+      return textResult({
+        status: 'awaiting_user',
+        url: 'https://capgo.app/register/?utm_source=mcp&utm_medium=assistant',
+        nextStep: 'Show this link to the user. They enter their email and password, complete verification and submit in their browser. No account has been created yet.',
+      })
     case 'capgo_list_free_tools':
       return textResult({
         tools: toolCatalog.map((tool) => ({ name: tool.name, description: tool.summary, url: `https://capgo.app/${tool.href}/`, instructions: guidance[tool.slug] })),
