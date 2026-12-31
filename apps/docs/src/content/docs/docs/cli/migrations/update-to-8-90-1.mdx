@@ -27,7 +27,7 @@ Commit the updated lockfile, then check your CI. Look for any pinned version suc
 
 The latest CLI works with every Capacitor version from 5 to 9, so you do not need to change Capacitor or the `@capgo/capacitor-updater` plugin.
 
-Remove the `--supa-host` and `--supa-anon` flags wherever they appear. The latest CLI no longer has them and stops with an `unknown option` error. If you self-host Capgo, use `--api-host` with your Capgo API URL instead, plus `--files-host` if your files API is on a different URL.
+Remove the `--supa-host` and `--supa-anon` flags wherever they appear. The latest CLI no longer has them and stops with an `unknown option` error. If you self-host Capgo, use `--api-host` with your Capgo API URL instead, plus `--files-host` if your files API is on a different URL. Also add `--tus` to self-hosted `bundle upload` commands, unless they use `--external`.
 
 ## Using an AI coding agent
 
@@ -48,6 +48,7 @@ with Capacitor 5 to 9.
 4. Remove the --supa-host and --supa-anon flags wherever they appear: the latest CLI no
    longer has them. If they point to a self-hosted Capgo backend, do not guess the new URL:
    tell me to replace them with --api-host (and --files-host if the files API is separate).
+   Also add --tus to self-hosted `bundle upload` commands, unless they use --external.
 5. Run `npx @capgo/cli --version` and confirm it prints 8.90.1 or newer.
 6. Summarize every file you changed.
 ```
