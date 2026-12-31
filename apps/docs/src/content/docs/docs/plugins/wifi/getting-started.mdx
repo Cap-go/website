@@ -72,6 +72,34 @@ try {
 }
 ```
 
+## Example: cancel a pending connection
+
+`cancelConnect()` (since 9.2.0) stops a `connect()` that is still in progress, for example when the user taps Cancel or picks another network. An established connection is left untouched.
+
+```typescript
+import { CapacitorWifi, WifiConnectionErrorCode } from '@capgo/capacitor-wifi';
+
+let screenActive = true;
+
+// Attach both handlers when the attempt starts, so an early failure is never unhandled.
+const attempt = CapacitorWifi.connect({ ssid: 'MyNetwork', password: wifiPassword }).then(
+  () => {
+    if (screenActive) showConnected();
+  },
+  (error: any) => {
+    if (error.code === WifiConnectionErrorCode.CONNECTION_CANCELLED) {
+      return; // The user backed out, no error toast needed
+    }
+    if (screenActive) showConnectionError(error); // Report real failures such as CONNECTION_FAILED
+  },
+);
+
+// When the user taps Cancel or leaves the screen:
+screenActive = false;
+await CapacitorWifi.cancelConnect();
+await attempt;
+```
+
 ## Example: disconnect
 
 ```typescript
@@ -177,6 +205,27 @@ await CapacitorWifi.connect({
   password: 'mypassword',
   autoRouteTraffic: true // Android only: route app traffic through this network
 });
+```
+
+### `cancelConnect`
+
+Cancel a pending `connect()` call without disconnecting an established network.
+
+If a connection attempt is still in progress, the pending `connect()` rejects once with
+`WifiConnectionErrorCode.CONNECTION_CANCELLED`. Timers, SSID verification, network requests, listeners, and
+temporary routing owned by that attempt are torn down. Pending plugin state is cleared before this method resolves,
+so another `connect()` (including to the same SSID) can start immediately.
+
+If no attempt is pending or it already completed, this resolves without changing the current Wi-Fi association.
+Repeated calls are safe.
+
+The OS may keep a system consent dialog open or finish work already started; this API only guarantees plugin state
+and promises.
+
+```typescript
+import { CapacitorWifi } from '@capgo/capacitor-wifi';
+
+await CapacitorWifi.cancelConnect();
 ```
 
 ### `disconnect`

@@ -1,6 +1,6 @@
 ---
-title: "@capgo/capacitor-ivs-player"
-description: "Ivs player for capacitor app."
+title: "@capgo/capacitor-ivs-player: Amazon IVS Player"
+description: "Capacitor Amazon IVS player plugin for Ionic and Capacitor apps. Stream low-latency live video with Picture-in-Picture and playback events on iOS and Android."
 tableOfContents: false
 next: false
 prev: false
@@ -8,7 +8,7 @@ sidebar:
   order: 1
   label: "Introduction"
 hero:
-  tagline: "Stream ultra-low latency live video using Amazon Interactive Video Service (IVS)"
+  tagline: "Amazon IVS live stream playback in Capacitor and Ionic apps with PiP, quality controls, and cast support."
   actions:
     - text: Get started
       link: /docs/plugins/ivs-player/getting-started/
@@ -22,9 +22,9 @@ hero:
 
 ## Overview
 
-Stream ultra-low latency live video using Amazon Interactive Video Service (IVS)
+`@capgo/capacitor-ivs-player` is a Capacitor IVS player plugin for AWS IVS and Amazon IVS live streams in Ionic and Capacitor apps. Create a player with `create()`, load playback with `start()`, enable Picture-in-Picture with `setPip()`, and react to playback with `addListener()` for state, errors, and cast changes. Use `cast()` and `getCastStatus()` when you send the stream to a receiver.
 
-Start with `create()` and the other core methods listed below.
+Typical fits: live events, sports, auctions, and any Capacitor live stream player that needs low-latency playback from AWS IVS channels.
 
 ## Platform support
 
@@ -32,7 +32,7 @@ Start with `create()` and the other core methods listed below.
 | --- | --- | --- |
 | iOS | Yes | Native |
 | Android | Yes | Native |
-| Web | No | Guard with Capacitor.getPlatform() |
+| Web | No | No-op stub on web; guard with `Capacitor.getPlatform()`. |
 
 ## Core Capabilities
 
@@ -87,6 +87,10 @@ Start with `create()` and the other core methods listed below.
 ## Source Of Truth
 
 This reference is synced from `src/definitions.ts` in [capacitor-ivs-player](https://github.com/Cap-go/capacitor-ivs-player/).
+
+## Render inside your HTML layout
+
+IVS Player can now place its real native view inside your page with [Native Surface](/docs/plugins/native-surface/). Whether HTML can cover it depends on the placement, so check the Native Surface guide before you put a header or modal over it. See the [libraries page](/libraries/#plugins).
 
 ## Keep going from @capgo/capacitor-ivs-player
 

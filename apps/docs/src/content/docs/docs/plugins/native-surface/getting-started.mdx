@@ -1,0 +1,151 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-native-surface, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Installation
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-surface` plugin in my project.
+```
+
+If you prefer Manual Setup, follow these steps:
+
+<Steps>
+1. **Install and sync**
+
+   ```bash
+   bun add @capgo/capacitor-native-surface
+   bunx cap sync
+   ```
+
+2. **Register the custom element**
+
+   ```typescript
+   import { defineNativeSurfaceElement } from '@capgo/capacitor-native-surface';
+
+   defineNativeSurfaceElement();
+   ```
+
+3. **Add it to your page**
+
+   ```html
+   <native-surface producer="demo-metal" fps="60" alpha style="height: 320px"></native-surface>
+   ```
+</Steps>
+
+## Control it from TypeScript
+
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="surface" style="width: 100%; height: 320px"></canvas>
+```
+
+```typescript
+import { NativeSurfaceClient } from '@capgo/capacitor-native-surface';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#surface')!;
+
+const surface = new NativeSurfaceClient(canvas, {
+  producer: 'demo-metal',
+  fps: 60,
+  alpha: true,
+  onTelemetry: ({ fps, webDecodeMs }) => console.log(fps, webDecodeMs),
+  onError: (error) => console.error(error),
+});
+
+await surface.start();
+
+// Always stop a surface when its page or component goes away.
+await surface.stop();
+```
+
+## Choose a mode
+
+| | Mode A: canvas stream | Mode B: native view |
+| --- | --- | --- |
+| Use it for | Camera, maps, shaders, 3D, charts, animation | Ads, DRM video, and SDKs that forbid capture |
+| What the page gets | Frames drawn in a `canvas` | The real `UIView` or Android `View`, aligned to an element |
+| Transparency | Yes, with `alpha` | Depends on the native view |
+| HTML on top | Yes | Depends on placement |
+
+## Place a real native view
+
+```typescript
+import { NativeViewController } from '@capgo/capacitor-native-surface';
+
+const slot = document.querySelector<HTMLElement>('#native-slot')!;
+
+const view = new NativeViewController(slot, {
+  viewType: 'demo-native-glass',
+  placement: 'same-layer',
+});
+
+const placement = await view.mount();
+console.log(placement); // the placement the platform actually used
+
+await view.unmount();
+```
+
+`placement` accepts `same-layer`, `overlay`, or `underlay`. The platform can pick a different one, so read the returned value.
+
+## Add your own renderer
+
+Any Capacitor plugin can register a producer from its `load()` method, then open it by name from JavaScript.
+
+```swift
+#if canImport(CapgoNativeSurfaceCore)
+import CapgoNativeSurfaceCore
+#elseif canImport(CapgoCapacitorNativeSurface)
+import CapgoCapacitorNativeSurface
+#endif
+
+final class MyMetalProducer: NativeSurfaceProducer {
+    let producerType = "my-metal-effect"
+
+    func start(config: NativeSurfaceConfig, sink: NativeSurfaceSink) throws {
+        // Push each CVPixelBuffer to sink.pushPixelBuffer(...)
+    }
+
+    func stop() {}
+    func handleInput(_ event: SurfaceInputEvent) {}
+}
+
+NativeSurfaceRegistry.shared.registerProducer(type: "my-metal-effect") {
+    MyMetalProducer()
+}
+```
+
+```kotlin
+import app.capgo.nativesurface.core.NativeSurfaceRegistry
+
+NativeSurfaceRegistry.registerProducer("my-metal-effect") { MySurfaceProducer() }
+```
+
+## Before you ship
+
+- Give the element a height. An empty canvas has no useful size.
+- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
+- Test on real devices. Encoder limits and speed differ between phones.
+
+Desktop browsers show a preview renderer for the built-in demo. Test native producers on a device.
+
+## Next steps
+
+- [All Native Surface features](/docs/plugins/native-surface/)
+- [Compare the Native Surface libraries](/docs/plugins/native-surface/libraries/)
+- [Example app and source](https://github.com/Cap-go/capacitor-native-surface/tree/main/example-app)

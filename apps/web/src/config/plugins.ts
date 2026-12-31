@@ -7,6 +7,7 @@ export const pluginCategories = [
   { id: 'files-storage', label: 'Files & Storage' },
   { id: 'device-apis', label: 'Device APIs' },
   { id: 'ui-system', label: 'UI & System' },
+  { id: 'native-rendering', label: 'Native Rendering' },
   { id: 'location', label: 'Location' },
   { id: 'communication', label: 'Communication' },
   { id: 'integrations', label: 'Integrations' },
@@ -63,6 +64,12 @@ const actionDefinitionRows =
 @capgo/capacitor-native-navigation|github.com/Cap-go|Render native navbars, tabbars, and transition shells over a full-screen Capacitor WebView|https://github.com/Cap-go/capacitor-native-navigation/|Native Navigation
 @capgo/capacitor-native-map|github.com/Cap-go|Google Maps on Android, Apple MapKit on iOS, and Google Maps JS on web with one API for markers, camera, and overlays|https://github.com/Cap-go/capacitor-native-map/|Native Map
 @capgo/capacitor-native-loader|github.com/Cap-go|Show native animated loaders, transparent overlays, Lottie assets, and WebView-resizing loading states from JavaScript or native code|https://github.com/Cap-go/capacitor-native-loader/|Native Loader
+@capgo/capacitor-native-surface|github.com/Cap-go|Render native camera, map, video, and GPU views inside a normal HTML canvas, or place a real native view in the page|https://github.com/Cap-go/capacitor-native-surface/|Native Surface
+@capgo/capacitor-native-shader|github.com/Cap-go|Run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch|https://github.com/Cap-go/capacitor-native-shader/|Native Shader
+@capgo/capacitor-native-3d|github.com/Cap-go|Show native 3D models in an HTML canvas with orbit, zoom, live materials, and a transparent background|https://github.com/Cap-go/capacitor-native-3d/|Native 3D
+@capgo/capacitor-native-popup|github.com/Cap-go|Render native glass cards, popovers, menus, action sheets, and alerts inside your page with tappable actions|https://github.com/Cap-go/capacitor-native-popup/|Native Popup
+@capgo/capacitor-native-charts|github.com/Cap-go|Draw dense line, area, bar, and candlestick charts natively in an HTML canvas with live ticks and pinch zoom|https://github.com/Cap-go/capacitor-native-charts/|Native Charts
+@capgo/capacitor-native-lottie|github.com/Cap-go|Play vector animations, particle bursts, and Lottie shape files natively in a transparent HTML canvas|https://github.com/Cap-go/capacitor-native-lottie/|Native Lottie
 @capgo/capacitor-asset-cache|github.com/Cap-go|Cache CDN images and videos in persistent app storage and bind them as local media sources|https://github.com/Cap-go/capacitor-asset-cache/|Asset Cache
 @capgo/capacitor-auto|github.com/Cap-go|Bridge Capacitor apps with CarPlay and Android Auto template surfaces for two-way car communication|https://github.com/Cap-go/capacitor-auto/|Auto
 @capgo/capacitor-transitions|github.com/Cap-go|Add Ionic-style page transitions and iOS edge swipe-back gestures without Ionic UI|https://github.com/Cap-go/capacitor-transitions/|Transitions
@@ -114,7 +121,7 @@ const actionDefinitionRows =
 @capgo/capacitor-android-sms-retriever|github.com/Cap-go|Read one app-targeted verification SMS without SMS permissions and request SIM phone number hints on Android|https://github.com/Cap-go/capacitor-android-sms-retriever/|Android SMS Retriever
 @capgo/capacitor-appinsights|github.com/Cap-go|Track app usage, performance metrics, and user behavior with Apptopia AppInsights|https://github.com/Cap-go/capacitor-appinsights/|AppInsights
 @capgo/capacitor-app-attest|github.com/Cap-go|Capacitor plugin for cross-platform device attestation using Apple App Attest and Google Play Integrity Standard|https://github.com/Cap-go/capacitor-app-attest/|App Attest
-@capgo/capacitor-app-intents|github.com/Cap-go|Ship Siri phrases, Shortcuts, Spotlight, Home Screen quick actions, and App Intents entity catalogs from Capacitor without rebuilding your web layer for every action|https://github.com/Cap-go/capacitor-app-intents/|App Intents
+@capgo/capacitor-app-intents|github.com/Cap-go|Ship Siri phrases, Shortcuts, Spotlight, Home Screen quick actions, and App Intents entity catalogs from Capacitor; Siri app skills (iOS 27.3 preview, plugin 8.2+) need the current PR build|https://github.com/Cap-go/capacitor-app-intents/|App Intents
 @capgo/capacitor-recaptcha|github.com/Cap-go|Generate Web reCAPTCHA or reCAPTCHA Enterprise tokens plus native Enterprise mobile tokens|https://github.com/Cap-go/capacitor-recaptcha/|reCAPTCHA
 @capgo/capacitor-verisoul|github.com/Cap-go|Collect Verisoul native fraud-prevention sessions from Capacitor apps on iOS and Android|https://github.com/Cap-go/capacitor-verisoul/|Verisoul
 @capgo/capacitor-audio-session|github.com/Cap-go|Configure iOS audio session for background playback, mixing, and routing control|https://github.com/Cap-go/capacitor-audiosession/|Audio Session
@@ -227,7 +234,8 @@ const actionDefinitionRows =
 @capgo/capacitor-file-opener|github.com/Cap-go|Open local PDFs, documents, images, videos, and APKs with the default native viewer or app chooser|https://github.com/Cap-go/capacitor-file-opener/|File Opener
 @capgo/capacitor-media-saver|github.com/Cap-go|Save photos, videos, and animated GIFs to the iOS Camera Roll and Android Gallery with Scoped Storage|https://github.com/Cap-go/capacitor-media-saver/|Media Saver
 @capgo/capacitor-oauth|github.com/Cap-go|Generic OAuth 2.0 and OpenID Connect authentication with PKCE S256, OIDC discovery, and native system browsers|https://github.com/Cap-go/capacitor-oauth/|OAuth
-@capgo/capacitor-ocr|github.com/Cap-go|Offline on-device OCR text recognition powered by Apple Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-ocr/|OCR`
+@capgo/capacitor-ocr|github.com/Cap-go|Offline on-device OCR text recognition powered by Apple Vision on iOS and Google ML Kit on Android|https://github.com/Cap-go/capacitor-ocr/|OCR
+@capgo/capacitor-android-restore-credentials|github.com/Cap-go|Zero-tap sign-in restoration on new Android devices using Google Credential Manager Restore Credentials and largeBlob|https://github.com/Cap-go/capacitor-android-restore-credentials/|Android Restore Credentials`
     .trim()
     .split('\n')
 
@@ -236,6 +244,12 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-native-navigation': 'DevicePhoneMobile',
   '@capgo/capacitor-native-map': 'MapPin',
   '@capgo/capacitor-native-loader': 'ArrowPath',
+  '@capgo/capacitor-native-surface': 'RectangleStack',
+  '@capgo/capacitor-native-shader': 'Sparkles',
+  '@capgo/capacitor-native-3d': 'Cube',
+  '@capgo/capacitor-native-popup': 'ChatBubbleBottomCenterText',
+  '@capgo/capacitor-native-charts': 'ChartBar',
+  '@capgo/capacitor-native-lottie': 'Film',
   '@capgo/capacitor-asset-cache': 'ArchiveBoxArrowDown',
   '@capgo/capacitor-auto': 'Truck',
   '@capgo/capacitor-transitions': 'ArrowsRightLeft',
@@ -401,6 +415,7 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-media-saver': 'Photo',
   '@capgo/capacitor-oauth': 'Key',
   '@capgo/capacitor-ocr': 'Document',
+  '@capgo/capacitor-android-restore-credentials': 'ShieldCheck',
 }
 
 const pluginNamesByCategory = {
@@ -438,6 +453,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-webview-version-checker',
     '@capgo/capacitor-secure-storage',
     '@capgo/capacitor-oauth',
+    '@capgo/capacitor-android-restore-credentials',
   ],
   analytics: [
     '@capgo/capacitor-appsflyer',
@@ -555,6 +571,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-edge-to-edge',
     '@capgo/capacitor-badge',
   ],
+  'native-rendering': ['surface', 'shader', '3d', 'popup', 'charts', 'lottie'].map((name) => `@capgo/capacitor-native-${name}`),
   location: [
     '@capgo/capacitor-nativegeocoder',
     '@capgo/capacitor-background-geolocation',

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Eighth app rejected under 4.3 went live after an App Privacy checkbox was corrected">
+  <title>37 days from 4.3 spam to launch with privacy checkbox fix</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">37 day arc</text>
+  <rect x="18" y="34" width="72" height="54" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="28" y="50" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Nov 9</text>
+  <text x="28" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">4.3(a) spam</text>
+  <text x="28" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">similar concept</text>
+  <path d="M90 58 h14" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="104,58 98,54 98,62" fill="#FBBF24"/>
+  <rect x="108" y="34" width="72" height="54" rx="10" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="118" y="50" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Questions</text>
+  <text x="118" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">ATT questions</text>
+  <text x="118" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">demo data</text>
+  <path d="M180 58 h14" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="194,58 188,54 188,62" fill="#FBBF24"/>
+  <rect x="198" y="34" width="72" height="54" rx="10" fill="#111827" stroke="#818CF8" stroke-width="2"/>
+  <text x="208" y="50" fill="#818CF8" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Dec 4</text>
+  <text x="208" y="64" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">5.1.2(i)</text>
+  <text x="208" y="78" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">privacy form</text>
+  <rect x="276" y="40" width="28" height="42" rx="8" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <path d="M284 66 L292 74 L300 62" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="290" y="54" text-anchor="middle" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="5">live</text>
+  <rect x="24" y="100" width="132" height="82" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="36" y="118" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Wrong checkbox</text>
+  <rect x="36" y="126" width="16" height="16" rx="3" fill="#1F2937" stroke="#EF4444" stroke-width="1.5"/>
+  <path d="M40 134 L44 138 L50 130" fill="none" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="58" y="138" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">ads used for tracking</text>
+  <text x="36" y="158" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">no new build needed</text>
+  <text x="36" y="172" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">untick and resubmit</text>
+  <rect x="168" y="100" width="132" height="82" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="180" y="118" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Eighth app</text>
+  <circle cx="198" cy="142" r="14" fill="none" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="192" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6" font-weight="700">8</text>
+  <text x="220" y="140" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">corrected</text>
+  <text x="220" y="154" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">privacy checkbox</text>
+  <text x="180" y="172" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">Dec 16 live</text>
+</svg>

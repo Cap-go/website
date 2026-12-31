@@ -26,6 +26,28 @@ bun add @capgo/capacitor-media-session
 bunx cap sync
 ```
 
+## Configuration
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `iosAutoConfigureAudioSession` | `boolean` | `true` | iOS only, starting with the first release after 9.0.0. When `true`, `setPlaybackState({ playbackState: 'playing' })` upgrades an audio session that is exactly `.soloAmbient` category, `.default` mode and no options to `.playback`, so audio keeps playing on lock or with the Silent switch on. Set `false` to keep that category, mode and options unchanged. `false` only skips the category upgrade: the plugin still activates the audio session on `playing`, which can interrupt other audio that is not mixing. |
+
+Add the option under `plugins.MediaSession` in your Capacitor configuration file (`capacitor.config.json` or `capacitor.config.ts`):
+
+```json
+{
+  "plugins": {
+    "MediaSession": {
+      "iosAutoConfigureAudioSession": false
+    }
+  }
+}
+```
+
+Then run `bunx cap sync` again so the change is copied into the iOS project.
+
+**Behaviour change:** starting with the first release after 9.0.0, the upgrade is on by default. iOS cannot tell an untouched session from one your app set to `.soloAmbient` / `.default` / `[]` on purpose, so both are upgraded unless you set the option to `false`. Any other category, mode or options your app configured (for example `.ambient`, or `.playback` with `.mixWithOthers`) is never changed. 9.0.0 does not change the audio session.
+
 ## Import
 
 ```typescript
@@ -73,7 +95,13 @@ await MediaSession.setActionHandler({ action: 'seekto' }, (details) => {
 });
 ```
 
-Pass `null` as the handler to unregister an action.
+Starting with the first release after 9.0.0 ([capacitor-media-session#69](https://github.com/Cap-go/capacitor-media-session/pull/69)), calling `setActionHandler` again for the same action replaces the earlier handler, and passing `null` as the handler removes it:
+
+```typescript
+await MediaSession.setActionHandler({ action: 'seekto' }, null);
+```
+
+In 9.0.0 on iOS, passing `null` resolves but does not remove the existing native command target, and registering the same action again adds another target. Do not rely on handler removal or replacement on iOS with 9.0.0.
 
 ## Example: pause state when buffering
 
@@ -86,13 +114,15 @@ await MediaSession.setPlaybackState({ playbackState: 'paused' });
 
 - **Keep position fresh**: call `setPositionState` as playback advances or scrubbing will feel broken on Android.
 - **Artwork URLs**: use HTTPS assets reachable from the device, large images slow down lock screen updates.
-- **Handler lifetime**: register handlers once at player setup, not on every track change.
+- **Handler lifetime**: register handlers once at player setup, not on every track change. Starting with the first release after 9.0.0, registering the same action again replaces the previous handler. In 9.0.0 on iOS it adds another native target.
+- **Metadata replace vs merge**: in 9.0.0 on Android and iOS, fields you omit keep their previous values, so `setMetadata({})` does not clear existing metadata. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared. Passing the full metadata on every track change behaves the same on both, except when you pass `artwork: []` after a track that had artwork: 9.0.0 keeps the previous artwork on Android and iOS, while the first release after 9.0.0 clears it.
 
 ## API Overview
 
 ### `setMetadata`
 
 Sets metadata of the currently playing media.
+In 9.0.0 on Android and iOS, omitted fields keep their previous values. Starting with the first release after 9.0.0, each call replaces title, artist, album and artwork, and omitted fields are cleared.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -113,6 +143,7 @@ await MediaSession.setPlaybackState({ playbackState: 'none' });
 ### `setActionHandler`
 
 Registers a handler for a media session action.
+Starting with the first release after 9.0.0, it replaces any prior handler for the same action and `null` removes it. In 9.0.0 on iOS, `null` does not remove the native command target.
 
 ```typescript
 import { MediaSession } from '@capgo/capacitor-media-session';
@@ -165,6 +196,17 @@ export interface ActionHandlerOptions {
 ### `ActionHandler`
 ```typescript
 export type ActionHandler = (details: ActionDetails) => void;
+```
+
+### `ActionDetails`
+
+The argument passed to an `ActionHandler`. It is exported starting with the first release after 9.0.0. In 9.0.0 it is not exported, so type the handler with `ActionHandler` instead of importing `ActionDetails` by name.
+
+```typescript
+interface ActionDetails {
+  action: MediaSessionAction;
+  seekTime?: number | null;
+}
 ```
 
 ### `PositionStateOptions`

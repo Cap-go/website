@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T03:05:09.984Z",
+  "updatedAt": "2026-12-31T03:04:55.909Z",
   "advisories": {
     "total": 132,
     "severities": {
@@ -36,52 +36,43 @@
   },
   "releases": [
     {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.7",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.7",
-      "publishedAt": "2026-12-20T17:13:40Z"
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.8.1",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.1",
+      "publishedAt": "2026-12-30T19:46:41Z"
     },
     {
       "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.1.2",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.1.2",
-      "publishedAt": "2026-12-20T07:50:27Z"
+      "tag": "capgo-32.8.0",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.0",
+      "publishedAt": "2026-12-30T16:22:30Z"
     },
     {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "9.1.6",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/9.1.6",
-      "publishedAt": "2026-12-20T04:23:13Z"
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.7.0",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.7.0",
+      "publishedAt": "2026-12-30T15:32:23Z"
     },
     {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "6.54.14",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/6.54.14",
-      "publishedAt": "2026-12-20T03:46:55Z"
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.6.2",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.6.2",
+      "publishedAt": "2026-12-30T13:28:36Z"
     },
     {
-      "repo": "Cap-go/capacitor-updater",
-      "tag": "7.54.14",
-      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/7.54.14",
-      "publishedAt": "2026-12-20T03:46:38Z"
+      "repo": "Cap-go/capgo.app",
+      "tag": "cli-8.132.7",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.7",
+      "publishedAt": "2026-12-30T05:03:08Z"
     }
   ],
   "metrics": {
     "live": {
-      "success_rate": 81.9,
-      "first_try_rate": 97.5,
-      "rollback_rate": 16.2,
-      "updated_at": "2026-12-21T02:42:22.641Z",
+      "success_rate": 81.6,
+      "first_try_rate": 97.3,
+      "rollback_rate": 15.9,
+      "updated_at": "2026-12-30T21:50:21.891Z",
       "daily": [
-        85,
-        83.3,
-        80.4,
-        86.7,
-        84.3,
-        83.3,
-        82.7,
-        80.5,
-        79.3,
         77.2,
         84.8,
         83.2,
@@ -102,12 +93,21 @@
         83.2,
         86.4,
         83.5,
-        81.2
+        81.2,
+        82.5,
+        83.7,
+        82.8,
+        82,
+        86.6,
+        83.6,
+        77,
+        78.3,
+        75.9
       ]
     },
     "builder": {
-      "success_rate": 80.2,
-      "updated_at": "2026-12-21T02:42:22.693Z"
+      "success_rate": 84.9,
+      "updated_at": "2026-12-30T21:53:03.430Z"
     }
   }
 }

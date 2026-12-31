@@ -561,5 +561,47 @@
     "height": 1200
   },
   "two-updates-rejected-for-stale-privacy-label-after-removing-tracking-sdks-approved-without-new-build": null,
-  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null
+  "capacitor-ios-app-rejected-three-times-for-requiring-sign-in-before-guest-browsing": null,
+  "macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning": {
+    "src": "/app-store-refusal-horror-story/screenshots/macos-tv-remote-update-rejected-4-1-a-and-5-2-1-brand-trademarks-with-extended-review-warning.webp",
+    "alt": "Redacted App Store Connect rejection message for a macOS app update citing Guideline 4.1(a) Design Copycats over brand trademarks in screenshots, an Extended Review warning, and Guideline 5.2.1 Legal Intellectual Property over controlling external hardware from multiple brands without authorization",
+    "width": 1200,
+    "height": 1036
+  },
+  "two-ios-apps-rejected-same-day-for-proof-they-were-real-approved-after-iphone-walkthrough": null,
+  "ios-app-rejected-under-2-3-10-for-fake-status-bar-and-phone-frame-plus-4-3-similarity": null,
+  "eight-rejections-over-58-days-then-approved-in-four-minutes": null,
+  "viral-camera-app-hit-number-five-then-section-3-2-f-chart-warning-and-pulled-from-charts": null,
+  "automated-rejection-for-missing-entitlement-approved-11-days-earlier-cleared-same-build": null,
+  "four-updates-identical-description-format-three-approved-one-rejected-after-100-versions": null,
+  "macos-update-1-10-rejected-for-default-downloads-save-path-unchanged-since-1-0-two-weeks-total": null,
+  "first-release-rejected-for-launch-crash-ios-27-sdk-uiscene-life-cycle-config-flag": null,
+  "crm-app-rejected-three-times-in-two-days-screen-recording-subscriptions-sign-in-with-apple-name": null,
+  "app-update-rejected-for-hiding-features-when-reviewer-phone-had-no-large-videos-for-new-screen": null,
+  "macos-app-rejected-next-day-pulled-after-ten-days-waiting-still-silent-a-week-later": {
+    "src": "/app-store-refusal-horror-story/screenshots/macos-app-rejected-next-day-pulled-after-ten-days-waiting-still-silent-a-week-later.webp",
+    "alt": "Redacted App Store Connect Status History showing a submission entering In Review on 6 December, Rejected by Apple on 7 December, resubmitted on 7 December, Developer Rejected and resubmitted on 17 December, and remaining in Waiting for Review",
+    "width": 448,
+    "height": 1200
+  },
+  "game-rejected-on-christmas-day-over-web-only-unlock-code-left-in-ios-binary": null,
+  "studio-consent-form-app-rejected-twice-automated-terms-link-check-then-2-3-7-prices-in-screenshots": null,
+  "ai-built-voice-note-app-rejected-for-unclear-data-use-and-vague-microphone-prompt": null,
+  "first-app-68-days-six-rejections-then-next-update-approved-overnight": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-app-68-days-six-rejections-then-next-update-approved-overnight.webp",
+    "alt": "App Store Connect activity history for an app update, moving from Waiting for Review on Dec 27 at 6:31 PM to Ready for Distribution on Dec 28 at 8:59 AM, with the user name covered",
+    "width": 1147,
+    "height": 415
+  },
+  "first-submission-mac-and-vision-pro-rejected-in-app-purchases-attached-to-other-version": null,
+  "photo-vault-rejected-for-hiding-features-from-review-approved-after-walkthrough-appeal": null,
+  "live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix": {
+    "src": "/app-store-refusal-horror-story/screenshots/live-app-with-eight-approved-updates-rejected-under-4-3-a-on-minor-bug-fix.webp",
+    "alt": "Redacted App Store Connect reply from App Store Review stating that after reviewing the developer clarification, the app continues to be out of compliance with Guideline 4.3 and advising the developer to review the app concept and incorporate different content and features",
+    "width": 1200,
+    "height": 350
+  },
+  "eighth-app-4-3-a-similar-concept-then-tracking-questions-then-5-1-2-i-privacy-checkbox-37-days": null,
+  "rejected-for-missing-restore-button-reviewer-session-showed-it-was-never-tapped-approved-in-24-hours": null,
+  "go-pro-button-that-only-opened-a-waitlist-rejected-3-1-1-pro-tier-removed": null
 }

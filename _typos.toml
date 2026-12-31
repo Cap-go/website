@@ -41,6 +41,8 @@ extend-ignore-re = [
 ]
 
 [default.extend-words]
+# PBR material property, and the Native 3D attribute name
+metalness = "metalness"
 # Electronic health record acronym
 EHR = "EHR"
 EHRs = "EHRs"

@@ -1,0 +1,39 @@
+---
+import { nativeSurfaceLibraries } from '@/config/nativeSurfaceLibraries'
+import { getSlug } from '@/services/github'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+---
+
+<ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+  {nativeSurfaceLibraries.map((library) => (
+    <li>
+      <a
+        href={getRelativeLocaleUrl(locale, `plugins/${getSlug(library.href)}`)}
+        class="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+      >
+        <img
+          src={library.image}
+          alt={`${library.title} demo`}
+          width="896"
+          height="600"
+          loading="lazy"
+          decoding="async"
+          class="aspect-3/2 w-full rounded-2xl border border-white/10 object-cover"
+        />
+        <span class="mt-4 flex items-baseline justify-between gap-3">
+          <span class="text-lg font-semibold text-white group-hover:text-blue-300">{library.title}</span>
+          <span class="shrink-0 text-sm text-gray-400">{library.tag}</span>
+        </span>
+        <span class="mt-1 block text-sm leading-6 text-gray-300">{library.description}</span>
+      </a>
+      <a
+        href={getRelativeLocaleUrl(locale, `docs/plugins/${library.slug}/getting-started/`)}
+        class="mt-2 inline-block text-sm font-semibold text-blue-300 underline underline-offset-4 hover:text-white"
+      >
+        {library.title} docs
+      </a>
+    </li>
+  ))}
+</ul>

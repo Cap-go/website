@@ -8,6 +8,7 @@ import { planDescriptionToText } from '@/lib/planCopy'
 import { ENTERPRISE_MAU_STOPS, formatMau, type CreditStep } from '@/lib/enterpriseScale'
 import { DISCOUNT_TIERS, tierDiscountPercent } from '@/lib/currency'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
+import { nativeBuildAllowanceBreakdown } from '@/lib/nativeBuildAllowance'
 import { cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import PayAsYouGoPlan from './PayAsYouGoPlan.astro'
 
@@ -62,13 +63,27 @@ function planSupportLabel(planName: string) {
   }
 }
 
+function buildHeadline(build: NonNullable<ReturnType<typeof nativeBuildAllowanceBreakdown>>) {
+  const locale = Astro.locals.locale
+  if (build.totalHours >= 1) {
+    const count = `${numberWithSpaces(build.totalHours)}${build.plus}`
+    return build.totalHours === 1 && !build.plus ? m.pricing_plan_build_hour_per_month({ count }, { locale }) : m.pricing_plan_build_hours_per_month({ count }, { locale })
+  }
+  return m.pricing_plan_build_minutes_per_month({ count: `${numberWithSpaces(build.totalMinutes)}${build.plus}` }, { locale })
+}
+
 function planFeatures(plan: Database['public']['Tables']['plans']['Row']) {
   const locale = Astro.locals.locale
-  const plus = plan.name === 'Enterprise' ? '+' : ''
   const queueTier = nativeBuildQueueTier(plan.name)
+  const breakdown = nativeBuildAllowanceBreakdown(plan.build_time_unit, plan.name === 'Enterprise')
   return {
-    buildTime: plan.build_time_unit && plan.build_time_unit > 0 ? `${buildTimeDisplay(plan.build_time_unit)}${plus}` : null,
-    queue: queueTier ? `${m.pricing_native_build_queue_priority_label({}, { locale })}: ${queueTier}` : null,
+    build: breakdown
+      ? {
+          ...breakdown,
+          headline: buildHeadline(breakdown),
+        }
+      : null,
+    queue: queueTier ? `${m.pricing_plan_queue_priority_label({}, { locale })}: ${queueTier}` : null,
     terminal: cloudTerminalAllowance(plan),
     observeEvents: m.pricing_plan_observe_events({ count: numberWithSpaces(observeEventsForPlan(plan)) }, { locale }),
     extras: [
@@ -87,19 +102,6 @@ function priceAmount(monthlyPrice: number, yearlyPrice: number) {
 
 function priceSuffix(name: string) {
   return name === 'Enterprise' && !enterpriseScale ? '+' : ''
-}
-
-function buildTimeDisplay(buildTimeSeconds: number) {
-  if (!buildTimeSeconds) return '0 build minutes'
-
-  const buildTimeHours = Math.floor(buildTimeSeconds / 3600)
-  const buildTimeMinutes = Math.floor(buildTimeSeconds / 60)
-
-  if (buildTimeHours >= 1) {
-    return buildTimeHours === 1 ? '1 build hour' : `${buildTimeHours} ${m.build_hours({}, { locale: Astro.locals.locale })}`
-  } else {
-    return `${buildTimeMinutes} ${m.build_minutes({}, { locale: Astro.locals.locale })}`
-  }
 }
 ---
 
@@ -302,7 +304,7 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                 <ul class="mt-5 space-y-4 text-sm leading-6 text-gray-700">
                   <li class="flex items-start gap-3">
                     <svg
-                      class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                      class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -312,21 +314,28 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                     >
                       <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                     </svg>
-                    <span>
-                      <span class="block text-base font-semibold text-gray-950">
+                    <span class="min-w-0 flex-1">
+                      <span class="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 font-semibold text-blue-700">
+                        <span>{m.pricing_plan_live_updates_label({}, { locale })}</span>
+                        <span aria-hidden="true" class="text-blue-400">
+                          &middot;
+                        </span>
+                        <span class="font-medium text-gray-600">{m.pricing_plan_ios_android({}, { locale })}</span>
+                      </span>
+                      <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">
                         <span class="notranslate" translate="no" data-enterprise-mau-highlight={plan.name === 'Enterprise' && enterpriseScale ? '' : undefined}>
                           {numberWithSpaces(plan.mau)}
                         </span>
                         {plan.name === 'Enterprise' && !enterpriseScale ? '+' : ''} {m.monthly_active_users({}, { locale })}
                       </span>
-                      <span class="block text-gray-600">{m.unlimited_live_updates({}, { locale })}</span>
+                      <span class="block text-gray-600">{m.pricing_plan_unlimited_updates({}, { locale })}</span>
                       <span class="block text-gray-600">{m.unlimited_bandwidth({}, { locale })}</span>
                     </span>
                   </li>
-                  {features.buildTime && (
+                  {features.build && (
                     <li class="flex items-start gap-3">
                       <svg
-                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -336,18 +345,38 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                       >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
-                      <span>
-                        <span class="block text-base font-semibold text-gray-950">
-                          {features.buildTime} <span class="font-normal text-gray-700">{m.pricing_plan_native_build_hours({}, { locale })}</span>
+                      <span class="min-w-0 flex-1">
+                        <span class="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 font-semibold text-blue-700">
+                          <span>{m.pricing_plan_native_builds_label({}, { locale })}</span>
+                          <span aria-hidden="true" class="text-blue-400">
+                            &middot;
+                          </span>
+                          <span class="font-medium text-gray-600">{m.pricing_plan_ios_android({}, { locale })}</span>
                         </span>
-                        {features.queue && <span class="block text-gray-600">{features.queue}</span>}
+                        <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">{features.build.headline}</span>
+                        <span
+                          class:list={[
+                            'mt-1.5 block rounded-lg border px-2.5 py-1.5 text-xs leading-5',
+                            plan.name === 'Team' ? 'border-blue-200/80 bg-white/80' : 'border-gray-200/80 bg-gray-50',
+                          ]}
+                        >
+                          <span class="flex flex-wrap items-baseline gap-x-1 text-gray-700">
+                            <span class="font-semibold whitespace-nowrap text-gray-950">
+                              {m.pricing_plan_build_android_amount({ amount: features.build.androidLabel }, { locale })}
+                            </span>
+                            <span class="text-gray-600">{m.pricing_plan_or({}, { locale })}</span>
+                            <span class="font-semibold whitespace-nowrap text-gray-950">{m.pricing_plan_build_ios_amount({ amount: features.build.iosLabel }, { locale })}</span>
+                          </span>
+                          <span class="mt-0.5 block text-xs leading-4 text-gray-600">{m.pricing_plan_build_shared_pool_note({}, { locale })}</span>
+                        </span>
+                        {features.queue && <span class="mt-1.5 block text-gray-600">{features.queue}</span>}
                       </span>
                     </li>
                   )}
                   {features.terminal && (
                     <li class="flex items-start gap-3">
                       <svg
-                        class="mt-1 h-4 w-4 shrink-0 text-blue-600"
+                        class="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -357,10 +386,16 @@ function buildTimeDisplay(buildTimeSeconds: number) {
                       >
                         <path stroke-linecap="round" stroke-linejoin="round" d={check} />
                       </svg>
-                      <span>
-                        <a href={getRelativeLocaleUrl(locale, 'cloud-terminal')} class="block text-base font-semibold text-gray-950 hover:underline">
-                          {m.pricing_plan_cloud_terminal_minutes({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                      <span class="min-w-0 flex-1">
+                        <a
+                          href={getRelativeLocaleUrl(locale, 'cloud-terminal')}
+                          class="inline-flex text-xs leading-5 font-semibold text-blue-700 underline-offset-2 hover:underline"
+                        >
+                          {m.cloud_terminal({}, { locale })}
                         </a>
+                        <span class="mt-0.5 block text-base leading-6 font-semibold text-gray-950">
+                          {m.pricing_plan_terminal_minutes_per_month({ count: numberWithSpaces(features.terminal.minutes) }, { locale })}
+                        </span>
                         <span class="block text-gray-600">{m.pricing_plan_cloud_terminal_detail({ sessions: features.terminal.sessions }, { locale })}</span>
                       </span>
                     </li>

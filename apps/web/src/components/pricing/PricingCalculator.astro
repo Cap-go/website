@@ -1,5 +1,6 @@
 ---
 import m from '@/copy/messages'
+import { ANDROID_BUILD_TIME_MULTIPLIER, IOS_BUILD_TIME_MULTIPLIER } from '@/lib/nativeBuildAllowance'
 import { getRelativeLocaleUrl } from '@/services/links'
 import type { Database } from '@/services/supabase.types'
 import type { CreditStep } from '@/lib/pricingCalculator'
@@ -38,9 +39,9 @@ const usageRows = [
   { key: 'build', label: m.pricing_calculator_build_time({}, { locale }) },
 ]
 const platforms = [
-  { value: 1, label: m.pricing_calculator_platform_ios({}, { locale }) },
-  { value: 1, label: m.pricing_calculator_platform_android({}, { locale }) },
-  { value: 2, label: m.pricing_calculator_platform_both({}, { locale }), checked: true },
+  { value: IOS_BUILD_TIME_MULTIPLIER, label: m.pricing_calculator_platform_ios({}, { locale }) },
+  { value: ANDROID_BUILD_TIME_MULTIPLIER, label: m.pricing_calculator_platform_android({}, { locale }) },
+  { value: IOS_BUILD_TIME_MULTIPLIER + ANDROID_BUILD_TIME_MULTIPLIER, label: m.pricing_calculator_platform_both({}, { locale }), checked: true },
 ]
 // ponytail: minutes are estimates around the measured ~5.3 min average (docs/builder), tune with real data.
 const buildProfiles = [
@@ -152,6 +153,7 @@ const choiceClass =
                       </label>
                     ))}
                   </div>
+                  <p class="mt-3 text-xs text-gray-400">{m.credits_build_time_platform_info({}, { locale })}</p>
                 </fieldset>
                 <div>
                   <div class="flex items-center justify-between gap-3">

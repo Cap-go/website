@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Fake phone frame and status bar in App Store screenshots rejected under 2.3.10 and 4.3, fixed with real iPhone captures">
+  <title>Framed mockup rejected for fake status bar vs real device screenshots resubmitted</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <rect x="20" y="28" width="130" height="112" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="28" y="44" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">Before</text>
+  <rect x="36" y="52" width="52" height="58" rx="14" fill="#1F2937" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="42" y="58" width="40" height="8" rx="2" fill="#374151"/>
+  <text x="44" y="64" fill="#9CA3AF" font-family="monospace" font-size="4">fake bar</text>
+  <rect x="44" y="72" width="36" height="28" rx="4" fill="#111827"/>
+  <text x="28" y="124" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5">2.3.10 mockup</text>
+  <text x="28" y="133" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="5">4.3 thin app</text>
+  <path d="M158 74 H168" fill="none" stroke="#9CA3AF" stroke-width="1.5"/>
+  <polygon points="168,74 164,71 164,77" fill="#9CA3AF"/>
+  <rect x="176" y="28" width="124" height="112" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="184" y="44" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="7" font-weight="700">After</text>
+  <rect x="192" y="52" width="48" height="58" rx="10" fill="#1F2937" stroke="#44BCFF" stroke-width="1.5"/>
+  <rect x="196" y="56" width="40" height="46" rx="4" fill="#0F172A"/>
+  <text x="248" y="72" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">native</text>
+  <text x="248" y="86" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">real shot</text>
+  <text x="184" y="124" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5">same-day resubmit</text>
+  <rect x="20" y="148" width="280" height="40" rx="10" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="34" y="168" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">device captures plus genuine iOS features in new build</text>
+</svg>

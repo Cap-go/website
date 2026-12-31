@@ -1,0 +1,80 @@
+---
+title: "@capgo/capacitor-native-shader"
+description: "Run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch."
+tableOfContents: false
+next: false
+prev: false
+sidebar:
+  order: 1
+  label: "Introduction"
+hero:
+  tagline: "Run liquid glass, metal, aurora, and custom GPU shaders in an HTML canvas with transparency and touch"
+  image:
+    file: ~public/icons/plugins/native-shader.svg
+  actions:
+    - text: Get started
+      link: /docs/plugins/native-shader/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/Cap-go/capacitor-native-shader/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+![Native shader rendering into a transparent canvas](~public/libraries/native-shader.webp)
+
+*Browser preview over a striped page, to show the transparency. iOS and Android render it natively.*
+
+**Liquid glass, metallic orbs, and your own shaders, rendered with Metal and AGSL instead of a struggling WebView, and placed in your page like any element.**
+
+- Five ready-made effects with live tint, speed, and intensity
+- Compile your own Metal, AGSL, or GLSL shader at runtime
+- Transparent, so the effect floats over your own HTML
+
+**Why it's special:** the result is a normal HTML `<canvas>`. Rounded corners, `z-index`, scrolling, and HTML modals on top all work, with no native view floating over your WebView.
+
+Native Shader brings Metal and Android GPU effects to a normal page element. Pick a preset, tint it, or compile your own shader at runtime.
+
+<CardGrid stagger>
+  <Card title="Five presets" icon="rocket">
+    Liquid glass, metallic orb, aurora fluid, plasma mesh, and frosted refraction.
+  </Card>
+  <Card title="Transparent" icon="puzzle">
+    Effects can float over text, images, or patterns in your page.
+  </Card>
+  <Card title="Touch reactive" icon="setting">
+    Drag and pinch to move ripples, light, and refraction.
+  </Card>
+  <Card title="Custom shaders" icon="pencil">
+    Compile Metal on iOS and GLSL or AGSL elsewhere, without a new native build.
+  </Card>
+</CardGrid>
+
+## Platform support
+
+| Platform | Support |
+| --- | --- |
+| iOS | iOS 16.4 and later |
+| Android | Android 8 (API 26) and later |
+| Web | Browser preview |
+
+Version 9 needs Capacitor 9. Android 13 and later use AGSL shaders. Android 8 to 12 use hardware canvas gradients for the presets.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `getPluginVersion()` | Return the plugin version. |
+| `listPresets()` | List built-in presets and compiled shaders. |
+| `compileShader(options)` | Compile and register a custom shader. |
+| `setPreset(options)` | Switch the shader on a running surface. |
+| `setUniforms(options)` | Change speed, intensity, tint, or custom values. |
+
+## The library family
+
+Native Shader uses [Native Surface](/docs/plugins/native-surface/) to reach the page. Install both packages directly, because Capacitor only registers plugins listed in your app's `package.json`.
+
+See the [Native Surface libraries overview](/docs/plugins/native-surface/libraries/) to compare them, or go straight to [Native Surface](/docs/plugins/native-surface/), [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/), [Native Lottie](/docs/plugins/native-lottie/).

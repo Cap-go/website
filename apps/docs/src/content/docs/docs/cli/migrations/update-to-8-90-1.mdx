@@ -1,0 +1,51 @@
+---
+title: Update to CLI 8.90.1
+description: In 2027, Capgo CLI versions older than 8.90.1 stop working. How to update the lockfile and CI, without changing Capacitor or the updater.
+sidebar:
+  label: Update to CLI 8.90.1
+  order: 1
+---
+
+In **2027**, Capgo CLI versions older than **8.90.1** will stop working. Starting with 8.90.1, the CLI talks only to the Capgo API. Older versions read our database directly, and we are turning that access off.
+
+Nothing changes in your app, your channels, or your bundles.
+
+## Why you might still be on an old version
+
+Almost 4 in 10 apps on Capgo still upload with a CLI older than 8.90.1, often in projects that are otherwise fully up to date. The usual cause: the CLI was installed once, your lockfile pinned that version, and your CI has replayed it ever since.
+
+Running `npx @capgo/cli` uses the version from your lockfile, not the latest one.
+
+## How to update
+
+```bash
+npm i -D @capgo/cli@latest      # or the pnpm / yarn / bun equivalent
+npx @capgo/cli --version        # should print 8.90.1 or newer
+```
+
+Commit the updated lockfile, then check your CI. Look for any pinned version such as `npx @capgo/cli@8.42.0 bundle upload` and replace it.
+
+The latest CLI works with every Capacitor version from 5 to 8, so you do not need to change Capacitor or the `@capgo/capacitor-updater` plugin.
+
+Remove the `--supa-host` and `--supa-anon` flags wherever they appear. They no longer exist.
+
+## Using an AI coding agent
+
+Paste this prompt into Claude Code, Cursor, Codex, or Copilot:
+
+```text
+Upgrade the Capgo CLI in this repository to the latest version. Do NOT change the
+Capacitor version or the @capgo/capacitor-updater plugin version: the latest CLI works
+with Capacitor 5 to 8.
+
+1. Find every place that uses or pins @capgo/cli: package.json (dependencies,
+   devDependencies, scripts), the lockfile, CI configs (.github/workflows, .gitlab-ci.yml,
+   bitrise.yml, codemagic.yaml, Fastfile, Dockerfiles, shell scripts) and docs.
+2. Upgrade it with the project's package manager (npm i -D @capgo/cli@latest, or the
+   pnpm/yarn/bun equivalent) so the lockfile is updated too.
+3. Replace any pinned version in commands, such as `npx @capgo/cli@8.42.0`, with
+   `@capgo/cli@latest` or the newly installed version.
+4. Remove the --supa-host and --supa-anon flags wherever they appear: they no longer exist.
+5. Run `npx @capgo/cli --version` and confirm it prints 8.90.1 or newer.
+6. Summarize every file you changed.
+```

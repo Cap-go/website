@@ -1,0 +1,147 @@
+---
+import CommandCode from '@/components/CommandCode.astro'
+import NativeSurfaceLibraries from '@/components/NativeSurfaceLibraries.astro'
+import PluginIcon from '@/components/PluginIcon.astro'
+import { nativeSurfaceIntegrations, nativeSurfaceLibraries } from '@/config/nativeSurfaceLibraries'
+import Layout from '@/layouts/Layout.astro'
+import { createItemListLdJson, createLdJsonGraph } from '@/lib/ldJson'
+import { getSlug } from '@/services/github'
+import { getRelativeLocaleUrl } from '@/services/links'
+
+const locale = Astro.locals.locale
+const config = Astro.locals.runtimeConfig.public
+const link = (path: string) => getRelativeLocaleUrl(locale, path)
+const absolute = (path: string) => new URL(link(path), config.baseUrl).toString()
+
+const title = 'Native Rendering Libraries for Capacitor | Capgo'
+const description = 'Render native shaders, 3D models, charts, animation, and UI inside your Capacitor page. Open source libraries for iOS and Android, styled with CSS.'
+const installCommand = 'npm install @capgo/capacitor-native-surface @capgo/capacitor-native-shader'
+
+const steps = [
+  { title: 'The phone renders', body: 'Metal on iOS or the Android graphics stack draws each frame.' },
+  { title: 'The page receives it', body: 'Video hardware compresses the frame. A local connection on the device delivers it.' },
+  { title: 'Your HTML stays in charge', body: 'The frame lands in a canvas. Style it, scroll it, or place HTML over it.' },
+]
+
+const content = {
+  title,
+  description,
+  keywords: 'capacitor native rendering, capacitor canvas, capacitor shader, capacitor 3d, capacitor charts, capacitor lottie',
+  image: `${config.baseUrl}/social/capgo-plugins.png`,
+  ldJSON: createLdJsonGraph(
+    config,
+    createItemListLdJson(config, {
+      url: absolute('libraries/'),
+      name: title,
+      description,
+      items: nativeSurfaceLibraries.map((library) => ({
+        name: library.title,
+        url: absolute(`plugins/${getSlug(library.href)}/`),
+        description: library.description,
+      })),
+    }),
+    { includeOrganization: true },
+  ),
+}
+---
+
+<Layout content={content}>
+  <div class="mx-auto max-w-6xl px-6 lg:px-8">
+    <section class="grid items-center gap-10 pt-12 pb-20 lg:grid-cols-[6fr_5fr] lg:pt-20">
+      <div>
+        <h1 class="text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">Native graphics, inside your web page</h1>
+        <p class="mt-5 max-w-xl text-lg leading-8 text-gray-300">
+          Add native shaders, 3D, charts, and animation to a Capacitor app. They render on the phone and behave like any other element in your layout.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 font-semibold">
+          <a href={link('docs/plugins/native-surface/libraries/')} class="rounded-lg bg-blue-600 px-5 py-3 text-white hover:bg-blue-700">
+            Read the docs
+          </a>
+          <a
+            href="https://github.com/Cap-go/capacitor-native-surface"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-blue-300 underline underline-offset-4 hover:text-white"
+          >
+            View on GitHub
+          </a>
+        </div>
+      </div>
+      <img
+        src="/libraries/native-shader.webp"
+        alt="Liquid glass shader floating over a striped HTML background"
+        width="896"
+        height="600"
+        fetchpriority="high"
+        class="w-full rounded-3xl border border-white/10"
+      />
+    </section>
+
+    <section class="pb-24" aria-labelledby="libraries-heading">
+      <h2 id="libraries-heading" class="text-3xl font-semibold text-white">
+        Pick what you want to show
+      </h2>
+      <p class="mt-3 mb-10 max-w-2xl leading-7 text-gray-300">
+        Each library has a custom element, a TypeScript API, and a browser preview. The pictures below come from that preview.
+      </p>
+      <NativeSurfaceLibraries />
+    </section>
+
+    <section class="pb-24" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="text-3xl font-semibold text-white">
+        How a native frame reaches your HTML
+      </h2>
+      <ol class="mt-8 grid gap-8 md:grid-cols-3">
+        {steps.map((step) => (
+          <li class="border-t border-white/20 pt-5">
+            <h3 class="text-lg font-semibold text-white">{step.title}</h3>
+            <p class="mt-2 leading-7 text-gray-300">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-8 max-w-3xl leading-7 text-gray-300">
+        Some SDKs, such as ads and protected video, do not allow capture. For those, Native Surface places the real native view in line with your element.
+      </p>
+    </section>
+
+    <section class="pb-24" aria-labelledby="install-heading">
+      <h2 id="install-heading" class="text-3xl font-semibold text-white">
+        Install the core and one library
+      </h2>
+      <div class="mt-6 overflow-x-auto rounded-xl border border-white/10 bg-gray-950 px-5 py-4">
+        <CommandCode command={installCommand} class="block font-mono text-sm leading-7 whitespace-nowrap" />
+        <CommandCode command="npx cap sync" class="block font-mono text-sm leading-7 whitespace-nowrap" />
+      </div>
+      <p class="mt-4 text-gray-300">Needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.</p>
+    </section>
+
+    <section id="plugins" class="scroll-mt-28 pb-24" aria-labelledby="plugins-heading">
+      <h2 id="plugins-heading" class="text-3xl font-semibold text-white">
+        Already in plugins you use
+      </h2>
+      <p class="mt-3 max-w-2xl leading-7 text-gray-300">These plugins can render inside your page with Native Surface. Open an integration to see the code.</p>
+      <ul class="mt-8 grid gap-x-10 md:grid-cols-2">
+        {nativeSurfaceIntegrations.map(({ plugin, use, pullRequestHref }) => (
+          <li class="flex items-center gap-4 border-b border-white/10 py-4">
+            {plugin.icon && <PluginIcon icon={plugin.icon} name={plugin.title} className="shrink-0" />}
+            <div class="min-w-0 flex-1">
+              <a href={link(`plugins/${getSlug(plugin.href)}`)} class="font-semibold text-white hover:text-blue-300">
+                {plugin.title}
+              </a>
+              <p class="text-sm leading-6 text-gray-300">{use}</p>
+            </div>
+            <a
+              href={pullRequestHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${plugin.title} integration on GitHub`}
+              class="shrink-0 text-sm font-semibold text-blue-300 underline underline-offset-4 hover:text-white"
+            >
+              Integration
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>

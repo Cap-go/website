@@ -1,0 +1,116 @@
+---
+title: Getting Started
+description: "Install @capgo/capacitor-native-3d, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Installation
+
+You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+
+```bash
+bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+```
+
+Then use the following prompt:
+
+```text
+Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-3d` plugin in my project.
+```
+
+If you prefer Manual Setup, follow these steps:
+
+<Steps>
+1. **Install and sync**
+
+   ```bash
+   bun add @capgo/capacitor-native-3d @capgo/capacitor-native-surface
+   bunx cap sync
+   ```
+
+2. **Register the custom element**
+
+   ```typescript
+   import { defineNative3DElement } from '@capgo/capacitor-native-3d';
+
+   defineNative3DElement();
+   ```
+
+3. **Add it to your page**
+
+   ```html
+   <native-3d-canvas
+     model="metallic-torus"
+     metalness="0.85"
+     roughness="0.18"
+     color="#38bdf8"
+     alpha
+     style="height: 360px"
+   ></native-3d-canvas>
+   ```
+</Steps>
+
+<Aside type='note'>Keep `@capgo/capacitor-native-surface` in your own `package.json`. Capacitor does not register plugins that are only nested dependencies.</Aside>
+
+## Control it from TypeScript
+
+This uses a plain canvas instead of the custom element. Add one with a size:
+
+```html
+<canvas id="model" style="width: 100%; height: 320px"></canvas>
+```
+
+```typescript
+import { Native3D, Native3DSurface } from '@capgo/capacitor-native-3d';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#model')!;
+
+const surface = new Native3DSurface(canvas, {
+  model: 'crystal-icosahedron',
+  alpha: true,
+  metalness: 0.9,
+  roughness: 0.12,
+  colorHex: '#a855f7',
+});
+
+await surface.start();
+
+await Native3D.setCamera({
+  surfaceId: surface.surfaceId,
+  yaw: 0.8,
+  pitch: 0.35,
+  distance: 3.4,
+});
+
+await surface.stop();
+```
+
+## Load your own model
+
+```typescript
+await Native3D.loadModel({
+  surfaceId: surface.surfaceId,
+  url: localFileUrl,
+  autoRotate: true,
+});
+```
+
+`url` must point to a local file. Download remote models to app storage first.
+
+## Before you ship
+
+- Give the element a height. An empty canvas has no useful size.
+- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
+- Test on real devices. Encoder limits and speed differ between phones.
+
+iOS renders with SceneKit and Metal. This library is a model viewer. It does not replace a game engine or an AR session.
+
+## Next steps
+
+- [All Native 3D features](/docs/plugins/native-3d/)
+- [Compare the Native Surface libraries](/docs/plugins/native-surface/libraries/)
+- [Example app and source](https://github.com/Cap-go/capacitor-native-3d/tree/main/example-app)
