@@ -5,6 +5,12 @@ sidebar:
   order: 2
 ---
 
+## Requirements
+
+- Capacitor 9 (`@capgo/capacitor-moq` 9.x).
+- iOS 16+ with Swift Package Manager.
+- Android API 29+ at runtime.
+
 ## Install
 
 You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
@@ -28,7 +34,7 @@ npx cap sync
 
 ## iOS setup
 
-The plugin needs Swift Package Manager (the Capacitor 9 default). Add the usage strings to `Info.plist`:
+The plugin needs Swift Package Manager (the Capacitor 9 default). Add the usage strings to `Info.plist`. The `audio` background mode is optional: add it only if audio should keep publishing while the app is in the background.
 
 ```xml
 <key>NSCameraUsageDescription</key>
@@ -69,6 +75,12 @@ await MoqBroadcaster.startBroadcast({
 ```
 
 ## Watch in the WebView
+
+Install the player from moq-dev/moq:
+
+```bash
+npm install @moq/watch
+```
 
 ```html
 <script type="module">

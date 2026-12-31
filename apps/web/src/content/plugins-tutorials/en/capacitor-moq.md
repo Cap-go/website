@@ -40,7 +40,8 @@ import { MoqBroadcaster } from '@capgo/capacitor-moq';
 ```typescript
 await MoqBroadcaster.requestPermissions();
 const { cameras } = await MoqBroadcaster.listCameras();
-const wide = cameras.find((c) => c.position === 'back' && c.lens === 'ultraWide') ?? cameras[0];
+const backCameras = cameras.filter((c) => c.position === 'back');
+const wide = backCameras.find((c) => c.lens === 'ultraWide') ?? backCameras[0] ?? cameras[0];
 
 await MoqBroadcaster.startBroadcast({
   relayUrl: 'https://cdn.moq.dev/anon',
