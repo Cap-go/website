@@ -87,6 +87,7 @@ Plugin Media Session|media session and playback controls plugin|docs/plugins/med
 Plugin Mock Location Detector|detect simulated GPS locations and developer tooling that enables spoofing apps|docs/plugins/mock-location-detector/**
 Plugin MQTT|MQTT publish/subscribe plugin for real-time communication|docs/plugins/mqtt/**
 Plugin Mute|device mute state detection plugin|docs/plugins/mute/**
+Plugin MoQ Broadcaster|Native Media over QUIC live broadcasting plugin|docs/plugins/moq/**
 Plugin Mux Player|Mux video player integration plugin|docs/plugins/mux-player/**
 Plugin Native Audio|native audio playback plugin|docs/plugins/native-audio/**
 Plugin Native Biometric|biometric authentication plugin for fingerprint and face ID|docs/plugins/native-biometric/**
