@@ -69,7 +69,7 @@ const chart = new NativeChartsSurface(canvas, {
 await chart.start();
 await chart.setSeries({
   chartType: 'area',
-  points: [{ value: 151.2 }, { value: 152.8 }, { value: 153.6 }],
+  points: [151.2, 152.8, 153.6, 152.9, 153.1, 154.4, 153.8, 154.7].map((value) => ({ value })),
 });
 await chart.appendPoint({ value: 154.12 });
 await chart.setViewport({ zoom: 4, panOffset: 1 });
@@ -98,7 +98,7 @@ await chart.appendPoint({
 - Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
 - Test on real devices. Encoder limits and speed differ between phones.
 
-Charts start with sample data, even without `demo-count`. Call `setSeries` after `start()` to replace it with your own data before you append points.
+Charts start with sample data, even without `demo-count`. Call `setSeries` after `start()` to replace it with your own data before you append points. On Android, version 9.0.1 needs at least 8 points. A chart with 2 to 7 points crashes the app.
 
 ## Next steps
 
