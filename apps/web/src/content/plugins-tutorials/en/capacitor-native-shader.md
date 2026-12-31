@@ -14,7 +14,7 @@ npm install @capgo/capacitor-native-shader @capgo/capacitor-native-surface
 npx cap sync
 ```
 
-Version 9 needs Capacitor 9, iOS 16 or later, and Android 8 or later.
+Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 
 ## Add it to a page
 
@@ -57,7 +57,28 @@ await surface.stop();
 ## Compile a custom shader
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { NativeShader } from '@capgo/capacitor-native-shader';
+
+// Android compiles AGSL. The browser preview compiles GLSL ES 3.00.
+const agsl = `
+  half4 main(float2 fragCoord) {
+    float height = u_stackedAlpha > 0.5 ? u_resolution.y * 0.5 : u_resolution.y;
+    bool isAlphaHalf = u_stackedAlpha > 0.5 && fragCoord.y >= height;
+    float2 uv = float2(fragCoord.x / u_resolution.x, (isAlphaHalf ? fragCoord.y - height : fragCoord.y) / height);
+    float wave = 0.5 + 0.5 * sin(uv.x * 10.0 + u_time * u_speed * 3.0);
+    float3 rgb = mix(float3(0.1, 0.7, 1.0), float3(1.0, 0.3, 0.8), wave);
+    return finalizeOutput(rgb, 0.85, uv, u_resolution.x / height, isAlphaHalf);
+  }
+`;
+
+const glsl = `
+  void main() {
+    float wave = 0.5 + 0.5 * sin(v_uv.x * 10.0 + u_time * u_speed * 3.0);
+    vec3 rgb = mix(vec3(0.1, 0.7, 1.0), vec3(1.0, 0.3, 0.8), wave);
+    fragColor = vec4(rgb * 0.85, 0.85);
+  }
+`;
 
 const { compiled } = await NativeShader.compileShader({
   id: 'neon-wave',
@@ -70,19 +91,13 @@ const { compiled } = await NativeShader.compileShader({
       return finalizeOutput(rgb, 0.85, uv, isAlphaHalf, u);
     }
   `,
-  glslSource: `
-    void main() {
-      float wave = 0.5 + 0.5 * sin(v_uv.x * 10.0 + u_time * u_speed * 3.0);
-      vec3 rgb = mix(vec3(0.1, 0.7, 1.0), vec3(1.0, 0.3, 0.8), wave);
-      fragColor = vec4(rgb * 0.85, 0.85);
-    }
-  `,
+  glslSource: Capacitor.getPlatform() === 'android' ? agsl : glsl,
 });
 
 if (compiled) await surface.setPreset('neon-wave');
 ```
 
-Check `compiled` before you switch. Android runs custom shaders on Android 13 and later.
+Check `compiled` before you switch. Custom shaders need Android 13 or later. On Android 8 to 12, `compiled` is `true` but the shader does not run.
 
 ## Good to know
 

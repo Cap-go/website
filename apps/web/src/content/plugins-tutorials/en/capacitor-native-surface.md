@@ -14,7 +14,7 @@ npm install @capgo/capacitor-native-surface
 npx cap sync
 ```
 
-Version 9 needs Capacitor 9, iOS 16 or later, and Android 8 or later.
+Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 
 ## Add it to a page
 
@@ -83,7 +83,11 @@ await view.unmount();
 Any Capacitor plugin can register a producer from its `load()` method, then open it by name from JavaScript.
 
 ```swift
+#if canImport(CapgoNativeSurfaceCore)
 import CapgoNativeSurfaceCore
+#elseif canImport(CapgoCapacitorNativeSurface)
+import CapgoCapacitorNativeSurface
+#endif
 
 final class MyMetalProducer: NativeSurfaceProducer {
     let producerType = "my-metal-effect"

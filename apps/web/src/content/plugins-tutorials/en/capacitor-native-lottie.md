@@ -14,7 +14,7 @@ npm install @capgo/capacitor-native-lottie @capgo/capacitor-native-surface
 npx cap sync
 ```
 
-Version 9 needs Capacitor 9, iOS 16 or later, and Android 8 or later.
+Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 
 ## Add it to a page
 

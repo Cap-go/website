@@ -101,7 +101,11 @@ await view.unmount();
 Any Capacitor plugin can register a producer from its `load()` method, then open it by name from JavaScript.
 
 ```swift
+#if canImport(CapgoNativeSurfaceCore)
 import CapgoNativeSurfaceCore
+#elseif canImport(CapgoCapacitorNativeSurface)
+import CapgoCapacitorNativeSurface
+#endif
 
 final class MyMetalProducer: NativeSurfaceProducer {
     let producerType = "my-metal-effect"

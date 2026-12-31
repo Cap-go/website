@@ -45,11 +45,11 @@ Native Charts draws large and live datasets away from the WebView main thread. U
 
 | Platform | Support |
 | --- | --- |
-| iOS | iOS 16 and later |
+| iOS | iOS 16.4 and later |
 | Android | Android 8 (API 26) and later |
 | Web | Browser preview |
 
-Version 9 needs Capacitor 9. Remove `demo-count` and `demoCount` before you ship. They fill the chart with sample data.
+Version 9 needs Capacitor 9. Charts start with sample data, even without `demo-count`. Call `setSeries` after `start()` to replace it with your own data before you append points.
 
 ## Methods
 

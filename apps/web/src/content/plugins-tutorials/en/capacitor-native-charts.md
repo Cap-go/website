@@ -14,7 +14,7 @@ npm install @capgo/capacitor-native-charts @capgo/capacitor-native-surface
 npx cap sync
 ```
 
-Version 9 needs Capacitor 9, iOS 16 or later, and Android 8 or later.
+Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 
 ## Add it to a page
 
@@ -44,10 +44,13 @@ const chart = new NativeChartsSurface(canvas, {
   chartType: 'area',
   accentHex: '#22d3ee',
   showGrid: true,
-  demoCount: 10_000,
 });
 
 await chart.start();
+await chart.setSeries({
+  chartType: 'area',
+  points: [{ value: 151.2 }, { value: 152.8 }, { value: 153.6 }],
+});
 await chart.appendPoint({ value: 154.12 });
 await chart.setViewport({ zoom: 4, panOffset: 1 });
 
@@ -70,7 +73,7 @@ await chart.appendPoint({
 
 ## Good to know
 
-- Remove `demo-count` and `demoCount` before you ship. They fill the chart with sample data.
+- Charts start with sample data, even without `demo-count`. Call `setSeries` after `start()` to replace it with your own data before you append points.
 - Stop surfaces that are no longer on screen. Each one uses a hardware encoder and decoder.
 - Test on real devices, because encoder limits differ between phones.
 
