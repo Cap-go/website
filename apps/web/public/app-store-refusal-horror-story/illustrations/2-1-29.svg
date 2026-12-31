@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Two iOS apps rejected same day for proof of real function, approved after iPhone launch recording and five-part verification">
+  <title>Two iOS apps rejected same day, approved after iPhone walkthrough checklist</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">Same day, two apps</text>
+  <rect x="20" y="32" width="88" height="70" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="28" y="48" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">App A</text>
+  <text x="28" y="62" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">no bug cited</text>
+  <text x="28" y="88" fill="#F87171" font-family="system-ui,sans-serif" font-size="5.5">rejected</text>
+  <rect x="116" y="32" width="88" height="70" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="124" y="48" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">App B</text>
+  <text x="124" y="62" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">no bug cited</text>
+  <text x="124" y="88" fill="#F87171" font-family="system-ui,sans-serif" font-size="5.5">rejected</text>
+  <path d="M212 67 H228" fill="none" stroke="#9CA3AF" stroke-width="1.5"/>
+  <polygon points="228,67 224,64 224,70" fill="#9CA3AF"/>
+  <rect x="236" y="32" width="64" height="70" rx="10" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="244" y="48" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">iPhone</text>
+  <rect x="248" y="54" width="40" height="40" rx="8" fill="#1F2937" stroke="#44BCFF" stroke-width="1.2"/>
+  <circle cx="268" cy="64" r="3" fill="#EF4444"/>
+  <text x="252" y="90" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">launch rec</text>
+  <rect x="20" y="112" width="280" height="76" rx="12" fill="#111827" stroke="#FBBF24" stroke-width="2"/>
+  <text x="34" y="130" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="7" font-weight="600">5-part package each</text>
+  <text x="34" y="146" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">walkthrough, audience, paths, services, regions</text>
+  <circle cx="52" cy="168" r="5" fill="none" stroke="#A3E635" stroke-width="1.5"/>
+  <path d="M49 168 L51 170 L55 166" fill="none" stroke="#A3E635" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="64" y="171" fill="#A3E635" font-family="system-ui,sans-serif" font-size="6">both approved</text>
+</svg>

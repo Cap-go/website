@@ -7,16 +7,6 @@ const locale = Astro.locals.locale
 const privacyHref = getRelativeLocaleUrl(locale, 'privacy/')
 ---
 
-<script is:inline>
-  ;['Success', 'Error', 'Expired', 'Timeout'].forEach(function (kind) {
-    window['capgoSecurityAdvisoryTurnstile' + kind] = function (detail) {
-      document.dispatchEvent(new CustomEvent('capgo-security-advisory-turnstile', { detail: { kind: kind.toLowerCase(), code: detail } }))
-      return kind === 'Error'
-    }
-  })
-</script>
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
 <form
   id="security-advisory-subscribe-form"
   method="post"
@@ -45,15 +35,7 @@ const privacyHref = getRelativeLocaleUrl(locale, 'privacy/')
     </div>
     <div
       id="security-advisory-turnstile"
-      class="cf-turnstile"
       data-sitekey={SECURITY_ADVISORY_TURNSTILE_SITE_KEY}
-      data-size="flexible"
-      data-theme="dark"
-      data-appearance="interaction-only"
-      data-callback="capgoSecurityAdvisoryTurnstileSuccess"
-      data-error-callback="capgoSecurityAdvisoryTurnstileError"
-      data-expired-callback="capgoSecurityAdvisoryTurnstileExpired"
-      data-timeout-callback="capgoSecurityAdvisoryTurnstileTimeout"
     />
   </div>
   <button

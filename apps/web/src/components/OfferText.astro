@@ -1,8 +1,9 @@
 ---
 /**
  * Renders trial wording plus its paid-ads "direct offer" replacement.
- * Global CSS shows exactly one of them: the slot for normal visitors, `direct` when <html data-offer="direct">.
- * Both are static HTML, so there is no flash and normal visitors see the original copy unchanged.
+ * Both spans remain in static/translation-origin HTML for zero-flash local previews and translation caching,
+ * while `apps/shared/offerCopy.ts` strips the inactive span at the Cloudflare Worker edge so visitors,
+ * crawlers, and LLMs receive only the active offer copy in raw HTML.
  */
 interface Props {
   direct: string
@@ -14,4 +15,6 @@ const { direct } = Astro.props
 <span data-trial-copy>
   <slot />
 </span>
-<span data-direct-copy data-nosnippet>{direct}</span>
+<span data-direct-copy data-nosnippet>
+  {direct}
+</span>

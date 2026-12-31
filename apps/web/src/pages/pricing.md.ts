@@ -1,6 +1,7 @@
 import { creditDisplayPrice } from '@/lib/creditDisplayPrice'
 import { CLOUD_TERMINAL_OVERAGE_PER_MINUTE, CLOUD_TERMINAL_TRIAL, cloudTerminalAllowance } from '@/data/cloudTerminalPlans'
 import { observeEventsForPlan } from '@/lib/observePlanAllowance'
+import { nativeBuildAllowanceBreakdown } from '@/lib/nativeBuildAllowance'
 import { storageGbHoursPerMonth } from '@/lib/storageGbHours'
 import { getCredits, getPlans } from '@/lib/siteData'
 import { useRuntimeConfig } from '@/config/app'
@@ -16,7 +17,13 @@ type Plan = Database['public']['Tables']['plans']['Row']
 const TIER_UNITS: Record<string, { title: string; unit: string; plural?: string; amount: (raw: number) => number; format: (value: number) => string }> = {
   mau: { title: 'Monthly active users (MAU)', unit: 'MAU', amount: (raw) => raw, format: (value) => value.toLocaleString('en-US') },
   storage: { title: 'Storage (billed in GB-hours, 1 GBh = 1 GiB stored for 1 hour; priced per GiB-month = 720 GBh)', unit: 'GiB-month', plural: 'GiB-months', amount: (raw) => raw / 1073741824, format: formatGb },
-  build_time: { title: 'Native build time', unit: 'minute', plural: 'minutes', amount: (raw) => raw / 60, format: (value) => Math.round(value).toLocaleString('en-US') },
+  build_time: {
+    title: 'Native build time (shared pool: Android 1x, iOS 2x)',
+    unit: 'minute',
+    plural: 'minutes',
+    amount: (raw) => raw / 60,
+    format: (value) => Math.round(value).toLocaleString('en-US'),
+  },
 }
 
 function formatGb(value: number): string {
@@ -107,12 +114,15 @@ export const GET: APIRoute = async () => {
   const plans = plansAll.filter((plan) => plan.name !== 'Free').sort((a, b) => (a.price_m ?? 0) - (b.price_m ?? 0))
 
   const planRows = plans.map((plan) => {
-    const buildMinutes = plan.build_time_unit ? Math.round(plan.build_time_unit / 60).toLocaleString('en-US') : '—'
+    const breakdown = nativeBuildAllowanceBreakdown(plan.build_time_unit, plan.name === 'Enterprise')
+    const buildMinutes = breakdown
+      ? `${breakdown.totalMinutes.toLocaleString('en-US')}${breakdown.plus} min (${breakdown.androidLabel} Android or ${breakdown.iosLabel} iOS)`
+      : '—'
     const yearlyMonthly = plan.price_y ? `$${Math.round(plan.price_y / 12)}/month ($${plan.price_y.toLocaleString('en-US')}/year)` : '—'
     const observeEvents = observeEventsForPlan(plan).toLocaleString('en-US')
     const terminal = cloudTerminalAllowance(plan)
     const terminalMinutes = terminal ? `${terminal.minutes.toLocaleString('en-US')} min (${terminal.sessions} at once, ${terminal.maxSessionMinutes} min max)` : '—'
-    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} min | ${terminalMinutes} | ${observeEvents} |`
+    return `| ${plan.name} | $${plan.price_m}/month | ${yearlyMonthly} | ${(plan.mau ?? 0).toLocaleString('en-US')} | Unlimited | ${(plan.storage ?? 0).toLocaleString('en-US')} GiB (${storageGbHoursPerMonth(plan.storage ?? 0).toLocaleString('en-US')} GBh/month) | ${buildMinutes} | ${terminalMinutes} | ${observeEvents} |`
   })
 
   const markdown = [
@@ -129,6 +139,7 @@ export const GET: APIRoute = async () => {
     '- Solo has purchasing power parity (PPP) pricing: 15%, 30%, 40%, or 50% off in 227 countries and territories, based on World Bank 2025 price levels, charged in local currency. The prices below are the full USD prices; the pricing page shows each visitor the price for their country. The discount needs a card and billing address from that country, so a VPN alone does not unlock it.',
     '- Maker, Team, and Enterprise are the same price in every country.',
     '- Bandwidth is unlimited on every plan and with pay-as-you-go credits. Capgo measures it and shows it in the console, but never limits it, bills it, or charges it as overage or credits.',
+    '- Native build time is a shared pool across iOS and Android: Android builds count 1x and iOS builds count 2x (for example, 2 build hours cover up to 2h of Android or 1h of iOS).',
     '- Usage above a plan allowance is billed with the pay-as-you-go tiers below, or you can move to a bigger plan.',
     `- Enterprise (SSO, 99.9% Uptime SLA, SOC 2 Type II, ISO 27001, self-hosting options, dedicated Slack/Teams channel, custom limits): talk to the team at https://book.capgo.app/enterprise-inquiry/ or see ${baseUrl}/enterprise/`,
     '- Support tiers: Solo includes Community support (Discord); Maker includes Discord & email support; Team includes Priority email & Discord support; Enterprise includes a dedicated Slack or Teams channel.',

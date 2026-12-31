@@ -8,7 +8,7 @@ author: Martin Donadieu
 author_image_url: 'https://avatars.githubusercontent.com/u/4084527?v=4'
 author_url: 'https://x.com/martindonadieu'
 created_at: 2024-08-04T00:00:00.000Z
-updated_at: 2026-12-03T12:43:54.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /fastlane_ios.webp
 head_image_alt: "Automatic Capacitor IOS build with GitHub actions with certificate Capgo blog illustration"
 keywords: Fastlane, CI/CD, iOS, automatic build, automatic release, mobile app updates
@@ -550,7 +550,7 @@ You can use Xcode to build and sign your app, as always.
 - [Automatic Capacitor iOS Build with Match](/blog/automatic-capacitor-ios-build-github-action-with-match/) - Alternative using Fastlane Match
 
 ### Alternative CI/CD Platforms
-- [Build with GitLab CI](/blog/automatic-build-and-release-with-gitlab/) - GitLab alternative
+- [Automatic build and release with GitLab CI](/blog/automatic-build-and-release-with-gitlab/) - GitLab alternative
 - [Build with CodeMagic](/blog/automatic-capacitor-ios-build-codemagic/) - CodeMagic setup guide
 
 ### Live Updates & Deployment

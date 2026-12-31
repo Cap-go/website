@@ -7,6 +7,7 @@ import CreditPricing from '@/components/pricing/CreditPricing.astro'
 import Faq from '@/components/pricing/Faq.astro'
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from '@/services/links'
 import Plans from '@/components/pricing/Plans.astro'
+import ModularAddonsBuilder from '@/components/pricing/ModularAddonsBuilder.astro'
 import PricingExplainer from '@/components/pricing/PricingExplainer.astro'
 import { createLdJsonGraph, createProductLdJson, createFAQPageLdJson } from '@/lib/ldJson'
 import m from '@/copy/messages'
@@ -112,7 +113,7 @@ if (plans.length > 0) {
 ---
 
 <Layout content={content}>
-  <div class="product-hero">
+  <div class="product-hero" data-pricing-exp-root data-pricing-exp="control">
     <section class="pt-12 sm:pt-16">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-6 max-w-4xl text-center sm:mb-8">
@@ -122,6 +123,27 @@ if (plans.length > 0) {
             </OfferText>
           </h1>
           <p class="font-pj mx-auto mt-4 max-w-2xl text-base leading-7 font-normal text-gray-300 sm:text-lg">{m.pricing_payment_options({}, { locale })}</p>
+          <div
+            data-pricing-exp-only="modular_pricing"
+            hidden
+            class="mx-auto mt-5 max-w-3xl rounded-2xl border border-blue-400/35 bg-blue-500/15 px-4 py-3 text-left sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+          >
+            <div class="min-w-0">
+              <span class="inline-flex items-center rounded-full bg-blue-600 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-white uppercase">
+                Modular pricing
+              </span>
+              <p class="mt-1.5 text-sm leading-6 font-medium text-blue-50">
+                Scale your usage independently, and add security &amp; enterprise modules on <strong class="font-semibold text-white">ANY plan (even $14/mo)</strong>, with
+                unlimited seats &amp; Key Vault free.
+              </p>
+            </div>
+            <a
+              href="#modular-addons-builder"
+              class="mt-3 inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold whitespace-nowrap text-gray-950 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:mt-0"
+            >
+              Build your stack ↓
+            </a>
+          </div>
           <HeroProof class="mt-5" />
         </div>
 
@@ -151,6 +173,49 @@ if (plans.length > 0) {
         </div>
 
         {plans && plans.length > 0 && <Plans yearly={yearly} pricing={plans} credits={credits} />}
+
+        <div data-pricing-exp-only="modular_pricing" hidden>
+          <ModularAddonsBuilder yearly={yearly} />
+        </div>
+
+        <script is:inline>
+          // Static/local Astro preview fallback for ?pricing_exp=modular_pricing when the Cloudflare Worker is not running.
+          // In production, the Worker injects meta[name="capgo-pricing-exp-variant"] and strips `hidden` on the edge for zero CLS.
+          ;(function () {
+            // Any pricing meta means a Worker already decided, including the PRICING_EXP_DISABLED kill switch.
+            if (document.querySelector('meta[name="capgo-pricing-exp-status"]') || document.querySelector('meta[name="capgo-pricing-exp-variant"]')) return
+            try {
+              // Deployed hosts (production and *.workers.dev previews) always run the Worker: local hosts only.
+              if (!/^(localhost|.+\.localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) return
+              var override = new URLSearchParams(window.location.search).get('pricing_exp')
+              if (override !== 'modular_pricing' && override !== 'control') return
+              var root = document.querySelector('[data-pricing-exp-root]')
+              if (root) root.setAttribute('data-pricing-exp', override)
+              if (override === 'modular_pricing') {
+                document.querySelectorAll('[data-pricing-exp-only="modular_pricing"]').forEach(function (el) {
+                  el.removeAttribute('hidden')
+                })
+              }
+            } catch {}
+          })()
+        </script>
+
+        <script>
+          import { clearModularPricingSelection, isNonBuilderRegisterHref } from '@/lib/modularPricing'
+
+          function handleNonBuilderRegisterClick(event: MouseEvent) {
+            if (event.type === 'auxclick' && event.button !== 1) return
+            const target = event.target as Element | null
+            const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+            if (!anchor || anchor.closest('#modular-addons-builder')) return
+            if (isNonBuilderRegisterHref(anchor.getAttribute('href'), window.location.origin)) {
+              clearModularPricingSelection()
+            }
+          }
+
+          document.addEventListener('click', handleNonBuilderRegisterClick)
+          document.addEventListener('auxclick', handleNonBuilderRegisterClick)
+        </script>
 
         {plans && plans.length > 0 && <PricingExplainer plans={plans} />}
 

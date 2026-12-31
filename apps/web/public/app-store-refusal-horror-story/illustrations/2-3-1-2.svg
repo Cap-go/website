@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Photo vault rejected for hiding features, approved after appeal walkthrough">
+  <title>Photo vault hidden screens vs review notes walkthrough</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">vault by design</text>
+  <rect x="24" y="36" width="128" height="80" rx="10" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="36" y="54" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6" font-weight="700">Review sees</text>
+  <rect x="44" y="62" width="48" height="40" rx="8" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="52" y="86" fill="#6B7280" font-family="system-ui,sans-serif" font-size="5">album</text>
+  <rect x="100" y="70" width="40" height="28" rx="6" fill="#0F172A" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="106" y="88" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5">hidden?</text>
+  <text x="36" y="108" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">concealed features</text>
+  <path d="M152 76 L164 76" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="164,76 158,72 158,80" fill="#FBBF24"/>
+  <rect x="168" y="36" width="128" height="80" rx="10" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <text x="180" y="54" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="6" font-weight="700">Appeal map</text>
+  <rect x="180" y="62" width="104" height="8" rx="3" fill="#1F2937"/>
+  <rect x="180" y="76" width="88" height="8" rx="3" fill="#1F2937"/>
+  <rect x="180" y="90" width="96" height="8" rx="3" fill="#1F2937"/>
+  <text x="180" y="108" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">every hidden screen</text>
+  <rect x="24" y="126" width="272" height="62" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="38" y="146" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="6" font-weight="600">Explain hidden screens in review notes</text>
+  <text x="38" y="162" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5">Privacy product is not a review trap</text>
+  <text x="38" y="176" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5">approved after walkthrough</text>
+</svg>

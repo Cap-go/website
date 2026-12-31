@@ -230,6 +230,9 @@ const content = {
                   data-retrying={m.register_captcha_retrying({}, { locale: Astro.locals.locale })}
                   data-blocked={m.register_captcha_blocked({}, { locale: Astro.locals.locale })}
                 />
+                <button id="captcha-retry" type="button" class="mt-2 hidden text-xs font-semibold text-amber-300 underline hover:text-amber-200">
+                  {m.register_captcha_try_again({}, { locale: Astro.locals.locale })}
+                </button>
               </div>
             )}
             <button
@@ -352,6 +355,10 @@ const content = {
   }
   .password-rule.is-met {
     color: #6ee7b7;
+  }
+  .password-rule.is-missing {
+    color: #fca5a5;
+    font-weight: 600;
   }
   .password-rule.is-met [data-rule-check] {
     display: inline;

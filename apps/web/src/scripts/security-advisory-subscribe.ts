@@ -1,4 +1,34 @@
-import { SECURITY_ADVISORY_SUBSCRIBE_URL, isSecurityAdvisorySubscribeFormReady } from '@/config/securityAdvisorySubscribe'
+import {
+  SECURITY_ADVISORY_SUBSCRIBE_URL,
+  SECURITY_ADVISORY_TURNSTILE_SITE_KEY,
+  isSecurityAdvisorySubscribeFormReady,
+} from '@/config/securityAdvisorySubscribe'
+
+interface TurnstileRenderOptions {
+  sitekey: string
+  theme?: 'light' | 'dark' | 'auto'
+  size?: 'normal' | 'compact' | 'flexible'
+  appearance?: 'always' | 'execute' | 'interaction-only'
+  execution?: 'render' | 'execute'
+  callback?: (token: string) => void
+  'before-interactive-callback'?: () => void
+  'after-interactive-callback'?: () => void
+  'error-callback'?: (code?: string) => boolean | void
+  'expired-callback'?: () => void
+  'timeout-callback'?: () => void
+}
+
+interface TurnstileApi {
+  render?: (container: HTMLElement, options: TurnstileRenderOptions) => string
+  execute?: (containerOrWidgetId?: HTMLElement | string) => void
+  getResponse?: (widgetId?: string) => string | undefined
+  reset?: (widgetId?: string) => void
+}
+
+const TURNSTILE_SCRIPT_SRC =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=capgoSecurityAdvisoryTurnstileLoaded'
+const TURNSTILE_WAIT_MS = 5000
+const TURNSTILE_POLL_MS = 100
 
 function isValidEmail(email: string): boolean {
   if (!email || /\s/.test(email)) return false
@@ -7,8 +37,6 @@ function isValidEmail(email: string): boolean {
   const domain = email.slice(atIndex + 1)
   return domain.includes('.') && !domain.startsWith('.') && !domain.endsWith('.') && !domain.includes('..')
 }
-const TURNSTILE_WAIT_MS = 5000
-const TURNSTILE_POLL_MS = 100
 
 const form = document.getElementById('security-advisory-subscribe-form') as HTMLFormElement | null
 const emailInput = document.getElementById('security-advisory-email') as HTMLInputElement | null
@@ -33,50 +61,199 @@ const subscribeUrl = SECURITY_ADVISORY_SUBSCRIBE_URL.trim()
 const defaultSubmitLabel = submitButton?.textContent?.trim() ?? 'Subscribe'
 let isSubmitting = false
 
-function turnstileApi(): { getResponse: () => string; reset: () => void } | undefined {
-  return (window as { turnstile?: { getResponse: () => string; reset: () => void } }).turnstile
+let widgetId: string | undefined
+let latestToken = ''
+let turnstileExecuting = false
+let turnstileNeedsReset = false
+let interactiveRequired = false
+let turnstileScriptLoading = false
+let executePendingAfterRender = false
+const tokenWaiters = new Set<(token: string) => void>()
+
+function turnstileApi(): TurnstileApi | undefined {
+  return (window as unknown as { turnstile?: TurnstileApi }).turnstile
 }
 
-function resetTurnstile() {
-  turnstileApi()?.reset?.()
+function resolveWaiters(token: string) {
+  const waiters = Array.from(tokenWaiters)
+  tokenWaiters.clear()
+  for (const resolve of waiters) resolve(token)
 }
 
 function getTurnstileToken(): string {
-  const token = turnstileApi()?.getResponse?.() ?? ''
-  return typeof token === 'string' ? token.trim() : ''
+  if (latestToken) return latestToken
+  try {
+    const api = turnstileApi()
+    const token = widgetId !== undefined ? api?.getResponse?.(widgetId) : api?.getResponse?.()
+    return typeof token === 'string' ? token.trim() : ''
+  } catch {
+    return ''
+  }
+}
+
+function resetTurnstile() {
+  latestToken = ''
+  turnstileExecuting = false
+  turnstileNeedsReset = false
+  interactiveRequired = false
+  try {
+    const api = turnstileApi()
+    if (widgetId !== undefined) api?.reset?.(widgetId)
+    else api?.reset?.()
+  } catch {}
+}
+
+function renderTurnstile() {
+  const container = document.getElementById('security-advisory-turnstile')
+  const api = turnstileApi()
+  if (!container || widgetId !== undefined || typeof api?.render !== 'function') return
+
+  const sitekey = container.dataset?.sitekey?.trim() || SECURITY_ADVISORY_TURNSTILE_SITE_KEY.trim()
+  if (!sitekey) return
+
+  try {
+    widgetId = api.render(container, {
+      sitekey,
+      theme: 'dark',
+      size: 'flexible',
+      appearance: 'interaction-only',
+      execution: 'execute',
+      callback: (token: string) => {
+        const trimmed = typeof token === 'string' ? token.trim() : ''
+        if (!trimmed) return
+        latestToken = trimmed
+        turnstileExecuting = false
+        turnstileNeedsReset = false
+        interactiveRequired = false
+        resolveWaiters(trimmed)
+      },
+      'before-interactive-callback': () => {
+        interactiveRequired = true
+        turnstileExecuting = false
+        container.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+        resolveWaiters('')
+      },
+      'after-interactive-callback': () => {
+        interactiveRequired = false
+      },
+      'error-callback': () => {
+        latestToken = ''
+        turnstileExecuting = false
+        turnstileNeedsReset = true
+        interactiveRequired = false
+        resolveWaiters('')
+        return true
+      },
+      'expired-callback': () => {
+        latestToken = ''
+        turnstileExecuting = false
+        turnstileNeedsReset = true
+        interactiveRequired = false
+      },
+      'timeout-callback': () => {
+        latestToken = ''
+        turnstileExecuting = false
+        turnstileNeedsReset = true
+        interactiveRequired = false
+        resolveWaiters('')
+      },
+    })
+  } catch {
+    turnstileExecuting = false
+    executePendingAfterRender = false
+    resolveWaiters('')
+    return
+  }
+
+  if (executePendingAfterRender) {
+    executePendingAfterRender = false
+    executeTurnstile()
+  }
+}
+
+function loadTurnstile() {
+  if (widgetId !== undefined) return
+  if (typeof turnstileApi()?.render === 'function') {
+    renderTurnstile()
+    return
+  }
+  if (turnstileScriptLoading) return
+  if (typeof document.createElement !== 'function' || !document.head?.appendChild) return
+
+  turnstileScriptLoading = true
+  ;(window as unknown as { capgoSecurityAdvisoryTurnstileLoaded?: () => void }).capgoSecurityAdvisoryTurnstileLoaded = () => {
+    turnstileScriptLoading = false
+    renderTurnstile()
+  }
+  const script = document.createElement('script')
+  script.src = TURNSTILE_SCRIPT_SRC
+  script.async = true
+  script.defer = true
+  script.onerror = () => {
+    turnstileScriptLoading = false
+    executePendingAfterRender = false
+    resolveWaiters('')
+  }
+  document.head.appendChild(script)
+}
+
+function executeTurnstile() {
+  if (getTurnstileToken() || interactiveRequired) return
+  if (widgetId === undefined) {
+    executePendingAfterRender = true
+    loadTurnstile()
+    return
+  }
+  if (turnstileNeedsReset) resetTurnstile()
+  if (turnstileExecuting) return
+
+  const api = turnstileApi()
+  if (typeof api?.execute !== 'function') return
+
+  turnstileExecuting = true
+  try {
+    api.execute(widgetId)
+  } catch {
+    turnstileExecuting = false
+    turnstileNeedsReset = true
+    resolveWaiters('')
+  }
 }
 
 async function waitForTurnstileToken(): Promise<string> {
   const immediate = getTurnstileToken()
   if (immediate) return immediate
+  if (interactiveRequired) return ''
+
+  executeTurnstile()
+  const afterExecute = getTurnstileToken()
+  if (afterExecute) return afterExecute
+  if (turnstileNeedsReset || interactiveRequired) return ''
 
   return new Promise((resolve) => {
     let settled = false
     const finish = (token: string) => {
       if (settled) return
       settled = true
-      document.removeEventListener('capgo-security-advisory-turnstile', onEvent)
+      tokenWaiters.delete(finish)
       window.clearInterval(pollTimer)
       window.clearTimeout(timeoutTimer)
       resolve(token)
     }
 
-    const onEvent = (event: Event) => {
-      const detail = (event as CustomEvent<{ kind?: string; code?: string }>).detail
-      if (detail?.kind === 'success') {
-        const token = typeof detail.code === 'string' && detail.code.trim() ? detail.code.trim() : getTurnstileToken()
-        if (token) finish(token)
-      } else if (detail?.kind === 'error' || detail?.kind === 'timeout') {
-        finish('')
-      }
-    }
-
-    document.addEventListener('capgo-security-advisory-turnstile', onEvent)
+    tokenWaiters.add(finish)
     const pollTimer = window.setInterval(() => {
       const token = getTurnstileToken()
       if (token) finish(token)
     }, TURNSTILE_POLL_MS)
-    const timeoutTimer = window.setTimeout(() => finish(getTurnstileToken()), TURNSTILE_WAIT_MS)
+    const timeoutTimer = window.setTimeout(() => {
+      const token = getTurnstileToken()
+      if (!token && !interactiveRequired) {
+        turnstileExecuting = false
+        turnstileNeedsReset = true
+      }
+      finish(token)
+    }, TURNSTILE_WAIT_MS)
   })
 }
 
@@ -88,7 +265,10 @@ function setStatus(text: string, tone: 'neutral' | 'success' | 'error' | 'loadin
 
 function trackSubscribe(props: Record<string, unknown>) {
   try {
-    ;(window as { posthog?: { capture: (event: string, properties: Record<string, unknown>) => void } }).posthog?.capture('capacitor_security_advisory_subscribe', props)
+    ;(window as unknown as { posthog?: { capture: (event: string, properties: Record<string, unknown>) => void } }).posthog?.capture(
+      'capacitor_security_advisory_subscribe',
+      props,
+    )
   } catch (error) {
     console.error('Security advisory tracking failed', error)
   }
@@ -183,7 +363,12 @@ emailInput?.addEventListener('input', () => {
   clearEmailInvalid()
 })
 
+emailInput?.addEventListener('focus', () => {
+  executeTurnstile()
+})
+
 if (form) {
   form.noValidate = true
   form.addEventListener('submit', handleSubmit)
+  loadTurnstile()
 }

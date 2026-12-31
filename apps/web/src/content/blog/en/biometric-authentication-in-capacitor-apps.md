@@ -6,7 +6,7 @@ author: Martin Donadieu
 author_image_url: https://avatars.githubusercontent.com/u/4084527?v=4
 author_url: https://github.com/riderx
 created_at: 2025-05-14T05:13:56.152Z
-updated_at: 2026-11-05T09:22:33.000Z
+updated_at: 2026-12-23T19:23:46.000Z
 head_image: /blog-images/biometric-authentication-in-capacitor-apps.webp
 head_image_alt: "Biometric Authentication in Capacitor Apps Capgo blog illustration"
 keywords: biometric authentication, Capacitor, mobile security, fingerprint, facial recognition, app development
@@ -47,7 +47,7 @@ next_blog: ''
 | `@capgo/capacitor-native-biometric` | Capacitor 8 (plugin v8; v7 for Capacitor 7) | Biometric check plus secure credential storage, Keychain/Keystore | Credential management and Identity Vault replacement |
 | Other community plugins | All versions | Biometric and device credential support | Flexible authentication options |
 
-[Biometric authentication in Capacitor apps](https://capgo.app/plugins/capacitor-native-biometric/) is a secure and user-friendly way to protect sensitive data. The full article details setup steps, code examples, testing strategies, and security standards.
+[Capacitor Native Biometric plugin](https://capgo.app/plugins/capacitor-native-biometric/) is a secure and user-friendly way to protect sensitive data. The full article details setup steps, code examples, testing strategies, and security standards.
 
 ## Ionic Biometric (FaceID / FingerPrint) Authentication
 

@@ -40,7 +40,7 @@ If you prefer Manual Setup, install the plugin by running the following commands
 
 The plugin enables privacy protection automatically when the native implementation loads.
 
-- On Android, secure mode blocks screenshots, screen recording capture, and the recent apps preview.
+- On Android, secure mode blocks screenshots, screen recording capture, and supported recent apps snapshot previews. Some launchers, such as Pixel, can still show the live app window during the Recents gesture. The `hideContentOnFocusLoss` overlay that covers that window is off by default.
 - On iOS, the plugin hides your app during app switcher snapshot generation.
 - On Web, the plugin keeps an in-memory enabled flag only for API parity.
 
@@ -53,7 +53,15 @@ await PrivacyScreen.disable();
 
 // Run a flow where screenshots or previews are temporarily allowed.
 
+// Re-enable protection.
 await PrivacyScreen.enable();
+
+// Optional, only if you opted in to the Android Recents overlay:
+// each enable() reads its options from that call only, so an enable()
+// without android: { hideContentOnFocusLoss: true } turns the overlay off,
+// even when the option is set in the Capacitor config. Pass the option
+// again on every re-enable.
+// await PrivacyScreen.enable({ android: { hideContentOnFocusLoss: true } });
 
 const { enabled } = await PrivacyScreen.isEnabled();
 console.log('Privacy screen enabled:', enabled);
@@ -73,7 +81,7 @@ Use `disable()` only when the current screen should remain visible in system pre
 - payment or identity-provider flows that need a visible app switcher preview
 - controlled debugging sessions on trusted devices
 
-Restore protection immediately afterward with `enable()`.
+Restore protection immediately afterward with `enable()`, passing the same options as before. On Android, a bare `enable()` turns off `hideContentOnFocusLoss`.
 
 ## Keep going from Getting Started
 

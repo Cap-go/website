@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Viral installs pushed app to number five on charts, then Section 3.2(f) warning removed chart ranking">
+  <title>Viral camera app chart spike and Section 3.2(f) warning</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">Photo and Video regional chart</text>
+  <polyline points="24,150 64,128 104,118 144,72 184,58 224,48" fill="none" stroke="#44BCFF" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="144" cy="72" r="4" fill="#44BCFF"/>
+  <rect x="128" y="36" width="40" height="22" rx="6" fill="#111827" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="148" y="52" text-anchor="middle" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="9" font-weight="700">#5</text>
+  <text x="236" y="52" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="6">18k installs</text>
+  <rect x="20" y="92" width="132" height="92" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="32" y="112" fill="#EF4444" font-family="system-ui,sans-serif" font-size="7" font-weight="700">Section 3.2(f)</text>
+  <text x="32" y="128" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">chart manipulation warning</text>
+  <text x="32" y="142" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="5.5">transfers disabled</text>
+  <rect x="168" y="92" width="132" height="92" rx="12" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="180" y="112" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="7" font-weight="600">charts</text>
+  <path d="M196 132 L212 132" stroke="#EF4444" stroke-width="2"/>
+  <text x="220" y="136" fill="#EF4444" font-family="system-ui,sans-serif" font-size="6">removed</text>
+  <text x="180" y="156" fill="#A3E635" font-family="system-ui,sans-serif" font-size="5.5">search by name OK</text>
+</svg>

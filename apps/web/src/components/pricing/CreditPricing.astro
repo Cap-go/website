@@ -153,6 +153,7 @@ function formatPrice(price: number): string {
               </div>
             ))}
           </div>
+          {type === 'build_time' && <p class="mt-4 text-xs leading-5 text-gray-600">{m.credits_build_time_platform_info({}, { locale: Astro.locals.locale })}</p>}
           {type === 'terminal_time' && <p class="mt-4 text-xs leading-5 text-gray-500">{m.credits_terminal_usage_info({}, { locale: Astro.locals.locale })}</p>}
         </div>
       ))}
@@ -161,6 +162,7 @@ function formatPrice(price: number): string {
     <div class="space-y-2 border-t border-gray-200 bg-gray-50 p-6 text-sm leading-6 text-gray-600 sm:p-8">
       <p>{m.credits_mau_pricing_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.storage_calculated_info({}, { locale: Astro.locals.locale })}</p>
+      <p>{m.credits_build_time_platform_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.credits_terminal_usage_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.credits_usage_info({}, { locale: Astro.locals.locale })}</p>
       <p>{m.credits_bandwidth_unlimited_info({}, { locale: Astro.locals.locale })}</p>

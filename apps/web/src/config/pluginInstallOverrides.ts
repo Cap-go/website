@@ -14,7 +14,28 @@ export type PluginInstallOverride = {
   hideNpm?: boolean
 }
 
+const nativeSurfacePackage = '@capgo/capacitor-native-surface'
+
+/** These libraries need Native Surface as a direct app dependency, because Capacitor only registers direct plugins. */
+const withNativeSurface = (name: string): PluginInstallOverride => {
+  const packages = `${name} ${nativeSurfacePackage}`
+  return {
+    commands: [`bun add ${packages}`, 'bunx cap sync'],
+    managers: [
+      { label: 'npm', command: `npm install ${packages}` },
+      { label: 'pnpm', command: `pnpm add ${packages}` },
+      { label: 'yarn', command: `yarn add ${packages}` },
+    ],
+    installFaqAnswer: `Run "bun add ${packages}" (or "npm install ${packages}"), then run "bunx cap sync" so the iOS and Android projects pick up the native code. Both packages must be direct dependencies of your app. Import the plugin from "${name}" in your app code.`,
+  }
+}
+
 export const pluginInstallOverrides: Record<string, PluginInstallOverride> = {
+  '@capgo/capacitor-native-shader': withNativeSurface('@capgo/capacitor-native-shader'),
+  '@capgo/capacitor-native-3d': withNativeSurface('@capgo/capacitor-native-3d'),
+  '@capgo/capacitor-native-popup': withNativeSurface('@capgo/capacitor-native-popup'),
+  '@capgo/capacitor-native-charts': withNativeSurface('@capgo/capacitor-native-charts'),
+  '@capgo/capacitor-native-lottie': withNativeSurface('@capgo/capacitor-native-lottie'),
   '@capgo/tailwind-capacitor': {
     commands: tailwindCapacitorCoreVueItems.map((item) => `npx shadcn-vue@latest add ${tailwindCapacitorVueRegistryUrl(item)}`),
     managers: [],
