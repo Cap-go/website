@@ -68,7 +68,7 @@ export default defineConfig({
         starlightDocSearch({
           appId: 'R0TIQUJRSN',
           apiKey: '039b8d50eaa068b9ff8726d912c6f388',
-          indexName: 'capgo',
+          indices: ['capgo'],
         }),
         starlightLlmsTxt({
           customSets: docsLlmsCustomSets,
