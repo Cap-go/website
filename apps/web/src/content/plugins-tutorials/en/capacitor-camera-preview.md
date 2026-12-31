@@ -115,6 +115,12 @@ const result = await CameraPreview.capture({ height: 1920 });
 console.log(result);
 ```
 
+To force the orientation of the file for one call, pass `rotation` (`0`, `90`, `-90` or `180`). It also works on `startRecordVideo()` on Android and iOS. This option requires `@capgo/camera-preview` 9.1.0 or later.
+
+```typescript
+const landscape = await CameraPreview.capture({ rotation: 90 });
+```
+
 ### `captureSample()`
 
 Captures a single frame from the camera preview stream.
