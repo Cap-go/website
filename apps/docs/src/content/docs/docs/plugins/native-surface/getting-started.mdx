@@ -1,77 +1,61 @@
 ---
 title: Getting Started
-description: "Install @capgo/capacitor-native-surface, add it to a page, and control it from TypeScript in your Capacitor 9 app."
+description: "Get Native Surface through a library or a plugin config option in your Capacitor 9 app. Apps never install it directly."
 sidebar:
   order: 2
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-## Installation
+<Aside type='caution'>Do not add `@capgo/capacitor-native-surface` to your app. A library brings it, and a plugin turns it on with a config option.</Aside>
 
-You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
+## Use a library
+
+Each Native Surface library brings it. Install the library and sync:
 
 ```bash
-bunx skills add https://github.com/Cap-go/capgo-skills --skill capacitor-plugins
+bun add @capgo/capacitor-native-shader
+bunx cap sync
 ```
 
-Then use the following prompt:
+`bunx cap sync` adds the Native Surface native code on iOS and Android. The same goes for [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/), and [Native Lottie](/docs/plugins/native-lottie/).
 
-```text
-Use the `capacitor-plugins` skill from `Cap-go/capgo-skills` to install the `@capgo/capacitor-native-surface` plugin in my project.
-```
+## Turn it on in a plugin
 
-If you prefer Manual Setup, follow these steps:
-
-<Steps>
-1. **Install and sync**
-
-   ```bash
-   bun add @capgo/capacitor-native-surface
-   bunx cap sync
-   ```
-
-2. **Register the custom element**
-
-   ```typescript
-   import { defineNativeSurfaceElement } from '@capgo/capacitor-native-surface';
-
-   defineNativeSurfaceElement();
-   ```
-
-3. **Add it to your page**
-
-   ```html
-   <native-surface producer="demo-metal" fps="60" alpha style="height: 320px"></native-surface>
-   ```
-</Steps>
-
-## Control it from TypeScript
-
-This uses a plain canvas instead of the custom element. Add one with a size:
-
-```html
-<canvas id="surface" style="width: 100%; height: 320px"></canvas>
-```
+Plugins that support it have a `nativeSurface` option. Set it in `capacitor.config.ts`, for example for Camera Preview:
 
 ```typescript
-import { NativeSurfaceClient } from '@capgo/capacitor-native-surface';
+import type { CapacitorConfig } from '@capacitor/cli';
 
-const canvas = document.querySelector<HTMLCanvasElement>('#surface')!;
+const config: CapacitorConfig = {
+  plugins: {
+    CameraPreview: {
+      nativeSurface: true,
+    },
+  },
+};
 
-const surface = new NativeSurfaceClient(canvas, {
-  producer: 'demo-metal',
-  fps: 60,
-  alpha: true,
-  onTelemetry: ({ fps, webDecodeMs }) => console.log(fps, webDecodeMs),
-  onError: (error) => console.error(error),
-});
-
-await surface.start();
-
-// Always stop a surface when its page or component goes away.
-await surface.stop();
+export default config;
 ```
+
+Then run `bunx cap sync`. The sync adds the native code for you on iOS (Swift Package Manager) and Android.
+
+| Plugin | Config key |
+| --- | --- |
+| Camera Preview | `CameraPreview` |
+| Barcode Scanner | `BarcodeScanner` |
+| Ricoh360 Camera | `Ricoh360Camera` |
+| Native Map | `NativeMap` |
+| Video Player | `VideoPlayer` |
+| IVS Player | `CapacitorIvsPlayer` |
+| YouTube Player | `YoutubePlayer` |
+| Twilio Video | `CapacitorTwilioVideo` |
+| AdMob | `AdMobPlus` |
+| PDF Viewer | `PdfViewer` |
+| Native Loader | `NativeLoader` |
+| Date Picker | `DatePicker` |
+
+Each plugin's docs show its canvas or native-view API.
 
 ## Choose a mode
 
@@ -82,29 +66,11 @@ await surface.stop();
 | Transparency | Yes, with `alpha` | Depends on the native view |
 | HTML on top | Yes | Depends on placement |
 
-## Place a real native view
+In Mode B, the native view uses a placement: `same-layer`, `overlay`, or `underlay`. The platform can pick a different one than the plugin asked for, so check the placement the plugin reports on the device before you put an HTML header or modal over a native view.
 
-```typescript
-import { NativeViewController } from '@capgo/capacitor-native-surface';
+## Add your own renderer (plugin authors)
 
-const slot = document.querySelector<HTMLElement>('#native-slot')!;
-
-const view = new NativeViewController(slot, {
-  viewType: 'demo-native-glass',
-  placement: 'same-layer',
-});
-
-const placement = await view.mount();
-console.log(placement); // the placement the platform actually used
-
-await view.unmount();
-```
-
-`placement` accepts `same-layer`, `overlay`, or `underlay`. The platform can pick a different one, so read the returned value.
-
-## Add your own renderer
-
-Any Capacitor plugin can register a producer from its `load()` method, then open it by name from JavaScript.
+This part is for plugin authors, not app code. A Capacitor plugin can depend on Native Surface and register a producer from its `load()` method. Apps then open it by name from JavaScript.
 
 ```swift
 #if canImport(CapgoNativeSurfaceCore)
@@ -137,8 +103,8 @@ NativeSurfaceRegistry.registerProducer("my-metal-effect") { MySurfaceProducer() 
 
 ## Before you ship
 
-- Give the element a height. An empty canvas has no useful size.
-- Stop the surface when its page or component closes. Custom elements do this when they leave the page.
+- Give each canvas a height. An empty canvas has no useful size.
+- Stop a surface when its page or component closes. Custom elements do this when they leave the page.
 - Keep only the surfaces a user can see running. Each one uses a hardware encoder and decoder.
 - Test on real devices. Encoder limits and speed differ between phones.
 

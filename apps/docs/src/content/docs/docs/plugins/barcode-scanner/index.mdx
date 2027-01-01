@@ -29,7 +29,7 @@ hero:
 - **Native camera scanner (`scan()`):** Full-screen `AVCaptureSession` + `AVCaptureMetadataOutput` viewfinder on iOS (with reticle, torch toggle, front/back lens selection, and cancel button) and Google Play Services Code Scanner (`GmsBarcodeScanning`) on Android with auto-zoom.
 - **Static image decoding (`readBarcodesFromImage()`):** Decode barcodes from local file paths, `file://` / `content://` URIs, or base64 image payloads using Apple Vision (`VNDetectBarcodesRequest`) on iOS, Google ML Kit (`BarcodeScanning`) on Android, and the browser `BarcodeDetector` API on Web.
 - **16 KB page-size ready on Android:** Built with `com.google.mlkit:barcode-scanning:17.3.0` and `com.google.android.gms:play-services-code-scanner:16.1.0`.
-- **Zero third-party iOS binaries:** Pure Apple `AVFoundation` and `Vision` frameworks with full Swift Package Manager and CocoaPods support.
+- **Zero third-party iOS binaries:** Pure Apple `AVFoundation` and `Vision` frameworks with full Swift Package Manager support.
 
 > Migrating from `@capacitor-mlkit/barcode-scanning` or an older barcode plugin? See the [Migration & Comparison Guide](/migrate/capacitor-barcode-scanner/).
 
@@ -37,7 +37,7 @@ hero:
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| iOS | Yes | Native `AVFoundation` + `Vision` (iOS 16+, SwiftPM + CocoaPods), requires `NSCameraUsageDescription` |
+| iOS | Yes | Native `AVFoundation` + `Vision` (iOS 16+, Swift Package Manager), requires `NSCameraUsageDescription` |
 | Android | Yes | Google Play Services Code Scanner (`16.1.0`) + ML Kit (`17.3.0`), 16 KB page-size compatible |
 | Web | Partial | `isSupported()` and `readBarcodesFromImage()` via `BarcodeDetector`; live camera `scan()` and torch are native-only |
 
@@ -65,4 +65,4 @@ All 13 standard 1D and 2D symbologies are exposed on the `BarcodeFormat` enum:
 
 ## Render inside your HTML layout
 
-Barcode Scanner can now render into a normal HTML canvas with [Native Surface](/docs/plugins/native-surface/), so CSS, scrolling, and HTML on top work as usual. See the [libraries page](/libraries/#plugins).
+Barcode Scanner can now render into a normal HTML canvas with [Native Surface](/docs/plugins/native-surface/), so CSS, scrolling, and HTML on top work as usual. Turn it on in `capacitor.config.ts` with `plugins: { BarcodeScanner: { nativeSurface: true } }`, then run `bunx cap sync`. The sync adds the native code on iOS and Android, so there is nothing else to install. See the [libraries page](/libraries/#plugins).

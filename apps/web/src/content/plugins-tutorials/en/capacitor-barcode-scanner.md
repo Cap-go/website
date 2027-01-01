@@ -3,7 +3,7 @@ locale: en
 ---
 # Using @capgo/capacitor-barcode-scanner
 
-Scan 1D and 2D barcodes and QR codes natively in Capacitor 9 using **Apple AVFoundation + Vision** on iOS (zero third-party CocoaPods binaries) and **Google Play Services Code Scanner + 16 KB page-size safe ML Kit** on Android, plus static image barcode decoding on iOS, Android, and Web (`BarcodeDetector`).
+Scan 1D and 2D barcodes and QR codes natively in Capacitor 9 using **Apple AVFoundation + Vision** on iOS (zero third-party binaries) and **Google Play Services Code Scanner + 16 KB page-size safe ML Kit** on Android, plus static image barcode decoding on iOS, Android, and Web (`BarcodeDetector`).
 
 For complete setup guides and platform configuration, see the [Barcode Scanner plugin documentation](/docs/plugins/barcode-scanner/). Migrating from `@capacitor-mlkit/barcode-scanning` or an older scanner plugin? See the [Migration & Comparison Guide](/migrate/capacitor-barcode-scanner/).
 

@@ -1,29 +1,29 @@
 {
-  "updatedAt": "2026-12-31T03:04:55.909Z",
+  "updatedAt": "2027-01-01T03:05:28.183Z",
   "advisories": {
-    "total": 132,
+    "total": 149,
     "severities": {
-      "medium": 53,
-      "high": 62,
-      "low": 11,
-      "critical": 6
+      "medium": 60,
+      "high": 69,
+      "low": 13,
+      "critical": 7
     },
     "repos": [
       {
         "repo": "Cap-go/capgo",
-        "total": 128,
+        "total": 143,
         "severities": {
-          "medium": 51,
-          "high": 60,
-          "low": 11,
-          "critical": 6
+          "medium": 58,
+          "high": 65,
+          "low": 13,
+          "critical": 7
         }
       },
       {
         "repo": "Cap-go/capacitor-updater",
-        "total": 4,
+        "total": 6,
         "severities": {
-          "high": 2,
+          "high": 4,
           "medium": 2
         }
       },
@@ -37,44 +37,42 @@
   "releases": [
     {
       "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.8.4",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.4",
+      "publishedAt": "2026-12-31T11:59:25Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.8.3",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.3",
+      "publishedAt": "2026-12-31T11:03:28Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
+      "tag": "capgo-32.8.2",
+      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.2",
+      "publishedAt": "2026-12-31T09:50:35Z"
+    },
+    {
+      "repo": "Cap-go/capacitor-updater",
+      "tag": "8.54.13",
+      "url": "https://github.com/Cap-go/capacitor-updater/releases/tag/8.54.13",
+      "publishedAt": "2026-12-31T08:50:06Z"
+    },
+    {
+      "repo": "Cap-go/capgo.app",
       "tag": "capgo-32.8.1",
       "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.1",
       "publishedAt": "2026-12-30T19:46:41Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.8.0",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.8.0",
-      "publishedAt": "2026-12-30T16:22:30Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.7.0",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.7.0",
-      "publishedAt": "2026-12-30T15:32:23Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "capgo-32.6.2",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/capgo-32.6.2",
-      "publishedAt": "2026-12-30T13:28:36Z"
-    },
-    {
-      "repo": "Cap-go/capgo.app",
-      "tag": "cli-8.132.7",
-      "url": "https://github.com/Cap-go/capgo.app/releases/tag/cli-8.132.7",
-      "publishedAt": "2026-12-30T05:03:08Z"
     }
   ],
   "metrics": {
     "live": {
-      "success_rate": 81.6,
-      "first_try_rate": 97.3,
-      "rollback_rate": 15.9,
-      "updated_at": "2026-12-30T21:50:21.891Z",
+      "success_rate": 80.5,
+      "first_try_rate": 97.2,
+      "rollback_rate": 16.5,
+      "updated_at": "2027-01-01T00:33:06.036Z",
       "daily": [
-        77.2,
-        84.8,
         83.2,
         83,
         86,
@@ -102,12 +100,14 @@
         83.6,
         77,
         78.3,
-        75.9
+        75.9,
+        55.9,
+        79.9
       ]
     },
     "builder": {
       "success_rate": 84.9,
-      "updated_at": "2026-12-30T21:53:03.430Z"
+      "updated_at": "2027-01-01T01:56:14.053Z"
     }
   }
 }

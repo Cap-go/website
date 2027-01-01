@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="App Review Board cleared 1.1 objectionable content, new version rejected again with unchanged metadata">
+  <title>Repeat 1.1 rejection after board clearance</title>
+  <rect width="320" height="200" fill="#0F172A" rx="16"/>
+  <text x="20" y="22" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="8" font-weight="600">1.1 again</text>
+  <rect x="24" y="38" width="124" height="70" rx="12" fill="#111827" stroke="#4ADE80" stroke-width="2"/>
+  <text x="36" y="56" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Review Board</text>
+  <rect x="36" y="64" width="100" height="32" rx="8" fill="#1F2937" stroke="#4ADE80" stroke-width="1.5"/>
+  <text x="44" y="78" fill="#A3E635" font-family="system-ui,sans-serif" font-size="4.5">cleared 1.1</text>
+  <text x="44" y="92" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">escalation won</text>
+  <path d="M148 72 L162 72" fill="none" stroke="#FBBF24" stroke-width="2"/>
+  <polygon points="162,72 156,68 156,76" fill="#FBBF24"/>
+  <rect x="166" y="38" width="130" height="70" rx="12" fill="#111827" stroke="#EF4444" stroke-width="2"/>
+  <text x="178" y="56" fill="#EF4444" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">New version</text>
+  <rect x="178" y="62" width="56" height="16" rx="6" fill="#1F2937" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="186" y="72" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">metadata</text>
+  <text x="242" y="72" fill="#4ADE80" font-family="system-ui,sans-serif" font-size="4.5">same</text>
+  <rect x="178" y="83" width="106" height="17" rx="6" fill="#0F172A" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="186" y="93" fill="#EF4444" font-family="system-ui,sans-serif" font-size="4.5" font-weight="700">1.1 rejected</text>
+  <rect x="24" y="118" width="130" height="68" rx="12" fill="#111827" stroke="#44BCFF" stroke-width="2"/>
+  <text x="36" y="136" fill="#44BCFF" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Ask for call</text>
+  <rect x="36" y="144" width="36" height="32" rx="8" fill="#1F2937"/>
+  <path d="M47 151 L51 151 L53 156 L50 158 C51 161 53 163 56 164 L58 161 L62 163 L62 168 C61 170 58 170 56 169 C50 166 46 162 45 156 C45 154 45 152 47 151 Z" fill="none" stroke="#44BCFF" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <text x="78" y="158" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">asked for call</text>
+  <text x="78" y="172" fill="#9CA3AF" font-family="system-ui,sans-serif" font-size="4.5">helped before</text>
+  <rect x="166" y="118" width="130" height="68" rx="12" fill="#111827" stroke="#818CF8" stroke-width="2"/>
+  <text x="178" y="136" fill="#818CF8" font-family="system-ui,sans-serif" font-size="5.5" font-weight="700">Thread pace</text>
+  <rect x="178" y="146" width="106" height="8" rx="4" fill="#1F2937"/>
+  <rect x="178" y="160" width="88" height="8" rx="4" fill="#1F2937" opacity="0.6"/>
+  <text x="178" y="178" fill="#FBBF24" font-family="system-ui,sans-serif" font-size="4.5">seemed 24h+</text>
+</svg>

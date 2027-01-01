@@ -11,7 +11,7 @@ import { getPublicGithubReleases, normalizeGithubReleases } from '../src/lib/pub
 import { handleToolApiRequest } from '../src/lib/tools/api'
 import { decodePayload } from '../src/lib/tools/udid'
 import { postJson } from '../src/scripts/tool-client'
-import { askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins } from '../src/webmcp/tools'
+import { applySignupPrefill, askCapgo, extractQueryTerms, parseSignupPrefill, resetDocsCache, searchPlugins, startSignup } from '../src/webmcp/tools'
 import { proxyAgentAuthRequest } from '../src/worker/agent-auth-proxy'
 import { cachedJsonResponse } from '../src/worker/cached-json'
 import { handlePublicMcp } from '../src/worker/public-mcp'
@@ -74,6 +74,74 @@ describe('webmcp tools resilience', () => {
     expect(parseSignupPrefill('[]')).toBeNull()
     expect(parseSignupPrefill('null')).toBeNull()
     expect(parseSignupPrefill(JSON.stringify({ email: '  dev@example.com  ' }))).toEqual({ email: 'dev@example.com' })
+  })
+
+  test('signup focuses the next field and preserves an existing email', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+    let focused = ''
+    const email = { value: '', validity: { valid: true }, dispatchEvent() {}, focus() { focused = 'email' } }
+    const password = { value: '', invalid: false, getAttribute() { return String(this.invalid) }, focus() { focused = 'password' } }
+    const form = { querySelector: (selector: string) => selector === '#email' ? email : password }
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: { getElementById: () => form } })
+    try {
+      expect(applySignupPrefill({})).toEqual([])
+      expect(focused).toBe('email')
+      expect(applySignupPrefill({ email: 'dev@example.com' })).toEqual(['email'])
+      expect(focused).toBe('password')
+      expect(applySignupPrefill({ email: 'other@example.com' })).toEqual([])
+      expect(email.value).toBe('dev@example.com')
+      password.value = 'Example123!'
+      focused = 'submit'
+      applySignupPrefill({})
+      expect(focused).toBe('submit')
+      password.invalid = true
+      applySignupPrefill({})
+      expect(focused).toBe('password')
+      password.invalid = false
+      password.value = 'incomplete'
+      focused = ''
+      applySignupPrefill({})
+      expect(focused).toBe('password')
+      email.value = 'dev@localhost'
+      applySignupPrefill({})
+      expect(focused).toBe('email')
+      focused = ''
+      email.value = 'dev@example.com'
+      email.validity.valid = false
+      applySignupPrefill({})
+      expect(focused).toBe('email')
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'document', original)
+      else Reflect.deleteProperty(globalThis, 'document')
+    }
+  })
+
+  test('navigation only reports an email as queued after storage succeeds', async () => {
+    const globals = ['document', 'location', 'sessionStorage']
+    const originals = globals.map(key => Object.getOwnPropertyDescriptor(globalThis, key))
+    let blocked = false
+    const storage = {
+      setItem() {
+        if (blocked) throw new Error('Storage unavailable')
+      },
+    }
+    try {
+      Object.defineProperties(globalThis, {
+        document: { configurable: true, value: { documentElement: { lang: 'en' }, getElementById: () => null } },
+        location: { configurable: true, value: { origin: 'https://example.com', assign() {} } },
+        sessionStorage: { configurable: true, value: storage },
+      })
+      const input = { email: 'dev@example.com' }
+      expect(await startSignup.execute(input)).toMatchObject({ status: 'navigating', queued: ['email'], prefilled: [] })
+      blocked = true
+      expect(await startSignup.execute(input)).toMatchObject({ status: 'navigating', queued: [], prefilled: [] })
+    } finally {
+      globals.forEach((key, index) => {
+        const original = originals[index]
+        if (original) Object.defineProperty(globalThis, key, original)
+        else Reflect.deleteProperty(globalThis, key)
+      })
+    }
   })
 
   test('ask_capgo degrades gracefully on partial failure and retries both sources on the next call', async () => {

@@ -10,9 +10,11 @@ Native Charts draws large and live datasets away from the WebView main thread. U
 ## Install
 
 ```bash
-npm install @capgo/capacitor-native-charts @capgo/capacitor-native-surface
-npx cap sync
+bun add @capgo/capacitor-native-charts
+bunx cap sync
 ```
+
+Native Surface comes with it: `bunx cap sync` adds its native code on iOS and Android. Nothing else to install.
 
 Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 

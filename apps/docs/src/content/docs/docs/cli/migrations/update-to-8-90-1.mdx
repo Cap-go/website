@@ -1,18 +1,18 @@
 ---
 title: Update to CLI 8.90.1
-description: In 2027, Capgo CLI versions older than 8.90.1 stop working. How to update the lockfile and CI, without changing Capacitor or the updater.
+description: On 1 February 2027, Capgo CLI versions older than 8.90.1 stop working. How to update the lockfile and CI, without changing Capacitor or the updater.
 sidebar:
   label: Update to CLI 8.90.1
   order: 1
 ---
 
-In **2027**, Capgo CLI versions older than **8.90.1** will stop working. Starting with 8.90.1, the CLI talks only to the Capgo API. Older versions read our database directly, and we are turning that access off.
+On **1 February 2027**, Capgo CLI versions older than **8.90.1** will stop working. Starting with 8.90.1, the CLI talks only to the Capgo API. Older versions read our database directly, and we are turning that access off.
 
 Nothing changes in your app, your channels, or your bundles.
 
 ## Why you might still be on an old version
 
-Almost 4 in 10 apps on Capgo still upload with a CLI older than 8.90.1, often in projects that are otherwise fully up to date. The usual cause: the CLI was installed once, your lockfile pinned that version, and your CI has replayed it ever since.
+Projects that are otherwise fully up to date can still run an old CLI. The usual cause: the CLI was installed once, your lockfile pinned that version, and your CI has replayed it ever since.
 
 Running `npx @capgo/cli` uses the version from your lockfile, not the latest one.
 
@@ -25,9 +25,9 @@ npx @capgo/cli --version        # should print 8.90.1 or newer
 
 Commit the updated lockfile, then check your CI. Look for any pinned version such as `npx @capgo/cli@8.42.0 bundle upload` and replace it.
 
-The latest CLI works with every Capacitor version from 5 to 8, so you do not need to change Capacitor or the `@capgo/capacitor-updater` plugin.
+The latest CLI works with every Capacitor version from 5 to 9, so you do not need to change Capacitor or the `@capgo/capacitor-updater` plugin.
 
-Remove the `--supa-host` and `--supa-anon` flags wherever they appear. They no longer exist.
+Remove the `--supa-host` and `--supa-anon` flags wherever they appear. The latest CLI no longer has them and stops with an `unknown option` error. If you self-host Capgo, use `--api-host` with your Capgo API URL instead, plus `--files-host` if your files API is on a different URL. Also add `--tus` to self-hosted `bundle upload` commands, unless they use `--external`.
 
 ## Using an AI coding agent
 
@@ -36,7 +36,7 @@ Paste this prompt into Claude Code, Cursor, Codex, or Copilot:
 ```text
 Upgrade the Capgo CLI in this repository to the latest version. Do NOT change the
 Capacitor version or the @capgo/capacitor-updater plugin version: the latest CLI works
-with Capacitor 5 to 8.
+with Capacitor 5 to 9.
 
 1. Find every place that uses or pins @capgo/cli: package.json (dependencies,
    devDependencies, scripts), the lockfile, CI configs (.github/workflows, .gitlab-ci.yml,
@@ -45,7 +45,10 @@ with Capacitor 5 to 8.
    pnpm/yarn/bun equivalent) so the lockfile is updated too.
 3. Replace any pinned version in commands, such as `npx @capgo/cli@8.42.0`, with
    `@capgo/cli@latest` or the newly installed version.
-4. Remove the --supa-host and --supa-anon flags wherever they appear: they no longer exist.
+4. Remove the --supa-host and --supa-anon flags wherever they appear: the latest CLI no
+   longer has them. If they point to a self-hosted Capgo backend, do not guess the new URL:
+   tell me to replace them with --api-host (and --files-host if the files API is separate).
+   Also add --tus to self-hosted `bundle upload` commands, unless they use --external.
 5. Run `npx @capgo/cli --version` and confirm it prints 8.90.1 or newer.
 6. Summarize every file you changed.
 ```

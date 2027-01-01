@@ -143,6 +143,7 @@ const pluginEntries = [
   ['Media Session', 'media-session'],
   ['MQTT', 'mqtt'],
   ['Mock Location Detector', 'mock-location-detector'],
+  ['MoQ Broadcaster', 'moq'],
   ['Mute', 'mute'],
   ['Mux Player', 'mux-player'], // @capgo/capacitor-mux-player
   ['Native Audio', 'native-audio', [linkItem('Playlist queue', '/docs/plugins/native-audio/playlist-queue')]],

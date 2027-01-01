@@ -28,7 +28,7 @@ hero:
 
 | Platform | SDK | Floor in this plugin |
 | --- | --- | --- |
-| iOS | [twilio-video-ios](https://github.com/twilio/twilio-video-ios) | Swift Package Manager `from: "5.11.3"`. CocoaPods `TwilioVideo ~> 5.11` allows any 5.11.x and does not by itself require 5.11.3. |
+| iOS | [twilio-video-ios](https://github.com/twilio/twilio-video-ios) | Swift Package Manager `from: "5.11.3"`. |
 | Android | `com.twilio:video-android` | 7.10.5 |
 
 ## Platform support
@@ -77,7 +77,7 @@ This reference is synced from `src/definitions.ts` in [capacitor-twilio-video](h
 
 ## Render inside your HTML layout
 
-Twilio Video can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. See the [libraries page](/libraries/#plugins).
+Twilio Video can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. Turn it on in `capacitor.config.ts` with `plugins: { CapacitorTwilioVideo: { nativeSurface: true } }`, then run `bunx cap sync`. The sync adds the native code on iOS and Android, so there is nothing else to install. See the [libraries page](/libraries/#plugins).
 
 ## Keep going from @capgo/capacitor-twilio-video
 

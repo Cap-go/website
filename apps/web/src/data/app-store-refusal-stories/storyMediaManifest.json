@@ -603,5 +603,13 @@
   },
   "eighth-app-4-3-a-similar-concept-then-tracking-questions-then-5-1-2-i-privacy-checkbox-37-days": null,
   "rejected-for-missing-restore-button-reviewer-session-showed-it-was-never-tapped-approved-in-24-hours": null,
-  "go-pro-button-that-only-opened-a-waitlist-rejected-3-1-1-pro-tier-removed": null
+  "go-pro-button-that-only-opened-a-waitlist-rejected-3-1-1-pro-tier-removed": null,
+  "first-version-waited-12-days-rejected-for-unused-code-resubmitted-in-30-minutes-still-waiting-on-day-24": {
+    "src": "/app-store-refusal-horror-story/screenshots/first-version-waited-12-days-rejected-for-unused-code-resubmitted-in-30-minutes-still-waiting-on-day-24.webp",
+    "alt": "App Store Connect iOS history for version 1.0 showing Waiting for Review on December 7, In Review and Rejected on December 19, then Waiting for Review again about 30 minutes later",
+    "width": 2048,
+    "height": 1312
+  },
+  "new-version-rejected-1-1-objectionable-content-after-app-review-board-had-cleared-it-metadata-unchanged": null,
+  "new-app-on-an-already-approved-stack-rejected-one-concern-at-a-time-since-july-expedited-review-took-15-days": null
 }

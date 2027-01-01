@@ -15,7 +15,7 @@ const absolute = (path: string) => new URL(link(path), config.baseUrl).toString(
 
 const title = 'Native Rendering Libraries for Capacitor | Capgo'
 const description = 'Render native shaders, 3D models, charts, animation, and UI inside your Capacitor page. Open source libraries for iOS and Android, styled with CSS.'
-const installCommand = 'npm install @capgo/capacitor-native-surface @capgo/capacitor-native-shader'
+const installCommand = 'bun add @capgo/capacitor-native-shader'
 
 const steps = [
   { title: 'The phone renders', body: 'Metal on iOS or the Android graphics stack draws each frame.' },
@@ -106,20 +106,26 @@ const content = {
 
     <section class="pb-24" aria-labelledby="install-heading">
       <h2 id="install-heading" class="text-3xl font-semibold text-white">
-        Install the core and one library
+        Install a library
       </h2>
       <div class="mt-6 overflow-x-auto rounded-xl border border-white/10 bg-gray-950 px-5 py-4">
         <CommandCode command={installCommand} class="block font-mono text-sm leading-7 whitespace-nowrap" />
-        <CommandCode command="npx cap sync" class="block font-mono text-sm leading-7 whitespace-nowrap" />
+        <CommandCode command="bunx cap sync" class="block font-mono text-sm leading-7 whitespace-nowrap" />
       </div>
-      <p class="mt-4 text-gray-300">Needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.</p>
+      <p class="mt-4 text-gray-300">
+        Native Surface comes with every library, and <code>bunx cap sync</code> adds its native code on iOS and Android. Needs Capacitor 9, iOS 16.4 or later, and Android 8 or
+        later.
+      </p>
     </section>
 
     <section id="plugins" class="scroll-mt-28 pb-24" aria-labelledby="plugins-heading">
       <h2 id="plugins-heading" class="text-3xl font-semibold text-white">
         Already in plugins you use
       </h2>
-      <p class="mt-3 max-w-2xl leading-7 text-gray-300">These plugins can render inside your page with Native Surface. Open an integration to see the code.</p>
+      <p class="mt-3 max-w-2xl leading-7 text-gray-300">
+        These plugins can render inside your page with Native Surface. Turn it on with the plugin's <code>nativeSurface</code> option in <code>capacitor.config.ts</code>, then run{' '}
+        <code>bunx cap sync</code>. Open an integration to see the code.
+      </p>
       <ul class="mt-8 grid gap-x-10 md:grid-cols-2">
         {nativeSurfaceIntegrations.map(({ plugin, use, pullRequestHref }) => (
           <li class="flex items-center gap-4 border-b border-white/10 py-4">

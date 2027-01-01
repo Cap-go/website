@@ -547,7 +547,7 @@ test('localized pricing gets its experiment variant after the shared translation
   }
 })
 
-test('language links in a shared translated page never carry the pricing selection of the visitor who generated it', async () => {
+test('language links in a shared translated page never carry the ignored query params of the visitor who generated it', async () => {
   const originalCaches = globalThis.caches
   const links = '<a id="language_en" data-language="en" href="/">English</a><a id="language_de" data-language="de" href="/de/">Deutsch</a>'
   const generate = async (generatedBy: string) => {
@@ -587,7 +587,17 @@ test('language links in a shared translated page never carry the pricing selecti
     await worker.fetch(new Request(generatedBy), env)
     expect(jobs).toHaveLength(1)
     await worker.queue({ messages: [{ body: jobs[0] }] } as unknown as Parameters<typeof worker.queue>[0], env)
-    return async (visit: string, dropEdge = false) => {
+    // Rewrites the stored page the way an older render left it, with the generating visitor's query in the links.
+    const pollute = (query: string) => {
+      for (const [key, value] of stored) {
+        if (!value.includes('data-language')) continue
+        const page = JSON.parse(value) as { body: string }
+        const body = page.body.replace(/(data-language="[^"]*" href="[^"?]*)[^"]*"/g, `$1?${query}"`)
+        expect(body).not.toBe(page.body)
+        stored.set(key, JSON.stringify({ ...page, body }))
+      }
+    }
+    const visitPage = async (visit: string, dropEdge = false) => {
       if (dropEdge) edge.clear()
       const response = await worker.fetch(new Request(visit), env)
       expect(response.headers.get('X-Capgo-Translation-Cache')).toBe('HIT')
@@ -595,6 +605,7 @@ test('language links in a shared translated page never carry the pricing selecti
       expect(html).toContain('<html lang="fr"')
       return ['en', 'de'].map((locale) => html.match(new RegExp(`data-language="${locale}" href="([^"]*)"`))?.[1]?.replaceAll('&amp;', '&'))
     }
+    return Object.assign(visitPage, { pollute })
   }
   __translationWorkerTest.seedSitemapPathsForTest('all')
   try {
@@ -609,6 +620,19 @@ test('language links in a shared translated page never carry the pricing selecti
     // The override is ignored in the cache key everywhere, so one visitor's override must not reach others on pricing either.
     const pricing = await generate('https://capgo.app/fr/pricing/?pricing_exp=modular_pricing')
     expect(await pricing('https://capgo.app/fr/pricing/')).toEqual(['/pricing/', '/de/pricing/'])
+
+    // Cache busters: whoever generated the page, plain and busted requests get the same clean links from edge and R2.
+    for (const generatedBy of ['?cb=123', '?q=a%20b&cb=123&utm_source=x', '']) {
+      const blog = await generate(`https://capgo.app/fr/blog/${generatedBy}`)
+      const kept = generatedBy.includes('q=') ? 'q=a+b' : ''
+      const expected = ['/blog/', '/de/blog/'].map((path) => (kept ? `${path}?${kept}` : path))
+      for (const query of [kept, `${kept}&cb=456`, `nocache=1&${kept}`]) {
+        for (const dropEdge of [false, true]) expect(await blog(`https://capgo.app/fr/blog/?${query}`, dropEdge)).toEqual(expected)
+      }
+      // A page stored by an older render is repaired when served, then again from the edge copy.
+      blog.pollute('cb=123')
+      for (const dropEdge of [true, false]) expect(await blog(`https://capgo.app/fr/blog/?${kept}`, dropEdge)).toEqual(expected)
+    }
   } finally {
     __translationWorkerTest.seedSitemapPathsForTest(null)
     Object.assign(globalThis, { caches: originalCaches })

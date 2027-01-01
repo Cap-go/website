@@ -141,6 +141,7 @@ const actionDefinitionRows =
 @capgo/capacitor-live-reload|github.com/Cap-go|Connect to your dev server for instant hot reloading during development|https://github.com/Cap-go/capacitor-live-reload/|Live Reload
 @capgo/capacitor-llm|github.com/Cap-go|Run Large Language Models locally on-device with Apple Intelligence and MLX support|https://github.com/Cap-go/capacitor-llm/|LLM
 @capgo/capacitor-media-session|github.com/Cap-go|Control media playback from lock screen and notification center|https://github.com/Cap-go/capacitor-media-session/|Media Session
+@capgo/capacitor-moq|github.com/Cap-go|Broadcast live camera and microphone from iOS and Android over Media over QUIC (MoQ) with lens selection and auto-reconnect|https://github.com/Cap-go/capacitor-moq/|MoQ Broadcaster
 @capgo/capacitor-mux-player|github.com/Cap-go|Stream adaptive bitrate video with Mux player for optimized playback quality|https://github.com/Cap-go/capacitor-mux-player/|Mux Player
 @capgo/capacitor-pay|github.com/Cap-go|Accept payments with Apple Pay and Google Pay for seamless checkout experience|https://github.com/Cap-go/capacitor-pay/|Pay
 @capgo/capacitor-privacy-screen|github.com/Cap-go|Protect app content in Android screenshots and obscure the iOS app switcher snapshot|https://github.com/Cap-go/capacitor-privacy-screen/|Privacy Screen
@@ -320,6 +321,7 @@ const pluginIconsByName: Record<string, string> = {
   '@capgo/capacitor-live-reload': 'RocketLaunch',
   '@capgo/capacitor-llm': 'CpuChip',
   '@capgo/capacitor-media-session': 'PlayCircle',
+  '@capgo/capacitor-moq': 'VideoCamera',
   '@capgo/capacitor-mux-player': 'PlayCircle',
   '@capgo/capacitor-pay': 'CreditCard',
   '@capgo/capacitor-privacy-screen': 'EyeSlash',
@@ -492,6 +494,7 @@ const pluginNamesByCategory = {
     '@capgo/capacitor-ffmpeg',
     '@capgo/capacitor-media-session',
     '@capgo/capacitor-mux-player',
+    '@capgo/capacitor-moq',
     '@capgo/capacitor-photo-library',
     '@capgo/capacitor-speech-recognition',
     '@capgo/capacitor-video-player',

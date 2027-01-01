@@ -7,7 +7,7 @@
     "title": "Capgo Public Docs and Tools",
     "version": "1.0.0"
   },
-  "description": "Search Capgo docs, discover plugins, and find free browser tools without an account.",
+  "description": "Search Capgo docs, discover plugins, find free browser tools, and get a browser signup link without an account.",
   "documentationUrl": "https://capgo.app/mcp/public.md",
   "websiteUrl": "https://capgo.app/mcp/",
   "transport": {
@@ -22,5 +22,5 @@
   "authentication": {
     "required": false
   },
-  "instructions": "Connect to https://capgo.app/mcp/public with Streamable HTTP; no account or credentials needed. Tools: capgo_search_docs, capgo_list_plugins and capgo_list_free_tools. Account operations (apps, bundles, channels, builds) need the authenticated server at https://api.capgo.app/mcp."
+  "instructions": "Connect to https://capgo.app/mcp/public with Streamable HTTP; no account or credentials needed. Tools: capgo_search_docs, capgo_list_plugins, capgo_list_free_tools and capgo_start_signup. Account operations (apps, bundles, channels, builds) need the authenticated server at https://api.capgo.app/mcp."
 }
