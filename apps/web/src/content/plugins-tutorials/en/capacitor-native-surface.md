@@ -68,6 +68,8 @@ Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 | Transparency | Yes, with `alpha` | Depends on the native view |
 | HTML on top | Yes | Depends on placement |
 
+In Mode B, the native view uses a placement: `same-layer`, `overlay`, or `underlay`. The platform can pick a different one than the plugin asked for, so check the placement the plugin reports on the device before you put an HTML header or modal over a native view.
+
 ## Add your own renderer (plugin authors)
 
 This part is for plugin authors, not app code. A Capacitor plugin can depend on Native Surface and register a producer from its `load()` method. Apps then open it by name from JavaScript.
