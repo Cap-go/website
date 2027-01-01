@@ -1,7 +1,4 @@
-import {
-  tailwindCapacitorCoreVueItems,
-  tailwindCapacitorVueRegistryUrl,
-} from '../../../shared/config/tailwindCapacitorRegistry'
+import { tailwindCapacitorCoreVueItems, tailwindCapacitorVueRegistryUrl } from '../../../shared/config/tailwindCapacitorRegistry'
 
 export type PluginInstallOverride = {
   commands: string[]
@@ -14,28 +11,30 @@ export type PluginInstallOverride = {
   hideNpm?: boolean
 }
 
-const nativeSurfacePackage = '@capgo/capacitor-native-surface'
-
-/** These libraries need Native Surface as a direct app dependency, because Capacitor only registers direct plugins. */
-const withNativeSurface = (name: string): PluginInstallOverride => {
-  const packages = `${name} ${nativeSurfacePackage}`
-  return {
-    commands: [`bun add ${packages}`, 'bunx cap sync'],
-    managers: [
-      { label: 'npm', command: `npm install ${packages}` },
-      { label: 'pnpm', command: `pnpm add ${packages}` },
-      { label: 'yarn', command: `yarn add ${packages}` },
-    ],
-    installFaqAnswer: `Run "bun add ${packages}" (or "npm install ${packages}"), then run "bunx cap sync" so the iOS and Android projects pick up the native code. Both packages must be direct dependencies of your app. Import the plugin from "${name}" in your app code.`,
-  }
-}
+/** Native Surface libraries bring Native Surface with them: apps install only the library. */
+const nativeSurfaceLibrary = (name: string): PluginInstallOverride => ({
+  commands: [`bun add ${name}`, 'bunx cap sync'],
+  managers: [
+    { label: 'npm', command: `npm install ${name}` },
+    { label: 'pnpm', command: `pnpm add ${name}` },
+    { label: 'yarn', command: `yarn add ${name}` },
+  ],
+  installNote: 'Native Surface comes with it. bunx cap sync adds its native code on iOS and Android.',
+  installFaqAnswer: `Run "bun add ${name}" (or "npm install ${name}"), then run "bunx cap sync". Native Surface comes with the library and cap sync adds its native code on iOS and Android, so there is nothing else to install. Import the library from "${name}" in your app code.`,
+})
 
 export const pluginInstallOverrides: Record<string, PluginInstallOverride> = {
-  '@capgo/capacitor-native-shader': withNativeSurface('@capgo/capacitor-native-shader'),
-  '@capgo/capacitor-native-3d': withNativeSurface('@capgo/capacitor-native-3d'),
-  '@capgo/capacitor-native-popup': withNativeSurface('@capgo/capacitor-native-popup'),
-  '@capgo/capacitor-native-charts': withNativeSurface('@capgo/capacitor-native-charts'),
-  '@capgo/capacitor-native-lottie': withNativeSurface('@capgo/capacitor-native-lottie'),
+  '@capgo/capacitor-native-surface': {
+    commands: [],
+    managers: [],
+    installFaqAnswer:
+      'You do not install Native Surface in your app. Each Native Surface library (Native Shader, Native 3D, Native Popup, Native Charts, Native Lottie) brings it: run "bun add" for the library, then "bunx cap sync". Plugins such as Camera Preview or Native Map turn it on with their own nativeSurface option in capacitor.config.ts, for example plugins.CameraPreview.nativeSurface set to true, followed by "bunx cap sync".',
+  },
+  '@capgo/capacitor-native-shader': nativeSurfaceLibrary('@capgo/capacitor-native-shader'),
+  '@capgo/capacitor-native-3d': nativeSurfaceLibrary('@capgo/capacitor-native-3d'),
+  '@capgo/capacitor-native-popup': nativeSurfaceLibrary('@capgo/capacitor-native-popup'),
+  '@capgo/capacitor-native-charts': nativeSurfaceLibrary('@capgo/capacitor-native-charts'),
+  '@capgo/capacitor-native-lottie': nativeSurfaceLibrary('@capgo/capacitor-native-lottie'),
   '@capgo/tailwind-capacitor': {
     commands: tailwindCapacitorCoreVueItems.map((item) => `npx shadcn-vue@latest add ${tailwindCapacitorVueRegistryUrl(item)}`),
     managers: [],

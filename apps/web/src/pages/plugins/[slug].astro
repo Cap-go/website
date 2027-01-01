@@ -507,6 +507,18 @@ const secondaryButtonClass =
                     ? 'Open source libraries that render native content inside a Capacitor page.'
                     : `${title} can now render inside your page through the Native Surface library: ${surfaceIntegration?.use.toLowerCase()}.`}
                 </p>
+                {name === '@capgo/capacitor-native-surface' && (
+                  <p class="mt-2 text-sm leading-6 text-gray-300">
+                    You do not install Native Surface in your app. Each library brings it, and plugins such as Camera Preview turn it on with their own <code>nativeSurface</code>{' '}
+                    option in <code>capacitor.config.ts</code>.
+                  </p>
+                )}
+                {surfaceIntegration && (
+                  <p class="mt-2 text-sm leading-6 text-gray-300">
+                    Turn it on with <code>{`plugins: { ${surfaceIntegration.configKey}: { nativeSurface: true } }`}</code> in <code>capacitor.config.ts</code>, then run{' '}
+                    <code>bunx cap sync</code>. Nothing else to install.
+                  </p>
+                )}
                 <p class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                   <a href={getRelativeLocaleUrl(locale, 'libraries')} class="text-blue-300 underline underline-offset-4 hover:text-white">
                     {isSurfaceLibrary ? 'See all libraries' : 'About Native Surface'}

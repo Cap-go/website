@@ -33,10 +33,10 @@ When an SDK does not allow its view to be captured, such as ads or protected vid
 
 ## Install
 
-Every library needs `@capgo/capacitor-native-surface` next to it:
+Install only the library you want. Native Surface comes with it, and `bunx cap sync` adds its native code on iOS and Android:
 
 ```bash
-bun add @capgo/capacitor-native-surface @capgo/capacitor-native-shader
+bun add @capgo/capacitor-native-shader
 bunx cap sync
 ```
 
@@ -59,4 +59,4 @@ bunx cap sync
 
 ## Existing plugins
 
-Existing Capgo plugins such as Camera Preview, Native Map, and Video Player can render into a canvas or a same-layer native view. The [libraries page](/libraries/#plugins) lists them all.
+Existing Capgo plugins such as Camera Preview, Native Map, and Video Player can render into a canvas or a same-layer native view. The [libraries page](/libraries/#plugins) lists them all. Turn it on with the plugin's `nativeSurface` option in `capacitor.config.ts`, for example `plugins: { CameraPreview: { nativeSurface: true } }`, then run `bunx cap sync`. The [Native Surface guide](/docs/plugins/native-surface/getting-started/) lists the config key of each plugin.

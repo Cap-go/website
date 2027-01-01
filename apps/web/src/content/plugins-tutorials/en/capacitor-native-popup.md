@@ -10,9 +10,11 @@ Native Popup puts real UIKit and Android UI in your layout. Your code receives a
 ## Install
 
 ```bash
-npm install @capgo/capacitor-native-popup @capgo/capacitor-native-surface
-npx cap sync
+bun add @capgo/capacitor-native-popup
+bunx cap sync
 ```
+
+Native Surface comes with it: `bunx cap sync` adds its native code on iOS and Android. Nothing else to install.
 
 Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 

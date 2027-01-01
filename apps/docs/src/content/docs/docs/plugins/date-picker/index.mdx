@@ -95,4 +95,4 @@ This reference is synced from `src/definitions.ts` in [capacitor-date-picker](ht
 
 ## Render inside your HTML layout
 
-Date Picker can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. See the [libraries page](/libraries/#plugins).
+Date Picker can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. Turn it on in `capacitor.config.ts` with `plugins: { DatePicker: { nativeSurface: true } }`, then run `bunx cap sync`. The sync adds the native code on iOS and Android, so there is nothing else to install. See the [libraries page](/libraries/#plugins).

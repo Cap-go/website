@@ -43,7 +43,7 @@ npx cap sync ios
 
 ### 2. Twilio Video SDK floor
 
-This plugin links [twilio-video-ios](https://github.com/twilio/twilio-video-ios) through Swift Package Manager with a floor of **5.11.3** (`from: "5.11.3"` in `Package.swift`). The CocoaPods dependency is `TwilioVideo ~> 5.11`, which allows any 5.11.x release and can resolve below 5.11.3 if a lockfile already pinned an older patch. New installs typically get the latest 5.11.x.
+This plugin links [twilio-video-ios](https://github.com/twilio/twilio-video-ios) through Swift Package Manager with a floor of **5.11.3** (`from: "5.11.3"` in `Package.swift`).
 
 Minimum iOS deployment target: **15.0**.
 
@@ -60,7 +60,7 @@ Add the following to `ios/App/App/Info.plist`:
 
 The plugin configures `AVAudioSession` for `videoChat` when you join a room and shows a native in-app call overlay above the WebView.
 
-Run `npx cap sync ios` after install so Swift Package Manager or CocoaPods picks up `CapgoCapacitorTwilioVideo`.
+Run `npx cap sync ios` after install so Swift Package Manager picks up `CapgoCapacitorTwilioVideo`.
 
 ## Android setup
 
