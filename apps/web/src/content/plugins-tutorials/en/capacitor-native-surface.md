@@ -5,55 +5,59 @@ description: Render native camera, map, video, and GPU views inside a normal HTM
 
 # Using @capgo/capacitor-native-surface
 
-Native Surface draws native content inside your web page. The other libraries in this family are built on it, and you can use it directly to stream your own native renderer.
+Native Surface draws native content inside your web page. The libraries in this family and several Capgo plugins are built on it. You do not install it in your app: a library brings it, and a plugin turns it on with a config option.
 
-## Install
+## How to get it
+
+### Use a library
+
+Each Native Surface library brings it. Install the library and sync:
 
 ```bash
-npm install @capgo/capacitor-native-surface
-npx cap sync
+bun add @capgo/capacitor-native-shader
+bunx cap sync
 ```
+
+`bunx cap sync` adds the Native Surface native code on iOS and Android. The same goes for [Native 3D](/docs/plugins/native-3d/), [Native Popup](/docs/plugins/native-popup/), [Native Charts](/docs/plugins/native-charts/), and [Native Lottie](/docs/plugins/native-lottie/).
+
+### Turn it on in a plugin
+
+Plugins that support it have a `nativeSurface` option. Set it in `capacitor.config.ts`, for example for Camera Preview:
+
+```typescript
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  plugins: {
+    CameraPreview: {
+      nativeSurface: true,
+    },
+  },
+};
+
+export default config;
+```
+
+Then run `bunx cap sync`. The sync adds the native code for you on iOS (Swift Package Manager) and Android.
+
+| Plugin | Config key |
+| --- | --- |
+| Camera Preview | `CameraPreview` |
+| Barcode Scanner | `BarcodeScanner` |
+| Ricoh360 Camera | `Ricoh360Camera` |
+| Native Map | `NativeMap` |
+| Video Player | `VideoPlayer` |
+| IVS Player | `CapacitorIvsPlayer` |
+| YouTube Player | `YoutubePlayer` |
+| Twilio Video | `CapacitorTwilioVideo` |
+| AdMob | `AdMobPlus` |
+| PDF Viewer | `PdfViewer` |
+| Native Loader | `NativeLoader` |
+| Date Picker | `DatePicker` |
+
+Each plugin's docs show its canvas or native-view API.
 
 Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
-
-## Add it to a page
-
-```typescript
-import { defineNativeSurfaceElement } from '@capgo/capacitor-native-surface';
-
-defineNativeSurfaceElement();
-```
-
-```html
-<native-surface producer="demo-metal" fps="60" alpha style="height: 320px"></native-surface>
-```
-
-## Control it from TypeScript
-
-This uses a plain canvas instead of the custom element. Add one with a size:
-
-```html
-<canvas id="surface" style="width: 100%; height: 320px"></canvas>
-```
-
-```typescript
-import { NativeSurfaceClient } from '@capgo/capacitor-native-surface';
-
-const canvas = document.querySelector<HTMLCanvasElement>('#surface')!;
-
-const surface = new NativeSurfaceClient(canvas, {
-  producer: 'demo-metal',
-  fps: 60,
-  alpha: true,
-  onTelemetry: ({ fps, webDecodeMs }) => console.log(fps, webDecodeMs),
-  onError: (error) => console.error(error),
-});
-
-await surface.start();
-
-// Always stop a surface when its page or component goes away.
-await surface.stop();
-```
 
 ## Choose a mode
 
@@ -64,29 +68,11 @@ await surface.stop();
 | Transparency | Yes, with `alpha` | Depends on the native view |
 | HTML on top | Yes | Depends on placement |
 
-## Place a real native view
+In Mode B, the native view uses a placement: `same-layer`, `overlay`, or `underlay`. The platform can pick a different one than the plugin asked for, so check the placement the plugin reports on the device before you put an HTML header or modal over a native view.
 
-```typescript
-import { NativeViewController } from '@capgo/capacitor-native-surface';
+## Add your own renderer (plugin authors)
 
-const slot = document.querySelector<HTMLElement>('#native-slot')!;
-
-const view = new NativeViewController(slot, {
-  viewType: 'demo-native-glass',
-  placement: 'same-layer',
-});
-
-const placement = await view.mount();
-console.log(placement); // the placement the platform actually used
-
-await view.unmount();
-```
-
-`placement` accepts `same-layer`, `overlay`, or `underlay`. The platform can pick a different one, so read the returned value.
-
-## Add your own renderer
-
-Any Capacitor plugin can register a producer from its `load()` method, then open it by name from JavaScript.
+This part is for plugin authors, not app code. A Capacitor plugin can depend on Native Surface and register a producer from its `load()` method. Apps then open it by name from JavaScript.
 
 ```swift
 #if canImport(CapgoNativeSurfaceCore)

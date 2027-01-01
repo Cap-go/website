@@ -27,7 +27,7 @@ If you prefer Manual Setup, follow these steps:
 1. **Install and sync**
 
    ```bash
-   bun add @capgo/capacitor-native-3d @capgo/capacitor-native-surface
+   bun add @capgo/capacitor-native-3d
    bunx cap sync
    ```
 
@@ -53,7 +53,7 @@ If you prefer Manual Setup, follow these steps:
    ```
 </Steps>
 
-<Aside type='note'>Keep `@capgo/capacitor-native-surface` in your own `package.json`. Capacitor does not register plugins that are only nested dependencies.</Aside>
+<Aside type='note'>Native Surface comes with this library: `bunx cap sync` adds its native code on iOS and Android. Nothing else to install or configure.</Aside>
 
 ## Control it from TypeScript
 

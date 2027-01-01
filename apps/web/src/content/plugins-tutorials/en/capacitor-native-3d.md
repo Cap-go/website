@@ -10,9 +10,11 @@ Native 3D shows a model as part of your page. Users drag to orbit and pinch to z
 ## Install
 
 ```bash
-npm install @capgo/capacitor-native-3d @capgo/capacitor-native-surface
-npx cap sync
+bun add @capgo/capacitor-native-3d
+bunx cap sync
 ```
+
+Native Surface comes with it: `bunx cap sync` adds its native code on iOS and Android. Nothing else to install.
 
 Version 9 needs Capacitor 9, iOS 16.4 or later, and Android 8 or later.
 

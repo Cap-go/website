@@ -121,7 +121,7 @@ Use `interactionMode: 'passThrough'` when users can keep interacting with the We
 
 ## Render inside your HTML layout
 
-Native Loader can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. See the [libraries page](/libraries/#plugins).
+Native Loader can now render into an HTML canvas or place a native view inside your page with [Native Surface](/docs/plugins/native-surface/). In canvas mode, CSS, scrolling, and HTML on top work as usual; in native-view mode, HTML overlays depend on the placement. Turn it on in `capacitor.config.ts` with `plugins: { NativeLoader: { nativeSurface: true } }`, then run `bunx cap sync`. The sync adds the native code on iOS and Android, so there is nothing else to install. See the [libraries page](/libraries/#plugins).
 
 ## Keep going from @capgo/capacitor-native-loader
 
