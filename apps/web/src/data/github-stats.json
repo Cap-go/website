@@ -1,11 +1,11 @@
 {
   "repositoryCount": 163,
   "contributorCount": 628,
-  "versionCount": 18037,
-  "releaseCount": 9352,
-  "closedIssueCount": 1855,
-  "mergedPullRequestCount": 12134,
-  "resolvedItemCount": 13989,
+  "versionCount": 18039,
+  "releaseCount": 9354,
+  "closedIssueCount": 1858,
+  "mergedPullRequestCount": 12167,
+  "resolvedItemCount": 14025,
   "totalStars": 3282,
   "repositories": {
     "Cap-go/capacitor-native-market": {
@@ -48,10 +48,10 @@
       "url": "https://github.com/Cap-go/capacitor-native-surface",
       "stars": 0,
       "contributors": 1,
-      "versionTags": 4,
-      "releases": 4,
+      "versionTags": 5,
+      "releases": 5,
       "closedIssues": 0,
-      "mergedPullRequests": 0
+      "mergedPullRequests": 2
     },
     "Cap-go/capacitor-native-shader": {
       "url": "https://github.com/Cap-go/capacitor-native-shader",
@@ -84,10 +84,10 @@
       "url": "https://github.com/Cap-go/capacitor-native-charts",
       "stars": 0,
       "contributors": 1,
-      "versionTags": 2,
-      "releases": 2,
+      "versionTags": 3,
+      "releases": 3,
       "closedIssues": 0,
-      "mergedPullRequests": 0
+      "mergedPullRequests": 1
     },
     "Cap-go/capacitor-native-lottie": {
       "url": "https://github.com/Cap-go/capacitor-native-lottie",
@@ -194,8 +194,8 @@
       "contributors": 56,
       "versionTags": 847,
       "releases": 290,
-      "closedIssues": 278,
-      "mergedPullRequests": 708
+      "closedIssues": 279,
+      "mergedPullRequests": 709
     },
     "Cap-go/capgo": {
       "url": "https://github.com/Cap-go/capgo",
@@ -204,7 +204,7 @@
       "versionTags": 6384,
       "releases": 2114,
       "closedIssues": 424,
-      "mergedPullRequests": 3639
+      "mergedPullRequests": 3666
     },
     "Cap-go/electron-updater": {
       "url": "https://github.com/Cap-go/electron-updater",
@@ -257,7 +257,7 @@
       "contributors": 6,
       "versionTags": 183,
       "releases": 101,
-      "closedIssues": 16,
+      "closedIssues": 17,
       "mergedPullRequests": 206
     },
     "Cap-go/capacitor-crisp": {
@@ -761,7 +761,7 @@
       "contributors": 3,
       "versionTags": 26,
       "releases": 24,
-      "closedIssues": 1,
+      "closedIssues": 2,
       "mergedPullRequests": 22
     },
     "Cap-go/capacitor-proximity": {
@@ -1068,7 +1068,7 @@
       "versionTags": 64,
       "releases": 60,
       "closedIssues": 1,
-      "mergedPullRequests": 55
+      "mergedPullRequests": 57
     },
     "Cap-go/capacitor-pedometer": {
       "url": "https://github.com/Cap-go/capacitor-pedometer",
