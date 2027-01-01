@@ -9,8 +9,8 @@ export const story: AppleRejectionStory = {
   guidelineLabel: 'Repeated rejections (guideline numbers not shared)',
   tags: ['endless-review'],
   platform: 'iOS',
-  body: 'A team with several apps already on the App Store built a new app on the same technical stack as one of its live, approved apps. From July on, the build was rejected many times. Each rejection raised only one small concern, so every fix led to another review and another single request, even though the same stack was already approved. One revision was sent with an expedited review request, and that review still took 15 days.',
-  resolution: 'At the end of December the new app was still not approved, and the team asked Apple publicly what was going on.',
+  body: 'A team with several apps already on the App Store built a new app on the same technical stack as one of its live, approved apps. From July on, the build was rejected many times. The team said App Review addressed only one small concern at a time, even though the same stack was already live and approved. One revision was sent with an expedited review request, and that review still took 15 days.',
+  resolution: 'At the end of December, the team asked Apple publicly what was going on with these reviews.',
   lesson:
-    'Approval of one app does not carry over to another, even when they share code. When rejections arrive one issue at a time, ask App Review in the rejection thread to list every remaining issue at once, mention the approved app that uses the same stack, and request a call instead of resubmitting after each single fix.',
+    'Approval of one app does not carry over to another, even when they share a technical stack. When rejections arrive one issue at a time, ask App Review in the rejection thread to list every remaining issue at once, mention the approved app that uses the same stack, and request a call instead of resubmitting after each single fix.',
 }
