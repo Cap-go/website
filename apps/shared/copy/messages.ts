@@ -758,7 +758,7 @@ const messages = {
   bug_bounty_how_to_report_title: 'How to Report',
   bug_bounty_important_label: 'Important',
   bug_bounty_important_note:
-    'If you cannot provide the exact line of code in GitHub where the problem exists, your report will not be eligible for the Bug Bounty program. Reports must be submitted through GitHub Security Advisory only. Payments are handled via Algora.io; please create an account there so we can pay you directly on the platform.',
+    'If you cannot provide the exact line of code in GitHub where the problem exists, your report will not be eligible for the Bug Bounty program. Reports must be submitted through GitHub Security Advisory only. Bug bounties are paid by PayPal. To get paid, you must issue an invoice to Digital Shift OÜ.',
   bug_bounty_intro:
     'Capgo is committed to security and transparency. All our code is open source, and we welcome security researchers to help us identify vulnerabilities in our codebase.',
   bug_bounty_open_source_desc: 'Every repository in the Capgo organization is open source. You can review, audit, and contribute to our code.',
@@ -2763,7 +2763,6 @@ const messages = {
   it_s_faster_cheaper_and_requires_fewer_developers_to_do_it: "It's faster, cheaper, and requires fewer developers to do it.",
   iterate_faster: 'Capacitor live updates',
   javascript_and_typescript: 'JavaScript and TypeScript',
-  jobs: 'Jobs',
   join_leading_enterprises: 'Join leading enterprises who trust Capgo to deliver secure, scalable live updates to millions of users worldwide.',
   jsdoc_documentation:
     'All publicly exposed APIs and types, the <code>capacitor-updater</code> module should have JSDoc documentation. This documentation is parsed and available to the TypeScript compiler, and therefore easy to provide further downstream. JSDoc blocks come just prior to the statement they apply to and are denoted by a leading <code>/**</code> before terminating with a <code>*/</code>. For example:',

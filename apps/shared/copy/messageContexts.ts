@@ -2421,7 +2421,6 @@ export const messageContexts = {
   it_s_faster_cheaper_and_requires_fewer_developers_to_do_it: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page consulting.astro. Message key `it_s_faster_cheaper_and_requires_fewer_developers_to_do_it` (It S Faster Cheaper And Requires Fewer Developers To Do It).',
   iterate_faster: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Preserve Capgo product/brand and developer terms exactly. Message key `iterate_faster` (Iterate Faster).',
   javascript_and_typescript: 'Page/area: Capgo marketing website. Role: Website copy sentence. Seen in: page contributing.astro. Message key `javascript_and_typescript` (Javascript And Typescript).',
-  jobs: 'Navigation label for careers/jobs. Page/area: Capgo marketing website. Role: Short UI label or navigation item. Seen in: site footer. Message key `jobs` (Jobs).',
   join_leading_enterprises: 'Page/area: Capgo marketing website. Role: Website copy sentence. Preserve Capgo product/brand and developer terms exactly. Message key `join_leading_enterprises` (Join Leading Enterprises).',
   jsdoc_documentation: 'Page/area: Capgo marketing website. Role: Long marketing or legal paragraph. Seen in: page contributing.astro. Preserve Capgo product/brand and developer terms exactly. Message key `jsdoc_documentation` (Jsdoc Documentation).',
   key_features: 'Page/area: Capgo marketing website. Role: Short UI label or navigation item. Message key `key_features` (Key Features).',

@@ -151,7 +151,6 @@ const SHORT_WORD_HINTS: Record<string, string> = {
   guides: 'Navigation label for guides content.',
   home: 'Short breadcrumb/navigation label for the homepage.',
   imprint: 'Legal imprint page navigation label (company disclosure).',
-  jobs: 'Navigation label for careers/jobs.',
   legal: 'Footer section heading for legal links.',
   login: 'Authentication button/link: sign in to Capgo account.',
   name: 'Form field label for a person or organization name.',
